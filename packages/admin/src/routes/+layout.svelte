@@ -1,23 +1,27 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { resolve } from '$app/paths';
   import { page } from '$app/state';
-  import { adminHref } from '#lib/paths.ts';
 
   let { children }: { children: Snippet } = $props();
 
+  // Route ids are the admin's own; when embedded, the plugin's `$app/paths` prefixes the mount point.
   const links = [
-    { href: adminHref(), label: 'Dashboard' },
-    { href: adminHref('about'), label: 'About' },
-    { href: adminHref('collections/posts'), label: 'Posts', note: 'catch-all' },
-    { href: adminHref('settings'), label: 'Settings', note: 'catch-all' },
+    { href: resolve('/'), label: 'Dashboard' },
+    { href: resolve('/about'), label: 'About' },
+    { href: resolve('/[...rest]', { rest: 'collections/posts' }), label: 'Posts', note: 'catch-all' },
+    { href: resolve('/[...rest]', { rest: 'settings' }), label: 'Settings', note: 'catch-all' },
   ];
+
+  // During SSR `resolve()` returns relative hrefs (`./about`), so compare resolved pathnames.
+  const isCurrent = (href: string) => new URL(href, page.url.href).pathname === page.url.pathname;
 </script>
 
 <div class="kb-admin">
   <nav>
     <strong>kitbase</strong>
     {#each links as link (link.href)}
-      <a href={link.href} aria-current={page.url.pathname === link.href ? 'page' : undefined}>
+      <a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
         {link.label}
         {#if link.note}<small>{link.note}</small>{/if}
       </a>

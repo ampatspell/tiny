@@ -1,6 +1,4 @@
 import { adminBase } from 'virtual:kitbase/client';
 
+/** Where the admin is mounted: `''` standalone, e.g. `'/_admin'` when embedded. For links use `resolve()` from `$app/paths`. */
 export { adminBase };
-
-/** Absolute href for an admin path, wherever the admin is mounted. */
-export const adminHref = (path = '') => `${adminBase}/${path.replace(/^\/+/, '')}`.replace(/\/$/, '') || '/';

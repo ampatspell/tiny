@@ -27,6 +27,9 @@ export interface KitbaseOptions {
 const ADMIN_PACKAGE = '@kitbase/admin';
 const CLIENT_ID = 'virtual:kitbase/client';
 const RESOLVED_CLIENT_ID = '\0' + CLIENT_ID;
+const APP_PATHS = '$app/paths';
+const RESOLVED_ADMIN_PATHS = '\0kitbase:admin-paths';
+const KIT_APP_PATHS = /[\\/]@sveltejs[\\/]kit[\\/]src[\\/]runtime[\\/]app[\\/]paths(?:[\\/]index\.js)?$/;
 
 export function kitbase(options: KitbaseOptions = {}): Plugin {
   // import.meta.glob inside a virtual module must use root-relative ("/…") patterns.
@@ -76,6 +79,16 @@ export function kitbase(options: KitbaseOptions = {}): Plugin {
 
     resolveId(id, importer) {
       if (id === CLIENT_ID) return RESOLVED_CLIENT_ID;
+      // Admin code writes `resolve('/about')` against its own route ids; when embedded,
+      // give it a `$app/paths` whose `resolve` prefixes the mount point.
+      // (SvelteKit aliases `$app/paths` to its runtime before plugins see it, so match both)
+      if (
+        (id === APP_PATHS || KIT_APP_PATHS.test(id)) &&
+        mount &&
+        importer?.split('?', 1)[0].startsWith(mount.pkg + path.sep)
+      ) {
+        return RESOLVED_ADMIN_PATHS;
+      }
       return toVirtual(id, importer);
     },
 
@@ -84,6 +97,18 @@ export function kitbase(options: KitbaseOptions = {}): Plugin {
         return [
           `export const adminBase = ${JSON.stringify(adminBase)};`,
           `export const widgets = import.meta.glob(${JSON.stringify(`${dir}/widgets/*.svelte`)});`,
+          '',
+        ].join('\n');
+      }
+      if (id === RESOLVED_ADMIN_PATHS) {
+        return [
+          `import { resolve as resolveRoute } from ${JSON.stringify(APP_PATHS)};`,
+          `export * from ${JSON.stringify(APP_PATHS)};`,
+          `const mount = ${JSON.stringify(adminBase)};`,
+          '/** `resolve()` for admin route ids/paths (`/about`), mounted under the admin route. */',
+          'export function resolve(id, ...rest) {',
+          "  return resolveRoute(/^\\/(?=$|[?#])/.test(id) ? mount + id.slice(1) : mount + id, ...rest);",
+          '}',
           '',
         ].join('\n');
       }
@@ -160,7 +185,7 @@ function* walk(dir: string): Generator<string> {
  */
 function registerRoutes(root: string, options: KitbaseOptions) {
   const files: Record<string, string> = {};
-  let mount: { source: string; target: string } | undefined;
+  let mount: { pkg: string; source: string; target: string } | undefined;
 
   if (options.admin) {
     const source = adminRoutesDir(root);
@@ -168,7 +193,7 @@ function registerRoutes(root: string, options: KitbaseOptions) {
       path.resolve(root, options.routes ?? 'src/routes'),
       ...normalizeBase(options.admin.route).split('/').filter(Boolean),
     );
-    mount = { source, target };
+    mount = { pkg: adminPackageDir(root), source, target };
 
     for (const file of walk(source)) {
       if (!ROUTE_FILE.test(path.basename(file))) continue;

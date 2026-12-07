@@ -22,8 +22,12 @@ npm run check       # svelte-check both apps
 ## How embedding works
 
 - The admin is a regular SvelteKit app: `src/routes/+layout.svelte`, `+page.svelte` (dashboard),
-  `about/+page.svelte` and the `[...rest]` catch-all. It links with `adminHref()` from `#lib/paths.ts`
-  (`adminBase` comes from `virtual:kitbase/client`: `''` standalone, `'/_admin'` embedded).
+  `about/+page.svelte` and the `[...rest]` catch-all. It links with plain `resolve()` from
+  `$app/paths` using its own route ids (`resolve('/about')`), type-checked against its own routes.
+  When embedded, the plugin redirects `$app/paths` imports *from the admin package* to a wrapper
+  whose `resolve` prefixes the mount point (`/about` → `/_admin/about`); everything else in
+  `$app/paths` is re-exported unchanged, and the host's own code is unaffected. (`adminBase` from
+  `virtual:kitbase/client` is `''` standalone, `'/_admin'` embedded.)
 - `kitbase({ admin: { route: '/_admin' } })` mirrors the admin's `src/routes` tree into the host as
   **virtual** files under `src/routes/_admin/` — nothing is written to disk. Each virtual file wraps
   the real one (`<Component {...props} />`, or `export *` for `.ts`), so SvelteKit sees host-local

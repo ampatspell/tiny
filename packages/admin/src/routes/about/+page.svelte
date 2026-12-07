@@ -62,7 +62,4 @@
   .error {
     color: #c0392b;
   }
-  .muted {
-    color: #8e8e93;
-  }
 </style>
