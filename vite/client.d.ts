@@ -18,3 +18,16 @@ declare module 'virtual:tiny/client' {
   /** Dashboard widgets from `<dir>/widgets/*.svelte`, keyed by root-relative path. */
   export const widgets: Record<string, LazyComponent>;
 }
+
+declare module 'virtual:tiny/server' {
+  // Kysely's `Migration`, without depending on kysely here
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  interface Migration {
+    up(db: any): Promise<void>;
+    down?(db: any): Promise<void>;
+  }
+  /* eslint-enable @typescript-eslint/no-explicit-any */
+
+  /** The app's migrations from `<dir>/migrations/*.ts`, keyed by file name without extension. */
+  export const migrations: Record<string, Migration>;
+}

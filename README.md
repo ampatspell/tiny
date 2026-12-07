@@ -5,6 +5,7 @@ PocketBase-style backend embedded into a SvelteKit app via a Vite plugin.
 ```
 ./
   vite/        @tiny/vite   – Vite plugin: virtual modules, virtual admin routes
+  server/      @tiny/server – server-side core: database (Kysely), auth, … (empty for now)
   cli/         @tiny/cli    – `tiny` command-line tool, runnable from the playground
   admin/       @tiny/admin  – admin UI; a runnable SvelteKit app *and* a packaged library
   playground/  playground      – host SvelteKit app with the admin embedded at /_admin
@@ -14,7 +15,7 @@ PocketBase-style backend embedded into a SvelteKit app via a Vite plugin.
 
 ```sh
 npm install
-npm run dev         # build libs, then watch vite + cli + admin and run the playground (http://localhost:5173)
+npm run dev         # build libs, then watch vite + server + cli + admin and run the playground (http://localhost:5173)
 npm run dev:admin   # admin as a standalone app (http://localhost:5174)
 npm run build       # build everything
 npm run check       # build libs, then type-check every package (svelte-check / tsc)
@@ -57,13 +58,31 @@ npm run flc         # format, check, lint — also available in each package
 - In production with adapter-node, set `ORIGIN` or commands are rejected as cross-site.
 - The plugin adds the admin package's real directory to `server.fs.allow`, so the browser can
   load its modules in dev when the package is linked from a workspace.
-- The admin's server side lives in `@tiny/admin/server`: `createTiny()` returns `{ handle }` (for now a no-op),
+- The admin's server side lives in `@tiny/admin/server`: `await createTiny()` resolves to `{ handle }` (for now a no-op),
   called from `src/hooks.server.ts`:
   - standalone: [admin/src/hooks.server.ts](admin/src/hooks.server.ts);
   - embedded: an app with no `src/hooks.server.{ts,js}` gets a **virtual** one from the plugin
-    (`export const handle = createTiny().handle`, roughly). An app with its own hooks calls it
-    itself, e.g. `export const handle = sequence(createTiny().handle, myHandle)`.
-- Types for the virtual module: `/// <reference types="@tiny/vite/client" />` in `src/app.d.ts`.
+    (`export const handle = (await createTiny()).handle`, roughly). An app with its own hooks calls it
+    itself, e.g. `export const handle = sequence((await createTiny()).handle, myHandle)`.
+- `createTiny()` calls `createTinyServer()` from `@tiny/server` with:
+  - `directory`: where the database lives, `.local` in the working directory (the app's root in
+    dev, wherever `node build` runs in production; git-ignored);
+  - `migrations`: the app's `src/tiny/migrations/*.ts`, keyed by file name, from the server-only
+    `virtual:tiny/server` (`import.meta.glob`, so they are bundled into the build). The server adds
+    its own (users, files, …) from [server/src/migrations](server/src/migrations/index.ts).
+    `createTinyServer()` (async) opens `db` (Kysely over better-sqlite3,
+    `<directory>/database.sqlite`) and runs pending migrations with a Kysely `Migrator`. Both are
+    async, so hooks use top-level `await`; a failed migration stops the server from starting.
+  - The plugin keeps `@tiny/server` external in SSR (`ssr.external`): better-sqlite3's native
+    binding can't be bundled.
+- `npm run tiny` (in the playground; `tiny` in an app) picks a command from a menu; `tiny <command>`
+  runs one directly. `npm run tiny migrate` runs pending migrations without
+  starting the app: it loads `virtual:tiny/server` through the app's own Vite config (nothing
+  listens) and calls `createTinyServer()` with the same `.local`.
+- `tiny db` opens `.local/database.sqlite` in [litecli](https://litecli.com), run with `uvx litecli`
+  (litecli is downloaded on first use, not installed). Without `uvx` it falls back to `sqlite3`;
+  with neither, it asks you to install [uv](https://docs.astral.sh/uv/).
+- Types for the virtual modules: `/// <reference types="@tiny/vite/client" />` in `src/app.d.ts`.
 
 ## SvelteKit 3 notes
 

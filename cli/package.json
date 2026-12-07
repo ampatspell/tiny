@@ -18,10 +18,15 @@
     "flc": "npm run format && npm run check && npm run lint"
   },
   "dependencies": {
-    "@clack/prompts": "^1.9.0"
+    "@clack/prompts": "^1.9.0",
+    "@tiny/server": "^0.0.1"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vite": "^8.4.1"
+  },
+  "peerDependencies": {
+    "vite": "^8.0.0"
   }
 }

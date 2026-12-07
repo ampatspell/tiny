@@ -4,14 +4,15 @@
   "type": "module",
   "workspaces": [
     "vite",
+    "server",
     "cli",
     "admin",
     "playground"
   ],
   "scripts": {
-    "build:libs": "npm run build -w @tiny/vite && npm run build -w @tiny/cli && npm run build -w @tiny/admin",
+    "build:libs": "npm run build -w @tiny/vite && npm run build -w @tiny/server && npm run build -w @tiny/cli && npm run build -w @tiny/admin",
     "build": "npm run build:libs && npm run build -w playground",
-    "dev": "npm run build:libs && concurrently -k -n vite,cli,admin,playground -c blue,yellow,magenta,green \"npm run watch -w @tiny/vite\" \"npm run watch -w @tiny/cli\" \"npm run watch -w @tiny/admin\" \"npm run dev -w playground\"",
+    "dev": "npm run build:libs && concurrently -k -n vite,server,cli,admin,playground -c blue,cyan,yellow,magenta,green \"npm run watch -w @tiny/vite\" \"npm run watch -w @tiny/server\" \"npm run watch -w @tiny/cli\" \"npm run watch -w @tiny/admin\" \"npm run dev -w playground\"",
     "dev:admin": "npm run build -w @tiny/vite && npm run dev -w @tiny/admin",
     "check": "npm run build:libs && npm run check --workspaces",
     "format": "prettier --write .",
@@ -30,5 +31,13 @@
     "prettier-plugin-svelte": "^4.2.0",
     "sass-embedded": "^1.108.2",
     "typescript-eslint": "^8.75.0"
+  },
+  "allowScripts": {
+    "better-sqlite3@13.2.0": true
+  },
+  "overrides": {
+    "kysely-codegen": {
+      "better-sqlite3": "^13.2.0"
+    }
   }
 }

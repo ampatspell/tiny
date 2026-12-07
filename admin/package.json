@@ -73,6 +73,7 @@
     "vite": "^8.4.1"
   },
   "dependencies": {
+    "@tiny/server": "^0.0.1",
     "google-fonts-helper": "^3.7.4"
   }
 }

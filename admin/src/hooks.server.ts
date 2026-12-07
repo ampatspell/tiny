@@ -2,6 +2,6 @@
 // provided by `@tiny/vite`) calls `createTiny()` instead.
 import { createTiny } from '#lib/server/index.ts';
 
-const tiny = createTiny();
+const tiny = await createTiny();
 
 export const handle = tiny.handle;

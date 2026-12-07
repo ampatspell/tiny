@@ -28,6 +28,8 @@ export interface TinyOptions {
 }
 
 const ADMIN_PACKAGE = '@tiny/admin';
+/** The admin's server-side core; loaded from node_modules, never bundled (native better-sqlite3). */
+const SERVER_PACKAGE = '@tiny/server';
 /** Route the admin is mounted at. */
 const ADMIN_ROUTE = '/_admin';
 /** Component the app's root layout is wrapped in. */
@@ -42,6 +44,9 @@ const HOOKS_EXTENSIONS = ['.ts', '.js'];
 const EXTENSIONS_DIR = '/src/tiny';
 const CLIENT_ID = 'virtual:tiny/client';
 const RESOLVED_CLIENT_ID = '\0' + CLIENT_ID;
+/** Server-only virtual module with the app's migrations (`migrations/*.ts`). */
+const SERVER_ID = 'virtual:tiny/server';
+const RESOLVED_SERVER_ID = '\0' + SERVER_ID;
 const APP_PATHS = '$app/paths';
 const RESOLVED_ADMIN_PATHS = '\0tiny:admin-paths';
 const KIT_APP_PATHS = /[\\/]@sveltejs[\\/]kit[\\/]src[\\/]runtime[\\/]app[\\/]paths(?:[\\/]index\.js)?$/;
@@ -86,7 +91,7 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
         // The admin ships uncompiled source that imports our virtual modules, so the
         // host app's Vite must process it (no pre-bundling, no externalizing in SSR).
         optimizeDeps: { exclude: [ADMIN_PACKAGE] },
-        ssr: { noExternal: [ADMIN_PACKAGE] },
+        ssr: { noExternal: [ADMIN_PACKAGE], external: [SERVER_PACKAGE] },
         // SvelteKit sets an explicit `server.fs.allow`; the browser must be able to load
         // the admin's files from wherever the package really lives (e.g. a linked workspace).
         ...(mount && { server: { fs: { allow: [adminPackageDir(root)] } } }),
@@ -95,6 +100,7 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
 
     resolveId(id, importer) {
       if (id === CLIENT_ID) return RESOLVED_CLIENT_ID;
+      if (id === SERVER_ID) return RESOLVED_SERVER_ID;
       // Admin code writes `resolve('/about')` against its own route ids; when embedded,
       // give it a `$app/paths` whose `resolve` prefixes the mount point.
       // (SvelteKit aliases `$app/paths` to its runtime before plugins see it, so match both)
@@ -115,6 +121,17 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
           `export const embedded = ${JSON.stringify(options.admin)};`,
           // import.meta.glob inside a virtual module must use root-relative ("/…") patterns.
           `export const widgets = import.meta.glob(${JSON.stringify(`${EXTENSIONS_DIR}/widgets/*.svelte`)});`,
+          '',
+        ].join('\n');
+      }
+      if (id === RESOLVED_SERVER_ID) {
+        return [
+          // Bundled, so they are there in production too (the build has no `src/`).
+          `const modules = import.meta.glob(${JSON.stringify(`${EXTENSIONS_DIR}/migrations/*.ts`)}, { eager: true });`,
+          "/** The app's migrations, keyed by file name without extension. */",
+          'export const migrations = Object.fromEntries(',
+          "  Object.entries(modules).map(([file, migration]) => [file.slice(file.lastIndexOf('/') + 1, -'.ts'.length), migration]),",
+          ');',
           '',
         ].join('\n');
       }
@@ -256,7 +273,7 @@ function registerVirtualFiles(root: string, options: TinyOptions) {
       files[entry + '.ts'] = [
         `import { createTiny } from ${JSON.stringify(SERVER_MODULE)};`,
         '',
-        'const tiny = createTiny();',
+        'const tiny = await createTiny();',
         '',
         'export const handle = tiny.handle;',
         '',
