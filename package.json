@@ -12,9 +12,21 @@
     "build": "npm run build:libs && npm run build -w playground",
     "dev": "npm run build:libs && concurrently -k -n vite,admin,playground -c blue,magenta,green \"npm run watch -w @kitbase/vite\" \"npm run watch -w @kitbase/admin\" \"npm run dev -w playground\"",
     "dev:admin": "npm run build -w @kitbase/vite && npm run dev -w @kitbase/admin",
-    "check": "npm run build:libs && npm run check -w @kitbase/admin && npm run check -w playground"
+    "check": "npm run build:libs && npm run check --workspaces",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "flc": "npm run format && npm run check && npm run lint"
   },
   "devDependencies": {
-    "concurrently": "^10.1.0"
+    "@eslint/js": "^10.0.1",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-svelte": "^3.24.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "prettier-plugin-svelte": "^4.2.0",
+    "typescript-eslint": "^8.75.0"
   }
 }

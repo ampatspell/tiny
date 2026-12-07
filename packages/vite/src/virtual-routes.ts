@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- the fs patches wrap node:fs's overloaded signatures */
 /**
  * Virtual route files for SvelteKit.
  *
@@ -79,10 +80,24 @@ function isVirtualDir(p: string) {
 function fakeStats(isDir: boolean, size = 0): fs.Stats {
   const now = new Date();
   return Object.assign(Object.create(fs.Stats.prototype), {
-    dev: 0, ino: 0, mode: isDir ? 0o40755 : 0o100644, nlink: 1, uid: 0, gid: 0, rdev: 0,
-    size, blksize: 4096, blocks: 0,
-    atimeMs: now.getTime(), mtimeMs: now.getTime(), ctimeMs: now.getTime(), birthtimeMs: now.getTime(),
-    atime: now, mtime: now, ctime: now, birthtime: now,
+    dev: 0,
+    ino: 0,
+    mode: isDir ? 0o40755 : 0o100644,
+    nlink: 1,
+    uid: 0,
+    gid: 0,
+    rdev: 0,
+    size,
+    blksize: 4096,
+    blocks: 0,
+    atimeMs: now.getTime(),
+    mtimeMs: now.getTime(),
+    ctimeMs: now.getTime(),
+    birthtimeMs: now.getTime(),
+    atime: now,
+    mtime: now,
+    ctime: now,
+    birthtime: now,
     isFile: () => !isDir,
     isDirectory: () => isDir,
     isSymbolicLink: () => false,

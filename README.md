@@ -16,7 +16,10 @@ npm install
 npm run dev         # build libs, then watch vite + admin and run the playground (http://localhost:5173)
 npm run dev:admin   # admin as a standalone app (http://localhost:5174)
 npm run build       # build everything
-npm run check       # svelte-check both apps
+npm run check       # build libs, then type-check every package (svelte-check / tsc)
+npm run format      # prettier --write (format:check to only check)
+npm run lint        # eslint (shared root eslint.config.js)
+npm run flc         # format, check, lint — also available in each package
 ```
 
 ## How embedding works
@@ -24,7 +27,7 @@ npm run check       # svelte-check both apps
 - The admin is a regular SvelteKit app: `src/routes/+layout.svelte`, `+page.svelte` (dashboard),
   `about/+page.svelte` and the `[...rest]` catch-all. It links with plain `resolve()` from
   `$app/paths` using its own route ids (`resolve('/about')`), type-checked against its own routes.
-  When embedded, the plugin redirects `$app/paths` imports *from the admin package* to a wrapper
+  When embedded, the plugin redirects `$app/paths` imports _from the admin package_ to a wrapper
   whose `resolve` prefixes the mount point (`/about` → `/_admin/about`); everything else in
   `$app/paths` is re-exported unchanged, and the host's own code is unaffected. (`adminBase` from
   `virtual:kitbase/client` is `''` standalone, `'/_admin'` embedded.)

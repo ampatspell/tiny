@@ -3,7 +3,10 @@
   import { widgets } from 'virtual:kitbase/client';
 
   const entries = Object.entries(widgets).map(([path, load]) => ({
-    name: path.split('/').pop()!.replace(/\.svelte$/, ''),
+    name: path
+      .split('/')
+      .pop()!
+      .replace(/\.svelte$/, ''),
     load,
   }));
 </script>

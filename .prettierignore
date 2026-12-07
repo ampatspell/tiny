@@ -1,0 +1,2 @@
+# also ignored: everything in .gitignore (node_modules, dist, build, .svelte-kit)
+package-lock.json

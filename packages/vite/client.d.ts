@@ -5,6 +5,8 @@
 declare module 'virtual:kitbase/client' {
   import type { Component } from 'svelte';
 
+  // widgets may take any props
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   type LazyComponent = () => Promise<{ default: Component<any> }>;
 
   /** Where the admin is mounted: `''` when standalone, e.g. `'/_admin'` when embedded. */

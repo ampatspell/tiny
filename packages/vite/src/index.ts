@@ -107,7 +107,7 @@ export function kitbase(options: KitbaseOptions = {}): Plugin {
           `const mount = ${JSON.stringify(adminBase)};`,
           '/** `resolve()` for admin route ids/paths (`/about`), mounted under the admin route. */',
           'export function resolve(id, ...rest) {',
-          "  return resolveRoute(/^\\/(?=$|[?#])/.test(id) ? mount + id.slice(1) : mount + id, ...rest);",
+          '  return resolveRoute(/^\\/(?=$|[?#])/.test(id) ? mount + id.slice(1) : mount + id, ...rest);',
           '}',
           '',
         ].join('\n');
@@ -120,8 +120,7 @@ export function kitbase(options: KitbaseOptions = {}): Plugin {
     configResolved(config) {
       if (!mount) return;
       const svelte = config.plugins.find((p) => p.name === 'vite-plugin-svelte:config') as
-        | (Plugin & { api?: { options?: { compilerOptions?: { experimental?: { async?: boolean } } } } })
-        | undefined;
+        (Plugin & { api?: { options?: { compilerOptions?: { experimental?: { async?: boolean } } } } }) | undefined;
       const options = svelte?.api?.options;
       if (options && !options.compilerOptions?.experimental?.async) {
         throw new Error(
