@@ -7,6 +7,7 @@
     "#lib/*": "./src/lib/*"
   },
   "scripts": {
+    "kitbase": "kitbase",
     "dev": "vite dev",
     "build": "vite build",
     "preview": "vite preview",
@@ -19,6 +20,7 @@
     "@kitbase/admin": "*"
   },
   "devDependencies": {
+    "@kitbase/cli": "*",
     "@kitbase/vite": "*",
     "@sveltejs/adapter-node": "^6.0.6",
     "@sveltejs/kit": "^3.5.0",
