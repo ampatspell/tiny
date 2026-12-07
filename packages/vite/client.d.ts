@@ -1,0 +1,15 @@
+// Ambient types for the virtual modules provided by `@kitbase/vite`.
+// Reference from an app's `src/app.d.ts`:
+//   /// <reference types="@kitbase/vite/client" />
+
+declare module 'virtual:kitbase/client' {
+  import type { Component } from 'svelte';
+
+  type LazyComponent = () => Promise<{ default: Component<any> }>;
+
+  /** Where the admin is mounted: `''` when standalone, e.g. `'/_admin'` when embedded. */
+  export const adminBase: string;
+
+  /** Dashboard widgets from `<dir>/widgets/*.svelte`, keyed by root-relative path. */
+  export const widgets: Record<string, LazyComponent>;
+}

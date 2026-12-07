@@ -1,0 +1,20 @@
+{
+  "name": "kitbase",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/vite",
+    "packages/admin",
+    "packages/playground"
+  ],
+  "scripts": {
+    "build:libs": "npm run build -w @kitbase/vite && npm run build -w @kitbase/admin",
+    "build": "npm run build:libs && npm run build -w playground",
+    "dev": "npm run build:libs && concurrently -k -n vite,admin,playground -c blue,magenta,green \"npm run watch -w @kitbase/vite\" \"npm run watch -w @kitbase/admin\" \"npm run dev -w playground\"",
+    "dev:admin": "npm run build -w @kitbase/vite && npm run dev -w @kitbase/admin",
+    "check": "npm run build:libs && npm run check -w @kitbase/admin && npm run check -w playground"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

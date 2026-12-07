@@ -1,0 +1,31 @@
+{
+  "name": "@kitbase/vite",
+  "version": "0.0.1",
+  "type": "module",
+  "files": [
+    "dist",
+    "client.d.ts"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./client.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "watch": "tsc -p tsconfig.json --watch --preserveWatchOutput"
+  },
+  "peerDependencies": {
+    "vite": "^8.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "svelte": "^5.60.2",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.1"
+  }
+}
