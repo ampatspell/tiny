@@ -17,5 +17,7 @@ const noop: Handle = ({ event, resolve }) => {
  *   export const handle = tiny.handle; // or sequence(tiny.handle, …)
  */
 export function createTiny(): Tiny {
-  return { handle: noop };
+  return {
+    handle: noop,
+  };
 }
