@@ -63,7 +63,8 @@ const real = {
 
 let installed = false;
 
-function realExists(p: string) {
+/** Whether a path exists on disk (not counting virtual files). */
+export function realExists(p: string) {
   return real.existsSync(p);
 }
 

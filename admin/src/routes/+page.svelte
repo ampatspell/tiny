@@ -1,6 +1,4 @@
 <script lang="ts">
 </script>
 
-<div class="page">
-Index
-</div>
+<div class="page">Admin</div>

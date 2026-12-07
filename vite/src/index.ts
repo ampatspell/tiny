@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { getVirtualFile, isVirtualFile, setVirtualFiles } from './virtual-routes.js';
+import { getVirtualFile, isVirtualFile, realExists, setVirtualFiles } from './virtual-routes.js';
+import { wrapLayout } from './wrap-layout.js';
 
 export interface TinyOptions {
   /**
@@ -13,6 +14,13 @@ export interface TinyOptions {
    */
   admin?: boolean;
   /**
+   * Wrap the app's root `+layout.svelte` in the admin's `hello.svelte`, so every page
+   * (the admin's included) renders inside it. The layout's source is rewritten as it
+   * is compiled; the file on disk is left alone. With no root layout, one is provided.
+   * @default the value of `admin`
+   */
+  layout?: boolean;
+  /**
    * The app's routes directory (SvelteKit's `files.routes`).
    * @default 'src/routes'
    */
@@ -22,6 +30,8 @@ export interface TinyOptions {
 const ADMIN_PACKAGE = '@tiny/admin';
 /** Route the admin is mounted at. */
 const ADMIN_ROUTE = '/_admin';
+/** Component the app's root layout is wrapped in. */
+const LAYOUT_WRAPPER = `${ADMIN_PACKAGE}/hello.svelte`;
 /** Root-relative directory with app-provided extensions (`widgets/*.svelte` → dashboard widgets). */
 const EXTENSIONS_DIR = '/src/tiny';
 const CLIENT_ID = 'virtual:tiny/client';
@@ -31,8 +41,10 @@ const RESOLVED_ADMIN_PATHS = '\0tiny:admin-paths';
 const KIT_APP_PATHS = /[\\/]@sveltejs[\\/]kit[\\/]src[\\/]runtime[\\/]app[\\/]paths(?:[\\/]index\.js)?$/;
 
 export function tiny(userOptions: TinyOptions = {}): Plugin {
-  const options = { ...userOptions, admin: userOptions.admin ?? true };
+  const admin = userOptions.admin ?? true;
+  const options = { ...userOptions, admin, layout: userOptions.layout ?? admin };
   let root = process.cwd();
+  const rootLayout = () => path.resolve(root, options.routes ?? 'src/routes', '+layout.svelte');
   const adminBase = options.admin ? ADMIN_ROUTE : '';
 
   // Register virtual routes right away: SvelteKit may scan routes before any
@@ -115,6 +127,12 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
       return getVirtualFile(id);
     },
 
+    transform(code, id) {
+      // The virtual layout (no root layout of the app's own) is already wrapped.
+      if (!options.layout || id.includes('?') || id !== rootLayout() || isVirtualFile(id)) return;
+      return wrapLayout(code, id, LAYOUT_WRAPPER);
+    },
+
     // The admin is compiled with the host's Svelte options and uses `await` in markup.
     configResolved(config) {
       if (!mount) return;
@@ -132,6 +150,15 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
     // Admin route files added/removed in dev: update the virtual mirror, then replay
     // the event for its virtual path so SvelteKit rescans its routes.
     configureServer(server) {
+      // A root layout created or deleted: drop or provide the virtual one, before
+      // SvelteKit handles the event and rescans.
+      if (options.layout) {
+        const onLayout = (file: string) => {
+          if (file === rootLayout()) mount = registerRoutes(root, options);
+        };
+        server.watcher.on('add', onLayout);
+        server.watcher.on('unlink', onLayout);
+      }
       if (!mount) return;
       server.watcher.add(mount.source);
       const onAddUnlink = (event: 'add' | 'unlink') => (file: string) => {
@@ -193,6 +220,24 @@ function registerRoutes(root: string, options: TinyOptions) {
       files[path.join(target, path.relative(source, file))] = file.endsWith('.svelte')
         ? `<script>\n  import Component from ${real};\n  let { children, ...props } = $props();\n</script>\n\n<Component {...props} {children} />\n`
         : `export * from ${real};\n`;
+    }
+  }
+
+  // No root layout of the app's own: provide one that renders its children in the wrapper.
+  if (options.layout) {
+    const layout = path.resolve(root, options.routes ?? 'src/routes', '+layout.svelte');
+    if (!realExists(layout)) {
+      files[layout] = [
+        '<script>',
+        `  import Wrapper from ${JSON.stringify(LAYOUT_WRAPPER)};`,
+        '  let { children } = $props();',
+        '</script>',
+        '',
+        '<Wrapper>',
+        '  {@render children()}',
+        '</Wrapper>',
+        '',
+      ].join('\n');
     }
   }
 

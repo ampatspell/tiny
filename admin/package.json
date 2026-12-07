@@ -17,9 +17,21 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./fonts.svelte": {
+      "types": "./dist/fonts.svelte.d.ts",
+      "svelte": "./dist/fonts.svelte"
+    },
+    "./hello.svelte": {
+      "types": "./dist/hello.svelte.d.ts",
+      "svelte": "./dist/hello.svelte"
+    },
     "./paths": {
       "types": "./dist/paths.d.ts",
       "default": "./dist/paths.js"
+    },
+    "./tiny.svelte": {
+      "types": "./dist/tiny.svelte.d.ts",
+      "svelte": "./dist/tiny.svelte"
     },
     "./package.json": "./package.json"
   },
@@ -51,5 +63,8 @@
     "svelte-check": "^4.7.9",
     "typescript": "^6.0.3",
     "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "google-fonts-helper": "^3.7.4"
   }
 }

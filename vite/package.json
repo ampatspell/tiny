@@ -23,7 +23,11 @@
     "lint": "eslint .",
     "flc": "npm run format && npm run check && npm run lint"
   },
+  "dependencies": {
+    "magic-string": "^1.4.5"
+  },
   "peerDependencies": {
+    "svelte": "^5.0.0",
     "vite": "^8.0.0"
   },
   "devDependencies": {
