@@ -18,7 +18,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "watch": "tsc -p tsconfig.json --watch --preserveWatchOutput",
-    "format": "prettier --write . --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
+    "format": "prettier --write . --ignore-path ../.gitignore --ignore-path ../.prettierignore",
     "check": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
     "flc": "npm run format && npm run check && npm run lint"

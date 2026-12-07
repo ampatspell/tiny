@@ -3,10 +3,10 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "packages/vite",
-    "packages/cli",
-    "packages/admin",
-    "packages/playground"
+    "vite",
+    "cli",
+    "admin",
+    "playground"
   ],
   "scripts": {
     "build:libs": "npm run build -w @kitbase/vite && npm run build -w @kitbase/cli && npm run build -w @kitbase/admin",

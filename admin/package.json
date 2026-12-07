@@ -26,7 +26,7 @@
     "build:app": "vite build",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "format": "prettier --write . --ignore-path ../../.gitignore --ignore-path ../../.prettierignore",
+    "format": "prettier --write . --ignore-path ../.gitignore --ignore-path ../.prettierignore",
     "lint": "eslint .",
     "flc": "npm run format && npm run check && npm run lint"
   },

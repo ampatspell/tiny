@@ -3,8 +3,9 @@
 PocketBase-style backend embedded into a SvelteKit app via a Vite plugin.
 
 ```
-packages/
+./
   vite/        @kitbase/vite   – Vite plugin: virtual modules, virtual admin routes
+  cli/         @kitbase/cli    – `kitbase` command-line tool, runnable from the playground
   admin/       @kitbase/admin  – admin UI; a runnable SvelteKit app *and* a packaged library
   playground/  playground      – host SvelteKit app with the admin embedded at /_admin
 ```
@@ -13,7 +14,7 @@ packages/
 
 ```sh
 npm install
-npm run dev         # build libs, then watch vite + admin and run the playground (http://localhost:5173)
+npm run dev         # build libs, then watch vite + cli + admin and run the playground (http://localhost:5173)
 npm run dev:admin   # admin as a standalone app (http://localhost:5174)
 npm run build       # build everything
 npm run check       # build libs, then type-check every package (svelte-check / tsc)
@@ -36,7 +37,7 @@ npm run flc         # format, check, lint — also available in each package
   the real one (`<Component {...props} />`, or `export *` for `.ts`), so SvelteKit sees host-local
   module ids while the code stays in `@kitbase/admin`. In dev, admin route files added/removed are
   picked up live. SvelteKit has no route-injection API and discovers routes with `fs`, so
-  [virtual-routes.ts](packages/vite/src/virtual-routes.ts) patches `fs` (only for registered paths)
+  [virtual-routes.ts](vite/src/virtual-routes.ts) patches `fs` (only for registered paths)
   to make them visible to Kit's route scan; the plugin's `resolveId`/`load` serve them to Vite.
   This relies on SvelteKit internals: re-test when upgrading Kit.
 - `@kitbase/admin` ships uncompiled `.svelte` (via `svelte-package`). The plugin marks it
@@ -45,7 +46,7 @@ npm run flc         # format, check, lint — also available in each package
   `src/kitbase/` directory (`widgets/*.svelte` → dashboard widgets). Extensions are compiled in
   the host build, so they can import the host's `#lib`, stores and styles.
 - Admin routes may use [remote functions](https://svelte.dev/docs/kit/remote-functions)
-  (e.g. [about.remote.ts](packages/admin/src/routes/about/about.remote.ts)). Kit registers them when
+  (e.g. [about.remote.ts](admin/src/routes/about/about.remote.ts)). Kit registers them when
   the server transforms them, so they work embedded too.
 - The admin uses `await` in components, and it is compiled with the host's Svelte options, so a
   host must enable both flags (the plugin fails the build with a clear message if `async` is off):
