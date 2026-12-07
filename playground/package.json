@@ -7,7 +7,7 @@
     "#lib/*": "./src/lib/*"
   },
   "scripts": {
-    "kitbase": "kitbase",
+    "tiny": "tiny",
     "dev": "vite dev",
     "build": "vite build",
     "preview": "vite preview",
@@ -17,11 +17,11 @@
     "flc": "npm run format && npm run check && npm run lint"
   },
   "dependencies": {
-    "@kitbase/admin": "*"
+    "@tiny/admin": "*"
   },
   "devDependencies": {
-    "@kitbase/cli": "*",
-    "@kitbase/vite": "*",
+    "@tiny/cli": "*",
+    "@tiny/vite": "*",
     "@sveltejs/adapter-node": "^6.0.6",
     "@sveltejs/kit": "^3.5.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",

@@ -1,4 +1,4 @@
-/// <reference types="@kitbase/vite/client" />
+/// <reference types="@tiny/vite/client" />
 
 // See https://svelte.dev/docs/kit/types#app.d.ts
 declare global {

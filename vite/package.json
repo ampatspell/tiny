@@ -1,5 +1,5 @@
 {
-  "name": "@kitbase/vite",
+  "name": "@tiny/vite",
   "version": "0.0.1",
   "type": "module",
   "files": [

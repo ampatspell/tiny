@@ -1,6 +1,6 @@
-<!-- Renders host-app widgets discovered by @kitbase/vite (`<dir>/widgets/*.svelte`). -->
+<!-- Renders host-app widgets discovered by @tiny/vite (`<dir>/widgets/*.svelte`). -->
 <script lang="ts">
-  import { widgets } from 'virtual:kitbase/client';
+  import { widgets } from 'virtual:tiny/client';
 
   const entries = Object.entries(widgets).map(([path, load]) => ({
     name: path

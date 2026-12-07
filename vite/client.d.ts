@@ -1,8 +1,8 @@
-// Ambient types for the virtual modules provided by `@kitbase/vite`.
+// Ambient types for the virtual modules provided by `@tiny/vite`.
 // Reference from an app's `src/app.d.ts`:
-//   /// <reference types="@kitbase/vite/client" />
+//   /// <reference types="@tiny/vite/client" />
 
-declare module 'virtual:kitbase/client' {
+declare module 'virtual:tiny/client' {
   import type { Component } from 'svelte';
 
   // widgets may take any props

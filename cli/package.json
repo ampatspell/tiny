@@ -1,5 +1,5 @@
 {
-  "name": "@kitbase/cli",
+  "name": "@tiny/cli",
   "version": "0.0.1",
   "type": "module",
   "files": [
@@ -7,7 +7,7 @@
     "dist"
   ],
   "bin": {
-    "kitbase": "./bin/kitbase.js"
+    "tiny": "./bin/tiny.js"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

@@ -1,4 +1,4 @@
 import { intro, outro } from '@clack/prompts';
 
-intro('kitbase');
+intro('tiny');
 outro('Hi!');

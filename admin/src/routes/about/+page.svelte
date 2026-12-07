@@ -4,7 +4,7 @@
 </script>
 
 <h1>About</h1>
-<p>kitbase admin — a regular SvelteKit route, mirrored into the host app by <code>@kitbase/vite</code>.</p>
+<p>tiny admin — a regular SvelteKit route, mirrored into the host app by <code>@tiny/vite</code>.</p>
 <RouteInfo />
 
 <section>

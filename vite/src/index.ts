@@ -4,11 +4,12 @@ import path from 'node:path';
 import type { Plugin } from 'vite';
 import { getVirtualFile, isVirtualFile, setVirtualFiles } from './virtual-routes.js';
 
-export interface KitbaseOptions {
+export interface TinyOptions {
   /**
    * Mount the admin UI at `/_admin`: the admin's own `src/routes` tree is mirrored
    * under it as virtual files (nothing is written into the app's `src/routes`).
-   * Omit to not mount the admin.
+   * Pass `false` to not mount the admin.
+   * @default true
    */
   admin?: boolean;
   /**
@@ -18,18 +19,19 @@ export interface KitbaseOptions {
   routes?: string;
 }
 
-const ADMIN_PACKAGE = '@kitbase/admin';
+const ADMIN_PACKAGE = '@tiny/admin';
 /** Route the admin is mounted at. */
 const ADMIN_ROUTE = '/_admin';
 /** Root-relative directory with app-provided extensions (`widgets/*.svelte` → dashboard widgets). */
-const EXTENSIONS_DIR = '/src/kitbase';
-const CLIENT_ID = 'virtual:kitbase/client';
+const EXTENSIONS_DIR = '/src/tiny';
+const CLIENT_ID = 'virtual:tiny/client';
 const RESOLVED_CLIENT_ID = '\0' + CLIENT_ID;
 const APP_PATHS = '$app/paths';
-const RESOLVED_ADMIN_PATHS = '\0kitbase:admin-paths';
+const RESOLVED_ADMIN_PATHS = '\0tiny:admin-paths';
 const KIT_APP_PATHS = /[\\/]@sveltejs[\\/]kit[\\/]src[\\/]runtime[\\/]app[\\/]paths(?:[\\/]index\.js)?$/;
 
-export function kitbase(options: KitbaseOptions = {}): Plugin {
+export function tiny(userOptions: TinyOptions = {}): Plugin {
+  const options = { ...userOptions, admin: userOptions.admin ?? true };
   let root = process.cwd();
   const adminBase = options.admin ? ADMIN_ROUTE : '';
 
@@ -52,7 +54,7 @@ export function kitbase(options: KitbaseOptions = {}): Plugin {
   };
 
   return {
-    name: 'kitbase',
+    name: 'tiny',
     // Run before SvelteKit and vite-plugin-svelte so our resolve/load hooks win.
     enforce: 'pre',
 
@@ -121,7 +123,7 @@ export function kitbase(options: KitbaseOptions = {}): Plugin {
       const options = svelte?.api?.options;
       if (options && !options.compilerOptions?.experimental?.async) {
         throw new Error(
-          `[kitbase] ${ADMIN_PACKAGE} uses \`await\` in components: enable it in your SvelteKit config, ` +
+          `[tiny] ${ADMIN_PACKAGE} uses \`await\` in components: enable it in your SvelteKit config, ` +
             '`sveltekit({ compilerOptions: { experimental: { async: true } } })`',
         );
       }
@@ -169,9 +171,9 @@ function* walk(dir: string): Generator<string> {
 /**
  * Mirrors the admin's route tree under `<routes>/_admin/` as virtual files.
  * Each virtual file only wraps the real one, so module ids under `src/routes` stay
- * consistent for SvelteKit while the code lives in `@kitbase/admin`.
+ * consistent for SvelteKit while the code lives in `@tiny/admin`.
  */
-function registerRoutes(root: string, options: KitbaseOptions) {
+function registerRoutes(root: string, options: TinyOptions) {
   const files: Record<string, string> = {};
   let mount: { pkg: string; source: string; target: string } | undefined;
 

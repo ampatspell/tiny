@@ -1,5 +1,5 @@
 {
-  "name": "kitbase",
+  "name": "tiny",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -9,10 +9,10 @@
     "playground"
   ],
   "scripts": {
-    "build:libs": "npm run build -w @kitbase/vite && npm run build -w @kitbase/cli && npm run build -w @kitbase/admin",
+    "build:libs": "npm run build -w @tiny/vite && npm run build -w @tiny/cli && npm run build -w @tiny/admin",
     "build": "npm run build:libs && npm run build -w playground",
-    "dev": "npm run build:libs && concurrently -k -n vite,cli,admin,playground -c blue,yellow,magenta,green \"npm run watch -w @kitbase/vite\" \"npm run watch -w @kitbase/cli\" \"npm run watch -w @kitbase/admin\" \"npm run dev -w playground\"",
-    "dev:admin": "npm run build -w @kitbase/vite && npm run dev -w @kitbase/admin",
+    "dev": "npm run build:libs && concurrently -k -n vite,cli,admin,playground -c blue,yellow,magenta,green \"npm run watch -w @tiny/vite\" \"npm run watch -w @tiny/cli\" \"npm run watch -w @tiny/admin\" \"npm run dev -w playground\"",
+    "dev:admin": "npm run build -w @tiny/vite && npm run dev -w @tiny/admin",
     "check": "npm run build:libs && npm run check --workspaces",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

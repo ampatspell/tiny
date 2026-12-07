@@ -19,7 +19,7 @@
 
 <div class="kb-admin">
   <nav>
-    <strong>kitbase</strong>
+    <strong>tiny</strong>
     {#each links as link (link.href)}
       <a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
         {link.label}
