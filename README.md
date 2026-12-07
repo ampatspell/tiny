@@ -81,6 +81,15 @@ npm run flc         # format, check, lint — also available in each package
   runs one directly. `npm run tiny migrate` runs pending migrations without
   starting the app: it loads `virtual:tiny/server` through the app's own Vite config (nothing
   listens) and calls `createTinyServer()` with the same `.local`.
+- `tiny migration <description>` (or asked for) adds `src/tiny/migrations/<timestamp>_<description>.ts`
+  (UTC `YYYYMMDDHHMMSS`). Its `up` throws until written: a dev server runs new migrations as they
+  appear, and an empty one would be recorded as done.
+- Kysely types: `npm run types -w @tiny/admin` generates the server's tables (kysely-codegen on a
+  scratch database with only the server's migrations) into
+  [admin/src/lib/database.ts](admin/src/lib/database.ts), exported as `@tiny/admin/database`.
+  `tiny types` in an app migrates `.local` and generates only the app's own tables into
+  `src/tiny/database.ts`, whose `DB` extends the server's, so `Kysely<DB>` has both. Rerun after
+  adding migrations.
 - `tiny db` opens `.local/database.sqlite` in [litecli](https://litecli.com), run with `uvx litecli`
   (litecli is downloaded on first use, not installed). Without `uvx` it falls back to `sqlite3`;
   with neither, it asks you to install [uv](https://docs.astral.sh/uv/).

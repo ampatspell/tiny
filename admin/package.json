@@ -17,6 +17,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./database": {
+      "types": "./dist/database.d.ts",
+      "default": "./dist/database.js"
+    },
     "./env": {
       "types": "./dist/env.d.ts",
       "default": "./dist/env.js"
@@ -47,6 +51,7 @@
     "dev": "vite dev --port 5174",
     "build": "svelte-kit sync && svelte-package && node scripts/exports.ts && publint",
     "exports": "node scripts/exports.ts",
+    "types": "node scripts/types.ts",
     "watch": "svelte-kit sync && svelte-package --watch",
     "build:app": "vite build",
     "preview": "vite preview",
@@ -66,6 +71,7 @@
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tiny/vite": "*",
     "@types/node": "^24.19.4",
+    "kysely-codegen": "^0.20.0",
     "publint": "^0.3.25",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
@@ -74,6 +80,7 @@
   },
   "dependencies": {
     "@tiny/server": "^0.0.1",
-    "google-fonts-helper": "^3.7.4"
+    "google-fonts-helper": "^3.7.4",
+    "kysely": "^0.29.9"
   }
 }

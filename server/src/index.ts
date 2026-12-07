@@ -19,6 +19,8 @@ export interface TinyServerOptions {
   directory: string;
   /** The app's migrations, keyed by name. Run together with the server's own. */
   migrations: Record<string, Migration>;
+  /** Reports each migration run. @default console.log */
+  log?: (message: string) => void;
 }
 
 export interface TinyServer {
@@ -55,7 +57,8 @@ export async function createTinyServer(options: TinyServerOptions): Promise<Tiny
     const failed = results.find((result) => result.status === 'Error');
     throw new Error(`[tiny] Migration ${failed ? `"${failed.migrationName}" ` : ''}failed`, { cause: error });
   }
-  for (const result of results) console.log(`[tiny] migrated ${result.migrationName}`);
+  const log = options.log ?? console.log;
+  for (const result of results) log(`[tiny] migrated ${result.migrationName}`);
 
   return { directory, migrations, db, migrator };
 }
