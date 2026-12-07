@@ -33,7 +33,8 @@ npm run flc         # format, check, lint — also available in each package
   `$app/paths` is re-exported unchanged, and the host's own code is unaffected. (`adminBase` from
   `virtual:tiny/client` is `''` standalone, `'/_admin'` embedded; `embedded` is `false` / `true`,
   also exported from `@tiny/admin/env`.)
-- `tiny()` mirrors (by default; `tiny({ admin: false })` opts out) the admin's `src/routes` tree into the host as
+- `tiny()` mirrors (by default; `tiny({ admin: false })` opts out of embedding altogether: no mirrored
+  routes, layout wrapping or virtual hooks) the admin's `src/routes` tree into the host as
   **virtual** files under `src/routes/_admin/` — nothing is written to disk. Each virtual file wraps
   the real one (`<Component {...props} />`, or `export *` for `.ts`), so SvelteKit sees host-local
   module ids while the code stays in `@tiny/admin`. In dev, admin route files added/removed are
@@ -56,6 +57,12 @@ npm run flc         # format, check, lint — also available in each package
 - In production with adapter-node, set `ORIGIN` or commands are rejected as cross-site.
 - The plugin adds the admin package's real directory to `server.fs.allow`, so the browser can
   load its modules in dev when the package is linked from a workspace.
+- The admin's server side lives in `@tiny/admin/server`: `createTiny()` returns `{ handle }` (for now a no-op),
+  called from `src/hooks.server.ts`:
+  - standalone: [admin/src/hooks.server.ts](admin/src/hooks.server.ts);
+  - embedded: an app with no `src/hooks.server.{ts,js}` gets a **virtual** one from the plugin
+    (`export const handle = createTiny().handle`, roughly). An app with its own hooks calls it
+    itself, e.g. `export const handle = sequence(createTiny().handle, myHandle)`.
 - Types for the virtual module: `/// <reference types="@tiny/vite/client" />` in `src/app.d.ts`.
 
 ## SvelteKit 3 notes

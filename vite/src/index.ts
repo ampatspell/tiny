@@ -7,19 +7,19 @@ import { wrapLayout } from './wrap-layout.js';
 
 export interface TinyOptions {
   /**
-   * Mount the admin UI at `/_admin`: the admin's own `src/routes` tree is mirrored
-   * under it as virtual files (nothing is written into the app's `src/routes`).
-   * Pass `false` to not mount the admin.
+   * Embed the admin. Nothing is written into the app; all of it happens through virtual files
+   * and transforms:
+   * - the admin's own `src/routes` tree is mirrored under `/_admin`;
+   * - the app's root `+layout.svelte` is wrapped in the admin's `hello.svelte`, so every page
+   *   (the admin's included) renders inside it. With no root layout, one is provided;
+   * - with no `src/hooks.server.{ts,js}` of the app's own, one is provided that sets up the
+   *   admin's server side. An app with its own hooks calls `createTiny()` from
+   *   `@tiny/admin/server` itself.
+   *
+   * Pass `false` for none of it (e.g. the standalone admin).
    * @default true
    */
   admin?: boolean;
-  /**
-   * Wrap the app's root `+layout.svelte` in the admin's `hello.svelte`, so every page
-   * (the admin's included) renders inside it. The layout's source is rewritten as it
-   * is compiled; the file on disk is left alone. With no root layout, one is provided.
-   * @default the value of `admin`
-   */
-  layout?: boolean;
   /**
    * The app's routes directory (SvelteKit's `files.routes`).
    * @default 'src/routes'
@@ -32,6 +32,12 @@ const ADMIN_PACKAGE = '@tiny/admin';
 const ADMIN_ROUTE = '/_admin';
 /** Component the app's root layout is wrapped in. */
 const LAYOUT_WRAPPER = `${ADMIN_PACKAGE}/hello.svelte`;
+/** Module with the admin's server-side setup (`createTiny`). */
+const SERVER_MODULE = `${ADMIN_PACKAGE}/server`;
+/** Root-relative server hooks entry, without extension (SvelteKit's `files.hooks.server`). */
+const SERVER_HOOKS = 'src/hooks.server';
+/** Extensions SvelteKit looks for on the hooks entry (`moduleExtensions`). */
+const HOOKS_EXTENSIONS = ['.ts', '.js'];
 /** Root-relative directory with app-provided extensions (`widgets/*.svelte` → dashboard widgets). */
 const EXTENSIONS_DIR = '/src/tiny';
 const CLIENT_ID = 'virtual:tiny/client';
@@ -42,14 +48,14 @@ const KIT_APP_PATHS = /[\\/]@sveltejs[\\/]kit[\\/]src[\\/]runtime[\\/]app[\\/]pa
 
 export function tiny(userOptions: TinyOptions = {}): Plugin {
   const admin = userOptions.admin ?? true;
-  const options = { ...userOptions, admin, layout: userOptions.layout ?? admin };
+  const options = { ...userOptions, admin };
   let root = process.cwd();
   const rootLayout = () => path.resolve(root, options.routes ?? 'src/routes', '+layout.svelte');
   const adminBase = options.admin ? ADMIN_ROUTE : '';
 
   // Register virtual routes right away: SvelteKit may scan routes before any
   // plugin hook of ours runs (e.g. `svelte-kit sync`).
-  let mount = registerRoutes(root, options);
+  let mount = registerVirtualFiles(root, options);
 
   /** Maps an import specifier to a virtual route file, if it is one. */
   const toVirtual = (id: string, importer?: string) => {
@@ -74,7 +80,7 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
       const configured = path.resolve(config.root ?? process.cwd());
       if (configured !== root) {
         root = configured;
-        mount = registerRoutes(root, options);
+        mount = registerVirtualFiles(root, options);
       }
       return {
         // The admin ships uncompiled source that imports our virtual modules, so the
@@ -130,7 +136,7 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
 
     transform(code, id) {
       // The virtual layout (no root layout of the app's own) is already wrapped.
-      if (!options.layout || id.includes('?') || id !== rootLayout() || isVirtualFile(id)) return;
+      if (!options.admin || id.includes('?') || id !== rootLayout() || isVirtualFile(id)) return;
       return wrapLayout(code, id, LAYOUT_WRAPPER);
     },
 
@@ -148,23 +154,24 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
       }
     },
 
-    // Admin route files added/removed in dev: update the virtual mirror, then replay
-    // the event for its virtual path so SvelteKit rescans its routes.
     configureServer(server) {
-      // A root layout created or deleted: drop or provide the virtual one, before
-      // SvelteKit handles the event and rescans.
-      if (options.layout) {
-        const onLayout = (file: string) => {
-          if (file === rootLayout()) mount = registerRoutes(root, options);
-        };
-        server.watcher.on('add', onLayout);
-        server.watcher.on('unlink', onLayout);
-      }
       if (!mount) return;
+
+      // A root layout or server hooks file created or deleted: drop or provide the
+      // virtual one, before SvelteKit handles the event and rescans.
+      const hooks = path.resolve(root, SERVER_HOOKS);
+      const onFile = (file: string) => {
+        if (file === rootLayout() || file.startsWith(hooks)) mount = registerVirtualFiles(root, options);
+      };
+      server.watcher.on('add', onFile);
+      server.watcher.on('unlink', onFile);
+
+      // Admin route files added/removed: update the virtual mirror, then replay the
+      // event for its virtual path so SvelteKit rescans its routes.
       server.watcher.add(mount.source);
       const onAddUnlink = (event: 'add' | 'unlink') => (file: string) => {
         if (!mount || !file.startsWith(mount.source + path.sep)) return;
-        mount = registerRoutes(root, options);
+        mount = registerVirtualFiles(root, options);
         if (mount && path.basename(file).startsWith('+')) {
           server.watcher.emit(event, path.join(mount.target, path.relative(mount.source, file)));
         }
@@ -197,11 +204,13 @@ function* walk(dir: string): Generator<string> {
 }
 
 /**
- * Mirrors the admin's route tree under `<routes>/_admin/` as virtual files.
- * Each virtual file only wraps the real one, so module ids under `src/routes` stay
- * consistent for SvelteKit while the code lives in `@tiny/admin`.
+ * Registers the app's virtual files:
+ * - the admin's route tree, mirrored under `<routes>/_admin/`. Each virtual file only wraps
+ *   the real one, so module ids under `src/routes` stay consistent for SvelteKit while the
+ *   code lives in `@tiny/admin`;
+ * - a root `+layout.svelte` and `src/hooks.server.ts`, where the app has none of its own.
  */
-function registerRoutes(root: string, options: TinyOptions) {
+function registerVirtualFiles(root: string, options: TinyOptions) {
   const files: Record<string, string> = {};
   let mount: { pkg: string; source: string; target: string } | undefined;
 
@@ -222,10 +231,8 @@ function registerRoutes(root: string, options: TinyOptions) {
         ? `<script>\n  import Component from ${real};\n  let { children, ...props } = $props();\n</script>\n\n<Component {...props} {children} />\n`
         : `export * from ${real};\n`;
     }
-  }
 
-  // No root layout of the app's own: provide one that renders its children in the wrapper.
-  if (options.layout) {
+    // No root layout of the app's own: provide one that renders its children in the wrapper.
     const layout = path.resolve(root, options.routes ?? 'src/routes', '+layout.svelte');
     if (!realExists(layout)) {
       files[layout] = [
@@ -237,6 +244,21 @@ function registerRoutes(root: string, options: TinyOptions) {
         '<Wrapper>',
         '  {@render children()}',
         '</Wrapper>',
+        '',
+      ].join('\n');
+    }
+
+    // No server hooks of the app's own: provide ones that set up the admin's server side.
+    const entry = path.resolve(root, SERVER_HOOKS);
+    // SvelteKit accepts `hooks.server.ts` or a `hooks.server/index.ts` directory (any extension)
+    const candidates = HOOKS_EXTENSIONS.flatMap((ext) => [entry + ext, path.join(entry, 'index' + ext)]);
+    if (!candidates.some(realExists)) {
+      files[entry + '.ts'] = [
+        `import { createTiny } from ${JSON.stringify(SERVER_MODULE)};`,
+        '',
+        'const tiny = createTiny();',
+        '',
+        'export const handle = tiny.handle;',
         '',
       ].join('\n');
     }
