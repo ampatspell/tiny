@@ -1,0 +1,25 @@
+import { sql, type Kysely } from 'kysely';
+
+/** Users who sign in with email and password. */
+export async function up(db: Kysely<unknown>) {
+  await db.schema
+    .createTable('users')
+    // From `createId()`
+    .addColumn('id', 'text', (column) => column.primaryKey().notNull())
+    // Unique regardless of case: `Ann@example.com` and `ann@example.com` are the same user
+    .addColumn('email', 'text', (column) =>
+      column
+        .notNull()
+        .unique()
+        .modifyEnd(sql`collate nocase`),
+    )
+    /** The password's hash (with its algorithm and salt), never the password itself. */
+    .addColumn('password_hash', 'text', (column) => column.notNull())
+    .addColumn('created_at', 'text', (column) => column.notNull().defaultTo(sql`current_timestamp`))
+    .addColumn('updated_at', 'text', (column) => column.notNull().defaultTo(sql`current_timestamp`))
+    .execute();
+}
+
+export async function down(db: Kysely<unknown>) {
+  await db.schema.dropTable('users').execute();
+}

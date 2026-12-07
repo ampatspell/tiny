@@ -7,6 +7,7 @@ import path from 'node:path';
 import { migrations as serverMigrations } from './migrations/index.js';
 
 export type { Migration };
+export { createId } from './id.js';
 
 /** The database file in `directory`. */
 export function databaseFile(directory: string) {

@@ -69,7 +69,9 @@ npm run flc         # format, check, lint — also available in each package
     dev, wherever `node build` runs in production; git-ignored);
   - `migrations`: the app's `src/tiny/migrations/*.ts`, keyed by file name, from the server-only
     `virtual:tiny/server` (`import.meta.glob`, so they are bundled into the build). The server adds
-    its own (users, files, …) from [server/src/migrations](server/src/migrations/index.ts).
+    its own from [server/src/migrations](server/src/migrations/index.ts) (`users`, for email and
+    password sign-in). Migration files are named `<timestamp>_<description>.ts` (UTC,
+    `YYYYMMDDHHMMSS`), the server's and the app's alike; ids are Firestore-style, from `createId()`.
     `createTinyServer()` (async) opens `db` (Kysely over better-sqlite3,
     `<directory>/database.sqlite`) and runs pending migrations with a Kysely `Migrator`. Both are
     async, so hooks use top-level `await`; a failed migration stops the server from starting.
