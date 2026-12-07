@@ -1,9 +1,21 @@
 <script lang="ts">
+  import { embedded } from '#lib/env.ts';
+  import Hello from '#lib/hello.svelte';
   import Tiny from '#lib/tiny.svelte';
   import type { Snippet } from 'svelte';
   let { children }: { children: Snippet } = $props();
 </script>
 
-<Tiny>
-  {@render children()}
-</Tiny>
+{#snippet content()}
+  <Tiny>
+    {@render children()}
+  </Tiny>
+{/snippet}
+
+{#if embedded}
+  {@render content()}
+{:else}
+  <Hello>
+    {@render content()}
+  </Hello>
+{/if}

@@ -106,6 +106,7 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
       if (id === RESOLVED_CLIENT_ID) {
         return [
           `export const adminBase = ${JSON.stringify(adminBase)};`,
+          `export const embedded = ${JSON.stringify(options.admin)};`,
           // import.meta.glob inside a virtual module must use root-relative ("/…") patterns.
           `export const widgets = import.meta.glob(${JSON.stringify(`${EXTENSIONS_DIR}/widgets/*.svelte`)});`,
           '',

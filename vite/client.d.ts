@@ -12,6 +12,9 @@ declare module 'virtual:tiny/client' {
   /** Where the admin is mounted: `''` when standalone, e.g. `'/_admin'` when embedded. */
   export const adminBase: string;
 
+  /** `true` when the admin is mounted inside a host app, `false` when it runs standalone. */
+  export const embedded: boolean;
+
   /** Dashboard widgets from `<dir>/widgets/*.svelte`, keyed by root-relative path. */
   export const widgets: Record<string, LazyComponent>;
 }

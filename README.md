@@ -31,7 +31,8 @@ npm run flc         # format, check, lint — also available in each package
   When embedded, the plugin redirects `$app/paths` imports _from the admin package_ to a wrapper
   whose `resolve` prefixes the mount point (`/about` → `/_admin/about`); everything else in
   `$app/paths` is re-exported unchanged, and the host's own code is unaffected. (`adminBase` from
-  `virtual:tiny/client` is `''` standalone, `'/_admin'` embedded.)
+  `virtual:tiny/client` is `''` standalone, `'/_admin'` embedded; `embedded` is `false` / `true`,
+  also exported from `@tiny/admin/env`.)
 - `tiny()` mirrors (by default; `tiny({ admin: false })` opts out) the admin's `src/routes` tree into the host as
   **virtual** files under `src/routes/_admin/` — nothing is written to disk. Each virtual file wraps
   the real one (`<Component {...props} />`, or `export *` for `.ts`), so SvelteKit sees host-local
