@@ -5,10 +5,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [
-    kitbase({
-      dir: 'src/kitbase',
-      admin: { route: '/_admin' },
-    }),
+    kitbase({ admin: true }),
     sveltekit({
       adapter: adapter(),
       experimental: { remoteFunctions: true },

@@ -6,17 +6,11 @@ import { getVirtualFile, isVirtualFile, setVirtualFiles } from './virtual-routes
 
 export interface KitbaseOptions {
   /**
-   * Directory (relative to the project root) with app-provided extensions:
-   * `widgets/*.svelte` are rendered on the admin dashboard.
-   * @default 'src/kitbase'
-   */
-  dir?: string;
-  /**
-   * Mount the admin UI at this route: the admin's own `src/routes` tree is mirrored
+   * Mount the admin UI at `/_admin`: the admin's own `src/routes` tree is mirrored
    * under it as virtual files (nothing is written into the app's `src/routes`).
    * Omit to not mount the admin.
    */
-  admin?: { route: string };
+  admin?: boolean;
   /**
    * The app's routes directory (SvelteKit's `files.routes`).
    * @default 'src/routes'
@@ -25,6 +19,10 @@ export interface KitbaseOptions {
 }
 
 const ADMIN_PACKAGE = '@kitbase/admin';
+/** Route the admin is mounted at. */
+const ADMIN_ROUTE = '/_admin';
+/** Root-relative directory with app-provided extensions (`widgets/*.svelte` → dashboard widgets). */
+const EXTENSIONS_DIR = '/src/kitbase';
 const CLIENT_ID = 'virtual:kitbase/client';
 const RESOLVED_CLIENT_ID = '\0' + CLIENT_ID;
 const APP_PATHS = '$app/paths';
@@ -32,10 +30,8 @@ const RESOLVED_ADMIN_PATHS = '\0kitbase:admin-paths';
 const KIT_APP_PATHS = /[\\/]@sveltejs[\\/]kit[\\/]src[\\/]runtime[\\/]app[\\/]paths(?:[\\/]index\.js)?$/;
 
 export function kitbase(options: KitbaseOptions = {}): Plugin {
-  // import.meta.glob inside a virtual module must use root-relative ("/…") patterns.
-  const dir = '/' + (options.dir ?? 'src/kitbase').replace(/^\/+|\/+$/g, '');
   let root = process.cwd();
-  const adminBase = options.admin ? normalizeBase(options.admin.route) : '';
+  const adminBase = options.admin ? ADMIN_ROUTE : '';
 
   // Register virtual routes right away: SvelteKit may scan routes before any
   // plugin hook of ours runs (e.g. `svelte-kit sync`).
@@ -96,7 +92,8 @@ export function kitbase(options: KitbaseOptions = {}): Plugin {
       if (id === RESOLVED_CLIENT_ID) {
         return [
           `export const adminBase = ${JSON.stringify(adminBase)};`,
-          `export const widgets = import.meta.glob(${JSON.stringify(`${dir}/widgets/*.svelte`)});`,
+          // import.meta.glob inside a virtual module must use root-relative ("/…") patterns.
+          `export const widgets = import.meta.glob(${JSON.stringify(`${EXTENSIONS_DIR}/widgets/*.svelte`)});`,
           '',
         ].join('\n');
       }
@@ -148,14 +145,6 @@ export function kitbase(options: KitbaseOptions = {}): Plugin {
   };
 }
 
-function normalizeBase(route: string) {
-  const segments = route.split('/').filter(Boolean);
-  if (segments.length === 0) {
-    throw new Error('[kitbase] admin.route must not be "/"');
-  }
-  return '/' + segments.join('/');
-}
-
 /** The admin package's directory (real path), resolved from the host app. */
 function adminPackageDir(root: string) {
   const require = createRequire(path.join(root, 'package.json'));
@@ -178,7 +167,7 @@ function* walk(dir: string): Generator<string> {
 }
 
 /**
- * Mirrors the admin's route tree under `<routes>/<admin.route>/` as virtual files.
+ * Mirrors the admin's route tree under `<routes>/_admin/` as virtual files.
  * Each virtual file only wraps the real one, so module ids under `src/routes` stay
  * consistent for SvelteKit while the code lives in `@kitbase/admin`.
  */
@@ -190,7 +179,7 @@ function registerRoutes(root: string, options: KitbaseOptions) {
     const source = adminRoutesDir(root);
     const target = path.join(
       path.resolve(root, options.routes ?? 'src/routes'),
-      ...normalizeBase(options.admin.route).split('/').filter(Boolean),
+      ...ADMIN_ROUTE.split('/').filter(Boolean),
     );
     mount = { pkg: adminPackageDir(root), source, target };
 
