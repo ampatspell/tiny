@@ -1,8 +1,6 @@
 import { outro } from '@clack/prompts';
 import { serverTables } from '@tiny/server';
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { openAppDatabase, withApp } from '../app.js';
 
@@ -33,7 +31,6 @@ export async function types() {
     }
     const out = path.join(vite.config.root, TYPES_FILE);
     fs.writeFileSync(out, code + register());
-    format(vite.config.root, out);
     return out;
   });
   outro(`Generated ${path.relative(process.cwd(), out)}`);
@@ -53,16 +50,4 @@ function register() {
     '}',
     '',
   ].join('\n');
-}
-
-/** Formats `file` in the app's style, if it uses prettier; else leaves it as generated. */
-function format(root: string, file: string) {
-  let prettier;
-  try {
-    const require = createRequire(path.join(root, 'package.json'));
-    prettier = path.join(require.resolve('prettier/package.json'), '../bin/prettier.cjs');
-  } catch {
-    return;
-  }
-  execFileSync(process.execPath, [prettier, '--write', '--log-level=warn', file], { stdio: 'inherit' });
 }

@@ -1,7 +1,7 @@
 // The database: Kysely over better-sqlite3, its migrations (the server's own and the app's),
 // scaffolding new migrations, and generating Kysely types from the migrated schema.
 import SQLite from 'better-sqlite3';
-import { Kysely, SqliteDialect } from 'kysely';
+import { CamelCasePlugin, Kysely, ParseJSONResultsPlugin, SafeNullComparisonPlugin, SqliteDialect, sql } from 'kysely';
 import { Migrator, type Migration } from 'kysely/migration';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -75,7 +75,21 @@ export function createDatabase<T extends DB = DB>(options: DatabaseOptions = {})
   }
   const file = options.directory ? databaseFile(options.directory) : ':memory:';
   const migrations = { ...serverMigrations, ...options.migrations };
-  const db = new Kysely<T>({ dialect: new SqliteDialect({ database: new SQLite(file) }) });
+  const sqlite = new SQLite(file);
+  // Readers don't block the writer and vice versa (`memory` for an in-memory database)
+  sqlite.pragma('journal_mode = WAL');
+  // Safe with WAL: a power loss may lose the last commits, never corrupt the database
+  sqlite.pragma('synchronous = NORMAL');
+  // Off by default in SQLite
+  sqlite.pragma('foreign_keys = ON');
+  // Wait for a lock held by another connection (e.g. the CLI) instead of failing at once
+  sqlite.pragma('busy_timeout = 5000');
+  // Temporary tables and indices in memory
+  sqlite.pragma('temp_store = MEMORY');
+  const db = new Kysely<T>({
+    dialect: new SqliteDialect({ database: sqlite }),
+    plugins: [new CamelCasePlugin(), new ParseJSONResultsPlugin(), new SafeNullComparisonPlugin()],
+  });
   const migrator = new Migrator({ db, provider: { getMigrations: async () => migrations } });
 
   return {
@@ -128,6 +142,8 @@ export function createDatabase<T extends DB = DB>(options: DatabaseOptions = {})
     },
 
     async close() {
+      // Refreshes query planner statistics where they have gone stale; cheap
+      await sql`PRAGMA optimize`.execute(db);
       await db.destroy();
     },
   };

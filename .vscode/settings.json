@@ -3,5 +3,8 @@
   "search.exclude": {
     "**/node_modules": true,
     "**/dist": true
-  }
+  },
+  "cSpell.words": [
+    "Codegen"
+  ]
 }
