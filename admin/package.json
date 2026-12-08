@@ -165,6 +165,10 @@
       "types": "./dist/entities/layout.svelte.d.ts",
       "svelte": "./dist/entities/layout.svelte"
     },
+    "./entities/list/item.svelte": {
+      "types": "./dist/entities/list/item.svelte.d.ts",
+      "svelte": "./dist/entities/list/item.svelte"
+    },
     "./entities/list/layout.svelte": {
       "types": "./dist/entities/list/layout.svelte.d.ts",
       "svelte": "./dist/entities/list/layout.svelte"
