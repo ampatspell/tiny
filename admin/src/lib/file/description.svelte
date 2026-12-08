@@ -1,0 +1,20 @@
+<script lang="ts">
+  import TablerPhoto from '#lib/icons/tabler--photo.svelte';
+  import type { UniversalFile } from '../files.svelte.ts';
+  import { formatBytes } from '../utils/number.ts';
+  import Overlay from './overlay.svelte';
+
+  let {
+    file,
+    isBusy,
+  }: {
+    file: UniversalFile;
+    isBusy?: boolean;
+  } = $props();
+
+  let hover = $derived(file.isImage);
+  let label = $derived(`${file.name} (${formatBytes(file.size)})`);
+  let icon = TablerPhoto;
+</script>
+
+<Overlay {icon} {label} {hover} {isBusy} />

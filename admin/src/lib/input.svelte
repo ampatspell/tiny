@@ -1,0 +1,134 @@
+<script module lang="ts">
+  export type InputType = 'text' | 'textarea' | 'password';
+  export type InputAutocomplete = 'off' | 'email' | 'current-password' | 'new-password';
+</script>
+
+<script lang="ts">
+  let {
+    isDisabled,
+    isBusy,
+    type = 'text',
+    rows = 6,
+    value,
+    placeholder,
+    autofocus,
+    autocomplete = 'off',
+    onEnter,
+    onInput,
+    onBlur,
+  }: {
+    isDisabled?: boolean;
+    isBusy?: boolean;
+    type?: InputType;
+    rows?: number;
+    value: string | undefined;
+    placeholder?: string;
+    autofocus?: boolean;
+    autocomplete?: InputAutocomplete;
+    onEnter?: (value: string) => void;
+    onInput?: (value: string) => void;
+    onBlur?: (value: string) => void;
+  } = $props();
+
+  let multiline = $derived(type === 'textarea');
+
+  let initial: string | undefined;
+
+  let targetAsInput = (e: Event) => {
+    return e.target as HTMLInputElement;
+  };
+
+  let onkeyup = (e: KeyboardEvent) => {
+    let input = targetAsInput(e);
+    if (e.key === 'Enter') {
+      if (!multiline) {
+        onEnter?.(input.value);
+        input.blur();
+      }
+    } else if (e.key === 'Escape') {
+      let value = initial ?? '';
+      onInput?.(value);
+      input.value = value;
+      input.blur();
+    }
+  };
+
+  let onfocus = () => {
+    initial = value;
+  };
+
+  let onblur = (e: Event) => {
+    let input = targetAsInput(e);
+    onBlur?.(input.value);
+    input.value = value ?? initial ?? '';
+  };
+
+  let oninput = (e: Event) => {
+    let input = targetAsInput(e);
+    onInput?.(input.value);
+  };
+
+  let disabled = $derived(isDisabled);
+  let element = $state<HTMLTextAreaElement | HTMLInputElement>();
+
+  let id = $props.id();
+
+  $effect(() => {
+    if (autofocus) {
+      element?.focus();
+    }
+  });
+</script>
+
+{#if multiline}
+  <textarea
+    bind:this={element}
+    {id}
+    class="input textarea"
+    class:busy={isBusy}
+    {rows}
+    {placeholder}
+    {disabled}
+    {value}
+    {oninput}
+    {onkeyup}
+    {onfocus}
+    {onblur}></textarea>
+{:else}
+  <input
+    bind:this={element}
+    {id}
+    {type}
+    class="input"
+    class:busy={isBusy}
+    {placeholder}
+    {disabled}
+    {value}
+    {autocomplete}
+    autocorrect="off"
+    {oninput}
+    {onkeyup}
+    {onfocus}
+    {onblur}
+  />
+{/if}
+
+<style lang="scss">
+  .input {
+    width: 100%;
+    outline: none;
+    border: 1px solid var(--tiny-border-color-1);
+    padding: 5px 6px;
+    border-radius: 3px;
+    font-size: var(--tiny-font-size-medium);
+    &::placeholder {
+      color: var(--tiny-faded-color-1);
+    }
+    &.textarea {
+      resize: vertical;
+    }
+    &.busy {
+      pointer-events: none;
+    }
+  }
+</style>

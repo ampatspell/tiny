@@ -4,7 +4,5 @@
     "**/node_modules": true,
     "**/dist": true
   },
-  "cSpell.words": [
-    "Codegen"
-  ]
+  "cSpell.words": ["Codegen"]
 }
