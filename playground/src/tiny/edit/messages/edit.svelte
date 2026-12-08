@@ -1,11 +1,14 @@
 <script lang="ts">
-  import Json from '@tiny/admin/json.svelte';
-  import Section from '@tiny/admin/page/section.svelte';
+  import Form from '@tiny/admin/form/form.svelte';
+  import Content from '@tiny/admin/form/content/content.svelte';
+  import Fields from '@tiny/admin/form/content/fields.svelte';
   import type { MessagesEdit } from './index.svelte';
 
   let { edit }: { edit: MessagesEdit } = $props();
 </script>
 
-<Section title="Message">
-  <!-- <Json data={edit.data} /> -->
-</Section>
+<Form>
+  <Content>
+    <Fields field={edit.fields.record.message} />
+  </Content>
+</Form>

@@ -129,31 +129,4 @@ export class Fields<
   containsField(field: Field) {
     return this.all.includes(field);
   }
-
-  asEditable<O>(
-    opts: OptionsInput<O>,
-    meta?: {
-      name: string;
-      serialized?: (keyof O | 'isDirty' | 'isValid' | 'isTouched' | 'rollback')[];
-    },
-  ) {
-    type R = O & {
-      fields: InferFieldsRecordFromFactory<F>;
-      isDirty: boolean;
-      isValid: boolean;
-      isTouched: boolean;
-      rollback: () => void;
-    };
-    return options<Any>(
-      {
-        fields: getter(() => this.record),
-        isDirty: getter(() => this.isDirty),
-        isValid: getter(() => this.isValid),
-        isTouched: getter(() => this.isTouched),
-        rollback: () => this.rollback(),
-        ...opts,
-      },
-      meta,
-    ) as R;
-  }
 }
