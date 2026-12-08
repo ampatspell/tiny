@@ -1,10 +1,10 @@
 <script lang="ts">
   import Backend from '#lib/backend/backend.svelte';
-  import { setBackend } from '#lib/backend/context.svelte.ts';
-  import { equals } from '#lib/backend/navigation/model.svelte.ts';
-  import { entities } from '#lib/entities/registry.ts';
+  import { setBackend } from '#lib/backend/context.svelte.js';
+  import { equals } from '#lib/backend/navigation/model.svelte.js';
+  import { entities } from '#lib/entities/registry.js';
   import Floaters from '#lib/floating/floaters/floaters.svelte';
-  import { setFloaters } from '#lib/floating/floaters/model.svelte.ts';
+  import { setFloaters } from '#lib/floating/floaters/model.svelte.js';
   import LucideCat from '#lib/icons/lucide--cat.svelte';
   import TablerBalloon from '#lib/icons/tabler--balloon.svelte';
   import { resolve } from '$app/paths';

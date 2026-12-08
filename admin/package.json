@@ -14,603 +14,1211 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
+      "types": {
+        "source": "./src/lib/index.ts",
+        "default": "./dist/index.d.ts"
+      },
+      "source": "./src/lib/index.ts",
       "default": "./dist/index.js"
     },
     "./backend/backend.svelte": {
-      "types": "./dist/backend/backend.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/backend/backend.svelte",
+        "default": "./dist/backend/backend.svelte.d.ts"
+      },
+      "source": "./src/lib/backend/backend.svelte",
       "svelte": "./dist/backend/backend.svelte"
     },
     "./backend/context.svelte": {
-      "types": "./dist/backend/context.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/backend/context.svelte.ts",
+        "default": "./dist/backend/context.svelte.d.ts"
+      },
+      "source": "./src/lib/backend/context.svelte.ts",
       "default": "./dist/backend/context.svelte.js"
     },
     "./backend/navigation/item.svelte": {
-      "types": "./dist/backend/navigation/item.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/backend/navigation/item.svelte",
+        "default": "./dist/backend/navigation/item.svelte.d.ts"
+      },
+      "source": "./src/lib/backend/navigation/item.svelte",
       "svelte": "./dist/backend/navigation/item.svelte"
     },
     "./backend/navigation/model.svelte": {
-      "types": "./dist/backend/navigation/model.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/backend/navigation/model.svelte.ts",
+        "default": "./dist/backend/navigation/model.svelte.d.ts"
+      },
+      "source": "./src/lib/backend/navigation/model.svelte.ts",
       "default": "./dist/backend/navigation/model.svelte.js"
     },
     "./backend/navigation/navigation.svelte": {
-      "types": "./dist/backend/navigation/navigation.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/backend/navigation/navigation.svelte",
+        "default": "./dist/backend/navigation/navigation.svelte.d.ts"
+      },
+      "source": "./src/lib/backend/navigation/navigation.svelte",
       "svelte": "./dist/backend/navigation/navigation.svelte"
     },
     "./busy.svelte": {
-      "types": "./dist/busy.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/busy.svelte.ts",
+        "default": "./dist/busy.svelte.d.ts"
+      },
+      "source": "./src/lib/busy.svelte.ts",
       "default": "./dist/busy.svelte.js"
     },
     "./button/button.svelte": {
-      "types": "./dist/button/button.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/button/button.svelte",
+        "default": "./dist/button/button.svelte.d.ts"
+      },
+      "source": "./src/lib/button/button.svelte",
       "svelte": "./dist/button/button.svelte"
     },
     "./button/icon.svelte": {
-      "types": "./dist/button/icon.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/button/icon.svelte",
+        "default": "./dist/button/icon.svelte.d.ts"
+      },
+      "source": "./src/lib/button/icon.svelte",
       "svelte": "./dist/button/icon.svelte"
     },
     "./button/label.svelte": {
-      "types": "./dist/button/label.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/button/label.svelte",
+        "default": "./dist/button/label.svelte.d.ts"
+      },
+      "source": "./src/lib/button/label.svelte",
       "svelte": "./dist/button/label.svelte"
     },
     "./button/specific/busy.svelte": {
-      "types": "./dist/button/specific/busy.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/button/specific/busy.svelte",
+        "default": "./dist/button/specific/busy.svelte.d.ts"
+      },
+      "source": "./src/lib/button/specific/busy.svelte",
       "svelte": "./dist/button/specific/busy.svelte"
     },
     "./button/specific/public.svelte": {
-      "types": "./dist/button/specific/public.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/button/specific/public.svelte",
+        "default": "./dist/button/specific/public.svelte.d.ts"
+      },
+      "source": "./src/lib/button/specific/public.svelte",
       "svelte": "./dist/button/specific/public.svelte"
     },
     "./calendar/month/grid/content.svelte": {
-      "types": "./dist/calendar/month/grid/content.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/calendar/month/grid/content.svelte",
+        "default": "./dist/calendar/month/grid/content.svelte.d.ts"
+      },
+      "source": "./src/lib/calendar/month/grid/content.svelte",
       "svelte": "./dist/calendar/month/grid/content.svelte"
     },
     "./calendar/month/grid/pills/pill/label.svelte": {
-      "types": "./dist/calendar/month/grid/pills/pill/label.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/calendar/month/grid/pills/pill/label.svelte",
+        "default": "./dist/calendar/month/grid/pills/pill/label.svelte.d.ts"
+      },
+      "source": "./src/lib/calendar/month/grid/pills/pill/label.svelte",
       "svelte": "./dist/calendar/month/grid/pills/pill/label.svelte"
     },
     "./calendar/month/grid/pills/pill/pill.svelte": {
-      "types": "./dist/calendar/month/grid/pills/pill/pill.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/calendar/month/grid/pills/pill/pill.svelte",
+        "default": "./dist/calendar/month/grid/pills/pill/pill.svelte.d.ts"
+      },
+      "source": "./src/lib/calendar/month/grid/pills/pill/pill.svelte",
       "svelte": "./dist/calendar/month/grid/pills/pill/pill.svelte"
     },
     "./calendar/month/grid/pills/pills.svelte": {
-      "types": "./dist/calendar/month/grid/pills/pills.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/calendar/month/grid/pills/pills.svelte",
+        "default": "./dist/calendar/month/grid/pills/pills.svelte.d.ts"
+      },
+      "source": "./src/lib/calendar/month/grid/pills/pills.svelte",
       "svelte": "./dist/calendar/month/grid/pills/pills.svelte"
     },
     "./calendar/month/header.svelte": {
-      "types": "./dist/calendar/month/header.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/calendar/month/header.svelte",
+        "default": "./dist/calendar/month/header.svelte.d.ts"
+      },
+      "source": "./src/lib/calendar/month/header.svelte",
       "svelte": "./dist/calendar/month/header.svelte"
     },
     "./calendar/month/month.svelte": {
-      "types": "./dist/calendar/month/month.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/calendar/month/month.svelte.ts",
+        "default": "./dist/calendar/month/month.svelte.d.ts"
+      },
+      "source": "./src/lib/calendar/month/month.svelte.ts",
       "default": "./dist/calendar/month/month.svelte.js"
     },
     "./calendar/month/picker/content.svelte": {
-      "types": "./dist/calendar/month/picker/content.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/calendar/month/picker/content.svelte",
+        "default": "./dist/calendar/month/picker/content.svelte.d.ts"
+      },
+      "source": "./src/lib/calendar/month/picker/content.svelte",
       "svelte": "./dist/calendar/month/picker/content.svelte"
     },
     "./calendar/month/picker/month.svelte": {
-      "types": "./dist/calendar/month/picker/month.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/calendar/month/picker/month.svelte",
+        "default": "./dist/calendar/month/picker/month.svelte.d.ts"
+      },
+      "source": "./src/lib/calendar/month/picker/month.svelte",
       "svelte": "./dist/calendar/month/picker/month.svelte"
     },
     "./card.svelte": {
-      "types": "./dist/card.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/card.svelte",
+        "default": "./dist/card.svelte.d.ts"
+      },
+      "source": "./src/lib/card.svelte",
       "svelte": "./dist/card.svelte"
     },
     "./center.svelte": {
-      "types": "./dist/center.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/center.svelte",
+        "default": "./dist/center.svelte.d.ts"
+      },
+      "source": "./src/lib/center.svelte",
       "svelte": "./dist/center.svelte"
     },
     "./color.svelte": {
-      "types": "./dist/color.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/color.svelte",
+        "default": "./dist/color.svelte.d.ts"
+      },
+      "source": "./src/lib/color.svelte",
       "svelte": "./dist/color.svelte"
     },
     "./context.svelte": {
-      "types": "./dist/context.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/context.svelte.ts",
+        "default": "./dist/context.svelte.d.ts"
+      },
+      "source": "./src/lib/context.svelte.ts",
       "default": "./dist/context.svelte.js"
     },
     "./database": {
-      "types": "./dist/database.d.ts",
+      "types": {
+        "source": "./src/lib/database.ts",
+        "default": "./dist/database.d.ts"
+      },
+      "source": "./src/lib/database.ts",
       "default": "./dist/database.js"
     },
     "./date.svelte": {
-      "types": "./dist/date.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/date.svelte",
+        "default": "./dist/date.svelte.d.ts"
+      },
+      "source": "./src/lib/date.svelte",
       "svelte": "./dist/date.svelte"
     },
     "./dropdown/basic/content.svelte": {
-      "types": "./dist/dropdown/basic/content.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/dropdown/basic/content.svelte",
+        "default": "./dist/dropdown/basic/content.svelte.d.ts"
+      },
+      "source": "./src/lib/dropdown/basic/content.svelte",
       "svelte": "./dist/dropdown/basic/content.svelte"
     },
     "./dropdown/basic/dropdown.svelte": {
-      "types": "./dist/dropdown/basic/dropdown.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/dropdown/basic/dropdown.svelte",
+        "default": "./dist/dropdown/basic/dropdown.svelte.d.ts"
+      },
+      "source": "./src/lib/dropdown/basic/dropdown.svelte",
       "svelte": "./dist/dropdown/basic/dropdown.svelte"
     },
     "./dropdown/basic/item.svelte": {
-      "types": "./dist/dropdown/basic/item.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/dropdown/basic/item.svelte",
+        "default": "./dist/dropdown/basic/item.svelte.d.ts"
+      },
+      "source": "./src/lib/dropdown/basic/item.svelte",
       "svelte": "./dist/dropdown/basic/item.svelte"
     },
     "./dropdown/basic/items.svelte": {
-      "types": "./dist/dropdown/basic/items.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/dropdown/basic/items.svelte",
+        "default": "./dist/dropdown/basic/items.svelte.d.ts"
+      },
+      "source": "./src/lib/dropdown/basic/items.svelte",
       "svelte": "./dist/dropdown/basic/items.svelte"
     },
     "./dropdown/content/chevron.svelte": {
-      "types": "./dist/dropdown/content/chevron.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/dropdown/content/chevron.svelte",
+        "default": "./dist/dropdown/content/chevron.svelte.d.ts"
+      },
+      "source": "./src/lib/dropdown/content/chevron.svelte",
       "svelte": "./dist/dropdown/content/chevron.svelte"
     },
     "./dropdown/content/clickable.svelte": {
-      "types": "./dist/dropdown/content/clickable.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/dropdown/content/clickable.svelte",
+        "default": "./dist/dropdown/content/clickable.svelte.d.ts"
+      },
+      "source": "./src/lib/dropdown/content/clickable.svelte",
       "svelte": "./dist/dropdown/content/clickable.svelte"
     },
     "./dropdown/content/icon.svelte": {
-      "types": "./dist/dropdown/content/icon.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/dropdown/content/icon.svelte",
+        "default": "./dist/dropdown/content/icon.svelte.d.ts"
+      },
+      "source": "./src/lib/dropdown/content/icon.svelte",
       "svelte": "./dist/dropdown/content/icon.svelte"
     },
     "./dropdown/content/item.svelte": {
-      "types": "./dist/dropdown/content/item.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/dropdown/content/item.svelte",
+        "default": "./dist/dropdown/content/item.svelte.d.ts"
+      },
+      "source": "./src/lib/dropdown/content/item.svelte",
       "svelte": "./dist/dropdown/content/item.svelte"
     },
     "./dropdown/content/label.svelte": {
-      "types": "./dist/dropdown/content/label.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/dropdown/content/label.svelte",
+        "default": "./dist/dropdown/content/label.svelte.d.ts"
+      },
+      "source": "./src/lib/dropdown/content/label.svelte",
       "svelte": "./dist/dropdown/content/label.svelte"
     },
     "./entities/content/page.svelte": {
-      "types": "./dist/entities/content/page.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/entities/content/page.svelte",
+        "default": "./dist/entities/content/page.svelte.d.ts"
+      },
+      "source": "./src/lib/entities/content/page.svelte",
       "svelte": "./dist/entities/content/page.svelte"
     },
     "./entities/define": {
-      "types": "./dist/entities/define.d.ts",
+      "types": {
+        "source": "./src/lib/entities/define.ts",
+        "default": "./dist/entities/define.d.ts"
+      },
+      "source": "./src/lib/entities/define.ts",
       "default": "./dist/entities/define.js"
     },
+    "./entities/editor.svelte": {
+      "types": {
+        "source": "./src/lib/entities/editor.svelte.ts",
+        "default": "./dist/entities/editor.svelte.d.ts"
+      },
+      "source": "./src/lib/entities/editor.svelte.ts",
+      "default": "./dist/entities/editor.svelte.js"
+    },
     "./entities/entity.remote": {
-      "types": "./dist/entities/entity.remote.d.ts",
+      "types": {
+        "source": "./src/lib/entities/entity.remote.ts",
+        "default": "./dist/entities/entity.remote.d.ts"
+      },
+      "source": "./src/lib/entities/entity.remote.ts",
       "default": "./dist/entities/entity.remote.js"
     },
     "./entities/layout.svelte": {
-      "types": "./dist/entities/layout.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/entities/layout.svelte",
+        "default": "./dist/entities/layout.svelte.d.ts"
+      },
+      "source": "./src/lib/entities/layout.svelte",
       "svelte": "./dist/entities/layout.svelte"
     },
     "./entities/list/add.svelte": {
-      "types": "./dist/entities/list/add.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/entities/list/add.svelte",
+        "default": "./dist/entities/list/add.svelte.d.ts"
+      },
+      "source": "./src/lib/entities/list/add.svelte",
       "svelte": "./dist/entities/list/add.svelte"
     },
     "./entities/list/header.svelte": {
-      "types": "./dist/entities/list/header.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/entities/list/header.svelte",
+        "default": "./dist/entities/list/header.svelte.d.ts"
+      },
+      "source": "./src/lib/entities/list/header.svelte",
       "svelte": "./dist/entities/list/header.svelte"
     },
     "./entities/list/item.svelte": {
-      "types": "./dist/entities/list/item.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/entities/list/item.svelte",
+        "default": "./dist/entities/list/item.svelte.d.ts"
+      },
+      "source": "./src/lib/entities/list/item.svelte",
       "svelte": "./dist/entities/list/item.svelte"
     },
     "./entities/list/layout.svelte": {
-      "types": "./dist/entities/list/layout.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/entities/list/layout.svelte",
+        "default": "./dist/entities/list/layout.svelte.d.ts"
+      },
+      "source": "./src/lib/entities/list/layout.svelte",
       "svelte": "./dist/entities/list/layout.svelte"
     },
     "./entities/list/page.svelte": {
-      "types": "./dist/entities/list/page.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/entities/list/page.svelte",
+        "default": "./dist/entities/list/page.svelte.d.ts"
+      },
+      "source": "./src/lib/entities/list/page.svelte",
       "svelte": "./dist/entities/list/page.svelte"
     },
     "./entities/page.svelte": {
-      "types": "./dist/entities/page.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/entities/page.svelte",
+        "default": "./dist/entities/page.svelte.d.ts"
+      },
+      "source": "./src/lib/entities/page.svelte",
       "svelte": "./dist/entities/page.svelte"
     },
     "./entities/registry": {
-      "types": "./dist/entities/registry.d.ts",
+      "types": {
+        "source": "./src/lib/entities/registry.ts",
+        "default": "./dist/entities/registry.d.ts"
+      },
+      "source": "./src/lib/entities/registry.ts",
       "default": "./dist/entities/registry.js"
     },
     "./entities/single/page.svelte": {
-      "types": "./dist/entities/single/page.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/entities/single/page.svelte",
+        "default": "./dist/entities/single/page.svelte.d.ts"
+      },
+      "source": "./src/lib/entities/single/page.svelte",
       "svelte": "./dist/entities/single/page.svelte"
     },
     "./env": {
-      "types": "./dist/env.d.ts",
+      "types": {
+        "source": "./src/lib/env.ts",
+        "default": "./dist/env.d.ts"
+      },
+      "source": "./src/lib/env.ts",
       "default": "./dist/env.js"
     },
     "./error.svelte": {
-      "types": "./dist/error.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/error.svelte",
+        "default": "./dist/error.svelte.d.ts"
+      },
+      "source": "./src/lib/error.svelte",
       "svelte": "./dist/error.svelte"
     },
     "./fields/container.svelte": {
-      "types": "./dist/fields/container.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/container.svelte",
+        "default": "./dist/fields/container.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/container.svelte",
       "svelte": "./dist/fields/container.svelte"
     },
     "./fields/field.svelte": {
-      "types": "./dist/fields/field.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/field.svelte",
+        "default": "./dist/fields/field.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/field.svelte",
       "svelte": "./dist/fields/field.svelte"
     },
     "./fields/fields/-color.svelte": {
-      "types": "./dist/fields/fields/-color.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/fields/-color.svelte",
+        "default": "./dist/fields/fields/-color.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/fields/-color.svelte",
       "svelte": "./dist/fields/fields/-color.svelte"
     },
     "./fields/fields/-date.svelte": {
-      "types": "./dist/fields/fields/-date.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/fields/-date.svelte",
+        "default": "./dist/fields/fields/-date.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/fields/-date.svelte",
       "svelte": "./dist/fields/fields/-date.svelte"
     },
     "./fields/fields/-dropdown.svelte": {
-      "types": "./dist/fields/fields/-dropdown.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/fields/-dropdown.svelte",
+        "default": "./dist/fields/fields/-dropdown.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/fields/-dropdown.svelte",
       "svelte": "./dist/fields/fields/-dropdown.svelte"
     },
     "./fields/fields/-file.svelte": {
-      "types": "./dist/fields/fields/-file.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/fields/-file.svelte",
+        "default": "./dist/fields/fields/-file.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/fields/-file.svelte",
       "svelte": "./dist/fields/fields/-file.svelte"
     },
     "./fields/fields/-number.svelte": {
-      "types": "./dist/fields/fields/-number.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/fields/-number.svelte",
+        "default": "./dist/fields/fields/-number.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/fields/-number.svelte",
       "svelte": "./dist/fields/fields/-number.svelte"
     },
     "./fields/fields/-string.svelte": {
-      "types": "./dist/fields/fields/-string.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/fields/-string.svelte",
+        "default": "./dist/fields/fields/-string.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/fields/-string.svelte",
       "svelte": "./dist/fields/fields/-string.svelte"
     },
     "./fields/fields/array.svelte": {
-      "types": "./dist/fields/fields/array.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/fields/array.svelte.ts",
+        "default": "./dist/fields/fields/array.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/fields/array.svelte.ts",
       "default": "./dist/fields/fields/array.svelte.js"
     },
     "./fields/fields/color.svelte": {
-      "types": "./dist/fields/fields/color.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/fields/color.svelte.ts",
+        "default": "./dist/fields/fields/color.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/fields/color.svelte.ts",
       "default": "./dist/fields/fields/color.svelte.js"
     },
     "./fields/fields/date.svelte": {
-      "types": "./dist/fields/fields/date.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/fields/date.svelte.ts",
+        "default": "./dist/fields/fields/date.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/fields/date.svelte.ts",
       "default": "./dist/fields/fields/date.svelte.js"
     },
     "./fields/fields/dropdown.svelte": {
-      "types": "./dist/fields/fields/dropdown.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/fields/dropdown.svelte.ts",
+        "default": "./dist/fields/fields/dropdown.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/fields/dropdown.svelte.ts",
       "default": "./dist/fields/fields/dropdown.svelte.js"
     },
     "./fields/fields/file.svelte": {
-      "types": "./dist/fields/fields/file.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/fields/file.svelte.ts",
+        "default": "./dist/fields/fields/file.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/fields/file.svelte.ts",
       "default": "./dist/fields/fields/file.svelte.js"
     },
     "./fields/fields/number.svelte": {
-      "types": "./dist/fields/fields/number.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/fields/number.svelte.ts",
+        "default": "./dist/fields/fields/number.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/fields/number.svelte.ts",
       "default": "./dist/fields/fields/number.svelte.js"
     },
     "./fields/fields/string.svelte": {
-      "types": "./dist/fields/fields/string.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/fields/string.svelte.ts",
+        "default": "./dist/fields/fields/string.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/fields/string.svelte.ts",
       "default": "./dist/fields/fields/string.svelte.js"
     },
     "./fields/fields/value.svelte": {
-      "types": "./dist/fields/fields/value.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/fields/value.svelte.ts",
+        "default": "./dist/fields/fields/value.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/fields/value.svelte.ts",
       "default": "./dist/fields/fields/value.svelte.js"
     },
     "./fields/index.svelte": {
-      "types": "./dist/fields/index.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/index.svelte.ts",
+        "default": "./dist/fields/index.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/index.svelte.ts",
       "default": "./dist/fields/index.svelte.js"
     },
     "./fields/models/context.svelte": {
-      "types": "./dist/fields/models/context.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/models/context.svelte.ts",
+        "default": "./dist/fields/models/context.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/models/context.svelte.ts",
       "default": "./dist/fields/models/context.svelte.js"
     },
     "./fields/models/factory.svelte": {
-      "types": "./dist/fields/models/factory.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/models/factory.svelte.ts",
+        "default": "./dist/fields/models/factory.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/models/factory.svelte.ts",
       "default": "./dist/fields/models/factory.svelte.js"
     },
     "./fields/models/field-definition.svelte": {
-      "types": "./dist/fields/models/field-definition.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/models/field-definition.svelte.ts",
+        "default": "./dist/fields/models/field-definition.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/models/field-definition.svelte.ts",
       "default": "./dist/fields/models/field-definition.svelte.js"
     },
     "./fields/models/field.svelte": {
-      "types": "./dist/fields/models/field.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/models/field.svelte.ts",
+        "default": "./dist/fields/models/field.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/models/field.svelte.ts",
       "default": "./dist/fields/models/field.svelte.js"
     },
     "./fields/models/fields-definition.svelte": {
-      "types": "./dist/fields/models/fields-definition.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/models/fields-definition.svelte.ts",
+        "default": "./dist/fields/models/fields-definition.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/models/fields-definition.svelte.ts",
       "default": "./dist/fields/models/fields-definition.svelte.js"
     },
     "./fields/models/fields.svelte": {
-      "types": "./dist/fields/models/fields.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/models/fields.svelte.ts",
+        "default": "./dist/fields/models/fields.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/models/fields.svelte.ts",
       "default": "./dist/fields/models/fields.svelte.js"
     },
     "./fields/models/types.svelte": {
-      "types": "./dist/fields/models/types.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/models/types.svelte.ts",
+        "default": "./dist/fields/models/types.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/models/types.svelte.ts",
       "default": "./dist/fields/models/types.svelte.js"
     },
     "./fields/models/validator.svelte": {
-      "types": "./dist/fields/models/validator.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fields/models/validator.svelte.ts",
+        "default": "./dist/fields/models/validator.svelte.d.ts"
+      },
+      "source": "./src/lib/fields/models/validator.svelte.ts",
       "default": "./dist/fields/models/validator.svelte.js"
     },
     "./file-drop.svelte": {
-      "types": "./dist/file-drop.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/file-drop.svelte.ts",
+        "default": "./dist/file-drop.svelte.d.ts"
+      },
+      "source": "./src/lib/file-drop.svelte.ts",
       "default": "./dist/file-drop.svelte.js"
     },
     "./file/blank.svelte": {
-      "types": "./dist/file/blank.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/file/blank.svelte",
+        "default": "./dist/file/blank.svelte.d.ts"
+      },
+      "source": "./src/lib/file/blank.svelte",
       "svelte": "./dist/file/blank.svelte"
     },
     "./file/content.svelte": {
-      "types": "./dist/file/content.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/file/content.svelte",
+        "default": "./dist/file/content.svelte.d.ts"
+      },
+      "source": "./src/lib/file/content.svelte",
       "svelte": "./dist/file/content.svelte"
     },
     "./file/description.svelte": {
-      "types": "./dist/file/description.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/file/description.svelte",
+        "default": "./dist/file/description.svelte.d.ts"
+      },
+      "source": "./src/lib/file/description.svelte",
       "svelte": "./dist/file/description.svelte"
     },
     "./file/drop.svelte": {
-      "types": "./dist/file/drop.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/file/drop.svelte",
+        "default": "./dist/file/drop.svelte.d.ts"
+      },
+      "source": "./src/lib/file/drop.svelte",
       "svelte": "./dist/file/drop.svelte"
     },
     "./file/file.svelte": {
-      "types": "./dist/file/file.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/file/file.svelte",
+        "default": "./dist/file/file.svelte.d.ts"
+      },
+      "source": "./src/lib/file/file.svelte",
       "svelte": "./dist/file/file.svelte"
     },
     "./file/overlay.svelte": {
-      "types": "./dist/file/overlay.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/file/overlay.svelte",
+        "default": "./dist/file/overlay.svelte.d.ts"
+      },
+      "source": "./src/lib/file/overlay.svelte",
       "svelte": "./dist/file/overlay.svelte"
     },
     "./files.svelte": {
-      "types": "./dist/files.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/files.svelte.ts",
+        "default": "./dist/files.svelte.d.ts"
+      },
+      "source": "./src/lib/files.svelte.ts",
       "default": "./dist/files.svelte.js"
     },
     "./floating/floater/floater.svelte": {
-      "types": "./dist/floating/floater/floater.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/floating/floater/floater.svelte",
+        "default": "./dist/floating/floater/floater.svelte.d.ts"
+      },
+      "source": "./src/lib/floating/floater/floater.svelte",
       "svelte": "./dist/floating/floater/floater.svelte"
     },
     "./floating/floater/model.svelte": {
-      "types": "./dist/floating/floater/model.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/floating/floater/model.svelte.ts",
+        "default": "./dist/floating/floater/model.svelte.d.ts"
+      },
+      "source": "./src/lib/floating/floater/model.svelte.ts",
       "default": "./dist/floating/floater/model.svelte.js"
     },
     "./floating/floaters/floaters.svelte": {
-      "types": "./dist/floating/floaters/floaters.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/floating/floaters/floaters.svelte",
+        "default": "./dist/floating/floaters/floaters.svelte.d.ts"
+      },
+      "source": "./src/lib/floating/floaters/floaters.svelte",
       "svelte": "./dist/floating/floaters/floaters.svelte"
     },
     "./floating/floaters/model.svelte": {
-      "types": "./dist/floating/floaters/model.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/floating/floaters/model.svelte.ts",
+        "default": "./dist/floating/floaters/model.svelte.d.ts"
+      },
+      "source": "./src/lib/floating/floaters/model.svelte.ts",
       "default": "./dist/floating/floaters/model.svelte.js"
     },
     "./floating/layout/confirmation.svelte": {
-      "types": "./dist/floating/layout/confirmation.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/floating/layout/confirmation.svelte",
+        "default": "./dist/floating/layout/confirmation.svelte.d.ts"
+      },
+      "source": "./src/lib/floating/layout/confirmation.svelte",
       "svelte": "./dist/floating/layout/confirmation.svelte"
     },
     "./floating/layout/dropdown.svelte": {
-      "types": "./dist/floating/layout/dropdown.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/floating/layout/dropdown.svelte",
+        "default": "./dist/floating/layout/dropdown.svelte.d.ts"
+      },
+      "source": "./src/lib/floating/layout/dropdown.svelte",
       "svelte": "./dist/floating/layout/dropdown.svelte"
     },
     "./floating/position": {
-      "types": "./dist/floating/position.d.ts",
+      "types": {
+        "source": "./src/lib/floating/position.ts",
+        "default": "./dist/floating/position.d.ts"
+      },
+      "source": "./src/lib/floating/position.ts",
       "default": "./dist/floating/position.js"
     },
     "./floating/tooltip.svelte": {
-      "types": "./dist/floating/tooltip.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/floating/tooltip.svelte",
+        "default": "./dist/floating/tooltip.svelte.d.ts"
+      },
+      "source": "./src/lib/floating/tooltip.svelte",
       "svelte": "./dist/floating/tooltip.svelte"
     },
     "./fonts.svelte": {
-      "types": "./dist/fonts.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/fonts.svelte",
+        "default": "./dist/fonts.svelte.d.ts"
+      },
+      "source": "./src/lib/fonts.svelte",
       "svelte": "./dist/fonts.svelte"
     },
     "./form/actions.svelte": {
-      "types": "./dist/form/actions.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/form/actions.svelte",
+        "default": "./dist/form/actions.svelte.d.ts"
+      },
+      "source": "./src/lib/form/actions.svelte",
       "svelte": "./dist/form/actions.svelte"
     },
     "./form/content/content.svelte": {
-      "types": "./dist/form/content/content.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/form/content/content.svelte",
+        "default": "./dist/form/content/content.svelte.d.ts"
+      },
+      "source": "./src/lib/form/content/content.svelte",
       "svelte": "./dist/form/content/content.svelte"
     },
     "./form/content/fields.svelte": {
-      "types": "./dist/form/content/fields.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/form/content/fields.svelte",
+        "default": "./dist/form/content/fields.svelte.d.ts"
+      },
+      "source": "./src/lib/form/content/fields.svelte",
       "svelte": "./dist/form/content/fields.svelte"
     },
     "./form/content/label.svelte": {
-      "types": "./dist/form/content/label.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/form/content/label.svelte",
+        "default": "./dist/form/content/label.svelte.d.ts"
+      },
+      "source": "./src/lib/form/content/label.svelte",
       "svelte": "./dist/form/content/label.svelte"
     },
     "./form/content/row.svelte": {
-      "types": "./dist/form/content/row.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/form/content/row.svelte",
+        "default": "./dist/form/content/row.svelte.d.ts"
+      },
+      "source": "./src/lib/form/content/row.svelte",
       "svelte": "./dist/form/content/row.svelte"
     },
     "./form/form.svelte": {
-      "types": "./dist/form/form.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/form/form.svelte",
+        "default": "./dist/form/form.svelte.d.ts"
+      },
+      "source": "./src/lib/form/form.svelte",
       "svelte": "./dist/form/form.svelte"
     },
     "./form/header.svelte": {
-      "types": "./dist/form/header.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/form/header.svelte",
+        "default": "./dist/form/header.svelte.d.ts"
+      },
+      "source": "./src/lib/form/header.svelte",
       "svelte": "./dist/form/header.svelte"
     },
     "./header/header.svelte": {
-      "types": "./dist/header/header.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/header/header.svelte",
+        "default": "./dist/header/header.svelte.d.ts"
+      },
+      "source": "./src/lib/header/header.svelte",
       "svelte": "./dist/header/header.svelte"
     },
     "./header/title.svelte": {
-      "types": "./dist/header/title.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/header/title.svelte",
+        "default": "./dist/header/title.svelte.d.ts"
+      },
+      "source": "./src/lib/header/title.svelte",
       "svelte": "./dist/header/title.svelte"
     },
     "./hello.svelte": {
-      "types": "./dist/hello.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/hello.svelte",
+        "default": "./dist/hello.svelte.d.ts"
+      },
+      "source": "./src/lib/hello.svelte",
       "svelte": "./dist/hello.svelte"
     },
     "./icon.svelte": {
-      "types": "./dist/icon.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/icon.svelte",
+        "default": "./dist/icon.svelte.d.ts"
+      },
+      "source": "./src/lib/icon.svelte",
       "svelte": "./dist/icon.svelte"
     },
     "./icons/lucide--cat.svelte": {
-      "types": "./dist/icons/lucide--cat.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/icons/lucide--cat.svelte",
+        "default": "./dist/icons/lucide--cat.svelte.d.ts"
+      },
+      "source": "./src/lib/icons/lucide--cat.svelte",
       "svelte": "./dist/icons/lucide--cat.svelte"
     },
     "./icons/tabler--balloon.svelte": {
-      "types": "./dist/icons/tabler--balloon.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/icons/tabler--balloon.svelte",
+        "default": "./dist/icons/tabler--balloon.svelte.d.ts"
+      },
+      "source": "./src/lib/icons/tabler--balloon.svelte",
       "svelte": "./dist/icons/tabler--balloon.svelte"
     },
     "./icons/tabler--chevron-down.svelte": {
-      "types": "./dist/icons/tabler--chevron-down.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/icons/tabler--chevron-down.svelte",
+        "default": "./dist/icons/tabler--chevron-down.svelte.d.ts"
+      },
+      "source": "./src/lib/icons/tabler--chevron-down.svelte",
       "svelte": "./dist/icons/tabler--chevron-down.svelte"
     },
     "./icons/tabler--chevron-left.svelte": {
-      "types": "./dist/icons/tabler--chevron-left.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/icons/tabler--chevron-left.svelte",
+        "default": "./dist/icons/tabler--chevron-left.svelte.d.ts"
+      },
+      "source": "./src/lib/icons/tabler--chevron-left.svelte",
       "svelte": "./dist/icons/tabler--chevron-left.svelte"
     },
     "./icons/tabler--chevron-right.svelte": {
-      "types": "./dist/icons/tabler--chevron-right.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/icons/tabler--chevron-right.svelte",
+        "default": "./dist/icons/tabler--chevron-right.svelte.d.ts"
+      },
+      "source": "./src/lib/icons/tabler--chevron-right.svelte",
       "svelte": "./dist/icons/tabler--chevron-right.svelte"
     },
     "./icons/tabler--chevron-up.svelte": {
-      "types": "./dist/icons/tabler--chevron-up.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/icons/tabler--chevron-up.svelte",
+        "default": "./dist/icons/tabler--chevron-up.svelte.d.ts"
+      },
+      "source": "./src/lib/icons/tabler--chevron-up.svelte",
       "svelte": "./dist/icons/tabler--chevron-up.svelte"
     },
     "./icons/tabler--circle-x.svelte": {
-      "types": "./dist/icons/tabler--circle-x.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/icons/tabler--circle-x.svelte",
+        "default": "./dist/icons/tabler--circle-x.svelte.d.ts"
+      },
+      "source": "./src/lib/icons/tabler--circle-x.svelte",
       "svelte": "./dist/icons/tabler--circle-x.svelte"
     },
     "./icons/tabler--cloud-filled.svelte": {
-      "types": "./dist/icons/tabler--cloud-filled.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/icons/tabler--cloud-filled.svelte",
+        "default": "./dist/icons/tabler--cloud-filled.svelte.d.ts"
+      },
+      "source": "./src/lib/icons/tabler--cloud-filled.svelte",
       "svelte": "./dist/icons/tabler--cloud-filled.svelte"
     },
     "./icons/tabler--cloud.svelte": {
-      "types": "./dist/icons/tabler--cloud.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/icons/tabler--cloud.svelte",
+        "default": "./dist/icons/tabler--cloud.svelte.d.ts"
+      },
+      "source": "./src/lib/icons/tabler--cloud.svelte",
       "svelte": "./dist/icons/tabler--cloud.svelte"
     },
     "./icons/tabler--info-circle.svelte": {
-      "types": "./dist/icons/tabler--info-circle.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/icons/tabler--info-circle.svelte",
+        "default": "./dist/icons/tabler--info-circle.svelte.d.ts"
+      },
+      "source": "./src/lib/icons/tabler--info-circle.svelte",
       "svelte": "./dist/icons/tabler--info-circle.svelte"
     },
     "./icons/tabler--photo.svelte": {
-      "types": "./dist/icons/tabler--photo.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/icons/tabler--photo.svelte",
+        "default": "./dist/icons/tabler--photo.svelte.d.ts"
+      },
+      "source": "./src/lib/icons/tabler--photo.svelte",
       "svelte": "./dist/icons/tabler--photo.svelte"
     },
     "./icons/tabler--plus-filled.svelte": {
-      "types": "./dist/icons/tabler--plus-filled.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/icons/tabler--plus-filled.svelte",
+        "default": "./dist/icons/tabler--plus-filled.svelte.d.ts"
+      },
+      "source": "./src/lib/icons/tabler--plus-filled.svelte",
       "svelte": "./dist/icons/tabler--plus-filled.svelte"
     },
     "./icons/tabler--square-rounded-plus-filled.svelte": {
-      "types": "./dist/icons/tabler--square-rounded-plus-filled.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/icons/tabler--square-rounded-plus-filled.svelte",
+        "default": "./dist/icons/tabler--square-rounded-plus-filled.svelte.d.ts"
+      },
+      "source": "./src/lib/icons/tabler--square-rounded-plus-filled.svelte",
       "svelte": "./dist/icons/tabler--square-rounded-plus-filled.svelte"
     },
     "./icons/tabler--square-rounded-plus.svelte": {
-      "types": "./dist/icons/tabler--square-rounded-plus.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/icons/tabler--square-rounded-plus.svelte",
+        "default": "./dist/icons/tabler--square-rounded-plus.svelte.d.ts"
+      },
+      "source": "./src/lib/icons/tabler--square-rounded-plus.svelte",
       "svelte": "./dist/icons/tabler--square-rounded-plus.svelte"
     },
     "./icons/tabler--sun.svelte": {
-      "types": "./dist/icons/tabler--sun.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/icons/tabler--sun.svelte",
+        "default": "./dist/icons/tabler--sun.svelte.d.ts"
+      },
+      "source": "./src/lib/icons/tabler--sun.svelte",
       "svelte": "./dist/icons/tabler--sun.svelte"
     },
     "./icons/tabler--trash-x.svelte": {
-      "types": "./dist/icons/tabler--trash-x.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/icons/tabler--trash-x.svelte",
+        "default": "./dist/icons/tabler--trash-x.svelte.d.ts"
+      },
+      "source": "./src/lib/icons/tabler--trash-x.svelte",
       "svelte": "./dist/icons/tabler--trash-x.svelte"
     },
     "./icons/tabler--user.svelte": {
-      "types": "./dist/icons/tabler--user.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/icons/tabler--user.svelte",
+        "default": "./dist/icons/tabler--user.svelte.d.ts"
+      },
+      "source": "./src/lib/icons/tabler--user.svelte",
       "svelte": "./dist/icons/tabler--user.svelte"
     },
     "./input.svelte": {
-      "types": "./dist/input.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/input.svelte",
+        "default": "./dist/input.svelte.d.ts"
+      },
+      "source": "./src/lib/input.svelte",
       "svelte": "./dist/input.svelte"
     },
     "./json.svelte": {
-      "types": "./dist/json.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/json.svelte",
+        "default": "./dist/json.svelte.d.ts"
+      },
+      "source": "./src/lib/json.svelte",
       "svelte": "./dist/json.svelte"
     },
     "./list/item/item.svelte": {
-      "types": "./dist/list/item/item.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/list/item/item.svelte",
+        "default": "./dist/list/item/item.svelte.d.ts"
+      },
+      "source": "./src/lib/list/item/item.svelte",
       "svelte": "./dist/list/item/item.svelte"
     },
     "./list/item/label.svelte": {
-      "types": "./dist/list/item/label.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/list/item/label.svelte",
+        "default": "./dist/list/item/label.svelte.d.ts"
+      },
+      "source": "./src/lib/list/item/label.svelte",
       "svelte": "./dist/list/item/label.svelte"
     },
     "./list/list.svelte": {
-      "types": "./dist/list/list.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/list/list.svelte",
+        "default": "./dist/list/list.svelte.d.ts"
+      },
+      "source": "./src/lib/list/list.svelte",
       "svelte": "./dist/list/list.svelte"
     },
     "./page/page.svelte": {
-      "types": "./dist/page/page.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/page/page.svelte",
+        "default": "./dist/page/page.svelte.d.ts"
+      },
+      "source": "./src/lib/page/page.svelte",
       "svelte": "./dist/page/page.svelte"
     },
     "./page/section.svelte": {
-      "types": "./dist/page/section.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/page/section.svelte",
+        "default": "./dist/page/section.svelte.d.ts"
+      },
+      "source": "./src/lib/page/section.svelte",
       "svelte": "./dist/page/section.svelte"
     },
     "./paths": {
-      "types": "./dist/paths.d.ts",
+      "types": {
+        "source": "./src/lib/paths.ts",
+        "default": "./dist/paths.d.ts"
+      },
+      "source": "./src/lib/paths.ts",
       "default": "./dist/paths.js"
     },
     "./placeholder.svelte": {
-      "types": "./dist/placeholder.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/placeholder.svelte",
+        "default": "./dist/placeholder.svelte.d.ts"
+      },
+      "source": "./src/lib/placeholder.svelte",
       "svelte": "./dist/placeholder.svelte"
     },
     "./render.svelte": {
-      "types": "./dist/render.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/render.svelte",
+        "default": "./dist/render.svelte.d.ts"
+      },
+      "source": "./src/lib/render.svelte",
       "svelte": "./dist/render.svelte"
     },
     "./screen.svelte": {
-      "types": "./dist/screen.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/screen.svelte",
+        "default": "./dist/screen.svelte.d.ts"
+      },
+      "source": "./src/lib/screen.svelte",
       "svelte": "./dist/screen.svelte"
     },
     "./server": {
-      "types": "./dist/server/index.d.ts",
+      "types": {
+        "source": "./src/lib/server/index.ts",
+        "default": "./dist/server/index.d.ts"
+      },
+      "source": "./src/lib/server/index.ts",
       "default": "./dist/server/index.js"
     },
     "./split-view.svelte": {
-      "types": "./dist/split-view.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/split-view.svelte",
+        "default": "./dist/split-view.svelte.d.ts"
+      },
+      "source": "./src/lib/split-view.svelte",
       "svelte": "./dist/split-view.svelte"
     },
     "./tiny.svelte": {
-      "types": "./dist/tiny.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/tiny.svelte",
+        "default": "./dist/tiny.svelte.d.ts"
+      },
+      "source": "./src/lib/tiny.svelte",
       "svelte": "./dist/tiny.svelte"
     },
     "./utils/action.svelte": {
-      "types": "./dist/utils/action.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/utils/action.svelte.ts",
+        "default": "./dist/utils/action.svelte.d.ts"
+      },
+      "source": "./src/lib/utils/action.svelte.ts",
       "default": "./dist/utils/action.svelte.js"
     },
     "./utils/array": {
-      "types": "./dist/utils/array.d.ts",
+      "types": {
+        "source": "./src/lib/utils/array.ts",
+        "default": "./dist/utils/array.d.ts"
+      },
+      "source": "./src/lib/utils/array.ts",
       "default": "./dist/utils/array.js"
     },
     "./utils/aspect-ratio": {
-      "types": "./dist/utils/aspect-ratio.d.ts",
+      "types": {
+        "source": "./src/lib/utils/aspect-ratio.ts",
+        "default": "./dist/utils/aspect-ratio.d.ts"
+      },
+      "source": "./src/lib/utils/aspect-ratio.ts",
       "default": "./dist/utils/aspect-ratio.js"
     },
     "./utils/clone": {
-      "types": "./dist/utils/clone.d.ts",
+      "types": {
+        "source": "./src/lib/utils/clone.ts",
+        "default": "./dist/utils/clone.d.ts"
+      },
+      "source": "./src/lib/utils/clone.ts",
       "default": "./dist/utils/clone.js"
     },
     "./utils/dom": {
-      "types": "./dist/utils/dom.d.ts",
+      "types": {
+        "source": "./src/lib/utils/dom.ts",
+        "default": "./dist/utils/dom.d.ts"
+      },
+      "source": "./src/lib/utils/dom.ts",
       "default": "./dist/utils/dom.js"
     },
     "./utils/equals": {
-      "types": "./dist/utils/equals.d.ts",
+      "types": {
+        "source": "./src/lib/utils/equals.ts",
+        "default": "./dist/utils/equals.d.ts"
+      },
+      "source": "./src/lib/utils/equals.ts",
       "default": "./dist/utils/equals.js"
     },
     "./utils/mark": {
-      "types": "./dist/utils/mark.d.ts",
+      "types": {
+        "source": "./src/lib/utils/mark.ts",
+        "default": "./dist/utils/mark.d.ts"
+      },
+      "source": "./src/lib/utils/mark.ts",
       "default": "./dist/utils/mark.js"
     },
     "./utils/navigation": {
-      "types": "./dist/utils/navigation.d.ts",
+      "types": {
+        "source": "./src/lib/utils/navigation.ts",
+        "default": "./dist/utils/navigation.d.ts"
+      },
+      "source": "./src/lib/utils/navigation.ts",
       "default": "./dist/utils/navigation.js"
     },
     "./utils/number": {
-      "types": "./dist/utils/number.d.ts",
+      "types": {
+        "source": "./src/lib/utils/number.ts",
+        "default": "./dist/utils/number.d.ts"
+      },
+      "source": "./src/lib/utils/number.ts",
       "default": "./dist/utils/number.js"
     },
     "./utils/object": {
-      "types": "./dist/utils/object.d.ts",
+      "types": {
+        "source": "./src/lib/utils/object.ts",
+        "default": "./dist/utils/object.d.ts"
+      },
+      "source": "./src/lib/utils/object.ts",
       "default": "./dist/utils/object.js"
     },
     "./utils/options.svelte": {
-      "types": "./dist/utils/options.svelte.d.ts",
+      "types": {
+        "source": "./src/lib/utils/options.svelte.ts",
+        "default": "./dist/utils/options.svelte.d.ts"
+      },
+      "source": "./src/lib/utils/options.svelte.ts",
       "default": "./dist/utils/options.svelte.js"
     },
     "./utils/promise": {
-      "types": "./dist/utils/promise.d.ts",
+      "types": {
+        "source": "./src/lib/utils/promise.ts",
+        "default": "./dist/utils/promise.d.ts"
+      },
+      "source": "./src/lib/utils/promise.ts",
       "default": "./dist/utils/promise.js"
     },
     "./utils/schema": {
-      "types": "./dist/utils/schema.d.ts",
+      "types": {
+        "source": "./src/lib/utils/schema.ts",
+        "default": "./dist/utils/schema.d.ts"
+      },
+      "source": "./src/lib/utils/schema.ts",
       "default": "./dist/utils/schema.js"
     },
     "./utils/set-global": {
-      "types": "./dist/utils/set-global.d.ts",
+      "types": {
+        "source": "./src/lib/utils/set-global.ts",
+        "default": "./dist/utils/set-global.d.ts"
+      },
+      "source": "./src/lib/utils/set-global.ts",
       "default": "./dist/utils/set-global.js"
     },
     "./utils/string": {
-      "types": "./dist/utils/string.d.ts",
+      "types": {
+        "source": "./src/lib/utils/string.ts",
+        "default": "./dist/utils/string.d.ts"
+      },
+      "source": "./src/lib/utils/string.ts",
       "default": "./dist/utils/string.js"
     },
     "./utils/style": {
-      "types": "./dist/utils/style.d.ts",
+      "types": {
+        "source": "./src/lib/utils/style.ts",
+        "default": "./dist/utils/style.d.ts"
+      },
+      "source": "./src/lib/utils/style.ts",
       "default": "./dist/utils/style.js"
     },
     "./utils/utils": {
-      "types": "./dist/utils/utils.d.ts",
+      "types": {
+        "source": "./src/lib/utils/utils.ts",
+        "default": "./dist/utils/utils.d.ts"
+      },
+      "source": "./src/lib/utils/utils.ts",
       "default": "./dist/utils/utils.js"
     },
     "./package.json": "./package.json"
@@ -619,7 +1227,7 @@
     "dev": "vite dev --port 5174",
     "build": "svelte-kit sync && svelte-package && node scripts/exports.ts && publint",
     "exports": "node scripts/exports.ts",
-    "watch": "svelte-kit sync && svelte-package --watch",
+    "watch": "svelte-kit sync && (node scripts/exports.ts --watch & svelte-package --watch)",
     "build:app": "vite build",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",

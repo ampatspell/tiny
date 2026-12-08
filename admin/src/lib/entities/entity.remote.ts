@@ -1,5 +1,5 @@
-import type { Entity, EntityRow } from '#lib/entities/define.ts';
-import { findEntity } from '#lib/entities/registry.ts';
+import type { Entity, EntityRow } from '#lib/entities/define.js';
+import { findEntity } from '#lib/entities/registry.js';
 import { error } from '@sveltejs/kit';
 import { getRequestEvent, query } from '$app/server';
 import type { Kysely } from 'kysely';

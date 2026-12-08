@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { EntityRow } from '#lib/entities/define.ts';
-  import { withDataFields } from '#lib/fields/index.svelte.ts';
+  import type { EntityRow } from '#lib/entities/define.js';
+  import { withDataFields } from '#lib/fields/index.svelte.js';
   import Content from '#lib/form/content/content.svelte';
   import Fields from '#lib/form/content/fields.svelte';
   import Form from '#lib/form/form.svelte';

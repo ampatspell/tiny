@@ -1,6 +1,6 @@
 // Standalone admin only: when embedded, the host app's hooks.server (its own, or one
 // provided by `@tiny/vite`) calls `createTiny()` instead.
-import { createTiny } from '#lib/server/index.ts';
+import { createTiny } from '#lib/server/index.js';
 
 const tiny = await createTiny();
 

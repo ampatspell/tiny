@@ -1,6 +1,6 @@
 import { createContext } from 'svelte';
 import { createItem, type NavigationItemOptions } from './navigation/model.svelte';
-import { getter, options, type OptionsInput } from '#lib/utils/options.svelte.ts';
+import { getter, options, type OptionsInput } from '#lib/utils/options.svelte.js';
 
 const [get, set] = createContext<Backend>();
 

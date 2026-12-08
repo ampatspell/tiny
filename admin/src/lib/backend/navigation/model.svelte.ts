@@ -1,4 +1,4 @@
-import { getter, options, type OptionsInput } from '#lib/utils/options.svelte.ts';
+import { getter, options, type OptionsInput } from '#lib/utils/options.svelte.js';
 import { page } from '$app/state';
 import type { ResolvedPathname } from '$app/types';
 import type { Component } from 'svelte';

@@ -1,4 +1,4 @@
-import type { TinyDB } from '#lib/server/index.ts';
+import type { TinyDB } from '#lib/server/index.js';
 import type { Selectable } from 'kysely';
 import type { Component } from 'svelte';
 
