@@ -169,9 +169,17 @@
       "types": "./dist/entities/list/layout.svelte.d.ts",
       "svelte": "./dist/entities/list/layout.svelte"
     },
+    "./entities/list/page.svelte": {
+      "types": "./dist/entities/list/page.svelte.d.ts",
+      "svelte": "./dist/entities/list/page.svelte"
+    },
     "./entities/registry": {
       "types": "./dist/entities/registry.d.ts",
       "default": "./dist/entities/registry.js"
+    },
+    "./entities/single/page.svelte": {
+      "types": "./dist/entities/single/page.svelte.d.ts",
+      "svelte": "./dist/entities/single/page.svelte"
     },
     "./env": {
       "types": "./dist/env.d.ts",
