@@ -5,7 +5,9 @@ import type { Component } from 'svelte';
 
 export type Comparator = (current: string, route: string) => boolean;
 
-export const startsWith: Comparator = (current, route) => current.startsWith(route);
+/** The route or one below it: `/messages` matches `/messages/1`, not `/messages2`. */
+export const startsWith: Comparator = (current, route) =>
+  current === route || current.startsWith(route.endsWith('/') ? route : route + '/');
 export const equals: Comparator = (current, route) => current === route;
 
 export type NavigationItemOptions = {

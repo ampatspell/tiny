@@ -17,6 +17,12 @@ declare module 'virtual:tiny/client' {
 
   /** Dashboard widgets from `<dir>/widgets/*.svelte`, keyed by root-relative path. */
   export const widgets: Record<string, LazyComponent>;
+
+  /**
+   * The admin's entities: the default export of `<dir>/entities.ts` (`defineEntities()` from
+   * `@tiny/admin/entities/define`), or none. Typed by the admin.
+   */
+  export const entities: unknown[];
 }
 
 declare module 'virtual:tiny/server' {

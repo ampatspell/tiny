@@ -105,6 +105,10 @@
       "types": "./dist/color.svelte.d.ts",
       "svelte": "./dist/color.svelte"
     },
+    "./context.svelte": {
+      "types": "./dist/context.svelte.d.ts",
+      "default": "./dist/context.svelte.js"
+    },
     "./database": {
       "types": "./dist/database.d.ts",
       "default": "./dist/database.js"
@@ -148,6 +152,14 @@
     "./dropdown/content/label.svelte": {
       "types": "./dist/dropdown/content/label.svelte.d.ts",
       "svelte": "./dist/dropdown/content/label.svelte"
+    },
+    "./entities/define": {
+      "types": "./dist/entities/define.d.ts",
+      "default": "./dist/entities/define.js"
+    },
+    "./entities/registry": {
+      "types": "./dist/entities/registry.d.ts",
+      "default": "./dist/entities/registry.js"
     },
     "./env": {
       "types": "./dist/env.d.ts",
@@ -260,6 +272,34 @@
     "./file-drop.svelte": {
       "types": "./dist/file-drop.svelte.d.ts",
       "default": "./dist/file-drop.svelte.js"
+    },
+    "./file/blank.svelte": {
+      "types": "./dist/file/blank.svelte.d.ts",
+      "svelte": "./dist/file/blank.svelte"
+    },
+    "./file/content.svelte": {
+      "types": "./dist/file/content.svelte.d.ts",
+      "svelte": "./dist/file/content.svelte"
+    },
+    "./file/description.svelte": {
+      "types": "./dist/file/description.svelte.d.ts",
+      "svelte": "./dist/file/description.svelte"
+    },
+    "./file/drop.svelte": {
+      "types": "./dist/file/drop.svelte.d.ts",
+      "svelte": "./dist/file/drop.svelte"
+    },
+    "./file/file.svelte": {
+      "types": "./dist/file/file.svelte.d.ts",
+      "svelte": "./dist/file/file.svelte"
+    },
+    "./file/overlay.svelte": {
+      "types": "./dist/file/overlay.svelte.d.ts",
+      "svelte": "./dist/file/overlay.svelte"
+    },
+    "./files.svelte": {
+      "types": "./dist/files.svelte.d.ts",
+      "default": "./dist/files.svelte.js"
     },
     "./floating/floater/floater.svelte": {
       "types": "./dist/floating/floater/floater.svelte.d.ts",
@@ -444,6 +484,10 @@
     "./placeholder.svelte": {
       "types": "./dist/placeholder.svelte.d.ts",
       "svelte": "./dist/placeholder.svelte"
+    },
+    "./render.svelte": {
+      "types": "./dist/render.svelte.d.ts",
+      "svelte": "./dist/render.svelte"
     },
     "./screen.svelte": {
       "types": "./dist/screen.svelte.d.ts",

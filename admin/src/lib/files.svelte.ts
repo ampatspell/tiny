@@ -6,7 +6,7 @@ import { getter, options, type OptionsInput } from './utils/options.svelte.ts';
 import { defer } from './utils/promise.ts';
 import { basename as _basename } from './utils/string.ts';
 import type { Size } from './utils/utils.ts';
-import { useTiny } from './tiny.svelte.ts';
+import { useTiny } from './context.svelte.ts';
 import type { FileData, VariantData } from './index.ts';
 
 export { hashCodeTag, noCloneTag };

@@ -10,8 +10,14 @@ export interface Messages {
   message: string;
 }
 
+export interface Settings {
+  id: string;
+  title: string;
+}
+
 export interface DB extends Base {
   messages: Messages;
+  settings: Settings;
 }
 
 // `createTiny()`'s `database.db` is a `Kysely<DB>`; the import lets the module be augmented
