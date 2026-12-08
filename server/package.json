@@ -14,6 +14,10 @@
       "types": "./dist/database/index.d.ts",
       "import": "./dist/database/index.js"
     },
+    "./id": {
+      "types": "./dist/id.d.ts",
+      "import": "./dist/id.js"
+    },
     "./users": {
       "types": "./dist/users/index.d.ts",
       "import": "./dist/users/index.js"
