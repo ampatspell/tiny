@@ -18,11 +18,11 @@ if (name !== undefined && Object.hasOwn(commands, name) && isHelp(args)) {
   process.exit(0);
 }
 
-intro('tiny');
+intro('Tiny');
 
 if (name === undefined && process.stdin.isTTY) {
   const choice = await select({
-    message: 'Tiny',
+    message: 'Pick a task',
     options: Object.entries(commands).map(([value, { hint }]) => ({ value, label: value, hint })),
     showInstructions: false,
   });
