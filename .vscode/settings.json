@@ -4,5 +4,16 @@
     "**/node_modules": true,
     "**/dist": true
   },
+  "files.exclude": {
+    "**/.svelte-kit": true,
+    "**/build": true,
+    "**/dist": true,
+    "**/node_modules": true
+  },
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    "package.json": "package-lock.json, tsconfig.json, tsconfig.*.json, vite.config.*, svelte.config.*, eslint.config.*, prettier.config.*, .prettierrc*, .prettierignore, .gitignore, .npmrc, .nvmrc, .editorconfig, client.d.ts"
+  },
   "cSpell.words": ["Codegen"]
 }
