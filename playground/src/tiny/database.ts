@@ -5,7 +5,14 @@
 
 import type { DB as Base } from '@tiny/admin/database';
 
-export type DB = Base;
+export interface Messages {
+  id: string;
+  message: string;
+}
+
+export interface DB extends Base {
+  messages: Messages;
+}
 
 // `createTiny()`'s `database.db` is a `Kysely<DB>`; the import lets the module be augmented
 import type {} from '@tiny/admin/server';
