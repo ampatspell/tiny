@@ -9,11 +9,20 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./database": {
+      "types": "./dist/database/index.d.ts",
+      "import": "./dist/database/index.js"
+    },
+    "./users": {
+      "types": "./dist/users/index.d.ts",
+      "import": "./dist/users/index.js"
     }
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "watch": "tsc -p tsconfig.json --watch --preserveWatchOutput",
+    "types": "tsc -p tsconfig.json && node -e \"import('@tiny/server').then(async ({ generateServerTypes }) => require('node:fs').writeFileSync('src/database/schema.ts', await generateServerTypes()))\" && prettier --write --log-level=warn src/database/schema.ts",
     "format": "prettier --write . --ignore-path ../.gitignore --ignore-path ../.prettierignore",
     "check": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",

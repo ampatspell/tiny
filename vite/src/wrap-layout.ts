@@ -25,7 +25,9 @@ export function wrapLayout(code: string, filename: string, wrapperModule: string
   const ast = parseMarkup(code, filename);
   const s = new MagicString(code);
 
-  if (!wrapMarkup(s, ast.fragment.nodes as Node[])) return;
+  if (!wrapMarkup(s, ast.fragment.nodes as Node[])) {
+    return;
+  }
   addImport(s, code, ast.instance, `import ${WRAPPER} from ${JSON.stringify(wrapperModule)};`);
 
   return {
@@ -51,7 +53,9 @@ function parseMarkup(code: string, filename: string) {
 function wrapMarkup(s: MagicString, nodes: Node[]) {
   const isBlank = (node: Node) => node.type === 'Text' && !node.data?.trim();
   const content = nodes.filter((node) => !TOP_LEVEL_ONLY.has(node.type) && !isBlank(node));
-  if (!content.length) return false;
+  if (!content.length) {
+    return false;
+  }
 
   const start = content[0].start;
   const end = content[content.length - 1].end;
@@ -59,7 +63,9 @@ function wrapMarkup(s: MagicString, nodes: Node[]) {
   // Top-level-only nodes between the first and last wrapped node go in front of the wrapper.
   for (const node of nodes) {
     const inside = node.start > start && node.end < end;
-    if (inside && TOP_LEVEL_ONLY.has(node.type)) s.move(node.start, node.end, start);
+    if (inside && TOP_LEVEL_ONLY.has(node.type)) {
+      s.move(node.start, node.end, start);
+    }
   }
 
   s.prependRight(start, `<${WRAPPER}>`);

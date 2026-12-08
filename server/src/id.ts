@@ -13,8 +13,12 @@ export function createId() {
   let id = '';
   while (id.length < LENGTH) {
     for (const byte of getRandomValues(new Uint8Array(LENGTH * 2))) {
-      if (byte < MAX) id += ALPHABET[byte % ALPHABET.length];
-      if (id.length === LENGTH) break;
+      if (byte < MAX) {
+        id += ALPHABET[byte % ALPHABET.length];
+      }
+      if (id.length === LENGTH) {
+        break;
+      }
     }
   }
   return id;

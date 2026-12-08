@@ -99,8 +99,12 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
     },
 
     resolveId(id, importer) {
-      if (id === CLIENT_ID) return RESOLVED_CLIENT_ID;
-      if (id === SERVER_ID) return RESOLVED_SERVER_ID;
+      if (id === CLIENT_ID) {
+        return RESOLVED_CLIENT_ID;
+      }
+      if (id === SERVER_ID) {
+        return RESOLVED_SERVER_ID;
+      }
       // Admin code writes `resolve('/about')` against its own route ids; when embedded,
       // give it a `$app/paths` whose `resolve` prefixes the mount point.
       // (SvelteKit aliases `$app/paths` to its runtime before plugins see it, so match both)
@@ -153,13 +157,17 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
 
     transform(code, id) {
       // The virtual layout (no root layout of the app's own) is already wrapped.
-      if (!options.admin || id.includes('?') || id !== rootLayout() || isVirtualFile(id)) return;
+      if (!options.admin || id.includes('?') || id !== rootLayout() || isVirtualFile(id)) {
+        return;
+      }
       return wrapLayout(code, id, LAYOUT_WRAPPER);
     },
 
     // The admin is compiled with the host's Svelte options and uses `await` in markup.
     configResolved(config) {
-      if (!mount) return;
+      if (!mount) {
+        return;
+      }
       const svelte = config.plugins.find((p) => p.name === 'vite-plugin-svelte:config') as
         (Plugin & { api?: { options?: { compilerOptions?: { experimental?: { async?: boolean } } } } }) | undefined;
       const options = svelte?.api?.options;
@@ -172,13 +180,17 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
     },
 
     configureServer(server) {
-      if (!mount) return;
+      if (!mount) {
+        return;
+      }
 
       // A root layout or server hooks file created or deleted: drop or provide the
       // virtual one, before SvelteKit handles the event and rescans.
       const hooks = path.resolve(root, SERVER_HOOKS);
       const onFile = (file: string) => {
-        if (file === rootLayout() || file.startsWith(hooks)) mount = registerVirtualFiles(root, options);
+        if (file === rootLayout() || file.startsWith(hooks)) {
+          mount = registerVirtualFiles(root, options);
+        }
       };
       server.watcher.on('add', onFile);
       server.watcher.on('unlink', onFile);
@@ -187,7 +199,9 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
       // event for its virtual path so SvelteKit rescans its routes.
       server.watcher.add(mount.source);
       const onAddUnlink = (event: 'add' | 'unlink') => (file: string) => {
-        if (!mount || !file.startsWith(mount.source + path.sep)) return;
+        if (!mount || !file.startsWith(mount.source + path.sep)) {
+          return;
+        }
         mount = registerVirtualFiles(root, options);
         if (mount && path.basename(file).startsWith('+')) {
           server.watcher.emit(event, path.join(mount.target, path.relative(mount.source, file)));
@@ -215,8 +229,11 @@ const ROUTE_FILE = /^\+(page|layout|error|server)(@[^.]*)?(\.server)?\.(svelte|t
 function* walk(dir: string): Generator<string> {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const file = path.join(dir, entry.name);
-    if (entry.isDirectory()) yield* walk(file);
-    else yield file;
+    if (entry.isDirectory()) {
+      yield* walk(file);
+    } else {
+      yield file;
+    }
   }
 }
 
@@ -240,7 +257,9 @@ function registerVirtualFiles(root: string, options: TinyOptions) {
     mount = { pkg: adminPackageDir(root), source, target };
 
     for (const file of walk(source)) {
-      if (!ROUTE_FILE.test(path.basename(file))) continue;
+      if (!ROUTE_FILE.test(path.basename(file))) {
+        continue;
+      }
       const real = JSON.stringify(file);
       // `children` is forwarded explicitly (not only via the spread): SvelteKit warns
       // `layout_children_missing` unless a layout's source visibly renders/passes it.

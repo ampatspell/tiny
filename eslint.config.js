@@ -16,8 +16,12 @@ export default defineConfig(
   svelte.configs.prettier,
   {
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
-    // TypeScript (svelte-check / tsc) already reports undefined identifiers
-    rules: { 'no-undef': 'off' },
+    rules: {
+      // TypeScript (svelte-check / tsc) already reports undefined identifiers
+      'no-undef': 'off',
+      // Braces around every `if`/`else`/loop body, even one statement
+      curly: ['error', 'all'],
+    },
   },
   {
     files: ['**/*.svelte', '**/*.svelte.ts', '**/*.svelte.js'],

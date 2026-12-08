@@ -33,9 +33,13 @@ export function setVirtualFiles(entries: Record<string, string>) {
     let dir = path.dirname(child);
     while (dir !== child) {
       let children = dirs.get(dir);
-      if (!children) dirs.set(dir, (children = new Set()));
+      if (!children) {
+        dirs.set(dir, (children = new Set()));
+      }
       children.add(path.basename(child));
-      if (realExists(dir)) break;
+      if (realExists(dir)) {
+        break;
+      }
       child = dir;
       dir = path.dirname(dir);
     }
@@ -69,8 +73,12 @@ export function realExists(p: string) {
 }
 
 function key(p: fs.PathLike): string | undefined {
-  if (typeof p === 'string') return path.resolve(p);
-  if (p instanceof URL && p.protocol === 'file:') return path.resolve(decodeURIComponent(p.pathname));
+  if (typeof p === 'string') {
+    return path.resolve(p);
+  }
+  if (p instanceof URL && p.protocol === 'file:') {
+    return path.resolve(decodeURIComponent(p.pathname));
+  }
   return undefined;
 }
 
@@ -126,7 +134,9 @@ function fakeDirent(parent: string, name: string) {
 }
 
 function install() {
-  if (installed) return;
+  if (installed) {
+    return;
+  }
   installed = true;
 
   // node:fs functions are writable at runtime; its typings mark some read-only
@@ -134,15 +144,21 @@ function install() {
 
   mutableFs.existsSync = ((p: fs.PathLike) => {
     const k = key(p);
-    if (k && (files.has(k) || dirs.has(k))) return true;
+    if (k && (files.has(k) || dirs.has(k))) {
+      return true;
+    }
     return real.existsSync(p);
   }) as typeof fs.existsSync;
 
   const stat = (orig: typeof fs.statSync) =>
     ((p: fs.PathLike, opts?: any) => {
       const k = key(p);
-      if (k && files.has(k)) return fakeStats(false, Buffer.byteLength(files.get(k)!));
-      if (k && isVirtualDir(k)) return fakeStats(true);
+      if (k && files.has(k)) {
+        return fakeStats(false, Buffer.byteLength(files.get(k)!));
+      }
+      if (k && isVirtualDir(k)) {
+        return fakeStats(true);
+      }
       return orig(p, opts);
     }) as typeof fs.statSync;
   mutableFs.statSync = stat(real.statSync);
@@ -151,7 +167,9 @@ function install() {
   mutableFs.readdirSync = ((p: fs.PathLike, opts?: any) => {
     const k = key(p);
     const children = k ? dirs.get(k) : undefined;
-    if (!k || !children) return real.readdirSync(p, opts);
+    if (!k || !children) {
+      return real.readdirSync(p, opts);
+    }
 
     const withTypes = typeof opts === 'object' && opts?.withFileTypes;
     const existing: any[] = realExists(k) ? (real.readdirSync(p, opts) as any[]) : [];

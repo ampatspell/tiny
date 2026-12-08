@@ -3,6 +3,15 @@
  * Please do not edit it manually.
  */
 
-import type { DB as ServerDB } from '@tiny/admin/database';
+import type { DB as Base } from '@tiny/admin/database';
 
-export type DB = ServerDB;
+export type DB = Base;
+
+// `createTiny()`'s `db` is a `Kysely<DB>`; the import lets the module be augmented
+import type {} from '@tiny/admin/server';
+
+declare module '@tiny/admin/server' {
+  interface Register {
+    db: DB;
+  }
+}

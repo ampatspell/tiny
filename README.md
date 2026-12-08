@@ -58,8 +58,10 @@ npm run flc         # format, check, lint — also available in each package
 - In production with adapter-node, set `ORIGIN` or commands are rejected as cross-site.
 - The plugin adds the admin package's real directory to `server.fs.allow`, so the browser can
   load its modules in dev when the package is linked from a workspace.
-- The admin's server side lives in `@tiny/admin/server`: `await createTiny()` resolves to `{ handle }` (for now a no-op),
-  called from `src/hooks.server.ts`:
+- The admin's server side lives in `@tiny/admin/server`: `await createTiny()` resolves to
+  `{ handle, database, db, users }` (`handle` for now a no-op; `db` is `database.db`, typed with the
+  app's tables). It opens the database once: every call resolves to the same one, so app code gets
+  the database with `const { db } = await createTiny()`. It is called from `src/hooks.server.ts`:
   - standalone: [admin/src/hooks.server.ts](admin/src/hooks.server.ts);
   - embedded: an app with no `src/hooks.server.{ts,js}` gets a **virtual** one from the plugin
     (`export const handle = (await createTiny()).handle`, roughly). An app with its own hooks calls it
@@ -69,27 +71,36 @@ npm run flc         # format, check, lint — also available in each package
     dev, wherever `node build` runs in production; git-ignored);
   - `migrations`: the app's `src/tiny/migrations/*.ts`, keyed by file name, from the server-only
     `virtual:tiny/server` (`import.meta.glob`, so they are bundled into the build). The server adds
-    its own from [server/src/migrations](server/src/migrations/index.ts) (`users`, for email and
+    its own from [server/src/database/migrations](server/src/database/migrations/index.ts) (`users`, for email and
     password sign-in). Migration files are named `<timestamp>_<description>.ts` (UTC,
     `YYYYMMDDHHMMSS`), the server's and the app's alike; ids are Firestore-style, from `createId()`.
-    `createTinyServer()` (async) opens `db` (Kysely over better-sqlite3,
-    `<directory>/database.sqlite`) and runs pending migrations with a Kysely `Migrator`. Both are
-    async, so hooks use top-level `await`; a failed migration stops the server from starting.
+    `createTinyServer()` (async) opens the database (`<directory>/database.sqlite`) and runs pending
+    migrations, so hooks use top-level `await`; a failed migration stops the server from starting.
   - The plugin keeps `@tiny/server` external in SSR (`ssr.external`): better-sqlite3's native
     binding can't be bundled.
+- The database service, [server/src/database](server/src/database/index.ts) (`@tiny/server/database`,
+  also exported from `@tiny/server`): `createDatabase()` makes a `DatabaseService` (`db`: Kysely
+  over better-sqlite3, typed `Kysely<DB>`; the server's and the app's migrations; in memory without
+  a `directory`) with `migrate()`, `tables()`, `generateTypes()` (kysely-codegen, programmatically)
+  and `close()`; `openDatabase()` creates and migrates. `addMigration(directory, description)` adds
+  a migration file; `serverTables()` and `generateServerTypes()` work on an in-memory database with
+  only the server's migrations. Services are built on it (`createUsers(database)`), and so are the
+  `tiny` commands; `createTinyServer()` resolves to `{ database, users }`.
 - `npm run tiny` (in the playground; `tiny` in an app) picks a command from a menu; `tiny <command>`
   runs one directly. `npm run tiny migrate` runs pending migrations without
   starting the app: it loads `virtual:tiny/server` through the app's own Vite config (nothing
-  listens) and calls `createTinyServer()` with the same `.local`.
+  listens) and opens the same `.local` with `openDatabase()`.
 - `tiny migration <description>` (or asked for) adds `src/tiny/migrations/<timestamp>_<description>.ts`
   (UTC `YYYYMMDDHHMMSS`). Its `up` throws until written: a dev server runs new migrations as they
   appear, and an empty one would be recorded as done.
-- Kysely types: `npm run types -w @tiny/admin` generates the server's tables (kysely-codegen on a
-  scratch database with only the server's migrations) into
-  [admin/src/lib/database.ts](admin/src/lib/database.ts), exported as `@tiny/admin/database`.
+- Kysely types: `npm run types -w @tiny/server` writes the server's tables (`generateServerTypes()`)
+  into [server/src/database/schema.ts](server/src/database/schema.ts), exported from
+  `@tiny/server/database` (and re-exported as `@tiny/admin/database`). Rerun after changing the
+  server's migrations.
   `tiny types` in an app migrates `.local` and generates only the app's own tables into
-  `src/tiny/database.ts`, whose `DB` extends the server's, so `Kysely<DB>` has both. Rerun after
-  adding migrations.
+  `src/tiny/database.ts`, whose `DB` extends the server's, so `Kysely<DB>` has both. The file
+  registers `DB` with `@tiny/admin/server` (`interface Register { db: DB }`), which types
+  `createTiny()`'s `db`. Rerun after adding migrations.
 - `tiny db` opens `.local/database.sqlite` in [litecli](https://litecli.com), run with `uvx litecli`
   (litecli is downloaded on first use, not installed). Without `uvx` it falls back to `sqlite3`;
   with neither, it asks you to install [uv](https://docs.astral.sh/uv/).
