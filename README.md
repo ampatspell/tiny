@@ -88,7 +88,7 @@ npm run flc         # format, check, lint — also available in each package
   only the server's migrations. Services are built on it (`createUsers(database)`), and so are the
   `tiny` commands; `createTinyServer()` resolves to `{ database, users }`.
 - `npm run tiny` (in the playground; `tiny` in an app) picks a command from a menu; `tiny <command>`
-  runs one directly. `npm run tiny migrate` runs pending migrations without
+  runs one directly. `tiny --help` lists the commands, `tiny <command> --help` tells about one. `npm run tiny migrate` runs pending migrations without
   starting the app: it loads `virtual:tiny/server` through the app's own Vite config (nothing
   listens) and opens the same `.local` with `openDatabase()`.
 - `tiny migration <description>` (or asked for) adds `src/tiny/migrations/<timestamp>_<description>.ts`
