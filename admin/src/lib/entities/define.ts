@@ -1,6 +1,8 @@
 import type { TinyDB } from '#lib/server/index.js';
+import type { OptionsInput } from '#lib/utils/options.svelte.js';
 import type { Selectable } from 'kysely';
 import type { Component } from 'svelte';
+import type { EntityEditor } from './editor.svelte';
 
 /** Tables of the app's database (its own and the server's) whose rows have a string `id`. */
 export type EntityTable = {
@@ -10,53 +12,68 @@ export type EntityTable = {
 /** A row of an entity's table, as selected. */
 export type EntityRow<T extends EntityTable = EntityTable> = Selectable<TinyDB[T]>;
 
-/** The props of an entity's edit component. */
-export type EntityEditProps<T extends EntityTable = EntityTable> = {
+/** What an entity's editor is created with. */
+export type EntityEditOptions<T extends EntityTable = EntityTable> = {
+  /** Whether `data` is a row yet to be inserted. */
+  isNew: boolean;
   /** The row it edits. */
-  row: EntityRow<T>;
+  data: EntityRow<T>;
 };
 
-type BaseEntityOptions<T extends EntityTable> = {
+/** An entity's editor class: an `EntityEditor` subclass for its table. */
+export type EntityEdit<T extends EntityTable = EntityTable, E extends EntityEditor<T> = EntityEditor<T>> = new (
+  opts: OptionsInput<EntityEditOptions<T>>,
+) => E;
+
+type BaseEntityOptions<T extends EntityTable, E extends EntityEditor<T>> = {
   /** Shown in the sidebar's tooltip and the screens' headers. */
   label: string;
   /** Sidebar icon. */
   icon: Component;
-  /** Edits a row on its screen. */
-  edit: Component<EntityEditProps<T>>;
+  /** Edits a row on its screen: an `EntityEditor` subclass, such as `MessagesEdit`. */
+  edit: EntityEdit<T, E>;
 };
 
-export type ListEntityOptions<T extends EntityTable> = BaseEntityOptions<T> & {
+export type ListEntityOptions<T extends EntityTable, E extends EntityEditor<T> = EntityEditor<T>> = BaseEntityOptions<
+  T,
+  E
+> & {
   /** A row's title in the list and its screen's header; its `id` if left out. */
   title?: (row: EntityRow<T>) => string;
 };
 
-export type SingleEntityOptions<T extends EntityTable> = BaseEntityOptions<T> & {
+export type SingleEntityOptions<T extends EntityTable, E extends EntityEditor<T> = EntityEditor<T>> = BaseEntityOptions<
+  T,
+  E
+> & {
   /** The values its row is inserted with when the table is empty (`id`: the table's name). */
   defaults: Omit<EntityRow<T>, 'id'>;
 };
 
 /** Many rows: a list of them in the sidebar and a screen for each. */
-export type ListEntity<T extends EntityTable = EntityTable> = {
+export type ListEntity<T extends EntityTable = EntityTable, E extends EntityEditor<T> = EntityEditor<T>> = {
   kind: 'list';
   /** Its table; also its name in the admin's URLs. */
   table: T;
-} & ListEntityOptions<T>;
+} & ListEntityOptions<T, E>;
 
 /** One row (an index page, overall settings, …): a single screen. */
-export type SingleEntity<T extends EntityTable = EntityTable> = {
+export type SingleEntity<T extends EntityTable = EntityTable, E extends EntityEditor<T> = EntityEditor<T>> = {
   kind: 'single';
   /** Its table; also its name in the admin's URLs. */
   table: T;
-} & SingleEntityOptions<T>;
+} & SingleEntityOptions<T, E>;
 
 export type Entity = ListEntity | SingleEntity;
 
 const builders = {
-  // Typed by their own table; only ever used with that table's rows
-  list: <T extends EntityTable>(table: T, opts: ListEntityOptions<T>): Entity =>
-    ({ kind: 'list', table, ...opts }) satisfies ListEntity<T> as unknown as ListEntity,
-  single: <T extends EntityTable>(table: T, opts: SingleEntityOptions<T>): Entity =>
-    ({ kind: 'single', table, ...opts }) satisfies SingleEntity<T> as unknown as SingleEntity,
+  // Typed by their own table and editor; only ever used with that table's rows and that editor's component.
+  // The editor is a type parameter so that its `component`, typed by `this`, is checked against the subclass:
+  // against `EntityEditor<T>` itself it would have to take any editor, not just its own.
+  list: <T extends EntityTable, E extends EntityEditor<T>>(table: T, opts: ListEntityOptions<T, E>): Entity =>
+    ({ kind: 'list', table, ...opts }) satisfies ListEntity<T, E> as unknown as ListEntity,
+  single: <T extends EntityTable, E extends EntityEditor<T>>(table: T, opts: SingleEntityOptions<T, E>): Entity =>
+    ({ kind: 'single', table, ...opts }) satisfies SingleEntity<T, E> as unknown as SingleEntity,
 };
 
 export type EntityBuilders = typeof builders;
@@ -65,8 +82,8 @@ export type EntityBuilders = typeof builders;
  * The admin's entities, in sidebar order. Default-export them from the app's `src/tiny/entities.ts`:
  *
  *   export default defineEntities(({ list, single }) => [
- *     list('messages', { label: 'Messages', icon, edit: EditMessage, title: (row) => row.message }),
- *     single('settings', { label: 'Settings', icon, edit: EditSettings, defaults: { title: 'Untitled' } }),
+ *     list('messages', { label: 'Messages', icon, edit: MessagesEdit, title: (row) => row.message }),
+ *     single('settings', { label: 'Settings', icon, edit: SettingsEdit, defaults: { title: 'Untitled' } }),
  *   ]);
  */
 export const defineEntities = (cb: (builders: EntityBuilders) => Entity[]): Entity[] => {

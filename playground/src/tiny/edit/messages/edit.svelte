@@ -1,11 +1,11 @@
 <script lang="ts">
-  import type { EntityEditProps } from '@tiny/admin/entities/define';
   import Json from '@tiny/admin/json.svelte';
   import Section from '@tiny/admin/page/section.svelte';
+  import type { MessagesEdit } from './index.svelte';
 
-  let { row }: EntityEditProps<'messages'> = $props();
+  let { edit }: { edit: MessagesEdit } = $props();
 </script>
 
 <Section title="Message">
-  <Json data={row} />
+  <!-- <Json data={edit.data} /> -->
 </Section>
