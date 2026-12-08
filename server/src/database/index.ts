@@ -40,14 +40,17 @@ export interface GenerateTypesOptions {
   extends?: string;
 }
 
-/** The database: Kysely with the server's tables typed (`DB`), and its migrations. */
-export interface DatabaseService {
+/**
+ * The database: Kysely and its migrations. `T` is its tables' types: the server's (`DB`), or an
+ * app's that extend them (`tiny types`).
+ */
+export interface DatabaseService<T extends DB = DB> {
   /** The database file, or `:memory:`. */
   file: string;
   /** All migrations, the server's own and the app's, keyed by name. */
   migrations: Record<string, Migration>;
-  /** Kysely over the database; apps extend `DB` with their own tables. */
-  db: Kysely<DB>;
+  /** Kysely over the database, typed with `T`. */
+  db: Kysely<T>;
   /** Runs `migrations` against `db`. */
   migrator: Migrator;
   /**
@@ -66,13 +69,13 @@ export interface DatabaseService {
 }
 
 /** Opens the database service, without migrating: see `openDatabase()`. */
-export function createDatabase(options: DatabaseOptions = {}): DatabaseService {
+export function createDatabase<T extends DB = DB>(options: DatabaseOptions = {}): DatabaseService<T> {
   if (options.directory) {
     fs.mkdirSync(options.directory, { recursive: true });
   }
   const file = options.directory ? databaseFile(options.directory) : ':memory:';
   const migrations = { ...serverMigrations, ...options.migrations };
-  const db = new Kysely<DB>({ dialect: new SqliteDialect({ database: new SQLite(file) }) });
+  const db = new Kysely<T>({ dialect: new SqliteDialect({ database: new SQLite(file) }) });
   const migrator = new Migrator({ db, provider: { getMigrations: async () => migrations } });
 
   return {
@@ -131,10 +134,10 @@ export function createDatabase(options: DatabaseOptions = {}): DatabaseService {
 }
 
 /** Opens the database and runs pending migrations; closes it again if one fails. */
-export async function openDatabase(
+export async function openDatabase<T extends DB = DB>(
   options: DatabaseOptions & { log?: (message: string) => void } = {},
-): Promise<DatabaseService> {
-  const database = createDatabase(options);
+): Promise<DatabaseService<T>> {
+  const database = createDatabase<T>(options);
   try {
     const log = options.log ?? console.log;
     for (const name of await database.migrate()) {

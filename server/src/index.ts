@@ -1,5 +1,5 @@
 // Server-side core of tiny: database (Kysely), users, …
-import { openDatabase, type DatabaseService, type Migration } from './database/index.js';
+import { openDatabase, type DatabaseService, type DB, type Migration } from './database/index.js';
 import { createUsers, type UsersService } from './users/index.js';
 
 export {
@@ -36,9 +36,10 @@ export interface TinyServerOptions {
   log?: (message: string) => void;
 }
 
-export interface TinyServer {
+/** `T`: the database's tables' types, the server's (`DB`) or an app's that extend them. */
+export interface TinyServer<T extends DB = DB> {
   /** The database (`database.db` is Kysely), migrated. */
-  database: DatabaseService;
+  database: DatabaseService<T>;
   /** Adds, finds, changes and authenticates users. */
   users: UsersService;
 }
@@ -47,7 +48,7 @@ export interface TinyServer {
  * Opens the database in `directory` (creating it if needed) and runs all pending migrations.
  * Rejects if a migration fails.
  */
-export async function createTinyServer(options: TinyServerOptions): Promise<TinyServer> {
-  const database = await openDatabase(options);
+export async function createTinyServer<T extends DB = DB>(options: TinyServerOptions): Promise<TinyServer<T>> {
+  const database = await openDatabase<T>(options);
   return { database, users: createUsers(database) };
 }

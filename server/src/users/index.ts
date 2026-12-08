@@ -1,4 +1,4 @@
-import { sql, type Selectable, type Updateable } from 'kysely';
+import { sql, type Kysely, type Selectable, type Updateable } from 'kysely';
 import type { DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
 import { createId } from '../id.js';
@@ -71,8 +71,10 @@ function checkPassword(password: string) {
 }
 
 /** The users service, over the database service (migrated: the server's `users` table). */
-export function createUsers(database: DatabaseService): UsersService {
-  const { db } = database;
+export function createUsers<T extends DB>(database: DatabaseService<T>): UsersService {
+  // Only the server's tables are used, which `T` extends; Kysely's types are invariant, so it
+  // doesn't take a `Kysely<T>` as a `Kysely<DB>` by itself
+  const db = database.db as unknown as Kysely<DB>;
   const dummyHash = hashPassword(createId());
 
   const getUser = async (id: string) => {
