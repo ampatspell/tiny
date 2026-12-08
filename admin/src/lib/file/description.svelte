@@ -1,7 +1,7 @@
 <script lang="ts">
   import TablerPhoto from '#lib/icons/tabler--photo.svelte';
   import type { UniversalFile } from '../files.svelte.ts';
-  import { formatBytes } from '../utils/number.ts';
+  import { formatBytes } from '../utils/number';
   import Overlay from './overlay.svelte';
 
   let {

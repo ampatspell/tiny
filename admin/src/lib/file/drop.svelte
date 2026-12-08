@@ -1,6 +1,6 @@
 <script lang="ts">
   import TablerPhoto from '#lib/icons/tabler--photo.svelte';
-  import { aan } from '../utils/string.ts';
+  import { aan } from '../utils/string';
   import Overlay from './overlay.svelte';
 
   let { type }: { type: string } = $props();

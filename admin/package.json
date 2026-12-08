@@ -157,6 +157,18 @@
       "types": "./dist/entities/define.d.ts",
       "default": "./dist/entities/define.js"
     },
+    "./entities/entity.remote": {
+      "types": "./dist/entities/entity.remote.d.ts",
+      "default": "./dist/entities/entity.remote.js"
+    },
+    "./entities/layout.svelte": {
+      "types": "./dist/entities/layout.svelte.d.ts",
+      "svelte": "./dist/entities/layout.svelte"
+    },
+    "./entities/list/layout.svelte": {
+      "types": "./dist/entities/list/layout.svelte.d.ts",
+      "svelte": "./dist/entities/list/layout.svelte"
+    },
     "./entities/registry": {
       "types": "./dist/entities/registry.d.ts",
       "default": "./dist/entities/registry.js"

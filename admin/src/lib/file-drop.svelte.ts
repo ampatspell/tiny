@@ -1,6 +1,6 @@
 import type { Attachment } from 'svelte/attachments';
-import { elementContainsEventTarget } from './utils/dom.ts';
-import { isTruthy } from './utils/array.ts';
+import { elementContainsEventTarget } from './utils/dom';
+import { isTruthy } from './utils/array';
 import { on } from 'svelte/events';
 import { getter, options, type OptionsInput } from './utils/options.svelte.ts';
 

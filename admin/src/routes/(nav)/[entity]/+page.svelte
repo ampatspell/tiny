@@ -5,7 +5,7 @@
   import Section from '#lib/page/section.svelte';
   import Placeholder from '#lib/placeholder.svelte';
   import { page } from '$app/state';
-  import { getEntity, getSingle } from './entity.remote';
+  import { getEntity, getSingle } from '#lib/entities/entity.remote.ts';
 
   let entity = $derived(entityFor(await getEntity(page.params.entity!)));
 </script>

@@ -45,7 +45,7 @@
   import Form from '#lib/form/form.svelte';
   import Header from '#lib/form/header.svelte';
   import type { Floaters } from '../floaters/model.svelte.ts';
-  import { basic, center } from '../position.ts';
+  import { basic, center } from '../position';
 </script>
 
 {#snippet snippet({ request, resolve }: { request: ConfirmOptions; resolve: (ok: boolean) => void })}

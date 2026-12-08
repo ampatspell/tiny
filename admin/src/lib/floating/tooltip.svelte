@@ -9,7 +9,7 @@
     type Placement,
   } from '@floating-ui/dom';
   import type { Snippet } from 'svelte';
-  import { px, recordToStyle } from '../utils/style.ts';
+  import { px, recordToStyle } from '../utils/style';
 
   let {
     children,

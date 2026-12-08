@@ -1,5 +1,5 @@
 import { entities as appEntities } from 'virtual:tiny/client';
-import type { Entity } from './define.ts';
+import type { Entity } from './define';
 
 /** The app's entities (`src/tiny/entities.ts`), in sidebar order; none when it has no such file. */
 export const entities = (appEntities ?? []) as Entity[];

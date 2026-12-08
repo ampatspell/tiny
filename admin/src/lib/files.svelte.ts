@@ -1,13 +1,13 @@
 import { createContext } from 'svelte';
-import { sortedBy } from './utils/array.ts';
-import { noCloneTag } from './utils/clone.ts';
-import { hashCodeTag } from './utils/equals.ts';
+import { sortedBy } from './utils/array';
+import { noCloneTag } from './utils/clone';
+import { hashCodeTag } from './utils/equals';
 import { getter, options, type OptionsInput } from './utils/options.svelte.ts';
-import { defer } from './utils/promise.ts';
-import { basename as _basename } from './utils/string.ts';
-import type { Size } from './utils/utils.ts';
+import { defer } from './utils/promise';
+import { basename as _basename } from './utils/string';
+import type { Size } from './utils/utils';
 import { useTiny } from './context.svelte.ts';
-import type { FileData, VariantData } from './index.ts';
+import type { FileData, VariantData } from './index';
 
 export { hashCodeTag, noCloneTag };
 

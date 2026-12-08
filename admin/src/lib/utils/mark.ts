@@ -1,5 +1,5 @@
 import type { Snippet } from 'svelte';
-import type { Any } from './utils.ts';
+import type { Any } from './utils';
 import { options, type OptionsInput } from './options.svelte.ts';
 
 type _Function = (...args: unknown[]) => unknown;

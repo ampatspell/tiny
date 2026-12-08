@@ -1,4 +1,4 @@
-import { recordToString } from './object.ts';
+import { recordToString } from './object';
 
 let _guid = 0;
 const _cache = new WeakMap<object, number>();

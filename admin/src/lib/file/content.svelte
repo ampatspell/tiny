@@ -1,7 +1,7 @@
 <script lang="ts">
   import { fade } from 'svelte/transition';
   import type { UniversalFile } from '../files.svelte.ts';
-  import { url } from '../utils/style.ts';
+  import { url } from '../utils/style';
   import Description from './description.svelte';
 
   let {

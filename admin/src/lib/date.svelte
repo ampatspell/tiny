@@ -5,7 +5,7 @@
   import Clickable from './dropdown/content/clickable.svelte';
   import Item from './dropdown/content/item.svelte';
   import Label from './dropdown/content/label.svelte';
-  import { basic } from './floating/position.ts';
+  import { basic } from './floating/position';
 
   let {
     date,

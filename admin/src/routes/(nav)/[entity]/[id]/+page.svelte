@@ -4,7 +4,7 @@
   import Page from '#lib/page/page.svelte';
   import Section from '#lib/page/section.svelte';
   import { page } from '$app/state';
-  import { getEntity, getRow } from '../entity.remote';
+  import { getEntity, getRow } from '#lib/entities/entity.remote.ts';
 
   let entity = $derived(entityFor(await getEntity(page.params.entity!)));
   // 404s unless the entity is a list with this row

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { elementContainsEventTarget, getActiveInputElement } from '#lib/utils/dom.js';
   import { autoUpdate, computePosition } from '@floating-ui/dom';
-  import { px } from '../../utils/style.ts';
+  import { px } from '../../utils/style';
   import type { Floater as TFloater } from './model.svelte.ts';
 
   let { floater }: { floater: TFloater } = $props();

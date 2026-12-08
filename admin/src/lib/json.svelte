@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { setGlobal } from './utils/set-global.ts';
+  import { setGlobal } from './utils/set-global';
 
   let { data }: { data: unknown } = $props();
   let string = $derived.by(() => {

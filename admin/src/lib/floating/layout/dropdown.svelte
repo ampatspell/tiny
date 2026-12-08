@@ -3,7 +3,7 @@
   import type { ComputePositionConfig } from '@floating-ui/dom';
   import type { Component } from 'svelte';
   import type { Floaters } from '../floaters/model.svelte.ts';
-  import { basic } from '../position.ts';
+  import { basic } from '../position';
   import Content from '#lib/dropdown/basic/content.svelte';
   import type { ItemState } from '#lib/dropdown/content/item.svelte';
 
