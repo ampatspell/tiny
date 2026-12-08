@@ -19,10 +19,10 @@
         route: resolve('/(nav)'),
         cmp: equals,
       },
-      ...entities.map((entity) => ({
-        name: entity.label,
-        icon: entity.icon,
-        route: resolve('/(nav)/[entity]', { entity: entity.table }),
+      ...entities.map(({ label, icon, table }) => ({
+        name: label,
+        icon,
+        route: resolve('/(nav)/[entity]', { entity: table }),
       })),
     ],
   });
