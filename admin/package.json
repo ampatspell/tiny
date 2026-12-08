@@ -153,6 +153,10 @@
       "types": "./dist/dropdown/content/label.svelte.d.ts",
       "svelte": "./dist/dropdown/content/label.svelte"
     },
+    "./entities/content/page.svelte": {
+      "types": "./dist/entities/content/page.svelte.d.ts",
+      "svelte": "./dist/entities/content/page.svelte"
+    },
     "./entities/define": {
       "types": "./dist/entities/define.d.ts",
       "default": "./dist/entities/define.js"
@@ -164,6 +168,10 @@
     "./entities/layout.svelte": {
       "types": "./dist/entities/layout.svelte.d.ts",
       "svelte": "./dist/entities/layout.svelte"
+    },
+    "./entities/list/add.svelte": {
+      "types": "./dist/entities/list/add.svelte.d.ts",
+      "svelte": "./dist/entities/list/add.svelte"
     },
     "./entities/list/header.svelte": {
       "types": "./dist/entities/list/header.svelte.d.ts",

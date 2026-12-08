@@ -1,17 +1,12 @@
 <script lang="ts">
-  import Form from '#lib/form/form.svelte';
-  import Json from '#lib/json.svelte';
   import Page from '#lib/page/page.svelte';
-  import Section from '#lib/page/section.svelte';
-  import type { EntityRow } from '../define';
+  import type { Entity, EntityRow } from '../define';
 
-  let { label, row }: { label: string; row: EntityRow } = $props();
+  let { entity, label, row }: { entity: Entity; label: string; row: EntityRow } = $props();
+
+  let Edit = $derived(entity.edit);
 </script>
 
 <Page {label}>
-  <Section>
-    <Form>
-      <Json data={row} />
-    </Form>
-  </Section>
+  <Edit {row} />
 </Page>

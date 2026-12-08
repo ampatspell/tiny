@@ -5,6 +5,7 @@
   import { entities } from '#lib/entities/registry.ts';
   import Floaters from '#lib/floating/floaters/floaters.svelte';
   import { setFloaters } from '#lib/floating/floaters/model.svelte.ts';
+  import LucideCat from '#lib/icons/lucide--cat.svelte';
   import TablerBalloon from '#lib/icons/tabler--balloon.svelte';
   import { resolve } from '$app/paths';
   import type { Snippet } from 'svelte';
@@ -24,6 +25,12 @@
         icon,
         route: resolve('/(nav)/[entity]', { entity: table }),
       })),
+      {
+        name: 'Dev',
+        icon: LucideCat,
+        route: resolve('/(nav)/dev'),
+        cmp: equals,
+      },
     ],
   });
 

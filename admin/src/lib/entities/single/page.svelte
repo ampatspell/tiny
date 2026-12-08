@@ -9,4 +9,4 @@
   let row = $derived(await getSingle(entity.table));
 </script>
 
-<Content label={entity.label} {row} />
+<Content {entity} label={entity.label} {row} />

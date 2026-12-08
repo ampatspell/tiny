@@ -10,19 +10,27 @@ export type EntityTable = {
 /** A row of an entity's table, as selected. */
 export type EntityRow<T extends EntityTable = EntityTable> = Selectable<TinyDB[T]>;
 
-type BaseEntityOptions = {
+/** The props of an entity's edit component. */
+export type EntityEditProps<T extends EntityTable = EntityTable> = {
+  /** The row it edits. */
+  row: EntityRow<T>;
+};
+
+type BaseEntityOptions<T extends EntityTable> = {
   /** Shown in the sidebar's tooltip and the screens' headers. */
   label: string;
   /** Sidebar icon. */
   icon: Component;
+  /** Edits a row on its screen. */
+  edit: Component<EntityEditProps<T>>;
 };
 
-export type ListEntityOptions<T extends EntityTable> = BaseEntityOptions & {
+export type ListEntityOptions<T extends EntityTable> = BaseEntityOptions<T> & {
   /** A row's title in the list and its screen's header; its `id` if left out. */
   title?: (row: EntityRow<T>) => string;
 };
 
-export type SingleEntityOptions<T extends EntityTable> = BaseEntityOptions & {
+export type SingleEntityOptions<T extends EntityTable> = BaseEntityOptions<T> & {
   /** The values its row is inserted with when the table is empty (`id`: the table's name). */
   defaults: Omit<EntityRow<T>, 'id'>;
 };
@@ -57,8 +65,8 @@ export type EntityBuilders = typeof builders;
  * The admin's entities, in sidebar order. Default-export them from the app's `src/tiny/entities.ts`:
  *
  *   export default defineEntities(({ list, single }) => [
- *     list('messages', { label: 'Messages', icon, title: (row) => row.message }),
- *     single('settings', { label: 'Settings', icon, defaults: { title: 'Untitled' } }),
+ *     list('messages', { label: 'Messages', icon, edit: EditMessage, title: (row) => row.message }),
+ *     single('settings', { label: 'Settings', icon, edit: EditSettings, defaults: { title: 'Untitled' } }),
  *   ]);
  */
 export const defineEntities = (cb: (builders: EntityBuilders) => Entity[]): Entity[] => {

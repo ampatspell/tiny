@@ -16,4 +16,4 @@
   let title = $derived((entity.kind === 'list' && entity.title?.(row)) || row.id);
 </script>
 
-<Content label={title} {row} />
+<Content {entity} label={title} {row} />
