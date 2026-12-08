@@ -173,6 +173,10 @@
       "types": "./dist/entities/list/page.svelte.d.ts",
       "svelte": "./dist/entities/list/page.svelte"
     },
+    "./entities/page.svelte": {
+      "types": "./dist/entities/page.svelte.d.ts",
+      "svelte": "./dist/entities/page.svelte"
+    },
     "./entities/registry": {
       "types": "./dist/entities/registry.d.ts",
       "default": "./dist/entities/registry.js"
