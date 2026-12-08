@@ -22,8 +22,9 @@ intro('tiny');
 
 if (name === undefined && process.stdin.isTTY) {
   const choice = await select({
-    message: 'Command',
+    message: 'Tiny',
     options: Object.entries(commands).map(([value, { hint }]) => ({ value, label: value, hint })),
+    showInstructions: false,
   });
   if (isCancel(choice)) {
     cancel('Cancelled');
