@@ -4,14 +4,19 @@
   import Tooltip from '#lib/floating/tooltip.svelte';
   import TablerSquareRoundedPlus from '#lib/icons/tabler--square-rounded-plus.svelte';
 
-  let onAdd = async (reference: HTMLElement) => {};
+  let {
+    onAdd,
+  }: {
+    /** Called with the button element, e.g. to anchor a floater to it. */
+    onAdd?: (reference: HTMLElement) => void | Promise<void>;
+  } = $props();
 
   let button = $state<Button>();
 
   let onClick = async () => {
     let reference = button?.element;
     if (reference) {
-      onAdd(reference);
+      await onAdd?.(reference);
     }
   };
 </script>
