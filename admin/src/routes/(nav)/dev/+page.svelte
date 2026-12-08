@@ -19,16 +19,14 @@
       password_hash: string('password_hash'),
     };
   });
-
-  let editable = fields.asEditable({});
 </script>
 
 <Page label="Dev">
   <Section>
     <Form>
       <Content>
-        <Fields field={editable.fields.email} />
-        <Fields field={editable.fields.password_hash} />
+        <Fields field={fields.record.email} />
+        <Fields field={fields.record.password_hash} />
       </Content>
     </Form>
   </Section>
