@@ -30,6 +30,8 @@ export {
   type StoredVariant,
 } from './files/index.js';
 export { createId } from './id.js';
+// Kysely's types for an app's queries, e.g. a `where` callback: `(eb: ExpressionBuilder<DB, 'table'>) => OperandExpression<SqlBool>`
+export type { ExpressionBuilder, OperandExpression, SqlBool } from 'kysely';
 export {
   createUsers,
   EmailTakenError,

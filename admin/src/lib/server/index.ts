@@ -15,6 +15,9 @@ import type {} from '../index';
 /** A new random id, as the server's own (`GZzHgqNYEZMNPaZq8xi1`): for an item an editor's `create` adds. */
 export { createId } from '@tiny/server';
 
+/** Kysely's types for an app's queries, e.g. a `where` callback: `(eb: ExpressionBuilder<DB, 'table'>) => OperandExpression<SqlBool>`. */
+export type { ExpressionBuilder, OperandExpression, SqlBool } from '@tiny/server';
+
 /**
  * The app's database type: its own tables and the server's, as registered in `Tiny.Register` (its `db`, from
  * `src/tiny/database.ts`), or only the server's until registered.
