@@ -1,6 +1,7 @@
 <script lang="ts">
   import { useBusy } from '#lib/busy.svelte.js';
   import Page from '#lib/page/page.svelte';
+  import { useNavigationConfirmation } from '#lib/utils/navigation.js';
   import { getter } from '#lib/utils/options.svelte.js';
   import type { Entity, EntityRow } from '../define';
   import Delete from './button/delete.svelte';
@@ -14,6 +15,11 @@
   let editor = $derived(new entity.editor({ entity, isNew: false, data: getter(() => row), busy }));
   let Editor = $derived(editor.component);
   let isBusy = $derived(editor.isSaving);
+
+  useNavigationConfirmation({
+    isDirty: getter(() => editor.isDirty),
+    isDestroyed: getter(() => editor.isDestroyed),
+  });
 </script>
 
 <Page {label} {isBusy}>

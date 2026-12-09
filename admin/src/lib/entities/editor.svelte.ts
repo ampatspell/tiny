@@ -54,6 +54,7 @@ export abstract class EntityEditor<T extends EntityTable = EntityTable> extends 
   abstract readonly fields: Fields<EntityRow<T>, Factory<EntityRow<T>, Data>>;
 
   readonly isSaving = $state<boolean>(false);
+  readonly isDestroyed = $state<boolean>(false);
   protected abstract readonly save: () => Promise<unknown>;
   protected readonly destroy?: () => Promise<unknown>;
 
@@ -76,6 +77,7 @@ export abstract class EntityEditor<T extends EntityTable = EntityTable> extends 
       destroy = () => {
         return this.busy.with(async () => {
           await this.destroy?.();
+          asMutable(this).isDestroyed = true;
         });
       };
     }
