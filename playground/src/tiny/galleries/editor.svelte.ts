@@ -3,12 +3,13 @@ import Edit from './edit.svelte';
 import { createGallery, deleteGallery, saveGallery, type Gallery } from './galleries.remote';
 import { notBlank, optionalPermalink } from '@tiny/admin/fields/models/validator.svelte';
 import { slug } from '@tiny/admin/utils/string';
+import { images } from '@tiny/admin/utils/utils';
 
 export class GalleryEdit extends ResourceEditor<Gallery> {
   readonly component = Edit;
-  readonly title = $derived(this.data.title);
-  readonly fields = this.define(({ string }) => {
-    const title = string('title', {
+  readonly title = $derived(this.data.name);
+  readonly fields = this.define(({ string, array }) => {
+    const name = string('name', {
       label: 'Gallery name',
       autofocus: this.isNew,
       didUpdate: ({ after }) => {
@@ -22,9 +23,28 @@ export class GalleryEdit extends ResourceEditor<Gallery> {
       validator: optionalPermalink,
     });
 
+    let files;
+    if (!this.isNew) {
+      files = array('files', ({ file, string, number }) => {
+        return {
+          name: string('name'),
+          position: number('position'),
+          file: file('file', {
+            accept: images,
+            variant: 'small',
+            isRequired: true,
+            didUpdate: ({ field, after }) => {
+              this.fields.record.files?.itemForField(field)?.record.name.update(after?.basename ?? '');
+            },
+          }),
+        };
+      });
+    }
+
     return {
-      title,
+      name,
       permalink,
+      files,
     };
   });
 

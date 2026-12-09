@@ -9,6 +9,7 @@
   let permalink = $derived(editor.fields.record.permalink);
 </script>
 
+name
 <Form>
   <Content>
     <Fields field={title} />

@@ -7,8 +7,16 @@ import type { DB as Base } from '@tiny/admin/database';
 
 export interface Galleries {
   id: string;
+  name: string;
   permalink: string;
-  title: string;
+}
+
+export interface GalleryFiles {
+  fileId: string;
+  galleryId: string;
+  id: string;
+  name: string;
+  position: number;
 }
 
 export interface Messages {
@@ -19,5 +27,6 @@ export interface Messages {
 
 export interface DB extends Base {
   galleries: Galleries;
+  galleryFiles: GalleryFiles;
   messages: Messages;
 }

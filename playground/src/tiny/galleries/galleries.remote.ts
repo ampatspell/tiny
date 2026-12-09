@@ -1,36 +1,46 @@
 import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
-import { getDatabase } from '../locals';
+import { getDatabase, getFiles } from '../locals';
 import { hasKeys } from '@tiny/admin/utils/object';
-import { createId } from '@tiny/admin/server';
-
-/** A gallery, as its editor edits it. */
-export type Gallery = {
-  id: string;
-  title: string;
-  permalink: string;
-};
+import { createId, type ExpressionBuilder, type OperandExpression, type SqlBool } from '@tiny/admin/server';
+import type { DB } from '../database';
+import { isTruthy } from '@tiny/admin/utils/array';
 
 /** A gallery in the sidebar's list. */
 export type GallerySummary = {
   id: string;
-  title: string;
+  name: string;
   permalink: string;
 };
 
 /** All galleries, for the sidebar. */
 export const getGalleries = query(async (): Promise<GallerySummary[]> => {
-  return await getDatabase().selectFrom('galleries').select(['id', 'title', 'permalink']).orderBy('title').execute();
+  return await getDatabase().selectFrom('galleries').select(['id', 'name', 'permalink']).orderBy('name').execute();
 });
 
-/** One gallery, for its editor. */
-export const getGallery = query(v.string(), async (id): Promise<Gallery> => {
-  const gallery = await getDatabase()
-    .selectFrom('galleries')
-    .select(['id', 'title', 'permalink'])
-    .where('id', '=', id)
-    .executeTakeFirst();
+const getGalleryBy = async (where: (b: ExpressionBuilder<DB, 'galleries'>) => OperandExpression<SqlBool>) => {
+  const db = getDatabase();
+  const gallery = await db.selectFrom('galleries').where(where).selectAll().executeTakeFirstOrThrow();
+  const galleryFiles = await db.selectFrom('galleryFiles').where('galleryId', '==', gallery.id).selectAll().execute();
+  const fileIds = galleryFiles.map((file) => file.fileId).filter(isTruthy);
+  const files = await getFiles().byIds(fileIds);
+
+  return {
+    ...gallery,
+    files: galleryFiles.map((base) => {
+      return {
+        ...base,
+        file: files.find((file) => file.id === base.fileId),
+      };
+    }),
+  };
+};
+
+export type Gallery = Awaited<ReturnType<typeof getGalleryBy>>;
+
+export const getGalleryById = query(v.strictObject({ id: v.string() }), async ({ id }) => {
+  const gallery = await getGalleryBy((where) => where('id', '==', id));
   if (!gallery) {
     error(404, 'Not found');
   }
@@ -40,7 +50,7 @@ export const getGallery = query(v.string(), async (id): Promise<Gallery> => {
 /** Creates a gallery, refreshes the list, and returns its id. */
 export const createGallery = command(
   v.object({
-    title: v.string(),
+    name: v.string(),
     permalink: v.string(),
   }),
   async (values): Promise<string> => {
@@ -64,7 +74,7 @@ export const saveGallery = command(
   async ({ id, ...changes }) => {
     if (hasKeys(changes)) {
       await getDatabase().updateTable('galleries').set(changes).where('id', '=', id).execute();
-      await Promise.all([getGallery(id).refresh(), getGalleries().refresh()]);
+      await Promise.all([getGalleryById({ id }).refresh(), getGalleries().refresh()]);
     }
   },
 );
