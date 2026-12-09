@@ -6,11 +6,11 @@
 
   let { entity: name }: { entity: string } = $props();
 
-  let entity = $derived(entityFor(await getEntity(name)));
+  let entity = $derived(entityFor(await getEntity({ name })));
 </script>
 
 {#if entity.kind === 'list'}
   <Placeholder icon={entity.icon} label={entity.label} />
 {:else}
-  <Single entity={entity.table} />
+  <Single entity={entity.name} />
 {/if}

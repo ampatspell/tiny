@@ -20,10 +20,10 @@
         route: resolveAdmin('/(nav)'),
         cmp: equals,
       },
-      ...entities.map(({ label, icon, table }) => ({
+      ...entities.map(({ label, icon, name }) => ({
         name: label,
         icon,
-        route: resolveAdmin('/(nav)/[entity]', { entity: table }),
+        route: resolveAdmin('/(nav)/[entity]', { entity: name }),
       })),
       {
         name: 'Dev',

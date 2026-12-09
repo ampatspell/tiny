@@ -4,14 +4,14 @@ import type { Entity } from './define';
 /** The app's entities (`src/tiny/entities.ts`), in sidebar order; none when it has no such file. */
 export const entities = (appEntities ?? []) as Entity[];
 
-/** The entity named in a URL (its table), if there is one. */
-export const findEntity = (name: string): Entity | undefined => entities.find((entity) => entity.table === name);
+/** The entity named in a URL, if there is one. */
+export const findEntity = (name: string): Entity | undefined => entities.find((entity) => entity.name === name);
 
-/** The entity for a table the server vouched for (`getEntity`). */
-export const entityFor = ({ table }: { table: string }): Entity => {
-  const entity = findEntity(table);
+/** The entity for a name the server vouched for (`getEntity`). */
+export const entityFor = ({ name }: { name: string }): Entity => {
+  const entity = findEntity(name);
   if (!entity) {
-    throw new Error(`[tiny] There is no entity '${table}'`);
+    throw new Error(`[tiny] There is no entity '${name}'`);
   }
   return entity;
 };

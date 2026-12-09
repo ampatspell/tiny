@@ -13,7 +13,7 @@
     children: Snippet;
   } = $props();
 
-  let entity = $derived(entityFor(await getEntity(name)));
+  let entity = $derived(entityFor(await getEntity({ name })));
 </script>
 
 {#if entity.kind === 'list'}

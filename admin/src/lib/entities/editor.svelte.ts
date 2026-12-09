@@ -1,6 +1,6 @@
 import { getter, Model } from '#lib/utils/options.svelte.js';
 import type { Component } from 'svelte';
-import type { EntityEditorOptions, EntityRow, EntityTable } from './define';
+import type { EntityData, EntityEditorOptions } from './define';
 import type { ResolvedPathname } from '$app/types';
 import type { Action } from '#lib/utils/action.svelte.js';
 import { withDataFields } from '#lib/fields/index.svelte.js';
@@ -17,10 +17,11 @@ export type EntityEditorProps<E> = {
 };
 
 /**
- * An entity's editor, given to `defineEntities` as its `editor`. Subclasses name the component that edits a row,
- * which gets the editor back as `editor`, and define the row's fields:
+ * An entity's editor, given to `defineEntities` as its `edit.component`. It edits `data`, as the entity's loader
+ * returns it. Subclasses name the component that edits it, which gets the editor back as `editor`, and define its
+ * fields:
  *
- *   export class MessagesEdit extends EntityEditor<'messages'> {
+ *   export class MessagesEdit extends EntityEditor<Message> {
  *     readonly component = Edit;
  *
  *     readonly fields = this.define(({ string }) => ({
@@ -28,10 +29,10 @@ export type EntityEditorProps<E> = {
  *     }));
  *   }
  */
-export abstract class EntityEditor<T extends EntityTable = EntityTable> extends Model<EntityEditorOptions<T>> {
+export abstract class EntityEditor<D extends EntityData = EntityData> extends Model<EntityEditorOptions<D>> {
   protected readonly entity = $derived(this.opts.entity);
   readonly isNew = $derived(this.opts.isNew);
-  protected readonly data = $derived<EntityRow<T>>(this.opts.data);
+  protected readonly data = $derived<D>(this.opts.data);
   protected readonly busy = $derived(this.opts.busy);
 
   // No exports and no bindable props: what Svelte types an edit component as
@@ -39,10 +40,8 @@ export abstract class EntityEditor<T extends EntityTable = EntityTable> extends 
   abstract readonly component: Component<EntityEditorProps<this>, {}, ''>;
 
   /** Creates fields that edit `data`, keyed by name, for a subclass's `fields`. */
-  protected define<R extends Data>(
-    cb: FactoryCallback<EntityRow<T>, R>,
-  ): Fields<EntityRow<T>, Factory<EntityRow<T>, R>> {
-    return withDataFields<EntityRow<T>>({
+  protected define<R extends Data>(cb: FactoryCallback<D, R>): Fields<D, Factory<D, R>> {
+    return withDataFields<D>({
       data: getter(() => this.data),
     }).define(cb);
   }
@@ -50,8 +49,8 @@ export abstract class EntityEditor<T extends EntityTable = EntityTable> extends 
   readonly isDirty = $derived.by(() => this.fields.isDirty);
   readonly rollback = () => this.fields.rollback();
 
-  /** The row's fields, created with `define`. */
-  abstract readonly fields: Fields<EntityRow<T>, Factory<EntityRow<T>, Data>>;
+  /** The data's fields, created with `define`. */
+  abstract readonly fields: Fields<D, Factory<D, Data>>;
 
   readonly isSaving = $state<boolean>(false);
   readonly isDestroyed = $state<boolean>(false);
@@ -87,9 +86,16 @@ export abstract class EntityEditor<T extends EntityTable = EntityTable> extends 
     };
   });
 
+  /**
+   * Its screen's header; the entity's label or the item's `id` if left out. Typically from `data`, as saved:
+   *
+   *   readonly title = $derived(this.data.message);
+   */
+  readonly title?: string;
+
   readonly frontend?: Action<ResolvedPathname | undefined>;
 
   readonly admin = $derived.by(() => {
-    return resolveAdmin('/(nav)/[entity]', { entity: this.entity.table });
+    return resolveAdmin('/(nav)/[entity]', { entity: this.entity.name });
   });
 }

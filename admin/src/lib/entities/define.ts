@@ -1,105 +1,162 @@
 import type { Busy } from '#lib/busy.svelte.js';
-import type { TinyDB } from '#lib/server/index.js';
+import type { Data } from '#lib/fields/models/types.svelte.js';
 import type { OptionsInput } from '#lib/utils/options.svelte.js';
-import type { Selectable } from 'kysely';
+import type { RemoteQueryFunction } from '$app/server';
 import type { Component } from 'svelte';
+import { sentenceCase } from 'text-sentence-case';
 import type { EntityEditor } from './editor.svelte';
 
-/** Tables of the app's database (its own and the server's) whose rows have a string `id`. */
-export type EntityTable = {
-  [K in keyof TinyDB & string]: Selectable<TinyDB[K]> extends { id: string } ? K : never;
-}[keyof TinyDB & string];
+/** What an entity's editor edits, as its loader returns it. */
+export type EntityData = Data;
 
-/** A row of an entity's table, as selected. */
-export type EntityRow<T extends EntityTable = EntityTable> = Selectable<TinyDB[T]>;
+/** One of a list entity's items, as its `list` loader returns them: enough for the sidebar. */
+export type EntityItem = { id: string };
+
+/** Loads a list entity's items: a remote `query` with no argument. */
+export type EntityListLoader<I extends EntityItem = EntityItem> = RemoteQueryFunction<void, I[]>;
+
+/** Loads one of a list entity's items by its `id`, for its editor: a remote `query` taking a string. */
+export type EntityItemLoader<D extends EntityData = EntityData> = RemoteQueryFunction<string, D>;
+
+/** Loads a single entity's data, for its editor: a remote `query` with no argument. */
+export type EntitySingleLoader<D extends EntityData = EntityData> = RemoteQueryFunction<void, D>;
 
 /** What an entity's editor is created with. */
-export type EntityEditorOptions<T extends EntityTable = EntityTable> = {
-  /** The entity whose row it edits. */
+export type EntityEditorOptions<D extends EntityData = EntityData> = {
+  /** The entity whose data it edits. */
   entity: Entity;
-  /** Whether `data` is a row yet to be inserted. */
+  /** Whether `data` is yet to be saved for the first time. */
   isNew: boolean;
-  /** The row it edits. */
-  data: EntityRow<T>;
-  /** Busy while it saves or deletes the row. */
+  /** The data it edits, from the entity's loader. */
+  data: D;
+  /** Busy while it saves or deletes. */
   busy: Busy;
 };
 
-/** An entity's editor class: an `EntityEditor` subclass for its table. */
-export type EntityOptionsEditor<
-  T extends EntityTable = EntityTable,
-  E extends EntityEditor<T> = EntityEditor<T>,
-> = new (opts: OptionsInput<EntityEditorOptions<T>>) => E;
+/** An entity's editor class: an `EntityEditor` subclass for its data. */
+export type EntityOptionsEditor<D extends EntityData = EntityData, E extends EntityEditor<D> = EntityEditor<D>> = new (
+  opts: OptionsInput<EntityEditorOptions<D>>,
+) => E;
 
-type BaseEntityOptions<T extends EntityTable, E extends EntityEditor<T>> = {
-  /** Shown in the sidebar's tooltip and the screens' headers. */
-  label: string;
+/** The props of a list entity's row component. */
+export type EntityListItemProps<I extends EntityItem = EntityItem> = {
+  /** The item it renders, from the list's loader. */
+  item: I;
+};
+
+/** How a list entity's items are loaded and shown in the sidebar. */
+export type EntityListOptions<I extends EntityItem = EntityItem> = {
+  /** Its items, for the sidebar. */
+  load: EntityListLoader<I>;
+  /** Renders an item's row in the sidebar, inside its link; the item's `id` if left out. */
+  component?: Component<EntityListItemProps<I>>;
+};
+
+/** How an entity's data is loaded and edited on its screen. */
+export type EntityEditOptions<L, D extends EntityData = EntityData, E extends EntityEditor<D> = EntityEditor<D>> = {
+  /** Its data, for its editor. */
+  load: L;
+  /** Edits the data on its screen: an `EntityEditor` subclass, such as `MessagesEdit`. */
+  component: EntityOptionsEditor<D, E>;
+};
+
+type BaseEntityOptions = {
+  /** Shown in the sidebar's tooltip and the screens' headers; its name in sentence case if left out. */
+  label?: string;
   /** Sidebar icon. */
   icon: Component;
-  /** Edits a row on its screen: an `EntityEditor` subclass, such as `MessagesEdit`. */
-  editor: EntityOptionsEditor<T, E>;
 };
 
-export type ListEntityOptions<T extends EntityTable, E extends EntityEditor<T> = EntityEditor<T>> = BaseEntityOptions<
-  T,
-  E
-> & {
-  /** A row's title in the list and its screen's header; its `id` if left out. */
-  title?: (row: EntityRow<T>) => string;
+export type ListEntityOptions<
+  I extends EntityItem = EntityItem,
+  D extends EntityData = EntityData,
+  E extends EntityEditor<D> = EntityEditor<D>,
+> = BaseEntityOptions & {
+  /** Its items in the sidebar. */
+  list: EntityListOptions<I>;
+  /** One item on its screen, loaded by its `id`. */
+  edit: EntityEditOptions<EntityItemLoader<D>, D, E>;
 };
 
-export type SingleEntityOptions<T extends EntityTable, E extends EntityEditor<T> = EntityEditor<T>> = BaseEntityOptions<
-  T,
-  E
-> & {
-  /** The values its row is inserted with when the table is empty (`id`: the table's name). */
-  defaults: Omit<EntityRow<T>, 'id'>;
+export type SingleEntityOptions<
+  D extends EntityData = EntityData,
+  E extends EntityEditor<D> = EntityEditor<D>,
+> = BaseEntityOptions & {
+  /** Its screen. */
+  edit: EntityEditOptions<EntitySingleLoader<D>, D, E>;
 };
 
-/** Many rows: a list of them in the sidebar and a screen for each. */
-export type ListEntity<T extends EntityTable = EntityTable, E extends EntityEditor<T> = EntityEditor<T>> = {
+/** Many items: a list of them in the sidebar and a screen for each. */
+export type ListEntity<
+  I extends EntityItem = EntityItem,
+  D extends EntityData = EntityData,
+  E extends EntityEditor<D> = EntityEditor<D>,
+> = {
   kind: 'list';
-  /** Its table; also its name in the admin's URLs. */
-  table: T;
-} & ListEntityOptions<T, E>;
+  /** Its name in the admin's URLs. */
+  name: string;
+  /** Its `label`, or its name in sentence case. */
+  label: string;
+} & ListEntityOptions<I, D, E>;
 
-/** One row (an index page, overall settings, …): a single screen. */
-export type SingleEntity<T extends EntityTable = EntityTable, E extends EntityEditor<T> = EntityEditor<T>> = {
+/** One of a kind (an index page, overall settings, …): a single screen. */
+export type SingleEntity<D extends EntityData = EntityData, E extends EntityEditor<D> = EntityEditor<D>> = {
   kind: 'single';
-  /** Its table; also its name in the admin's URLs. */
-  table: T;
-} & SingleEntityOptions<T, E>;
+  /** Its name in the admin's URLs. */
+  name: string;
+  /** Its `label`, or its name in sentence case. */
+  label: string;
+} & SingleEntityOptions<D, E>;
 
 export type Entity = ListEntity | SingleEntity;
 
+/** An entity's `label`, or its name in sentence case (`site_settings` → `Site settings`). */
+const labelFor = (name: string, label: string | undefined) => label ?? sentenceCase(name);
+
 const builders = {
-  // Typed by their own table and editor; only ever used with that table's rows and that editor's component.
+  // Typed by their own loaders and editor; only ever used with those loaders' data and that editor's component.
   // The editor is a type parameter so that its `component`, typed by `this`, is checked against the subclass:
-  // against `EntityEditor<T>` itself it would have to take any editor, not just its own.
-  list: <T extends EntityTable, E extends EntityEditor<T>>(table: T, opts: ListEntityOptions<T, E>): Entity =>
-    ({ kind: 'list', table, ...opts }) satisfies ListEntity<T, E> as unknown as ListEntity,
-  single: <T extends EntityTable, E extends EntityEditor<T>>(table: T, opts: SingleEntityOptions<T, E>): Entity =>
-    ({ kind: 'single', table, ...opts }) satisfies SingleEntity<T, E> as unknown as SingleEntity,
+  // against `EntityEditor<D>` itself it would have to take any editor, not just its own.
+  list: <I extends EntityItem, D extends EntityData, E extends EntityEditor<D>>(
+    name: string,
+    opts: ListEntityOptions<I, D, E>,
+  ): Entity => {
+    const entity: ListEntity<I, D, E> = { kind: 'list', name, ...opts, label: labelFor(name, opts.label) };
+    return entity as unknown as ListEntity;
+  },
+  single: <D extends EntityData, E extends EntityEditor<D>>(name: string, opts: SingleEntityOptions<D, E>): Entity => {
+    const entity: SingleEntity<D, E> = { kind: 'single', name, ...opts, label: labelFor(name, opts.label) };
+    return entity as unknown as SingleEntity;
+  },
 };
 
 export type EntityBuilders = typeof builders;
 
 /**
- * The admin's entities, in sidebar order. Default-export them from the app's `src/tiny/entities.ts`:
+ * The admin's entities, in sidebar order. Default-export them from the app's `src/tiny/entities.ts`.
+ * Their data comes from the app's own remote queries:
  *
  *   export default defineEntities(({ list, single }) => [
- *     list('messages', { label: 'Messages', icon, editor: MessagesEdit, title: (row) => row.message }),
- *     single('settings', { label: 'Settings', icon, editor: SettingsEdit, defaults: { title: 'Untitled' } }),
+ *     list('messages', {
+ *       label: 'Messages',
+ *       icon,
+ *       list: { load: getMessages, component: MessageItem },
+ *       edit: { load: getMessage, component: MessagesEdit },
+ *     }),
+ *     single('settings', {
+ *       icon, // labelled 'Settings'
+ *       edit: { load: getSettings, component: SettingsEdit },
+ *     }),
  *   ]);
  */
 export const defineEntities = (cb: (builders: EntityBuilders) => Entity[]): Entity[] => {
   const entities = cb(builders);
   const seen = new Set<string>();
   for (const entity of entities) {
-    if (seen.has(entity.table)) {
-      throw new Error(`[tiny] Entity '${entity.table}' is defined more than once`);
+    if (seen.has(entity.name)) {
+      throw new Error(`[tiny] Entity '${entity.name}' is defined more than once`);
     }
-    seen.add(entity.table);
+    seen.add(entity.name);
   }
   return entities;
 };

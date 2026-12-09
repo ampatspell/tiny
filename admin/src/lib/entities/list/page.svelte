@@ -1,6 +1,7 @@
 <script lang="ts">
   import Content from '../editor/page.svelte';
-  import { getEntity, getRow } from '../entity.remote';
+  import type { ListEntity } from '../define';
+  import { getEntity } from '../entity.remote';
   import { entityFor } from '../registry';
 
   let {
@@ -11,9 +12,9 @@
     id: string;
   } = $props();
 
-  let entity = $derived(entityFor(await getEntity(name)));
-  let row = $derived(await getRow({ entity: entity.table, id }));
-  let title = $derived((entity.kind === 'list' && entity.title?.(row)) || row.id);
+  // The server checked it is a list entity
+  let entity = $derived(entityFor(await getEntity({ name, kind: 'list' })) as ListEntity);
+  let data = $derived(await entity.edit.load(id));
 </script>
 
-<Content {entity} label={title} {row} />
+<Content {entity} label={id} {data} />
