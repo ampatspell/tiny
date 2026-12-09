@@ -1,11 +1,11 @@
 import type { ItemData } from '#lib/dropdown/basic/items.svelte';
 import { getter, options, type OptionsInput } from '#lib/utils/options.svelte.js';
-import type { ArrayKey, NumberKey, OptionalId, StringKey } from '#lib/utils/utils.js';
+import type { ArrayKey, FileKey, NumberKey, OptionalId, StringKey } from '#lib/utils/utils.js';
 import { ArrayFieldDefinition, type ArrayFieldDefinitionOptions, type Entry } from '../fields/array.svelte.ts';
 import { ColorFieldDefinition, type ColorFieldDefinitionOptions } from '../fields/color.svelte.ts';
 import { DateFieldDefinition, type DateFieldDefinitionOptions } from '../fields/date.svelte.ts';
 import { DropdownFieldDefinition, type DropdownFieldDefinitionOptions } from '../fields/dropdown.svelte.ts';
-// import { FileFieldDefinition, type FileFieldDefinitionOptions } from '../fields/file.svelte.ts';
+import { FileFieldDefinition, type FileFieldDefinitionOptions } from '../fields/file.svelte.ts';
 import { NumberFieldDefinition, type NumberFieldDefinitionOptions } from '../fields/number.svelte.ts';
 import { StringFieldDefinition, type StringFieldDefinitionOptions } from '../fields/string.svelte.ts';
 import type { FieldsContext } from './context.svelte.ts';
@@ -53,9 +53,9 @@ export class Factory<D extends Data = Data, R extends Data = Data> {
     return new NumberFieldDefinition({ key, ...this.base, ...opts });
   };
 
-  // readonly file = <K extends FileKey<D>>(key: K, opts: Opts<FileFieldDefinitionOptions>) => {
-  //   return new FileFieldDefinition({ key, ...this.base, ...opts });
-  // };
+  readonly file = <K extends FileKey<D>>(key: K, opts: Opts<FileFieldDefinitionOptions>) => {
+    return new FileFieldDefinition({ key, ...this.base, ...opts });
+  };
 
   readonly dropdown = <K extends StringKey<D>, I extends ItemData>(
     key: K,

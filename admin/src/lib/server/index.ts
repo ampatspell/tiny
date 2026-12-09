@@ -1,6 +1,12 @@
 import '$app/server'; // throws if imported on the client
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
-import { createTinyServer, type DatabaseService, type DB as ServerDB, type UsersService } from '@tiny/server';
+import {
+  createTinyServer,
+  type DatabaseService,
+  type DB as ServerDB,
+  type FilesService,
+  type UsersService,
+} from '@tiny/server';
 import path from 'node:path';
 import { migrations } from 'virtual:tiny/server';
 
@@ -29,13 +35,16 @@ declare global {
     interface Locals {
       /** The database service, from `createTiny()`'s `handle`; typed with the app's tables. */
       database: DatabaseService<TinyDB>;
+      /** The files service, from `createTiny()`'s `handle`. */
+      files: FilesService;
     }
   }
 }
 
 export interface Tiny {
   /**
-   * The admin's server hook: puts the database service on `event.locals.database`. Compose
+   * The admin's server hook: puts the database and files services on `event.locals.database` and
+   * `event.locals.files`. Compose
    * with your own hooks using `sequence()`, before those that use it.
    */
   handle: Handle;
@@ -46,6 +55,8 @@ export interface Tiny {
   handleError: HandleServerError;
   /** The database service (`.local/database.sqlite`), migrated; typed with the app's tables. */
   database: DatabaseService<TinyDB>;
+  /** Files (`.local/files`). */
+  files: FilesService;
   /** Adds, finds, changes and authenticates users. */
   users: UsersService;
 }
@@ -80,10 +91,11 @@ async function open(): Promise<Tiny> {
     migrations,
   });
 
-  const { database, users } = server;
+  const { database, files, users } = server;
 
   const handle: Handle = ({ event, resolve }) => {
     event.locals.database = database;
+    event.locals.files = files;
     return resolve(event);
   };
 
@@ -100,5 +112,5 @@ async function open(): Promise<Tiny> {
     // gets SvelteKit's defaults, `'Internal Error'` for an unknown error.
   };
 
-  return { handle, handleError, database, users };
+  return { handle, handleError, database, files, users };
 }

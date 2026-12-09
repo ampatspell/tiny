@@ -1,5 +1,6 @@
-// Server-side core of tiny: database (Kysely), users, …
+// Server-side core of tiny: database (Kysely), files, users, …
 import { openDatabase, type DatabaseService, type DB, type Migration } from './database/index.js';
+import { createFiles, type FilesService } from './files/index.js';
 import { createUsers, type UsersService } from './users/index.js';
 
 export {
@@ -15,6 +16,15 @@ export {
   type GenerateTypesOptions,
   type Migration,
 } from './database/index.js';
+export {
+  createFiles,
+  filesDirectory,
+  ORIGINAL,
+  type FileVariant,
+  type FilesOptions,
+  type FilesService,
+  type StoredFile,
+} from './files/index.js';
 export { createId } from './id.js';
 export {
   createUsers,
@@ -28,7 +38,7 @@ export {
 } from './users/index.js';
 
 export interface TinyServerOptions {
-  /** Absolute path of the directory with the database (e.g. `<app>/.local`). */
+  /** Absolute path of the directory with the database and files (e.g. `<app>/.local`). */
   directory: string;
   /** The app's migrations, keyed by name. Run together with the server's own. */
   migrations: Record<string, Migration>;
@@ -40,6 +50,8 @@ export interface TinyServerOptions {
 export interface TinyServer<T extends DB = DB> {
   /** The database (`database.db` is Kysely), migrated. */
   database: DatabaseService<T>;
+  /** Files. */
+  files: FilesService;
   /** Adds, finds, changes and authenticates users. */
   users: UsersService;
 }
@@ -50,5 +62,9 @@ export interface TinyServer<T extends DB = DB> {
  */
 export async function createTinyServer<T extends DB = DB>(options: TinyServerOptions): Promise<TinyServer<T>> {
   const database = await openDatabase<T>(options);
-  return { database, users: createUsers(database) };
+  return {
+    database,
+    files: createFiles(database, options),
+    users: createUsers(database),
+  };
 }

@@ -8,6 +8,25 @@ import type { ColumnType } from 'kysely';
 export type Generated<T> =
   T extends ColumnType<infer S, infer I, infer U> ? ColumnType<S, I | undefined, U> : ColumnType<T, T | undefined, T>;
 
+export interface Files {
+  createdAt: Generated<string>;
+  id: string;
+  updatedAt: Generated<string>;
+}
+
+export interface FileVariants {
+  contentType: string;
+  createdAt: Generated<string>;
+  fileId: string;
+  filename: string;
+  height: number | null;
+  id: string;
+  size: number;
+  updatedAt: Generated<string>;
+  variant: string;
+  width: number | null;
+}
+
 export interface Users {
   createdAt: Generated<string>;
   email: string;
@@ -17,5 +36,7 @@ export interface Users {
 }
 
 export interface DB {
+  files: Files;
+  fileVariants: FileVariants;
   users: Users;
 }
