@@ -105,10 +105,6 @@
       "types": "./dist/color.svelte.d.ts",
       "svelte": "./dist/color.svelte"
     },
-    "./context.svelte": {
-      "types": "./dist/context.svelte.d.ts",
-      "default": "./dist/context.svelte.js"
-    },
     "./database": {
       "types": "./dist/database.d.ts",
       "default": "./dist/database.js"

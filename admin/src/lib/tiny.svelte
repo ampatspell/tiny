@@ -1,11 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { setTiny } from './context.svelte';
-  import type { Any } from './utils/utils';
 
   let { children }: { children?: Snippet } = $props();
-
-  setTiny({} as Any);
 </script>
 
 <div class="tiny">
