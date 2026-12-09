@@ -2,12 +2,29 @@ import { Model } from '../utils/options.svelte.ts';
 import { files, type LocalFile, type UniversalFile } from '../files.svelte.ts';
 import type { ArrayField, ArrayFieldItem, Entry } from '../fields/fields/array.svelte.ts';
 import type { Data } from '../fields/models/types.svelte.ts';
+import type { SerializedFileField } from '../fields/fields/file.svelte.ts';
 import { images } from '../utils/utils.ts';
 
 export type FilesGridEntry = Entry & {
   name: string;
   position: number;
   file: UniversalFile | undefined;
+};
+
+/** An array item's change, as the field's `serialized.dirty` gives it, with its file field's value as `file`. */
+export type FilesGridChange = { state: 'added' | 'updated' | 'deleted'; file?: SerializedFileField };
+
+/** A change with its picked file uploaded: the file's id as `fileId`, in place of `file`. */
+export type FilesGridUploadedChange<C> = C extends { state: 'added' }
+  ? Omit<C, 'file'> & { fileId: string }
+  : C extends { state: 'updated' }
+    ? Omit<C, 'file'> & { fileId?: string }
+    : C;
+
+/** Uploads a picked file, and returns its id. */
+const upload = async (file: globalThis.File) => {
+  const stored = await files.upload(file);
+  return stored.id;
 };
 
 export type FilesGridLayoutOptions<T extends FilesGridEntry, R extends Data> = {
@@ -62,5 +79,33 @@ export class FilesGridLayout<T extends FilesGridEntry = FilesGridEntry, R extend
 
   readonly onRestore = () => {
     this.field?.restore();
+  };
+
+  /**
+   * Uploads the files picked for added and changed items, and returns their changes with each file's id as `fileId`
+   * in place of `file`, for a remote function to store; deleted items' changes as they are:
+   *
+   *   const { files, ...rest } = this.fields.serialized.dirty;
+   *   await saveGallery({ ...rest, files: await this.layout.uploadFiles(files), id });
+   */
+  readonly uploadFiles = async <C extends FilesGridChange>(changes: C[] | undefined) => {
+    if (!changes) {
+      return;
+    }
+    return await Promise.all(
+      changes.map(async (change): Promise<FilesGridUploadedChange<C>> => {
+        if (change.state === 'deleted') {
+          return change as FilesGridUploadedChange<C>;
+        }
+        const { file, ...rest } = change;
+        if (file?.file) {
+          return { ...rest, fileId: await upload(file.file) } as FilesGridUploadedChange<C>;
+        }
+        if (change.state === 'added') {
+          throw new Error('An added file has no file to upload');
+        }
+        return rest as FilesGridUploadedChange<C>;
+      }),
+    );
   };
 }
