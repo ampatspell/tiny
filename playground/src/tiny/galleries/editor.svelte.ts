@@ -1,6 +1,6 @@
 import { ResourceEditor } from '@tiny/admin/resources/editor.svelte';
 import type { ResourceEditorData } from '@tiny/admin/resources/define';
-import { files } from '@tiny/admin/files.svelte';
+import { files, type LocalFile } from '@tiny/admin/files.svelte';
 import Edit from './edit.svelte';
 import { createGallery, deleteGallery, saveGallery, type Gallery } from './galleries.remote';
 import { notBlank, optionalPermalink } from '@tiny/admin/fields/models/validator.svelte';
@@ -10,8 +10,9 @@ import { images } from '@tiny/admin/utils/utils';
 const transform = (data: ResourceEditorData<Gallery>) => {
   return {
     ...data,
-    files: data.files.map((file) => {
-      return { ...file, file: files.asUniversal(file.file) };
+    // Only what a file added in the editor has too
+    files: data.files.map(({ id, name, position, file }) => {
+      return { id, name, position, file: files.asUniversal(file) };
     }),
   };
 };
@@ -19,9 +20,9 @@ const transform = (data: ResourceEditorData<Gallery>) => {
 type GalleryValues = ReturnType<typeof transform>;
 
 export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
+  protected readonly transform = transform;
   readonly component = Edit;
   readonly title = $derived(this.data.name);
-  protected readonly transform = transform;
   readonly fields = this.define(({ string, array }) => {
     const name = string('name', {
       label: 'Gallery name',
@@ -59,6 +60,26 @@ export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
       name,
       permalink,
       files,
+    };
+  });
+
+  readonly onFiles = (added: LocalFile[]) => {
+    const field = this.fields.record.files;
+    if (!field) {
+      return;
+    }
+    let position = field.items.length;
+    for (const file of added) {
+      field.add({ name: file.basename, position: position++, file });
+    }
+  };
+
+  readonly onAdd = $derived.by(() => {
+    return async () => {
+      const picked = await files.pick.files({ accept: images });
+      if (picked.status === 'picked') {
+        this.onFiles(picked.models);
+      }
     };
   });
 
