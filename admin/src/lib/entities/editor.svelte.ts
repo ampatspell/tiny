@@ -18,11 +18,11 @@ export type EntityEditorProps<E> = {
 
 /**
  * An entity's editor, given to `defineEntities` as its `edit.component`. It edits `data`, as the entity's loader
- * returns it. Subclasses name the component that edits it, which gets the editor back as `editor`, and define its
- * fields:
+ * returns it. Subclasses name the component that edits it, their `editor`, which gets the editor back as its
+ * `editor` prop, and define its fields:
  *
  *   export class MessagesEdit extends EntityEditor<Message> {
- *     readonly component = Edit;
+ *     readonly editor = Edit;
  *
  *     readonly fields = this.define(({ string }) => ({
  *       message: string('message'),
@@ -38,7 +38,7 @@ export abstract class EntityEditor<D extends EntityData = EntityData> extends Mo
 
   // No exports and no bindable props: what Svelte types an edit component as
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-  abstract readonly component: Component<EntityEditorProps<this>, {}, ''>;
+  abstract readonly editor: Component<EntityEditorProps<this>, {}, ''>;
 
   /** Creates fields that edit `data`, keyed by name, for a subclass's `fields`. */
   protected define<R extends Data>(cb: FactoryCallback<D, R>): Fields<D, Factory<D, R>> {

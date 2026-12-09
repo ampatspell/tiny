@@ -17,7 +17,7 @@
   let editor = $derived(
     new entity.edit.component({ entity, isNew: false, data: getter(() => data), query: getter(() => query), busy }),
   );
-  let Editor = $derived(editor.component);
+  let Editor = $derived(editor.editor);
   let isBusy = $derived(editor.isSaving);
 
   useNavigationConfirmation({
