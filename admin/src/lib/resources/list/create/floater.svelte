@@ -19,7 +19,7 @@
       request,
       reference: request.reference,
       position: basic({
-        placement: 'right-start',
+        placement: 'bottom-start',
       }),
       close: null,
     }).response;
