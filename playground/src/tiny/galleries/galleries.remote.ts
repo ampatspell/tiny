@@ -123,8 +123,38 @@ export const saveGallery = command(
   },
 );
 
-/** Deletes a gallery, and refreshes the list. */
+/** Deletes a gallery and its files (those no other gallery has), and refreshes the list. */
 export const deleteGallery = command(v.object({ id: v.string() }), async ({ id }) => {
-  await getDatabase().deleteFrom('galleries').where('id', '=', id).execute();
+  const fileIds = await getDatabase()
+    .transaction()
+    .execute(async (db) => {
+      const galleryFiles = await db.selectFrom('galleryFiles').select('fileId').where('galleryId', '=', id).execute();
+      // Its `galleryFiles` go with it (`on delete cascade`)
+      await db.deleteFrom('galleries').where('id', '=', id).execute();
+      const ids = [
+        ...new Set(
+          galleryFiles.map((file) => {
+            return file.fileId;
+          }),
+        ),
+      ];
+      if (ids.length === 0) {
+        return [];
+      }
+      const kept = await db.selectFrom('galleryFiles').select('fileId').where('fileId', 'in', ids).execute();
+      const keptIds = new Set(
+        kept.map((file) => {
+          return file.fileId;
+        }),
+      );
+      return ids.filter((fileId) => {
+        return !keptIds.has(fileId);
+      });
+    });
+  // After the gallery: if this fails, what's left is unused files, not a gallery without them
+  const files = getFiles();
+  for (const fileId of fileIds) {
+    await files.destroy(fileId);
+  }
   await getGalleries().refresh();
 });
