@@ -8,7 +8,7 @@
     editor: EntityEditor;
   } = $props();
 
-  let onClick = () => editor.save();
+  let onClick = () => editor.withBusy.save();
 
   let onkeydown = async (e: KeyboardEvent) => {
     if (editor.isDirty) {

@@ -20,13 +20,13 @@
       confirm: 'Delete',
     });
     if (ok) {
-      await editor.destroy?.();
+      await editor.withBusy.destroy?.();
       // eslint-disable-next-line svelte/no-navigation-without-resolve
       goto(route, { replace: true });
     }
   };
 </script>
 
-{#if editor.destroy}
+{#if editor.withBusy.destroy}
   <Light label="Delete" icon={TablerTrashX} {onClick} />
 {/if}

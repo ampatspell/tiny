@@ -309,6 +309,46 @@
       "source": "./src/lib/entities/editor.svelte.ts",
       "default": "./dist/entities/editor.svelte.js"
     },
+    "./entities/editor/button/delete.svelte": {
+      "types": {
+        "source": "./src/lib/entities/editor/button/delete.svelte",
+        "default": "./dist/entities/editor/button/delete.svelte.d.ts"
+      },
+      "source": "./src/lib/entities/editor/button/delete.svelte",
+      "svelte": "./dist/entities/editor/button/delete.svelte"
+    },
+    "./entities/editor/button/discard.svelte": {
+      "types": {
+        "source": "./src/lib/entities/editor/button/discard.svelte",
+        "default": "./dist/entities/editor/button/discard.svelte.d.ts"
+      },
+      "source": "./src/lib/entities/editor/button/discard.svelte",
+      "svelte": "./dist/entities/editor/button/discard.svelte"
+    },
+    "./entities/editor/button/light.svelte": {
+      "types": {
+        "source": "./src/lib/entities/editor/button/light.svelte",
+        "default": "./dist/entities/editor/button/light.svelte.d.ts"
+      },
+      "source": "./src/lib/entities/editor/button/light.svelte",
+      "svelte": "./dist/entities/editor/button/light.svelte"
+    },
+    "./entities/editor/button/public.svelte": {
+      "types": {
+        "source": "./src/lib/entities/editor/button/public.svelte",
+        "default": "./dist/entities/editor/button/public.svelte.d.ts"
+      },
+      "source": "./src/lib/entities/editor/button/public.svelte",
+      "svelte": "./dist/entities/editor/button/public.svelte"
+    },
+    "./entities/editor/button/save.svelte": {
+      "types": {
+        "source": "./src/lib/entities/editor/button/save.svelte",
+        "default": "./dist/entities/editor/button/save.svelte.d.ts"
+      },
+      "source": "./src/lib/entities/editor/button/save.svelte",
+      "svelte": "./dist/entities/editor/button/save.svelte"
+    },
     "./entities/editor/page.svelte": {
       "types": {
         "source": "./src/lib/entities/editor/page.svelte",
