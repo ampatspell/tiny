@@ -13,6 +13,4 @@ export class MessagesEdit extends EntityEditor<'messages'> {
   }));
 
   readonly save = async () => {};
-
-  readonly isSaving = false;
 }

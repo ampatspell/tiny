@@ -1,3 +1,4 @@
+import type { UniversalFile } from '#lib/files.svelte.js';
 import type { RemoteResource } from '$app/server';
 import type { Component } from 'svelte';
 // import type { UniversalFile } from '../files.svelte.ts';
@@ -23,9 +24,9 @@ export type NumberKey<T> = {
   [K in keyof T]: T[K] extends number ? K & string : never;
 }[keyof T];
 
-// export type FileKey<T> = {
-//   [K in keyof T]: T[K] extends UniversalFile | undefined ? K & string : never;
-// }[keyof T];
+export type FileKey<T> = {
+  [K in keyof T]: T[K] extends UniversalFile | undefined ? K & string : never;
+}[keyof T];
 
 export type ArrayKey<T, V> = {
   [K in keyof T]: T[K] extends V[] ? K & string : never;
@@ -51,3 +52,16 @@ export type Point = {
   x: number;
   y: number;
 };
+
+/** `T` without `readonly` on its properties. */
+export type Mutable<T> = { -readonly [K in keyof T]: T[K] };
+
+/**
+ * Lets a class write its own `readonly` properties, such as a `$state` field that is read-only outside of it:
+ *
+ *   readonly isSaving = $state<boolean>(false);
+ *   asMutable<EntityEditor<T>>(this).isSaving = true;
+ *
+ * Name the class: `this` stands for any subclass, which could narrow the property's type.
+ */
+export const asMutable = <T>(target: T): Mutable<T> => target as Mutable<T>;

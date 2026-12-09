@@ -8,6 +8,7 @@ import type { Factory, FactoryCallback } from '#lib/fields/models/factory.svelte
 import type { Fields } from '#lib/fields/models/fields.svelte.js';
 import type { Data } from '#lib/fields/models/types.svelte.js';
 import { useBusy } from '#lib/busy.svelte.js';
+import { asMutable } from '#lib/utils/utils.js';
 
 /** The props of an entity's edit component. */
 export type EntityEditorProps<E> = {
@@ -52,12 +53,24 @@ export abstract class EntityEditor<T extends EntityTable = EntityTable> extends 
   /** The row's fields, created with `define`. */
   abstract readonly fields: Fields<EntityRow<T>, Factory<EntityRow<T>, Data>>;
 
-  abstract readonly isSaving: boolean;
+  readonly isSaving = $state<boolean>(false);
   protected abstract readonly save: () => Promise<unknown>;
   protected readonly destroy?: () => Promise<unknown>;
 
   readonly withBusy = $derived.by(() => {
-    const save = () => this.busy.with(() => this.save());
+    const save = async () => {
+      if (this.isSaving) {
+        return;
+      }
+      asMutable(this).isSaving = true;
+      try {
+        await this.busy.with(async () => {
+          await this.save();
+        });
+      } finally {
+        asMutable(this).isSaving = false;
+      }
+    };
     let destroy;
     if (this.destroy) {
       destroy = () => {
