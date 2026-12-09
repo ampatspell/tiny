@@ -353,6 +353,26 @@
       "types": "./dist/form/header.svelte.d.ts",
       "svelte": "./dist/form/header.svelte"
     },
+    "./grid/cell.svelte": {
+      "types": "./dist/grid/cell.svelte.d.ts",
+      "svelte": "./dist/grid/cell.svelte"
+    },
+    "./grid/file.svelte": {
+      "types": "./dist/grid/file.svelte.d.ts",
+      "svelte": "./dist/grid/file.svelte"
+    },
+    "./grid/grid.svelte": {
+      "types": "./dist/grid/grid.svelte.d.ts",
+      "svelte": "./dist/grid/grid.svelte"
+    },
+    "./grid/item.svelte": {
+      "types": "./dist/grid/item.svelte.d.ts",
+      "svelte": "./dist/grid/item.svelte"
+    },
+    "./grid/model.svelte": {
+      "types": "./dist/grid/model.svelte.d.ts",
+      "default": "./dist/grid/model.svelte.js"
+    },
     "./header/header.svelte": {
       "types": "./dist/header/header.svelte.d.ts",
       "svelte": "./dist/header/header.svelte"

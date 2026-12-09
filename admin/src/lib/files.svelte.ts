@@ -1,4 +1,3 @@
-import { sortedBy } from './utils/array';
 import { noCloneTag } from './utils/clone';
 import { hashCodeTag } from './utils/equals';
 import { getter, options, type OptionsInput } from './utils/options.svelte.ts';
@@ -8,20 +7,19 @@ import type { Size } from './utils/utils';
 import type { ResolvedPathname } from '$app/types';
 import { preview } from 'virtual:tiny/client';
 import { resolveAdmin } from './paths';
-import type { FileData, VariantData } from './index';
-import type { StoredFile } from '@tiny/server';
+import type { FileVariant, StoredFile } from '@tiny/server';
 
 export { hashCodeTag, noCloneTag };
 
 const createRemoteVariant = (
   _opts: OptionsInput<{
-    data: VariantData;
+    data: FileVariant;
   }>,
 ) => {
   const opts = options(_opts);
   const data = $derived(opts.data);
 
-  const identifier = $derived(data.identifier);
+  const identifier = $derived(data.variant);
   const contentType = $derived(data.contentType);
   const size = $derived(data.size);
 
@@ -47,10 +45,13 @@ const createIsImage = (contentType: string) => {
   return contentType.startsWith('image/');
 };
 
-const createRemoteFile = (data: FileData) => {
+export const ORIGINAL = 'original';
+
+const createRemoteFile = (data: StoredFile) => {
   const id = $derived(data.id);
-  const name = $derived(data.name);
-  const basename = $derived(_basename(data.name));
+  const original = $derived(data.variants.find((variant) => variant.variant === 'original')!);
+  const name = $derived(original.filename);
+  const basename = $derived(_basename(name));
 
   const variants = $derived.by(() => {
     return data.variants.map((data) => {
@@ -58,51 +59,26 @@ const createRemoteFile = (data: FileData) => {
     });
   });
 
-  const variantByName = (identifier: Tiny.Thumbnail) => {
+  const named = (identifier: Tiny.Thumbnail, optional = false) => {
     const variant = variants.find((variant) => variant.identifier === identifier);
-    if (variant) {
-      return variant;
+    if (!variant && !optional) {
+      throw new Error(`Variant '${identifier}' not found`);
     }
-    throw new Error(`Variant '${identifier}' not found`);
-  };
-
-  const variantForSize = (size: Size | undefined) => {
-    if (size) {
-      const sorted = sortedBy(
-        variants.filter((variant) => {
-          const dimensions = variant.dimensions;
-          if (dimensions) {
-            return dimensions.width >= size.width && dimensions.height >= size.height;
-          }
-        }),
-        {
-          value: (variant) => {
-            return variant.dimensions!.width * variant.dimensions!.height;
-          },
-          direction: 'asc',
-        },
-      );
-
-      return sorted[0] ?? original;
-    }
+    return variant;
   };
 
   const variant = {
-    named: variantByName,
-    forSize: variantForSize,
+    named,
   };
 
-  const original = $derived(variant.named('original'));
   const contentType = $derived(original.contentType);
   const size = $derived(original.size);
   const isImage = $derived(createIsImage(contentType));
 
   // The app's preview variant (`thumbnails.ts`), or the original where there is none (e.g. not an image)
   const url = $derived.by(() => {
-    const find = (identifier: string) => {
-      return variants.find((variant) => variant.identifier === identifier);
-    };
-    return (find(preview) ?? find('original'))?.url;
+    const variant = named(preview, true) ?? named(ORIGINAL, true);
+    return variant?.url;
   });
 
   const hashCode = $derived(`remote-file-${id}`);
@@ -130,13 +106,13 @@ const createRemoteFile = (data: FileData) => {
   );
 };
 
-const asRemoteFile = (data: FileData | undefined) => {
+const asRemoteFile = (data: StoredFile | undefined) => {
   if (data) {
     return createRemoteFile(data);
   }
 };
 
-const asUniversalFile = (data: FileData | undefined) => {
+const asUniversalFile = (data: StoredFile | undefined) => {
   const file = asRemoteFile(data);
   if (file) {
     return file as UniversalFile;
