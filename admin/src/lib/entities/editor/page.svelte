@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { useBusy } from '#lib/busy.svelte.js';
   import Page from '#lib/page/page.svelte';
   import { getter } from '#lib/utils/options.svelte.js';
   import type { Entity, EntityRow } from '../define';
@@ -9,7 +10,8 @@
 
   let { entity, label, row }: { entity: Entity; label: string; row: EntityRow } = $props();
 
-  let editor = $derived(new entity.editor({ entity, isNew: false, data: getter(() => row) }));
+  let busy = useBusy();
+  let editor = $derived(new entity.editor({ entity, isNew: false, data: getter(() => row), busy }));
   let Editor = $derived(editor.component);
   let isBusy = $derived(editor.isSaving);
 </script>

@@ -7,7 +7,6 @@ import { withDataFields } from '#lib/fields/index.svelte.js';
 import type { Factory, FactoryCallback } from '#lib/fields/models/factory.svelte.js';
 import type { Fields } from '#lib/fields/models/fields.svelte.js';
 import type { Data } from '#lib/fields/models/types.svelte.js';
-import { useBusy } from '#lib/busy.svelte.js';
 import { asMutable } from '#lib/utils/utils.js';
 import { resolveAdmin } from '#lib/paths.js';
 
@@ -33,8 +32,7 @@ export abstract class EntityEditor<T extends EntityTable = EntityTable> extends 
   protected readonly entity = $derived(this.opts.entity);
   readonly isNew = $derived(this.opts.isNew);
   protected readonly data = $derived<EntityRow<T>>(this.opts.data);
-
-  protected readonly busy = useBusy();
+  protected readonly busy = $derived(this.opts.busy);
 
   // No exports and no bindable props: what Svelte types an edit component as
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type

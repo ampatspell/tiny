@@ -1,3 +1,4 @@
+import type { Busy } from '#lib/busy.svelte.js';
 import type { TinyDB } from '#lib/server/index.js';
 import type { OptionsInput } from '#lib/utils/options.svelte.js';
 import type { Selectable } from 'kysely';
@@ -20,6 +21,8 @@ export type EntityEditorOptions<T extends EntityTable = EntityTable> = {
   isNew: boolean;
   /** The row it edits. */
   data: EntityRow<T>;
+  /** Busy while it saves or deletes the row. */
+  busy: Busy;
 };
 
 /** An entity's editor class: an `EntityEditor` subclass for its table. */
