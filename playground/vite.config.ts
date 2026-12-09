@@ -5,7 +5,8 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [
-    tiny(),
+    // Logs every query and file operation to the console
+    tiny({ logging: true }),
     sveltekit({
       adapter: adapter(),
       experimental: { remoteFunctions: true },

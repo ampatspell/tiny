@@ -5,6 +5,7 @@ import { CamelCasePlugin, Kysely, ParseJSONResultsPlugin, SafeNullComparisonPlug
 import { Migrator, type Migration } from 'kysely/migration';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createLog, createQueryLogger } from '../log.js';
 import { migrations as serverMigrations } from './migrations/index.js';
 import type { DB } from './schema.js';
 
@@ -29,6 +30,8 @@ export interface DatabaseOptions {
   directory?: string;
   /** The app's migrations, keyed by name. Run together with the server's own. @default {} */
   migrations?: Record<string, Migration>;
+  /** Logs each query: its SQL with its parameters, how long it took, and its error if it failed. @default false */
+  logging?: boolean;
 }
 
 export interface GenerateTypesOptions {
@@ -90,6 +93,7 @@ export function createDatabase<T extends DB = DB>(options: DatabaseOptions = {})
   const db = new Kysely<T>({
     dialect: new SqliteDialect({ database: sqlite }),
     plugins: [new CamelCasePlugin(), new ParseJSONResultsPlugin(), new SafeNullComparisonPlugin()],
+    ...(options.logging && { log: createQueryLogger(createLog('db', 'cyan', true)) }),
   });
   const migrator = new Migrator({ db, provider: { getMigrations: async () => migrations } });
 

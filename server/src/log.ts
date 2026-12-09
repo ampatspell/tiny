@@ -1,0 +1,123 @@
+// Logging of the server's operations to the console, for development: off unless asked for (`logging`).
+import type { LogEvent } from 'kysely';
+import { styleText } from 'node:util';
+
+/** What the server logs as it happens. */
+export interface Logging {
+  /** Each query: its SQL with its parameters, how long it took, and its error if it failed. */
+  database?: boolean;
+  /** Each file saved, read, deleted and swept. */
+  files?: boolean;
+}
+
+/** `true` logs everything, `false` nothing. */
+export type LoggingOption = boolean | Logging;
+
+/** `option` with each scope `true` or `false`. */
+export function resolveLogging(option: LoggingOption = false): Required<Logging> {
+  if (typeof option === 'boolean') {
+    return { database: option, files: option };
+  }
+  return { database: option.database ?? false, files: option.files ?? false };
+}
+
+type Color = Parameters<typeof styleText>[0];
+
+/** `text` in `color`, if the console shows colors (not with `NO_COLOR`, or piped). */
+export function paint(color: Color, text: string) {
+  return styleText(color, text, { stream: process.stdout });
+}
+
+/** Writes a line of `scope`: `[tiny] files  saved …`. */
+export type Log = (message: string) => void;
+
+const SCOPE_WIDTH = 5;
+
+/** A log for `scope`, in `color`; one that writes nothing unless `enabled`. */
+export function createLog(scope: string, color: Color, enabled: boolean): Log {
+  if (!enabled) {
+    return () => {};
+  }
+  const prefix = `${paint('dim', '[tiny]')} ${paint(color, scope.padEnd(SCOPE_WIDTH))}`;
+  return (message) => {
+    console.log(`${prefix} ${message}`);
+  };
+}
+
+/** `bytes` for people: `512 B`, `34.2 KB`, `2.4 MB`. */
+export function formatSize(bytes: number) {
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let size = bytes;
+  let unit = 0;
+  while (size >= 1024 && unit < units.length - 1) {
+    size /= 1024;
+    unit++;
+  }
+  return unit === 0 ? `${size} ${units[unit]}` : `${size.toFixed(1)} ${units[unit]}`;
+}
+
+/** Durations from this long are yellow, … */
+const SLOW = 10;
+/** … and from this long red. */
+const VERY_SLOW = 100;
+
+/** `milliseconds`, right-aligned, colored by how slow it is. */
+export function formatDuration(milliseconds: number) {
+  const text = `${milliseconds.toFixed(1)}ms`.padStart(7);
+  if (milliseconds >= VERY_SLOW) {
+    return paint('red', text);
+  }
+  if (milliseconds >= SLOW) {
+    return paint('yellow', text);
+  }
+  return paint('dim', text);
+}
+
+/** Longer strings are cut short. */
+const MAX_STRING = 80;
+
+/** A query's parameter as SQL would show it: `'text'`, `42`, `null`, `<blob 2.4 MB>`. */
+function formatParameter(value: unknown): string {
+  if (value === null || value === undefined) {
+    return 'null';
+  }
+  if (typeof value === 'string') {
+    const text = value.length > MAX_STRING ? `${value.slice(0, MAX_STRING)}…` : value;
+    return `'${text.replaceAll("'", "''")}'`;
+  }
+  if (value instanceof Uint8Array) {
+    return `<blob ${formatSize(value.byteLength)}>`;
+  }
+  if (typeof value === 'number' || typeof value === 'bigint' || typeof value === 'boolean') {
+    return String(value);
+  }
+  return JSON.stringify(value) ?? String(value);
+}
+
+/** `sql` with its `parameters` in place of its `?`s; after it if they don't match (e.g. a `?` in a string). */
+function formatQuery(sql: string, parameters: readonly unknown[]) {
+  const values = parameters.map((parameter) => {
+    return paint('green', formatParameter(parameter));
+  });
+  const parts = sql.split('?');
+  if (parts.length - 1 !== values.length) {
+    return values.length > 0 ? `${sql} ${paint('dim', '←')} ${values.join(', ')}` : sql;
+  }
+  return parts.reduce((query, part, index) => {
+    return `${query}${values[index - 1]}${part}`;
+  });
+}
+
+/** Kysely's `log`: each query, or its error, to `log`. */
+export function createQueryLogger(log: Log) {
+  return (event: LogEvent) => {
+    const query = formatQuery(event.query.sql, event.query.parameters);
+    const duration = formatDuration(event.queryDurationMillis);
+    if (event.level === 'error') {
+      const message = event.error instanceof Error ? event.error.message : String(event.error);
+      log(`${duration} ${paint('red', '✗')} ${query} ${paint('red', `— ${message}`)}`);
+    } else {
+      log(`${duration}   ${query}`);
+    }
+  };
+}

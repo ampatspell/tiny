@@ -25,6 +25,13 @@ export interface TinyOptions {
    * @default 'src/routes'
    */
   routes?: string;
+  /**
+   * Log the server's operations to the console as they happen, for development: `true` for the database's queries
+   * and the files' operations, or `{ database, files }` for some. Passed to `createTiny()` through
+   * `virtual:tiny/server`.
+   * @default false
+   */
+  logging?: boolean | { database?: boolean; files?: boolean };
 }
 
 const ADMIN_PACKAGE = '@tiny/admin';
@@ -44,7 +51,7 @@ const HOOKS_EXTENSIONS = ['.ts', '.js'];
 const EXTENSIONS_DIR = '/src/tiny';
 const CLIENT_ID = 'virtual:tiny/client';
 const RESOLVED_CLIENT_ID = '\0' + CLIENT_ID;
-/** Server-only virtual module with the app's migrations (`migrations/*.ts`) and thumbnails (`thumbnails.ts`). */
+/** Server-only virtual module with the app's migrations (`migrations/*.ts`), thumbnails (`thumbnails.ts`) and `logging`. */
 const SERVER_ID = 'virtual:tiny/server';
 const RESOLVED_SERVER_ID = '\0' + SERVER_ID;
 const APP_PATHS = '$app/paths';
@@ -158,6 +165,8 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
           `const thumbnailModules = import.meta.glob(${JSON.stringify(`${EXTENSIONS_DIR}/thumbnails.ts`)}, { eager: true, import: 'default' });`,
           "/** The app's thumbnails: from the default export of `thumbnails.ts`, or none. */",
           'export const thumbnails = Object.values(thumbnailModules)[0]?.thumbnails ?? {};',
+          '/** What the server logs: `tiny({ logging })`. */',
+          `export const logging = ${JSON.stringify(options.logging ?? false)};`,
           '',
         ].join('\n');
       }

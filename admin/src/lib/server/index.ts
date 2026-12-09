@@ -8,7 +8,7 @@ import {
   type UsersService,
 } from '@tiny/server';
 import path from 'node:path';
-import { migrations, thumbnails } from 'virtual:tiny/server';
+import { logging, migrations, thumbnails } from 'virtual:tiny/server';
 // `Tiny.Register`, which the app's `src/tiny/tiny.d.ts` fills in
 import type {} from '../index';
 
@@ -90,6 +90,8 @@ async function open(): Promise<Tiny> {
     migrations,
     // From `src/tiny/thumbnails.ts`
     thumbnails,
+    // From `tiny({ logging })` in the app's Vite config
+    logging,
   });
 
   const { database, files, users } = server;

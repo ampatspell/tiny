@@ -46,4 +46,7 @@ declare module 'virtual:tiny/server' {
    * `@tiny/admin/thumbnails`), keyed by variant name, or none.
    */
   export const thumbnails: Record<string, Thumbnail>;
+
+  /** What the server logs as it happens: `tiny({ logging })`. */
+  export const logging: boolean | { database?: boolean; files?: boolean };
 }

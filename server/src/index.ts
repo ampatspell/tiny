@@ -1,6 +1,7 @@
 // Server-side core of tiny: database (Kysely), files, users, …
 import { openDatabase, type DatabaseService, type DB, type Migration } from './database/index.js';
 import { createFiles, type FileThumbnails, type FilesService } from './files/index.js';
+import { resolveLogging, type LoggingOption } from './log.js';
 import { createUsers, type UsersService } from './users/index.js';
 
 export {
@@ -30,6 +31,7 @@ export {
   type StoredVariant,
 } from './files/index.js';
 export { createId } from './id.js';
+export type { Logging, LoggingOption } from './log.js';
 // Kysely's types for an app's queries, e.g. a `where` callback: `(eb: ExpressionBuilder<DB, 'table'>) => OperandExpression<SqlBool>`
 export type { ExpressionBuilder, OperandExpression, SqlBool } from 'kysely';
 export {
@@ -52,6 +54,11 @@ export interface TinyServerOptions {
   thumbnails?: FileThumbnails;
   /** Reports each migration run. @default console.log */
   log?: (message: string) => void;
+  /**
+   * Logs the database's queries and the files' operations as they happen, for development: `true` for both, or
+   * `{ database, files }` for some. @default false
+   */
+  logging?: LoggingOption;
 }
 
 /** `T`: the database's tables' types, the server's (`DB`) or an app's that extend them. */
@@ -69,8 +76,9 @@ export interface TinyServer<T extends DB = DB> {
  * Rejects if a migration fails.
  */
 export async function createTinyServer<T extends DB = DB>(options: TinyServerOptions): Promise<TinyServer<T>> {
-  const database = await openDatabase<T>(options);
-  const files = createFiles(database, options);
+  const logging = resolveLogging(options.logging);
+  const database = await openDatabase<T>({ ...options, logging: logging.database });
+  const files = createFiles(database, { ...options, logging: logging.files });
   // In the background: starting up doesn't wait for it, and a failure is only logged
   files.sweep().then(
     (swept) => {

@@ -6,6 +6,7 @@ import sharp, { type Sharp } from 'sharp';
 import type { DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
 import { createId } from '../id.js';
+import { createLog, formatDuration, formatSize, paint } from '../log.js';
 
 /** The files directory in `directory`. */
 export function filesDirectory(directory: string) {
@@ -36,6 +37,8 @@ export interface FilesOptions {
   directory: string;
   /** Thumbnails made of each image saved. @default {} */
   thumbnails?: FileThumbnails;
+  /** Logs each file saved, read, deleted and swept. @default false */
+  logging?: boolean;
 }
 
 /** A variant of a file: the file as uploaded (`original`), or one made from it. */
@@ -123,6 +126,12 @@ function compareVariants(a: FileVariant, b: FileVariant) {
   return a.variant.localeCompare(b.variant);
 }
 
+/** A variant for a log: `small image/webp 400×300 34.2 KB`. */
+function describeVariant(variant: FileVariant) {
+  const dimensions = variant.width !== null && variant.height !== null ? ` ${variant.width}×${variant.height}` : '';
+  return `${paint('bold', variant.variant)} ${variant.contentType}${dimensions} ${formatSize(variant.size)}`;
+}
+
 /** How old a folder with no file's row must be to be swept: a `save()` in progress has its folder but no row yet. */
 const SWEEP_AFTER = 60 * 60 * 1000;
 
@@ -198,6 +207,7 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
   const db = database.db as unknown as Kysely<DB>;
   const directory = filesDirectory(options.directory);
   const thumbnails = checkThumbnails(options.thumbnails ?? {});
+  const log = createLog('files', 'magenta', options.logging ?? false);
 
   /** The thumbnail `name` of the image in `buffer`, with its contents. */
   const makeThumbnail = async (buffer: Buffer, filename: string, name: string, thumbnail: FileThumbnail) => {
@@ -260,6 +270,7 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
 
   return {
     async save(file) {
+      const started = performance.now();
       const id = createId();
       const buffer = Buffer.from(await file.arrayBuffer());
       const image = await readImage(buffer);
@@ -299,8 +310,17 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
         });
       } catch (error) {
         await fs.rm(fileDirectory, { recursive: true, force: true });
+        const message = error instanceof Error ? error.message : String(error);
+        log(
+          `${formatDuration(performance.now() - started)} ${paint('red', '✗')} save ${file.name} ${paint('red', `— ${message}`)}`,
+        );
         throw error;
       }
+
+      const described = variants.map(({ variant }) => {
+        return describeVariant(variant);
+      });
+      log(`${formatDuration(performance.now() - started)}   saved ${id} ${file.name}: ${described.join(', ')}`);
 
       return {
         id,
@@ -318,12 +338,14 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
     byIds,
 
     async variant(id) {
+      const started = performance.now();
       const variant = await db
         .selectFrom('fileVariants')
         .select(['id', 'fileId', 'variant', 'filename', 'contentType', 'size', 'width', 'height'])
         .where('id', '=', id)
         .executeTakeFirst();
       if (!variant) {
+        log(`${formatDuration(performance.now() - started)}   read variant ${id}: ${paint('yellow', 'none')}`);
         return undefined;
       }
       const filename = path.join(directory, variant.fileId, variant.variant);
@@ -334,27 +356,33 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
         console.error(`[tiny] Variant ${id} of file ${variant.fileId} can't be read`, error);
         return undefined;
       }
+      log(`${formatDuration(performance.now() - started)}   read ${variant.fileId}/${describeVariant(variant)}`);
       return { variant, body: readLazily(filename) };
     },
 
     async destroy(id) {
+      const started = performance.now();
       // Its variants' rows go with it (`on delete cascade`)
       const result = await db.deleteFrom('files').where('id', '=', id).executeTakeFirst();
       if (result.numDeletedRows === 0n) {
+        log(`${formatDuration(performance.now() - started)}   delete ${id}: ${paint('yellow', 'none')}`);
         return false;
       }
       // After the rows: if this fails, what's left is unused contents, not rows without them
       await fs.rm(path.join(directory, id), { recursive: true, force: true });
+      log(`${formatDuration(performance.now() - started)}   deleted ${id}`);
       return true;
     },
 
     async sweep() {
+      const started = performance.now();
       let entries;
       try {
         entries = await fs.readdir(directory, { withFileTypes: true });
       } catch (error) {
         // No file saved yet
         if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+          log(`${formatDuration(performance.now() - started)}   swept nothing: no files yet`);
           return [];
         }
         throw error;
@@ -379,6 +407,11 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
         await fs.rm(folder, { recursive: true, force: true });
         swept.push(entry.name);
       }
+      const result =
+        swept.length > 0
+          ? `${swept.length} unused of ${entries.length} folder(s): ${swept.join(', ')}`
+          : `nothing: ${entries.length} folder(s), none unused`;
+      log(`${formatDuration(performance.now() - started)}   swept ${result}`);
       return swept;
     },
   };
