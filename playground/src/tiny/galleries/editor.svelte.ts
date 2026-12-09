@@ -1,13 +1,27 @@
 import { ResourceEditor } from '@tiny/admin/resources/editor.svelte';
+import type { ResourceEditorData } from '@tiny/admin/resources/define';
+import { files } from '@tiny/admin/files.svelte';
 import Edit from './edit.svelte';
 import { createGallery, deleteGallery, saveGallery, type Gallery } from './galleries.remote';
 import { notBlank, optionalPermalink } from '@tiny/admin/fields/models/validator.svelte';
 import { slug } from '@tiny/admin/utils/string';
 import { images } from '@tiny/admin/utils/utils';
 
-export class GalleryEdit extends ResourceEditor<Gallery> {
+const transform = (data: ResourceEditorData<Gallery>) => {
+  return {
+    ...data,
+    files: data.files.map((file) => {
+      return { ...file, file: files.asUniversal(file.file) };
+    }),
+  };
+};
+
+type GalleryValues = ReturnType<typeof transform>;
+
+export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
   readonly component = Edit;
   readonly title = $derived(this.data.name);
+  protected readonly transform = transform;
   readonly fields = this.define(({ string, array }) => {
     const name = string('name', {
       label: 'Gallery name',

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { UniversalFile } from '#lib/files.svelte.js';
+  import { type UniversalFile } from '#lib/files.svelte.js';
   import Icon from '#lib/icon.svelte';
   import TablerBalloon from '#lib/icons/tabler--balloon.svelte';
   import { url } from '#lib/utils/style.js';
@@ -17,7 +17,7 @@
 
   let image = $derived.by(() => {
     if (file?.isImage) {
-      return file.variant.forSize({ width: 300, height: 300 })?.url;
+      return file.url;
     }
   });
 </script>

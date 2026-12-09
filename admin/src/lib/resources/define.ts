@@ -5,6 +5,7 @@ import type { RemoteQueryFunction } from '$app/server';
 import type { Component } from 'svelte';
 import { sentenceCase } from 'text-sentence-case';
 import type { ResourceEditor } from './editor.svelte';
+import type { Any } from '#lib/utils/utils.js';
 
 /** What a resource's editor edits, as its loader returns it: identified by its `id`. */
 export type ResourceData = Data & { id: string };
@@ -39,10 +40,13 @@ export type ResourceEditorOptions<D extends ResourceData = ResourceData> = {
   busy: Busy;
 };
 
+/** A resource's editor for its data `D`, whatever its fields edit: `D` itself or what its `transform` returns. */
+export type AnyResourceEditor<D extends ResourceData = ResourceData> = ResourceEditor<D, Any>;
+
 /** A resource's editor class: a `ResourceEditor` subclass for its data. */
 export type ResourceOptionsEditor<
   D extends ResourceData = ResourceData,
-  E extends ResourceEditor<D> = ResourceEditor<D>,
+  E extends AnyResourceEditor<D> = AnyResourceEditor<D>,
 > = new (opts: OptionsInput<ResourceEditorOptions<D>>) => E;
 
 /** The props of a list resource's row component. */
@@ -63,7 +67,7 @@ export type ResourceListOptions<I extends ResourceItem = ResourceItem> = {
 export type ResourceEditOptions<
   L,
   D extends ResourceData = ResourceData,
-  E extends ResourceEditor<D> = ResourceEditor<D>,
+  E extends AnyResourceEditor<D> = AnyResourceEditor<D>,
 > = {
   /** Its data, for its editor. */
   load: L;
@@ -81,7 +85,7 @@ type BaseResourceOptions = {
 export type ListResourceOptions<
   I extends ResourceItem = ResourceItem,
   D extends ResourceData = ResourceData,
-  E extends ResourceEditor<D> = ResourceEditor<D>,
+  E extends AnyResourceEditor<D> = AnyResourceEditor<D>,
 > = BaseResourceOptions & {
   /** Its items in the sidebar. */
   list: ResourceListOptions<I>;
@@ -97,7 +101,7 @@ export type ListResourceOptions<
 
 export type SingleResourceOptions<
   D extends ResourceData = ResourceData,
-  E extends ResourceEditor<D> = ResourceEditor<D>,
+  E extends AnyResourceEditor<D> = AnyResourceEditor<D>,
 > = BaseResourceOptions & {
   /** Its screen. */
   edit: ResourceEditOptions<ResourceSingleLoader<D>, D, E>;
@@ -107,7 +111,7 @@ export type SingleResourceOptions<
 export type ListResource<
   I extends ResourceItem = ResourceItem,
   D extends ResourceData = ResourceData,
-  E extends ResourceEditor<D> = ResourceEditor<D>,
+  E extends AnyResourceEditor<D> = AnyResourceEditor<D>,
 > = {
   kind: 'list';
   /** Its name in the admin's URLs. */
@@ -117,7 +121,10 @@ export type ListResource<
 } & ListResourceOptions<I, D, E>;
 
 /** One of a kind (an index page, overall settings, …): a single screen. */
-export type SingleResource<D extends ResourceData = ResourceData, E extends ResourceEditor<D> = ResourceEditor<D>> = {
+export type SingleResource<
+  D extends ResourceData = ResourceData,
+  E extends AnyResourceEditor<D> = AnyResourceEditor<D>,
+> = {
   kind: 'single';
   /** Its name in the admin's URLs. */
   name: string;
@@ -135,15 +142,15 @@ const labelFor = (name: string, label: string | undefined) => {
 const builders = {
   // Typed by their own loaders and editor; only ever used with those loaders' data and that editor's component.
   // The editor is a type parameter so that its `component`, typed by `this`, is checked against the subclass:
-  // against `ResourceEditor<D>` itself it would have to take any editor, not just its own.
-  list: <I extends ResourceItem, D extends ResourceData, E extends ResourceEditor<D>>(
+  // against `AnyResourceEditor<D>` itself it would have to take any editor, not just its own.
+  list: <I extends ResourceItem, D extends ResourceData, E extends AnyResourceEditor<D>>(
     name: string,
     opts: ListResourceOptions<I, D, E>,
   ): Resource => {
     const resource: ListResource<I, D, E> = { kind: 'list', name, ...opts, label: labelFor(name, opts.label) };
     return resource as unknown as ListResource;
   },
-  single: <D extends ResourceData, E extends ResourceEditor<D>>(
+  single: <D extends ResourceData, E extends AnyResourceEditor<D>>(
     name: string,
     opts: SingleResourceOptions<D, E>,
   ): Resource => {

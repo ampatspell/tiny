@@ -40,10 +40,35 @@ export type ResourceEditorProps<E> = {
  *       await deleteMessage({ id });
  *     };
  *   }
+ *
+ * Its fields edit `data` as it is, or `V`, what its `transform` returns from it.
  */
-export abstract class ResourceEditor<D extends ResourceData = ResourceData> extends Model<ResourceEditorOptions<D>> {
+export abstract class ResourceEditor<
+  D extends ResourceData = ResourceData,
+  V extends Data = ResourceEditorData<D>,
+> extends Model<ResourceEditorOptions<D>> {
   protected readonly resource = $derived(this.opts.resource);
   protected readonly data = $derived<ResourceEditorData<D>>(this.opts.data);
+
+  /**
+   * Turns `data` into what the fields edit, when they don't edit it as it is; given with `V`. Such as the stored
+   * files a loader returns, as the `UniversalFile`s that file fields edit:
+   *
+   *   protected readonly transform = (data: ResourceEditorData<Gallery>) => {
+   *     return { ...data, cover: files.asUniversal(data.cover) };
+   *   };
+   */
+  protected readonly transform?: (data: ResourceEditorData<D>) => V;
+
+  /** What the fields edit: `data`, through `transform` if there is one. */
+  protected readonly values = $derived.by<V>(() => {
+    const { data, transform } = this;
+    if (transform) {
+      return transform(data);
+    }
+    // Without a `transform`, `V` is its default: `data`'s own type
+    return data as unknown as V;
+  });
   /** `undefined` until a new item is created. */
   protected readonly id = $derived(this.data.id);
   /** Whether it edits a new item's `defaults`, yet to be created. */
@@ -54,12 +79,10 @@ export abstract class ResourceEditor<D extends ResourceData = ResourceData> exte
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type
   abstract readonly component: Component<ResourceEditorProps<this>, {}, ''>;
 
-  /** Creates fields that edit `data`, keyed by name, for a subclass's `fields`. */
-  protected define<R extends Data>(
-    cb: FactoryCallback<ResourceEditorData<D>, R>,
-  ): Fields<ResourceEditorData<D>, Factory<ResourceEditorData<D>, R>> {
-    return withDataFields<ResourceEditorData<D>>({
-      data: getter(() => this.data),
+  /** Creates fields that edit `values`, keyed by name, for a subclass's `fields`. */
+  protected define<R extends Data>(cb: FactoryCallback<V, R>): Fields<V, Factory<V, R>> {
+    return withDataFields<V>({
+      data: getter(() => this.values),
     }).define(cb);
   }
 
@@ -67,7 +90,7 @@ export abstract class ResourceEditor<D extends ResourceData = ResourceData> exte
   readonly rollback = () => this.fields.rollback();
 
   /** The data's fields, created with `define`. */
-  abstract readonly fields: Fields<ResourceEditorData<D>, Factory<ResourceEditorData<D>, Data>>;
+  abstract readonly fields: Fields<V, Factory<V, Data>>;
 
   readonly isSaving = $state<boolean>(false);
   readonly isDestroyed = $state<boolean>(false);
