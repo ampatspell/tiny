@@ -9,24 +9,17 @@ import {
 } from '@tiny/server';
 import path from 'node:path';
 import { migrations, thumbnails } from 'virtual:tiny/server';
+// `Tiny.Register`, which the app's `src/tiny/tiny.d.ts` fills in
+import type {} from '../index';
 
 /** A new random id, as the server's own (`GZzHgqNYEZMNPaZq8xi1`): for an item an editor's `create` adds. */
 export { createId } from '@tiny/server';
 
 /**
- * Filled in by the app's generated types (`tiny types` writes `src/tiny/database.ts`):
- *
- *   declare module '@tiny/admin/server' {
- *     interface Register { db: DB }
- *   }
- *
- * so `createTiny()`'s `database.db` has the app's tables as well as the server's.
+ * The app's database type: its own tables and the server's, as registered in `Tiny.Register` (its `db`, from
+ * `src/tiny/database.ts`), or only the server's until registered.
  */
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface Register {}
-
-/** The app's database type: its own tables and the server's, or only the server's until registered. */
-export type TinyDB = Register extends { db: infer DB extends ServerDB } ? DB : ServerDB;
+export type TinyDB = Tiny.Register extends { db: infer DB extends ServerDB } ? DB : ServerDB;
 
 declare global {
   // SvelteKit's way of typing `event.locals`

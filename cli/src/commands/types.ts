@@ -11,13 +11,12 @@ const TYPES_FILE = 'src/tiny/database.ts';
  * of apps); the app's extend them.
  */
 const SERVER_TYPES = '@tiny/admin/database';
-/** Where `createTiny()` is; the app's `DB` is registered with it, typing its `database.db`. */
-const SERVER_MODULE = '@tiny/admin/server';
 
 /**
  * Generates Kysely types for the app's own tables into `src/tiny/database.ts`: migrates the
  * app's database, then generates types for it, leaving out the server's tables. The app's `DB`
- * extends the server's, from `@tiny/admin/database`, and is registered with `createTiny()`.
+ * extends the server's, from `@tiny/admin/database`. `src/tiny/tiny.d.ts` (`tiny bootstrap`) registers it, typing
+ * `createTiny()`'s `database.db`.
  */
 export async function types() {
   const out = await withApp(async (vite) => {
@@ -30,24 +29,8 @@ export async function types() {
       await database.close();
     }
     const out = path.join(vite.config.root, TYPES_FILE);
-    fs.writeFileSync(out, code + register());
+    fs.writeFileSync(out, code);
     return out;
   });
   outro(`Generated ${path.relative(process.cwd(), out)}`);
-}
-
-/** Registers the app's `DB` with `createTiny()`, typing its `database.db`. */
-function register() {
-  return [
-    '',
-    "// `createTiny()`'s `database.db` is a `Kysely<DB>`; the import lets the module be augmented",
-    `import type {} from '${SERVER_MODULE}';`,
-    '',
-    `declare module '${SERVER_MODULE}' {`,
-    '  interface Register {',
-    '    db: DB;',
-    '  }',
-    '}',
-    '',
-  ].join('\n');
 }

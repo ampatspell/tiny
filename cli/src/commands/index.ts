@@ -22,8 +22,9 @@ export const commands: Record<string, Command> = {
     hint: "add tiny's defaults to the app",
     description:
       "Adds tiny's defaults the app doesn't have yet, and rewrites the generated ones. Safe to rerun.\n" +
+      "- src/tiny/database.ts: the app's tables' types (only the server's until `tiny types`)\n" +
       '- src/tiny/thumbnails.ts: the thumbnails made of each image uploaded (an example)\n' +
-      "- src/tiny/tiny.d.ts: the app's types for tiny (e.g. registers the thumbnails, so `Tiny.Thumbnail` has their names)",
+      "- src/tiny/tiny.d.ts: registers them with the admin (`database.db`'s tables, `Tiny.Thumbnail`'s names)",
     run: bootstrap,
   },
   migration: {
@@ -43,7 +44,8 @@ export const commands: Record<string, Command> = {
     hint: "generate Kysely types for the app's tables",
     description:
       "Migrates the database, then writes the app's tables' types to src/tiny/database.ts.\n" +
-      "Its `DB` extends the server's and types `locals.database.db`. Rerun after adding migrations.",
+      "Its `DB` extends the server's and types `locals.database.db` (registered in src/tiny/tiny.d.ts, `tiny bootstrap`).\n" +
+      'Rerun after adding migrations.',
     run: types,
   },
   db: {

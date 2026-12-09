@@ -21,12 +21,3 @@ export interface DB extends Base {
   galleries: Galleries;
   messages: Messages;
 }
-
-// `createTiny()`'s `database.db` is a `Kysely<DB>`; the import lets the module be augmented
-import type {} from '@tiny/admin/server';
-
-declare module '@tiny/admin/server' {
-  interface Register {
-    db: DB;
-  }
-}
