@@ -77,7 +77,11 @@ export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
     const dirty = this.fields.serialized.dirty;
     if (dirty) {
       const { files, ...rest } = dirty;
-      await saveGallery({ ...rest, files: await this.layout.uploadFiles(files), id });
+      await saveGallery({
+        ...rest,
+        files: await this.layout.uploadFiles(files),
+        id,
+      });
     }
   };
 
