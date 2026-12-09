@@ -213,6 +213,14 @@
       "source": "./src/lib/dashboard/dashboard.svelte",
       "svelte": "./dist/dashboard/dashboard.svelte"
     },
+    "./dashboard/item.svelte": {
+      "types": {
+        "source": "./src/lib/dashboard/item.svelte",
+        "default": "./dist/dashboard/item.svelte.d.ts"
+      },
+      "source": "./src/lib/dashboard/item.svelte",
+      "svelte": "./dist/dashboard/item.svelte"
+    },
     "./dashboard/items": {
       "types": {
         "source": "./src/lib/dashboard/items.ts",
