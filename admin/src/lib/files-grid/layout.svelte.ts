@@ -1,8 +1,8 @@
-import { Model } from '@tiny/admin/utils/options.svelte';
-import { files, type LocalFile, type UniversalFile } from '@tiny/admin/files.svelte';
-import type { ArrayField, ArrayFieldItem, Entry } from '@tiny/admin/fields/fields/array.svelte';
-import type { Data } from '@tiny/admin/fields/models/types.svelte';
-import { images } from '@tiny/admin/utils/utils';
+import { Model } from '../utils/options.svelte.ts';
+import { files, type LocalFile, type UniversalFile } from '../files.svelte.ts';
+import type { ArrayField, ArrayFieldItem, Entry } from '../fields/fields/array.svelte.ts';
+import type { Data } from '../fields/models/types.svelte.ts';
+import { images } from '../utils/utils.ts';
 
 export type FilesGridEntry = Entry & {
   name: string;
@@ -10,12 +10,12 @@ export type FilesGridEntry = Entry & {
   file: UniversalFile | undefined;
 };
 
-export type FilesGridOptions<T extends FilesGridEntry, R extends Data> = {
+export type FilesGridLayoutOptions<T extends FilesGridEntry, R extends Data> = {
   field: ArrayField<T, R> | undefined;
 };
 
-export class FilesGrid<T extends FilesGridEntry = FilesGridEntry, R extends Data = Data> extends Model<
-  FilesGridOptions<T, R>
+export class FilesGridLayout<T extends FilesGridEntry = FilesGridEntry, R extends Data = Data> extends Model<
+  FilesGridLayoutOptions<T, R>
 > {
   readonly field = $derived.by(() => this.opts.field);
   readonly items = $derived.by(() => this.field?.items ?? []);

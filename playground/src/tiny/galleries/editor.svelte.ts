@@ -3,7 +3,7 @@ import type { ResourceEditorData } from '@tiny/admin/resources/define';
 import { files } from '@tiny/admin/files.svelte';
 import { getter } from '@tiny/admin/utils/options.svelte';
 import Edit from './edit.svelte';
-import { FilesGrid } from './files-grid.svelte';
+import { FilesGridLayout } from '@tiny/admin/files-grid/layout.svelte';
 import { createGallery, deleteGallery, saveGallery, type Gallery } from './galleries.remote';
 import { notBlank, optionalPermalink } from '@tiny/admin/fields/models/validator.svelte';
 import { slug } from '@tiny/admin/utils/string';
@@ -65,7 +65,7 @@ export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
     };
   });
 
-  readonly grid = new FilesGrid({
+  readonly layout = new FilesGridLayout({
     field: getter(() => this.fields.record.files),
   });
 

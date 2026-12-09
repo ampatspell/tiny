@@ -1,0 +1,71 @@
+<script lang="ts" generics="T extends FilesGridEntry, R extends Data">
+  import Content from '../form/content/content.svelte';
+  import Form from '../form/form.svelte';
+  import Section from '../page/section.svelte';
+  import Button from '../button/button.svelte';
+  import Placeholder from '../placeholder.svelte';
+  import Row from '../form/content/row.svelte';
+  import Icon from '../button/icon.svelte';
+  import Label from '../button/label.svelte';
+  import TablerPhoto from '../icons/tabler--photo.svelte';
+  import TablerSquareRoundedPlus from '../icons/tabler--square-rounded-plus.svelte';
+  import type { Data } from '../fields/models/types.svelte.ts';
+  import type { ArrayFieldItem } from '../fields/fields/array.svelte.ts';
+  import type { FilesGridLayout, FilesGridEntry } from './layout.svelte.ts';
+  import type { Snippet } from 'svelte';
+
+  let {
+    layout,
+    selected,
+  }: {
+    layout: FilesGridLayout<T, R>;
+    selected?: Snippet<[{ item: ArrayFieldItem<T, R> }]>;
+  } = $props();
+
+  let onAdd = $derived(layout.onAdd);
+  let onClear = $derived(layout.onClear);
+  let onRestore = $derived(layout.onRestore);
+  let hasItems = $derived(layout.items.length > 0);
+  let hasExisting = $derived(layout.existing.length > 0);
+  let item = $derived(layout.selected);
+</script>
+
+<Section height="fill">
+  {#if item}
+    <Form>
+      <Content>
+        {@render selected?.({ item })}
+        <Row>
+          {#if item.isDeleted}
+            <Button variant="light" label="Restore" onClick={() => item.restore()} />
+          {:else}
+            <Button variant="light" label="Delete" onClick={() => item.delete()} />
+          {/if}
+        </Row>
+      </Content>
+    </Form>
+  {:else}
+    <Placeholder icon={TablerPhoto} label="No selection" />
+  {/if}
+</Section>
+<Section>
+  <Form>
+    <Content>
+      <Row>
+        {#if onAdd}
+          <Button onClick={onAdd}>
+            <Icon icon={TablerSquareRoundedPlus} />
+            <Label>Add files</Label>
+          </Button>
+        {/if}
+        {#if hasItems}
+          {#if hasExisting}
+            <Button variant="light" label="Delete all" onClick={onClear} />
+          {:else}
+            <Button variant="light" label="Restore" onClick={onRestore} />
+          {/if}
+        {/if}
+      </Row>
+    </Content>
+  </Form>
+</Section>

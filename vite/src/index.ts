@@ -49,6 +49,8 @@ const SERVER_ID = 'virtual:tiny/server';
 const RESOLVED_SERVER_ID = '\0' + SERVER_ID;
 const APP_PATHS = '$app/paths';
 const RESOLVED_ADMIN_PATHS = '\0tiny:admin-paths';
+/** The admin's subpath import for its own lib (`imports` in its package.json). */
+const LIB_PREFIX = '#lib/';
 const KIT_APP_PATHS = /[\\/]@sveltejs[\\/]kit[\\/]src[\\/]runtime[\\/]app[\\/]paths(?:[\\/]index\.js)?$/;
 
 export function tiny(userOptions: TinyOptions = {}): Plugin {
@@ -116,6 +118,15 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
         importer?.split('?', 1)[0].startsWith(mount.pkg + path.sep)
       ) {
         return RESOLVED_ADMIN_PATHS;
+      }
+      // The admin's routes import its lib as `#lib/…`, which the package maps to `src/lib`, while the
+      // app imports `@tiny/admin/…` from `dist`. Two copies of a module mean two of each context
+      // (e.g. floaters set by `tiny.svelte`), so embedded routes use `dist` too.
+      if (mount && id.startsWith(LIB_PREFIX) && importer?.split('?', 1)[0].startsWith(mount.source + path.sep)) {
+        const file = path.join(mount.pkg, 'dist', id.slice(LIB_PREFIX.length));
+        if (fs.existsSync(file)) {
+          return file;
+        }
       }
       return toVirtual(id, importer);
     },

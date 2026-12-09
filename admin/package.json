@@ -285,6 +285,18 @@
       "types": "./dist/file/overlay.svelte.d.ts",
       "svelte": "./dist/file/overlay.svelte"
     },
+    "./files-grid/files-grid.svelte": {
+      "types": "./dist/files-grid/files-grid.svelte.d.ts",
+      "svelte": "./dist/files-grid/files-grid.svelte"
+    },
+    "./files-grid/layout.svelte": {
+      "types": "./dist/files-grid/layout.svelte.d.ts",
+      "default": "./dist/files-grid/layout.svelte.js"
+    },
+    "./files-grid/selection.svelte": {
+      "types": "./dist/files-grid/selection.svelte.d.ts",
+      "svelte": "./dist/files-grid/selection.svelte"
+    },
     "./files.svelte": {
       "types": "./dist/files.svelte.d.ts",
       "default": "./dist/files.svelte.js"
