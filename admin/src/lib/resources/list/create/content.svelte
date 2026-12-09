@@ -1,12 +1,10 @@
 <script lang="ts">
   import { useBusy } from '#lib/busy.svelte.js';
   import Button from '#lib/button/button.svelte';
-  import Busy from '#lib/button/specific/busy.svelte';
   import Card from '#lib/card.svelte';
   import Actions from '#lib/form/actions.svelte';
   import Form from '#lib/form/form.svelte';
   import Header from '#lib/form/header.svelte';
-  import Title from '#lib/header/title.svelte';
   import type { ListResource } from '../../define';
 
   let {
