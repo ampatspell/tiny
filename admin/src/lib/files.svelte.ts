@@ -9,6 +9,7 @@ import type { ResolvedPathname } from '$app/types';
 import { preview } from 'virtual:tiny/client';
 import { resolveAdmin } from './paths';
 import type { FileData, VariantData } from './index';
+import type { StoredFile } from '@tiny/server';
 
 export { hashCodeTag, noCloneTag };
 
@@ -257,8 +258,25 @@ const resolveVariant = (id: string, opts: { download?: boolean } = {}): Resolved
   return url;
 };
 
+/** Uploads `file` to the admin's `files` route, its bytes as they are; resolves with it stored, and its variants. */
+const uploadFile = async (file: File): Promise<StoredFile> => {
+  const response = await fetch(resolveAdmin('/files'), {
+    method: 'POST',
+    headers: {
+      'content-type': file.type || 'application/octet-stream',
+      'x-filename': encodeURIComponent(file.name),
+    },
+    body: file,
+  });
+  if (!response.ok) {
+    throw new Error(`Uploading "${file.name}" failed: ${response.status} ${response.statusText}`);
+  }
+  return (await response.json()) as StoredFile;
+};
+
 export const files = options(
   {
+    upload: uploadFile,
     asRemote: asRemoteFile,
     asUniversal: asUniversalFile,
     create: {
