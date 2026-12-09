@@ -6,11 +6,6 @@
 //   Foo.svelte          -> "./Foo.svelte"    dist/Foo.svelte
 //   dir/index.ts        -> "./dir"           dist/dir/index.js
 //
-// Each entry also has a "source" condition pointing at the file in src/lib: workspace apps that opt in
-// (tsconfig "customConditions" and Vite "resolve.conditions") use the live source instead of dist.
-// TypeScript takes the first matching condition and publint wants "types" first, so "source" is nested
-// inside "types" for TypeScript and repeated after it for Vite, which skips "types".
-//
 // Skipped: *.d.ts, *.test.ts, *.spec.ts, and files or folders starting with "_".
 //
 // Usage: node scripts/exports.ts [--check | --watch]
@@ -18,7 +13,7 @@
 import { readdirSync, readFileSync, watch, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
-type Entry = { [condition: string]: string | Entry };
+type Entry = { [condition: string]: string };
 
 const root = join(import.meta.dirname, '..');
 const lib = join(root, 'src/lib');
@@ -47,16 +42,14 @@ const generate = () => {
     if (file.endsWith('.svelte')) {
       key = `./${file}`;
       entry = {
-        types: { source: `./src/lib/${file}`, default: `./dist/${file}.d.ts` },
-        source: `./src/lib/${file}`,
+        types: `./dist/${file}.d.ts`,
         svelte: `./dist/${file}`,
       };
     } else {
       const base = file.slice(0, -'.ts'.length);
       key = toKey(base);
       entry = {
-        types: { source: `./src/lib/${file}`, default: `./dist/${base}.d.ts` },
-        source: `./src/lib/${file}`,
+        types: `./dist/${base}.d.ts`,
         default: `./dist/${base}.js`,
       };
     }

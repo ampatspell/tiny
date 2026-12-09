@@ -4,13 +4,6 @@
   "exclude": ["src/service-worker"],
   "compilerOptions": {
     "strict": true,
-    "skipLibCheck": true,
-    // Resolve workspace packages (@tiny/admin) to their src instead of dist; see admin/scripts/exports.ts
-    "customConditions": ["source"],
-    // Editor-only: TS hides completions for multi-segment export keys (whole-specifier replacement span),
-    // so map @tiny/admin/* to its src for import autocomplete. Vite still resolves through package exports.
-    "paths": {
-      "@tiny/admin/*": ["../admin/src/lib/*"]
-    }
+    "skipLibCheck": true
   }
 }
