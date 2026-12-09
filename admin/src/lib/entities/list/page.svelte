@@ -14,7 +14,7 @@
 
   // The server checked it is a list entity
   let entity = $derived(entityFor(await getEntity({ name, kind: 'list' })) as ListEntity);
-  let data = $derived(await entity.edit.load(id));
+  let query = $derived(entity.edit.load(id));
 </script>
 
-<Content {entity} label={id} {data} />
+<Content {entity} label={id} {query} />

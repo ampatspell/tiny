@@ -1,4 +1,5 @@
-import { getRequestEvent, query } from '$app/server';
+import { command, getRequestEvent, query, requested } from '$app/server';
+import * as v from 'valibot';
 
 /** The site's settings, as their editor edits them. */
 export type Settings = {
@@ -28,4 +29,11 @@ export const getSettings = query(async (): Promise<Settings> => {
     throw new Error('Settings were not inserted');
   }
   return settings;
+});
+
+/** Saves the site's settings, as edited, and refreshes them if asked to. */
+export const saveSettings = command(v.object({ id: v.string(), title: v.string() }), async ({ id, title }) => {
+  const db = getRequestEvent().locals.database.db;
+  await db.updateTable('settings').set({ title }).where('id', '=', id).execute();
+  await requested(getSettings, 1).refreshAll();
 });

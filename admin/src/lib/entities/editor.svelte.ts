@@ -33,6 +33,7 @@ export abstract class EntityEditor<D extends EntityData = EntityData> extends Mo
   protected readonly entity = $derived(this.opts.entity);
   readonly isNew = $derived(this.opts.isNew);
   protected readonly data = $derived<D>(this.opts.data);
+  private readonly query = $derived(this.opts.query);
   protected readonly busy = $derived(this.opts.busy);
 
   // No exports and no bindable props: what Svelte types an edit component as
@@ -52,10 +53,26 @@ export abstract class EntityEditor<D extends EntityData = EntityData> extends Mo
   /** The data's fields, created with `define`. */
   abstract readonly fields: Fields<D, Factory<D, Data>>;
 
+  /** What `save` sends to the entity's `edit.save`: `data` with the fields' values over it. */
+  protected readonly serialized = $derived.by(() => ({ ...this.data, ...this.fields.serialized.all }) as D);
+
   readonly isSaving = $state<boolean>(false);
   readonly isDestroyed = $state<boolean>(false);
-  protected abstract readonly save: () => Promise<unknown>;
   protected readonly destroy?: () => Promise<unknown>;
+
+  /**
+   * Sends `serialized` to the entity's `edit.save`, asking for its queries to be refreshed with it; not if a field
+   * is not valid.
+   */
+  protected readonly save = async () => {
+    if (!this.fields.touch()) {
+      return;
+    }
+    const { entity, query } = this;
+    // These very instances: a query function would ask for every instance of it the client has
+    const updates = entity.kind === 'list' ? [query, entity.list.load()] : [query];
+    await entity.edit.save(this.serialized).updates(...updates);
+  };
 
   readonly withBusy = $derived.by(() => {
     const save = async () => {

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { SettingsEdit } from './index.svelte';
+  import type { SettingsEdit } from './editor.svelte';
   import Form from '@tiny/admin/form/form.svelte';
   import Content from '@tiny/admin/form/content/content.svelte';
 

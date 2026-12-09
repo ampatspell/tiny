@@ -1,7 +1,7 @@
 import type { Busy } from '#lib/busy.svelte.js';
 import type { Data } from '#lib/fields/models/types.svelte.js';
 import type { OptionsInput } from '#lib/utils/options.svelte.js';
-import type { RemoteQueryFunction } from '$app/server';
+import type { RemoteCommand, RemoteQuery, RemoteQueryFunction } from '$app/server';
 import type { Component } from 'svelte';
 import { sentenceCase } from 'text-sentence-case';
 import type { EntityEditor } from './editor.svelte';
@@ -21,6 +21,18 @@ export type EntityItemLoader<D extends EntityData = EntityData> = RemoteQueryFun
 /** Loads a single entity's data, for its editor: a remote `query` with no argument. */
 export type EntitySingleLoader<D extends EntityData = EntityData> = RemoteQueryFunction<void, D>;
 
+/**
+ * Saves an entity's data, as edited: a remote `command` taking it, `data` with the fields' values over it.
+ * The editor asks for its queries to be refreshed with it (its `edit.load`'s, and its `list.load`'s for a list
+ * entity): the command must refresh them, or they fail with a 400:
+ *
+ *   export const saveMessage = command(schema, async (message) => {
+ *     await update(message);
+ *     await Promise.all([requested(getMessage, 1).refreshAll(), requested(getMessages, 1).refreshAll()]);
+ *   });
+ */
+export type EntitySaveCommand<D extends EntityData = EntityData> = RemoteCommand<D, unknown>;
+
 /** What an entity's editor is created with. */
 export type EntityEditorOptions<D extends EntityData = EntityData> = {
   /** The entity whose data it edits. */
@@ -29,6 +41,8 @@ export type EntityEditorOptions<D extends EntityData = EntityData> = {
   isNew: boolean;
   /** The data it edits, from the entity's loader. */
   data: D;
+  /** The query `data` comes from: refreshed with a save. */
+  query: RemoteQuery<D>;
   /** Busy while it saves or deletes. */
   busy: Busy;
 };
@@ -58,6 +72,8 @@ export type EntityEditOptions<L, D extends EntityData = EntityData, E extends En
   load: L;
   /** Edits the data on its screen: an `EntityEditor` subclass, such as `MessagesEdit`. */
   component: EntityOptionsEditor<D, E>;
+  /** Saves the data, as edited. */
+  save: EntitySaveCommand<D>;
 };
 
 type BaseEntityOptions = {
@@ -141,11 +157,11 @@ export type EntityBuilders = typeof builders;
  *       label: 'Messages',
  *       icon,
  *       list: { load: getMessages, component: MessageItem },
- *       edit: { load: getMessage, component: MessagesEdit },
+ *       edit: { load: getMessage, component: MessagesEdit, save: saveMessage },
  *     }),
  *     single('settings', {
  *       icon, // labelled 'Settings'
- *       edit: { load: getSettings, component: SettingsEdit },
+ *       edit: { load: getSettings, component: SettingsEdit, save: saveSettings },
  *     }),
  *   ]);
  */

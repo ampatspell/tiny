@@ -8,5 +8,4 @@ export class MessagesEdit extends EntityEditor<Message> {
   readonly fields = this.define(({ string }) => ({
     message: string('message'),
   }));
-  readonly save = async () => {};
 }

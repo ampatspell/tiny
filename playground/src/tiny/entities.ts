@@ -1,11 +1,11 @@
 import { defineEntities } from '@tiny/admin/entities/define';
 import TablerInfoCircle from '@tiny/admin/icons/tabler--info-circle.svelte';
 import TablerSun from '@tiny/admin/icons/tabler--sun.svelte';
-import { MessagesEdit } from './edit/messages/index.svelte';
+import { MessagesEdit } from './edit/messages/editor.svelte';
 import MessageItem from './edit/messages/item.svelte';
-import { getMessage, getMessages } from './edit/messages/messages.remote';
-import { SettingsEdit } from './edit/settings/index.svelte';
-import { getSettings } from './edit/settings/settings.remote';
+import { getMessage, getMessages, saveMessage } from './edit/messages/messages.remote';
+import { SettingsEdit } from './edit/settings/editor.svelte';
+import { getSettings, saveSettings } from './edit/settings/settings.remote';
 
 export default defineEntities(({ list, single }) => [
   list('messages', {
@@ -18,6 +18,7 @@ export default defineEntities(({ list, single }) => [
     edit: {
       load: getMessage,
       component: MessagesEdit,
+      save: saveMessage,
     },
   }),
   single('settings', {
@@ -25,6 +26,7 @@ export default defineEntities(({ list, single }) => [
     edit: {
       load: getSettings,
       component: SettingsEdit,
+      save: saveSettings,
     },
   }),
 ]);

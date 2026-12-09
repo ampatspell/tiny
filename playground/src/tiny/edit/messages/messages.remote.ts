@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { getRequestEvent, query } from '$app/server';
+import { command, getRequestEvent, query, requested } from '$app/server';
 import * as v from 'valibot';
 
 /** A message, as its editor edits it. */
@@ -32,4 +32,10 @@ export const getMessage = query(v.string(), async (id): Promise<Message> => {
     error(404, 'Not found');
   }
   return message;
+});
+
+/** Saves a message, as edited, and refreshes the queries the admin asks for: the message's and the list's. */
+export const saveMessage = command(v.object({ id: v.string(), message: v.string() }), async ({ id, message }) => {
+  await database().updateTable('messages').set({ message }).where('id', '=', id).execute();
+  await Promise.all([requested(getMessage, 1).refreshAll(), requested(getMessages, 1).refreshAll()]);
 });
