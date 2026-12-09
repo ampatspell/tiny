@@ -2,7 +2,7 @@
   import Backend from '#lib/backend/backend.svelte';
   import { setBackend } from '#lib/backend/context.svelte.js';
   import { equals } from '#lib/backend/navigation/model.svelte.js';
-  import { entities } from '#lib/entities/registry.js';
+  import { resources } from '#lib/resources/registry.js';
   import Floaters from '#lib/floating/floaters/floaters.svelte';
   import { setFloaters } from '#lib/floating/floaters/model.svelte.js';
   import LucideCat from '#lib/icons/lucide--cat.svelte';
@@ -20,10 +20,10 @@
         route: resolveAdmin('/(nav)'),
         cmp: equals,
       },
-      ...entities.map(({ label, icon, name }) => ({
+      ...resources.map(({ label, icon, name }) => ({
         name: label,
         icon,
-        route: resolveAdmin('/(nav)/[entity]', { entity: name }),
+        route: resolveAdmin('/(nav)/[resource]', { resource: name }),
       })),
       {
         name: 'Dev',

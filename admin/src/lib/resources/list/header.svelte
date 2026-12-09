@@ -1,0 +1,19 @@
+<script lang="ts">
+  import Public from '#lib/button/specific/public.svelte';
+  import Header from '#lib/header/header.svelte';
+  import Title from '#lib/header/title.svelte';
+  import { useAction } from '#lib/utils/action.svelte.js';
+  import { resolveAdmin } from '#lib/paths.js';
+  import type { ListResource } from '../define';
+  import Add from './add.svelte';
+
+  let { resource }: { resource: ListResource } = $props();
+</script>
+
+<Header>
+  <Title label={resource.label} />
+  {#snippet accessories()}
+    <Public route={useAction({ action: resolveAdmin('/(nav)') })} />
+    <Add />
+  {/snippet}
+</Header>

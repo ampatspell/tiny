@@ -205,6 +205,22 @@
       "source": "./src/lib/context.svelte.ts",
       "default": "./dist/context.svelte.js"
     },
+    "./dashboard/dashboard.svelte": {
+      "types": {
+        "source": "./src/lib/dashboard/dashboard.svelte",
+        "default": "./dist/dashboard/dashboard.svelte.d.ts"
+      },
+      "source": "./src/lib/dashboard/dashboard.svelte",
+      "svelte": "./dist/dashboard/dashboard.svelte"
+    },
+    "./dashboard/items": {
+      "types": {
+        "source": "./src/lib/dashboard/items.ts",
+        "default": "./dist/dashboard/items.d.ts"
+      },
+      "source": "./src/lib/dashboard/items.ts",
+      "default": "./dist/dashboard/items.js"
+    },
     "./database": {
       "types": {
         "source": "./src/lib/database.ts",
@@ -292,150 +308,6 @@
       },
       "source": "./src/lib/dropdown/content/label.svelte",
       "svelte": "./dist/dropdown/content/label.svelte"
-    },
-    "./entities/define": {
-      "types": {
-        "source": "./src/lib/entities/define.ts",
-        "default": "./dist/entities/define.d.ts"
-      },
-      "source": "./src/lib/entities/define.ts",
-      "default": "./dist/entities/define.js"
-    },
-    "./entities/editor.svelte": {
-      "types": {
-        "source": "./src/lib/entities/editor.svelte.ts",
-        "default": "./dist/entities/editor.svelte.d.ts"
-      },
-      "source": "./src/lib/entities/editor.svelte.ts",
-      "default": "./dist/entities/editor.svelte.js"
-    },
-    "./entities/editor/button/delete.svelte": {
-      "types": {
-        "source": "./src/lib/entities/editor/button/delete.svelte",
-        "default": "./dist/entities/editor/button/delete.svelte.d.ts"
-      },
-      "source": "./src/lib/entities/editor/button/delete.svelte",
-      "svelte": "./dist/entities/editor/button/delete.svelte"
-    },
-    "./entities/editor/button/discard.svelte": {
-      "types": {
-        "source": "./src/lib/entities/editor/button/discard.svelte",
-        "default": "./dist/entities/editor/button/discard.svelte.d.ts"
-      },
-      "source": "./src/lib/entities/editor/button/discard.svelte",
-      "svelte": "./dist/entities/editor/button/discard.svelte"
-    },
-    "./entities/editor/button/light.svelte": {
-      "types": {
-        "source": "./src/lib/entities/editor/button/light.svelte",
-        "default": "./dist/entities/editor/button/light.svelte.d.ts"
-      },
-      "source": "./src/lib/entities/editor/button/light.svelte",
-      "svelte": "./dist/entities/editor/button/light.svelte"
-    },
-    "./entities/editor/button/public.svelte": {
-      "types": {
-        "source": "./src/lib/entities/editor/button/public.svelte",
-        "default": "./dist/entities/editor/button/public.svelte.d.ts"
-      },
-      "source": "./src/lib/entities/editor/button/public.svelte",
-      "svelte": "./dist/entities/editor/button/public.svelte"
-    },
-    "./entities/editor/button/save.svelte": {
-      "types": {
-        "source": "./src/lib/entities/editor/button/save.svelte",
-        "default": "./dist/entities/editor/button/save.svelte.d.ts"
-      },
-      "source": "./src/lib/entities/editor/button/save.svelte",
-      "svelte": "./dist/entities/editor/button/save.svelte"
-    },
-    "./entities/editor/page.svelte": {
-      "types": {
-        "source": "./src/lib/entities/editor/page.svelte",
-        "default": "./dist/entities/editor/page.svelte.d.ts"
-      },
-      "source": "./src/lib/entities/editor/page.svelte",
-      "svelte": "./dist/entities/editor/page.svelte"
-    },
-    "./entities/entity.remote": {
-      "types": {
-        "source": "./src/lib/entities/entity.remote.ts",
-        "default": "./dist/entities/entity.remote.d.ts"
-      },
-      "source": "./src/lib/entities/entity.remote.ts",
-      "default": "./dist/entities/entity.remote.js"
-    },
-    "./entities/layout.svelte": {
-      "types": {
-        "source": "./src/lib/entities/layout.svelte",
-        "default": "./dist/entities/layout.svelte.d.ts"
-      },
-      "source": "./src/lib/entities/layout.svelte",
-      "svelte": "./dist/entities/layout.svelte"
-    },
-    "./entities/list/add.svelte": {
-      "types": {
-        "source": "./src/lib/entities/list/add.svelte",
-        "default": "./dist/entities/list/add.svelte.d.ts"
-      },
-      "source": "./src/lib/entities/list/add.svelte",
-      "svelte": "./dist/entities/list/add.svelte"
-    },
-    "./entities/list/header.svelte": {
-      "types": {
-        "source": "./src/lib/entities/list/header.svelte",
-        "default": "./dist/entities/list/header.svelte.d.ts"
-      },
-      "source": "./src/lib/entities/list/header.svelte",
-      "svelte": "./dist/entities/list/header.svelte"
-    },
-    "./entities/list/item.svelte": {
-      "types": {
-        "source": "./src/lib/entities/list/item.svelte",
-        "default": "./dist/entities/list/item.svelte.d.ts"
-      },
-      "source": "./src/lib/entities/list/item.svelte",
-      "svelte": "./dist/entities/list/item.svelte"
-    },
-    "./entities/list/layout.svelte": {
-      "types": {
-        "source": "./src/lib/entities/list/layout.svelte",
-        "default": "./dist/entities/list/layout.svelte.d.ts"
-      },
-      "source": "./src/lib/entities/list/layout.svelte",
-      "svelte": "./dist/entities/list/layout.svelte"
-    },
-    "./entities/list/page.svelte": {
-      "types": {
-        "source": "./src/lib/entities/list/page.svelte",
-        "default": "./dist/entities/list/page.svelte.d.ts"
-      },
-      "source": "./src/lib/entities/list/page.svelte",
-      "svelte": "./dist/entities/list/page.svelte"
-    },
-    "./entities/page.svelte": {
-      "types": {
-        "source": "./src/lib/entities/page.svelte",
-        "default": "./dist/entities/page.svelte.d.ts"
-      },
-      "source": "./src/lib/entities/page.svelte",
-      "svelte": "./dist/entities/page.svelte"
-    },
-    "./entities/registry": {
-      "types": {
-        "source": "./src/lib/entities/registry.ts",
-        "default": "./dist/entities/registry.d.ts"
-      },
-      "source": "./src/lib/entities/registry.ts",
-      "default": "./dist/entities/registry.js"
-    },
-    "./entities/single/page.svelte": {
-      "types": {
-        "source": "./src/lib/entities/single/page.svelte",
-        "default": "./dist/entities/single/page.svelte.d.ts"
-      },
-      "source": "./src/lib/entities/single/page.svelte",
-      "svelte": "./dist/entities/single/page.svelte"
     },
     "./env": {
       "types": {
@@ -1092,6 +964,150 @@
       },
       "source": "./src/lib/render.svelte",
       "svelte": "./dist/render.svelte"
+    },
+    "./resources/define": {
+      "types": {
+        "source": "./src/lib/resources/define.ts",
+        "default": "./dist/resources/define.d.ts"
+      },
+      "source": "./src/lib/resources/define.ts",
+      "default": "./dist/resources/define.js"
+    },
+    "./resources/editor.svelte": {
+      "types": {
+        "source": "./src/lib/resources/editor.svelte.ts",
+        "default": "./dist/resources/editor.svelte.d.ts"
+      },
+      "source": "./src/lib/resources/editor.svelte.ts",
+      "default": "./dist/resources/editor.svelte.js"
+    },
+    "./resources/editor/button/delete.svelte": {
+      "types": {
+        "source": "./src/lib/resources/editor/button/delete.svelte",
+        "default": "./dist/resources/editor/button/delete.svelte.d.ts"
+      },
+      "source": "./src/lib/resources/editor/button/delete.svelte",
+      "svelte": "./dist/resources/editor/button/delete.svelte"
+    },
+    "./resources/editor/button/discard.svelte": {
+      "types": {
+        "source": "./src/lib/resources/editor/button/discard.svelte",
+        "default": "./dist/resources/editor/button/discard.svelte.d.ts"
+      },
+      "source": "./src/lib/resources/editor/button/discard.svelte",
+      "svelte": "./dist/resources/editor/button/discard.svelte"
+    },
+    "./resources/editor/button/light.svelte": {
+      "types": {
+        "source": "./src/lib/resources/editor/button/light.svelte",
+        "default": "./dist/resources/editor/button/light.svelte.d.ts"
+      },
+      "source": "./src/lib/resources/editor/button/light.svelte",
+      "svelte": "./dist/resources/editor/button/light.svelte"
+    },
+    "./resources/editor/button/public.svelte": {
+      "types": {
+        "source": "./src/lib/resources/editor/button/public.svelte",
+        "default": "./dist/resources/editor/button/public.svelte.d.ts"
+      },
+      "source": "./src/lib/resources/editor/button/public.svelte",
+      "svelte": "./dist/resources/editor/button/public.svelte"
+    },
+    "./resources/editor/button/save.svelte": {
+      "types": {
+        "source": "./src/lib/resources/editor/button/save.svelte",
+        "default": "./dist/resources/editor/button/save.svelte.d.ts"
+      },
+      "source": "./src/lib/resources/editor/button/save.svelte",
+      "svelte": "./dist/resources/editor/button/save.svelte"
+    },
+    "./resources/editor/page.svelte": {
+      "types": {
+        "source": "./src/lib/resources/editor/page.svelte",
+        "default": "./dist/resources/editor/page.svelte.d.ts"
+      },
+      "source": "./src/lib/resources/editor/page.svelte",
+      "svelte": "./dist/resources/editor/page.svelte"
+    },
+    "./resources/layout.svelte": {
+      "types": {
+        "source": "./src/lib/resources/layout.svelte",
+        "default": "./dist/resources/layout.svelte.d.ts"
+      },
+      "source": "./src/lib/resources/layout.svelte",
+      "svelte": "./dist/resources/layout.svelte"
+    },
+    "./resources/list/add.svelte": {
+      "types": {
+        "source": "./src/lib/resources/list/add.svelte",
+        "default": "./dist/resources/list/add.svelte.d.ts"
+      },
+      "source": "./src/lib/resources/list/add.svelte",
+      "svelte": "./dist/resources/list/add.svelte"
+    },
+    "./resources/list/header.svelte": {
+      "types": {
+        "source": "./src/lib/resources/list/header.svelte",
+        "default": "./dist/resources/list/header.svelte.d.ts"
+      },
+      "source": "./src/lib/resources/list/header.svelte",
+      "svelte": "./dist/resources/list/header.svelte"
+    },
+    "./resources/list/item.svelte": {
+      "types": {
+        "source": "./src/lib/resources/list/item.svelte",
+        "default": "./dist/resources/list/item.svelte.d.ts"
+      },
+      "source": "./src/lib/resources/list/item.svelte",
+      "svelte": "./dist/resources/list/item.svelte"
+    },
+    "./resources/list/layout.svelte": {
+      "types": {
+        "source": "./src/lib/resources/list/layout.svelte",
+        "default": "./dist/resources/list/layout.svelte.d.ts"
+      },
+      "source": "./src/lib/resources/list/layout.svelte",
+      "svelte": "./dist/resources/list/layout.svelte"
+    },
+    "./resources/list/page.svelte": {
+      "types": {
+        "source": "./src/lib/resources/list/page.svelte",
+        "default": "./dist/resources/list/page.svelte.d.ts"
+      },
+      "source": "./src/lib/resources/list/page.svelte",
+      "svelte": "./dist/resources/list/page.svelte"
+    },
+    "./resources/page.svelte": {
+      "types": {
+        "source": "./src/lib/resources/page.svelte",
+        "default": "./dist/resources/page.svelte.d.ts"
+      },
+      "source": "./src/lib/resources/page.svelte",
+      "svelte": "./dist/resources/page.svelte"
+    },
+    "./resources/registry": {
+      "types": {
+        "source": "./src/lib/resources/registry.ts",
+        "default": "./dist/resources/registry.d.ts"
+      },
+      "source": "./src/lib/resources/registry.ts",
+      "default": "./dist/resources/registry.js"
+    },
+    "./resources/resource.remote": {
+      "types": {
+        "source": "./src/lib/resources/resource.remote.ts",
+        "default": "./dist/resources/resource.remote.d.ts"
+      },
+      "source": "./src/lib/resources/resource.remote.ts",
+      "default": "./dist/resources/resource.remote.js"
+    },
+    "./resources/single/page.svelte": {
+      "types": {
+        "source": "./src/lib/resources/single/page.svelte",
+        "default": "./dist/resources/single/page.svelte.d.ts"
+      },
+      "source": "./src/lib/resources/single/page.svelte",
+      "svelte": "./dist/resources/single/page.svelte"
     },
     "./screen.svelte": {
       "types": {

@@ -60,7 +60,7 @@ export type Mutable<T> = { -readonly [K in keyof T]: T[K] };
  * Lets a class write its own `readonly` properties, such as a `$state` field that is read-only outside of it:
  *
  *   readonly isSaving = $state<boolean>(false);
- *   asMutable<EntityEditor<T>>(this).isSaving = true;
+ *   asMutable<ResourceEditor<T>>(this).isSaving = true;
  *
  * Name the class: `this` stands for any subclass, which could narrow the property's type.
  */

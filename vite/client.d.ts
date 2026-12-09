@@ -5,9 +5,9 @@
 declare module 'virtual:tiny/client' {
   import type { Component } from 'svelte';
 
-  // widgets may take any props
+  // dashboard items may take any props
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  type LazyComponent = () => Promise<{ default: Component<any> }>;
+  type LazyComponent = () => Promise<{ default: Component<any>; title?: string; resource?: string }>;
 
   /** Where the admin is mounted: `''` when standalone, e.g. `'/_admin'` when embedded. */
   export const adminBase: string;
@@ -15,14 +15,18 @@ declare module 'virtual:tiny/client' {
   /** `true` when the admin is mounted inside a host app, `false` when it runs standalone. */
   export const embedded: boolean;
 
-  /** Dashboard widgets from `<dir>/widgets/*.svelte`, keyed by root-relative path. */
-  export const widgets: Record<string, LazyComponent>;
+  /**
+   * Dashboard items from `<dir>/dashboard/*.svelte`, keyed by root-relative path. An item may link to
+   * a resource's screen with `export const resource` in its module script, and set its section's title with
+   * `export const title`.
+   */
+  export const dashboard: Record<string, LazyComponent>;
 
   /**
-   * The admin's entities: the default export of `<dir>/entities.ts` (`defineEntities()` from
-   * `@tiny/admin/entities/define`), or none. Typed by the admin.
+   * The admin's resources: the default export of `<dir>/resources.ts` (`defineResources()` from
+   * `@tiny/admin/resources/define`), or none. Typed by the admin.
    */
-  export const entities: unknown[];
+  export const resources: unknown[];
 }
 
 declare module 'virtual:tiny/server' {

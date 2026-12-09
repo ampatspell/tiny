@@ -46,7 +46,7 @@ npm run flc         # format, check, lint — also available in each package
 - `@tiny/admin` ships uncompiled `.svelte` (via `svelte-package`). The plugin marks it
   `ssr.noExternal` and excludes it from `optimizeDeps`, so the host's Vite compiles it.
 - The admin imports `virtual:tiny/client`, which the plugin generates from the host app's
-  `src/tiny/` directory (`widgets/*.svelte` → dashboard widgets). Extensions are compiled in
+  `src/tiny/` directory (`dashboard/*.svelte` → the admin's dashboard). Extensions are compiled in
   the host build, so they can import the host's `#lib`, stores and styles.
 - Admin routes may use [remote functions](https://svelte.dev/docs/kit/remote-functions)
   (e.g. [about.remote.ts](admin/src/routes/about/about.remote.ts)). Kit registers them when
