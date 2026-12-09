@@ -8,7 +8,7 @@ import {
   type UsersService,
 } from '@tiny/server';
 import path from 'node:path';
-import { migrations } from 'virtual:tiny/server';
+import { migrations, thumbnails } from 'virtual:tiny/server';
 
 /** A new random id, as the server's own (`GZzHgqNYEZMNPaZq8xi1`): for an item an editor's `create` adds. */
 export { createId } from '@tiny/server';
@@ -89,6 +89,8 @@ async function open(): Promise<Tiny> {
     // The app's root in dev (Vite's root), wherever `node build` runs in production
     directory: path.resolve('.local'),
     migrations,
+    // From `src/tiny/thumbnails.ts`
+    thumbnails,
   });
 
   const { database, files, users } = server;

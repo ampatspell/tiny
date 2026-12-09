@@ -1,6 +1,6 @@
 // Server-side core of tiny: database (Kysely), files, users, …
 import { openDatabase, type DatabaseService, type DB, type Migration } from './database/index.js';
-import { createFiles, type FilesService } from './files/index.js';
+import { createFiles, type FileThumbnails, type FilesService } from './files/index.js';
 import { createUsers, type UsersService } from './users/index.js';
 
 export {
@@ -20,6 +20,8 @@ export {
   createFiles,
   filesDirectory,
   ORIGINAL,
+  type FileThumbnail,
+  type FileThumbnails,
   type FileVariant,
   type FilesOptions,
   type FilesService,
@@ -42,6 +44,8 @@ export interface TinyServerOptions {
   directory: string;
   /** The app's migrations, keyed by name. Run together with the server's own. */
   migrations: Record<string, Migration>;
+  /** Thumbnails made of each image saved, keyed by variant name. @default {} */
+  thumbnails?: FileThumbnails;
   /** Reports each migration run. @default console.log */
   log?: (message: string) => void;
 }

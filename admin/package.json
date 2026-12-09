@@ -573,6 +573,10 @@
       "types": "./dist/split-view.svelte.d.ts",
       "svelte": "./dist/split-view.svelte"
     },
+    "./thumbnails": {
+      "types": "./dist/thumbnails.d.ts",
+      "default": "./dist/thumbnails.js"
+    },
     "./tiny.svelte": {
       "types": "./dist/tiny.svelte.d.ts",
       "svelte": "./dist/tiny.svelte"

@@ -44,7 +44,7 @@ const HOOKS_EXTENSIONS = ['.ts', '.js'];
 const EXTENSIONS_DIR = '/src/tiny';
 const CLIENT_ID = 'virtual:tiny/client';
 const RESOLVED_CLIENT_ID = '\0' + CLIENT_ID;
-/** Server-only virtual module with the app's migrations (`migrations/*.ts`). */
+/** Server-only virtual module with the app's migrations (`migrations/*.ts`) and thumbnails (`thumbnails.ts`). */
 const SERVER_ID = 'virtual:tiny/server';
 const RESOLVED_SERVER_ID = '\0' + SERVER_ID;
 const APP_PATHS = '$app/paths';
@@ -140,6 +140,10 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
           'export const migrations = Object.fromEntries(',
           "  Object.entries(modules).map(([file, migration]) => [file.slice(file.lastIndexOf('/') + 1, -'.ts'.length), migration]),",
           ');',
+          // Optional, as `resources.ts`
+          `const thumbnailModules = import.meta.glob(${JSON.stringify(`${EXTENSIONS_DIR}/thumbnails.ts`)}, { eager: true, import: 'default' });`,
+          "/** The app's thumbnails: the default export of `thumbnails.ts`, or none. */",
+          'export const thumbnails = Object.values(thumbnailModules)[0] ?? {};',
           '',
         ].join('\n');
       }

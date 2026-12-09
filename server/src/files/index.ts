@@ -2,6 +2,7 @@
 import type { Kysely } from 'kysely';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import sharp, { type Sharp } from 'sharp';
 import type { DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
 import { createId } from '../id.js';
@@ -14,9 +15,27 @@ export function filesDirectory(directory: string) {
 /** The variant that is the file as uploaded. */
 export const ORIGINAL = 'original';
 
+/** Variant names: also their files' names in a file's directory. */
+const VARIANT_NAME = /^[a-z0-9_-]+$/i;
+
+/** A thumbnail made of each image saved. */
+export interface FileThumbnail {
+  /**
+   * Makes the thumbnail from the original image, already upright (its EXIF orientation applied): resizes it and picks
+   * its format, e.g. `(image) => image.resize(400, 400, { fit: 'inside' }).webp()`. Its content type, dimensions and
+   * size are read from the result.
+   */
+  process(image: Sharp): Sharp | Promise<Sharp>;
+}
+
+/** Thumbnails made of each image saved, keyed by variant name (letters, digits, `-` and `_`; not `original`). */
+export type FileThumbnails = Record<string, FileThumbnail>;
+
 export interface FilesOptions {
   /** Absolute path of the directory with the files directory (e.g. `<app>/.local`). */
   directory: string;
+  /** Thumbnails made of each image saved. @default {} */
+  thumbnails?: FileThumbnails;
 }
 
 /** A variant of a file: the file as uploaded (`original`), or one made from it. */
@@ -26,7 +45,7 @@ export interface FileVariant {
   contentType: string;
   /** In bytes. */
   size: number;
-  /** In pixels, for images; `null` for other files or until known. */
+  /** In pixels, for images; `null` for other files. */
   width: number | null;
   height: number | null;
 }
@@ -42,10 +61,41 @@ export interface FilesService {
   /** The files directory. */
   directory: string;
   /**
-   * Stores `file` as a new file, with only its `original` variant for now (no thumbnails, no image
-   * dimensions). Leaves nothing behind if it fails.
+   * Stores `file` as a new file: its `original` variant and, for an image, a variant per thumbnail. An image's
+   * content type and dimensions are read from the image itself. Leaves nothing behind if it fails.
    */
   save(file: File): Promise<StoredFile>;
+}
+
+/** An image's content type and dimensions, as sharp reads them; `undefined` if `buffer` isn't an image it reads. */
+async function readImage(buffer: Buffer) {
+  try {
+    const metadata = await sharp(buffer).metadata();
+    if (!metadata.mediaType) {
+      return undefined;
+    }
+    // As displayed: rotated by its EXIF orientation (e.g. a portrait photo stored landscape)
+    const { width, height } = metadata.autoOrient;
+    return { contentType: metadata.mediaType, width, height };
+  } catch {
+    return undefined;
+  }
+}
+
+/** `filename` with the extension of `contentType` (`photo.jpg`, `image/webp` → `photo.webp`). */
+function withExtension(filename: string, contentType: string) {
+  // `image/svg+xml` → `svg`
+  const extension = contentType.slice(contentType.indexOf('/') + 1).replace(/\+.*$/, '');
+  return `${path.parse(filename).name}.${extension}`;
+}
+
+function checkThumbnails(thumbnails: FileThumbnails) {
+  for (const name of Object.keys(thumbnails)) {
+    if (name === ORIGINAL || !VARIANT_NAME.test(name)) {
+      throw new Error(`[tiny] "${name}" can't be a thumbnail's name: use letters, digits, - and _, but not "original"`);
+    }
+  }
+  return thumbnails;
 }
 
 /** The files service, over the database service (migrated: the server's `files` and `file_variants` tables). */
@@ -53,39 +103,65 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
   // Only the server's tables are used, which `T` extends: see `createUsers()`
   const db = database.db as unknown as Kysely<DB>;
   const directory = filesDirectory(options.directory);
+  const thumbnails = checkThumbnails(options.thumbnails ?? {});
+
+  /** The thumbnail `name` of the image in `buffer`, with its contents. */
+  const makeThumbnail = async (buffer: Buffer, filename: string, name: string, thumbnail: FileThumbnail) => {
+    const processed = await thumbnail.process(sharp(buffer).autoOrient());
+    const contents = await processed.toBuffer();
+    const image = await readImage(contents);
+    if (!image) {
+      throw new Error(`[tiny] Thumbnail "${name}" isn't an image`);
+    }
+    const variant: FileVariant = {
+      variant: name,
+      filename: withExtension(filename, image.contentType),
+      contentType: image.contentType,
+      size: contents.byteLength,
+      width: image.width,
+      height: image.height,
+    };
+    return { variant, contents };
+  };
 
   return {
     directory,
 
     async save(file) {
       const id = createId();
+      const buffer = Buffer.from(await file.arrayBuffer());
+      const image = await readImage(buffer);
       const original: FileVariant = {
         variant: ORIGINAL,
         filename: file.name,
-        contentType: file.type || 'application/octet-stream',
-        size: file.size,
-        width: null,
-        height: null,
+        // The browser's guess is from the file's extension
+        contentType: image?.contentType ?? (file.type || 'application/octet-stream'),
+        size: buffer.byteLength,
+        width: image?.width ?? null,
+        height: image?.height ?? null,
       };
+      const variants = [{ variant: original, contents: buffer }];
 
       const fileDirectory = path.join(directory, id);
       try {
+        if (image) {
+          for (const [name, thumbnail] of Object.entries(thumbnails)) {
+            variants.push(await makeThumbnail(buffer, file.name, name, thumbnail));
+          }
+        }
         await fs.mkdir(fileDirectory, { recursive: true });
-        await fs.writeFile(path.join(fileDirectory, original.variant), file.stream());
+        for (const { variant, contents } of variants) {
+          await fs.writeFile(path.join(fileDirectory, variant.variant), contents);
+        }
         await db.transaction().execute(async (trx) => {
           await trx.insertInto('files').values({ id }).execute();
           await trx
             .insertInto('fileVariants')
-            .values({
-              id: createId(),
-              fileId: id,
-              variant: original.variant,
-              filename: original.filename,
-              contentType: original.contentType,
-              size: original.size,
-              width: original.width,
-              height: original.height,
-            })
+            .values(
+              variants.map(({ variant }) => {
+                return { id: createId(), fileId: id, ...variant };
+              }),
+            )
             .execute();
         });
       } catch (error) {
@@ -93,7 +169,12 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
         throw error;
       }
 
-      return { id, variants: [original] };
+      return {
+        id,
+        variants: variants.map(({ variant }) => {
+          return variant;
+        }),
+      };
     },
   };
 }

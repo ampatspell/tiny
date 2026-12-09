@@ -1,3 +1,4 @@
+import { bootstrap } from './bootstrap.js';
 import { db } from './db.js';
 import { deleteData } from './delete-data.js';
 import { migrate } from './migrate.js';
@@ -17,6 +18,14 @@ export interface Command {
 
 /** The `tiny` commands, in menu order. */
 export const commands: Record<string, Command> = {
+  bootstrap: {
+    hint: "add tiny's defaults to the app",
+    description:
+      "Adds tiny's defaults the app doesn't have yet, and rewrites the generated ones. Safe to rerun.\n" +
+      '- src/tiny/thumbnails.ts: the thumbnails made of each image uploaded (an example)\n' +
+      "- src/tiny/tiny.d.ts: the app's types for tiny (e.g. registers the thumbnails, so `Tiny.Thumbnail` has their names)",
+    run: bootstrap,
+  },
   migration: {
     hint: 'add a migration',
     args: '[description]',

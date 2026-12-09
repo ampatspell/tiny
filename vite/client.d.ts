@@ -27,4 +27,17 @@ declare module 'virtual:tiny/server' {
 
   /** The app's migrations from `<dir>/migrations/*.ts`, keyed by file name without extension. */
   export const migrations: Record<string, Migration>;
+
+  // `@tiny/server`'s `FileThumbnail`, without depending on sharp here
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  interface Thumbnail {
+    process(image: any): any;
+  }
+  /* eslint-enable @typescript-eslint/no-explicit-any */
+
+  /**
+   * The app's thumbnails: the default export of `<dir>/thumbnails.ts` (`defineThumbnails()` from
+   * `@tiny/admin/thumbnails`), keyed by variant name, or none.
+   */
+  export const thumbnails: Record<string, Thumbnail>;
 }
