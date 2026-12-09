@@ -485,7 +485,10 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
         }
         throw error;
       }
-      const rows = await db.selectFrom('files').select('id').execute();
+      // Run every hour with `collect()`: not logged, as its queries
+      const rows = await database.quietly(() => {
+        return db.selectFrom('files').select('id').execute();
+      });
       const ids = new Set(
         rows.map((row) => {
           return row.id;
