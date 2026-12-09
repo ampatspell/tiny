@@ -511,7 +511,7 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
       }
       const result =
         swept.length > 0
-          ? `${swept.length} unused of ${entries.length} folder(s): ${swept.join(', ')}`
+          ? `${swept.length} unused of ${entries.length} folder(s)`
           : `nothing: ${entries.length} folder(s), none unused`;
       log(`${formatDuration(performance.now() - started)}   swept ${result}`);
       return swept;
