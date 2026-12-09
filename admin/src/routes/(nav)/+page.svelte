@@ -3,4 +3,4 @@
   import Placeholder from '#lib/placeholder.svelte';
 </script>
 
-<Placeholder icon={TablerBalloon} label="admin index" />
+<Placeholder icon={TablerBalloon} label="Dashboard" />
