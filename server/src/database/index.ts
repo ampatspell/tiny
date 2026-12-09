@@ -11,6 +11,7 @@ import {
   sql,
 } from 'kysely';
 import { Migrator, type Migration } from 'kysely/migration';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createLog, createQueryLogger } from '../log.js';
@@ -79,6 +80,11 @@ export interface DatabaseService<T extends DB = DB> {
   generateTypes(options?: GenerateTypesOptions): Promise<string>;
   /** Whether `error` is a unique constraint failing (e.g. inserting a duplicate). */
   isUniqueViolation(error: unknown): boolean;
+  /**
+   * Runs `fn` with its queries not logged (`logging`): those of the server's own housekeeping, e.g. deleting unused
+   * files. Queries run meanwhile outside `fn` (e.g. other requests') still are.
+   */
+  quietly<R>(fn: () => Promise<R>): Promise<R>;
   /** Closes the database. */
   close(): Promise<void>;
 }
@@ -90,13 +96,16 @@ export function createDatabase<T extends DB = DB>(options: DatabaseOptions = {})
   }
   const file = options.directory ? databaseFile(options.directory) : ':memory:';
   const migrations = { ...serverMigrations, ...options.migrations };
-  // Not while migrating: `migrate()` reports the migrations run, not their queries
-  let migrating = false;
+  // Set inside `quietly()`: Kysely logs a query in the context it was run in
+  const quiet = new AsyncLocalStorage<true>();
   const logQuery = createQueryLogger(createLog('db', 'cyan', true));
   const logQueries = (event: LogEvent) => {
-    if (!migrating) {
+    if (!quiet.getStore()) {
       logQuery(event);
     }
+  };
+  const quietly = <R>(fn: () => Promise<R>) => {
+    return quiet.run(true, fn);
   };
   const sqlite = new SQLite(file);
   // Readers don't block the writer and vice versa (`memory` for an in-memory database)
@@ -123,14 +132,10 @@ export function createDatabase<T extends DB = DB>(options: DatabaseOptions = {})
     migrator,
 
     async migrate() {
-      migrating = true;
-      let outcome;
-      try {
-        outcome = await migrator.migrateToLatest();
-      } finally {
-        migrating = false;
-      }
-      const { error, results = [] } = outcome;
+      // It reports the migrations run, not their queries
+      const { error, results = [] } = await quietly(() => {
+        return migrator.migrateToLatest();
+      });
       if (error) {
         const failed = results.find((result) => result.status === 'Error');
         throw new Error(`[tiny] Migration ${failed ? `"${failed.migrationName}" ` : ''}failed`, { cause: error });
@@ -171,6 +176,8 @@ export function createDatabase<T extends DB = DB>(options: DatabaseOptions = {})
       }
       return code;
     },
+
+    quietly,
 
     isUniqueViolation(error) {
       // better-sqlite3's `SqliteError`

@@ -301,6 +301,46 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
     return found;
   };
 
+  /** See `FilesService.collect()`. */
+  const collect = async (): Promise<string[]> => {
+    const started = performance.now();
+    const tables = await sql<{ name: string }>`
+      select name from sqlite_master where type = 'table' and name not like 'sqlite_%'
+    `.execute(db);
+    // The columns that hold a file's id, but its own variants'
+    const references: string[] = [];
+    for (const { name } of tables.rows) {
+      if (name === 'file_variants') {
+        continue;
+      }
+      const keys = await sql<{ table: string; from: string; to: string | null }>`
+        select "table", "from", "to" from pragma_foreign_key_list(${name})
+      `.execute(db);
+      for (const key of keys.rows) {
+        // `to` is `null` for a reference to the primary key
+        if (key.table === 'files' && (key.to === 'id' || key.to === null)) {
+          const column = quote(key.from);
+          references.push(`and id not in (select ${column} from ${quote(name)} where ${column} is not null)`);
+        }
+      }
+    }
+    // `created_at` is UTC `YYYY-MM-DD HH:MM:SS`, as `datetime()`; variants go with their files (`on delete cascade`)
+    const deleted = await sql<{ id: string }>`
+      delete from files where created_at < datetime('now', ${`-${UNUSED_AFTER_SECONDS} seconds`})
+      ${sql.raw(references.join(' '))} returning id
+    `.execute(db);
+    const ids = deleted.rows.map((row) => {
+      return row.id;
+    });
+    // After the rows, as `destroy()`: what's left if this fails, `sweep()` deletes
+    for (const id of ids) {
+      await fs.rm(path.join(directory, id), { recursive: true, force: true });
+    }
+    const result = ids.length > 0 ? `${ids.length} unused: ${ids.join(', ')}` : 'nothing';
+    log(`${formatDuration(performance.now() - started)}   collected ${result}`);
+    return ids;
+  };
+
   return {
     async save(file) {
       const started = performance.now();
@@ -428,42 +468,8 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
     },
 
     async collect() {
-      const started = performance.now();
-      const tables = await sql<{ name: string }>`
-        select name from sqlite_master where type = 'table' and name not like 'sqlite_%'
-      `.execute(db);
-      // The columns that hold a file's id, but its own variants'
-      const references: string[] = [];
-      for (const { name } of tables.rows) {
-        if (name === 'file_variants') {
-          continue;
-        }
-        const keys = await sql<{ table: string; from: string; to: string | null }>`
-          select "table", "from", "to" from pragma_foreign_key_list(${name})
-        `.execute(db);
-        for (const key of keys.rows) {
-          // `to` is `null` for a reference to the primary key
-          if (key.table === 'files' && (key.to === 'id' || key.to === null)) {
-            const column = quote(key.from);
-            references.push(`and id not in (select ${column} from ${quote(name)} where ${column} is not null)`);
-          }
-        }
-      }
-      // `created_at` is UTC `YYYY-MM-DD HH:MM:SS`, as `datetime()`; variants go with their files (`on delete cascade`)
-      const deleted = await sql<{ id: string }>`
-        delete from files where created_at < datetime('now', ${`-${UNUSED_AFTER_SECONDS} seconds`})
-        ${sql.raw(references.join(' '))} returning id
-      `.execute(db);
-      const ids = deleted.rows.map((row) => {
-        return row.id;
-      });
-      // After the rows, as `destroy()`: what's left if this fails, `sweep()` deletes
-      for (const id of ids) {
-        await fs.rm(path.join(directory, id), { recursive: true, force: true });
-      }
-      const result = ids.length > 0 ? `${ids.length} unused: ${ids.join(', ')}` : 'nothing';
-      log(`${formatDuration(performance.now() - started)}   collected ${result}`);
-      return ids;
+      // Its queries, run every hour, would only bury the log: what it deleted is logged
+      return await database.quietly(collect);
     },
 
     async sweep() {
