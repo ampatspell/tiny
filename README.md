@@ -112,7 +112,7 @@ npm run flc         # format, check, lint — also available in each package
   migrations rerun from the start when the app starts again.
 - Logging, for development: `tiny({ logging: true })` (the playground's) logs each database query (its SQL with
   its parameters, how long it took — yellow from 10ms, red from 100ms — and its error) and each file saved, read,
-  deleted and swept to the server's console; `{ database: true }` or `{ files: true }` for one of them. Off by
+  deleted and swept to the server's console (not migrations' queries: those run are reported by name); `{ database: true }` or `{ files: true }` for one of them. Off by
   default. It reaches `createTiny()` through `virtual:tiny/server` (`createTinyServer({ logging })`); colors follow
   the console (none with `NO_COLOR`, or piped).
 - Types for the virtual modules: `/// <reference types="@tiny/vite/client" />` in `src/app.d.ts`.

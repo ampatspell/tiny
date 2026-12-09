@@ -1,7 +1,15 @@
 // The database: Kysely over better-sqlite3, its migrations (the server's own and the app's),
 // scaffolding new migrations, and generating Kysely types from the migrated schema.
 import SQLite from 'better-sqlite3';
-import { CamelCasePlugin, Kysely, ParseJSONResultsPlugin, SafeNullComparisonPlugin, SqliteDialect, sql } from 'kysely';
+import {
+  CamelCasePlugin,
+  Kysely,
+  type LogEvent,
+  ParseJSONResultsPlugin,
+  SafeNullComparisonPlugin,
+  SqliteDialect,
+  sql,
+} from 'kysely';
 import { Migrator, type Migration } from 'kysely/migration';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,7 +38,10 @@ export interface DatabaseOptions {
   directory?: string;
   /** The app's migrations, keyed by name. Run together with the server's own. @default {} */
   migrations?: Record<string, Migration>;
-  /** Logs each query: its SQL with its parameters, how long it took, and its error if it failed. @default false */
+  /**
+   * Logs each query: its SQL with its parameters, how long it took, and its error if it failed. Not those of
+   * `migrate()`, which reports the migrations run instead. @default false
+   */
   logging?: boolean;
 }
 
@@ -79,6 +90,14 @@ export function createDatabase<T extends DB = DB>(options: DatabaseOptions = {})
   }
   const file = options.directory ? databaseFile(options.directory) : ':memory:';
   const migrations = { ...serverMigrations, ...options.migrations };
+  // Not while migrating: `migrate()` reports the migrations run, not their queries
+  let migrating = false;
+  const logQuery = createQueryLogger(createLog('db', 'cyan', true));
+  const logQueries = (event: LogEvent) => {
+    if (!migrating) {
+      logQuery(event);
+    }
+  };
   const sqlite = new SQLite(file);
   // Readers don't block the writer and vice versa (`memory` for an in-memory database)
   sqlite.pragma('journal_mode = WAL');
@@ -93,7 +112,7 @@ export function createDatabase<T extends DB = DB>(options: DatabaseOptions = {})
   const db = new Kysely<T>({
     dialect: new SqliteDialect({ database: sqlite }),
     plugins: [new CamelCasePlugin(), new ParseJSONResultsPlugin(), new SafeNullComparisonPlugin()],
-    ...(options.logging && { log: createQueryLogger(createLog('db', 'cyan', true)) }),
+    ...(options.logging && { log: logQueries }),
   });
   const migrator = new Migrator({ db, provider: { getMigrations: async () => migrations } });
 
@@ -104,7 +123,14 @@ export function createDatabase<T extends DB = DB>(options: DatabaseOptions = {})
     migrator,
 
     async migrate() {
-      const { error, results = [] } = await migrator.migrateToLatest();
+      migrating = true;
+      let outcome;
+      try {
+        outcome = await migrator.migrateToLatest();
+      } finally {
+        migrating = false;
+      }
+      const { error, results = [] } = outcome;
       if (error) {
         const failed = results.find((result) => result.status === 'Error');
         throw new Error(`[tiny] Migration ${failed ? `"${failed.migrationName}" ` : ''}failed`, { cause: error });
