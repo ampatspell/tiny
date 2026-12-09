@@ -1,8 +1,7 @@
 // Files: their contents in the files directory, `<id>/<variant>`, and a row per file and variant in the database.
 import type { Kysely } from 'kysely';
-import fs from 'node:fs/promises';
+import fs, { type FileHandle } from 'node:fs/promises';
 import path from 'node:path';
-import { Readable } from 'node:stream';
 import sharp, { type Sharp } from 'sharp';
 import type { DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
@@ -67,7 +66,7 @@ export interface StoredVariant extends FileVariant {
 /** A variant and its contents, to serve. */
 export interface OpenedVariant {
   variant: StoredVariant;
-  /** Its contents, read as they're consumed. */
+  /** Its contents: the file is opened when first read, so a body that's never read holds nothing open. */
   body: ReadableStream<Uint8Array>;
 }
 
@@ -80,8 +79,10 @@ export interface FilesService {
    * content type and dimensions are read from the image itself. Leaves nothing behind if it fails.
    */
   save(file: File): Promise<StoredFile>;
-  /** The variant with `id` and its contents, or `undefined` if there is none. */
-  openVariant(id: string): Promise<OpenedVariant | undefined>;
+  /** The variant with `id` and its contents, or `undefined` if there is none or its contents can't be read (logged). */
+  variant(id: string): Promise<OpenedVariant | undefined>;
+  /** Deletes the file with `id`, its variants and their contents. Resolves to whether there was one. */
+  destroy(id: string): Promise<boolean>;
 }
 
 /** An image's content type and dimensions, as sharp reads them; `undefined` if `buffer` isn't an image it reads. */
@@ -104,6 +105,63 @@ function withExtension(filename: string, contentType: string) {
   // `image/svg+xml` → `svg`
   const extension = contentType.slice(contentType.indexOf('/') + 1).replace(/\+.*$/, '');
   return `${path.parse(filename).name}.${extension}`;
+}
+
+/** Bytes read from a file at a time. */
+const CHUNK_SIZE = 64 * 1024;
+
+/**
+ * The contents of the file at `filename`, opened when first read: a stream that's never read holds nothing open.
+ * Closed once read to the end, if reading fails, or when the stream is cancelled.
+ */
+function readLazily(filename: string) {
+  let handle: FileHandle | undefined;
+  let closed = false;
+
+  const close = async () => {
+    closed = true;
+    const opened = handle;
+    handle = undefined;
+    // Waits for a read in progress
+    await opened?.close();
+  };
+
+  return new ReadableStream<Uint8Array>(
+    {
+      async pull(controller) {
+        try {
+          if (!handle) {
+            const opened = await fs.open(filename);
+            // Cancelled while it was being opened
+            if (closed) {
+              await opened.close();
+              return;
+            }
+            handle = opened;
+          }
+          const buffer = new Uint8Array(CHUNK_SIZE);
+          const { bytesRead } = await handle.read(buffer, 0, CHUNK_SIZE, null);
+          if (closed) {
+            return;
+          }
+          if (bytesRead === 0) {
+            await close();
+            controller.close();
+          } else {
+            controller.enqueue(buffer.subarray(0, bytesRead));
+          }
+        } catch (error) {
+          await close();
+          throw error;
+        }
+      },
+      async cancel() {
+        await close();
+      },
+    },
+    // Not read ahead: `pull` is only called for a read, so nothing is opened until then
+    { highWaterMark: 0 },
+  );
 }
 
 function checkThumbnails(thumbnails: FileThumbnails) {
@@ -196,7 +254,7 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
       };
     },
 
-    async openVariant(id) {
+    async variant(id) {
       const variant = await db
         .selectFrom('fileVariants')
         .select(['id', 'fileId', 'variant', 'filename', 'contentType', 'size', 'width', 'height'])
@@ -205,11 +263,26 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
       if (!variant) {
         return undefined;
       }
-      // Opened before it's returned: a missing file fails here, not halfway through a response
-      const handle = await fs.open(path.join(directory, variant.fileId, variant.variant));
-      // Closes the file once read, or if the response is aborted
-      const body = Readable.toWeb(handle.createReadStream()) as ReadableStream<Uint8Array>;
-      return { variant, body };
+      const filename = path.join(directory, variant.fileId, variant.variant);
+      // A missing file is found here, not halfway through a response
+      try {
+        await fs.stat(filename);
+      } catch (error) {
+        console.error(`[tiny] Variant ${id} of file ${variant.fileId} can't be read`, error);
+        return undefined;
+      }
+      return { variant, body: readLazily(filename) };
+    },
+
+    async destroy(id) {
+      // Its variants' rows go with it (`on delete cascade`)
+      const result = await db.deleteFrom('files').where('id', '=', id).executeTakeFirst();
+      if (result.numDeletedRows === 0n) {
+        return false;
+      }
+      // After the rows: if this fails, what's left is unused contents, not rows without them
+      await fs.rm(path.join(directory, id), { recursive: true, force: true });
+      return true;
     },
   };
 }

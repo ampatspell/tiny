@@ -22,7 +22,7 @@ export const GET: RequestHandler = async ({ params, url, request, locals }) => {
     return new Response(null, { status: 304, headers: { etag, 'cache-control': CACHE_CONTROL } });
   }
 
-  const opened = await locals.files.openVariant(params.id);
+  const opened = await locals.files.variant(params.id);
   if (!opened) {
     error(404, 'Not found');
   }
