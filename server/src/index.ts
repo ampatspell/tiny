@@ -74,7 +74,8 @@ export interface TinyServer<T extends DB = DB> {
 }
 
 /** How often files nothing has, and folders with no file, are deleted. */
-const TIDY_EVERY = 60 * 60 * 1000;
+const TIDY_EVERY = 60 * 1000;
+// const TIDY_EVERY = 60 * 60 * 1000;
 
 /** Deletes the files nothing has, then the folders with no file; logs what it deleted, or that it failed. */
 async function tidyFiles(files: FilesService) {

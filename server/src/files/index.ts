@@ -161,7 +161,8 @@ function describeVariant(variant: FileVariant) {
  * How old a file or its folder must be to be deleted for being unused: a `save()` in progress has its folder but no
  * row yet, and a file just uploaded nothing has yet, until what has it is saved.
  */
-const UNUSED_AFTER_SECONDS = 60 * 60;
+// const UNUSED_AFTER_SECONDS = 60 * 60;
+const UNUSED_AFTER_SECONDS = 60;
 
 /** `identifier` quoted for SQL: `"gallery_files"`. */
 function quote(identifier: string) {
@@ -336,7 +337,7 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
     for (const id of ids) {
       await fs.rm(path.join(directory, id), { recursive: true, force: true });
     }
-    const result = ids.length > 0 ? `${ids.length} unused: ${ids.join(', ')}` : 'nothing';
+    const result = ids.length > 0 ? `${ids.length} unused` : 'nothing';
     log(`${formatDuration(performance.now() - started)}   collected ${result}`);
     return ids;
   };
