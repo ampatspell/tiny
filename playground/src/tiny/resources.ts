@@ -5,13 +5,13 @@ import { GalleryEdit } from './galleries/editor.svelte';
 import { getGalleries, getGallery } from './galleries/galleries.remote';
 import GalleryItem from './galleries/item.svelte';
 import { MessagesEdit } from './messages/editor.svelte';
-import { getMessages } from './messages/messages.remote';
+import { getMessage } from './messages/messages.remote';
 
 export default defineResources(({ list, single }) => [
   single('messages', {
     icon: TablerBalloon,
     edit: {
-      load: getMessages,
+      load: getMessage,
       editor: MessagesEdit,
     },
   }),

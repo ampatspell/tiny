@@ -4,6 +4,7 @@ import { saveMessage, type Messages } from './messages.remote';
 
 export class MessagesEdit extends ResourceEditor<Messages> {
   readonly component = Edit;
+
   readonly fields = this.define(({ string }) => ({
     label: string('label'),
   }));

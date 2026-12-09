@@ -2,6 +2,7 @@ import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
 import { getDatabase } from '../locals';
+import { hasKeys } from '@tiny/admin/utils/object';
 
 /** A gallery, as its editor edits it. */
 export type Gallery = {
@@ -35,12 +36,18 @@ export const getGallery = query(v.string(), async (id): Promise<Gallery> => {
   return gallery;
 });
 
-/** Saves a gallery, as edited, and refreshes it and the list. */
+/** Saves a gallery's changed fields, and refreshes it and the list. */
 export const saveGallery = command(
-  v.object({ id: v.string(), title: v.string(), permalink: v.string() }),
-  async ({ id, title, permalink }) => {
-    await getDatabase().updateTable('galleries').set({ title, permalink }).where('id', '=', id).execute();
-    await Promise.all([getGallery(id).refresh(), getGalleries().refresh()]);
+  v.object({
+    id: v.string(),
+    title: v.optional(v.string()),
+    permalink: v.optional(v.string()),
+  }),
+  async ({ id, ...changes }) => {
+    if (hasKeys(changes)) {
+      await getDatabase().updateTable('galleries').set(changes).where('id', '=', id).execute();
+      await Promise.all([getGallery(id).refresh(), getGalleries().refresh()]);
+    }
   },
 );
 

@@ -13,7 +13,7 @@ export type Messages = {
 const ID = 'messages';
 
 /** The site's messages, inserted with their defaults the first time. */
-export const getMessages = query(async (): Promise<Messages> => {
+export const getMessage = query(async (): Promise<Messages> => {
   const db = getDatabase();
   const first = () => {
     return db.selectFrom('messages').select(['id', 'label', 'background_id']).where('id', '=', ID).executeTakeFirst();
@@ -41,7 +41,7 @@ export const saveMessage = command(
   async (changes) => {
     if (hasKeys(changes)) {
       await getDatabase().updateTable('messages').set(changes).where('id', '=', ID).execute();
-      await getMessages().refresh();
+      await getMessage().refresh();
     }
   },
 );

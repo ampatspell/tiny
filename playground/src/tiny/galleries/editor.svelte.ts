@@ -1,6 +1,6 @@
 import { ResourceEditor } from '@tiny/admin/resources/editor.svelte';
 import Edit from './edit.svelte';
-import { deleteGallery, type Gallery } from './galleries.remote';
+import { deleteGallery, saveGallery, type Gallery } from './galleries.remote';
 
 export class GalleryEdit extends ResourceEditor<Gallery> {
   readonly component = Edit;
@@ -11,7 +11,10 @@ export class GalleryEdit extends ResourceEditor<Gallery> {
   }));
 
   protected readonly save = async () => {
-    // await saveGallery(this.serialized);
+    const dirty = this.fields.serialized.dirty;
+    if (dirty) {
+      await saveGallery({ ...dirty, id: this.id });
+    }
   };
 
   protected readonly destroy = async () => {
