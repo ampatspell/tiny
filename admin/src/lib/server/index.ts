@@ -15,6 +15,9 @@ import type {} from '../index';
 /** A new random id, as the server's own (`GZzHgqNYEZMNPaZq8xi1`): for an item an editor's `create` adds. */
 export { createId } from '@tiny/server';
 
+/** An array field's changes: their schema for a remote function, and a handler for each. */
+export { arrayChanges, handleArrayChanges, type ArrayChange, type ArrayChangesHandler } from './array';
+
 /** Kysely's types for an app's queries, e.g. a `where` callback: `(eb: ExpressionBuilder<DB, 'table'>) => OperandExpression<SqlBool>`. */
 export type { ExpressionBuilder, OperandExpression, SqlBool } from '@tiny/server';
 

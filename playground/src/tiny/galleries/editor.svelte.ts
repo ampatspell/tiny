@@ -19,6 +19,40 @@ const transform = (data: ResourceEditorData<Gallery>) => {
   };
 };
 
+type GalleryFilesChanges = NonNullable<NonNullable<GalleryEdit['fields']['serialized']['dirty']>['files']>;
+
+/** Uploads a picked file, for `saveGallery` to store by its id. */
+const upload = async (file: File) => {
+  const stored = await files.upload(file);
+  return stored.id;
+};
+
+/** Uploads the files picked for the gallery's added and changed files, for `saveGallery` to store by their ids. */
+const uploadFiles = async (changes: GalleryFilesChanges | undefined) => {
+  if (!changes) {
+    return;
+  }
+  return await Promise.all(
+    changes.map(async (change) => {
+      if (change.state === 'added') {
+        const { file, ...rest } = change;
+        if (!file.file) {
+          throw new Error(`Gallery file "${rest.name}" has no file to upload`);
+        }
+        return { ...rest, fileId: await upload(file.file) };
+      } else if (change.state === 'updated') {
+        const { file, ...rest } = change;
+        if (file?.file) {
+          return { ...rest, fileId: await upload(file.file) };
+        }
+        return rest;
+      } else {
+        return change;
+      }
+    }),
+  );
+};
+
 type GalleryValues = ReturnType<typeof transform>;
 
 export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
@@ -76,7 +110,8 @@ export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
   protected readonly save = async (id: string) => {
     const dirty = this.fields.serialized.dirty;
     if (dirty) {
-      await saveGallery({ ...dirty, id });
+      const { files, ...rest } = dirty;
+      await saveGallery({ ...rest, files: await uploadFiles(files), id });
     }
   };
 

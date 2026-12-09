@@ -36,7 +36,8 @@ export type InferSerializedDirtyFromDefinitionRecord<R extends Data> = InferSeri
   InferFieldsRecordFromDefinitionRecord<R>
 >;
 
-export type SerializedDirtyArrayItemRecord<D> =
+/** An array item's changes: `D`, its changed values, when updated; `A`, all of them, when added. */
+export type SerializedDirtyArrayItemRecord<D, A = D> =
   | {
       state: 'deleted';
       id: string;
@@ -47,10 +48,11 @@ export type SerializedDirtyArrayItemRecord<D> =
     } & Partial<D>)
   | ({
       state: 'added';
-    } & D);
+    } & A);
 
 export type SerializedDirtyArrayItem<R extends Data> = SerializedDirtyArrayItemRecord<
-  InferSerializedDirtyFromDefinitionRecord<R>
+  InferSerializedDirtyFromDefinitionRecord<R>,
+  InferSerializedAllFromDefinitionRecord<R>
 >;
 
 export type InferArrayFieldItem<A> = A extends ArrayField<infer T, infer R> ? ArrayFieldItem<T, R> : never;

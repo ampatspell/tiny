@@ -597,6 +597,10 @@
       "types": "./dist/server/index.d.ts",
       "default": "./dist/server/index.js"
     },
+    "./server/array": {
+      "types": "./dist/server/array.d.ts",
+      "default": "./dist/server/array.js"
+    },
     "./split-view.svelte": {
       "types": "./dist/split-view.svelte.d.ts",
       "svelte": "./dist/split-view.svelte"

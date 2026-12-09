@@ -1,0 +1,76 @@
+import '$app/server'; // throws if imported on the client
+import * as v from 'valibot';
+import { omit } from '../utils/object';
+
+/**
+ * A remote function's schema for an array field's changes (its `serialized.dirty`), given its items' own entries:
+ * each item added with all of them, updated with those that changed, or deleted, by `id`:
+ *
+ *   files: v.optional(arrayChanges({ name: v.string(), position: v.number(), fileId: v.string() })),
+ */
+export const arrayChanges = <E extends v.ObjectEntries>(entries: E) => {
+  const partial = v.partial(v.object(entries));
+  return v.array(
+    v.variant('state', [
+      v.object({ ...entries, state: v.literal('added') }),
+      v.object({ ...partial.entries, state: v.literal('updated'), id: v.string() }),
+      v.object({ state: v.literal('deleted'), id: v.string() }),
+    ]),
+  );
+};
+
+/** An array field's change: an item added, updated or deleted. */
+export type ArrayChange<T extends object = object> =
+  ({ state: 'added' } & T) | ({ state: 'updated'; id: string } & Partial<T>) | { state: 'deleted'; id: string };
+
+/** An added item's values, from its change. */
+type ArrayChangeItem<C> = C extends { state: 'added' } ? Omit<C, 'state'> : never;
+
+/** What `handleArrayChanges` does with each change. */
+export type ArrayChangesHandler<T> = {
+  /** Inserts an added item. */
+  added: (item: T) => Promise<void>;
+  /** Updates the item `id` with what changed: only called with some. */
+  updated: (id: string, changes: Partial<T>) => Promise<void>;
+  /** Deletes the item `id`. */
+  deleted: (id: string) => Promise<void>;
+};
+
+/**
+ * Hands each of an array field's changes, as `arrayChanges` validated them, to `handler`, one at a time and in order:
+ * deleted first, then updated, then added. Nothing if there are none:
+ *
+ *   await handleArrayChanges(files, {
+ *     added: async (item) => { … },
+ *     updated: async (id, changes) => { … },
+ *     deleted: async (id) => { … },
+ *   });
+ */
+export const handleArrayChanges = async <C extends ArrayChange, T extends object = ArrayChangeItem<C>>(
+  changes: C[] | undefined,
+  handler: ArrayChangesHandler<T>,
+) => {
+  if (!changes) {
+    return;
+  }
+  // `C` is the schema's output, an `ArrayChange<T>`
+  const all = changes as ArrayChange<T>[];
+  for (const change of all) {
+    if (change.state === 'deleted') {
+      await handler.deleted(change.id);
+    }
+  }
+  for (const change of all) {
+    if (change.state === 'updated') {
+      const updates = omit(change, ['state', 'id']) as Partial<T>;
+      if (Object.keys(updates).length) {
+        await handler.updated(change.id, updates);
+      }
+    }
+  }
+  for (const change of all) {
+    if (change.state === 'added') {
+      await handler.added(omit(change, ['state']) as T);
+    }
+  }
+};

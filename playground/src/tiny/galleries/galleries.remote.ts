@@ -3,7 +3,14 @@ import { command, query } from '$app/server';
 import * as v from 'valibot';
 import { getDatabase, getFiles } from '../locals';
 import { hasKeys } from '@tiny/admin/utils/object';
-import { createId, type ExpressionBuilder, type OperandExpression, type SqlBool } from '@tiny/admin/server';
+import {
+  arrayChanges,
+  createId,
+  handleArrayChanges,
+  type ExpressionBuilder,
+  type OperandExpression,
+  type SqlBool,
+} from '@tiny/admin/server';
 import type { DB } from '../database';
 import { isTruthy } from '@tiny/admin/utils/array';
 
@@ -68,18 +75,51 @@ export const createGallery = command(
   },
 );
 
-/** Saves a gallery's changed fields, and refreshes it and the list. */
+/** Saves a gallery's changed fields and its files' changes (their files already uploaded), and refreshes it and the list. */
 export const saveGallery = command(
   v.object({
     id: v.string(),
     name: v.optional(v.string()),
     permalink: v.optional(v.string()),
+    files: v.optional(
+      arrayChanges({
+        name: v.string(),
+        position: v.number(),
+        fileId: v.string(),
+      }),
+    ),
   }),
-  async ({ id, ...changes }) => {
-    if (hasKeys(changes)) {
-      await getDatabase().updateTable('galleries').set(changes).where('id', '=', id).execute();
-      await Promise.all([getGallery(id).refresh(), getGalleries().refresh()]);
+  async ({ id, files, ...changes }) => {
+    if (!hasKeys(changes) && !files?.length) {
+      return;
     }
+    await getDatabase()
+      .transaction()
+      .execute(async (db) => {
+        if (hasKeys(changes)) {
+          await db.updateTable('galleries').set(changes).where('id', '=', id).execute();
+        }
+        await handleArrayChanges(files, {
+          added: async (file) => {
+            await db
+              .insertInto('galleryFiles')
+              .values({ ...file, id: createId(), galleryId: id })
+              .execute();
+          },
+          updated: async (itemId, updates) => {
+            await db
+              .updateTable('galleryFiles')
+              .set(updates)
+              .where('id', '=', itemId)
+              .where('galleryId', '=', id)
+              .execute();
+          },
+          deleted: async (itemId) => {
+            await db.deleteFrom('galleryFiles').where('id', '=', itemId).where('galleryId', '=', id).execute();
+          },
+        });
+      });
+    await Promise.all([getGallery(id).refresh(), getGalleries().refresh()]);
   },
 );
 
