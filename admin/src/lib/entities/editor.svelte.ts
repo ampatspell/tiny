@@ -9,6 +9,7 @@ import type { Fields } from '#lib/fields/models/fields.svelte.js';
 import type { Data } from '#lib/fields/models/types.svelte.js';
 import { useBusy } from '#lib/busy.svelte.js';
 import { asMutable } from '#lib/utils/utils.js';
+import { resolveAdmin } from '#lib/paths.js';
 
 /** The props of an entity's edit component. */
 export type EntityEditorProps<E> = {
@@ -29,14 +30,15 @@ export type EntityEditorProps<E> = {
  *   }
  */
 export abstract class EntityEditor<T extends EntityTable = EntityTable> extends Model<EntityEditorOptions<T>> {
+  protected readonly entity = $derived(this.opts.entity);
+  readonly isNew = $derived(this.opts.isNew);
+  protected readonly data = $derived<EntityRow<T>>(this.opts.data);
+
   protected readonly busy = useBusy();
 
   // No exports and no bindable props: what Svelte types an edit component as
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type
   abstract readonly component: Component<EntityEditorProps<this>, {}, ''>;
-
-  readonly isNew = $derived(this.opts.isNew);
-  protected readonly data = $derived<EntityRow<T>>(this.opts.data);
 
   /** Creates fields that edit `data`, keyed by name, for a subclass's `fields`. */
   protected define<R extends Data>(
@@ -86,5 +88,8 @@ export abstract class EntityEditor<T extends EntityTable = EntityTable> extends 
   });
 
   readonly frontend?: Action<ResolvedPathname | undefined>;
-  abstract readonly admin: ResolvedPathname; // TODO: remove
+
+  readonly admin = $derived.by(() => {
+    return resolveAdmin('/(nav)/[entity]', { entity: this.entity.table });
+  });
 }

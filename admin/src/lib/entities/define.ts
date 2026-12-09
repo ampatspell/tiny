@@ -14,6 +14,8 @@ export type EntityRow<T extends EntityTable = EntityTable> = Selectable<TinyDB[T
 
 /** What an entity's editor is created with. */
 export type EntityEditorOptions<T extends EntityTable = EntityTable> = {
+  /** The entity whose row it edits. */
+  entity: Entity;
   /** Whether `data` is a row yet to be inserted. */
   isNew: boolean;
   /** The row it edits. */

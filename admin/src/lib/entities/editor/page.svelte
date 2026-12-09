@@ -9,7 +9,7 @@
 
   let { entity, label, row }: { entity: Entity; label: string; row: EntityRow } = $props();
 
-  let editor = $derived(new entity.editor({ isNew: false, data: getter(() => row) }));
+  let editor = $derived(new entity.editor({ entity, isNew: false, data: getter(() => row) }));
   let Editor = $derived(editor.component);
   let isBusy = $derived(editor.isSaving);
 </script>
