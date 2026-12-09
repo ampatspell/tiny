@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { command, getRequestEvent, query, requested } from '$app/server';
+import { command, getRequestEvent, query } from '$app/server';
 import * as v from 'valibot';
 
 /** A message, as its editor edits it. */
@@ -34,8 +34,14 @@ export const getMessage = query(v.string(), async (id): Promise<Message> => {
   return message;
 });
 
-/** Saves a message, as edited, and refreshes the queries the admin asks for: the message's and the list's. */
+/** Saves a message, as edited, and refreshes it and the list. */
 export const saveMessage = command(v.object({ id: v.string(), message: v.string() }), async ({ id, message }) => {
   await database().updateTable('messages').set({ message }).where('id', '=', id).execute();
-  await Promise.all([requested(getMessage, 1).refreshAll(), requested(getMessages, 1).refreshAll()]);
+  await Promise.all([getMessage(id).refresh(), getMessages().refresh()]);
+});
+
+/** Deletes a message, and refreshes the list. */
+export const deleteMessage = command(v.object({ id: v.string() }), async ({ id }) => {
+  await database().deleteFrom('messages').where('id', '=', id).execute();
+  await getMessages().refresh();
 });

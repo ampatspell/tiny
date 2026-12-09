@@ -58,7 +58,6 @@ export abstract class EntityEditor<D extends EntityData = EntityData> extends Mo
 
   readonly isSaving = $state<boolean>(false);
   readonly isDestroyed = $state<boolean>(false);
-  protected readonly destroy?: () => Promise<unknown>;
 
   /**
    * Sends `serialized` to the entity's `edit.save`, asking for its queries to be refreshed with it; not if a field
@@ -73,6 +72,19 @@ export abstract class EntityEditor<D extends EntityData = EntityData> extends Mo
     const updates = entity.kind === 'list' ? [query, entity.list.load()] : [query];
     await entity.edit.save(this.serialized).updates(...updates);
   };
+
+  /**
+   * Sends `data`, as loaded, to a list entity's `edit.delete`, asking for its list's query to be refreshed with it;
+   * none if it has no `edit.delete`.
+   */
+  protected readonly destroy = $derived.by(() => {
+    const { entity } = this;
+    if (entity.kind === 'list' && entity.edit.delete) {
+      const command = entity.edit.delete;
+      // Not the item's own query: it would load the item it deleted
+      return async () => await command(this.data).updates(entity.list.load());
+    }
+  });
 
   readonly withBusy = $derived.by(() => {
     const save = async () => {
@@ -89,10 +101,11 @@ export abstract class EntityEditor<D extends EntityData = EntityData> extends Mo
       }
     };
     let destroy;
-    if (this.destroy) {
+    const _destroy = this.destroy;
+    if (_destroy) {
       destroy = () => {
         return this.busy.with(async () => {
-          await this.destroy?.();
+          await _destroy();
           asMutable(this).isDestroyed = true;
         });
       };

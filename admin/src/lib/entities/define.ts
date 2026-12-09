@@ -24,14 +24,26 @@ export type EntitySingleLoader<D extends EntityData = EntityData> = RemoteQueryF
 /**
  * Saves an entity's data, as edited: a remote `command` taking it, `data` with the fields' values over it.
  * The editor asks for its queries to be refreshed with it (its `edit.load`'s, and its `list.load`'s for a list
- * entity): the command must refresh them, or they fail with a 400:
+ * entity): the command must refresh them, or they fail with a 400. With `refresh()`, or with `requested()` for
+ * instances whose arguments it doesn't know:
  *
  *   export const saveMessage = command(schema, async (message) => {
  *     await update(message);
- *     await Promise.all([requested(getMessage, 1).refreshAll(), requested(getMessages, 1).refreshAll()]);
+ *     await Promise.all([getMessage(message.id).refresh(), getMessages().refresh()]);
  *   });
  */
 export type EntitySaveCommand<D extends EntityData = EntityData> = RemoteCommand<D, unknown>;
+
+/**
+ * Deletes one of a list entity's items: a remote `command` taking its data, as loaded. The editor asks for the
+ * list's query to be refreshed with it: the command must refresh it, or it fails with a 400:
+ *
+ *   export const deleteMessage = command(v.object({ id: v.string() }), async ({ id }) => {
+ *     await remove(id);
+ *     await getMessages().refresh();
+ *   });
+ */
+export type EntityDeleteCommand<D extends EntityData = EntityData> = RemoteCommand<D, unknown>;
 
 /** What an entity's editor is created with. */
 export type EntityEditorOptions<D extends EntityData = EntityData> = {
@@ -91,7 +103,10 @@ export type ListEntityOptions<
   /** Its items in the sidebar. */
   list: EntityListOptions<I>;
   /** One item on its screen, loaded by its `id`. */
-  edit: EntityEditOptions<EntityItemLoader<D>, D, E>;
+  edit: EntityEditOptions<EntityItemLoader<D>, D, E> & {
+    /** Deletes the item; it can't be deleted if left out. */
+    delete?: EntityDeleteCommand<D>;
+  };
 };
 
 export type SingleEntityOptions<
@@ -157,7 +172,7 @@ export type EntityBuilders = typeof builders;
  *       label: 'Messages',
  *       icon,
  *       list: { load: getMessages, component: MessageItem },
- *       edit: { load: getMessage, component: MessagesEdit, save: saveMessage },
+ *       edit: { load: getMessage, component: MessagesEdit, save: saveMessage, delete: deleteMessage },
  *     }),
  *     single('settings', {
  *       icon, // labelled 'Settings'

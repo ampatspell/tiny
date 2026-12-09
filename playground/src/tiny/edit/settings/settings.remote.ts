@@ -1,4 +1,4 @@
-import { command, getRequestEvent, query, requested } from '$app/server';
+import { command, getRequestEvent, query } from '$app/server';
 import * as v from 'valibot';
 
 /** The site's settings, as their editor edits them. */
@@ -31,9 +31,9 @@ export const getSettings = query(async (): Promise<Settings> => {
   return settings;
 });
 
-/** Saves the site's settings, as edited, and refreshes them if asked to. */
+/** Saves the site's settings, as edited, and refreshes them. */
 export const saveSettings = command(v.object({ id: v.string(), title: v.string() }), async ({ id, title }) => {
   const db = getRequestEvent().locals.database.db;
   await db.updateTable('settings').set({ title }).where('id', '=', id).execute();
-  await requested(getSettings, 1).refreshAll();
+  await getSettings().refresh();
 });
