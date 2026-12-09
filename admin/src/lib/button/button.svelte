@@ -53,6 +53,8 @@
   let isBusyOrDisabled = $derived(isBusy || isDisabled);
   let variant = $derived(props.variant ?? 'regular');
   let size = $derived(props.size ?? 'regular');
+  let type = $derived<'button' | 'submit'>(props.type === 'submit' ? 'submit' : 'button');
+  let href = $derived(props.type === 'link' ? (props.route ?? '#') : '#');
 
   let context = setButtonContext(new ButtonContext());
   let element = $state<HTMLButtonElement | HTMLAnchorElement>();
@@ -84,12 +86,12 @@
 {/snippet}
 
 {#if !props.type || props.type === 'button' || props.type === 'submit'}
-  <button class={classes} disabled={isBusyOrDisabled} type={props.type ?? 'button'} {onclick} bind:this={element}>
+  <button class={classes} disabled={isBusyOrDisabled} {type} {onclick} bind:this={element}>
     {@render content()}
   </button>
 {:else if props.type === 'link'}
   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-  <a href={props.route ?? '#'} class={classes} bind:this={element}>
+  <a {href} class={classes} bind:this={element}>
     {@render content()}
   </a>
 {/if}

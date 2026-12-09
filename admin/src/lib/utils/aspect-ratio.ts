@@ -20,7 +20,9 @@ export const aspectRatioLabels: AspectRatioMapping<string> = {
   '1x1': 'Square',
 } as const;
 
-export const aspectRatio = (value: AspectRatio) => aspectRatioValues[value];
+export const aspectRatio = (value: AspectRatio) => {
+  return aspectRatioValues[value];
+};
 
 export const sizeFor = (width: number, ratio: AspectRatio) => {
   return {

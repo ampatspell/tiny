@@ -8,7 +8,8 @@
 
   // The server checked it is a single resource
   let resource = $derived(resourceFor(await getResource({ name, kind: 'single' })) as SingleResource);
+  let label = $derived(resource.label);
   let query = $derived(resource.edit.load());
 </script>
 
-<Content {resource} label={resource.label} {query} />
+<Content {resource} {label} {query} />

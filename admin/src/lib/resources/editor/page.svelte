@@ -10,15 +10,30 @@
   import Public from './button/public.svelte';
   import Save from './button/save.svelte';
 
-  let { resource, label, query }: { resource: Resource; label: string; query: RemoteQuery<ResourceData> } = $props();
+  let {
+    resource,
+    label,
+    query,
+  }: {
+    resource: Resource;
+    label: string;
+    query: RemoteQuery<ResourceData>;
+  } = $props();
 
   let busy = useBusy();
   let data = $derived(await query);
-  let editor = $derived(
-    new resource.edit.component({ resource, isNew: false, data: getter(() => data), query: getter(() => query), busy }),
-  );
+  let editor = $derived.by(() => {
+    return new resource.edit.component({
+      resource,
+      isNew: false,
+      data: getter(() => data),
+      query: getter(() => query),
+      busy,
+    });
+  });
   let Editor = $derived(editor.editor);
   let isBusy = $derived(editor.isSaving);
+  let title = $derived(editor.title || label);
 
   useNavigationConfirmation({
     isDirty: getter(() => editor.isDirty),
@@ -26,7 +41,7 @@
   });
 </script>
 
-<Page label={editor.title || label} {isBusy}>
+<Page label={title} {isBusy}>
   {#snippet navigation()}
     <Public {editor} />
   {/snippet}

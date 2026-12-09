@@ -12,8 +12,12 @@ export class Action<T> extends Model<ActionOptions<T>> {
   readonly action = $derived(this.opts.action);
 }
 
-export const asAction = <T>(action: T) => new Action<T>({ action });
-export const useAction = <T>(...args: ConstructorParameters<typeof Action<T>>) => new Action<T>(...args);
+export const asAction = <T>(action: T) => {
+  return new Action<T>({ action });
+};
+export const useAction = <T>(...args: ConstructorParameters<typeof Action<T>>) => {
+  return new Action<T>(...args);
+};
 
 type Blank = 'hides' | 'disables';
 export const fromOptional = <T>(

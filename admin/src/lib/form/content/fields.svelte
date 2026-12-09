@@ -12,16 +12,18 @@
       };
 
   let props: Props = $props();
+  let fields = $derived('fields' in props ? props.fields : undefined);
+  let field = $derived('field' in props ? props.field : undefined);
 </script>
 
-{#if 'fields' in props}
+{#if fields}
   <Row>
-    {#each props.fields as field (field)}
+    {#each fields as field (field)}
       <Field {field} />
     {/each}
   </Row>
-{:else if 'field' in props}
+{:else if field}
   <Row>
-    <Field field={props.field} />
+    <Field {field} />
   </Row>
 {/if}

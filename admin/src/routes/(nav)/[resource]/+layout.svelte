@@ -4,8 +4,9 @@
   import type { Snippet } from 'svelte';
 
   let { children }: { children: Snippet } = $props();
+  let resource = $derived(page.params.resource!);
 </script>
 
-<Layout resource={page.params.resource!}>
+<Layout {resource}>
   {@render children()}
 </Layout>

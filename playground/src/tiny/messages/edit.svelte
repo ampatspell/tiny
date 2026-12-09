@@ -5,10 +5,11 @@
   import type { MessagesEdit } from './editor.svelte';
 
   let { editor }: { editor: MessagesEdit } = $props();
+  let field = $derived(editor.fields.record.message);
 </script>
 
 <Form>
   <Content>
-    <Fields field={editor.fields.record.message} />
+    <Fields {field} />
   </Content>
 </Form>

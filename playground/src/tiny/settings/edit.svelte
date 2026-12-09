@@ -5,10 +5,11 @@
   import type { SettingsEdit } from './editor.svelte';
 
   let { editor }: { editor: SettingsEdit } = $props();
+  let field = $derived(editor.fields.record.title);
 </script>
 
 <Form>
   <Content>
-    <Fields field={editor.fields.record.title} />
+    <Fields {field} />
   </Content>
 </Form>

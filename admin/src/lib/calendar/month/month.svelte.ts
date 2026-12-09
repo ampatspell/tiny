@@ -106,8 +106,12 @@ export class MonthModel {
       this.month = month;
     };
 
-    const prev = () => delta(-1);
-    const next = () => delta(+1);
+    const prev = () => {
+      return delta(-1);
+    };
+    const next = () => {
+      return delta(+1);
+    };
 
     return options({
       items: getter(() => items),
@@ -146,7 +150,9 @@ export class MonthModel {
 
     const grid: DateModel[] = [];
     const push = (date: Temporal.PlainDate) => {
-      const onSelect = () => this.opts.onUpdate(date);
+      const onSelect = () => {
+        return this.opts.onUpdate(date);
+      };
       const isCurrent = getter(() => date.year === year && date.month === month);
       grid.push(new DateModel({ date, today, selected, onSelect, isCurrent }));
     };
@@ -175,4 +181,6 @@ export class MonthModel {
   });
 }
 
-export const useMonth = (opts: OptionsInput<MonthModelOptions>) => new MonthModel(opts);
+export const useMonth = (opts: OptionsInput<MonthModelOptions>) => {
+  return new MonthModel(opts);
+};

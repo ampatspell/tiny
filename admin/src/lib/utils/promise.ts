@@ -63,8 +63,12 @@ type Task<T> = () => Promise<T>;
 
 export const runner = <T>() => {
   const tasks: Task<T>[] = [];
-  const push = (task: Task<T>) => tasks.push(task);
-  const run = async (limit = 10) => throttle(tasks, limit);
+  const push = (task: Task<T>) => {
+    return tasks.push(task);
+  };
+  const run = async (limit = 10) => {
+    return throttle(tasks, limit);
+  };
   return {
     push,
     run,

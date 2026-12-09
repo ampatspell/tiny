@@ -16,7 +16,9 @@ const ID = 'settings';
  */
 export const getSettings = query(async (): Promise<Settings> => {
   const db = getDatabase();
-  const first = () => db.selectFrom('settings').select(['id', 'title']).limit(1).executeTakeFirst();
+  const first = () => {
+    return db.selectFrom('settings').select(['id', 'title']).limit(1).executeTakeFirst();
+  };
   let settings = await first();
   if (!settings) {
     await db

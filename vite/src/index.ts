@@ -58,7 +58,9 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
   const admin = userOptions.admin ?? true;
   const options = { ...userOptions, admin };
   let root = process.cwd();
-  const rootLayout = () => path.resolve(root, options.routes ?? 'src/routes', '+layout.svelte');
+  const rootLayout = () => {
+    return path.resolve(root, options.routes ?? 'src/routes', '+layout.svelte');
+  };
   const adminBase = options.admin ? ADMIN_ROUTE : '';
 
   // Register virtual routes right away: SvelteKit may scan routes before any

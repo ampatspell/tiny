@@ -1101,6 +1101,14 @@
       "source": "./src/lib/resources/resource.remote.ts",
       "default": "./dist/resources/resource.remote.js"
     },
+    "./resources/routes": {
+      "types": {
+        "source": "./src/lib/resources/routes.ts",
+        "default": "./dist/resources/routes.d.ts"
+      },
+      "source": "./src/lib/resources/routes.ts",
+      "default": "./dist/resources/routes.js"
+    },
     "./resources/single/page.svelte": {
       "types": {
         "source": "./src/lib/resources/single/page.svelte",

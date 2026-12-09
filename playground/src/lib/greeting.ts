@@ -1,1 +1,3 @@
-export const greeting = (name: string) => `Hello from the playground's #lib, ${name}!`;
+export const greeting = (name: string) => {
+  return `Hello from the playground's #lib, ${name}!`;
+};

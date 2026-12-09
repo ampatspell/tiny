@@ -38,10 +38,13 @@
       };
     }
   });
+
+  let cellWidth = $derived(px(size?.width));
+  let cellHeight = $derived(px(size?.height));
 </script>
 
 <div class="content" bind:contentRect={rect}>
-  <div class="content" style:--cell-width={px(size?.width)} style:--cell-height={px(size?.height)}>
+  <div class="content" style:--cell-width={cellWidth} style:--cell-height={cellHeight}>
     {#each month.grid as date, idx (idx)}
       <!-- svelte-ignore a11y_click_events_have_key_events -->
       <!-- svelte-ignore a11y_no_static_element_interactions -->

@@ -46,7 +46,9 @@ export class Floaters {
 
 const [get, set] = createContext<Floaters>();
 
-export const useFloaters = () => get();
+export const useFloaters = () => {
+  return get();
+};
 
 export const setFloaters = () => {
   const floaters = new Floaters();

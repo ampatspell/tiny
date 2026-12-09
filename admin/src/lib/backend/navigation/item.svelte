@@ -21,6 +21,10 @@
 
   let props: ItemProps = $props();
   let classes = $derived(['item', props.isCurrent && 'current']);
+  let name = $derived(props.name);
+  let icon = $derived(props.icon);
+  let route = $derived('route' in props ? props.route : undefined);
+  let onclick = $derived('onClick' in props ? props.onClick : undefined);
 
   let element = $state<HTMLElement>();
 
@@ -28,18 +32,18 @@
 </script>
 
 {#snippet content()}
-  <Tooltip label={props.name} offset={16} placement="right">
-    <Icon icon={props.icon} />
+  <Tooltip label={name} offset={16} placement="right">
+    <Icon {icon} />
   </Tooltip>
 {/snippet}
 
-{#if 'route' in props}
+{#if route}
   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-  <a bind:this={element} class={classes} href={props.route}>{@render content()}</a>
+  <a bind:this={element} class={classes} href={route}>{@render content()}</a>
 {:else}
   <!-- svelte-ignore a11y_click_events_have_key_events -->
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div bind:this={element} class={classes} onclick={props.onClick}>{@render content()}</div>
+  <div bind:this={element} class={classes} {onclick}>{@render content()}</div>
 {/if}
 
 <style lang="scss">

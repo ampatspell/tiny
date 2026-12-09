@@ -29,6 +29,8 @@
   };
 
   let position = $state<{ x: number; y: number }>();
+  let x = $derived(px(position?.x));
+  let y = $derived(px(position?.y));
 
   const update = async () => {
     if (reference && element) {
@@ -45,7 +47,7 @@
 
 <svelte:window onclickcapture={onWindowClick} onkeydown={onKey} />
 
-<div class="floater" style:--x={px(position?.x)} style:--y={px(position?.y)} bind:this={element}>
+<div class="floater" style:--x={x} style:--y={y} bind:this={element}>
   {@render snippet(opts)}
 </div>
 

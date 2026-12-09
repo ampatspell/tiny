@@ -64,4 +64,6 @@ export type Mutable<T> = { -readonly [K in keyof T]: T[K] };
  *
  * Name the class: `this` stands for any subclass, which could narrow the property's type.
  */
-export const asMutable = <T>(target: T): Mutable<T> => target as Mutable<T>;
+export const asMutable = <T>(target: T): Mutable<T> => {
+  return target as Mutable<T>;
+};

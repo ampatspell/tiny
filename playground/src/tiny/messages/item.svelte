@@ -3,6 +3,8 @@
   import type { MessageSummary } from './messages.remote';
 
   let { item }: { item: MessageSummary } = $props();
+  let label = $derived(item.message);
+  let description = $derived(item.id);
 </script>
 
-<Label label={item.message} description={item.id} />
+<Label {label} {description} />

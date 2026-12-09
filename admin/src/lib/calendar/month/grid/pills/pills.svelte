@@ -9,6 +9,8 @@
 
   let height = 20;
   let gap = 1;
+  let heightPx = px(height);
+  let gapPx = px(gap);
 
   let max = $derived.by(() => {
     const total = rect?.height;
@@ -19,7 +21,7 @@
   });
 </script>
 
-<div class="pills" bind:contentRect={rect} style:--height={px(height)} style:--gap={px(gap)}>
+<div class="pills" bind:contentRect={rect} style:--height={heightPx} style:--gap={gapPx}>
   {#each pills as renderable, idx (idx)}
     {#if idx < max}
       <Render {renderable} />

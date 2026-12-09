@@ -8,7 +8,9 @@
     editor: ResourceEditor;
   } = $props();
 
-  let onClick = () => editor.withBusy.save();
+  let onClick = () => {
+    return editor.withBusy.save();
+  };
 
   let onkeydown = async (e: KeyboardEvent) => {
     if (editor.isDirty) {

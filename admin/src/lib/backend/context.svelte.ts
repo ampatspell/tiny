@@ -4,8 +4,12 @@ import { getter, options, type OptionsInput } from '#lib/utils/options.svelte.js
 
 const [get, set] = createContext<Backend>();
 
-export const setBackend = (opts: OptionsInput<BackendOptions>) => set(createBackend(opts));
-export const useBackend = () => get();
+export const setBackend = (opts: OptionsInput<BackendOptions>) => {
+  return set(createBackend(opts));
+};
+export const useBackend = () => {
+  return get();
+};
 
 export type BackendOptions = {
   items: OptionsInput<NavigationItemOptions>[];

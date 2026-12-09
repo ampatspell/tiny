@@ -36,6 +36,7 @@
   let type = $derived(isImage ? 'image' : 'file');
   let clientWidth = $state<number>();
   let height = $derived(round(((clientWidth ?? 0) / 3) * 2, 0));
+  let heightPx = $derived(px(height));
 
   let onPick = async () => {
     let file = await files.pick.file({ accept });
@@ -113,7 +114,7 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="file" {@attach fileDrop(drop)} style:--height={px(height)} bind:clientWidth {onclick}>
+<div class="file" {@attach fileDrop(drop)} style:--height={heightPx} bind:clientWidth {onclick}>
   {#if file}
     <Content {file} {variant} {isBusy} />
   {:else if drop.isOver}

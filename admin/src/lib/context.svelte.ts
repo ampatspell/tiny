@@ -14,6 +14,7 @@ export type CreateTinyOptions = {
 };
 
 const createTiny = (_opts: OptionsInput<CreateTinyOptions>) => {
+  // TODO: broadcast
   // setBroadcastChannel();
 
   return options(
@@ -34,4 +35,6 @@ export const setTiny = (...args: Parameters<typeof createTiny>) => {
   setFiles();
 };
 
-export const useTiny = () => get();
+export const useTiny = () => {
+  return get();
+};

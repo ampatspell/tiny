@@ -6,7 +6,7 @@ import type { Component } from 'svelte';
 import { sentenceCase } from 'text-sentence-case';
 import type { ResourceEditor } from './editor.svelte';
 
-/** What a resourcy's editor edits, as its loader returns it. */
+/** What a resource's editor edits, as its loader returns it. */
 export type ResourceData = Data;
 
 /** One of a list resource's items, as its `list` loader returns them: enough for the sidebar. */
@@ -22,7 +22,7 @@ export type ResourceItemLoader<D extends ResourceData = ResourceData> = RemoteQu
 export type ResourceSingleLoader<D extends ResourceData = ResourceData> = RemoteQueryFunction<void, D>;
 
 /**
- * Saves a resourcy's data, as edited: a remote `command` taking it, `data` with the fields' values over it.
+ * Saves a resource's data, as edited: a remote `command` taking it, `data` with the fields' values over it.
  * The editor asks for its queries to be refreshed with it (its `edit.load`'s, and its `list.load`'s for a list
  * resource): the command must refresh them, or they fail with a 400. With `refresh()`, or with `requested()` for
  * instances whose arguments it doesn't know:
@@ -45,7 +45,7 @@ export type ResourceSaveCommand<D extends ResourceData = ResourceData> = RemoteC
  */
 export type ResourceDeleteCommand<D extends ResourceData = ResourceData> = RemoteCommand<D, unknown>;
 
-/** What a resourcy's editor is created with. */
+/** What a resource's editor is created with. */
 export type ResourceEditorOptions<D extends ResourceData = ResourceData> = {
   /** The resource whose data it edits. */
   resource: Resource;
@@ -59,7 +59,7 @@ export type ResourceEditorOptions<D extends ResourceData = ResourceData> = {
   busy: Busy;
 };
 
-/** A resourcy's editor class: a `ResourcyEditor` subclass for its data. */
+/** A resource's editor class: a `ResourceEditor` subclass for its data. */
 export type ResourceOptionsEditor<
   D extends ResourceData = ResourceData,
   E extends ResourceEditor<D> = ResourceEditor<D>,
@@ -79,7 +79,7 @@ export type ResourceListOptions<I extends ResourceItem = ResourceItem> = {
   component?: Component<ResourceListItemProps<I>>;
 };
 
-/** How a resourcy's data is loaded and edited on its screen. */
+/** How a resource's data is loaded and edited on its screen. */
 export type ResourceEditOptions<
   L,
   D extends ResourceData = ResourceData,
@@ -87,7 +87,7 @@ export type ResourceEditOptions<
 > = {
   /** Its data, for its editor. */
   load: L;
-  /** Edits the data on its screen: a `ResourcyEditor` subclass, such as `MessagesEdit`. */
+  /** Edits the data on its screen: a `ResourceEditor` subclass, such as `MessagesEdit`. */
   component: ResourceOptionsEditor<D, E>;
   /** Saves the data, as edited. */
   save: ResourceSaveCommand<D>;
@@ -146,8 +146,10 @@ export type SingleResource<D extends ResourceData = ResourceData, E extends Reso
 
 export type Resource = ListResource | SingleResource;
 
-/** A resourcy's `label`, or its name in sentence case (`site_settings` → `Site settings`). */
-const labelFor = (name: string, label: string | undefined) => label ?? sentenceCase(name);
+/** A resource's `label`, or its name in sentence case (`site_settings` → `Site settings`). */
+const labelFor = (name: string, label: string | undefined) => {
+  return label ?? sentenceCase(name);
+};
 
 const builders = {
   // Typed by their own loaders and editor; only ever used with those loaders' data and that editor's component.

@@ -20,10 +20,12 @@
   } = $props();
 
   let state = $derived(item.state);
+  let icon = $derived(item.icon);
+  let label = $derived(item.label);
 </script>
 
 <BaseItem onClick={onSelect} {state} {isSelected} {variant}>
-  <Icon icon={item.icon} />
-  <Label label={item.label} />
+  <Icon {icon} />
+  <Label {label} />
   {@render children?.()}
 </BaseItem>

@@ -1,5 +1,5 @@
-import { resolveAdmin } from '#lib/paths.js';
 import { findResource } from '#lib/resources/registry.js';
+import { routeFor } from '#lib/resources/routes.js';
 import type { ResolvedPathname } from '$app/types';
 import { dashboard as appDashboard } from 'virtual:tiny/client';
 import type { Component } from 'svelte';
@@ -20,10 +20,14 @@ export type DashboardItem = {
 };
 
 /** Its file name without extension: `/src/tiny/dashboard/01-messages.svelte` → `01-messages`. */
-const nameFor = (path: string) => path.slice(path.lastIndexOf('/') + 1, -'.svelte'.length);
+const nameFor = (path: string) => {
+  return path.slice(path.lastIndexOf('/') + 1, -'.svelte'.length);
+};
 
 /** `01-messages` → `Messages`. */
-const titleFor = (name: string) => sentenceCase(name.replace(/^\d+[-_]?/, ''));
+const titleFor = (name: string) => {
+  return sentenceCase(name.replace(/^\d+[-_]?/, ''));
+};
 
 /**
  * The app's dashboard items (`src/tiny/dashboard/*.svelte`), all of them loaded, in file name order (prefix
@@ -48,7 +52,7 @@ export const loadDashboard = async (): Promise<DashboardItem[]> => {
       return {
         name,
         title: title ?? resource?.label ?? titleFor(name),
-        route: resource && resolveAdmin('/(nav)/[resource]', { resource: resource.name }),
+        route: resource && routeFor(resource),
         component,
       };
     }),

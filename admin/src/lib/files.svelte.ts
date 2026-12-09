@@ -43,7 +43,9 @@ const createRemoteVariant = (
   });
 };
 
-const createIsImage = (contentType: string) => contentType.startsWith('image/');
+const createIsImage = (contentType: string) => {
+  return contentType.startsWith('image/');
+};
 
 const createRemoteFile = (opts: { data: FileData; files: FilesContext }) => {
   const { data, files } = opts;
@@ -51,15 +53,15 @@ const createRemoteFile = (opts: { data: FileData; files: FilesContext }) => {
   const name = $derived(data.name);
   const basename = $derived(_basename(data.name));
 
-  const variants = $derived(
-    data.variants.map((data) =>
-      createRemoteVariant({
+  const variants = $derived.by(() => {
+    return data.variants.map((data) => {
+      return createRemoteVariant({
         data,
         id,
         files,
-      }),
-    ),
-  );
+      });
+    });
+  });
 
   const variantByName = (identifier: Tiny.Thumbnail) => {
     const variant = variants.find((variant) => variant.identifier === identifier);
@@ -274,5 +276,9 @@ export type FilesContext = ReturnType<typeof createFiles>;
 
 const [get, set] = createContext<FilesContext>();
 
-export const setFiles = () => set(createFiles());
-export const useFiles = () => get();
+export const setFiles = () => {
+  return set(createFiles());
+};
+export const useFiles = () => {
+  return get();
+};

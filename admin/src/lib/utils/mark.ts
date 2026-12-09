@@ -5,15 +5,19 @@ import { options, type OptionsInput } from './options.svelte.ts';
 type _Function = (...args: unknown[]) => unknown;
 type _Snippet = Snippet<Any>;
 
-export const markFunction = <T extends _Function>(value: T) => ({
-  type: 'function' as const,
-  value,
-});
+export const markFunction = <T extends _Function>(value: T) => {
+  return {
+    type: 'function' as const,
+    value,
+  };
+};
 
-export const markSnippet = <T extends _Snippet>(value: T) => ({
-  type: 'snippet' as const,
-  value,
-});
+export const markSnippet = <T extends _Snippet>(value: T) => {
+  return {
+    type: 'snippet' as const,
+    value,
+  };
+};
 
 export const markAction = <T>(
   opts: OptionsInput<{

@@ -8,12 +8,14 @@
   import Add from './add.svelte';
 
   let { resource }: { resource: ListResource } = $props();
+  let label = $derived(resource.label);
+  let route = useAction({ action: resolveAdmin('/(nav)') });
 </script>
 
 <Header>
-  <Title label={resource.label} />
+  <Title {label} />
   {#snippet accessories()}
-    <Public route={useAction({ action: resolveAdmin('/(nav)') })} />
+    <Public {route} />
     <Add />
   {/snippet}
 </Header>

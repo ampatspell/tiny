@@ -150,8 +150,8 @@ function install() {
     return real.existsSync(p);
   }) as typeof fs.existsSync;
 
-  const stat = (orig: typeof fs.statSync) =>
-    ((p: fs.PathLike, opts?: any) => {
+  const stat = (orig: typeof fs.statSync) => {
+    return ((p: fs.PathLike, opts?: any) => {
       const k = key(p);
       if (k && files.has(k)) {
         return fakeStats(false, Buffer.byteLength(files.get(k)!));
@@ -161,6 +161,7 @@ function install() {
       }
       return orig(p, opts);
     }) as typeof fs.statSync;
+  };
   mutableFs.statSync = stat(real.statSync);
   mutableFs.lstatSync = stat(real.lstatSync);
 
@@ -201,7 +202,9 @@ function install() {
   }) as typeof fs.promises.readFile;
 
   // virtual paths are their own real paths
-  const isVirtual = (k: string | undefined): k is string => !!k && (files.has(k) || isVirtualDir(k));
+  const isVirtual = (k: string | undefined): k is string => {
+    return !!k && (files.has(k) || isVirtualDir(k));
+  };
   const realRealpath = fs.promises.realpath;
   (fs.promises as Record<string, unknown>).realpath = ((p: any, opts?: any) => {
     const k = key(p);

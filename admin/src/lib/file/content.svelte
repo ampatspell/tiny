@@ -14,14 +14,15 @@
     isBusy?: boolean;
   } = $props();
 
-  let image = $derived.by(() => file.variant.named(variant)?.url);
+  let image = $derived(file.variant.named(variant)?.url);
+  let imageUrl = $derived(url(image));
 </script>
 
 <div class="content">
   {#if file.isImage}
     <div class="image">
       {#key file.url}
-        <div class="content" transition:fade style:--url={url(image)}></div>
+        <div class="content" transition:fade style:--url={imageUrl}></div>
       {/key}
     </div>
   {/if}

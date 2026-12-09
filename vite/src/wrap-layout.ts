@@ -51,7 +51,9 @@ function parseMarkup(code: string, filename: string) {
 
 /** Wraps the top-level nodes in the wrapper. Returns false if there is nothing to wrap. */
 function wrapMarkup(s: MagicString, nodes: Node[]) {
-  const isBlank = (node: Node) => node.type === 'Text' && !node.data?.trim();
+  const isBlank = (node: Node) => {
+    return node.type === 'Text' && !node.data?.trim();
+  };
   const content = nodes.filter((node) => !TOP_LEVEL_ONLY.has(node.type) && !isBlank(node));
   if (!content.length) {
     return false;

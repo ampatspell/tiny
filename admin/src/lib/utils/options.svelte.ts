@@ -24,7 +24,9 @@ export class OptionsGetter<T> {
   }
 }
 
-export const getter = <T>(fn: () => T) => new OptionsGetter<T>(fn);
+export const getter = <T>(fn: () => T) => {
+  return new OptionsGetter<T>(fn);
+};
 
 export type OptionsInput<T> = {
   [K in keyof T]: T[K] | OptionsGetter<T[K]>;

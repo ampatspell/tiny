@@ -5,8 +5,9 @@ import type { Resource } from './define';
 export const resources = (appResources ?? []) as Resource[];
 
 /** The resource named in a URL, if there is one. */
-export const findResource = (name: string): Resource | undefined =>
-  resources.find((resource) => resource.name === name);
+export const findResource = (name: string): Resource | undefined => {
+  return resources.find((resource) => resource.name === name);
+};
 
 /** The resource for a name the server vouched for (`getResource`). */
 export const resourceFor = ({ name }: { name: string }): Resource => {

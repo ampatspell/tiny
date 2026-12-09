@@ -1,14 +1,15 @@
 <script lang="ts">
   import List from '#lib/list/list.svelte';
-  import { resolveAdmin } from '#lib/paths.js';
   import type { ListResource } from '../define';
+  import { routeFor } from '../routes';
   import Header from './header.svelte';
   import Item from './item.svelte';
 
   let { resource }: { resource: ListResource } = $props();
+  let route = $derived(routeFor(resource));
 </script>
 
-<List route={resolveAdmin('/(nav)/[resource]', { resource: resource.name })}>
+<List {route}>
   {#snippet header()}
     <Header {resource} />
   {/snippet}

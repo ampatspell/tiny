@@ -4,6 +4,7 @@
   import Icon from './icon.svelte';
 
   let { isOpen }: { isOpen: boolean } = $props();
+  let icon = $derived(isOpen ? TablerChevronUp : TablerChevronDown);
 </script>
 
-<Icon icon={isOpen ? TablerChevronUp : TablerChevronDown} />
+<Icon {icon} />

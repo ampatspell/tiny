@@ -8,16 +8,16 @@ import type { Factory, FactoryCallback } from '#lib/fields/models/factory.svelte
 import type { Fields } from '#lib/fields/models/fields.svelte.js';
 import type { Data } from '#lib/fields/models/types.svelte.js';
 import { asMutable } from '#lib/utils/utils.js';
-import { resolveAdmin } from '#lib/paths.js';
+import { routeFor } from './routes';
 
-/** The props of a resourcy's edit component. */
+/** The props of a resource's edit component. */
 export type ResourceEditorProps<E> = {
   /** The editor that is being rendered. */
   editor: E;
 };
 
 /**
- * A resourcy's editor, given to `defineResources` as its `edit.component`. It edits `data`, as the resource's loader
+ * A resource's editor, given to `defineResources` as its `edit.component`. It edits `data`, as the resource's loader
  * returns it. Subclasses name the component that edits it, their `editor`, which gets the editor back as its
  * `editor` prop, and define its fields:
  *
@@ -126,6 +126,6 @@ export abstract class ResourceEditor<D extends ResourceData = ResourceData> exte
   readonly frontend?: Action<ResolvedPathname | undefined>;
 
   readonly admin = $derived.by(() => {
-    return resolveAdmin('/(nav)/[resource]', { resource: this.resource.name });
+    return routeFor(this.resource);
   });
 }
