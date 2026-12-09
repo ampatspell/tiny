@@ -1,4 +1,5 @@
 import { sql, type Kysely } from 'kysely';
+import { currentTimestamp } from '../sql.js';
 
 /** Users who sign in with email and password. */
 export async function up(db: Kysely<unknown>) {
@@ -15,8 +16,8 @@ export async function up(db: Kysely<unknown>) {
     )
     /** The password's hash (with its algorithm and salt), never the password itself. */
     .addColumn('password_hash', 'text', (column) => column.notNull())
-    .addColumn('created_at', 'text', (column) => column.notNull().defaultTo(sql`current_timestamp`))
-    .addColumn('updated_at', 'text', (column) => column.notNull().defaultTo(sql`current_timestamp`))
+    .addColumn('created_at', 'text', (column) => column.notNull().defaultTo(currentTimestamp()))
+    .addColumn('updated_at', 'text', (column) => column.notNull().defaultTo(currentTimestamp()))
     .execute();
 }
 

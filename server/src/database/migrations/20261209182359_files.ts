@@ -1,4 +1,5 @@
-import { sql, type Kysely } from 'kysely';
+import type { Kysely } from 'kysely';
+import { currentTimestamp } from '../sql.js';
 
 /**
  * Files stored in the files directory: one row per file, with a row per variant of it in
@@ -9,8 +10,8 @@ export async function up(db: Kysely<unknown>) {
     .createTable('files')
     // From `createId()`
     .addColumn('id', 'text', (column) => column.primaryKey().notNull())
-    .addColumn('created_at', 'text', (column) => column.notNull().defaultTo(sql`current_timestamp`))
-    .addColumn('updated_at', 'text', (column) => column.notNull().defaultTo(sql`current_timestamp`))
+    .addColumn('created_at', 'text', (column) => column.notNull().defaultTo(currentTimestamp()))
+    .addColumn('updated_at', 'text', (column) => column.notNull().defaultTo(currentTimestamp()))
     .execute();
 
   await db.schema
@@ -30,8 +31,8 @@ export async function up(db: Kysely<unknown>) {
     // In pixels, for images; `null` for other files
     .addColumn('width', 'integer')
     .addColumn('height', 'integer')
-    .addColumn('created_at', 'text', (column) => column.notNull().defaultTo(sql`current_timestamp`))
-    .addColumn('updated_at', 'text', (column) => column.notNull().defaultTo(sql`current_timestamp`))
+    .addColumn('created_at', 'text', (column) => column.notNull().defaultTo(currentTimestamp()))
+    .addColumn('updated_at', 'text', (column) => column.notNull().defaultTo(currentTimestamp()))
     // A file has each variant once; also the index for a file's variants
     .addUniqueConstraint('file_variants_file_id_variant_unique', ['file_id', 'variant'])
     .execute();

@@ -11,14 +11,10 @@ import type { DB } from './schema.js';
 export type { Migration };
 export type * from './schema.js';
 export { serverMigrations };
+export { currentTimestamp } from './sql.js';
 
 /** Kysely's own tables (migration bookkeeping), left out of generated types. */
 const KYSELY_TABLES = ['kysely_migration', 'kysely_migration_lock'];
-
-/** SQLite's `current_timestamp` (UTC `YYYY-MM-DD HH:MM:SS`), e.g. to set `updatedAt`. */
-export function currentTimestamp() {
-  return sql<string>`current_timestamp`;
-}
 
 /** The database file in `directory`. */
 export function databaseFile(directory: string) {
