@@ -16,16 +16,10 @@
   let permalink = $derived(editor.fields.record.permalink);
   let files = $derived(editor.fields.record.files);
   let models = $derived(files?.items ?? []);
-
-  type Item = (typeof models)[number];
-
-  let selected = $state<Item>();
-
-  let onSelect = (item: Item | undefined) => {
-    selected = item;
-  };
-
-  let onDrop = $derived(editor.onFiles);
+  let grid = $derived(editor.grid);
+  let selected = $derived(grid.selected);
+  let onSelect = $derived(grid.onSelect);
+  let onDrop = $derived(grid.onFiles);
   let aspectRatio = $derived<AspectRatio>('3x2');
   let accept = $derived(images);
 </script>
@@ -40,7 +34,7 @@
         </Content>
       </Form>
     </Section>
-    <Selection />
+    <Selection {grid} />
   {/snippet}
   {#if files}
     <Section title="Files" height="fill">

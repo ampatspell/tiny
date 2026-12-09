@@ -1,7 +1,9 @@
 import { ResourceEditor } from '@tiny/admin/resources/editor.svelte';
 import type { ResourceEditorData } from '@tiny/admin/resources/define';
-import { files, type LocalFile } from '@tiny/admin/files.svelte';
+import { files } from '@tiny/admin/files.svelte';
+import { getter } from '@tiny/admin/utils/options.svelte';
 import Edit from './edit.svelte';
+import { FilesGrid } from './files-grid.svelte';
 import { createGallery, deleteGallery, saveGallery, type Gallery } from './galleries.remote';
 import { notBlank, optionalPermalink } from '@tiny/admin/fields/models/validator.svelte';
 import { slug } from '@tiny/admin/utils/string';
@@ -63,24 +65,8 @@ export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
     };
   });
 
-  readonly onFiles = (added: LocalFile[]) => {
-    const field = this.fields.record.files;
-    if (!field) {
-      return;
-    }
-    let position = field.items.length;
-    for (const file of added) {
-      field.add({ name: file.basename, position: position++, file });
-    }
-  };
-
-  readonly onAdd = $derived.by(() => {
-    return async () => {
-      const picked = await files.pick.files({ accept: images });
-      if (picked.status === 'picked') {
-        this.onFiles(picked.models);
-      }
-    };
+  readonly grid = new FilesGrid({
+    field: getter(() => this.fields.record.files),
   });
 
   protected readonly create = async () => {
