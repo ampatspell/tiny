@@ -22,6 +22,7 @@ export {
   filesDirectory,
   ORIGINAL,
   type FileThumbnail,
+  type FileKey,
   type FileThumbnails,
   type FileVariant,
   type FilesOptions,
@@ -29,6 +30,7 @@ export {
   type OpenedVariant,
   type StoredFile,
   type StoredVariant,
+  type WithFile,
 } from './files/index.js';
 export { createId } from './id.js';
 export type { Logging, LoggingOption } from './log.js';
@@ -71,6 +73,25 @@ export interface TinyServer<T extends DB = DB> {
   users: UsersService;
 }
 
+/** How often files nothing has, and folders with no file, are deleted. */
+const TIDY_EVERY = 60 * 60 * 1000;
+
+/** Deletes the files nothing has, then the folders with no file; logs what it deleted, or that it failed. */
+async function tidyFiles(files: FilesService) {
+  try {
+    const collected = await files.collect();
+    const swept = await files.sweep();
+    if (collected.length > 0) {
+      console.log(`[tiny] Deleted ${collected.length} unused file(s)`);
+    }
+    if (swept.length > 0) {
+      console.log(`[tiny] Swept ${swept.length} unused file folder(s)`);
+    }
+  } catch (error) {
+    console.error('[tiny] Deleting unused files failed', error);
+  }
+}
+
 /**
  * Opens the database in `directory` (creating it if needed) and runs all pending migrations.
  * Rejects if a migration fails.
@@ -79,17 +100,11 @@ export async function createTinyServer<T extends DB = DB>(options: TinyServerOpt
   const logging = resolveLogging(options.logging);
   const database = await openDatabase<T>({ ...options, logging: logging.database });
   const files = createFiles(database, { ...options, logging: logging.files });
-  // In the background: starting up doesn't wait for it, and a failure is only logged
-  files.sweep().then(
-    (swept) => {
-      if (swept.length > 0) {
-        console.log(`[tiny] Swept ${swept.length} unused file folder(s)`);
-      }
-    },
-    (error: unknown) => {
-      console.error('[tiny] Sweeping unused file folders failed', error);
-    },
-  );
+  // Now and every hour, in the background: starting up doesn't wait for it, and a failure is only logged
+  void tidyFiles(files);
+  setInterval(() => {
+    void tidyFiles(files);
+  }, TIDY_EVERY).unref();
   return {
     database,
     files,

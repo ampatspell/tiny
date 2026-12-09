@@ -1,4 +1,5 @@
-import '$app/server'; // throws if imported on the client
+// Throws if imported on the client
+import { getRequestEvent } from '$app/server';
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import {
   createTinyServer,
@@ -59,6 +60,20 @@ export interface Tiny {
   /** Adds, finds, changes and authenticates users. */
   users: UsersService;
 }
+
+/**
+ * The app's database (Kysely, typed with its tables), for the request being handled: call it in a remote function, a
+ * `load` or a `+server.ts` handler. Elsewhere on the server, `(await createTiny()).database.db`.
+ */
+// Typed explicitly: an inferred type would be fixed to the server's tables when the package is built
+export const getDatabase = (): DatabaseService<TinyDB>['db'] => {
+  return getRequestEvent().locals.database.db;
+};
+
+/** The files service, for the request being handled: as `getDatabase()`. */
+export const getFiles = (): FilesService => {
+  return getRequestEvent().locals.files;
+};
 
 let tiny: Promise<Tiny> | undefined;
 

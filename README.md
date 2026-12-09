@@ -70,6 +70,15 @@ npm run flc         # format, check, lint — also available in each package
     (`handle` and `handleError` from `await createTiny()`, roughly). An app with its own hooks calls it
     itself, e.g. `export const handle = sequence(tiny.handle, myHandle)` and
     `export const handleError = tiny.handleError`.
+    In a remote function (or a `load`, or a `+server.ts` handler), `getDatabase()` and `getFiles()` from
+    `@tiny/admin/server` are the request's database (Kysely, typed with the app's tables) and files.
+- Files ([server/src/files](server/src/files/index.ts)): the admin uploads a picked file to its `files` route
+  before the remote function that saves what has it runs, and passes on its id. A table keeps a file by its id in
+  a column that references `files.id` (`references('files.id')`). Files nothing has are deleted by themselves:
+  `files.collect()` deletes those no such column holds (only foreign keys count, not ids kept in JSON) that are
+  over an hour old, and `files.sweep()` the folders with no file's row; `createTinyServer()` runs both when it
+  starts and every hour. So a remote function only deletes or changes its rows, never files, and uploads whose
+  save failed go too. `files.attach(rows, 'fileId')` gives each row its `file` (`StoredFile`), in one query.
 - `createTiny()` calls `createTinyServer()` from `@tiny/server` with:
   - `directory`: where the database lives, `.local` in the working directory (the app's root in
     dev, wherever `node build` runs in production; git-ignored);

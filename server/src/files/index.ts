@@ -1,5 +1,5 @@
 // Files: their contents in the files directory, `<id>/<variant>`, and a row per file and variant in the database.
-import type { Kysely } from 'kysely';
+import { sql, type Kysely } from 'kysely';
 import fs, { type FileHandle } from 'node:fs/promises';
 import path from 'node:path';
 import sharp, { type Sharp } from 'sharp';
@@ -73,6 +73,17 @@ export interface OpenedVariant {
   body: ReadableStream<Uint8Array>;
 }
 
+/** Keys of `R` that name a file by its id: `fileId`, `coverId`, … (a string, or `null` for none). */
+export type FileKey<R> = {
+  [K in keyof R]: K extends `${string}Id` ? (R[K] extends string | null | undefined ? K : never) : never;
+}[keyof R] &
+  string;
+
+/** `R` with the file its `K` names as `K` without `Id` (`fileId` → `file`): `undefined` where there is none. */
+export type WithFile<R, K extends string> = R & {
+  [N in K extends `${infer Name}Id` ? Name : never]: StoredFile | undefined;
+};
+
 /** Files. */
 export interface FilesService {
   /**
@@ -84,10 +95,24 @@ export interface FilesService {
   byId(id: string): Promise<StoredFile | undefined>;
   /** The files with `ids`, in their order, each once; ids with no file are skipped. */
   byIds(ids: string[]): Promise<StoredFile[]>;
+  /**
+   * `rows`, each with the file its `key` names, as `key` without `Id`: `attach(items, 'fileId')` gives each item its
+   * `file`, `undefined` where there is none. In one query, for a query's rows:
+   *
+   *   const items = await files.attach(await db.selectFrom('galleryFiles').selectAll().execute(), 'fileId');
+   */
+  attach<R extends object, K extends FileKey<R>>(rows: R[], key: K): Promise<WithFile<R, K>[]>;
   /** The variant with `id` and its contents, or `undefined` if there is none or its contents can't be read (logged). */
   variant(id: string): Promise<OpenedVariant | undefined>;
   /** Deletes the file with `id`, its variants and their contents. Resolves to whether there was one. */
   destroy(id: string): Promise<boolean>;
+  /**
+   * Deletes the files nothing has: those no column that references `files.id` (a foreign key, e.g.
+   * `references('files.id')`) holds the id of. A file's id kept anywhere else (e.g. in JSON) doesn't count. Files
+   * saved in the last hour are kept, as they are uploaded before what has them is saved. Resolves to the ids of the
+   * files deleted.
+   */
+  collect(): Promise<string[]>;
   /**
    * Deletes the folders in the files directory with no file's row: left behind by a `destroy()` that failed after
    * deleting the row, or by a row deleted some other way. Folders changed in the last hour are kept, as a `save()`
@@ -132,8 +157,16 @@ function describeVariant(variant: FileVariant) {
   return `${paint('bold', variant.variant)} ${variant.contentType}${dimensions} ${formatSize(variant.size)}`;
 }
 
-/** How old a folder with no file's row must be to be swept: a `save()` in progress has its folder but no row yet. */
-const SWEEP_AFTER = 60 * 60 * 1000;
+/**
+ * How old a file or its folder must be to be deleted for being unused: a `save()` in progress has its folder but no
+ * row yet, and a file just uploaded nothing has yet, until what has it is saved.
+ */
+const UNUSED_AFTER_SECONDS = 60 * 60;
+
+/** `identifier` quoted for SQL: `"gallery_files"`. */
+function quote(identifier: string) {
+  return `"${identifier.replaceAll('"', '""')}"`;
+}
 
 /** Bytes read from a file at a time. */
 const CHUNK_SIZE = 64 * 1024;
@@ -337,6 +370,26 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
 
     byIds,
 
+    async attach(rows, key) {
+      const ids = rows
+        .map((row) => {
+          return row[key] as string | null | undefined;
+        })
+        .filter((id): id is string => {
+          return typeof id === 'string';
+        });
+      const found = new Map(
+        (await byIds(ids)).map((file) => {
+          return [file.id, file];
+        }),
+      );
+      const name = key.slice(0, -'Id'.length);
+      return rows.map((row) => {
+        const id = row[key] as string | null | undefined;
+        return { ...row, [name]: id ? found.get(id) : undefined } as WithFile<typeof row, typeof key>;
+      });
+    },
+
     async variant(id) {
       const started = performance.now();
       const variant = await db
@@ -374,6 +427,45 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
       return true;
     },
 
+    async collect() {
+      const started = performance.now();
+      const tables = await sql<{ name: string }>`
+        select name from sqlite_master where type = 'table' and name not like 'sqlite_%'
+      `.execute(db);
+      // The columns that hold a file's id, but its own variants'
+      const references: string[] = [];
+      for (const { name } of tables.rows) {
+        if (name === 'file_variants') {
+          continue;
+        }
+        const keys = await sql<{ table: string; from: string; to: string | null }>`
+          select "table", "from", "to" from pragma_foreign_key_list(${name})
+        `.execute(db);
+        for (const key of keys.rows) {
+          // `to` is `null` for a reference to the primary key
+          if (key.table === 'files' && (key.to === 'id' || key.to === null)) {
+            const column = quote(key.from);
+            references.push(`and id not in (select ${column} from ${quote(name)} where ${column} is not null)`);
+          }
+        }
+      }
+      // `created_at` is UTC `YYYY-MM-DD HH:MM:SS`, as `datetime()`; variants go with their files (`on delete cascade`)
+      const deleted = await sql<{ id: string }>`
+        delete from files where created_at < datetime('now', ${`-${UNUSED_AFTER_SECONDS} seconds`})
+        ${sql.raw(references.join(' '))} returning id
+      `.execute(db);
+      const ids = deleted.rows.map((row) => {
+        return row.id;
+      });
+      // After the rows, as `destroy()`: what's left if this fails, `sweep()` deletes
+      for (const id of ids) {
+        await fs.rm(path.join(directory, id), { recursive: true, force: true });
+      }
+      const result = ids.length > 0 ? `${ids.length} unused: ${ids.join(', ')}` : 'nothing';
+      log(`${formatDuration(performance.now() - started)}   collected ${result}`);
+      return ids;
+    },
+
     async sweep() {
       const started = performance.now();
       let entries;
@@ -393,7 +485,7 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
           return row.id;
         }),
       );
-      const before = Date.now() - SWEEP_AFTER;
+      const before = Date.now() - UNUSED_AFTER_SECONDS * 1000;
       const swept: string[] = [];
       for (const entry of entries) {
         if (!entry.isDirectory() || ids.has(entry.name)) {

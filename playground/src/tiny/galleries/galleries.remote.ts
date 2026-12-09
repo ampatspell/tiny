@@ -1,18 +1,18 @@
 import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
-import { getDatabase, getFiles } from '../locals';
 import { hasKeys } from '@tiny/admin/utils/object';
 import {
   arrayChanges,
   createId,
+  getDatabase,
+  getFiles,
   handleArrayChanges,
   type ExpressionBuilder,
   type OperandExpression,
   type SqlBool,
 } from '@tiny/admin/server';
 import type { DB } from '../database';
-import { isTruthy } from '@tiny/admin/utils/array';
 
 /** A gallery in the sidebar's list. */
 export type GallerySummary = {
@@ -33,18 +33,7 @@ const getGalleryBy = async (where: (b: ExpressionBuilder<DB, 'galleries'>) => Op
     return;
   }
   const galleryFiles = await db.selectFrom('galleryFiles').where('galleryId', '==', gallery.id).selectAll().execute();
-  const fileIds = galleryFiles.map((file) => file.fileId).filter(isTruthy);
-  const files = await getFiles().byIds(fileIds);
-
-  return {
-    ...gallery,
-    files: galleryFiles.map((base) => {
-      return {
-        ...base,
-        file: files.find((file) => file.id === base.fileId),
-      };
-    }),
-  };
+  return { ...gallery, files: await getFiles().attach(galleryFiles, 'fileId') };
 };
 
 export type Gallery = NonNullable<Awaited<ReturnType<typeof getGalleryBy>>>;
@@ -76,19 +65,8 @@ export const createGallery = command(
 );
 
 /**
- * Deletes the files with `fileIds`, which only the gallery items just removed had (files aren't shared). After those
- * items, so that a failure leaves unused files, not items without them.
- */
-const destroyFiles = async (fileIds: string[]) => {
-  const files = getFiles();
-  for (const fileId of fileIds) {
-    await files.destroy(fileId);
-  }
-};
-
-/**
- * Saves a gallery's changed fields and its files' changes (their files already uploaded), deletes the files it no
- * longer has, and refreshes it and the list.
+ * Saves a gallery's changed fields and its files' changes (their files already uploaded), and refreshes it and the
+ * list. The files it no longer has are deleted with the server's unused files.
  */
 export const saveGallery = command(
   v.object({
@@ -107,11 +85,9 @@ export const saveGallery = command(
     if (!hasKeys(changes) && !files?.length) {
       return;
     }
-    const removed = await getDatabase()
+    await getDatabase()
       .transaction()
       .execute(async (db) => {
-        // The files of the items deleted, and those replaced in the items updated
-        const fileIds: string[] = [];
         if (hasKeys(changes)) {
           await db.updateTable('galleries').set(changes).where('id', '=', id).execute();
         }
@@ -123,17 +99,6 @@ export const saveGallery = command(
               .execute();
           },
           updated: async (itemId, updates) => {
-            if (updates.fileId !== undefined) {
-              const item = await db
-                .selectFrom('galleryFiles')
-                .select('fileId')
-                .where('id', '=', itemId)
-                .where('galleryId', '=', id)
-                .executeTakeFirst();
-              if (item && item.fileId !== updates.fileId) {
-                fileIds.push(item.fileId);
-              }
-            }
             await db
               .updateTable('galleryFiles')
               .set(updates)
@@ -142,38 +107,17 @@ export const saveGallery = command(
               .execute();
           },
           deleted: async (itemId) => {
-            const item = await db
-              .deleteFrom('galleryFiles')
-              .where('id', '=', itemId)
-              .where('galleryId', '=', id)
-              .returning('fileId')
-              .executeTakeFirst();
-            if (item) {
-              fileIds.push(item.fileId);
-            }
+            await db.deleteFrom('galleryFiles').where('id', '=', itemId).where('galleryId', '=', id).execute();
           },
         });
-        return fileIds;
       });
-    await destroyFiles(removed);
     await Promise.all([getGallery(id).refresh(), getGalleries().refresh()]);
   },
 );
 
-/** Deletes a gallery and its files, and refreshes the list. */
+/** Deletes a gallery, and refreshes the list. Its files are deleted with the server's unused files. */
 export const deleteGallery = command(v.object({ id: v.string() }), async ({ id }) => {
-  const items = await getDatabase()
-    .transaction()
-    .execute(async (db) => {
-      const items = await db.selectFrom('galleryFiles').select('fileId').where('galleryId', '=', id).execute();
-      // Its `galleryFiles` go with it (`on delete cascade`)
-      await db.deleteFrom('galleries').where('id', '=', id).execute();
-      return items;
-    });
-  await destroyFiles(
-    items.map((item) => {
-      return item.fileId;
-    }),
-  );
+  // Its `galleryFiles` go with it (`on delete cascade`)
+  await getDatabase().deleteFrom('galleries').where('id', '=', id).execute();
   await getGalleries().refresh();
 });
