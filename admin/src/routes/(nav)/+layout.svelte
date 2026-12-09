@@ -7,7 +7,7 @@
   import { setFloaters } from '#lib/floating/floaters/model.svelte.js';
   import LucideCat from '#lib/icons/lucide--cat.svelte';
   import TablerBalloon from '#lib/icons/tabler--balloon.svelte';
-  import { resolve } from '$app/paths';
+  import { resolveAdmin } from '#lib/paths.js';
   import type { Snippet } from 'svelte';
 
   let { children }: { children: Snippet } = $props();
@@ -17,18 +17,18 @@
       {
         name: 'Index',
         icon: TablerBalloon,
-        route: resolve('/(nav)'),
+        route: resolveAdmin('/(nav)'),
         cmp: equals,
       },
       ...entities.map(({ label, icon, table }) => ({
         name: label,
         icon,
-        route: resolve('/(nav)/[entity]', { entity: table }),
+        route: resolveAdmin('/(nav)/[entity]', { entity: table }),
       })),
       {
         name: 'Dev',
         icon: LucideCat,
-        route: resolve('/(nav)/dev'),
+        route: resolveAdmin('/(nav)/dev'),
         cmp: equals,
       },
     ],

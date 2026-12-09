@@ -3,7 +3,7 @@
   import Header from '#lib/header/header.svelte';
   import Title from '#lib/header/title.svelte';
   import { useAction } from '#lib/utils/action.svelte.js';
-  import { resolve } from '$app/paths';
+  import { resolveAdmin } from '#lib/paths.js';
   import type { ListEntity } from '../define';
   import Add from './add.svelte';
 
@@ -13,7 +13,7 @@
 <Header>
   <Title label={entity.label} />
   {#snippet accessories()}
-    <Public route={useAction({ action: resolve('/(nav)') })} />
+    <Public route={useAction({ action: resolveAdmin('/(nav)') })} />
     <Add />
   {/snippet}
 </Header>

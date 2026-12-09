@@ -6,12 +6,12 @@ import { adminBase } from 'virtual:tiny/client';
 export { adminBase };
 
 /**
- * `resolve()` for the admin's own routes, from `.ts` files:
+ * `resolve()` for the admin's own routes:
  *
  *   resolveAdmin('/(nav)/[entity]', { entity: 'messages' });
  *
  * An app that embeds the admin types `resolve` by its own routes, with the admin's under its base, so it would
- * refuse them; `.svelte` files can use `resolve` directly, as the app does not type-check them.
+ * refuse them; use it in `.svelte` files too, for the same links everywhere.
  */
 export const resolveAdmin = (route: string, params?: Record<string, string>): ResolvedPathname => {
   return resolve(...([route, params] as unknown as Parameters<typeof resolve>));

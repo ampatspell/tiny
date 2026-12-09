@@ -1,7 +1,7 @@
 <script lang="ts">
   import Item from '#lib/list/item/item.svelte';
   import Label from '#lib/list/item/label.svelte';
-  import { resolve } from '$app/paths';
+  import { resolveAdmin } from '#lib/paths.js';
   import { page } from '$app/state';
   import type { EntityRow, ListEntity } from '../define';
 
@@ -9,6 +9,6 @@
   let id = $derived(page.params.id);
 </script>
 
-<Item route={resolve('/(nav)/[entity]/[id]', { entity: entity.table, id: row.id })} isCurrent={id === row.id}>
+<Item route={resolveAdmin('/(nav)/[entity]/[id]', { entity: entity.table, id: row.id })} isCurrent={id === row.id}>
   <Label label={entity.title?.(row) ?? row.id} description={row.id} />
 </Item>
