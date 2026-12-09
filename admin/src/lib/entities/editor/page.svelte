@@ -1,0 +1,27 @@
+<script lang="ts">
+  import Page from '#lib/page/page.svelte';
+  import { getter } from '#lib/utils/options.svelte.js';
+  import type { Entity, EntityRow } from '../define';
+  import Delete from './button/delete.svelte';
+  import Discard from './button/discard.svelte';
+  import Public from './button/public.svelte';
+  import Save from './button/save.svelte';
+
+  let { entity, label, row }: { entity: Entity; label: string; row: EntityRow } = $props();
+
+  let editor = $derived(new entity.editor({ isNew: false, data: getter(() => row) }));
+  let Editor = $derived(editor.component);
+  let isBusy = $derived(editor.isSaving);
+</script>
+
+<Page {label} {isBusy}>
+  {#snippet navigation()}
+    <Public {editor} />
+  {/snippet}
+  {#snippet accessories()}
+    <Save {editor} />
+    <Discard {editor} />
+    <Delete {editor} />
+  {/snippet}
+  <Editor {editor} />
+</Page>

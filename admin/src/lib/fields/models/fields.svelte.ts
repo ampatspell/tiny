@@ -1,5 +1,4 @@
 import { getter, options, type OptionsInput } from '#lib/utils/options.svelte.js';
-import type { Any } from '#lib/utils/utils.js';
 import type { Factory } from './factory.svelte.ts';
 import { FieldDefinition } from './field-definition.svelte.ts';
 import { Field } from './field.svelte.ts';
@@ -7,7 +6,6 @@ import type {
   Data,
   InferFieldsDefinitionRecordFromFactory,
   InferFieldsRecordFromDefinitionRecord,
-  InferFieldsRecordFromFactory,
   InferSerializedAllFromFieldsRecord,
   InferSerializedDirtyFromFieldsRecord,
 } from './types.svelte.ts';

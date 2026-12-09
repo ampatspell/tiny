@@ -4,7 +4,7 @@
   import Content from '@tiny/admin/form/content/content.svelte';
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  let { edit }: { edit: SettingsEdit } = $props();
+  let { editor }: { editor: SettingsEdit } = $props();
 </script>
 
 <Form>

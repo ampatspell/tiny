@@ -293,14 +293,6 @@
       "source": "./src/lib/dropdown/content/label.svelte",
       "svelte": "./dist/dropdown/content/label.svelte"
     },
-    "./entities/content/page.svelte": {
-      "types": {
-        "source": "./src/lib/entities/content/page.svelte",
-        "default": "./dist/entities/content/page.svelte.d.ts"
-      },
-      "source": "./src/lib/entities/content/page.svelte",
-      "svelte": "./dist/entities/content/page.svelte"
-    },
     "./entities/define": {
       "types": {
         "source": "./src/lib/entities/define.ts",
@@ -316,6 +308,14 @@
       },
       "source": "./src/lib/entities/editor.svelte.ts",
       "default": "./dist/entities/editor.svelte.js"
+    },
+    "./entities/editor/page.svelte": {
+      "types": {
+        "source": "./src/lib/entities/editor/page.svelte",
+        "default": "./dist/entities/editor/page.svelte.d.ts"
+      },
+      "source": "./src/lib/entities/editor/page.svelte",
+      "svelte": "./dist/entities/editor/page.svelte"
     },
     "./entities/entity.remote": {
       "types": {

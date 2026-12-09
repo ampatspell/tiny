@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Content from '../content/page.svelte';
+  import Content from '../editor/page.svelte';
   import { getEntity, getSingle } from '../entity.remote';
   import { entityFor } from '../registry';
 

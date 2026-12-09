@@ -8,13 +8,13 @@ export default defineEntities(({ list, single }) => [
   list('messages', {
     label: 'Messages',
     icon: TablerInfoCircle,
-    edit: MessagesEdit,
+    editor: MessagesEdit,
     title: (row) => row.message,
   }),
   single('settings', {
     label: 'Settings',
     icon: TablerSun,
-    edit: SettingsEdit,
+    editor: SettingsEdit,
     defaults: { title: 'Playground' },
   }),
 ]);

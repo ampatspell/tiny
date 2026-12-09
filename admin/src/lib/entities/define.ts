@@ -13,7 +13,7 @@ export type EntityTable = {
 export type EntityRow<T extends EntityTable = EntityTable> = Selectable<TinyDB[T]>;
 
 /** What an entity's editor is created with. */
-export type EntityEditOptions<T extends EntityTable = EntityTable> = {
+export type EntityEditorOptions<T extends EntityTable = EntityTable> = {
   /** Whether `data` is a row yet to be inserted. */
   isNew: boolean;
   /** The row it edits. */
@@ -21,9 +21,10 @@ export type EntityEditOptions<T extends EntityTable = EntityTable> = {
 };
 
 /** An entity's editor class: an `EntityEditor` subclass for its table. */
-export type EntityEdit<T extends EntityTable = EntityTable, E extends EntityEditor<T> = EntityEditor<T>> = new (
-  opts: OptionsInput<EntityEditOptions<T>>,
-) => E;
+export type EntityOptionsEditor<
+  T extends EntityTable = EntityTable,
+  E extends EntityEditor<T> = EntityEditor<T>,
+> = new (opts: OptionsInput<EntityEditorOptions<T>>) => E;
 
 type BaseEntityOptions<T extends EntityTable, E extends EntityEditor<T>> = {
   /** Shown in the sidebar's tooltip and the screens' headers. */
@@ -31,7 +32,7 @@ type BaseEntityOptions<T extends EntityTable, E extends EntityEditor<T>> = {
   /** Sidebar icon. */
   icon: Component;
   /** Edits a row on its screen: an `EntityEditor` subclass, such as `MessagesEdit`. */
-  edit: EntityEdit<T, E>;
+  editor: EntityOptionsEditor<T, E>;
 };
 
 export type ListEntityOptions<T extends EntityTable, E extends EntityEditor<T> = EntityEditor<T>> = BaseEntityOptions<
@@ -82,8 +83,8 @@ export type EntityBuilders = typeof builders;
  * The admin's entities, in sidebar order. Default-export them from the app's `src/tiny/entities.ts`:
  *
  *   export default defineEntities(({ list, single }) => [
- *     list('messages', { label: 'Messages', icon, edit: MessagesEdit, title: (row) => row.message }),
- *     single('settings', { label: 'Settings', icon, edit: SettingsEdit, defaults: { title: 'Untitled' } }),
+ *     list('messages', { label: 'Messages', icon, editor: MessagesEdit, title: (row) => row.message }),
+ *     single('settings', { label: 'Settings', icon, editor: SettingsEdit, defaults: { title: 'Untitled' } }),
  *   ]);
  */
 export const defineEntities = (cb: (builders: EntityBuilders) => Entity[]): Entity[] => {

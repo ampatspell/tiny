@@ -4,11 +4,11 @@
   import Fields from '@tiny/admin/form/content/fields.svelte';
   import type { MessagesEdit } from './index.svelte';
 
-  let { edit }: { edit: MessagesEdit } = $props();
+  let { editor }: { editor: MessagesEdit } = $props();
 </script>
 
 <Form>
   <Content>
-    <Fields field={edit.fields.record.message} />
+    <Fields field={editor.fields.record.message} />
   </Content>
 </Form>
