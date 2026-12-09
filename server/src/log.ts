@@ -94,17 +94,37 @@ function formatParameter(value: unknown): string {
   return JSON.stringify(value) ?? String(value);
 }
 
-/** `sql` with its `parameters` in place of its `?`s; after it if they don't match (e.g. a `?` in a string). */
+/** `in (…)` lists longer than this show only their first few values. */
+const MAX_LIST = 5;
+
+/** `values`, comma-separated: the first few of a long list, then how many more. */
+function formatList(values: string[]) {
+  if (values.length <= MAX_LIST) {
+    return values.join(', ');
+  }
+  return `${values.slice(0, MAX_LIST - 1).join(', ')}, ${paint('dim', `… ${values.length - (MAX_LIST - 1)} more`)}`;
+}
+
+/** An `in` list of placeholders, ` in (?, ?, ?)`, or one placeholder. */
+const PLACEHOLDERS = / in \(\?(?:, \?)*\)|\?/g;
+
+/**
+ * `sql` with its `parameters` in place of its `?`s, and long `in (…)` lists shortened; after it if they don't match
+ * (e.g. a `?` in a string).
+ */
 function formatQuery(sql: string, parameters: readonly unknown[]) {
   const values = parameters.map((parameter) => {
     return paint('green', formatParameter(parameter));
   });
-  const parts = sql.split('?');
-  if (parts.length - 1 !== values.length) {
-    return values.length > 0 ? `${sql} ${paint('dim', '←')} ${values.join(', ')}` : sql;
+  if (sql.split('?').length - 1 !== values.length) {
+    return values.length > 0 ? `${sql} ${paint('dim', '←')} ${formatList(values)}` : sql;
   }
-  return parts.reduce((query, part, index) => {
-    return `${query}${values[index - 1]}${part}`;
+  let next = 0;
+  return sql.replace(PLACEHOLDERS, (placeholders) => {
+    const count = placeholders === '?' ? 1 : placeholders.split('?').length - 1;
+    const list = values.slice(next, next + count);
+    next += count;
+    return placeholders === '?' ? list[0] : ` in (${formatList(list)})`;
   });
 }
 
