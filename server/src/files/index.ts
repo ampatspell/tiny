@@ -72,13 +72,15 @@ export interface OpenedVariant {
 
 /** Files. */
 export interface FilesService {
-  /** The files directory. */
-  directory: string;
   /**
    * Stores `file` as a new file: its `original` variant and, for an image, a variant per thumbnail. An image's
    * content type and dimensions are read from the image itself. Leaves nothing behind if it fails.
    */
   save(file: File): Promise<StoredFile>;
+  /** The file with `id`, or `undefined` if there is none. */
+  byId(id: string): Promise<StoredFile | undefined>;
+  /** The files with `ids`, in their order, each once; ids with no file are skipped. */
+  byIds(ids: string[]): Promise<StoredFile[]>;
   /** The variant with `id` and its contents, or `undefined` if there is none or its contents can't be read (logged). */
   variant(id: string): Promise<OpenedVariant | undefined>;
   /** Deletes the file with `id`, its variants and their contents. Resolves to whether there was one. */
@@ -111,6 +113,14 @@ function withExtension(filename: string, contentType: string) {
   // `image/svg+xml` → `svg`
   const extension = contentType.slice(contentType.indexOf('/') + 1).replace(/\+.*$/, '');
   return `${path.parse(filename).name}.${extension}`;
+}
+
+/** Variants in order: `original` first, then by name. */
+function compareVariants(a: FileVariant, b: FileVariant) {
+  if (a.variant === ORIGINAL || b.variant === ORIGINAL) {
+    return Number(b.variant === ORIGINAL) - Number(a.variant === ORIGINAL);
+  }
+  return a.variant.localeCompare(b.variant);
 }
 
 /** How old a folder with no file's row must be to be swept: a `save()` in progress has its folder but no row yet. */
@@ -209,9 +219,46 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
     return { variant, contents };
   };
 
-  return {
-    directory,
+  /** See `FilesService.byIds()`. */
+  const byIds = async (ids: string[]): Promise<StoredFile[]> => {
+    const unique = [...new Set(ids)];
+    if (unique.length === 0) {
+      return [];
+    }
+    const files = await db.selectFrom('files').select('id').where('id', 'in', unique).execute();
+    if (files.length === 0) {
+      return [];
+    }
+    const rows = await db
+      .selectFrom('fileVariants')
+      .select(['id', 'fileId', 'variant', 'filename', 'contentType', 'size', 'width', 'height'])
+      .where(
+        'fileId',
+        'in',
+        files.map((file) => {
+          return file.id;
+        }),
+      )
+      .execute();
+    const variants = new Map<string, FileVariant[]>(
+      files.map((file) => {
+        return [file.id, []];
+      }),
+    );
+    for (const { fileId, ...variant } of rows) {
+      variants.get(fileId)?.push(variant);
+    }
+    const found: StoredFile[] = [];
+    for (const id of unique) {
+      const fileVariants = variants.get(id);
+      if (fileVariants) {
+        found.push({ id, variants: fileVariants.sort(compareVariants) });
+      }
+    }
+    return found;
+  };
 
+  return {
     async save(file) {
       const id = createId();
       const buffer = Buffer.from(await file.arrayBuffer());
@@ -262,6 +309,13 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
         }),
       };
     },
+
+    async byId(id) {
+      const [file] = await byIds([id]);
+      return file;
+    },
+
+    byIds,
 
     async variant(id) {
       const variant = await db
