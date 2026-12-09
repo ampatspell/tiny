@@ -129,6 +129,9 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
           // module must use root-relative ("/…") patterns.
           `const resourceModules = import.meta.glob(${JSON.stringify(`${EXTENSIONS_DIR}/resources.ts`)}, { eager: true, import: 'default' });`,
           'export const resources = Object.values(resourceModules)[0] ?? [];',
+          // Only its `preview`: the thumbnails themselves are made on the server
+          `const thumbnailModules = import.meta.glob(${JSON.stringify(`${EXTENSIONS_DIR}/thumbnails.ts`)}, { eager: true, import: 'default' });`,
+          "export const preview = Object.values(thumbnailModules)[0]?.preview ?? 'original';",
           '',
         ].join('\n');
       }
@@ -142,8 +145,8 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
           ');',
           // Optional, as `resources.ts`
           `const thumbnailModules = import.meta.glob(${JSON.stringify(`${EXTENSIONS_DIR}/thumbnails.ts`)}, { eager: true, import: 'default' });`,
-          "/** The app's thumbnails: the default export of `thumbnails.ts`, or none. */",
-          'export const thumbnails = Object.values(thumbnailModules)[0] ?? {};',
+          "/** The app's thumbnails: from the default export of `thumbnails.ts`, or none. */",
+          'export const thumbnails = Object.values(thumbnailModules)[0]?.thumbnails ?? {};',
           '',
         ].join('\n');
       }

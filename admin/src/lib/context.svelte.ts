@@ -1,16 +1,11 @@
-import type { ResolvedPathname } from '$app/types';
 import { createContext } from 'svelte';
 import { options, type OptionsInput } from './utils/options.svelte';
-import { setFiles } from './files.svelte';
 import type { Any } from './utils/utils';
 
 type ValidateFunction = Any;
 
 export type CreateTinyOptions = {
   guard?: ValidateFunction | undefined;
-  files: {
-    resolve: (opts: { id: string; variant: Tiny.Thumbnail }) => ResolvedPathname;
-  };
 };
 
 const createTiny = (_opts: OptionsInput<CreateTinyOptions>) => {
@@ -20,7 +15,6 @@ const createTiny = (_opts: OptionsInput<CreateTinyOptions>) => {
   return options(
     {
       validate: _opts.guard,
-      files: _opts.files,
     },
     { name: 'Tiny' },
   );
@@ -32,7 +26,6 @@ const [get, set] = createContext<TinyContext>();
 
 export const setTiny = (...args: Parameters<typeof createTiny>) => {
   set(createTiny(...args));
-  setFiles();
 };
 
 export const useTiny = () => {

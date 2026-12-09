@@ -1,6 +1,6 @@
 <script lang="ts">
   import { createFileDropModel, fileDrop } from '../file-drop.svelte.ts';
-  import { useFiles, type LocalFile, type UniversalFile } from '../files.svelte.ts';
+  import { files, type LocalFile, type UniversalFile } from '../files.svelte.ts';
   import { useFloaters } from '../floating/floaters/model.svelte.ts';
   import { dropdown, type DropdownItem } from '../floating/layout/dropdown.svelte';
   import { mouse } from '../floating/position';
@@ -29,8 +29,6 @@
 
     onSelected: (model: LocalFile | undefined) => void;
   } = $props();
-
-  let files = useFiles();
 
   let isImage = $derived(isAcceptingImages(accept));
   let type = $derived(isImage ? 'image' : 'file');

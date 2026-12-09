@@ -14,6 +14,12 @@ declare module 'virtual:tiny/client' {
    * `@tiny/admin/resources/define`), or none. Typed by the admin.
    */
   export const resources: unknown[];
+
+  /**
+   * The variant a file's `url` is of: `preview` of `<dir>/thumbnails.ts`'s default export (`defineThumbnails()` from
+   * `@tiny/admin/thumbnails`), or `original`.
+   */
+  export const preview: string;
 }
 
 declare module 'virtual:tiny/server' {
@@ -36,7 +42,7 @@ declare module 'virtual:tiny/server' {
   /* eslint-enable @typescript-eslint/no-explicit-any */
 
   /**
-   * The app's thumbnails: the default export of `<dir>/thumbnails.ts` (`defineThumbnails()` from
+   * The app's thumbnails: `thumbnails` of `<dir>/thumbnails.ts`'s default export (`defineThumbnails()` from
    * `@tiny/admin/thumbnails`), keyed by variant name, or none.
    */
   export const thumbnails: Record<string, Thumbnail>;

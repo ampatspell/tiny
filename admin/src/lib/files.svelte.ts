@@ -1,4 +1,3 @@
-import { createContext } from 'svelte';
 import { sortedBy } from './utils/array';
 import { noCloneTag } from './utils/clone';
 import { hashCodeTag } from './utils/equals';
@@ -6,7 +5,9 @@ import { getter, options, type OptionsInput } from './utils/options.svelte.ts';
 import { defer } from './utils/promise';
 import { basename as _basename } from './utils/string';
 import type { Size } from './utils/utils';
-import { useTiny } from './context.svelte.ts';
+import type { ResolvedPathname } from '$app/types';
+import { preview } from 'virtual:tiny/client';
+import { resolveAdmin } from './paths';
 import type { FileData, VariantData } from './index';
 
 export { hashCodeTag, noCloneTag };
@@ -14,8 +15,6 @@ export { hashCodeTag, noCloneTag };
 const createRemoteVariant = (
   _opts: OptionsInput<{
     data: VariantData;
-    id: string;
-    files: FilesContext;
   }>,
 ) => {
   const opts = options(_opts);
@@ -32,7 +31,7 @@ const createRemoteVariant = (
     }
   });
 
-  const url = $derived(opts.files.resolve({ id: opts.id, variant: identifier }));
+  const url = $derived(resolveVariant(data.id));
 
   return options({
     identifier: getter(() => identifier),
@@ -47,19 +46,14 @@ const createIsImage = (contentType: string) => {
   return contentType.startsWith('image/');
 };
 
-const createRemoteFile = (opts: { data: FileData; files: FilesContext }) => {
-  const { data, files } = opts;
+const createRemoteFile = (data: FileData) => {
   const id = $derived(data.id);
   const name = $derived(data.name);
   const basename = $derived(_basename(data.name));
 
   const variants = $derived.by(() => {
     return data.variants.map((data) => {
-      return createRemoteVariant({
-        data,
-        id,
-        files,
-      });
+      return createRemoteVariant({ data });
     });
   });
 
@@ -102,9 +96,12 @@ const createRemoteFile = (opts: { data: FileData; files: FilesContext }) => {
   const size = $derived(original.size);
   const isImage = $derived(createIsImage(contentType));
 
+  // The app's preview variant (`thumbnails.ts`), or the original where there is none (e.g. not an image)
   const url = $derived.by(() => {
-    const identifier = isImage ? '1024x1024' : 'original';
-    return variant.named(identifier).url;
+    const find = (identifier: string) => {
+      return variants.find((variant) => variant.identifier === identifier);
+    };
+    return (find(preview) ?? find('original'))?.url;
   });
 
   const hashCode = $derived(`remote-file-${id}`);
@@ -132,14 +129,14 @@ const createRemoteFile = (opts: { data: FileData; files: FilesContext }) => {
   );
 };
 
-const asRemoteFile = ({ data, files }: { data: FileData | undefined; files: FilesContext }) => {
+const asRemoteFile = (data: FileData | undefined) => {
   if (data) {
-    return createRemoteFile({ data, files });
+    return createRemoteFile(data);
   }
 };
 
-const asUniversalFile = (...args: Parameters<typeof asRemoteFile>) => {
-  const file = asRemoteFile(...args);
+const asUniversalFile = (data: FileData | undefined) => {
+  const file = asRemoteFile(data);
   if (file) {
     return file as UniversalFile;
   }
@@ -147,8 +144,7 @@ const asUniversalFile = (...args: Parameters<typeof asRemoteFile>) => {
 
 export type CreateLocalFileOptions = { file: File };
 
-const createLocalFile = ({ data }: { data: CreateLocalFileOptions; files: FilesContext }) => {
-  const file = data.file;
+const createLocalFile = ({ file }: CreateLocalFileOptions) => {
   const name = file.name;
   const basename = _basename(name);
   const contentType = file.type;
@@ -207,9 +203,8 @@ export type Cancelled = {
   status: 'cancelled';
 };
 
-const pickFiles = (opts: PickFilesOptions & { files: FilesContext }): Promise<Picked | Cancelled> => {
+const pickFiles = (opts: PickFilesOptions): Promise<Picked | Cancelled> => {
   const deferred = defer<Picked | Cancelled>();
-  const files = opts.files;
 
   const input = document.createElement('input');
   input.type = 'file';
@@ -220,7 +215,7 @@ const pickFiles = (opts: PickFilesOptions & { files: FilesContext }): Promise<Pi
 
   const change = () => {
     const arr = [...(input.files ?? [])];
-    const models = arr.map((file) => createLocalFile({ data: { file }, files }));
+    const models = arr.map((file) => createLocalFile({ file }));
     deferred.resolve({ status: 'picked', models });
     input.value = '';
   };
@@ -238,7 +233,7 @@ const pickFiles = (opts: PickFilesOptions & { files: FilesContext }): Promise<Pi
 
 export type PickFileOptions = Omit<PickFilesOptions, 'multiple'>;
 
-const pickFile = async (opts: PickFileOptions & { files: FilesContext }) => {
+const pickFile = async (opts: PickFileOptions) => {
   const result = await pickFiles(opts);
   if (result.status === 'picked') {
     const [model] = result.models;
@@ -250,35 +245,33 @@ export type RemoteFile = ReturnType<typeof createRemoteFile>;
 export type LocalFile = ReturnType<typeof createLocalFile>;
 export type UniversalFile = LocalFile | RemoteFile;
 
-const createFiles = () => {
-  const tiny = useTiny();
+/**
+ * The URL of a file's variant, served by the admin's `files/[id]` route; with `download`, one that downloads it
+ * instead of showing it.
+ */
+const resolveVariant = (id: string, opts: { download?: boolean } = {}): ResolvedPathname => {
+  const url = resolveAdmin('/files/[id]', { id });
+  if (opts.download) {
+    return `${url}?download`;
+  }
+  return url;
+};
 
-  const files = options(
-    {
-      asRemote: (data: FileData | undefined) => asRemoteFile({ data, files }),
-      asUniversal: (data: FileData | undefined) => asUniversalFile({ data, files }),
-      create: {
-        local: (data: CreateLocalFileOptions) => createLocalFile({ data, files }),
-        remote: (data: FileData) => createRemoteFile({ data, files }),
-      },
-      pick: {
-        file: (opts: PickFileOptions) => pickFile({ ...opts, files }),
-        files: (opts: PickFilesOptions) => pickFiles({ multiple: true, ...opts, files }),
-      },
-      resolve: (...args: Parameters<(typeof tiny)['files']['resolve']>) => tiny.files.resolve(...args),
+export const files = options(
+  {
+    asRemote: asRemoteFile,
+    asUniversal: asUniversalFile,
+    create: {
+      local: createLocalFile,
+      remote: createRemoteFile,
     },
-    { name: 'Files' },
-  );
-  return files;
-};
+    pick: {
+      file: pickFile,
+      files: (opts: PickFilesOptions) => pickFiles({ multiple: true, ...opts }),
+    },
+    resolve: resolveVariant,
+  },
+  { name: 'Files' },
+);
 
-export type FilesContext = ReturnType<typeof createFiles>;
-
-const [get, set] = createContext<FilesContext>();
-
-export const setFiles = () => {
-  return set(createFiles());
-};
-export const useFiles = () => {
-  return get();
-};
+export type Files = typeof files;
