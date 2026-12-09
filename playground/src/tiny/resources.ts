@@ -24,6 +24,10 @@ export default defineResources(({ list, single }) => [
     edit: {
       load: getGallery,
       editor: GalleryEdit,
+      defaults: {
+        title: '',
+        permalink: '',
+      },
     },
   }),
 ]);

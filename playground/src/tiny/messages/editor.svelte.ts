@@ -9,6 +9,8 @@ export class MessagesEdit extends ResourceEditor<Messages> {
     label: string('label'),
   }));
 
+  protected readonly create = undefined;
+
   protected readonly save = async () => {
     const dirty = this.fields.serialized.dirty;
     if (dirty) {

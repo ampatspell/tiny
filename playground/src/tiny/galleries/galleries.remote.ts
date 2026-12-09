@@ -3,6 +3,7 @@ import { command, query } from '$app/server';
 import * as v from 'valibot';
 import { getDatabase } from '../locals';
 import { hasKeys } from '@tiny/admin/utils/object';
+import { createId } from '@tiny/admin/server';
 
 /** A gallery, as its editor edits it. */
 export type Gallery = {
@@ -35,6 +36,23 @@ export const getGallery = query(v.string(), async (id): Promise<Gallery> => {
   }
   return gallery;
 });
+
+/** Creates a gallery, refreshes the list, and returns its id. */
+export const createGallery = command(
+  v.object({
+    title: v.string(),
+    permalink: v.string(),
+  }),
+  async (values): Promise<string> => {
+    const id = createId();
+    await getDatabase()
+      .insertInto('galleries')
+      .values({ ...values, id })
+      .execute();
+    await getGalleries().refresh();
+    return id;
+  },
+);
 
 /** Saves a gallery's changed fields, and refreshes it and the list. */
 export const saveGallery = command(

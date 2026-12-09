@@ -521,6 +521,14 @@
       "types": "./dist/resources/list/add.svelte.d.ts",
       "svelte": "./dist/resources/list/add.svelte"
     },
+    "./resources/list/create/content.svelte": {
+      "types": "./dist/resources/list/create/content.svelte.d.ts",
+      "svelte": "./dist/resources/list/create/content.svelte"
+    },
+    "./resources/list/create/floater.svelte": {
+      "types": "./dist/resources/list/create/floater.svelte.d.ts",
+      "svelte": "./dist/resources/list/create/floater.svelte"
+    },
     "./resources/list/header.svelte": {
       "types": "./dist/resources/list/header.svelte.d.ts",
       "svelte": "./dist/resources/list/header.svelte"

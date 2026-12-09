@@ -26,7 +26,6 @@
   let editor = $derived.by(() => {
     return new resource.edit.editor({
       resource,
-      isNew: false,
       data: getter(() => data),
       busy,
     });

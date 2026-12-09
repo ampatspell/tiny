@@ -15,15 +15,23 @@
     children?: Snippet;
   } = $props();
 
-  let onsubmit = (e: Event) => {
+  let onsubmit = (e: SubmitEvent) => {
     e.preventDefault();
     onSubmit?.();
   };
+
+  let classes = $derived(['form', `size-${size}`]);
 </script>
 
-<form class={['form', `size-${size}`]} {onsubmit}>
-  {@render children?.()}
-</form>
+{#if onSubmit}
+  <form class={classes} {onsubmit}>
+    {@render children?.()}
+  </form>
+{:else}
+  <div class={classes}>
+    {@render children?.()}
+  </div>
+{/if}
 
 <style lang="scss">
   .form {

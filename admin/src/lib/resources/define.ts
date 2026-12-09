@@ -21,14 +21,20 @@ export type ResourceItemLoader<D extends ResourceData = ResourceData> = RemoteQu
 /** Loads a single resource's data, for its editor: a remote `query` with no argument. */
 export type ResourceSingleLoader<D extends ResourceData = ResourceData> = RemoteQueryFunction<void, D>;
 
+/** A list resource's `defaults`: a new item's data, without the `id` it gets when it is created. */
+export type ResourceDefaults<D extends ResourceData = ResourceData> = Omit<D, 'id'>;
+
+/** What a resource's editor edits: its loader's data, or a new item's `defaults` with no `id` yet. */
+export type ResourceEditorData<D extends ResourceData = ResourceData> = ResourceDefaults<D> & {
+  id: string | undefined;
+};
+
 /** What a resource's editor is created with. */
 export type ResourceEditorOptions<D extends ResourceData = ResourceData> = {
   /** The resource whose data it edits. */
   resource: Resource;
-  /** Whether `data` is yet to be saved for the first time. */
-  isNew: boolean;
-  /** The data it edits, from the resource's loader. */
-  data: D;
+  /** The data it edits, from the resource's loader, or a new item's `defaults` with an `undefined` `id`. */
+  data: ResourceEditorData<D>;
   /** Busy while it saves or deletes. */
   busy: Busy;
 };
@@ -80,7 +86,13 @@ export type ListResourceOptions<
   /** Its items in the sidebar. */
   list: ResourceListOptions<I>;
   /** One item on its screen, loaded by its `id`. */
-  edit: ResourceEditOptions<ResourceItemLoader<D>, D, E>;
+  edit: ResourceEditOptions<ResourceItemLoader<D>, D, E> & {
+    /**
+     * A new item's data, for its editor in the "Add new" floater, which creates it with the editor's `create`.
+     * Items can't be added if left out.
+     */
+    defaults?: ResourceDefaults<D>;
+  };
 };
 
 export type SingleResourceOptions<
@@ -151,7 +163,7 @@ export type ResourceBuilders = typeof builders;
  *       label: 'Messages',
  *       icon,
  *       list: { load: getMessages, component: MessageItem },
- *       edit: { load: getMessage, editor: MessagesEdit },
+ *       edit: { load: getMessage, editor: MessagesEdit, defaults: { message: '' } },
  *     }),
  *     single('settings', {
  *       icon, // labelled 'Settings'

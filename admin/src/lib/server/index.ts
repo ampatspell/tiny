@@ -4,6 +4,9 @@ import { createTinyServer, type DatabaseService, type DB as ServerDB, type Users
 import path from 'node:path';
 import { migrations } from 'virtual:tiny/server';
 
+/** A new random id, as the server's own (`GZzHgqNYEZMNPaZq8xi1`): for an item an editor's `create` adds. */
+export { createId } from '@tiny/server';
+
 /**
  * Filled in by the app's generated types (`tiny types` writes `src/tiny/database.ts`):
  *

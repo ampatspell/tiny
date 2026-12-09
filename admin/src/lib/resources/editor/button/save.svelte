@@ -8,8 +8,10 @@
     editor: ResourceEditor;
   } = $props();
 
+  let save = $derived(editor.withBusy.save);
+
   let onClick = () => {
-    return editor.withBusy.save();
+    return save?.();
   };
 
   let onkeydown = async (e: KeyboardEvent) => {
@@ -25,6 +27,6 @@
 
 <svelte:document {onkeydown} />
 
-{#if editor.isDirty || isBusy}
+{#if save && (editor.isDirty || isBusy)}
   <Busy label="Save" {onClick} />
 {/if}

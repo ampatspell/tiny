@@ -1,6 +1,6 @@
 import { getter, Model } from '#lib/utils/options.svelte.js';
 import type { Component } from 'svelte';
-import type { ResourceData, ResourceEditorOptions } from './define';
+import type { ResourceData, ResourceEditorData, ResourceEditorOptions } from './define';
 import type { ResolvedPathname } from '$app/types';
 import type { Action } from '#lib/utils/action.svelte.js';
 import { withDataFields } from '#lib/fields/index.svelte.js';
@@ -18,8 +18,8 @@ export type ResourceEditorProps<E> = {
 
 /**
  * A resource's editor, given to `defineResources` as its `edit.editor`. It edits `data`, as the resource's loader
- * returns it. Subclasses name the component that edits it, their `component`, which gets the editor back as its
- * `editor` prop, define its fields, and save and delete it:
+ * returns it, or a new item's `defaults`. Subclasses name the component that edits it, their `component`, which gets
+ * the editor back as its `editor` prop, define its fields, and create, save and delete it:
  *
  *   export class MessagesEdit extends ResourceEditor<Message> {
  *     readonly component = Edit;
@@ -28,20 +28,26 @@ export type ResourceEditorProps<E> = {
  *       message: string('message'),
  *     }));
  *
- *     protected readonly save = async () => {
- *       await saveMessage({ ...this.fields.serialized.all, id: this.id });
+ *     protected readonly create = async () => {
+ *       return await createMessage(this.fields.serialized.all);
  *     };
  *
- *     protected readonly destroy = async () => {
- *       await deleteMessage(this.data);
+ *     protected readonly save = async (id: string) => {
+ *       await saveMessage({ ...this.fields.serialized.all, id });
+ *     };
+ *
+ *     protected readonly destroy = async (id: string) => {
+ *       await deleteMessage({ id });
  *     };
  *   }
  */
 export abstract class ResourceEditor<D extends ResourceData = ResourceData> extends Model<ResourceEditorOptions<D>> {
   protected readonly resource = $derived(this.opts.resource);
-  readonly isNew = $derived(this.opts.isNew);
-  protected readonly data = $derived<D>(this.opts.data);
+  protected readonly data = $derived<ResourceEditorData<D>>(this.opts.data);
+  /** `undefined` until a new item is created. */
   protected readonly id = $derived(this.data.id);
+  /** Whether it edits a new item's `defaults`, yet to be created. */
+  readonly isNew = $derived(this.id === undefined);
   protected readonly busy = $derived(this.opts.busy);
 
   // No exports and no bindable props: what Svelte types an edit component as
@@ -49,8 +55,10 @@ export abstract class ResourceEditor<D extends ResourceData = ResourceData> exte
   abstract readonly component: Component<ResourceEditorProps<this>, {}, ''>;
 
   /** Creates fields that edit `data`, keyed by name, for a subclass's `fields`. */
-  protected define<R extends Data>(cb: FactoryCallback<D, R>): Fields<D, Factory<D, R>> {
-    return withDataFields<D>({
+  protected define<R extends Data>(
+    cb: FactoryCallback<ResourceEditorData<D>, R>,
+  ): Fields<ResourceEditorData<D>, Factory<ResourceEditorData<D>, R>> {
+    return withDataFields<ResourceEditorData<D>>({
       data: getter(() => this.data),
     }).define(cb);
   }
@@ -59,59 +67,92 @@ export abstract class ResourceEditor<D extends ResourceData = ResourceData> exte
   readonly rollback = () => this.fields.rollback();
 
   /** The data's fields, created with `define`. */
-  abstract readonly fields: Fields<D, Factory<D, Data>>;
+  abstract readonly fields: Fields<ResourceEditorData<D>, Factory<ResourceEditorData<D>, Data>>;
 
   readonly isSaving = $state<boolean>(false);
   readonly isDestroyed = $state<boolean>(false);
 
   /**
-   * Saves the fields' values (`this.fields.serialized`), typically with the app's own remote `command`, which
-   * refreshes the queries it changes. Only called when every field is valid:
+   * Creates a new item from the fields' values (`this.fields.serialized.all`), typically with the app's own remote
+   * `command`, which makes its id (`createId()` from `@tiny/admin/server`) and refreshes the list, and returns its
+   * id. Only called when every field is valid. `undefined` if items can't be created, as a single resource's:
    *
-   *   protected readonly save = async () => {
-   *     await saveMessage({ ...this.fields.serialized.all, id: this.id });
+   *   protected readonly create = async () => {
+   *     return await createMessage(this.fields.serialized.all);
    *   };
    */
-  protected abstract readonly save: () => Promise<void>;
+  protected abstract readonly create: (() => Promise<string>) | undefined;
 
   /**
-   * Deletes `data`, as loaded, typically with the app's own remote `command`, which refreshes the list it changes.
-   * `undefined` if it can't be deleted:
+   * Saves the fields' values (`this.fields.serialized`) to the item `id`, typically with the app's own remote
+   * `command`, which refreshes the queries it changes. Only called when every field is valid:
    *
-   *   protected readonly destroy = async () => {
-   *     await deleteMessage(this.data);
+   *   protected readonly save = async (id: string) => {
+   *     await saveMessage({ ...this.fields.serialized.all, id });
    *   };
    */
-  protected abstract readonly destroy: (() => Promise<void>) | undefined;
+  protected abstract readonly save: (id: string) => Promise<void>;
 
+  /**
+   * Deletes the item `id`, typically with the app's own remote `command`, which refreshes the list it changes.
+   * `undefined` if it can't be deleted:
+   *
+   *   protected readonly destroy = async (id: string) => {
+   *     await deleteMessage({ id });
+   *   };
+   */
+  protected abstract readonly destroy: ((id: string) => Promise<void>) | undefined;
+
+  /** Runs `cb` busy, once at a time, if every field is valid: `undefined` if it didn't. */
+  private readonly saving = async <T>(cb: () => Promise<T>): Promise<T | undefined> => {
+    if (this.isSaving) {
+      return;
+    }
+    asMutable(this).isSaving = true;
+    try {
+      return await this.busy.with(async () => {
+        if (!this.fields.touch()) {
+          return;
+        }
+        return await cb();
+      });
+    } finally {
+      asMutable(this).isSaving = false;
+    }
+  };
+
+  /** Its `create`, `save` and `destroy`, busy; each `undefined` where it doesn't apply. */
   readonly withBusy = $derived.by(() => {
-    const save = async () => {
-      if (this.isSaving) {
-        return;
-      }
-      asMutable(this).isSaving = true;
-      try {
-        await this.busy.with(async () => {
-          if (!this.fields.touch()) {
-            return;
-          }
-          await this.save();
-        });
-      } finally {
-        asMutable(this).isSaving = false;
-      }
-    };
-    let destroy;
-    const _destroy = this.destroy;
-    if (_destroy) {
-      destroy = () => {
-        return this.busy.with(async () => {
-          await _destroy();
-          asMutable(this).isDestroyed = true;
-        });
+    const { id } = this;
+
+    let create;
+    const _create = this.create;
+    if (id === undefined && _create) {
+      // The new item's id
+      create = () => {
+        return this.saving(_create);
       };
     }
+
+    let save;
+    let destroy;
+    if (id !== undefined) {
+      save = async () => {
+        await this.saving(() => this.save(id));
+      };
+      const _destroy = this.destroy;
+      if (_destroy) {
+        destroy = () => {
+          return this.busy.with(async () => {
+            await _destroy(id);
+            asMutable(this).isDestroyed = true;
+          });
+        };
+      }
+    }
+
     return {
+      create,
       save,
       destroy,
     };
