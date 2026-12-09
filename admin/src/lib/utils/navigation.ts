@@ -38,7 +38,10 @@ export const useNavigationConfirmation = (
     const isSame = navigation.from?.url.toString() === navigation.to?.url.toString();
     if (!confirmed && isDirty && !isForm && !isSame) {
       navigation.cancel();
-      confirmNavigation(navigation);
+      // Closing or reloading the tab: cancelling shows the browser's own prompt, and there is nowhere to go to
+      if (navigation.type !== 'leave') {
+        confirmNavigation(navigation);
+      }
     }
   });
 };
