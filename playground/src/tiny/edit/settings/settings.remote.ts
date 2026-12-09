@@ -1,5 +1,6 @@
-import { command, getRequestEvent, query } from '$app/server';
+import { command, query } from '$app/server';
 import * as v from 'valibot';
+import { getDatabase } from '../../locals';
 
 /** The site's settings, as their editor edits them. */
 export type Settings = {
@@ -14,7 +15,7 @@ const ID = 'settings';
  * requests racing to insert it then insert only one.
  */
 export const getSettings = query(async (): Promise<Settings> => {
-  const db = getRequestEvent().locals.database.db;
+  const db = getDatabase();
   const first = () => db.selectFrom('settings').select(['id', 'title']).limit(1).executeTakeFirst();
   let settings = await first();
   if (!settings) {
@@ -33,7 +34,7 @@ export const getSettings = query(async (): Promise<Settings> => {
 
 /** Saves the site's settings, as edited, and refreshes them. */
 export const saveSettings = command(v.object({ id: v.string(), title: v.string() }), async ({ id, title }) => {
-  const db = getRequestEvent().locals.database.db;
+  const db = getDatabase();
   await db.updateTable('settings').set({ title }).where('id', '=', id).execute();
   await getSettings().refresh();
 });
