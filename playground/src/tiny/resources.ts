@@ -25,8 +25,9 @@ export default defineResources(({ list, single }) => [
       load: getGallery,
       editor: GalleryEdit,
       defaults: {
-        title: '',
+        name: '',
         permalink: '',
+        files: [],
       },
     },
   }),

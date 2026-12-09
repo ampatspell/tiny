@@ -21,7 +21,10 @@ export const getGalleries = query(async (): Promise<GallerySummary[]> => {
 
 const getGalleryBy = async (where: (b: ExpressionBuilder<DB, 'galleries'>) => OperandExpression<SqlBool>) => {
   const db = getDatabase();
-  const gallery = await db.selectFrom('galleries').where(where).selectAll().executeTakeFirstOrThrow();
+  const gallery = await db.selectFrom('galleries').where(where).selectAll().executeTakeFirst();
+  if (!gallery) {
+    return;
+  }
   const galleryFiles = await db.selectFrom('galleryFiles').where('galleryId', '==', gallery.id).selectAll().execute();
   const fileIds = galleryFiles.map((file) => file.fileId).filter(isTruthy);
   const files = await getFiles().byIds(fileIds);
@@ -37,9 +40,10 @@ const getGalleryBy = async (where: (b: ExpressionBuilder<DB, 'galleries'>) => Op
   };
 };
 
-export type Gallery = Awaited<ReturnType<typeof getGalleryBy>>;
+export type Gallery = NonNullable<Awaited<ReturnType<typeof getGalleryBy>>>;
 
-export const getGalleryById = query(v.strictObject({ id: v.string() }), async ({ id }) => {
+/** A gallery by its id, with its files, for its editor. */
+export const getGallery = query(v.string(), async (id) => {
   const gallery = await getGalleryBy((where) => where('id', '==', id));
   if (!gallery) {
     error(404, 'Not found');
@@ -68,13 +72,13 @@ export const createGallery = command(
 export const saveGallery = command(
   v.object({
     id: v.string(),
-    title: v.optional(v.string()),
+    name: v.optional(v.string()),
     permalink: v.optional(v.string()),
   }),
   async ({ id, ...changes }) => {
     if (hasKeys(changes)) {
       await getDatabase().updateTable('galleries').set(changes).where('id', '=', id).execute();
-      await Promise.all([getGalleryById({ id }).refresh(), getGalleries().refresh()]);
+      await Promise.all([getGallery(id).refresh(), getGalleries().refresh()]);
     }
   },
 );

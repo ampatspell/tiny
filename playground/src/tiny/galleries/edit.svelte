@@ -5,14 +5,13 @@
   import type { GalleryEdit } from './editor.svelte';
 
   let { editor }: { editor: GalleryEdit } = $props();
-  let title = $derived(editor.fields.record.title);
+  let name = $derived(editor.fields.record.name);
   let permalink = $derived(editor.fields.record.permalink);
 </script>
 
-name
 <Form>
   <Content>
-    <Fields field={title} />
+    <Fields field={name} />
     <Fields field={permalink} />
   </Content>
 </Form>
