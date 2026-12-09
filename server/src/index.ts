@@ -68,9 +68,21 @@ export interface TinyServer<T extends DB = DB> {
  */
 export async function createTinyServer<T extends DB = DB>(options: TinyServerOptions): Promise<TinyServer<T>> {
   const database = await openDatabase<T>(options);
+  const files = createFiles(database, options);
+  // In the background: starting up doesn't wait for it, and a failure is only logged
+  files.sweep().then(
+    (swept) => {
+      if (swept.length > 0) {
+        console.log(`[tiny] Swept ${swept.length} unused file folder(s)`);
+      }
+    },
+    (error: unknown) => {
+      console.error('[tiny] Sweeping unused file folders failed', error);
+    },
+  );
   return {
     database,
-    files: createFiles(database, options),
+    files,
     users: createUsers(database),
   };
 }

@@ -83,6 +83,12 @@ export interface FilesService {
   variant(id: string): Promise<OpenedVariant | undefined>;
   /** Deletes the file with `id`, its variants and their contents. Resolves to whether there was one. */
   destroy(id: string): Promise<boolean>;
+  /**
+   * Deletes the folders in the files directory with no file's row: left behind by a `destroy()` that failed after
+   * deleting the row, or by a row deleted some other way. Folders changed in the last hour are kept, as a `save()`
+   * writes its folder before its row. Resolves to the ids of the folders deleted.
+   */
+  sweep(): Promise<string[]>;
 }
 
 /** An image's content type and dimensions, as sharp reads them; `undefined` if `buffer` isn't an image it reads. */
@@ -106,6 +112,9 @@ function withExtension(filename: string, contentType: string) {
   const extension = contentType.slice(contentType.indexOf('/') + 1).replace(/\+.*$/, '');
   return `${path.parse(filename).name}.${extension}`;
 }
+
+/** How old a folder with no file's row must be to be swept: a `save()` in progress has its folder but no row yet. */
+const SWEEP_AFTER = 60 * 60 * 1000;
 
 /** Bytes read from a file at a time. */
 const CHUNK_SIZE = 64 * 1024;
@@ -283,6 +292,40 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
       // After the rows: if this fails, what's left is unused contents, not rows without them
       await fs.rm(path.join(directory, id), { recursive: true, force: true });
       return true;
+    },
+
+    async sweep() {
+      let entries;
+      try {
+        entries = await fs.readdir(directory, { withFileTypes: true });
+      } catch (error) {
+        // No file saved yet
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+          return [];
+        }
+        throw error;
+      }
+      const rows = await db.selectFrom('files').select('id').execute();
+      const ids = new Set(
+        rows.map((row) => {
+          return row.id;
+        }),
+      );
+      const before = Date.now() - SWEEP_AFTER;
+      const swept: string[] = [];
+      for (const entry of entries) {
+        if (!entry.isDirectory() || ids.has(entry.name)) {
+          continue;
+        }
+        const folder = path.join(directory, entry.name);
+        const stats = await fs.stat(folder);
+        if (stats.mtimeMs > before) {
+          continue;
+        }
+        await fs.rm(folder, { recursive: true, force: true });
+        swept.push(entry.name);
+      }
+      return swept;
     },
   };
 }
