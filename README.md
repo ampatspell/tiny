@@ -59,14 +59,17 @@ npm run flc         # format, check, lint — also available in each package
 - The plugin adds the admin package's real directory to `server.fs.allow`, so the browser can
   load its modules in dev when the package is linked from a workspace.
 - The admin's server side lives in `@tiny/admin/server`: `await createTiny()` resolves to
-  `{ handle, database, users }` (`database.db` is typed with the app's tables). `handle` puts the
-  database service on `event.locals.database` (`App.Locals` is typed by `@tiny/admin/server`). It
-  opens the database once: every call resolves to the same one, so server code outside a request
-  gets it with `const { database } = await createTiny()`. It is called from `src/hooks.server.ts`:
+  `{ handle, handleError, database, users }` (`database.db` is typed with the app's tables). `handle`
+  puts the database service on `event.locals.database` (`App.Locals` is typed by `@tiny/admin/server`).
+  `handleError` logs unknown errors and invalid remote function arguments with the request that
+  failed (not `error()`s or 404s), and leaves the client SvelteKit's defaults. `createTiny()` opens
+  the database once: every call resolves to the same one, so server code outside a request gets it
+  with `const { database } = await createTiny()`. It is called from `src/hooks.server.ts`:
   - standalone: [admin/src/hooks.server.ts](admin/src/hooks.server.ts);
   - embedded: an app with no `src/hooks.server.{ts,js}` gets a **virtual** one from the plugin
-    (`export const handle = (await createTiny()).handle`, roughly). An app with its own hooks calls it
-    itself, e.g. `export const handle = sequence((await createTiny()).handle, myHandle)`.
+    (`handle` and `handleError` from `await createTiny()`, roughly). An app with its own hooks calls it
+    itself, e.g. `export const handle = sequence(tiny.handle, myHandle)` and
+    `export const handleError = tiny.handleError`.
 - `createTiny()` calls `createTinyServer()` from `@tiny/server` with:
   - `directory`: where the database lives, `.local` in the working directory (the app's root in
     dev, wherever `node build` runs in production; git-ignored);
@@ -105,6 +108,8 @@ npm run flc         # format, check, lint — also available in each package
 - `tiny db` opens `.local/database.sqlite` in [litecli](https://litecli.com), run with `uvx litecli`
   (litecli is downloaded on first use, not installed). Without `uvx` it falls back to `sqlite3`;
   with neither, it asks you to install [uv](https://docs.astral.sh/uv/).
+- `tiny delete-data` deletes `.local` (the database included) once confirmed, or with `--yes`; the
+  migrations rerun from the start when the app starts again.
 - Types for the virtual modules: `/// <reference types="@tiny/vite/client" />` in `src/app.d.ts`.
 
 ## SvelteKit 3 notes

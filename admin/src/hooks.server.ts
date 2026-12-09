@@ -5,3 +5,4 @@ import { createTiny } from '#lib/server/index.js';
 const tiny = await createTiny();
 
 export const handle = tiny.handle;
+export const handleError = tiny.handleError;

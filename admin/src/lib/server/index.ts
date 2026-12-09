@@ -1,5 +1,5 @@
 import '$app/server'; // throws if imported on the client
-import type { Handle } from '@sveltejs/kit/hooks';
+import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import { createTinyServer, type DatabaseService, type DB as ServerDB, type UsersService } from '@tiny/server';
 import path from 'node:path';
 import { migrations } from 'virtual:tiny/server';
@@ -36,6 +36,11 @@ export interface Tiny {
    * with your own hooks using `sequence()`, before those that use it.
    */
   handle: Handle;
+  /**
+   * The admin's server error hook: logs unknown errors and remote functions' invalid arguments with the request
+   * they failed, and leaves the client SvelteKit's defaults. Export it as `handleError`, or call it from your own.
+   */
+  handleError: HandleServerError;
   /** The database service (`.local/database.sqlite`), migrated; typed with the app's tables. */
   database: DatabaseService<TinyDB>;
   /** Adds, finds, changes and authenticates users. */
@@ -50,6 +55,7 @@ let tiny: Promise<Tiny> | undefined;
  *
  *   const tiny = await createTiny();
  *   export const handle = tiny.handle; // or sequence(tiny.handle, …)
+ *   export const handleError = tiny.handleError;
  *
  * Requests have the database as `event.locals.database` (`locals.database` in a `load` or
  * action); elsewhere on the server, `const { database } = await createTiny()`.
@@ -78,5 +84,18 @@ async function open(): Promise<Tiny> {
     return resolve(event);
   };
 
-  return { handle, database, users };
+  const handleError: HandleServerError = (caught) => {
+    const { event } = caught;
+    const request = `${event.request.method} ${event.url.pathname}`;
+    if (caught.kind === 'unknown') {
+      console.error(`[tiny] ${request} failed:`, caught.error);
+    } else if (caught.kind === 'validation') {
+      const remote = caught.remote?.name ?? 'Remote function';
+      console.error(`[tiny] ${request}: ${remote} was given invalid arguments:`, caught.issues);
+    }
+    // App errors (`error()`) and the framework's (404s, …) are expected: not logged. Nothing returned: the client
+    // gets SvelteKit's defaults, `'Internal Error'` for an unknown error.
+  };
+
+  return { handle, handleError, database, users };
 }

@@ -7,7 +7,7 @@
   import Floaters from '#lib/floating/floaters/floaters.svelte';
   import { setFloaters } from '#lib/floating/floaters/model.svelte.js';
   import LucideCat from '#lib/icons/lucide--cat.svelte';
-  import TablerBalloon from '#lib/icons/tabler--balloon.svelte';
+  import TablerCloud from '#lib/icons/tabler--cloud.svelte';
   import { resolveAdmin } from '#lib/paths.js';
   import type { Snippet } from 'svelte';
 
@@ -17,7 +17,7 @@
     items: [
       {
         name: 'Index',
-        icon: TablerBalloon,
+        icon: TablerCloud,
         route: resolveAdmin('/(nav)'),
         cmp: equals,
       },

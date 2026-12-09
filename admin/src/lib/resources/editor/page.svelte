@@ -22,16 +22,17 @@
 
   let busy = useBusy();
   let data = $derived(await query);
+
   let editor = $derived.by(() => {
-    return new resource.edit.component({
+    return new resource.edit.editor({
       resource,
       isNew: false,
       data: getter(() => data),
-      query: getter(() => query),
       busy,
     });
   });
-  let Editor = $derived(editor.editor);
+
+  let Editor = $derived(editor.component);
   let isBusy = $derived(editor.isSaving);
   let title = $derived(editor.title || label);
 

@@ -1,11 +1,19 @@
 import { ResourceEditor } from '@tiny/admin/resources/editor.svelte';
 import Edit from './edit.svelte';
-import type { Message } from './messages.remote';
+import { saveMessage, type Messages } from './messages.remote';
 
-export class MessagesEdit extends ResourceEditor<Message> {
-  readonly editor = Edit;
-  readonly title = $derived(this.data.message);
+export class MessagesEdit extends ResourceEditor<Messages> {
+  readonly component = Edit;
   readonly fields = this.define(({ string }) => ({
-    message: string('message'),
+    label: string('label'),
   }));
+
+  protected readonly save = async () => {
+    const dirty = this.fields.serialized.dirty;
+    if (dirty) {
+      await saveMessage(dirty);
+    }
+  };
+
+  protected readonly destroy = undefined;
 }

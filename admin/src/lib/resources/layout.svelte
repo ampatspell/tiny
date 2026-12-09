@@ -2,7 +2,6 @@
   import SplitView from '#lib/split-view.svelte';
   import type { Snippet } from 'svelte';
   import { resourceFor } from './registry';
-  import { getResource } from './resource.remote';
   import List from './list/layout.svelte';
 
   let {
@@ -13,7 +12,7 @@
     children: Snippet;
   } = $props();
 
-  let resource = $derived(resourceFor(await getResource({ name })));
+  let resource = $derived(resourceFor(name));
 </script>
 
 {#if resource.kind === 'list'}

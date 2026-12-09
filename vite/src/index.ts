@@ -299,6 +299,7 @@ function registerVirtualFiles(root: string, options: TinyOptions) {
         'const tiny = await createTiny();',
         '',
         'export const handle = tiny.handle;',
+        'export const handleError = tiny.handleError;',
         '',
       ].join('\n');
     }

@@ -1,13 +1,13 @@
 import type { Busy } from '#lib/busy.svelte.js';
 import type { Data } from '#lib/fields/models/types.svelte.js';
 import type { OptionsInput } from '#lib/utils/options.svelte.js';
-import type { RemoteCommand, RemoteQuery, RemoteQueryFunction } from '$app/server';
+import type { RemoteQueryFunction } from '$app/server';
 import type { Component } from 'svelte';
 import { sentenceCase } from 'text-sentence-case';
 import type { ResourceEditor } from './editor.svelte';
 
-/** What a resource's editor edits, as its loader returns it. */
-export type ResourceData = Data;
+/** What a resource's editor edits, as its loader returns it: identified by its `id`. */
+export type ResourceData = Data & { id: string };
 
 /** One of a list resource's items, as its `list` loader returns them: enough for the sidebar. */
 export type ResourceItem = { id: string };
@@ -21,30 +21,6 @@ export type ResourceItemLoader<D extends ResourceData = ResourceData> = RemoteQu
 /** Loads a single resource's data, for its editor: a remote `query` with no argument. */
 export type ResourceSingleLoader<D extends ResourceData = ResourceData> = RemoteQueryFunction<void, D>;
 
-/**
- * Saves a resource's data, as edited: a remote `command` taking it, `data` with the fields' values over it.
- * The editor asks for its queries to be refreshed with it (its `edit.load`'s, and its `list.load`'s for a list
- * resource): the command must refresh them, or they fail with a 400. With `refresh()`, or with `requested()` for
- * instances whose arguments it doesn't know:
- *
- *   export const saveMessage = command(schema, async (message) => {
- *     await update(message);
- *     await Promise.all([getMessage(message.id).refresh(), getMessages().refresh()]);
- *   });
- */
-export type ResourceSaveCommand<D extends ResourceData = ResourceData> = RemoteCommand<D, unknown>;
-
-/**
- * Deletes one of a list resource's items: a remote `command` taking its data, as loaded. The editor asks for the
- * list's query to be refreshed with it: the command must refresh it, or it fails with a 400:
- *
- *   export const deleteMessage = command(v.object({ id: v.string() }), async ({ id }) => {
- *     await remove(id);
- *     await getMessages().refresh();
- *   });
- */
-export type ResourceDeleteCommand<D extends ResourceData = ResourceData> = RemoteCommand<D, unknown>;
-
 /** What a resource's editor is created with. */
 export type ResourceEditorOptions<D extends ResourceData = ResourceData> = {
   /** The resource whose data it edits. */
@@ -53,8 +29,6 @@ export type ResourceEditorOptions<D extends ResourceData = ResourceData> = {
   isNew: boolean;
   /** The data it edits, from the resource's loader. */
   data: D;
-  /** The query `data` comes from: refreshed with a save. */
-  query: RemoteQuery<D>;
   /** Busy while it saves or deletes. */
   busy: Busy;
 };
@@ -88,9 +62,7 @@ export type ResourceEditOptions<
   /** Its data, for its editor. */
   load: L;
   /** Edits the data on its screen: a `ResourceEditor` subclass, such as `MessagesEdit`. */
-  component: ResourceOptionsEditor<D, E>;
-  /** Saves the data, as edited. */
-  save: ResourceSaveCommand<D>;
+  editor: ResourceOptionsEditor<D, E>;
 };
 
 type BaseResourceOptions = {
@@ -108,10 +80,7 @@ export type ListResourceOptions<
   /** Its items in the sidebar. */
   list: ResourceListOptions<I>;
   /** One item on its screen, loaded by its `id`. */
-  edit: ResourceEditOptions<ResourceItemLoader<D>, D, E> & {
-    /** Deletes the item; it can't be deleted if left out. */
-    delete?: ResourceDeleteCommand<D>;
-  };
+  edit: ResourceEditOptions<ResourceItemLoader<D>, D, E>;
 };
 
 export type SingleResourceOptions<
@@ -182,11 +151,11 @@ export type ResourceBuilders = typeof builders;
  *       label: 'Messages',
  *       icon,
  *       list: { load: getMessages, component: MessageItem },
- *       edit: { load: getMessage, component: MessagesEdit, save: saveMessage, delete: deleteMessage },
+ *       edit: { load: getMessage, editor: MessagesEdit },
  *     }),
  *     single('settings', {
  *       icon, // labelled 'Settings'
- *       edit: { load: getSettings, component: SettingsEdit, save: saveSettings },
+ *       edit: { load: getSettings, editor: SettingsEdit },
  *     }),
  *   ]);
  */

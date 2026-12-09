@@ -545,10 +545,6 @@
       "types": "./dist/resources/registry.d.ts",
       "default": "./dist/resources/registry.js"
     },
-    "./resources/resource.remote": {
-      "types": "./dist/resources/resource.remote.d.ts",
-      "default": "./dist/resources/resource.remote.js"
-    },
     "./resources/routes": {
       "types": "./dist/resources/routes.d.ts",
       "default": "./dist/resources/routes.js"

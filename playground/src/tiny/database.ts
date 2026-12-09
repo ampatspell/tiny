@@ -5,19 +5,21 @@
 
 import type { DB as Base } from '@tiny/admin/database';
 
-export interface Messages {
+export interface Galleries {
   id: string;
-  message: string;
-}
-
-export interface Settings {
-  id: string;
+  permalink: string;
   title: string;
 }
 
+export interface Messages {
+  background_id: string | null;
+  id: string;
+  label: string;
+}
+
 export interface DB extends Base {
+  galleries: Galleries;
   messages: Messages;
-  settings: Settings;
 }
 
 // `createTiny()`'s `database.db` is a `Kysely<DB>`; the import lets the module be augmented

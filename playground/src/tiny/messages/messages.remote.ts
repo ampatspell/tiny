@@ -1,46 +1,47 @@
-import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
 import { getDatabase } from '../locals';
+import { hasKeys } from '@tiny/admin/utils/object';
 
-/** A message, as its editor edits it. */
-export type Message = {
+/** The site's messages, as their editor edits them. */
+export type Messages = {
   id: string;
-  message: string;
+  label: string;
+  background_id: string | null;
 };
 
-/** A message in the sidebar's list. */
-export type MessageSummary = {
-  id: string;
-  message: string;
-};
+const ID = 'messages';
 
-/** All messages, for the sidebar. */
-export const getMessages = query(async (): Promise<MessageSummary[]> => {
-  return await getDatabase().selectFrom('messages').select(['id', 'message']).orderBy('id').execute();
-});
-
-/** One message, for its editor. */
-export const getMessage = query(v.string(), async (id): Promise<Message> => {
-  const message = await getDatabase()
-    .selectFrom('messages')
-    .select(['id', 'message'])
-    .where('id', '=', id)
-    .executeTakeFirst();
-  if (!message) {
-    error(404, 'Not found');
+/** The site's messages, inserted with their defaults the first time. */
+export const getMessages = query(async (): Promise<Messages> => {
+  const db = getDatabase();
+  const first = () => {
+    return db.selectFrom('messages').select(['id', 'label', 'background_id']).where('id', '=', ID).executeTakeFirst();
+  };
+  let messages = await first();
+  if (!messages) {
+    await db
+      .insertInto('messages')
+      .values({ id: ID, label: 'Messages', background_id: null })
+      .onConflict((conflict) => conflict.column('id').doNothing())
+      .execute();
+    messages = await first();
   }
-  return message;
+  if (!messages) {
+    throw new Error('Messages were not inserted');
+  }
+  return messages;
 });
 
-/** Saves a message, as edited, and refreshes it and the list. */
-export const saveMessage = command(v.object({ id: v.string(), message: v.string() }), async ({ id, message }) => {
-  await getDatabase().updateTable('messages').set({ message }).where('id', '=', id).execute();
-  await Promise.all([getMessage(id).refresh(), getMessages().refresh()]);
-});
-
-/** Deletes a message, and refreshes the list. */
-export const deleteMessage = command(v.object({ id: v.string() }), async ({ id }) => {
-  await getDatabase().deleteFrom('messages').where('id', '=', id).execute();
-  await getMessages().refresh();
-});
+/** Saves the messages' changed fields, and refreshes them. */
+export const saveMessage = command(
+  v.object({
+    label: v.optional(v.string()),
+  }),
+  async (changes) => {
+    if (hasKeys(changes)) {
+      await getDatabase().updateTable('messages').set(changes).where('id', '=', ID).execute();
+      await getMessages().refresh();
+    }
+  },
+);

@@ -1,10 +1,11 @@
 import type { Kysely } from 'kysely';
 
-/** Overall site settings: a single row. */
+/** The site's messages: a single row. */
 export async function up(db: Kysely<unknown>) {
   await db.schema
-    .createTable('settings')
+    .createTable('messages')
     .addColumn('id', 'text', (column) => column.primaryKey().notNull())
-    .addColumn('title', 'text', (column) => column.notNull())
+    .addColumn('label', 'text', (column) => column.notNull())
+    .addColumn('background_id', 'text')
     .execute();
 }

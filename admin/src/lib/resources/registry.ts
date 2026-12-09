@@ -9,8 +9,8 @@ export const findResource = (name: string): Resource | undefined => {
   return resources.find((resource) => resource.name === name);
 };
 
-/** The resource for a name the server vouched for (`getResource`). */
-export const resourceFor = ({ name }: { name: string }): Resource => {
+/** The resource for a name the route's load (`[resource]/+layout.ts`) vouched for. */
+export const resourceFor = (name: string): Resource => {
   const resource = findResource(name);
   if (!resource) {
     throw new Error(`[tiny] There is no resource '${name}'`);

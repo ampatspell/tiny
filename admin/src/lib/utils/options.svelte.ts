@@ -12,7 +12,11 @@ export const guidFor = (object: object) => {
   return `${guid}`;
 };
 
+// Global, so that a getter from one copy of this module is recognized by another (src and dist both loaded)
+const getterTag = Symbol.for('tiny:options-getter');
+
 export class OptionsGetter<T> {
+  readonly [getterTag] = true;
   private _value: () => T;
 
   constructor(fn: () => T) {
@@ -28,12 +32,17 @@ export const getter = <T>(fn: () => T) => {
   return new OptionsGetter<T>(fn);
 };
 
+export const isGetter = (obj: unknown): obj is OptionsGetter<unknown> => {
+  return typeof obj === 'object' && obj !== null && getterTag in obj;
+};
+
 export type OptionsInput<T> = {
   [K in keyof T]: T[K] | OptionsGetter<T[K]>;
 };
 
-const optionsTag = Symbol('options');
-const serializedTag = Symbol('serialized');
+// Global, like getterTag
+const optionsTag = Symbol.for('tiny:options');
+const serializedTag = Symbol.for('tiny:options-serialized');
 
 export const isOptions = (obj: unknown) => {
   return typeof obj === 'object' && obj !== null && optionsTag in obj;
@@ -60,7 +69,7 @@ export const options = <T extends object>(
 
   for (const key in args) {
     const arg = args[key];
-    if (arg instanceof OptionsGetter) {
+    if (isGetter(arg)) {
       Object.defineProperty(obj, key, { get: () => arg.value });
     } else {
       Object.defineProperty(obj, key, { value: arg, writable: false });

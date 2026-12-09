@@ -1,33 +1,29 @@
 import { defineResources } from '@tiny/admin/resources/define';
-import TablerInfoCircle from '@tiny/admin/icons/tabler--info-circle.svelte';
-import TablerSun from '@tiny/admin/icons/tabler--sun.svelte';
+import TablerBalloon from '@tiny/admin/icons/tabler--balloon.svelte';
+import TablerPhoto from '@tiny/admin/icons/tabler--photo.svelte';
+import { GalleryEdit } from './galleries/editor.svelte';
+import { getGalleries, getGallery } from './galleries/galleries.remote';
+import GalleryItem from './galleries/item.svelte';
 import { MessagesEdit } from './messages/editor.svelte';
-import MessageItem from './messages/item.svelte';
-import { deleteMessage, getMessage, getMessages, saveMessage } from './messages/messages.remote';
-import { SettingsEdit } from './settings/editor.svelte';
-import { getSettings, saveSettings } from './settings/settings.remote';
+import { getMessages } from './messages/messages.remote';
 
 export default defineResources(({ list, single }) => [
-  list('messages', {
-    label: 'Messages',
-    icon: TablerInfoCircle,
-    list: {
-      load: getMessages,
-      component: MessageItem,
-    },
+  single('messages', {
+    icon: TablerBalloon,
     edit: {
-      load: getMessage,
-      component: MessagesEdit,
-      save: saveMessage,
-      delete: deleteMessage,
+      load: getMessages,
+      editor: MessagesEdit,
     },
   }),
-  single('settings', {
-    icon: TablerSun,
+  list('galleries', {
+    icon: TablerPhoto,
+    list: {
+      load: getGalleries,
+      component: GalleryItem,
+    },
     edit: {
-      load: getSettings,
-      component: SettingsEdit,
-      save: saveSettings,
+      load: getGallery,
+      editor: GalleryEdit,
     },
   }),
 ]);
