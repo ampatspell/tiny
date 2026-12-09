@@ -2,6 +2,7 @@
 import type { Kysely } from 'kysely';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { Readable } from 'node:stream';
 import sharp, { type Sharp } from 'sharp';
 import type { DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
@@ -40,6 +41,8 @@ export interface FilesOptions {
 
 /** A variant of a file: the file as uploaded (`original`), or one made from it. */
 export interface FileVariant {
+  /** From `createId()`: what the variant is served by. */
+  id: string;
   variant: string;
   filename: string;
   contentType: string;
@@ -56,6 +59,18 @@ export interface StoredFile {
   variants: FileVariant[];
 }
 
+/** A stored variant, with its file's id. */
+export interface StoredVariant extends FileVariant {
+  fileId: string;
+}
+
+/** A variant and its contents, to serve. */
+export interface OpenedVariant {
+  variant: StoredVariant;
+  /** Its contents, read as they're consumed. */
+  body: ReadableStream<Uint8Array>;
+}
+
 /** Files. */
 export interface FilesService {
   /** The files directory. */
@@ -65,6 +80,8 @@ export interface FilesService {
    * content type and dimensions are read from the image itself. Leaves nothing behind if it fails.
    */
   save(file: File): Promise<StoredFile>;
+  /** The variant with `id` and its contents, or `undefined` if there is none. */
+  openVariant(id: string): Promise<OpenedVariant | undefined>;
 }
 
 /** An image's content type and dimensions, as sharp reads them; `undefined` if `buffer` isn't an image it reads. */
@@ -114,6 +131,7 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
       throw new Error(`[tiny] Thumbnail "${name}" isn't an image`);
     }
     const variant: FileVariant = {
+      id: createId(),
       variant: name,
       filename: withExtension(filename, image.contentType),
       contentType: image.contentType,
@@ -132,6 +150,7 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
       const buffer = Buffer.from(await file.arrayBuffer());
       const image = await readImage(buffer);
       const original: FileVariant = {
+        id: createId(),
         variant: ORIGINAL,
         filename: file.name,
         // The browser's guess is from the file's extension
@@ -159,7 +178,7 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
             .insertInto('fileVariants')
             .values(
               variants.map(({ variant }) => {
-                return { id: createId(), fileId: id, ...variant };
+                return { fileId: id, ...variant };
               }),
             )
             .execute();
@@ -175,6 +194,22 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
           return variant;
         }),
       };
+    },
+
+    async openVariant(id) {
+      const variant = await db
+        .selectFrom('fileVariants')
+        .select(['id', 'fileId', 'variant', 'filename', 'contentType', 'size', 'width', 'height'])
+        .where('id', '=', id)
+        .executeTakeFirst();
+      if (!variant) {
+        return undefined;
+      }
+      // Opened before it's returned: a missing file fails here, not halfway through a response
+      const handle = await fs.open(path.join(directory, variant.fileId, variant.variant));
+      // Closes the file once read, or if the response is aborted
+      const body = Readable.toWeb(handle.createReadStream()) as ReadableStream<Uint8Array>;
+      return { variant, body };
     },
   };
 }

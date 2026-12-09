@@ -25,7 +25,9 @@ export {
   type FileVariant,
   type FilesOptions,
   type FilesService,
+  type OpenedVariant,
   type StoredFile,
+  type StoredVariant,
 } from './files/index.js';
 export { createId } from './id.js';
 export {
