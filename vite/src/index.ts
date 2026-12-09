@@ -40,10 +40,7 @@ const SERVER_MODULE = `${ADMIN_PACKAGE}/server`;
 const SERVER_HOOKS = 'src/hooks.server';
 /** Extensions SvelteKit looks for on the hooks entry (`moduleExtensions`). */
 const HOOKS_EXTENSIONS = ['.ts', '.js'];
-/**
- * Root-relative directory with app-provided extensions (`dashboard/*.svelte` → the admin's dashboard,
- * `resources.ts` → the admin's resources).
- */
+/** Root-relative directory with app-provided extensions (`resources.ts` → the admin's resources). */
 const EXTENSIONS_DIR = '/src/tiny';
 const CLIENT_ID = 'virtual:tiny/client';
 const RESOLVED_CLIENT_ID = '\0' + CLIENT_ID;
@@ -128,9 +125,8 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
         return [
           `export const adminBase = ${JSON.stringify(adminBase)};`,
           `export const embedded = ${JSON.stringify(options.admin)};`,
-          // import.meta.glob inside a virtual module must use root-relative ("/…") patterns.
-          `export const dashboard = import.meta.glob(${JSON.stringify(`${EXTENSIONS_DIR}/dashboard/*.svelte`)});`,
-          // Optional: a glob, so an app without the file still builds
+          // Optional: a glob, so an app without the file still builds. import.meta.glob inside a virtual
+          // module must use root-relative ("/…") patterns.
           `const resourceModules = import.meta.glob(${JSON.stringify(`${EXTENSIONS_DIR}/resources.ts`)}, { eager: true, import: 'default' });`,
           'export const resources = Object.values(resourceModules)[0] ?? [];',
           '',

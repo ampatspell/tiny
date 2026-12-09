@@ -1,5 +1,6 @@
 <script lang="ts">
-  import Dashboard from '#lib/dashboard/dashboard.svelte';
+  import TablerBalloon from '#lib/icons/tabler--balloon.svelte';
+  import Placeholder from '#lib/placeholder.svelte';
 </script>
 
-<Dashboard />
+<Placeholder icon={TablerBalloon} label="admin index" />

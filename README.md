@@ -26,7 +26,7 @@ npm run flc         # format, check, lint — also available in each package
 
 ## How embedding works
 
-- The admin is a regular SvelteKit app: `src/routes/+layout.svelte`, `+page.svelte` (dashboard),
+- The admin is a regular SvelteKit app: `src/routes/+layout.svelte`, `+page.svelte`,
   `about/+page.svelte` and the `[...rest]` catch-all. It links with plain `resolve()` from
   `$app/paths` using its own route ids (`resolve('/about')`), type-checked against its own routes.
   When embedded, the plugin redirects `$app/paths` imports _from the admin package_ to a wrapper
@@ -46,7 +46,7 @@ npm run flc         # format, check, lint — also available in each package
 - `@tiny/admin` ships uncompiled `.svelte` (via `svelte-package`). The plugin marks it
   `ssr.noExternal` and excludes it from `optimizeDeps`, so the host's Vite compiles it.
 - The admin imports `virtual:tiny/client`, which the plugin generates from the host app's
-  `src/tiny/` directory (`dashboard/*.svelte` → the admin's dashboard). Extensions are compiled in
+  `src/tiny/` directory (`resources.ts` → the admin's resources). Extensions are compiled in
   the host build, so they can import the host's `#lib`, stores and styles.
 - Admin routes may use [remote functions](https://svelte.dev/docs/kit/remote-functions)
   (e.g. [about.remote.ts](admin/src/routes/about/about.remote.ts)). Kit registers them when

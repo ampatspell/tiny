@@ -109,18 +109,6 @@
       "types": "./dist/context.svelte.d.ts",
       "default": "./dist/context.svelte.js"
     },
-    "./dashboard/dashboard.svelte": {
-      "types": "./dist/dashboard/dashboard.svelte.d.ts",
-      "svelte": "./dist/dashboard/dashboard.svelte"
-    },
-    "./dashboard/item.svelte": {
-      "types": "./dist/dashboard/item.svelte.d.ts",
-      "svelte": "./dist/dashboard/item.svelte"
-    },
-    "./dashboard/items": {
-      "types": "./dist/dashboard/items.d.ts",
-      "default": "./dist/dashboard/items.js"
-    },
     "./database": {
       "types": "./dist/database.d.ts",
       "default": "./dist/database.js"
