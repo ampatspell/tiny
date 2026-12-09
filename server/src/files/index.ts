@@ -161,8 +161,7 @@ function describeVariant(variant: FileVariant) {
  * How old a file or its folder must be to be deleted for being unused: a `save()` in progress has its folder but no
  * row yet, and a file just uploaded nothing has yet, until what has it is saved.
  */
-// const UNUSED_AFTER_SECONDS = 60 * 60;
-const UNUSED_AFTER_SECONDS = 60;
+const UNUSED_AFTER_MINUTES = 60;
 
 /** `identifier` quoted for SQL: `"gallery_files"`. */
 function quote(identifier: string) {
@@ -327,7 +326,7 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
     }
     // `created_at` is UTC `YYYY-MM-DD HH:MM:SS`, as `datetime()`; variants go with their files (`on delete cascade`)
     const deleted = await sql<{ id: string }>`
-      delete from files where created_at < datetime('now', ${`-${UNUSED_AFTER_SECONDS} seconds`})
+      delete from files where created_at < datetime('now', ${`-${UNUSED_AFTER_MINUTES} minutes`})
       ${sql.raw(references.join(' '))} returning id
     `.execute(db);
     const ids = deleted.rows.map((row) => {
@@ -495,7 +494,7 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
           return row.id;
         }),
       );
-      const before = Date.now() - UNUSED_AFTER_SECONDS * 1000;
+      const before = Date.now() - UNUSED_AFTER_MINUTES * 60 * 1000;
       const swept: string[] = [];
       for (const entry of entries) {
         if (!entry.isDirectory() || ids.has(entry.name)) {

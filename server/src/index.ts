@@ -74,8 +74,7 @@ export interface TinyServer<T extends DB = DB> {
 }
 
 /** How often files nothing has, and folders with no file, are deleted. */
-const TIDY_EVERY = 60 * 1000;
-// const TIDY_EVERY = 60 * 60 * 1000;
+const TIDY_EVERY_MINUTES = 60;
 
 /** Deletes the files nothing has, then the folders with no file; logs what it deleted, or that it failed. */
 async function tidyFiles(files: FilesService) {
@@ -103,9 +102,12 @@ export async function createTinyServer<T extends DB = DB>(options: TinyServerOpt
   const files = createFiles(database, { ...options, logging: logging.files });
   // Now and every hour, in the background: starting up doesn't wait for it, and a failure is only logged
   void tidyFiles(files);
-  setInterval(() => {
-    void tidyFiles(files);
-  }, TIDY_EVERY).unref();
+  setInterval(
+    () => {
+      void tidyFiles(files);
+    },
+    TIDY_EVERY_MINUTES * 60 * 1000,
+  ).unref();
   return {
     database,
     files,
