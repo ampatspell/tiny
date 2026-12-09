@@ -1,6 +1,3 @@
-import { findResource } from '#lib/resources/registry.js';
-import { routeFor } from '#lib/resources/routes.js';
-import type { ResolvedPathname } from '$app/types';
 import { dashboard as appDashboard } from 'virtual:tiny/client';
 import type { Component } from 'svelte';
 import { sentenceCase } from 'text-sentence-case';
@@ -10,12 +7,9 @@ export type DashboardItem = {
   /** Its file name without extension (`01-messages`). */
   name: string;
   /**
-   * Its section's title: its module's `title` export, or its resource's label, or its name in sentence case
-   * without the order prefix.
+   * Its section's title: its module's `title` export, or its name in sentence case without the order prefix.
    */
   title: string;
-  /** Where clicking it goes: its resource's screen, when its module exports `resource`. */
-  route: ResolvedPathname | undefined;
   component: Component;
 };
 
@@ -32,27 +26,19 @@ const titleFor = (name: string) => {
 /**
  * The app's dashboard items (`src/tiny/dashboard/*.svelte`), all of them loaded, in file name order (prefix
  * them, `01-messages.svelte`, to order them); none when it has none. Each one renders its content only: the
- * dashboard puts it in a section with its title. Its module script may export:
+ * dashboard puts it in a section with its title. Its module script may export its title:
  *
- *   export const resource = 'messages'; // links it to the resource's screen, titled with its label
- *   export const title = 'Latest';      // its title, over the resource's label
- *
- * A linked item is a link as a whole: it can't have links of its own.
+ *   export const title = 'Latest';
  */
 export const loadDashboard = async (): Promise<DashboardItem[]> => {
   const entries = Object.entries(appDashboard).sort(([a], [b]) => a.localeCompare(b));
   return await Promise.all(
     entries.map(async ([path, load]) => {
       const name = nameFor(path);
-      const { default: component, title, resource: resourceName } = await load();
-      const resource = resourceName === undefined ? undefined : findResource(resourceName);
-      if (resourceName !== undefined && !resource) {
-        throw new Error(`[tiny] Dashboard item '${name}' links to resource '${resourceName}', which there is not`);
-      }
+      const { default: component, title } = await load();
       return {
         name,
-        title: title ?? resource?.label ?? titleFor(name),
-        route: resource && routeFor(resource),
+        title: title ?? titleFor(name),
         component,
       };
     }),

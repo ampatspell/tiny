@@ -1,5 +1,4 @@
 <script lang="ts" module>
-  export const resource = 'settings';
   export const title = 'Site settings';
 </script>
 

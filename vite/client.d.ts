@@ -7,7 +7,7 @@ declare module 'virtual:tiny/client' {
 
   // dashboard items may take any props
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  type LazyComponent = () => Promise<{ default: Component<any>; title?: string; resource?: string }>;
+  type LazyComponent = () => Promise<{ default: Component<any>; title?: string }>;
 
   /** Where the admin is mounted: `''` when standalone, e.g. `'/_admin'` when embedded. */
   export const adminBase: string;
@@ -16,9 +16,8 @@ declare module 'virtual:tiny/client' {
   export const embedded: boolean;
 
   /**
-   * Dashboard items from `<dir>/dashboard/*.svelte`, keyed by root-relative path. An item may link to
-   * a resource's screen with `export const resource` in its module script, and set its section's title with
-   * `export const title`.
+   * Dashboard items from `<dir>/dashboard/*.svelte`, keyed by root-relative path. An item may set its
+   * section's title with `export const title` in its module script.
    */
   export const dashboard: Record<string, LazyComponent>;
 

@@ -1,6 +1,7 @@
 <script lang="ts">
   import TablerBalloon from '#lib/icons/tabler--balloon.svelte';
   import Page from '#lib/page/page.svelte';
+  import Section from '#lib/page/section.svelte';
   import Placeholder from '#lib/placeholder.svelte';
   import Item from './item.svelte';
   import { loadDashboard } from './items';
@@ -12,21 +13,12 @@
 
 {#if items.length}
   <Page label="Dashboard">
-    <div class="items">
-      {#each items as item (item.name)}
+    {#each items as item (item.name)}
+      <Section title={item.title}>
         <Item {item} />
-      {/each}
-    </div>
+      </Section>
+    {/each}
   </Page>
 {:else}
   <Placeholder icon={TablerBalloon} label="no dashboard items" />
 {/if}
-
-<style lang="scss">
-  .items {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 10px;
-    padding: 10px;
-  }
-</style>
