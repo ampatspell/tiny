@@ -15,6 +15,11 @@ export { serverMigrations };
 /** Kysely's own tables (migration bookkeeping), left out of generated types. */
 const KYSELY_TABLES = ['kysely_migration', 'kysely_migration_lock'];
 
+/** SQLite's `current_timestamp` (UTC `YYYY-MM-DD HH:MM:SS`), e.g. to set `updatedAt`. */
+export function currentTimestamp() {
+  return sql<string>`current_timestamp`;
+}
+
 /** The database file in `directory`. */
 export function databaseFile(directory: string) {
   return path.join(directory, 'database.sqlite');
@@ -117,10 +122,15 @@ export function createDatabase<T extends DB = DB>(options: DatabaseOptions = {})
       const { generate, Logger, SqliteDialect: CodegenDialect } = await import('kysely-codegen');
       const exclude = [...KYSELY_TABLES, ...(options.exclude ?? [])];
       let code = await generate({
+        // Matches `CamelCasePlugin`: results have `createdAt`, not `created_at`
+        camelCase: true,
         db,
         dialect: new CodegenDialect(),
         excludePattern: `{${exclude.join(',')}}`,
         logger: new Logger('silent'),
+        // Only returned: by default it's also written to `./node_modules/kysely-codegen/dist/db.d.ts`, which then
+        // shadows the package for a workspace that has no `node_modules/kysely-codegen` of its own
+        outFile: null,
         typeOnlyImports: true,
       });
       if (options.extends) {

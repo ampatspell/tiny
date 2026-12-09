@@ -7,7 +7,7 @@ import { hasKeys } from '@tiny/admin/utils/object';
 export type Messages = {
   id: string;
   label: string;
-  background_id: string | null;
+  backgroundId: string | null;
 };
 
 const ID = 'messages';
@@ -16,13 +16,13 @@ const ID = 'messages';
 export const getMessage = query(async (): Promise<Messages> => {
   const db = getDatabase();
   const first = () => {
-    return db.selectFrom('messages').select(['id', 'label', 'background_id']).where('id', '=', ID).executeTakeFirst();
+    return db.selectFrom('messages').select(['id', 'label', 'backgroundId']).where('id', '=', ID).executeTakeFirst();
   };
   let messages = await first();
   if (!messages) {
     await db
       .insertInto('messages')
-      .values({ id: ID, label: 'Messages', background_id: null })
+      .values({ id: ID, label: 'Messages', backgroundId: null })
       .onConflict((conflict) => conflict.column('id').doNothing())
       .execute();
     messages = await first();

@@ -12,7 +12,7 @@ export interface Galleries {
 }
 
 export interface Messages {
-  background_id: string | null;
+  backgroundId: string | null;
   id: string;
   label: string;
 }

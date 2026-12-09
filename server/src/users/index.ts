@@ -1,5 +1,5 @@
-import { sql, type Kysely, type Selectable, type Updateable } from 'kysely';
-import type { DatabaseService } from '../database/index.js';
+import { type Kysely, type Selectable, type Updateable } from 'kysely';
+import { currentTimestamp, type DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
 import { createId } from '../id.js';
 import { hashPassword, verifyPassword } from './password.js';
@@ -49,10 +49,10 @@ export interface UsersService {
   authenticate(email: string, password: string): Promise<User | undefined>;
 }
 
-const columns = ['id', 'email', 'created_at', 'updated_at'] as const;
+const columns = ['id', 'email', 'createdAt', 'updatedAt'] as const;
 
 function toUser(row: Pick<Selectable<DB['users']>, (typeof columns)[number]>): User {
-  return { id: row.id, email: row.email, createdAt: row.created_at, updatedAt: row.updated_at };
+  return { id: row.id, email: row.email, createdAt: row.createdAt, updatedAt: row.updatedAt };
 }
 
 function normalizeEmail(email: string) {
@@ -96,11 +96,11 @@ export function createUsers<T extends DB>(database: DatabaseService<T>): UsersSe
   return {
     async addUser(options) {
       const email = normalizeEmail(options.email);
-      const password_hash = await hashPassword(checkPassword(options.password));
+      const passwordHash = await hashPassword(checkPassword(options.password));
       const row = await withEmailTaken(email, () =>
         db
           .insertInto('users')
-          .values({ id: createId(), email, password_hash })
+          .values({ id: createId(), email, passwordHash })
           .returning(columns)
           .executeTakeFirstOrThrow(),
       );
@@ -116,26 +116,26 @@ export function createUsers<T extends DB>(database: DatabaseService<T>): UsersSe
     },
 
     async listUsers() {
-      const rows = await db.selectFrom('users').select(columns).orderBy('created_at').orderBy('id').execute();
+      const rows = await db.selectFrom('users').select(columns).orderBy('createdAt').orderBy('id').execute();
       return rows.map(toUser);
     },
 
     async updateUser(id, options) {
-      const values: Pick<Updateable<DB['users']>, 'email' | 'password_hash'> = {};
+      const values: Pick<Updateable<DB['users']>, 'email' | 'passwordHash'> = {};
       if (options.email !== undefined) {
         values.email = normalizeEmail(options.email);
       }
       if (options.password !== undefined) {
-        values.password_hash = await hashPassword(checkPassword(options.password));
+        values.passwordHash = await hashPassword(checkPassword(options.password));
       }
-      if (!values.email && !values.password_hash) {
+      if (!values.email && !values.passwordHash) {
         return getUser(id);
       }
 
       const row = await withEmailTaken(values.email ?? '', () =>
         db
           .updateTable('users')
-          .set({ ...values, updated_at: sql<string>`current_timestamp` })
+          .set({ ...values, updatedAt: currentTimestamp() })
           .where('id', '=', id)
           .returning(columns)
           .executeTakeFirst(),
@@ -151,11 +151,11 @@ export function createUsers<T extends DB>(database: DatabaseService<T>): UsersSe
     async authenticate(email, password) {
       const row = await db
         .selectFrom('users')
-        .select([...columns, 'password_hash'])
+        .select([...columns, 'passwordHash'])
         .where('email', '=', email.trim())
         .executeTakeFirst();
       // Hashes even without a user, so the time taken doesn't tell whether the email is used
-      const valid = await verifyPassword(password, row?.password_hash ?? (await dummyHash));
+      const valid = await verifyPassword(password, row?.passwordHash ?? (await dummyHash));
       if (!row || !valid) {
         return undefined;
       }
