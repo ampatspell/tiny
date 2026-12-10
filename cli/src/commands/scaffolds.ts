@@ -1,22 +1,39 @@
 import { log, outro, spinner } from '@clack/prompts';
 import { execFileSync } from 'node:child_process';
+import * as v from 'valibot';
 
 /** Where the scaffolds are listed: the playground's `scaffold.json` in tiny's repository. */
 const REPOSITORY = 'ampatspell/tiny-2';
 const BRANCH = 'main';
 const FILE = 'playground/scaffold.json';
 
+const PathsSchema = v.array(v.pipe(v.string(), v.nonEmpty()));
+
 /** One section an app can scaffold, as `scaffold.json` lists it. */
-interface Scaffold {
-  /** The resource's kind: `single` or `list`. */
-  kind: 'single' | 'list';
+const ScaffoldSchema = v.object({
+  /** What it is, for people. */
+  label: v.pipe(v.string(), v.nonEmpty()),
+  /** The resource's kind. */
+  kind: v.picklist(['single', 'list']),
   /** Its files, by what they are, relative to the app. */
-  files: Record<string, string[]>;
+  files: v.object({
+    migrations: PathsSchema,
+    resource: PathsSchema,
+    routes: PathsSchema,
+  }),
   /** What it adds to `src/tiny/resources.ts`. */
-  register: { icon: string };
+  register: v.object({
+    icon: v.pipe(v.string(), v.nonEmpty()),
+  }),
   /** The thumbnails it uses, which the app's `thumbnails.ts` must define. */
-  thumbnails: string[];
-}
+  thumbnails: v.array(v.string()),
+});
+
+/** `scaffold.json`: the scaffolds by name. */
+const ScaffoldsSchema = v.record(v.string(), ScaffoldSchema);
+
+type Scaffold = v.InferOutput<typeof ScaffoldSchema>;
+type Scaffolds = v.InferOutput<typeof ScaffoldsSchema>;
 
 /** A GitHub token, if there is one: `GITHUB_TOKEN`, `GH_TOKEN` or the GitHub CLI's. The repository is private. */
 const githubToken = () => {
@@ -31,8 +48,8 @@ const githubToken = () => {
   }
 };
 
-/** Loads `scaffold.json` from GitHub. */
-const loadScaffolds = async (): Promise<Record<string, Scaffold>> => {
+/** Loads `scaffold.json` from GitHub, and validates it. */
+const loadScaffolds = async (): Promise<Scaffolds> => {
   const url = `https://api.github.com/repos/${REPOSITORY}/contents/${FILE}?ref=${BRANCH}`;
   const headers: Record<string, string> = {
     accept: 'application/vnd.github.raw+json',
@@ -47,12 +64,16 @@ const loadScaffolds = async (): Promise<Record<string, Scaffold>> => {
     const hint = token ? '' : ' (set GITHUB_TOKEN or sign in with `gh auth login`)';
     throw new Error(`Couldn't load ${FILE} from ${REPOSITORY}: ${response.status} ${response.statusText}${hint}`);
   }
-  return (await response.json()) as Record<string, Scaffold>;
+  const result = v.safeParse(ScaffoldsSchema, await response.json());
+  if (!result.success) {
+    throw new Error(`${FILE} in ${REPOSITORY} isn't valid:\n${v.summarize(result.issues)}`);
+  }
+  return result.output;
 };
 
-/** Describes one scaffold: its kind, files and the thumbnails it needs. */
-const describe = (name: string, { kind, files, thumbnails }: Scaffold) => {
-  const lines = [`${name} (${kind})`];
+/** Describes one scaffold: its label, name, kind, files and the thumbnails it needs. */
+const describe = (name: string, { label, kind, files, thumbnails }: Scaffold) => {
+  const lines = [label, `  name: ${name} (${kind})`];
   for (const [group, paths] of Object.entries(files)) {
     for (const file of paths) {
       lines.push(`  ${group}: ${file}`);
@@ -68,7 +89,7 @@ const describe = (name: string, { kind, files, thumbnails }: Scaffold) => {
 export async function scaffolds() {
   const progress = spinner();
   progress.start(`Loading ${FILE} from ${REPOSITORY}`);
-  let list: Record<string, Scaffold>;
+  let list: Scaffolds;
   try {
     list = await loadScaffolds();
   } catch (error) {

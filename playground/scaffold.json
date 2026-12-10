@@ -1,5 +1,6 @@
 {
   "messages": {
+    "label": "An index page that renders a message over a background photo",
     "kind": "single",
     "files": {
       "migrations": ["src/tiny/migrations/20261209155018_create_messages.ts"],
@@ -16,6 +17,7 @@
     "thumbnails": ["small"]
   },
   "galleries": {
+    "label": "Photo galleries, each with a public page",
     "kind": "list",
     "files": {
       "migrations": ["src/tiny/migrations/20261209155019_create_galleries.ts"],
@@ -33,6 +35,7 @@
     "thumbnails": ["small"]
   },
   "users": {
+    "label": "User accounts and their roles",
     "kind": "list",
     "files": {
       "migrations": [],
