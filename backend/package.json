@@ -542,6 +542,14 @@
       "types": "./dist/icons/tabler--layout-sidebar-right.svelte.d.ts",
       "svelte": "./dist/icons/tabler--layout-sidebar-right.svelte"
     },
+    "./icons/tabler--link-off.svelte": {
+      "types": "./dist/icons/tabler--link-off.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--link-off.svelte"
+    },
+    "./icons/tabler--link.svelte": {
+      "types": "./dist/icons/tabler--link.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--link.svelte"
+    },
     "./icons/tabler--photo.svelte": {
       "types": "./dist/icons/tabler--photo.svelte.d.ts",
       "svelte": "./dist/icons/tabler--photo.svelte"

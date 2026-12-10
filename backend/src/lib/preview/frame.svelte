@@ -4,17 +4,36 @@
   import Input from '#lib/input.svelte';
   import TablerArrowLeft from '#lib/icons/tabler--arrow-left.svelte';
   import TablerArrowRight from '#lib/icons/tabler--arrow-right.svelte';
+  import TablerLink from '#lib/icons/tabler--link.svelte';
+  import TablerLinkOff from '#lib/icons/tabler--link-off.svelte';
   import TablerRefresh from '#lib/icons/tabler--refresh.svelte';
   import type { Component } from 'svelte';
-  import { usePreviewFrame } from './model.svelte.ts';
+  import Tooltip from '#lib/floating/tooltip.svelte';
+  import { usePreviewFrame, type Preview } from './model.svelte.ts';
 
-  let { src, isResizing }: { src: string; isResizing: boolean } = $props();
+  let { preview, isResizing }: { preview: Preview; isResizing: boolean } = $props();
 
-  const frame = usePreviewFrame();
+  // svelte-ignore state_referenced_locally
+  const frame = usePreviewFrame(preview);
+  const src = frame.src;
 
   let url = $derived(frame.url);
   let canGoBack = $derived(frame.canGoBack);
   let canGoForward = $derived(frame.canGoForward);
+  let isFollowing = $derived(preview.isFollowing);
+  let follow = $derived.by(() => {
+    if (isFollowing) {
+      return {
+        icon: TablerLink,
+        label: 'Following the backend',
+      };
+    } else {
+      return {
+        icon: TablerLinkOff,
+        label: 'Follow the backend',
+      };
+    }
+  });
 </script>
 
 {#snippet action(icon: Component, onClick: () => void, isDisabled = false)}
@@ -28,6 +47,9 @@
     {@render action(TablerArrowLeft, frame.back, !canGoBack)}
     {@render action(TablerArrowRight, frame.forward, !canGoForward)}
     {@render action(TablerRefresh, frame.reload)}
+    <Tooltip label={follow.label}>
+      {@render action(follow.icon, preview.toggleFollowing)}
+    </Tooltip>
     <div class="url">
       <Input value={url} onEnter={frame.navigate} variant="borderless" />
     </div>

@@ -1,11 +1,9 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import Frame from './frame.svelte';
   import type { Preview } from './model.svelte.ts';
 
   let { preview }: { preview: Preview } = $props();
 
-  let src = resolve('/');
   let width = $derived(preview.width);
   let isOpen = $derived(preview.isOpen);
   let isResizing = $derived(preview.isResizing);
@@ -53,7 +51,7 @@
     onpointercancel={onPointerUp}
   ></div>
   {#if isOpen}
-    <Frame {src} {isResizing} />
+    <Frame {preview} {isResizing} />
   {/if}
 </div>
 

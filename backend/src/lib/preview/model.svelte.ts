@@ -1,4 +1,5 @@
 import { useLocalStorage } from '#lib/utils/local-storage.svelte.js';
+import type { ResolvedPathname } from '$app/types';
 import * as v from 'valibot';
 
 const minWidth = 240;
@@ -12,6 +13,7 @@ const clampWidth = (width: number) => {
 const StoredSchema = v.object({
   isOpen: v.optional(v.boolean(), false),
   width: v.optional(v.pipe(v.number(), v.finite(), v.transform(clampWidth)), defaultWidth),
+  isFollowing: v.optional(v.boolean(), true),
 });
 
 type Stored = v.InferOutput<typeof StoredSchema>;
@@ -21,6 +23,7 @@ export class Preview {
   private readonly storage = useLocalStorage('tiny:backend:preview', StoredSchema, {
     isOpen: false,
     width: defaultWidth,
+    isFollowing: true,
   });
 
   minWidth = minWidth;
@@ -40,6 +43,11 @@ export class Preview {
     return this.storage.current.width;
   }
 
+  /** Whether the site follows the backend's screens to their public pages. */
+  get isFollowing() {
+    return this.storage.current.isFollowing;
+  }
+
   private save(stored: Partial<Stored>) {
     this.storage.current = { ...this.storage.current, ...stored };
   }
@@ -56,6 +64,10 @@ export class Preview {
     this.save({ isOpen: !this.isOpen });
   };
 
+  readonly toggleFollowing = () => {
+    this.save({ isFollowing: !this.isFollowing });
+  };
+
   /** Dragged narrower than it can be, it collapses, keeping the width it had; dragged wider again, it opens. */
   readonly resize = (width: number) => {
     if (width < minWidth) {
@@ -65,6 +77,10 @@ export class Preview {
     }
   };
 }
+
+export const usePreview = () => {
+  return new Preview();
+};
 
 // The path of a URL typed relative to the current one, if it stays on its origin
 const sameOriginPath = (value: string, current: Location) => {
@@ -76,11 +92,23 @@ const sameOriginPath = (value: string, current: Location) => {
 
 /** The preview's iframe, browsed from its header: its URL, and going back, forward, reloading and to a typed URL. */
 export class PreviewFrame {
+  private readonly preview: Preview;
+
   iframe = $state<HTMLIFrameElement>();
+
+  /** Where the iframe starts, as it is when it is created: changing it would load the site again. */
+  readonly src: ResolvedPathname;
 
   url = $state<string>();
   canGoBack = $state(false);
   canGoForward = $state(false);
+
+  private isLoaded = false;
+
+  constructor(preview: Preview) {
+    this.preview = preview;
+    this.src = '/';
+  }
 
   // The site is on the backend's origin, so its window can be read and driven
   private get window() {
@@ -105,6 +133,7 @@ export class PreviewFrame {
     if (!win) {
       return;
     }
+    this.isLoaded = true;
     this.sync();
     win.navigation?.addEventListener('currententrychange', this.sync);
     win.addEventListener('popstate', this.sync);
@@ -138,6 +167,6 @@ export class PreviewFrame {
   };
 }
 
-export const usePreviewFrame = () => {
-  return new PreviewFrame();
+export const usePreviewFrame = (preview: Preview) => {
+  return new PreviewFrame(preview);
 };
