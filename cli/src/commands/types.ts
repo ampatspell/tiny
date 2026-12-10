@@ -14,7 +14,7 @@ const SERVER_TYPES = '@tiny/backend/database';
 /**
  * Generates Kysely types for the app's own tables into `src/tiny/database.ts`: migrates the
  * app's database, then generates types for it, leaving out the server's tables. The app's `DB`
- * extends the server's, from `@tiny/backend/database`. `src/tiny/tiny.d.ts` (`tiny bootstrap`) registers it, typing
+ * extends the server's, from `@tiny/backend/database`. `src/tiny/tiny.d.ts` (`tiny scaffolds bootstrap`) registers it, typing
  * `createTiny()`'s `database.db`.
  */
 export async function types() {

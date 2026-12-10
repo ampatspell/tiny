@@ -1,4 +1,3 @@
-import { bootstrap } from './bootstrap/index.js';
 import { db } from './db.js';
 import { migrate } from './migrate.js';
 import { migration } from './migration.js';
@@ -25,21 +24,6 @@ export interface Command {
 
 /** The `tiny` commands, in menu order. */
 export const commands: Record<string, Command> = {
-  bootstrap: {
-    hint: "add tiny's defaults to the app",
-    description:
-      "Adds tiny's defaults the app doesn't have yet, and rewrites the generated ones; then runs the pending\n" +
-      "migrations and writes the app's tables' types (as `tiny migrate` and `tiny types`). Safe to rerun.\n" +
-      '- vite.config: `tiny()`, remote functions and `await` in components if not set, and adapter-node if no\n' +
-      '  adapter is (or adapter-auto)\n' +
-      '- package.json: the `#tiny/*` import of src/tiny\n' +
-      "- .gitignore: the app's data (.tiny), if the app has a .gitignore\n" +
-      "- src/tiny/database.ts: the app's tables' types (only the server's until `tiny types`)\n" +
-      '- src/tiny/thumbnails.ts: the thumbnails made of each image uploaded (an example)\n' +
-      "- src/tiny/tiny.d.ts: registers them with the backend (`database.db`'s tables, `Tiny.Thumbnail`'s names)\n" +
-      "- README.md: about tiny, its files and commands, and the DevTools (Shift+Option+D); only replaces `sv create`'s",
-    run: bootstrap,
-  },
   migration: {
     hint: 'add a migration',
     args: '[description]',
@@ -59,7 +43,7 @@ export const commands: Record<string, Command> = {
     hint: "generate Kysely types for the app's tables",
     description:
       "Migrates the database, then writes the app's tables' types to src/tiny/database.ts.\n" +
-      "Its `DB` extends the server's and types `locals.database.db` (registered in src/tiny/tiny.d.ts, `tiny bootstrap`).\n" +
+      "Its `DB` extends the server's and types `locals.database.db` (registered in src/tiny/tiny.d.ts, `tiny scaffolds bootstrap`).\n" +
       'Rerun after adding migrations.',
     run: types,
   },
@@ -77,10 +61,10 @@ export const commands: Record<string, Command> = {
     run: purge,
   },
   scaffolds: {
-    hint: 'add a section (messages, galleries, users, …) from GitHub',
+    hint: "add tiny's defaults (bootstrap) or a section (messages, galleries, …) from GitHub",
     args: '[name]',
     description:
-      'Adds a section to the app: lists those it can scaffold (messages, galleries, users, …) to pick one from, or\n' +
+      'Adds a section to the app: lists those it can scaffold (bootstrap, messages, galleries, …) to pick one from, or\n' +
       "takes its name. Copies its files from the playground in tiny's repository on GitHub (asks before overwriting\n" +
       'one), its migrations timestamped now, and registers it in src/tiny/resources.ts as the playground does. Then\n' +
       "migrates and writes the app's tables' types (as `tiny types`). Warns of thumbnails it uses that the app lacks.\n" +

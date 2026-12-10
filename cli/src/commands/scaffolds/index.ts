@@ -1,22 +1,41 @@
 import { log, outro, select, spinner } from '@clack/prompts';
-import path from 'node:path';
-import { withApp } from '../../app.js';
 import { orExit } from '../../prompts.js';
-import { writeAppTypes } from '../types.js';
 import { applyScaffold } from './apply.js';
+import { generate } from './generators/index.js';
 import { REPOSITORY } from './github.js';
-import { loadScaffolds, SCAFFOLDS_FILE, type Scaffold, type Scaffolds } from './schema.js';
+import {
+  describeFileEntry,
+  isMigration,
+  loadScaffolds,
+  SCAFFOLDS_FILE,
+  someScaffold,
+  type Scaffold,
+  type Scaffolds,
+} from './schema.js';
 
-/** Describes one scaffold: its label, name, kind, files and the thumbnails it needs. */
-const describe = (name: string, { label, kind, files, thumbnails }: Scaffold) => {
-  const lines = [label, `  name: ${name} (${kind})`];
-  for (const [group, paths] of Object.entries(files)) {
-    for (const file of paths) {
-      lines.push(`  ${group}: ${file}`);
+/** Describes one scaffold: its label, name, kind and what it adds; those it's made of, indented. */
+const describe = (name: string, scaffold: Scaffold, indent = ''): string => {
+  const lines = [`${indent}${scaffold.label}`, `${indent}  name: ${name} (${scaffold.kind})`];
+  switch (scaffold.kind) {
+    case 'generate': {
+      lines.push(`${indent}  generator: ${scaffold.generator}`);
+      break;
     }
-  }
-  if (thumbnails.length > 0) {
-    lines.push(`  thumbnails: ${thumbnails.join(', ')}`);
+    case 'compound': {
+      for (const [each, nested] of Object.entries(scaffold.scaffolds)) {
+        lines.push(describe(each, nested, `${indent}  `));
+      }
+      break;
+    }
+    default: {
+      for (const entry of scaffold.files) {
+        lines.push(`${indent}  ${isMigration(entry) ? 'migration' : 'file'}: ${describeFileEntry(entry)}`);
+      }
+      const thumbnails = scaffold.thumbnails ?? [];
+      if (thumbnails.length > 0) {
+        lines.push(`${indent}  thumbnails: ${thumbnails.join(', ')}`);
+      }
+    }
   }
   return lines.join('\n');
 };
@@ -40,23 +59,52 @@ const chooseScaffold = async (list: Scaffolds, name: string | undefined) => {
   );
 };
 
-/**
- * Loads the sections an app can scaffold from tiny's repository on GitHub, and adds the one named or picked from them
- * to the app; then migrates and writes the app's tables' types (as `tiny types`). Without a terminal to ask in, and
- * no name, only shows them all.
- */
-export async function scaffolds(args: string[]) {
+/** Whether `scaffold` adds migrations, and doesn't write the types itself (with the `types` generator). */
+const needsTypes = (scaffold: Scaffold) => {
+  const migrates = someScaffold(scaffold, (each) => {
+    return each.kind !== 'generate' && each.kind !== 'compound' && each.files.some(isMigration);
+  });
+  const writesTypes = someScaffold(scaffold, (each) => {
+    return each.kind === 'generate' && each.generator === 'types';
+  });
+  return migrates && !writesTypes;
+};
+
+/** Loads the scaffolds from tiny's repository on GitHub. */
+const fetchScaffolds = async () => {
   const progress = spinner();
   progress.start(`Loading ${SCAFFOLDS_FILE} from ${REPOSITORY}`);
-  let list: Scaffolds;
   try {
-    list = await loadScaffolds();
+    const list = await loadScaffolds();
+    progress.stop(`Loaded ${SCAFFOLDS_FILE} from ${REPOSITORY}`);
+    return list;
   } catch (error) {
     progress.error('Failed');
     throw error;
   }
-  progress.stop(`Loaded ${SCAFFOLDS_FILE} from ${REPOSITORY}`);
+};
 
+/**
+ * Adds the scaffold `name` from `list` to the app in the working directory; then, if it added migrations, migrates
+ * and writes the app's tables' types (as `tiny types`).
+ */
+const runScaffold = async (list: Scaffolds, name: string) => {
+  const scaffold = list[name];
+  const root = process.cwd();
+  log.message(describe(name, scaffold));
+  await applyScaffold(root, name, scaffold);
+  if (needsTypes(scaffold)) {
+    // The app loaded now: with the migrations just added
+    await generate(root, 'types');
+  }
+};
+
+/**
+ * Loads the sections an app can scaffold from tiny's repository on GitHub, and adds the one named or picked from them
+ * to the app. Without a terminal to ask in, and no name, only shows them all.
+ */
+export async function scaffolds(args: string[]) {
+  const list = await fetchScaffolds();
   const [name] = args;
   if (name === undefined && !process.stdin.isTTY) {
     for (const [each, scaffold] of Object.entries(list)) {
@@ -65,16 +113,7 @@ export async function scaffolds(args: string[]) {
     outro(`${Object.keys(list).length} scaffolds`);
     return;
   }
-
-  const root = await withApp(async (vite) => vite.config.root);
   const chosen = await chooseScaffold(list, name);
-  const scaffold = list[chosen];
-  log.message(describe(chosen, scaffold));
-  await applyScaffold(root, chosen, scaffold);
-  if (scaffold.files.migrations.length > 0) {
-    // Loaded again: with the migrations just added
-    const types = await withApp(writeAppTypes);
-    log.step(`Migrated, and generated ${path.relative(root, types)}`);
-  }
+  await runScaffold(list, chosen);
   outro(`Scaffolded ${chosen}`);
 }

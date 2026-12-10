@@ -13,13 +13,6 @@ export const DATABASE_FILE = `${TINY_DIR}/database.ts`;
 export const RESOURCES_FILE = `${TINY_DIR}/resources.ts`;
 /** The thumbnails made of each image uploaded. */
 export const THUMBNAILS_FILE = `${TINY_DIR}/thumbnails.ts`;
-/** Users' roles besides the default ones. */
-export const ROLES_FILE = `${TINY_DIR}/roles.ts`;
-/** Who may see which pages. */
-export const VALIDATE_FILE = `${TINY_DIR}/validate.ts`;
-/** Registers the files above with the backend. */
-export const REGISTER_FILE = `${TINY_DIR}/tiny.d.ts`;
 
 export const PACKAGE_FILE = 'package.json';
 export const GITIGNORE_FILE = '.gitignore';
-export const README_FILE = 'README.md';

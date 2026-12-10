@@ -118,7 +118,7 @@ const resolve = (roles: ValidateRoles, user: User | undefined): ValidateResoluti
  * A page is for the roles of the deepest path it is under (`/_admin/messages/1` → `messages`'), whole segments only
  * (`/_admin` isn't `/_admins`): its own and its parent's, so `messages` is for admins and editors. Pages under none, or
  * under paths without roles, are for anyone.
- * `tiny bootstrap` adds the file if there is none. Without it, `defaultValidate`.
+ * `tiny scaffolds bootstrap` copies the playground's. Without it, `defaultValidate`.
  */
 export function defineValidate(cb: (builders: ValidateBuilders) => void): ValidateFunction {
   // Deepest first, so the first a page is under decides

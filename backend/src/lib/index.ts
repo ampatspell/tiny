@@ -4,7 +4,7 @@ declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace Tiny {
     /**
-     * Filled in by the app's `src/tiny/tiny.d.ts` (`tiny bootstrap` writes it), with what it defines in `src/tiny`:
+     * Filled in by the app's `src/tiny/tiny.d.ts` (`tiny scaffolds bootstrap` copies it), with what it defines in `src/tiny`:
      *
      *   interface Register {
      *     // `createTiny()`'s `database.db`: the app's tables and the server's (`tiny types`)

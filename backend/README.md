@@ -112,7 +112,7 @@ See [messages](../playground/src/tiny/resources/messages) in the playground for 
 
 ### Types
 
-`tiny bootstrap` writes the app's `src/tiny/tiny.d.ts`, which fills in `Tiny.Register` with the app's tables, roles and
+`tiny scaffolds bootstrap` copies the app's `src/tiny/tiny.d.ts`, which fills in `Tiny.Register` with the app's tables, roles and
 thumbnails. From it, `getDatabase()` is typed with the app's tables, `Tiny.Role` lists its roles and `Tiny.Thumbnail`
 its thumbnails.
 

@@ -15,28 +15,12 @@ In this repository, run it in the playground with `npm run tiny -w playground`.
 
 | Command                   | What it does                                                 |
 | ------------------------- | ------------------------------------------------------------ |
-| `bootstrap`               | Add tiny's files to the app. Safe to rerun                   |
 | `migration [description]` | Add a migration                                              |
 | `migrate`                 | Run pending migrations                                       |
 | `types`                   | Generate the app's tables' types into `src/tiny/database.ts` |
 | `db`                      | Open the database in litecli, or sqlite3                     |
 | `purge [--yes]`           | Delete the app's data (`.tiny/`)                             |
-| `scaffolds [name]`        | Add a section (layout, messages, galleries, …) from GitHub   |
-
-### bootstrap
-
-Adds what the app doesn't have yet, and rewrites the generated files:
-
-- `vite.config`: `tiny()` in its plugins, and in `sveltekit({ … })` remote functions and `await` in components, if
-  they aren't set; and `@sveltejs/adapter-node` if no adapter is, or `@sveltejs/adapter-auto` (`sv create`'s). It warns
-  of what it can't check, such as an option set to `false`, and if the app doesn't depend on adapter-node yet;
-- `package.json`: the `#tiny/*` import of `src/tiny`;
-- `.gitignore`: `.tiny`, if the app has a `.gitignore`;
-- `src/tiny/database.ts`, `thumbnails.ts`, `roles.ts`, `validate.ts`;
-- `src/tiny/tiny.d.ts`: registers them with the backend;
-- `README.md`: about tiny in the app, but only in place of the one `npx sv create` writes.
-
-Then it runs `migrate` and `types`.
+| `scaffolds [name]`        | Add tiny's defaults (`bootstrap`) or a section from GitHub   |
 
 ### migration
 
@@ -67,15 +51,38 @@ app starts again.
 
 ### scaffolds
 
-Adds a ready-made section to the app. Lists those it can add, or takes a name:
+Adds a ready-made section to the app from the playground in tiny's GitHub repository. Lists those it can add, or takes a
+name. The scaffolds are listed in [playground/scaffold.json](../playground/scaffold.json), each of a kind:
 
-1. copies its files from the playground in tiny's GitHub repository (asking before overwriting one);
-2. timestamps its migrations now;
-3. registers it in `src/tiny/resources.ts`, if it's a resource (the `layout` scaffold is only files);
-4. migrates and writes the types.
+- `single` or `list`: a resource. Copies its files (asking before overwriting one), timestamps those in
+  `src/tiny/migrations` now, and registers it in `src/tiny/resources.ts`;
+- `files`: only copies its files, as a resource's. A file is a path, the same in the playground and the app, or
+  `{ "from": …, "to": … }` for one the playground keeps elsewhere;
+- `generate`: runs the CLI's `generator` named, which writes or edits a file that isn't copied (`vite`, `imports`,
+  `gitignore`, `readme`, `types`; in [generators](src/commands/scaffolds/generators/index.ts));
+- `compound`: its `scaffolds`, nested by name, in order.
 
-It warns of thumbnails the section uses that the app doesn't have. The scaffolds are listed in
-[playground/scaffold.json](../playground/scaffold.json).
+If it added migrations, it then migrates and writes the types (unless it ran the `types` generator). It warns of
+thumbnails a section uses that the app doesn't have.
+
+#### bootstrap
+
+`tiny scaffolds bootstrap` adds tiny's defaults, a compound scaffold, in order. It adds what the app doesn't have yet,
+and rewrites the generated files:
+
+- `vite.config`: `tiny()` in its plugins, and in `sveltekit({ … })` remote functions and `await` in components, if
+  they aren't set; and `@sveltejs/adapter-node` if no adapter is, or `@sveltejs/adapter-auto` (`sv create`'s). It warns
+  of what it can't check, such as an option set to `false`, and if the app doesn't depend on adapter-node yet;
+- `package.json`: the `#tiny/*` import of `src/tiny`;
+- `.gitignore`: `.tiny`, if the app has a `.gitignore`;
+- `src/tiny/thumbnails.ts`, `roles.ts` and `validate.ts`, and `tiny.d.ts`, which registers them with the backend;
+  copied from the playground;
+- `src/lib/global.scss` and `src/routes/+layout.svelte` (the reset, those styles and fonts), copied from the
+  playground;
+- `README.md`: about tiny in the app, copied from the playground's `bootstrap/README.md`, then titled with the app's
+  name from `package.json` (in place of `{name}`).
+
+Then it runs `migrate` and `types`, which writes `src/tiny/database.ts`.
 
 ## Adding a command
 

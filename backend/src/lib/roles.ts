@@ -18,7 +18,7 @@ export interface RolesDefinition<R extends string = string> {
  *
  *   export default defineRoles(['editor']);
  *
- * `tiny bootstrap` sets it up: adds the file if there is none, and registers its roles, so `Tiny.Role` has them.
+ * `tiny scaffolds bootstrap` sets it up: copies the playground's, and registers its roles, so `Tiny.Role` has them.
  * Without it, users have the default ones.
  */
 export function defineRoles<const R extends string>(roles: readonly R[]): RolesDefinition<R> {

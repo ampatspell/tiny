@@ -1,24 +1,80 @@
 {
-  "layout": {
-    "label": "The root layout: the reset, global styles and fonts",
-    "kind": "files",
-    "files": {
-      "lib": ["src/lib/global.scss"],
-      "routes": ["src/routes/+layout.svelte"]
+  "bootstrap": {
+    "label": "Tiny's defaults: the Vite config, src/tiny's files, the layout and the README; then the types",
+    "kind": "compound",
+    "scaffolds": {
+      "vite": {
+        "label": "tiny() in the Vite config, with the SvelteKit options and adapter the backend needs",
+        "kind": "generate",
+        "generator": "vite"
+      },
+      "imports": {
+        "label": "The #tiny/* import of src/tiny in package.json",
+        "kind": "generate",
+        "generator": "imports"
+      },
+      "gitignore": {
+        "label": "The app's data (.tiny) in .gitignore",
+        "kind": "generate",
+        "generator": "gitignore"
+      },
+      "thumbnails": {
+        "label": "src/tiny/thumbnails.ts: the thumbnails made of each image uploaded",
+        "kind": "files",
+        "files": ["src/tiny/thumbnails.ts"]
+      },
+      "roles": {
+        "label": "src/tiny/roles.ts: users' roles besides the default ones",
+        "kind": "files",
+        "files": ["src/tiny/roles.ts"]
+      },
+      "validate": {
+        "label": "src/tiny/validate.ts: who may see which pages",
+        "kind": "files",
+        "files": ["src/tiny/validate.ts"]
+      },
+      "register": {
+        "label": "src/tiny/tiny.d.ts: registers src/tiny's files with the backend",
+        "kind": "files",
+        "files": ["src/tiny/tiny.d.ts"]
+      },
+      "layout": {
+        "label": "The root layout: the reset, global styles and fonts",
+        "kind": "files",
+        "files": ["src/lib/global.scss", "src/routes/+layout.svelte"]
+      },
+      "readme": {
+        "label": "README.md about tiny in the app: its files, commands and the DevTools",
+        "kind": "files",
+        "files": [
+          {
+            "from": "bootstrap/README.md",
+            "to": "README.md"
+          }
+        ]
+      },
+      "readme-name": {
+        "label": "The app's name, from package.json, in place of {name} in README.md",
+        "kind": "generate",
+        "generator": "readme"
+      },
+      "types": {
+        "label": "Runs the migrations, and writes the app's tables' types",
+        "kind": "generate",
+        "generator": "types"
+      }
     }
   },
   "messages": {
     "label": "An index page that renders a message over a background photo",
     "kind": "single",
-    "files": {
-      "migrations": ["src/tiny/migrations/20261209155018_create_messages.ts"],
-      "resource": [
-        "src/tiny/resources/messages/editor.svelte.ts",
-        "src/tiny/resources/messages/messages.remote.ts",
-        "src/tiny/resources/messages/page.svelte"
-      ],
-      "routes": ["src/routes/+page.svelte"]
-    },
+    "files": [
+      "src/tiny/migrations/20261209155018_create_messages.ts",
+      "src/tiny/resources/messages/editor.svelte.ts",
+      "src/tiny/resources/messages/messages.remote.ts",
+      "src/tiny/resources/messages/page.svelte",
+      "src/routes/+page.svelte"
+    ],
     "register": {
       "icon": "@tiny/backend/icons/tabler--balloon.svelte"
     },
@@ -27,16 +83,14 @@
   "galleries": {
     "label": "Photo galleries, each with a public page",
     "kind": "list",
-    "files": {
-      "migrations": ["src/tiny/migrations/20261209155019_create_galleries.ts"],
-      "resource": [
-        "src/tiny/resources/galleries/editor.svelte.ts",
-        "src/tiny/resources/galleries/galleries.remote.ts",
-        "src/tiny/resources/galleries/item.svelte",
-        "src/tiny/resources/galleries/page.svelte"
-      ],
-      "routes": ["src/routes/galleries/[permalink]/+page.svelte"]
-    },
+    "files": [
+      "src/tiny/migrations/20261209155019_create_galleries.ts",
+      "src/tiny/resources/galleries/editor.svelte.ts",
+      "src/tiny/resources/galleries/galleries.remote.ts",
+      "src/tiny/resources/galleries/item.svelte",
+      "src/tiny/resources/galleries/page.svelte",
+      "src/routes/galleries/[permalink]/+page.svelte"
+    ],
     "register": {
       "icon": "@tiny/backend/icons/tabler--photo.svelte"
     },
@@ -45,16 +99,12 @@
   "users": {
     "label": "User accounts and their roles",
     "kind": "list",
-    "files": {
-      "migrations": [],
-      "resource": [
-        "src/tiny/resources/users/editor.svelte.ts",
-        "src/tiny/resources/users/item.svelte",
-        "src/tiny/resources/users/page.svelte",
-        "src/tiny/resources/users/users.remote.ts"
-      ],
-      "routes": []
-    },
+    "files": [
+      "src/tiny/resources/users/editor.svelte.ts",
+      "src/tiny/resources/users/item.svelte",
+      "src/tiny/resources/users/page.svelte",
+      "src/tiny/resources/users/users.remote.ts"
+    ],
     "register": {
       "icon": "@tiny/backend/icons/tabler--user.svelte"
     },

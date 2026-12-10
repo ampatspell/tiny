@@ -56,7 +56,7 @@ Run from the repository root:
 ## Using tiny in an app
 
 1. In a SvelteKit app, install `@tiny/vite`, `@tiny/backend`, `@tiny/cli` and `@sveltejs/adapter-node`.
-2. Run `npx tiny bootstrap`. It adds `tiny()` to `vite.config.ts`, with the options the backend needs and
+2. Run `npx tiny scaffolds bootstrap`. It adds `tiny()` to `vite.config.ts`, with the options the backend needs and
    adapter-node, and adds tiny's files to `src/tiny/`.
 3. Add content with `npx tiny scaffolds`, or write your own resources (see [backend](backend/README.md)).
 

@@ -1,6 +1,6 @@
 <script lang="ts">
   import '@tiny/backend/reset.scss';
-  import '#lib/global.scss';
+  import '$lib/global.scss';
   import Fonts from '@tiny/backend/fonts.svelte';
   import type { Snippet } from 'svelte';
 

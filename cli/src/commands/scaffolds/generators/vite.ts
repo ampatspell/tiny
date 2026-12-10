@@ -3,9 +3,9 @@
 // places only, so the config keeps its formatting.
 import { log } from '@clack/prompts';
 import { Node, type CallExpression, type ObjectLiteralElementLike, type SourceFile } from 'ts-morph';
-import { dependsOn, hasAppFile, keptAppFile, readAppFile, readPackage, writeAppFile } from '../../files.js';
-import { addMissingImports, addProperty, findCall, importsOf, indentOf, isCallTo, parse } from '../../source.js';
-import type { BootstrapStep } from './step.js';
+import { dependsOn, hasAppFile, keptAppFile, readAppFile, readPackage, writeAppFile } from '../../../files.js';
+import { addMissingImports, addProperty, findCall, importsOf, indentOf, isCallTo, parse } from '../../../source.js';
+import type { Generator } from './generator.js';
 
 /** The config files Vite looks for, in its order. */
 const CONFIG_FILES = ['vite.config.js', 'vite.config.mjs', 'vite.config.ts', 'vite.config.cjs', 'vite.config.mts'];
@@ -233,31 +233,29 @@ export const configureVite = (fileName: string, source: string): ViteConfigResul
  * Adds `tiny()` to the app's Vite config, enables remote functions and `await` in components if they aren't, and
  * sets adapter-node if no adapter is, or adapter-auto. Runs before the app is loaded: without them, loading it fails.
  */
-export const vite: BootstrapStep = {
-  run: (root) => {
-    const name = CONFIG_FILES.find((each) => {
-      return hasAppFile(root, each);
-    });
-    if (!name) {
-      log.warn(`No vite.config found: add \`${PLUGIN}()\` from ${PLUGIN_PACKAGE} to the app's Vite config`);
-      return;
+export const vite: Generator = (root) => {
+  const name = CONFIG_FILES.find((each) => {
+    return hasAppFile(root, each);
+  });
+  if (!name) {
+    log.warn(`No vite.config found: add \`${PLUGIN}()\` from ${PLUGIN_PACKAGE} to the app's Vite config`);
+    return;
+  }
+  const { source, messages, warnings } = configureVite(name, readAppFile(root, name) ?? '');
+  for (const warning of warnings) {
+    log.warn(warning);
+  }
+  if (messages.length === 0) {
+    if (warnings.length === 0) {
+      keptAppFile(name);
     }
-    const { source, messages, warnings } = configureVite(name, readAppFile(root, name) ?? '');
-    for (const warning of warnings) {
-      log.warn(warning);
-    }
-    if (messages.length === 0) {
-      if (warnings.length === 0) {
-        keptAppFile(name);
-      }
-      return;
-    }
-    writeAppFile(root, name, source, { log: false });
-    for (const message of messages) {
-      log.step(message);
-    }
-    if (source.includes(ADAPTER_PACKAGE) && !dependsOn(readPackage(root), ADAPTER_PACKAGE)) {
-      log.warn(`${name} uses ${ADAPTER_PACKAGE}, which the app doesn't depend on: npm install -D ${ADAPTER_PACKAGE}`);
-    }
-  },
+    return;
+  }
+  writeAppFile(root, name, source, { log: false });
+  for (const message of messages) {
+    log.step(message);
+  }
+  if (source.includes(ADAPTER_PACKAGE) && !dependsOn(readPackage(root), ADAPTER_PACKAGE)) {
+    log.warn(`${name} uses ${ADAPTER_PACKAGE}, which the app doesn't depend on: npm install -D ${ADAPTER_PACKAGE}`);
+  }
 };
