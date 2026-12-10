@@ -6,7 +6,8 @@ import { sizeFor, type AspectRatio } from '../utils/aspect-ratio.ts';
 export type Direction = 'left' | 'right' | 'up' | 'down';
 
 export type GridContextOptions<T> = {
-  selected: T | undefined;
+  /** The model arrow keys move from. */
+  active: T | undefined;
   models: T[];
   width: number | undefined;
   gap?: number;
@@ -21,7 +22,7 @@ export class GridContext<T = unknown> {
   readonly padding = $derived.by(() => this.opts.padding ?? 5);
   readonly gap = $derived.by(() => this.opts.gap ?? 3);
   readonly aspectRatio = $derived.by(() => this.opts.aspectRatio ?? '1x1');
-  readonly selected = $derived.by(() => this.opts.selected);
+  readonly active = $derived.by(() => this.opts.active);
 
   constructor(opts: OptionsInput<GridContextOptions<T>>) {
     this.opts = options(opts);
@@ -58,17 +59,18 @@ export class GridContext<T = unknown> {
   });
 
   readonly navigate = (direction: Direction) => {
-    if (!this.selected) {
+    const active = this.active;
+    if (!active) {
       return this.models[0];
     }
     if (direction === 'right') {
-      return nextObject(this.models, this.selected);
+      return nextObject(this.models, active);
     } else if (direction === 'left') {
-      return prevObject(this.models, this.selected);
+      return prevObject(this.models, active);
     } else if (direction === 'down' || direction === 'up') {
       const offset = this.columns;
       if (offset) {
-        const idx = this.models.indexOf(this.selected);
+        const idx = this.models.indexOf(active);
         if (idx !== -1) {
           let next;
           if (direction === 'down') {

@@ -8,13 +8,13 @@
     model,
     index,
     sortable,
-    onSelect: _onSelect,
+    onClick: _onClick,
     children,
   }: {
     model: T;
     index: number;
     sortable: GridSortable<T>;
-    onSelect?: (model: T) => void;
+    onClick?: (model: T, e: MouseEvent) => void;
     children: Snippet;
   } = $props();
 
@@ -24,7 +24,7 @@
 
   let onclick = (e: MouseEvent) => {
     e.stopPropagation();
-    _onSelect?.(model);
+    _onClick?.(model, e);
   };
 
   let element = $state<HTMLDivElement>();

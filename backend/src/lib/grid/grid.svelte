@@ -13,6 +13,7 @@
   import { isAcceptingImages } from '../utils/utils.ts';
   import { useBusy } from '../busy.svelte.ts';
   import { createGridSortable } from './sortable.svelte.ts';
+  import { createGridSelection, selectModeFor } from './selection.svelte.ts';
 
   let {
     accept,
@@ -20,7 +21,7 @@
     padding,
     gap,
     aspectRatio,
-    selected,
+    selection = [],
     onSelect,
     onDrop: _onDrop,
     onReorder,
@@ -32,8 +33,8 @@
     padding?: number;
     gap?: number;
     aspectRatio?: AspectRatio;
-    selected?: T | undefined;
-    onSelect?: (value: T | undefined) => void;
+    selection?: T[];
+    onSelect?: (selection: T[]) => void;
     onReorder?: (models: T[]) => void;
     children: Snippet<[{ model: T; isSelected: boolean }]>;
   } = $props();
@@ -41,8 +42,14 @@
   let busy = useBusy();
   let width = $state<number>();
 
+  let selector = createGridSelection<T>({
+    models: getter(() => models),
+    selection: getter(() => selection),
+    onSelect: getter(() => onSelect),
+  });
+
   let context = setGridContext<T>({
-    selected: getter(() => selected),
+    active: getter(() => selector.active),
     models: getter(() => models),
     width: getter(() => width),
     padding: getter(() => padding),
@@ -64,7 +71,14 @@
     if (busy.isBusy || sortable.isDragging) {
       return;
     }
-    onSelect?.(undefined);
+    selector.clear();
+  };
+
+  let onClick = (model: T, e: MouseEvent) => {
+    if (busy.isBusy) {
+      return;
+    }
+    selector.select(model, selectModeFor(e));
   };
 
   let onKey = (e: KeyboardEvent) => {
@@ -73,7 +87,7 @@
     }
     if (!getActiveInputElement()) {
       if (e.key === 'Escape') {
-        onSelect?.(undefined);
+        selector.clear();
       } else {
         let map: { [key: string]: Direction } = {
           ArrowLeft: 'left',
@@ -86,7 +100,7 @@
           let next = context.navigate(direction);
           if (next) {
             e.preventDefault();
-            onSelect?.(next);
+            selector.select(next);
             let cell = cells.find((cell) => cell.matches(next));
             cell?.scrollIntoView();
           }
@@ -137,8 +151,8 @@
       <div class="overflow" onclick={onClickOutside}>
         <div class="content" style:--width={px(size.width)}>
           {#each ordered as model, idx (model)}
-            <Cell {model} index={idx} {sortable} {onSelect} bind:this={cells[idx]}>
-              {@render children({ model, isSelected: model === selected })}
+            <Cell {model} index={idx} {sortable} {onClick} bind:this={cells[idx]}>
+              {@render children({ model, isSelected: selector.isSelected(model) })}
             </Cell>
           {/each}
         </div>

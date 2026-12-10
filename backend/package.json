@@ -453,6 +453,10 @@
       "types": "./dist/grid/model.svelte.d.ts",
       "default": "./dist/grid/model.svelte.js"
     },
+    "./grid/selection.svelte": {
+      "types": "./dist/grid/selection.svelte.d.ts",
+      "default": "./dist/grid/selection.svelte.js"
+    },
     "./grid/sortable.svelte": {
       "types": "./dist/grid/sortable.svelte.d.ts",
       "default": "./dist/grid/sortable.svelte.js"

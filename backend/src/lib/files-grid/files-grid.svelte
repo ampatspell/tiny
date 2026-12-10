@@ -27,7 +27,7 @@
 
   let hasField = $derived(!!layout.field);
   let models = $derived(layout.items);
-  let selectedItem = $derived(layout.selected);
+  let selection = $derived(layout.selection);
   let onSelect = $derived(layout.onSelect);
   let onDrop = $derived(layout.onFiles);
   let onReorder = $derived(layout.onReorder);
@@ -51,7 +51,7 @@
   {/snippet}
   {#if hasField}
     <Section title="Files" height="fill">
-      <Grid {models} {aspectRatio} selected={selectedItem} {onSelect} {accept} {onDrop} {onReorder}>
+      <Grid {models} {aspectRatio} {selection} {onSelect} {accept} {onDrop} {onReorder}>
         {#snippet children({ model, isSelected })}
           {@render item({ item: model, isSelected })}
         {/snippet}

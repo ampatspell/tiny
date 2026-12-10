@@ -45,19 +45,32 @@ export class FilesGridLayout<
   readonly items = $derived.by(() => this.field?.items ?? []);
   readonly existing = $derived.by(() => this.field?.existing ?? []);
 
-  private _selected = $state<ArrayFieldItem<T, R>>();
+  private _selection = $state.raw<ArrayFieldItem<T, R>[]>([]);
 
-  // Drops an item no longer in the field, like a removed new file
+  // Drops items no longer in the field, like removed new files
+  readonly selection = $derived.by(() => {
+    return this._selection.filter((item) => this.items.includes(item));
+  });
+
+  /** The selected item, when exactly one is. */
   readonly selected = $derived.by(() => {
-    const selected = this._selected;
-    if (selected && this.items.includes(selected)) {
-      return selected;
+    const selection = this.selection;
+    if (selection.length === 1) {
+      return selection[0];
     }
     return undefined;
   });
 
-  readonly onSelect = (item: ArrayFieldItem<T, R> | undefined) => {
-    this._selected = item;
+  readonly onSelect = (selection: ArrayFieldItem<T, R>[]) => {
+    this._selection = selection;
+  };
+
+  readonly deleteSelected = () => {
+    this.selection.forEach((item) => item.delete());
+  };
+
+  readonly restoreSelected = () => {
+    this.selection.forEach((item) => item.restore());
   };
 
   readonly onFiles = (added: LocalFile[]) => {

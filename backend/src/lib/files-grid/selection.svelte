@@ -27,6 +27,11 @@
   let hasItems = $derived(layout.items.length > 0);
   let hasExisting = $derived(layout.existing.length > 0);
   let item = $derived(layout.selected);
+  let count = $derived(layout.selection.length);
+  let selectionLabel = $derived(`${count} files selected`);
+  let hasSelectedExisting = $derived(layout.selection.some((selected) => !selected.isDeleted));
+  let deleteSelected = $derived(layout.deleteSelected);
+  let restoreSelected = $derived(layout.restoreSelected);
 </script>
 
 <Section height="fill">
@@ -43,6 +48,14 @@
         </Row>
       </Content>
     </Form>
+  {:else if count > 1}
+    <Placeholder icon={TablerPhoto} label={selectionLabel}>
+      {#if hasSelectedExisting}
+        <Button variant="light" label="Delete" onClick={deleteSelected} />
+      {:else}
+        <Button variant="light" label="Restore" onClick={restoreSelected} />
+      {/if}
+    </Placeholder>
   {:else}
     <Placeholder icon={TablerPhoto} label="No selection" />
   {/if}
