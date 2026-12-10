@@ -20,7 +20,9 @@ if (name !== undefined && Object.hasOwn(commands, name) && isHelp(args)) {
 
 intro('Tiny');
 
-if (name === undefined && process.stdin.isTTY) {
+const fromMenu = name === undefined && process.stdin.isTTY;
+
+if (fromMenu) {
   const choice = await select({
     message: 'Pick a task',
     options: Object.entries(commands).map(([value, { hint }]) => ({ value, label: value, hint })),
@@ -45,7 +47,7 @@ if (!command) {
 }
 
 try {
-  await command.run(args);
+  await command.run(args, { fromMenu });
 } catch (error) {
   log.error(error instanceof Error ? error.message : String(error));
   if (error instanceof Error && error.cause) {

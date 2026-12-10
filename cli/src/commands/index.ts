@@ -5,6 +5,12 @@ import { migration } from './migration.js';
 import { purge } from './purge.js';
 import { types } from './types.js';
 
+/** How a command was started. */
+export interface CommandContext {
+  /** Whether it was picked from the menu (plain `tiny`), not named on the command line. */
+  fromMenu: boolean;
+}
+
 export interface Command {
   /** Shown next to the command in the menu and in `--help`. */
   hint: string;
@@ -13,7 +19,7 @@ export interface Command {
   /** More about the command, for `tiny <command> --help`. */
   description?: string;
   /** Runs the command with the arguments after its name (`tiny <command> <args…>`). */
-  run(args: string[]): Promise<void>;
+  run(args: string[], context: CommandContext): Promise<void>;
 }
 
 /** The `tiny` commands, in menu order. */
@@ -41,7 +47,9 @@ export const commands: Record<string, Command> = {
   },
   migrate: {
     hint: 'run pending migrations',
-    description: "Runs the server's and the app's pending migrations on .tiny/database.sqlite.",
+    description:
+      "Runs the server's and the app's pending migrations on .tiny/database.sqlite.\n" +
+      "Picked from the menu (plain `tiny`), then also writes the app's tables' types, as `tiny types`.",
     run: migrate,
   },
   types: {
