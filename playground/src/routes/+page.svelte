@@ -5,7 +5,7 @@
 
   let message = $derived(await getMessage());
   let label = $derived(message.label);
-  let variant = $derived(files.asRemote(message.background)?.variant.named('original'));
+  let variant = $derived(files.asRemote(message.background)?.variant.named('2048x2048'));
   let background = $derived(url(variant?.url));
 </script>
 

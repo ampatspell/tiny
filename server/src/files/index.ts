@@ -124,6 +124,20 @@ export interface FilesService {
    * writes its folder before its row. Resolves to the ids of the folders deleted.
    */
   sweep(): Promise<string[]>;
+  /**
+   * Brings images' thumbnails in line with `thumbnails`: makes those an image is missing (from its `original`), and
+   * deletes the variants no thumbnail names any more. A thumbnail whose `process` changed under the same name is kept:
+   * rename it to remake it. One file failing is logged, and the rest go on. Resolves to the variants made and deleted.
+   */
+  thumbnails(): Promise<ThumbnailsResult>;
+}
+
+/** What `FilesService.thumbnails()` did. */
+export interface ThumbnailsResult {
+  /** The variants made. */
+  made: StoredVariant[];
+  /** The variants deleted. */
+  deleted: StoredVariant[];
 }
 
 /** An image's content type and dimensions, as sharp reads them; `undefined` if `buffer` isn't an image it reads. */
@@ -407,6 +421,118 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
     };
   };
 
+  /** For `thumbnails()`: makes `file`'s missing thumbnails and deletes its unneeded variants. */
+  const updateThumbnails = async (fileId: string, variants: StoredVariant[], result: ThumbnailsResult) => {
+    const original = variants.find((variant) => {
+      return variant.variant === ORIGINAL;
+    });
+    if (!original) {
+      return;
+    }
+    const names = new Set(
+      variants.map((variant) => {
+        return variant.variant;
+      }),
+    );
+    // Only images have thumbnails: their originals have dimensions
+    const missing =
+      original.width === null
+        ? []
+        : Object.entries(thumbnails).filter(([name]) => {
+            return !names.has(name);
+          });
+    const unneeded = variants.filter((variant) => {
+      return variant.variant !== ORIGINAL && !Object.hasOwn(thumbnails, variant.variant);
+    });
+    if (missing.length === 0 && unneeded.length === 0) {
+      return;
+    }
+
+    const started = performance.now();
+    const fileDirectory = path.join(directory, fileId);
+    const made: StoredVariant[] = [];
+    try {
+      if (missing.length > 0) {
+        const buffer = await fs.readFile(path.join(fileDirectory, ORIGINAL));
+        for (const [name, thumbnail] of missing) {
+          const { variant, contents } = await makeThumbnail(buffer, original.filename, name, thumbnail);
+          await fs.writeFile(path.join(fileDirectory, name), contents);
+          made.push({ ...variant, fileId });
+        }
+      }
+      await db.transaction().execute(async (trx) => {
+        if (made.length > 0) {
+          await trx.insertInto('fileVariants').values(made).execute();
+        }
+        if (unneeded.length > 0) {
+          await trx
+            .deleteFrom('fileVariants')
+            .where(
+              'id',
+              'in',
+              unneeded.map((variant) => {
+                return variant.id;
+              }),
+            )
+            .execute();
+        }
+      });
+    } catch (error) {
+      for (const variant of made) {
+        await fs.rm(path.join(fileDirectory, variant.variant), { force: true });
+      }
+      const message = error instanceof Error ? error.message : String(error);
+      log(
+        `${formatDuration(performance.now() - started)} ${paint('red', '✗')} thumbnails of ${fileId} ${paint('red', `— ${message}`)}`,
+      );
+      console.error(`[tiny] Updating the thumbnails of file ${fileId} failed`, error);
+      return;
+    }
+    // After the rows, as `destroy()`: what's left if this fails is unused contents, not rows without them
+    for (const variant of unneeded) {
+      await fs.rm(path.join(fileDirectory, variant.variant), { force: true });
+    }
+    result.made.push(...made);
+    result.deleted.push(...unneeded);
+
+    const changes = [
+      ...made.map((variant) => {
+        return `made ${describeVariant(variant)}`;
+      }),
+      ...unneeded.map((variant) => {
+        return `deleted ${paint('bold', variant.variant)}`;
+      }),
+    ];
+    log(`${formatDuration(performance.now() - started)}   thumbnails of ${fileId}: ${changes.join(', ')}`);
+  };
+
+  /** See `FilesService.thumbnails()`. */
+  const updateAllThumbnails = async (): Promise<ThumbnailsResult> => {
+    const started = performance.now();
+    const rows = await db
+      .selectFrom('fileVariants')
+      .select(['id', 'fileId', 'variant', 'filename', 'contentType', 'size', 'width', 'height'])
+      .execute();
+    const files = new Map<string, StoredVariant[]>();
+    for (const row of rows) {
+      const variants = files.get(row.fileId);
+      if (variants) {
+        variants.push(row);
+      } else {
+        files.set(row.fileId, [row]);
+      }
+    }
+    const result: ThumbnailsResult = { made: [], deleted: [] };
+    // One at a time: each holds an original image in memory
+    for (const [fileId, variants] of files) {
+      await updateThumbnails(fileId, variants, result);
+    }
+    log(
+      `${formatDuration(performance.now() - started)}   thumbnails of ${files.size} file(s): made ${result.made.length}, deleted ${result.deleted.length}`,
+    );
+    return result;
+  };
+
   const saveBlob = (blob: Blob, filename: string): Promise<StoredFile> => {
     return saveFile(new File([blob], filename, { type: blob.type }));
   };
@@ -526,6 +652,11 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
           : `nothing: ${entries.length} folder(s), none unused`;
       log(`${formatDuration(performance.now() - started)}   swept ${result}`);
       return swept;
+    },
+
+    async thumbnails() {
+      // A query or two per file, on every start, would only bury the log: what it changed is logged
+      return await database.quietly(updateAllThumbnails);
     },
   };
 }

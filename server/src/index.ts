@@ -42,6 +42,7 @@ export {
   type OpenedVariant,
   type StoredFile,
   type StoredVariant,
+  type ThumbnailsResult,
   type WithFile,
 } from './files/index.js';
 export { createId } from './id.js';
@@ -121,6 +122,21 @@ async function tidyFiles(files: FilesService) {
   }
 }
 
+/** Makes the images' missing thumbnails and deletes the ones no longer defined; logs what it did, or that it failed. */
+async function updateThumbnails(files: FilesService) {
+  try {
+    const { made, deleted } = await files.thumbnails();
+    if (made.length > 0) {
+      console.log(`[tiny] Made ${made.length} missing thumbnail(s)`);
+    }
+    if (deleted.length > 0) {
+      console.log(`[tiny] Deleted ${deleted.length} thumbnail(s) no longer defined`);
+    }
+  } catch (error) {
+    console.error('[tiny] Updating thumbnails failed', error);
+  }
+}
+
 /**
  * Opens the database in `directory` (creating it if needed) and runs all pending migrations.
  * Rejects if a migration fails.
@@ -133,6 +149,8 @@ export async function createTinyServer<T extends DB = DB, R extends string = str
   const files = createFiles(database, { ...options, logging: logging.files });
   // Now and an hour after each run ends: starting up doesn't wait for it, and a failure is only logged
   repeat(() => tidyFiles(files), TIDY_EVERY_MINUTES);
+  // Once, as the thumbnails only change with the app: starting up doesn't wait for it either
+  void updateThumbnails(files);
   // `R` names `options.roles`
   const users = createUsers<T, R>(database, { roles: options.roles as readonly R[] | undefined });
   return {
