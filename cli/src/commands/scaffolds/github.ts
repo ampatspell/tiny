@@ -1,5 +1,5 @@
 // Tiny's repository on GitHub, where the scaffolds come from: the playground's files.
-export const REPOSITORY = 'ampatspell/tiny-2';
+export const REPOSITORY = 'ampatspell/tiny';
 const BRANCH = 'main';
 /** The app the scaffolds' files are in, in the repository. */
 const APP = 'playground';

@@ -9,7 +9,7 @@ const ID = 'messages';
 const LABEL = 'To whom it may concern: It is springtime. It is late afternoon.';
 
 /** The photo the site starts with as its background: the sample photo in tiny's repository on GitHub. */
-const BACKGROUND = 'https://raw.githubusercontent.com/ampatspell/tiny-2/main/assets/film-0677-011.jpg';
+const BACKGROUND = 'https://raw.githubusercontent.com/ampatspell/tiny/main/assets/film-0677-011.jpg';
 
 /** Stores the sample photo as a file, resolving to its id; `null` if it can't be loaded (logged). */
 const saveBackground = async () => {
