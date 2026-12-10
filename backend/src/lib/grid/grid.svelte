@@ -59,9 +59,18 @@
 
   let size = $derived(context.size);
 
+  // Dragging an unselected model selects it, like Finder
+  let onDragStart = (model: T) => {
+    if (!selector.isSelected(model)) {
+      selector.select(model);
+    }
+  };
+
   let sortable = createGridSortable<T>({
     models: getter(() => models),
+    selection: getter(() => selection),
     isEnabled: getter(() => !busy.isBusy),
+    onDragStart,
     onReorder: getter(() => onReorder),
   });
 

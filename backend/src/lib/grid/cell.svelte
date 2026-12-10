@@ -22,6 +22,15 @@
 
   let attachment = $derived(sortable.sortable(model, () => index));
 
+  // The number of models dragged with this one, when there's more than one
+  let count = $derived.by(() => {
+    const count = sortable.countFor(model);
+    if (count > 1) {
+      return count;
+    }
+    return undefined;
+  });
+
   let onclick = (e: MouseEvent) => {
     e.stopPropagation();
     _onClick?.(model, e);
@@ -53,6 +62,9 @@
   {@attach attachment}
 >
   {@render children()}
+  {#if count}
+    <div class="count">{count}</div>
+  {/if}
 </div>
 
 <style lang="scss">
@@ -61,5 +73,22 @@
     flex-direction: column;
     width: var(--width);
     height: var(--height);
+    position: relative;
+    > .count {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--tiny-accent-color-2);
+      color: var(--tiny-white-color);
+      font-size: var(--tiny-font-size-small);
+      pointer-events: none;
+    }
   }
 </style>

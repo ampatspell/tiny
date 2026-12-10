@@ -6,6 +6,7 @@ import {
   PointerSensor,
   type DragEndEvent,
   type DragOverEvent,
+  type DragStartEvent,
 } from '@dnd-kit/dom';
 import { Sortable } from '@dnd-kit/dom/sortable';
 import { move } from '@dnd-kit/helpers';
@@ -15,7 +16,11 @@ import { getter, guidFor, options, type OptionsInput } from '../utils/options.sv
 
 export type GridSortableOptions<T> = {
   models: T[];
+  /** Dragging a selected model drags all of them. */
+  selection: T[];
   isEnabled: boolean;
+  /** A drag started with `model`, after the group was taken from the selection. */
+  onDragStart?: (model: T) => void;
   onReorder?: (models: T[]) => void;
 };
 
@@ -24,6 +29,9 @@ export type GridSortableOptions<T> = {
  *
  * Svelte owns the DOM order: the sortables are made without dnd-kit's `OptimisticSortingPlugin`, which moves elements
  * itself, and the order while dragging is kept in `order` for the grid to render.
+ *
+ * Dragging a selected model drags the selection as a group: dnd-kit drags the one cell, the others are taken out of
+ * the order while dragging, and are put back next to it, in their order, on drop.
  */
 export const createGridSortable = <T extends object>(_opts: OptionsInput<GridSortableOptions<T>>) => {
   const opts = options(_opts);
@@ -35,9 +43,13 @@ export const createGridSortable = <T extends object>(_opts: OptionsInput<GridSor
     return guidFor(model);
   };
 
-  // Ids in their order while dragging, undefined otherwise
+  // Ids in their order while dragging, without the group's other models; undefined otherwise
   let order = $state<string[]>();
   let byId: Record<string, T> = {};
+
+  // The model dnd-kit drags, and the models dragged with it, in their order
+  let dragged = $state.raw<T>();
+  let group = $state.raw<T[]>([]);
 
   const ordered = $derived.by(() => {
     if (order) {
@@ -75,26 +87,52 @@ export const createGridSortable = <T extends object>(_opts: OptionsInput<GridSor
     },
   });
 
-  const onDragStart = () => {
+  const groupFor = (model: T) => {
+    const selection = opts.selection;
+    if (selection.length > 1 && selection.includes(model)) {
+      return models.filter((curr) => selection.includes(curr));
+    }
+    return [model];
+  };
+
+  const onDragStart = (event: DragStartEvent) => {
+    const { source } = event.operation;
     byId = Object.fromEntries(models.map((model) => [idFor(model), model]));
-    order = models.map(idFor);
+    const model = source ? byId[String(source.id)] : undefined;
+    if (!model) {
+      return;
+    }
+    dragged = model;
+    group = groupFor(model);
+    order = models.filter((curr) => curr === model || !group.includes(curr)).map(idFor);
+    opts.onDragStart?.(model);
   };
 
   const onDragOver = (event: DragOverEvent) => {
-    if (order) {
+    const { target } = event.operation;
+    // A cell taken out of the order can still be the target, until it's gone
+    if (order && target && order.includes(String(target.id))) {
       order = move(order, event);
     }
   };
 
   const onDragEnd = (event: DragEndEvent) => {
-    if (order && !event.canceled) {
-      const reordered = ordered;
+    if (order && dragged && !event.canceled) {
+      const id = idFor(dragged);
+      const reordered = order.flatMap((curr) => {
+        if (curr === id) {
+          return group;
+        }
+        return [byId[curr]];
+      });
       const isChanged = reordered.some((model, idx) => model !== models[idx]);
       if (isChanged) {
         onReorder?.(reordered);
       }
     }
     order = undefined;
+    dragged = undefined;
+    group = [];
   };
 
   const cancel = [
@@ -140,8 +178,17 @@ export const createGridSortable = <T extends object>(_opts: OptionsInput<GridSor
     };
   };
 
+  /** How many models are dragged with `model`, while it's the one dragged. */
+  const countFor = (model: T) => {
+    if (model === dragged) {
+      return group.length;
+    }
+    return 0;
+  };
+
   return options({
     ordered: getter(() => ordered),
+    countFor,
     isDragging: getter(() => isDragging),
     isEnabled: getter(() => isEnabled),
     sortable,
