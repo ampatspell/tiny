@@ -2,7 +2,7 @@ import { ResourceEditor } from '@tiny/backend/resources/editor.svelte';
 import type { ResourceEditorData } from '@tiny/backend/resources/define';
 import { files } from '@tiny/backend/files.svelte';
 import { getter } from '@tiny/backend/utils/options.svelte';
-import Edit from './edit.svelte';
+import Page from './page.svelte';
 import { FilesGridLayout } from '@tiny/backend/files-grid/layout.svelte';
 import { createGallery, deleteGallery, saveGallery, type Gallery } from './galleries.remote';
 import { notBlank, optionalPermalink } from '@tiny/backend/fields/models/validator.svelte';
@@ -25,7 +25,7 @@ type GalleryValues = ReturnType<typeof transform>;
 
 export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
   protected readonly transform = transform;
-  readonly component = Edit;
+  readonly component = Page;
   readonly title = $derived(this.data.name);
 
   readonly fields = this.define(({ string, array }) => {

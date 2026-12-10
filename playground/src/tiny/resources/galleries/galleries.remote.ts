@@ -2,87 +2,56 @@ import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
 import { hasKeys } from '@tiny/backend/utils/object';
-import {
-  arrayChanges,
-  createId,
-  getDatabase,
-  getFiles,
-  handleArrayChanges,
-  type ExpressionBuilder,
-  type OperandExpression,
-  type SqlBool,
-} from '@tiny/backend/server';
-import type { DB } from '../../database';
+import { arrayChanges, createId, getDatabase, getFiles, handleArrayChanges } from '@tiny/backend/server';
 import { ErrorCode } from '@tiny/backend/errors';
 
-/** A gallery in the sidebar's list. */
-export type GallerySummary = {
-  id: string;
-  name: string;
-  permalink: string;
-};
-
-/** All galleries, for the sidebar. */
-export const getGalleries = query(async (): Promise<GallerySummary[]> => {
+export const getGalleriesList = query(async () => {
   return await getDatabase().selectFrom('galleries').select(['id', 'name', 'permalink']).orderBy('name').execute();
 });
 
-const getGalleryBy = async (where: (b: ExpressionBuilder<DB, 'galleries'>) => OperandExpression<SqlBool>) => {
+export type GallerySummary = Awaited<ReturnType<typeof getGalleriesList>>[number];
+
+const getGalleryBy = async (column: 'id' | 'permalink', value: string) => {
   const db = getDatabase();
-  const gallery = await db.selectFrom('galleries').where(where).selectAll().executeTakeFirst();
+  const gallery = await db.selectFrom('galleries').where(column, '=', value).selectAll().executeTakeFirst();
   if (!gallery) {
-    return;
+    error(404, 'Not found', { code: ErrorCode.notFound });
   }
   const galleryFiles = await db
     .selectFrom('galleryFiles')
-    .where('galleryId', '==', gallery.id)
+    .where('galleryId', '=', gallery.id)
     .selectAll()
     .orderBy('position')
     .execute();
   return { ...gallery, files: await getFiles().attach(galleryFiles, 'fileId') };
 };
 
-export type Gallery = NonNullable<Awaited<ReturnType<typeof getGalleryBy>>>;
+export type Gallery = Awaited<ReturnType<typeof getGalleryBy>>;
 
-/** A gallery by its id, with its files, for its editor. */
 export const getGallery = query(v.string(), async (id) => {
-  const gallery = await getGalleryBy((where) => where('id', '==', id));
-  if (!gallery) {
-    error(404, 'Not found', { code: ErrorCode.notFound });
-  }
-  return gallery;
+  return await getGalleryBy('id', id);
 });
 
-/** A gallery by its permalink, with its files in order, for its public page. */
-export const getPublicGallery = query(v.string(), async (permalink) => {
-  const gallery = await getGalleryBy((where) => where('permalink', '==', permalink));
-  if (!gallery) {
-    error(404, 'Not found', { code: ErrorCode.notFound });
-  }
-  return gallery;
+export const getGalleryByPermalink = query(v.string(), async (permalink) => {
+  return await getGalleryBy('permalink', permalink);
 });
 
-/** Creates a gallery, refreshes the list, and returns its id. */
 export const createGallery = command(
   v.object({
     name: v.string(),
     permalink: v.string(),
   }),
-  async (values): Promise<string> => {
+  async (values) => {
     const id = createId();
     await getDatabase()
       .insertInto('galleries')
       .values({ ...values, id })
       .execute();
-    await getGalleries().refresh();
+    getGalleriesList().refresh();
     return id;
   },
 );
 
-/**
- * Saves a gallery's changed fields and its files' changes (their files already uploaded), and refreshes it and the
- * list. The files it no longer has are deleted with the server's unused files.
- */
 export const saveGallery = command(
   v.object({
     id: v.string(),
@@ -126,13 +95,17 @@ export const saveGallery = command(
           },
         });
       });
-    await Promise.all([getGallery(id).refresh(), getGalleries().refresh()]);
+    getGallery(id).refresh();
+    getGalleriesList().refresh();
   },
 );
 
-/** Deletes a gallery, and refreshes the list. Its files are deleted with the server's unused files. */
-export const deleteGallery = command(v.object({ id: v.string() }), async ({ id }) => {
-  // Its `galleryFiles` go with it (`on delete cascade`)
-  await getDatabase().deleteFrom('galleries').where('id', '=', id).execute();
-  await getGalleries().refresh();
-});
+export const deleteGallery = command(
+  v.object({
+    id: v.string(),
+  }),
+  async ({ id }) => {
+    await getDatabase().deleteFrom('galleries').where('id', '=', id).execute();
+    getGalleriesList().refresh();
+  },
+);

@@ -1,10 +1,10 @@
 <script lang="ts">
   import { page } from '$app/state';
   import { files } from '@tiny/backend/files.svelte';
-  import { getPublicGallery } from '#tiny/resources/galleries/galleries.remote.js';
+  import { getGalleryByPermalink } from '#tiny/resources/galleries/galleries.remote.js';
 
   let permalink = $derived(page.params.permalink!);
-  let gallery = $derived(await getPublicGallery(permalink));
+  let gallery = $derived(await getGalleryByPermalink(permalink));
   let name = $derived(gallery.name);
 
   // The app's preview variant, `small` (thumbnails.ts)

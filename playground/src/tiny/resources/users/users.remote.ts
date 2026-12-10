@@ -7,31 +7,23 @@ import { ErrorCode } from '@tiny/backend/errors';
 
 type Role = Tiny.Role;
 
-/** A role: any string from the client (a dropdown field's value), checked to be one of the app's. */
 const RoleSchema = v.pipe(v.string(), v.picklist(roles));
 
-/** A user in the sidebar's list. */
-export type UserSummary = {
-  id: string;
-  email: string;
-  role: Role;
-};
-
-/** All users, for the sidebar. Admins only, as all of these. */
-export const getUserList = query(async (): Promise<UserSummary[]> => {
-  await assertRole('admin');
-  const users = await getUsers().listUsers();
-  return users.map(({ id, email, role }) => {
-    return { id, email, role };
-  });
-});
-
-/** A user, as their editor edits them. */
 export type User = {
   id: string;
   email: string;
   role: Role;
 };
+
+const toUser = ({ id, email, role }: User): User => {
+  return { id, email, role };
+};
+
+export const getUserList = query(async (): Promise<User[]> => {
+  await assertRole('admin');
+  const users = await getUsers().listUsers();
+  return users.map(toUser);
+});
 
 /** A user by its id, for its editor. */
 export const getUser = query(v.string(), async (id): Promise<User> => {
@@ -40,7 +32,7 @@ export const getUser = query(v.string(), async (id): Promise<User> => {
   if (!user) {
     error(404, 'Not found', { code: ErrorCode.notFound });
   }
-  return { id: user.id, email: user.email, role: user.role };
+  return toUser(user);
 });
 
 /** Runs `cb`, turning an email that is already used into a 409. */
@@ -62,15 +54,15 @@ export const createUser = command(
     password: v.pipe(v.string(), v.nonEmpty()),
     role: RoleSchema,
   }),
-  async (values): Promise<string> => {
+  async (values) => {
     await assertRole('admin');
     const user = await withEmailTaken(() => getUsers().addUser(values));
-    await getUserList().refresh();
+    getUserList().refresh();
     return user.id;
   },
 );
 
-/** Changes a user's email or password, and refreshes it and the list. */
+/** Changes a user's email, password or role, and refreshes it and the list. */
 export const saveUser = command(
   v.object({
     id: v.string(),
@@ -81,7 +73,8 @@ export const saveUser = command(
   async ({ id, ...changes }) => {
     await assertRole('admin');
     await withEmailTaken(() => getUsers().updateUser(id, changes));
-    await Promise.all([getUser(id).refresh(), getUserList().refresh()]);
+    getUser(id).refresh();
+    getUserList().refresh();
   },
 );
 
@@ -89,5 +82,5 @@ export const saveUser = command(
 export const deleteUser = command(v.object({ id: v.string() }), async ({ id }) => {
   await assertRole('admin');
   await getUsers().deleteUser(id);
-  await getUserList().refresh();
+  getUserList().refresh();
 });

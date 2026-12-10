@@ -1,8 +1,8 @@
 <script lang="ts">
   import Label from '@tiny/backend/list/item/label.svelte';
-  import type { UserSummary } from './users.remote';
+  import type { User } from './users.remote';
 
-  let { item }: { item: UserSummary } = $props();
+  let { item }: { item: User } = $props();
   let label = $derived(item.email);
   let description = $derived(item.role);
 </script>

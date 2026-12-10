@@ -3,7 +3,7 @@ import TablerBalloon from '@tiny/backend/icons/tabler--balloon.svelte';
 import TablerPhoto from '@tiny/backend/icons/tabler--photo.svelte';
 import TablerUser from '@tiny/backend/icons/tabler--user.svelte';
 import { GalleryEdit } from './resources/galleries/editor.svelte';
-import { getGalleries, getGallery } from './resources/galleries/galleries.remote';
+import { getGalleriesList, getGallery } from './resources/galleries/galleries.remote';
 import GalleryItem from './resources/galleries/item.svelte';
 import { MessagesEdit } from './resources/messages/editor.svelte';
 import { getMessage } from './resources/messages/messages.remote';
@@ -22,7 +22,7 @@ export default defineResources(({ list, single }) => [
   list('galleries', {
     icon: TablerPhoto,
     list: {
-      load: getGalleries,
+      load: getGalleriesList,
       component: GalleryItem,
     },
     edit: {

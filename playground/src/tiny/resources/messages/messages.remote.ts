@@ -51,7 +51,7 @@ export const saveMessage = command(
   async (changes) => {
     if (hasKeys(changes)) {
       await getDatabase().updateTable('messages').set(changes).where('id', '=', ID).execute();
-      await getMessage().refresh();
+      getMessage().refresh();
     }
   },
 );
