@@ -36,6 +36,17 @@ export type AuthService = ServerAuthService<Tiny.Role>;
 export type Session = ServerSession<Tiny.Role>;
 export type { SignInOptions } from '@tiny/server';
 
+/** The signed-in user, and asserts on them for a remote function: who is signed in, their role, their id. */
+export {
+  AUTH_COOKIE,
+  assertId,
+  assertRole,
+  assertUser,
+  getSignedInUser,
+  ROLE_CHANGED,
+  type AssertResult,
+} from './auth';
+
 /** An array field's changes: their schema for a remote function, and a handler for each. */
 export { arrayChanges, handleArrayChanges, type ArrayChange, type ArrayChangesHandler } from './array';
 

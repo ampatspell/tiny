@@ -17,6 +17,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./auth.remote": {
+      "types": "./dist/auth.remote.d.ts",
+      "default": "./dist/auth.remote.js"
+    },
     "./backend/backend.svelte": {
       "types": "./dist/backend/backend.svelte.d.ts",
       "svelte": "./dist/backend/backend.svelte"
@@ -604,6 +608,10 @@
     "./server/array": {
       "types": "./dist/server/array.d.ts",
       "default": "./dist/server/array.js"
+    },
+    "./server/auth": {
+      "types": "./dist/server/auth.d.ts",
+      "default": "./dist/server/auth.js"
     },
     "./split-view.svelte": {
       "types": "./dist/split-view.svelte.d.ts",

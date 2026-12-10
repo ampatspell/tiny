@@ -14,6 +14,7 @@ export {
   type AuthService,
   type Session,
   type SignInOptions,
+  type VerifiedToken,
 } from './auth/index.js';
 export {
   addMigration,

@@ -33,10 +33,20 @@ export interface SignInOptions {
 /** A signed-in user and their token. `R`: the app's roles. */
 export interface Session<R extends string = string> {
   user: User<R>;
-  /** The JWT: the user's id as its `sub`. */
+  /**
+   * The JWT: the user's id as its `sub` and their role as its `role`, as they were when it was made. `verify` reads the
+   * user as they are now.
+   */
   token: string;
   /** When `token` stops being valid. */
   expires: Date;
+}
+
+/** A valid token's user, as they are now, and the role it was made with. `R`: the app's roles. */
+export interface VerifiedToken<R extends string = string> {
+  user: User<R>;
+  /** The role the token was made with: `user`'s then, which may not be theirs now. */
+  role: string | undefined;
 }
 
 /** `R`: the app's roles. */
@@ -52,6 +62,11 @@ export interface AuthService<R extends string = string> {
   signOut(token: string): Promise<void>;
   /** The user `token` is for, if it is valid and they still exist; else `undefined`. */
   verify(token: string): Promise<User<R> | undefined>;
+  /**
+   * As `verify`, with the role `token` was made with too (`undefined` for a token made without one), which may no
+   * longer be the user's.
+   */
+  verifyToken(token: string): Promise<VerifiedToken<R> | undefined>;
   /**
    * Signs the user `token` is for in again: a new token, valid from now, if `token` is valid and they still exist;
    * else `undefined`.
@@ -80,7 +95,7 @@ export function createAuth<R extends string>(users: UsersService<R>, options: Au
 
   const createSession = async (user: User<R>): Promise<Session<R>> => {
     const expires = new Date(Date.now() + EXPIRES_IN_DAYS * 24 * 60 * 60 * 1000);
-    const token = await new SignJWT()
+    const token = await new SignJWT({ role: user.role })
       .setProtectedHeader({ alg: ALGORITHM })
       .setIssuer(ISSUER)
       .setSubject(user.id)
@@ -90,19 +105,28 @@ export function createAuth<R extends string>(users: UsersService<R>, options: Au
     return { user, token, expires };
   };
 
-  const verify = async (token: string) => {
-    let subject;
+  const verifyToken = async (token: string): Promise<VerifiedToken<R> | undefined> => {
+    let payload;
     try {
-      const { payload } = await jwtVerify(token, secret, { algorithms: [ALGORITHM], issuer: ISSUER });
-      subject = payload.sub;
+      ({ payload } = await jwtVerify(token, secret, { algorithms: [ALGORITHM], issuer: ISSUER }));
     } catch {
       // Expired, tampered with, or not a token
       return undefined;
     }
-    if (!subject) {
+    if (!payload.sub) {
       return undefined;
     }
-    return users.getUser(subject);
+    const user = await users.getUser(payload.sub);
+    if (!user) {
+      return undefined;
+    }
+    const role = typeof payload.role === 'string' ? payload.role : undefined;
+    return { user, role };
+  };
+
+  const verify = async (token: string) => {
+    const verified = await verifyToken(token);
+    return verified?.user;
   };
 
   return {
@@ -124,6 +148,8 @@ export function createAuth<R extends string>(users: UsersService<R>, options: Au
     },
 
     verify,
+
+    verifyToken,
 
     async renew(token) {
       const user = await verify(token);

@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
-import { EmailTakenError, getUsers } from '@tiny/backend/server';
+import { assertRole, EmailTakenError, getUsers } from '@tiny/backend/server';
 import roles from '../../roles';
 
 type Role = Tiny.Role;
@@ -16,8 +16,9 @@ export type UserSummary = {
   role: Role;
 };
 
-/** All users, for the sidebar. */
+/** All users, for the sidebar. Admins only, as all of these. */
 export const getUserList = query(async (): Promise<UserSummary[]> => {
+  await assertRole('admin');
   const users = await getUsers().listUsers();
   return users.map(({ id, email, role }) => {
     return { id, email, role };
@@ -33,6 +34,7 @@ export type User = {
 
 /** A user by its id, for its editor. */
 export const getUser = query(v.string(), async (id): Promise<User> => {
+  await assertRole('admin');
   const user = await getUsers().getUser(id);
   if (!user) {
     error(404, 'Not found');
@@ -60,6 +62,7 @@ export const createUser = command(
     role: RoleSchema,
   }),
   async (values): Promise<string> => {
+    await assertRole('admin');
     const user = await withEmailTaken(() => getUsers().addUser(values));
     await getUserList().refresh();
     return user.id;
@@ -75,6 +78,7 @@ export const saveUser = command(
     role: v.optional(RoleSchema),
   }),
   async ({ id, ...changes }) => {
+    await assertRole('admin');
     await withEmailTaken(() => getUsers().updateUser(id, changes));
     await Promise.all([getUser(id).refresh(), getUserList().refresh()]);
   },
@@ -82,6 +86,7 @@ export const saveUser = command(
 
 /** Deletes a user, and refreshes the list. */
 export const deleteUser = command(v.object({ id: v.string() }), async ({ id }) => {
+  await assertRole('admin');
   await getUsers().deleteUser(id);
   await getUserList().refresh();
 });
