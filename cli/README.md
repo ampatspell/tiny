@@ -27,6 +27,9 @@ In this repository, run it in the playground with `npm run tiny -w playground`.
 
 Adds what the app doesn't have yet, and rewrites the generated files:
 
+- `vite.config`: `tiny()` in its plugins, and in `sveltekit({ … })` remote functions and `await` in components, if
+  they aren't set; and `@sveltejs/adapter-node` if no adapter is, or `@sveltejs/adapter-auto` (`sv create`'s). It warns
+  of what it can't check, such as an option set to `false`, and if the app doesn't depend on adapter-node yet;
 - `package.json`: the `#tiny/*` import of `src/tiny`;
 - `.gitignore`: `.tiny`, if the app has a `.gitignore`;
 - `src/tiny/database.ts`, `thumbnails.ts`, `roles.ts`, `validate.ts`;

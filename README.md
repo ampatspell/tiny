@@ -55,28 +55,30 @@ Run from the repository root:
 
 ## Using tiny in an app
 
-1. Add the plugin and turn on the two Svelte flags the backend needs, in `vite.config.ts`:
-
-   ```ts
-   import adapter from '@sveltejs/adapter-node';
-   import { sveltekit } from '@sveltejs/kit/vite';
-   import { tiny } from '@tiny/vite';
-   import { defineConfig } from 'vite';
-
-   export default defineConfig({
-     plugins: [
-       tiny(),
-       sveltekit({
-         adapter: adapter(),
-         experimental: { remoteFunctions: true },
-         compilerOptions: { experimental: { async: true } },
-       }),
-     ],
-   });
-   ```
-
-2. Run `npx tiny bootstrap` to add tiny's files to `src/tiny/`.
+1. In a SvelteKit app, install `@tiny/vite`, `@tiny/backend`, `@tiny/cli` and `@sveltejs/adapter-node`.
+2. Run `npx tiny bootstrap`. It adds `tiny()` to `vite.config.ts`, with the options the backend needs and
+   adapter-node, and adds tiny's files to `src/tiny/`.
 3. Add content with `npx tiny scaffolds`, or write your own resources (see [backend](backend/README.md)).
+
+`vite.config.ts` then looks like this:
+
+```ts
+import adapter from '@sveltejs/adapter-node';
+import { sveltekit } from '@sveltejs/kit/vite';
+import { tiny } from '@tiny/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [
+    tiny(),
+    sveltekit({
+      adapter: adapter(),
+      experimental: { remoteFunctions: true },
+      compilerOptions: { experimental: { async: true } },
+    }),
+  ],
+});
+```
 
 What the app keeps in `src/tiny/` is described in the [playground's README](playground/README.md).
 

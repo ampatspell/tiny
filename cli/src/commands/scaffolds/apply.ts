@@ -1,13 +1,13 @@
 // Applying a scaffold to the app: its files, migrations, registration and thumbnails.
-import { cancel, confirm, isCancel, log } from '@clack/prompts';
+import { confirm, log } from '@clack/prompts';
 import fs from 'node:fs';
 import path from 'node:path';
+import { keptAppFile, hasAppFile, readAppFile, writeAppFile } from '../../files.js';
+import { RESOURCES_FILE, THUMBNAILS_FILE } from '../../paths.js';
+import { orExit } from '../../prompts.js';
 import { loadFile } from './github.js';
-import { addRegistration, createResources, extractRegistration, isRegistered, RESOURCES_FILE } from './register.js';
+import { addRegistration, createResources, extractRegistration, isRegistered } from './register.js';
 import type { Scaffold } from './schema.js';
-
-/** Where the app's thumbnails are defined. */
-const THUMBNAILS_FILE = 'src/tiny/thumbnails.ts';
 
 /** `<timestamp>_<description>.ts`, as `tiny migration` names them. */
 const MIGRATION = /^(\d{14})_(.+\.ts)$/;
@@ -17,26 +17,16 @@ const shouldOverwrite = async (file: string) => {
   if (!process.stdin.isTTY) {
     return false;
   }
-  const answer = await confirm({ message: `Overwrite ${file}?`, initialValue: false });
-  if (isCancel(answer)) {
-    cancel('Cancelled');
-    process.exit(0);
-  }
-  return answer;
+  return orExit(await confirm({ message: `Overwrite ${file}?`, initialValue: false }));
 };
 
 /** Writes the playground's `file` into the app at `root`, asking before it overwrites one the app has. */
 const copyFile = async (root: string, file: string) => {
-  const target = path.join(root, file);
-  const exists = fs.existsSync(target);
-  if (exists && !(await shouldOverwrite(file))) {
-    log.step(`Kept ${file}`);
+  if (hasAppFile(root, file) && !(await shouldOverwrite(file))) {
+    keptAppFile(file);
     return;
   }
-  const content = await loadFile(file);
-  fs.mkdirSync(path.dirname(target), { recursive: true });
-  fs.writeFileSync(target, content);
-  log.step(`${exists ? 'Replaced' : 'Created'} ${file}`);
+  writeAppFile(root, file, await loadFile(file), { updated: 'Replaced' });
 };
 
 /** A migration timestamp, as `tiny migration`'s: `date` in UTC, to the second. */
@@ -63,30 +53,24 @@ const copyMigrations = async (root: string, files: string[]) => {
         })
       : undefined;
     if (existing) {
-      log.step(`Kept ${path.join(directory, existing)}`);
+      keptAppFile(path.join(directory, existing));
       continue;
     }
-    const content = await loadFile(file);
     const name = path.join(directory, `${timestamp(new Date(now + index * 1000))}_${description}`);
-    fs.mkdirSync(path.join(root, directory), { recursive: true });
-    fs.writeFileSync(path.join(root, name), content);
-    log.step(`Created ${name}`);
+    writeAppFile(root, name, await loadFile(file));
   }
 };
 
 /** Registers the scaffold `name` in the app's `resources.ts`, as the playground's does; creates it if there is none. */
 const register = async (root: string, name: string, scaffold: Scaffold) => {
-  const target = path.join(root, RESOURCES_FILE);
-  const exists = fs.existsSync(target);
-  const current = exists ? fs.readFileSync(target, 'utf8') : undefined;
+  const current = readAppFile(root, RESOURCES_FILE);
   if (current !== undefined && isRegistered(current, name)) {
-    log.step(`Kept ${RESOURCES_FILE}: it registers ${name}`);
+    keptAppFile(RESOURCES_FILE, `: it registers ${name}`);
     return;
   }
   const registration = extractRegistration(await loadFile(RESOURCES_FILE), name, scaffold);
   const content = current === undefined ? createResources(registration) : addRegistration(current, registration);
-  fs.writeFileSync(target, content);
-  log.step(`${exists ? 'Updated' : 'Created'} ${RESOURCES_FILE}: registers ${name}`);
+  writeAppFile(root, RESOURCES_FILE, content, { note: `: registers ${name}` });
 };
 
 /** Warns of the thumbnails the scaffold uses that the app's `thumbnails.ts` doesn't seem to define. */
@@ -94,8 +78,7 @@ const checkThumbnails = (root: string, { thumbnails }: Scaffold) => {
   if (thumbnails.length === 0) {
     return;
   }
-  const target = path.join(root, THUMBNAILS_FILE);
-  const source = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';
+  const source = readAppFile(root, THUMBNAILS_FILE) ?? '';
   const missing = thumbnails.filter((name) => {
     return !new RegExp(`\\b${name}\\s*:`).test(source);
   });

@@ -4,9 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { ViteDevServer } from 'vite';
 import { openAppDatabase, withApp } from '../app.js';
-
-/** Where `tiny types` writes the app's types, in the app. */
-const TYPES_FILE = 'src/tiny/database.ts';
+import { DATABASE_FILE } from '../paths.js';
 /**
  * The server's types (generated in `@tiny/server`, re-exported by `@tiny/backend`, a dependency
  * of apps); the app's extend them.
@@ -34,7 +32,7 @@ export async function writeAppTypes(vite: ViteDevServer) {
   } finally {
     await database.close();
   }
-  const out = path.join(vite.config.root, TYPES_FILE);
+  const out = path.join(vite.config.root, DATABASE_FILE);
   fs.writeFileSync(out, code);
   return out;
 }

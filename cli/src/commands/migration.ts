@@ -1,10 +1,9 @@
-import { cancel, isCancel, outro, text } from '@clack/prompts';
+import { outro, text } from '@clack/prompts';
 import { addMigration } from '@tiny/server';
 import path from 'node:path';
 import { withApp } from '../app.js';
-
-/** Where the app's migrations live (`@tiny/vite` bundles them), in the app. */
-const MIGRATIONS_DIR = 'src/tiny/migrations';
+import { MIGRATIONS_DIR } from '../paths.js';
+import { orExit } from '../prompts.js';
 
 /**
  * Adds an app migration, `src/tiny/migrations/<timestamp>_<description>.ts`: the description
@@ -13,12 +12,7 @@ const MIGRATIONS_DIR = 'src/tiny/migrations';
 export async function migration(args: string[]) {
   let description = args.join(' ');
   if (!description && process.stdin.isTTY) {
-    const answer = await text({ message: 'Description', placeholder: 'create posts' });
-    if (isCancel(answer)) {
-      cancel('Cancelled');
-      process.exit(0);
-    }
-    description = answer;
+    description = orExit(await text({ message: 'Description', placeholder: 'create posts' }));
   }
   if (!description.trim()) {
     throw new Error('A description is required: tiny migration <description>');

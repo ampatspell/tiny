@@ -30,6 +30,8 @@ export const commands: Record<string, Command> = {
     description:
       "Adds tiny's defaults the app doesn't have yet, and rewrites the generated ones; then runs the pending\n" +
       "migrations and writes the app's tables' types (as `tiny migrate` and `tiny types`). Safe to rerun.\n" +
+      '- vite.config: `tiny()`, remote functions and `await` in components if not set, and adapter-node if no\n' +
+      '  adapter is (or adapter-auto)\n' +
       '- package.json: the `#tiny/*` import of src/tiny\n' +
       "- .gitignore: the app's data (.tiny), if the app has a .gitignore\n" +
       "- src/tiny/database.ts: the app's tables' types (only the server's until `tiny types`)\n" +

@@ -1,7 +1,8 @@
-import { cancel, confirm, isCancel, log, outro } from '@clack/prompts';
+import { confirm, log, outro } from '@clack/prompts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { databaseDirectory, withApp } from '../app.js';
+import { exitCancelled, orExit } from '../prompts.js';
 
 /**
  * Deletes the app's data, its `.tiny` directory (the database included), once confirmed: asked for, or
@@ -20,13 +21,14 @@ export async function purge(args: string[]) {
     if (!process.stdin.isTTY) {
       throw new Error(`Not deleting ${relative} without a confirmation: tiny purge --yes`);
     }
-    const answer = await confirm({
-      message: `Delete ${relative} and all of the app's data in it?`,
-      initialValue: false,
-    });
-    if (isCancel(answer) || !answer) {
-      cancel('Cancelled');
-      process.exit(0);
+    const answer = orExit(
+      await confirm({
+        message: `Delete ${relative} and all of the app's data in it?`,
+        initialValue: false,
+      }),
+    );
+    if (!answer) {
+      exitCancelled();
     }
   }
 

@@ -1,6 +1,7 @@
-import { cancel, isCancel, log, outro, select, spinner } from '@clack/prompts';
+import { log, outro, select, spinner } from '@clack/prompts';
 import path from 'node:path';
 import { withApp } from '../../app.js';
+import { orExit } from '../../prompts.js';
 import { writeAppTypes } from '../types.js';
 import { applyScaffold } from './apply.js';
 import { REPOSITORY } from './github.js';
@@ -28,18 +29,15 @@ const chooseScaffold = async (list: Scaffolds, name: string | undefined) => {
     }
     return name;
   }
-  const choice = await select({
-    message: 'Pick a scaffold',
-    options: Object.entries(list).map(([value, { label }]) => {
-      return { value, label, hint: value };
+  return orExit(
+    await select({
+      message: 'Pick a scaffold',
+      options: Object.entries(list).map(([value, { label }]) => {
+        return { value, label, hint: value };
+      }),
+      showInstructions: false,
     }),
-    showInstructions: false,
-  });
-  if (isCancel(choice)) {
-    cancel('Cancelled');
-    process.exit(0);
-  }
-  return choice;
+  );
 };
 
 /**

@@ -1,8 +1,9 @@
+import { ROLES_FILE } from '../../paths.js';
 import { fileStep } from './step.js';
 
 /** The app's roles, an example: `@tiny/vite` loads its default export. */
 export const roles = fileStep({
-  file: 'src/tiny/roles.ts',
+  file: ROLES_FILE,
   mode: 'create',
   content: [
     "import { defineRoles } from '@tiny/backend/roles';",

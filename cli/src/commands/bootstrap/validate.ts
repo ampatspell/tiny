@@ -1,8 +1,9 @@
+import { VALIDATE_FILE } from '../../paths.js';
 import { fileStep } from './step.js';
 
 /** Who may see which pages, the backend's default: `@tiny/vite` loads its default export. */
 export const validate = fileStep({
-  file: 'src/tiny/validate.ts',
+  file: VALIDATE_FILE,
   mode: 'create',
   content: [
     "import { defineValidate } from '@tiny/backend/validate';",

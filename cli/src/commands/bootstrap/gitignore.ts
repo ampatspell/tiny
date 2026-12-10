@@ -1,10 +1,7 @@
 import { log } from '@clack/prompts';
-import fs from 'node:fs';
-import path from 'node:path';
+import { readAppFile, writeAppFile } from '../../files.js';
+import { DATA_DIR, GITIGNORE_FILE } from '../../paths.js';
 import type { BootstrapStep } from './step.js';
-
-/** The app's data directory (`createTiny()`'s database and files), kept out of git. */
-const ENTRY = '.tiny';
 
 /** The lines that already ignore it: `.tiny`, `/.tiny`, `.tiny/` or `/.tiny/`. */
 const IGNORED = /^\/?\.tiny\/?\s*$/m;
@@ -12,17 +9,16 @@ const IGNORED = /^\/?\.tiny\/?\s*$/m;
 /** Adds `.tiny` to the app's `.gitignore`, if it has one and doesn't ignore it yet. */
 export const gitignore: BootstrapStep = {
   run: (root) => {
-    const file = path.join(root, '.gitignore');
-    if (!fs.existsSync(file)) {
+    const content = readAppFile(root, GITIGNORE_FILE);
+    if (content === undefined) {
       return;
     }
-    const content = fs.readFileSync(file, 'utf8');
     if (IGNORED.test(content)) {
-      log.step(`Kept ${ENTRY} in .gitignore`);
+      log.step(`Kept ${DATA_DIR} in ${GITIGNORE_FILE}`);
       return;
     }
     const separator = content && !content.endsWith('\n') ? '\n' : '';
-    fs.writeFileSync(file, `${content}${separator}${ENTRY}\n`);
-    log.step(`Added ${ENTRY} to .gitignore`);
+    writeAppFile(root, GITIGNORE_FILE, `${content}${separator}${DATA_DIR}\n`, { log: false });
+    log.step(`Added ${DATA_DIR} to ${GITIGNORE_FILE}`);
   },
 };

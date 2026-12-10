@@ -1,8 +1,9 @@
+import { THUMBNAILS_FILE } from '../../paths.js';
 import { fileStep } from './step.js';
 
 /** The app's thumbnails, an example: `@tiny/vite` loads its default export. */
 export const thumbnails = fileStep({
-  file: 'src/tiny/thumbnails.ts',
+  file: THUMBNAILS_FILE,
   mode: 'create',
   content: [
     "import { defineThumbnails } from '@tiny/backend/thumbnails';",

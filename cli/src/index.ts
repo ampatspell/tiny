@@ -1,7 +1,8 @@
 // `tiny <command> <args…>` runs a command; plain `tiny` asks which; `--help` tells.
-import { cancel, intro, isCancel, log, select } from '@clack/prompts';
+import { cancel, intro, log, select } from '@clack/prompts';
 import { commands } from './commands/index.js';
 import { commandHelp, help, isHelp } from './help.js';
+import { orExit } from './prompts.js';
 
 let [name, ...args] = process.argv.slice(2);
 
@@ -23,16 +24,13 @@ intro('Tiny');
 const fromMenu = name === undefined && process.stdin.isTTY;
 
 if (fromMenu) {
-  const choice = await select({
-    message: 'Pick a task',
-    options: Object.entries(commands).map(([value, { hint }]) => ({ value, label: value, hint })),
-    showInstructions: false,
-  });
-  if (isCancel(choice)) {
-    cancel('Cancelled');
-    process.exit(0);
-  }
-  name = choice;
+  name = orExit(
+    await select({
+      message: 'Pick a task',
+      options: Object.entries(commands).map(([value, { hint }]) => ({ value, label: value, hint })),
+      showInstructions: false,
+    }),
+  );
   args = [];
 }
 

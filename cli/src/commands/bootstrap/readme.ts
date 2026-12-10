@@ -1,9 +1,6 @@
-import { log } from '@clack/prompts';
-import fs from 'node:fs';
-import path from 'node:path';
+import { keptAppFile, readAppFile, writeAppFile } from '../../files.js';
+import { README_FILE } from '../../paths.js';
 import type { BootstrapStep } from './step.js';
-
-const FILE = 'README.md';
 
 /** The first line of the README `npx sv create` writes: that one is replaced, any other is the app's own. */
 const SV_DEFAULT = '# sv';
@@ -56,13 +53,11 @@ const CONTENT = [
 /** Writes the app's `README.md` about tiny, if it has none or has `npx sv create`'s; any other is kept. */
 export const readme: BootstrapStep = {
   run: (root) => {
-    const file = path.join(root, FILE);
-    const existing = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : undefined;
+    const existing = readAppFile(root, README_FILE);
     if (existing !== undefined && existing.split('\n', 1)[0].trim() !== SV_DEFAULT) {
-      log.step(`Kept ${FILE}`);
+      keptAppFile(README_FILE);
       return;
     }
-    fs.writeFileSync(file, CONTENT);
-    log.step(`${existing === undefined ? 'Created' : 'Replaced'} ${FILE}`);
+    writeAppFile(root, README_FILE, CONTENT, { updated: 'Replaced' });
   },
 };

@@ -3,10 +3,11 @@ import { log } from '@clack/prompts';
 import { openDatabase, type DatabaseService, type Migration } from '@tiny/server';
 import path from 'node:path';
 import { createServer, type ViteDevServer } from 'vite';
+import { DATA_DIR } from './paths.js';
 
 /** The app's database directory; the same as `createTiny()` in `@tiny/backend/server` uses. */
 export function databaseDirectory(vite: ViteDevServer) {
-  return path.resolve(vite.config.root, '.tiny');
+  return path.resolve(vite.config.root, DATA_DIR);
 }
 
 /**

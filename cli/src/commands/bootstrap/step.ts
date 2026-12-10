@@ -1,6 +1,4 @@
-import { log } from '@clack/prompts';
-import fs from 'node:fs';
-import path from 'node:path';
+import { hasAppFile, keptAppFile, writeAppFile } from '../../files.js';
 
 /** One step of `tiny bootstrap`: adds one of tiny's defaults to the app. Safe to rerun. */
 export interface BootstrapStep {
@@ -24,15 +22,11 @@ export interface BootstrapFile {
 export const fileStep = ({ file, content, mode }: BootstrapFile): BootstrapStep => {
   return {
     run: (root) => {
-      const target = path.join(root, file);
-      const exists = fs.existsSync(target);
-      if (mode === 'create' && exists) {
-        log.step(`Kept ${file}`);
+      if (mode === 'create' && hasAppFile(root, file)) {
+        keptAppFile(file);
         return;
       }
-      fs.mkdirSync(path.dirname(target), { recursive: true });
-      fs.writeFileSync(target, content);
-      log.step(`${mode === 'generate' && exists ? 'Updated' : 'Created'} ${file}`);
+      writeAppFile(root, file, content);
     },
   };
 };
