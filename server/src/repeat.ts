@@ -5,9 +5,12 @@
 export function repeat(run: () => Promise<void>, minutes: number) {
   const next = async () => {
     await run();
-    setTimeout(() => {
-      void next();
-    }, minutes * 60 * 1000).unref();
+    setTimeout(
+      () => {
+        void next();
+      },
+      minutes * 60 * 1000,
+    ).unref();
   };
   void next();
 }
