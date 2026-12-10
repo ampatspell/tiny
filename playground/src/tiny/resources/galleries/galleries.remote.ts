@@ -33,7 +33,12 @@ const getGalleryBy = async (where: (b: ExpressionBuilder<DB, 'galleries'>) => Op
   if (!gallery) {
     return;
   }
-  const galleryFiles = await db.selectFrom('galleryFiles').where('galleryId', '==', gallery.id).selectAll().execute();
+  const galleryFiles = await db
+    .selectFrom('galleryFiles')
+    .where('galleryId', '==', gallery.id)
+    .selectAll()
+    .orderBy('position')
+    .execute();
   return { ...gallery, files: await getFiles().attach(galleryFiles, 'fileId') };
 };
 
@@ -54,8 +59,7 @@ export const getPublicGallery = query(v.string(), async (permalink) => {
   if (!gallery) {
     error(404, 'Not found', { code: ErrorCode.notFound });
   }
-  const files = gallery.files.toSorted((a, b) => a.position - b.position);
-  return { ...gallery, files };
+  return gallery;
 });
 
 /** Creates a gallery, refreshes the list, and returns its id. */
