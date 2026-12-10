@@ -55,6 +55,20 @@ export function isVirtualFile(file: string): boolean {
   return files.has(file);
 }
 
+/** Maps an import specifier to a virtual file, if it is one; its query is kept. */
+export function resolveVirtualFile(id: string, importer: string | undefined, root: string) {
+  const [file] = id.split('?', 1);
+  const candidates = file.startsWith('.')
+    ? importer
+      ? [path.resolve(path.dirname(importer.split('?', 1)[0]), file)]
+      : []
+    : path.isAbsolute(file)
+      ? [file, path.join(root, file)] // absolute, or root-relative ("/src/…")
+      : [];
+  const match = candidates.find(isVirtualFile);
+  return match && match + id.slice(file.length);
+}
+
 // ---------------------------------------------------------------------------
 
 const real = {
