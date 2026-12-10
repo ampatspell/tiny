@@ -2,6 +2,7 @@
 import { openDatabase, type DatabaseService, type DB, type Migration } from './database/index.js';
 import { createFiles, type FileThumbnails, type FilesService } from './files/index.js';
 import { resolveLogging, type LoggingOption } from './log.js';
+import { repeat } from './repeat.js';
 import { createUsers, type UsersService } from './users/index.js';
 
 export {
@@ -100,14 +101,8 @@ export async function createTinyServer<T extends DB = DB>(options: TinyServerOpt
   const logging = resolveLogging(options.logging);
   const database = await openDatabase<T>({ ...options, logging: logging.database });
   const files = createFiles(database, { ...options, logging: logging.files });
-  // Now and every hour, in the background: starting up doesn't wait for it, and a failure is only logged
-  void tidyFiles(files);
-  setInterval(
-    () => {
-      void tidyFiles(files);
-    },
-    TIDY_EVERY_MINUTES * 60 * 1000,
-  ).unref();
+  // Now and an hour after each run ends: starting up doesn't wait for it, and a failure is only logged
+  repeat(() => tidyFiles(files), TIDY_EVERY_MINUTES);
   return {
     database,
     files,
