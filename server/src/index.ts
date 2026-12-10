@@ -35,6 +35,12 @@ export {
   type WithFile,
 } from './files/index.js';
 export { createId } from './id.js';
+
+/** This package's version, from its `package.json` (next to `dist`). */
+export const version = (
+  JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }
+).version;
+
 export type { Logging, LoggingOption } from './log.js';
 // Kysely's types for an app's queries, e.g. a `where` callback: `(eb: ExpressionBuilder<DB, 'table'>) => OperandExpression<SqlBool>`
 export type { ExpressionBuilder, OperandExpression, SqlBool } from 'kysely';
@@ -75,12 +81,6 @@ export interface TinyServer<T extends DB = DB> {
   users: UsersService;
 }
 
-/** This package's version, from its `package.json` (next to `dist`). */
-function readVersion(): string {
-  const contents = readFileSync(new URL('../package.json', import.meta.url), 'utf8');
-  return (JSON.parse(contents) as { version: string }).version;
-}
-
 /** How often files nothing has, and folders with no file, are deleted. */
 const TIDY_EVERY_MINUTES = 60;
 
@@ -105,7 +105,6 @@ async function tidyFiles(files: FilesService) {
  * Rejects if a migration fails.
  */
 export async function createTinyServer<T extends DB = DB>(options: TinyServerOptions): Promise<TinyServer<T>> {
-  console.log(`Tiny v${readVersion()}`);
   const logging = resolveLogging(options.logging);
   const database = await openDatabase<T>({ ...options, logging: logging.database });
   const files = createFiles(database, { ...options, logging: logging.files });

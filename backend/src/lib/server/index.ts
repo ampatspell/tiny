@@ -7,8 +7,11 @@ import {
   type DB as ServerDB,
   type FilesService,
   type UsersService,
+  version as serverVersion,
 } from '@tiny/server';
 import path from 'node:path';
+import { styleText } from 'node:util';
+import { version as backendVersion } from '@tiny/backend/package.json';
 import { logging, migrations, thumbnails } from 'virtual:tiny/server';
 // `Tiny.Register`, which the app's `src/tiny/tiny.d.ts` fills in
 import type {} from '../index';
@@ -97,17 +100,56 @@ export function createTiny(): Promise<Tiny> {
   return tiny;
 }
 
+type Color = Parameters<typeof styleText>[0];
+
+/** `text` in `color`, if the console shows colors (not with `NO_COLOR`, or piped). */
+const paint = (color: Color, text: string) => {
+  return styleText(color, text, { stream: process.stdout });
+};
+
+/**
+ * Vite's intro, for tiny: how long opening took, then the backend's and the server's versions and where the data is.
+ *
+ *   TINY  ready in 12 ms
+ *
+ *   ➜  Backend: v0.0.1
+ *   ➜  Server:  v0.0.1
+ *   ➜  Local:   /path/to/app/.tiny
+ */
+const logIntro = (milliseconds: number, directory: string) => {
+  const rows = [
+    ['Backend', `v${backendVersion}`],
+    ['Server', `v${serverVersion}`],
+    ['Local', directory],
+  ];
+  const width = Math.max(...rows.map(([label]) => label.length)) + 1;
+  const lines = [
+    '',
+    `  ${paint(['bold', 'green'], 'TINY')}  ${paint('dim', 'ready in')} ${paint('bold', String(Math.round(milliseconds)))} ${paint('dim', 'ms')}`,
+    '',
+    ...rows.map(([label, value]) => {
+      return `  ${paint('green', '➜')}  ${paint('bold', `${label}:`.padEnd(width))} ${paint('cyan', value)}`;
+    }),
+    '',
+  ];
+  console.log(lines.join('\n'));
+};
+
 async function open(): Promise<Tiny> {
+  const started = performance.now();
+  // The app's root in dev (Vite's root), wherever `node build` runs in production
+  const directory = path.resolve('.tiny');
   // The app's tables are registered from its own migrations' types (`tiny types`)
   const server = await createTinyServer<TinyDB>({
-    // The app's root in dev (Vite's root), wherever `node build` runs in production
-    directory: path.resolve('.tiny'),
+    directory,
     migrations,
     // From `src/tiny/thumbnails.ts`
     thumbnails,
     // From `tiny({ logging })` in the app's Vite config
     logging,
   });
+
+  logIntro(performance.now() - started, directory);
 
   const { database, files, users } = server;
 
