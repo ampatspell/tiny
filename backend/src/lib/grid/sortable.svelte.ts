@@ -1,4 +1,5 @@
 import {
+  Accessibility,
   AutoScroller,
   DragDropManager,
   PointerActivationConstraints,
@@ -58,14 +59,19 @@ export const createGridSortable = <T extends object>(_opts: OptionsInput<GridSor
         },
       }),
     ],
-    // The grid's overflow only scrolls vertically
     plugins: (defaults) => {
-      return defaults.map((plugin) => {
-        if (plugin === AutoScroller) {
-          return AutoScroller.configure({ threshold: { x: 0, y: 0.2 } });
-        }
-        return plugin;
-      });
+      return defaults
+        .filter((plugin) => {
+          // No keyboard dragging: it would make the cells focusable, and describe dragging them with the keys
+          return plugin !== Accessibility;
+        })
+        .map((plugin) => {
+          // The grid's overflow only scrolls vertically
+          if (plugin === AutoScroller) {
+            return AutoScroller.configure({ threshold: { x: 0, y: 0.2 } });
+          }
+          return plugin;
+        });
     },
   });
 
