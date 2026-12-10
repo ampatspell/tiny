@@ -22,6 +22,7 @@ const CONTENT = [
   "- `migrations/`: the app's database migrations, run as it starts (`npx tiny migration <description>` adds one)",
   "- `database.ts`: the app's tables' types, written by `npx tiny types`",
   '- `thumbnails.ts`: the thumbnails made of each image uploaded',
+  "- `roles.ts`: users' roles besides the default ones (`visitor` and `admin`)",
   "- `tiny.d.ts`: registers these with the backend (generated; don't edit)",
   '',
   'The database and files are in `.tiny`, kept out of git: `npx tiny bootstrap` adds it to `.gitignore`.',

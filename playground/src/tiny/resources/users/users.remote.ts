@@ -2,13 +2,13 @@ import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
 import { assertRole, EmailTakenError, getUsers } from '@tiny/backend/server';
-import roles from '../../roles';
+import { roles } from '@tiny/backend/auth/roles';
 import { ErrorCode } from '@tiny/backend/errors';
 
 type Role = Tiny.Role;
 
 /** A role: any string from the client (a dropdown field's value), checked to be one of the app's. */
-const RoleSchema = v.pipe(v.string(), v.picklist(roles.roles));
+const RoleSchema = v.pipe(v.string(), v.picklist(roles));
 
 /** A user in the sidebar's list. */
 export type UserSummary = {

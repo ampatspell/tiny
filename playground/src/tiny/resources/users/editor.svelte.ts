@@ -4,10 +4,10 @@ import { optionalPassword, requiredEmail, requiredPassword } from '@tiny/backend
 import Edit from './edit.svelte';
 import { createUser, deleteUser, saveUser, type User } from './users.remote';
 import { sentenceCase } from '@tiny/backend/utils/string';
-import roles from '../../roles';
+import { roles } from '@tiny/backend/auth/roles';
 
 /** The role dropdown's items: the app's roles. */
-const roleItems = roles.roles.map((value) => {
+const roleItems = roles.map((value) => {
   return { value, label: sentenceCase(value) };
 });
 

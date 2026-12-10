@@ -61,6 +61,10 @@
       "types": "./dist/auth/renewal.d.ts",
       "default": "./dist/auth/renewal.js"
     },
+    "./auth/roles": {
+      "types": "./dist/auth/roles.d.ts",
+      "default": "./dist/auth/roles.js"
+    },
     "./auth/utils.svelte": {
       "types": "./dist/auth/utils.svelte.d.ts",
       "default": "./dist/auth/utils.svelte.js"

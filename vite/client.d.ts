@@ -18,6 +18,14 @@ declare module 'virtual:tiny/thumbnails' {
   export const preview: string;
 }
 
+declare module 'virtual:tiny/roles' {
+  /**
+   * All roles a user can have: `roles` of `<dir>/roles.ts`'s default export (`defineRoles()` from
+   * `@tiny/backend/roles`), the default ones included, or `undefined` for only the default ones.
+   */
+  export const roles: readonly string[] | undefined;
+}
+
 declare module 'virtual:tiny/resources' {
   /**
    * The backend's resources: the default export of `<dir>/resources.ts` (`defineResources()` from
@@ -51,12 +59,6 @@ declare module 'virtual:tiny/server' {
    * `@tiny/backend/thumbnails`), keyed by variant name, or none.
    */
   export const thumbnails: Record<string, Thumbnail>;
-
-  /**
-   * All roles a user can have: `roles` of `<dir>/roles.ts`'s default export (`defineRoles()` from
-   * `@tiny/backend/roles`), the default ones included, or `undefined` for only the default ones.
-   */
-  export const roles: readonly string[] | undefined;
 
   /** What the server logs as it happens: `tiny({ logging })`. */
   export const logging: boolean | { database?: boolean; files?: boolean };

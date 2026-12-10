@@ -15,7 +15,8 @@ import {
 import path from 'node:path';
 import { styleText } from 'node:util';
 import { version as backendVersion } from '@tiny/backend/package.json';
-import { logging, migrations, roles, thumbnails } from 'virtual:tiny/server';
+import { logging, migrations, thumbnails } from 'virtual:tiny/server';
+import { roles } from '../auth/roles';
 // `Tiny.Register`, which the app's `src/tiny/tiny.d.ts` fills in
 import type {} from '../index';
 
@@ -192,7 +193,7 @@ async function open(): Promise<Tiny> {
     migrations,
     // From `src/tiny/thumbnails.ts`
     thumbnails,
-    // From `src/tiny/roles.ts`, or the default ones
+    // From `src/tiny/roles.ts`, the default ones included
     roles,
     // From `tiny({ logging })` in the app's Vite config
     logging,
