@@ -21,7 +21,7 @@ In this repository, run it in the playground with `npm run tiny -w playground`.
 | `types`                   | Generate the app's tables' types into `src/tiny/database.ts` |
 | `db`                      | Open the database in litecli, or sqlite3                     |
 | `purge [--yes]`           | Delete the app's data (`.tiny/`)                             |
-| `scaffolds [name]`        | Add a section (messages, galleries, users, …) from GitHub    |
+| `scaffolds [name]`        | Add a section (layout, messages, galleries, …) from GitHub   |
 
 ### bootstrap
 
@@ -71,7 +71,7 @@ Adds a ready-made section to the app. Lists those it can add, or takes a name:
 
 1. copies its files from the playground in tiny's GitHub repository (asking before overwriting one);
 2. timestamps its migrations now;
-3. registers it in `src/tiny/resources.ts`;
+3. registers it in `src/tiny/resources.ts`, if it's a resource (the `layout` scaffold is only files);
 4. migrates and writes the types.
 
 It warns of thumbnails the section uses that the app doesn't have. The scaffolds are listed in

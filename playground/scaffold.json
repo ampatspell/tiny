@@ -1,4 +1,12 @@
 {
+  "layout": {
+    "label": "The root layout: the reset, global styles and fonts",
+    "kind": "files",
+    "files": {
+      "lib": ["src/lib/global.scss"],
+      "routes": ["src/routes/+layout.svelte"]
+    }
+  },
   "messages": {
     "label": "An index page that renders a message over a background photo",
     "kind": "single",

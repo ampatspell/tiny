@@ -7,7 +7,7 @@ import { RESOURCES_FILE, THUMBNAILS_FILE } from '../../paths.js';
 import { orExit } from '../../prompts.js';
 import { loadFile } from './github.js';
 import { addRegistration, createResources, extractRegistration, isRegistered } from './register.js';
-import type { Scaffold } from './schema.js';
+import type { ResourceScaffold, Scaffold } from './schema.js';
 
 /** `<timestamp>_<description>.ts`, as `tiny migration` names them. */
 const MIGRATION = /^(\d{14})_(.+\.ts)$/;
@@ -62,7 +62,7 @@ const copyMigrations = async (root: string, files: string[]) => {
 };
 
 /** Registers the scaffold `name` in the app's `resources.ts`, as the playground's does; creates it if there is none. */
-const register = async (root: string, name: string, scaffold: Scaffold) => {
+const register = async (root: string, name: string, scaffold: ResourceScaffold) => {
   const current = readAppFile(root, RESOURCES_FILE);
   if (current !== undefined && isRegistered(current, name)) {
     keptAppFile(RESOURCES_FILE, `: it registers ${name}`);
@@ -87,13 +87,15 @@ const checkThumbnails = (root: string, { thumbnails }: Scaffold) => {
   }
 };
 
-/** Adds the scaffold `name` to the app at `root`. */
+/** Adds the scaffold `name` to the app at `root`: its files, and for a resource its registration. */
 export const applyScaffold = async (root: string, name: string, scaffold: Scaffold) => {
-  const { migrations, resource, routes } = scaffold.files;
+  const { migrations, resource, lib, routes } = scaffold.files;
   await copyMigrations(root, migrations);
-  for (const file of [...resource, ...routes]) {
+  for (const file of [...resource, ...lib, ...routes]) {
     await copyFile(root, file);
   }
-  await register(root, name, scaffold);
+  if (scaffold.kind !== 'files') {
+    await register(root, name, scaffold);
+  }
   checkThumbnails(root, scaffold);
 };

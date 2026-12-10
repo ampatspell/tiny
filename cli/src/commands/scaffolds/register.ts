@@ -11,12 +11,12 @@ import {
   isCallTo,
   parse as parseSource,
 } from '../../source.js';
-import type { Scaffold } from './schema.js';
+import type { ResourceScaffold } from './schema.js';
 
 /** What a scaffold adds to `resources.ts`: the imports it needs and its entry, `list('name', { … })`. */
 export interface Registration {
   /** `single` or `list`: what `defineResources` hands it. */
-  kind: Scaffold['kind'];
+  kind: ResourceScaffold['kind'];
   /** Its import declarations, as written in the playground's. */
   imports: string[];
   /** Its entry, as written in the playground's. */
@@ -67,7 +67,11 @@ const findDefine = (file: SourceFile) => {
  * The scaffold `name`'s registration in the playground's `resources.ts`: its entry, and the imports of its own files
  * (`./resources/<name>/…`) and its icon.
  */
-export const extractRegistration = (source: string, name: string, { kind, register }: Scaffold): Registration => {
+export const extractRegistration = (
+  source: string,
+  name: string,
+  { kind, register }: ResourceScaffold,
+): Registration => {
   const file = parse(source);
   const entry = findEntry(file, name);
   if (!entry) {

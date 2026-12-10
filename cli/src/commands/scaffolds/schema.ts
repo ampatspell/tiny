@@ -7,30 +7,48 @@ export const SCAFFOLDS_FILE = 'scaffold.json';
 
 const PathsSchema = v.array(v.pipe(v.string(), v.nonEmpty()));
 
-/** One section an app can scaffold, as `scaffold.json` lists it. */
-const ScaffoldSchema = v.object({
-  /** What it is, for people. */
-  label: v.pipe(v.string(), v.nonEmpty()),
+/** Its files, by what they are, relative to the app. */
+const FilesSchema = v.object({
+  migrations: v.optional(PathsSchema, []),
+  resource: v.optional(PathsSchema, []),
+  lib: v.optional(PathsSchema, []),
+  routes: v.optional(PathsSchema, []),
+});
+
+/** What it is, for people. */
+const LabelSchema = v.pipe(v.string(), v.nonEmpty());
+
+/** A resource: its files, registered in `src/tiny/resources.ts`. */
+const ResourceScaffoldSchema = v.object({
+  label: LabelSchema,
   /** The resource's kind. */
   kind: v.picklist(['single', 'list']),
-  /** Its files, by what they are, relative to the app. */
-  files: v.object({
-    migrations: PathsSchema,
-    resource: PathsSchema,
-    routes: PathsSchema,
-  }),
+  files: FilesSchema,
   /** What it adds to `src/tiny/resources.ts`. */
   register: v.object({
     icon: v.pipe(v.string(), v.nonEmpty()),
   }),
   /** The thumbnails it uses, which the app's `thumbnails.ts` must define. */
-  thumbnails: v.array(v.string()),
+  thumbnails: v.optional(v.array(v.string()), []),
 });
+
+/** Only files, such as the root layout: nothing to register. */
+const FilesScaffoldSchema = v.object({
+  label: LabelSchema,
+  kind: v.literal('files'),
+  files: FilesSchema,
+  /** The thumbnails it uses, which the app's `thumbnails.ts` must define. */
+  thumbnails: v.optional(v.array(v.string()), []),
+});
+
+/** One section an app can scaffold, as `scaffold.json` lists it. */
+const ScaffoldSchema = v.variant('kind', [ResourceScaffoldSchema, FilesScaffoldSchema]);
 
 /** `scaffold.json`: the scaffolds by name. */
 const ScaffoldsSchema = v.record(v.string(), ScaffoldSchema);
 
 export type Scaffold = v.InferOutput<typeof ScaffoldSchema>;
+export type ResourceScaffold = v.InferOutput<typeof ResourceScaffoldSchema>;
 export type Scaffolds = v.InferOutput<typeof ScaffoldsSchema>;
 
 /** Loads `scaffold.json` from GitHub, and validates it. */
