@@ -1,6 +1,5 @@
 <script lang="ts">
   import Fonts from './fonts.svelte';
-  import './hello.scss';
   import type { Snippet } from 'svelte';
 
   let { children }: { children: Snippet } = $props();

@@ -5,6 +5,8 @@ import { realExists } from '../routes.js';
 
 /** Component the app's root error page renders, when it has none of its own. */
 const ERROR_PAGE = `${BACKEND_PACKAGE}/error.svelte`;
+/** The backend's style boundary, which the error page is rendered in: it is outside the backend's layout. */
+const BOUNDARY = `${BACKEND_PACKAGE}/tiny.svelte`;
 
 /** The app's root `+error.svelte`, whether or not it exists. */
 export function rootError(root: string, options: TinyOptions) {
@@ -18,8 +20,16 @@ export function rootErrorFile(root: string, options: TinyOptions): Record<string
     return {};
   }
   return {
-    [page]: ['<script>', `  import Error from ${JSON.stringify(ERROR_PAGE)};`, '</script>', '', '<Error />', ''].join(
-      '\n',
-    ),
+    [page]: [
+      '<script>',
+      `  import Tiny from ${JSON.stringify(BOUNDARY)};`,
+      `  import Error from ${JSON.stringify(ERROR_PAGE)};`,
+      '</script>',
+      '',
+      '<Tiny>',
+      '  <Error />',
+      '</Tiny>',
+      '',
+    ].join('\n'),
   };
 }

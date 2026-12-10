@@ -1,0 +1,97 @@
+@use 'sass:color';
+
+// The backend's boundary. Everything here is scoped to `.tiny-backend`, so none of it reaches the host
+// app's pages, and the host's styles reach the backend as little as plain CSS allows:
+// - `all: initial` stops whatever the host sets on its own elements (color, line-height, …) being inherited;
+// - the tokens are defined here, not on `:root`, so a host `:root` rule doesn't change them;
+// - it covers the viewport by itself, whatever the host does to `html` and `body`, and covers the host's
+//   own layout markup (nav, footer) around it.
+.tiny-backend {
+  all: initial;
+
+  --tiny-font-family: 'Ubuntu Mono', monospace;
+  --tiny-font-size: 15px;
+  --tiny-font-size-medium: 14px;
+  --tiny-font-size-small: 13px;
+  --tiny-font-weight: 400;
+  --tiny-color: #{color.adjust(#000, $alpha: -0.2)};
+  --tiny-faded-color-1: #{color.adjust(#000, $alpha: -0.5)};
+  --tiny-white-color: #fff;
+  --tiny-border-color-1: #{color.adjust(#000, $alpha: -0.9)};
+  --tiny-border-color-2: #{color.adjust(#000, $alpha: -0.94)};
+  --tiny-selected-background-color-1: #{color.adjust(#000, $alpha: -0.96)};
+  --tiny-selected-background-color-2: #{color.adjust(#000, $alpha: -0.92)};
+  --tiny-accent-color-1: #ffd2d0;
+  --tiny-accent-color-2: #ff6660;
+  --tiny-critical-color: #d92d20;
+  --tiny-z-index: 1000000;
+
+  position: fixed;
+  inset: 0;
+  z-index: var(--tiny-z-index);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--tiny-white-color);
+  font-family: var(--tiny-font-family);
+  font-size: var(--tiny-font-size);
+  font-weight: var(--tiny-font-weight);
+  line-height: 1;
+}
+
+// Back to the browser's defaults: the host's element and universal selectors (`button {}`, `a {}`, `* {}`)
+// lose to these (specificity 0,1,0), and the backend's own scoped styles (`.button.svelte-…`) win over them.
+// Not inside SVGs: their presentation attributes (`fill`, `stroke`, …) would be reverted too.
+.tiny-backend :where(*:not(svg, svg *)),
+.tiny-backend :where(*:not(svg, svg *))::before,
+.tiny-backend :where(*:not(svg, svg *))::after {
+  all: revert;
+}
+
+// Inside SVGs, only the box: none of these are presentation attributes.
+.tiny-backend :where(svg, svg *) {
+  padding: revert;
+  border: revert;
+  border-radius: revert;
+  outline: revert;
+  background: revert;
+  box-shadow: revert;
+}
+
+.tiny-backend :where(*),
+.tiny-backend :where(*)::before,
+.tiny-backend :where(*)::after {
+  box-sizing: border-box;
+}
+
+.tiny-backend :where(*) {
+  margin: 0;
+}
+
+.tiny-backend :where(img, picture, video, canvas, svg) {
+  display: block;
+  max-width: 100%;
+}
+
+.tiny-backend :where(input, button, textarea, select) {
+  font: inherit;
+}
+
+.tiny-backend :where(p, h1, h2, h3, h4, h5, h6) {
+  overflow-wrap: break-word;
+}
+
+.tiny-backend :where(a) {
+  display: inline-flex;
+  flex-direction: row;
+}
+
+.tiny-backend :where(a, a:visited) {
+  color: inherit;
+  outline: none;
+}
+
+#svelte-inspector-host {
+  font-family: 'Ubuntu Mono', monospace;
+  font-size: 12px;
+}
