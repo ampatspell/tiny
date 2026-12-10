@@ -1,0 +1,52 @@
+{
+  "messages": {
+    "kind": "single",
+    "files": {
+      "migrations": ["src/tiny/migrations/20261209155018_create_messages.ts"],
+      "resource": [
+        "src/tiny/resources/messages/editor.svelte.ts",
+        "src/tiny/resources/messages/messages.remote.ts",
+        "src/tiny/resources/messages/page.svelte"
+      ],
+      "routes": ["src/routes/+page.svelte"]
+    },
+    "register": {
+      "icon": "@tiny/backend/icons/tabler--balloon.svelte"
+    },
+    "thumbnails": ["small"]
+  },
+  "galleries": {
+    "kind": "list",
+    "files": {
+      "migrations": ["src/tiny/migrations/20261209155019_create_galleries.ts"],
+      "resource": [
+        "src/tiny/resources/galleries/editor.svelte.ts",
+        "src/tiny/resources/galleries/galleries.remote.ts",
+        "src/tiny/resources/galleries/item.svelte",
+        "src/tiny/resources/galleries/page.svelte"
+      ],
+      "routes": ["src/routes/galleries/[permalink]/+page.svelte"]
+    },
+    "register": {
+      "icon": "@tiny/backend/icons/tabler--photo.svelte"
+    },
+    "thumbnails": ["small"]
+  },
+  "users": {
+    "kind": "list",
+    "files": {
+      "migrations": [],
+      "resource": [
+        "src/tiny/resources/users/editor.svelte.ts",
+        "src/tiny/resources/users/item.svelte",
+        "src/tiny/resources/users/page.svelte",
+        "src/tiny/resources/users/users.remote.ts"
+      ],
+      "routes": []
+    },
+    "register": {
+      "icon": "@tiny/backend/icons/tabler--user.svelte"
+    },
+    "thumbnails": []
+  }
+}
