@@ -16,11 +16,17 @@ export function watchFiles(
   remount: () => Mount | undefined,
 ) {
   // A root layout or server hooks file created or deleted: drop or provide the
-  // virtual one, before SvelteKit handles the event and rescans.
+  // virtual one, before SvelteKit handles the event and rescans. Vite has the
+  // module at that path cached as it was (virtual or real), so drop that too.
   const hooks = path.resolve(root, SERVER_HOOKS);
   const onFile = (file: string) => {
-    if (file === rootLayout(root, options) || file.startsWith(hooks)) {
+    const layout = rootLayout(root, options);
+    if (file === layout) {
       remount();
+      invalidate(server, [layout]);
+    } else if (file.startsWith(hooks)) {
+      remount();
+      invalidate(server, [file, hooks + '.ts']);
     }
   };
   server.watcher.on('add', onFile);
@@ -42,4 +48,15 @@ export function watchFiles(
   };
   server.watcher.on('add', onAdminFile('add'));
   server.watcher.on('unlink', onAdminFile('unlink'));
+}
+
+/** Drops the files' modules from every environment's module graph, so they are loaded again. */
+function invalidate(server: ViteDevServer, files: string[]) {
+  for (const environment of Object.values(server.environments)) {
+    for (const file of files) {
+      for (const mod of environment.moduleGraph.getModulesByFile(file) ?? []) {
+        environment.moduleGraph.invalidateModule(mod);
+      }
+    }
+  }
 }
