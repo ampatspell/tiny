@@ -1,6 +1,6 @@
 import { useBroadcastChannel } from '#lib/broadcast.svelte.js';
 import { isRoleChanged } from './index';
-import { renew } from './auth.remote';
+import { getCurrentUser, renew } from './auth.remote';
 
 /** The renewal in progress, if any. */
 let renewing: Promise<boolean> | undefined;
@@ -25,16 +25,16 @@ export const renewToken = (): Promise<boolean> => {
 
 /**
  * Runs `cb`, typically calling a remote `command`. If it rejects because the user's role changed (`isRoleChanged`),
- * renews the token and runs it once more; rejects as it did if the token couldn't be renewed:
+ * refreshes `getCurrentUser`, so the guard asks them to renew their token, and rejects as it did:
  *
- *   await withRenewal(() => saveMessage({ … }));
+ *   await withRoleChanged(() => saveMessage({ … }));
  */
-export const withRenewal = async <T>(cb: () => Promise<T>): Promise<T> => {
+export const withRoleChanged = async <T>(cb: () => Promise<T>): Promise<T> => {
   try {
     return await cb();
   } catch (error) {
-    if (isRoleChanged(error) && (await renewToken())) {
-      return await cb();
+    if (isRoleChanged(error)) {
+      await getCurrentUser().refresh();
     }
     throw error;
   }

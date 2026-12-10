@@ -9,7 +9,7 @@ import { isRoleChangedBody } from '../index';
 import { renewToken } from '../renewal';
 
 /** What the guard shows: the page, or what it shows instead of it. */
-export type GuardResolution = ValidateResolution | 'renewing' | 'renewal-failed';
+export type GuardResolution = ValidateResolution | 'role-changed';
 
 export type GuardOptions = {
   /** Who is signed in: `await getCurrentUser()`, which only a component can await. */
@@ -19,9 +19,9 @@ export type GuardOptions = {
 };
 
 /**
- * Who may see the page, for the signed-in user, and the renewals that keep their token in step with their role.
- * Created by the guard's component, during its initialisation: it runs effects. For what the guard renders, with
- * `useGuard()`.
+ * Who may see the page, for the signed-in user, and whether their token is out of step with their role: then the guard
+ * asks them to `renew` it, never renewing it by itself. Created by the guard's component, during its initialisation: it
+ * runs effects. For what the guard renders, with `useGuard()`.
  */
 export class Guard extends Model<GuardOptions> {
   /** The signed-in user, as they are now; `undefined` if no one is signed in. */
@@ -31,22 +31,24 @@ export class Guard extends Model<GuardOptions> {
   readonly isRoleChanged = $derived(this.opts.current.isRoleChanged);
 
   /**
+   * The page's error that was rejected for the old role, once the token is renewed: it stays the page's until the page
+   * is loaded again, which may not replace it (a navigation that fails, or is left for another).
+   */
+  private renewedError = $state.raw<App.Error | null>(null);
+
+  /**
    * Whether a query was rejected because the user's role changed while the page was open (`getCurrentUser` is as it
-   * was then). Commands renew theirs themselves (`withRenewal`).
+   * was then), and the token wasn't renewed since. Commands tell the guard themselves (`withRoleChanged`).
    */
-  readonly isRoleChangedError = $derived(page.status === 401 && isRoleChangedBody(page.error));
+  readonly isRoleChangedError = $derived(
+    page.status === 401 && isRoleChangedBody(page.error) && page.error !== this.renewedError,
+  );
 
-  /**
-   * Whether renewing the token rejected (network, server), for either: shown, with `retryRenewal`, instead of waiting
-   * on it for good.
-   */
+  /** Whether `renew` is renewing the token. */
+  isRenewing = $state(false);
+
+  /** Whether `renew` rejected (network, server): it can be tried again. */
   isRenewalFailed = $state(false);
-
-  /**
-   * Whether the token is being renewed for `isRoleChangedError`. Only until it is: the error stays the page's until the
-   * page is loaded again, which may not replace it (a navigation that fails, or is left for another).
-   */
-  private isRenewingForError = $state(false);
 
   /** Who it is signed in as, to tell when that changes. */
   private readonly signedIn = $derived(this.user ? `${this.user.id}:${this.user.role}` : undefined);
@@ -58,15 +60,11 @@ export class Guard extends Model<GuardOptions> {
   });
 
   readonly resolution = $derived.by((): GuardResolution => {
-    // A token being renewed doesn't hold back a page anyone may see: nothing on it is for the user's role. The page's
-    // own query rejected for the old role does: renewing replaces its error, as does a failure to renew. Once renewed,
-    // the page is for the user's role now, whatever error it still has.
-    const isStale = (this.isRoleChanged && !this.isOpen) || this.isRoleChangedError;
-    if (this.isRenewalFailed && isStale) {
-      return 'renewal-failed';
-    }
-    if ((this.isRoleChanged && !this.isOpen) || this.isRenewingForError) {
-      return 'renewing';
+    // A token made for another role doesn't hold back a page anyone may see: nothing on it is for the user's role. The
+    // page's own query rejected for the old role does. Once renewed, the page is for the user's role now, whatever
+    // error it still has.
+    if ((this.isRoleChanged && !this.isOpen) || this.isRoleChangedError) {
+      return 'role-changed';
     }
     const { validate } = this.opts;
     if (!validate) {
@@ -77,37 +75,6 @@ export class Guard extends Model<GuardOptions> {
 
   constructor(opts: OptionsInput<GuardOptions>) {
     super(opts);
-
-    // The token was made with another role than the user's now: renew it, which refreshes `getCurrentUser`, before
-    // rendering anything that would be rejected for it. Again when retried.
-    $effect(() => {
-      if (!this.isRoleChanged || this.isRenewalFailed) {
-        return;
-      }
-      // Untracked: calling a command reads and changes its own state, which would run this again, renewing in a loop
-      untrack(() => {
-        this.renew();
-      });
-    });
-
-    // A query rejected for the old role: renew the token, and load the page again with it
-    $effect(() => {
-      if (!this.isRoleChangedError || this.isRenewalFailed) {
-        return;
-      }
-      // Untracked, as above
-      untrack(() => {
-        this.isRenewingForError = true;
-        this.renew(
-          () => {
-            this.reload();
-          },
-          () => {
-            this.isRenewingForError = false;
-          },
-        );
-      });
-    });
 
     // Someone else signed in, or out, or their role changed (here, in another tab, or by renewing): load the page
     // again for them, so nothing loaded, or rejected, for whoever was signed in before is still shown
@@ -121,23 +88,29 @@ export class Guard extends Model<GuardOptions> {
     });
   }
 
-  /** Renews the token, then `onRenewed` if it did; `isRenewalFailed` if it rejected. `onSettled` after either. */
-  private renew(onRenewed?: () => void, onSettled?: () => void) {
-    renewToken()
-      .then(
-        (renewed) => {
-          if (renewed) {
-            onRenewed?.();
-          }
-        },
-        () => {
-          this.isRenewalFailed = true;
-        },
-      )
-      .finally(() => {
-        onSettled?.();
-      });
-  }
+  /**
+   * Renews the token, for the user's role now, which refreshes `getCurrentUser`, and loads the page again if a query
+   * was rejected for the old role. `isRenewalFailed` if it rejected.
+   */
+  readonly renew = async () => {
+    if (this.isRenewing) {
+      return;
+    }
+    const error = this.isRoleChangedError ? page.error : null;
+    this.isRenewing = true;
+    this.isRenewalFailed = false;
+    try {
+      await renewToken();
+      if (error) {
+        this.renewedError = error;
+        this.reload();
+      }
+    } catch {
+      this.isRenewalFailed = true;
+    } finally {
+      this.isRenewing = false;
+    }
+  };
 
   /**
    * Loads the page again, from scratch: a navigation to it, which replaces an error it shows, unlike `refreshAll()`.
@@ -164,16 +137,11 @@ export class Guard extends Model<GuardOptions> {
     const url = new SvelteURL(pathname, page.url.origin);
     return validate({ url, user: this.user }) === 'allowed';
   };
-
-  /** Renews the token again, after it failed. */
-  readonly retryRenewal = () => {
-    this.isRenewalFailed = false;
-  };
 }
 
 const [get, set] = createContext<Guard>();
 
-/** The guard around the app: who may see the page, and its renewals. */
+/** The guard around the app: who may see the page, and renewing their token. */
 export const useGuard = () => {
   return get();
 };

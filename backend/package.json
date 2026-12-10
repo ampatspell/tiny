@@ -53,13 +53,9 @@
       "types": "./dist/auth/guard/model.svelte.d.ts",
       "default": "./dist/auth/guard/model.svelte.js"
     },
-    "./auth/guard/renewal-failed.svelte": {
-      "types": "./dist/auth/guard/renewal-failed.svelte.d.ts",
-      "svelte": "./dist/auth/guard/renewal-failed.svelte"
-    },
-    "./auth/guard/renewing.svelte": {
-      "types": "./dist/auth/guard/renewing.svelte.d.ts",
-      "svelte": "./dist/auth/guard/renewing.svelte"
+    "./auth/guard/role-changed.svelte": {
+      "types": "./dist/auth/guard/role-changed.svelte.d.ts",
+      "svelte": "./dist/auth/guard/role-changed.svelte"
     },
     "./auth/guard/sign-in.svelte": {
       "types": "./dist/auth/guard/sign-in.svelte.d.ts",

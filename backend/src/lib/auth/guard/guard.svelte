@@ -6,8 +6,7 @@
   import { getCurrentUser } from '../auth.remote';
   import Denied from './denied.svelte';
   import { setGuard } from './model.svelte';
-  import RenewalFailed from './renewal-failed.svelte';
-  import Renewing from './renewing.svelte';
+  import RoleChanged from './role-changed.svelte';
   import SignIn from './sign-in.svelte';
 
   let { children, validate }: { children: Snippet; validate?: ValidateFunction } = $props();
@@ -32,12 +31,8 @@
   <Tiny>
     <Denied />
   </Tiny>
-{:else if resolution === 'renewing'}
+{:else if resolution === 'role-changed'}
   <Tiny>
-    <Renewing />
-  </Tiny>
-{:else if resolution === 'renewal-failed'}
-  <Tiny>
-    <RenewalFailed />
+    <RoleChanged />
   </Tiny>
 {/if}
