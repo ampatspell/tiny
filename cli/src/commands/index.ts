@@ -3,6 +3,7 @@ import { db } from './db.js';
 import { migrate } from './migrate.js';
 import { migration } from './migration.js';
 import { purge } from './purge.js';
+import { scaffolds } from './scaffolds.js';
 import { types } from './types.js';
 
 /** How a command was started. */
@@ -72,5 +73,13 @@ export const commands: Record<string, Command> = {
       'Deletes .tiny, the database included, once confirmed (or with --yes).\n' +
       'The migrations rerun from the start when the app starts again.',
     run: purge,
+  },
+  scaffolds: {
+    hint: 'list the sections an app can scaffold (from GitHub)',
+    description:
+      "Lists the sections an app can scaffold (messages, galleries, users, …): each one's kind, files and the\n" +
+      "thumbnails it needs, from playground/scaffold.json in tiny's repository on GitHub. The repository is private:\n" +
+      "it uses GITHUB_TOKEN, GH_TOKEN or the GitHub CLI's token (`gh auth login`).",
+    run: scaffolds,
   },
 };
