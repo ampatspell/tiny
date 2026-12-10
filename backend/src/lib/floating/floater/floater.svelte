@@ -60,6 +60,7 @@
 <style lang="scss">
   .floater {
     position: fixed;
+    z-index: 2;
     top: var(--y);
     left: var(--x);
   }

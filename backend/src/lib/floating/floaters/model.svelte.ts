@@ -23,8 +23,11 @@ export type FloaterOpenOptions<Req, Res> = {
 export class Floaters {
   readonly all = $state<Floater[]>([]);
 
-  /** Whether `floater` is the one opened last, which a click outside it or Escape closes. */
-  readonly isTopmost = (floater: Floater) => {
+  /**
+   * Whether `floater` is the one opened last, which a click outside it or Escape closes. Without one, whether no
+   * floater is open: what is under them (a split view's sidebar) is then topmost.
+   */
+  readonly isTopmost = (floater?: Floater) => {
     return lastObject(this.all) === floater;
   };
 

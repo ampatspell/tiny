@@ -39,6 +39,11 @@
       --min: 280px;
       --max: 320px;
       --width: fit-content;
+      /* The width below which a split view's sidebar opens from a kebab button (sidebar/model.svelte.ts) */
+      @media (max-width: 720px) {
+        --max: 100%;
+        --width: 100%;
+      }
     }
     &.size-regular {
       --min: 280px;

@@ -501,6 +501,10 @@
       "types": "./dist/icons/tabler--cloud.svelte.d.ts",
       "svelte": "./dist/icons/tabler--cloud.svelte"
     },
+    "./icons/tabler--dots-vertical.svelte": {
+      "types": "./dist/icons/tabler--dots-vertical.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--dots-vertical.svelte"
+    },
     "./icons/tabler--info-circle.svelte": {
       "types": "./dist/icons/tabler--info-circle.svelte.d.ts",
       "svelte": "./dist/icons/tabler--info-circle.svelte"
@@ -672,6 +676,14 @@
     "./server/auth": {
       "types": "./dist/server/auth.d.ts",
       "default": "./dist/server/auth.js"
+    },
+    "./sidebar/model.svelte": {
+      "types": "./dist/sidebar/model.svelte.d.ts",
+      "default": "./dist/sidebar/model.svelte.js"
+    },
+    "./sidebar/toggle.svelte": {
+      "types": "./dist/sidebar/toggle.svelte.d.ts",
+      "svelte": "./dist/sidebar/toggle.svelte"
     },
     "./split-view.svelte": {
       "types": "./dist/split-view.svelte.d.ts",

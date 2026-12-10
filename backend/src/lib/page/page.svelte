@@ -2,6 +2,9 @@
   import type { Snippet } from 'svelte';
   import Header from '../header/header.svelte';
   import Title from '../header/title.svelte';
+  import { setSidebars, useSidebars } from '../sidebar/model.svelte.ts';
+  import Toggle from '../sidebar/toggle.svelte';
+  import TablerChevronLeft from '../icons/tabler--chevron-left.svelte';
 
   let {
     label,
@@ -16,14 +19,26 @@
     navigation?: Snippet;
     accessories?: Snippet;
   } = $props();
+
+  // The split view this page is in opens its sidebar from the left of the header, one inside it from the right
+  let outer = useSidebars();
+  let inner = setSidebars();
+  let leading = $derived(outer?.all ?? []);
+  let trailing = $derived(inner.all);
 </script>
 
 <div class={['page', isBusy && 'busy']}>
   <Header>
+    {#each leading as sidebar (sidebar)}
+      <Toggle {sidebar} icon={TablerChevronLeft} />
+    {/each}
     {@render navigation?.()}
     <Title {label} />
     {#snippet accessories()}
       {@render _accessories?.()}
+      {#each trailing as sidebar (sidebar)}
+        <Toggle {sidebar} />
+      {/each}
     {/snippet}
   </Header>
   <div class="content">

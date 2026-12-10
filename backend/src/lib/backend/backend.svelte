@@ -2,8 +2,11 @@
   import { page } from '$app/state';
   import type { Snippet } from 'svelte';
   import Navigation from './navigation/navigation.svelte';
+  import { setSidebars } from '../sidebar/model.svelte.ts';
 
   let { children }: { children: Snippet } = $props();
+
+  setSidebars();
 </script>
 
 <div class="backend">
