@@ -24,7 +24,7 @@
 
 <Item {isSelected}>
   {#if file}
-    <div class={['file', isDeleted && 'deleted']}>
+    <div class="file" class:deleted={isDeleted}>
       <div class="preview">
         {#if image}
           <div class="thumbnail" style:--url={url(image)}></div>

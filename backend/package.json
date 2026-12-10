@@ -486,6 +486,14 @@
       "types": "./dist/icons/lucide--cat.svelte.d.ts",
       "svelte": "./dist/icons/lucide--cat.svelte"
     },
+    "./icons/tabler--arrow-left.svelte": {
+      "types": "./dist/icons/tabler--arrow-left.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--arrow-left.svelte"
+    },
+    "./icons/tabler--arrow-right.svelte": {
+      "types": "./dist/icons/tabler--arrow-right.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--arrow-right.svelte"
+    },
     "./icons/tabler--balloon.svelte": {
       "types": "./dist/icons/tabler--balloon.svelte.d.ts",
       "svelte": "./dist/icons/tabler--balloon.svelte"
@@ -542,6 +550,10 @@
       "types": "./dist/icons/tabler--plus-filled.svelte.d.ts",
       "svelte": "./dist/icons/tabler--plus-filled.svelte"
     },
+    "./icons/tabler--refresh.svelte": {
+      "types": "./dist/icons/tabler--refresh.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--refresh.svelte"
+    },
     "./icons/tabler--square-rounded-plus-filled.svelte": {
       "types": "./dist/icons/tabler--square-rounded-plus-filled.svelte.d.ts",
       "svelte": "./dist/icons/tabler--square-rounded-plus-filled.svelte"
@@ -593,6 +605,10 @@
     "./placeholder.svelte": {
       "types": "./dist/placeholder.svelte.d.ts",
       "svelte": "./dist/placeholder.svelte"
+    },
+    "./preview/frame.svelte": {
+      "types": "./dist/preview/frame.svelte.d.ts",
+      "svelte": "./dist/preview/frame.svelte"
     },
     "./preview/model.svelte": {
       "types": "./dist/preview/model.svelte.d.ts",

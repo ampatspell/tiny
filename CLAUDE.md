@@ -8,3 +8,6 @@
 - A published CLI only knows its own generators, and reads whatever `scaffold.json` is on `main`. Renaming or removing
   a generator breaks older CLIs, and a scaffold naming a new generator breaks them too. Release the CLI before pushing
   a `scaffold.json` that needs it.
+- Svelte styles: don't reach into a child component with `:global(...)`. Pass a prop (such as `isResizing`) and let the
+  child style itself.
+- Svelte classes: toggle a class with `class:foo={isFoo}`, not a class array like `class={['a', isFoo && 'foo']}`.

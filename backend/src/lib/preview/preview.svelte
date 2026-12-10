@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
+  import Frame from './frame.svelte';
   import type { Preview } from './model.svelte.ts';
 
   let { preview }: { preview: Preview } = $props();
@@ -42,7 +43,7 @@
   });
 </script>
 
-<div class={['preview', isResizing && 'resizing', !isOpen && 'collapsed']} style:--width="{width}px">
+<div class="preview" class:resizing={isResizing} class:collapsed={!isOpen} style:--width="{width}px">
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div
     class="handle"
@@ -51,7 +52,9 @@
     onpointerup={onPointerUp}
     onpointercancel={onPointerUp}
   ></div>
-  <iframe {src} title="Preview"></iframe>
+  {#if isOpen}
+    <Frame {src} {isResizing} />
+  {/if}
 </div>
 
 <style lang="scss">
@@ -72,24 +75,12 @@
       cursor: col-resize;
       touch-action: none;
     }
-    > iframe {
-      flex: 1;
-      width: 100%;
-      border: none;
-      border-radius: 12px;
-    }
     &.collapsed {
       width: 0;
       border-left: none;
-      > iframe {
-        visibility: hidden;
-      }
     }
     &.resizing {
       user-select: none;
-      > iframe {
-        pointer-events: none;
-      }
     }
   }
 </style>

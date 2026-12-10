@@ -14,7 +14,7 @@
 </script>
 
 <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-<a class={['item', isCurrent && 'current']} href={route}>
+<a class="item" class:current={isCurrent} href={route}>
   {@render children?.()}
 </a>
 

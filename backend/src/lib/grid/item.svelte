@@ -4,7 +4,7 @@
   let { children, isSelected }: { children?: Snippet; isSelected: boolean } = $props();
 </script>
 
-<div class={['item', isSelected && 'selected']}>
+<div class="item" class:selected={isSelected}>
   {@render children?.()}
 </div>
 

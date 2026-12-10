@@ -1,5 +1,6 @@
 <script module lang="ts">
   export type InputType = 'text' | 'textarea' | 'password';
+  export type InputVariant = 'regular' | 'borderless';
   export type InputAutocomplete = 'off' | 'email' | 'current-password' | 'new-password';
 </script>
 
@@ -8,6 +9,7 @@
     isDisabled,
     isBusy,
     type = 'text',
+    variant = 'regular',
     rows = 6,
     value,
     placeholder,
@@ -20,6 +22,7 @@
     isDisabled?: boolean;
     isBusy?: boolean;
     type?: InputType;
+    variant?: InputVariant;
     rows?: number;
     value: string | undefined;
     placeholder?: string;
@@ -84,7 +87,7 @@
   <textarea
     bind:this={element}
     {id}
-    class="input textarea"
+    class={['input', 'textarea', `variant-${variant}`]}
     class:busy={isBusy}
     {rows}
     {placeholder}
@@ -99,7 +102,7 @@
     bind:this={element}
     {id}
     {type}
-    class="input"
+    class={['input', `variant-${variant}`]}
     class:busy={isBusy}
     {placeholder}
     {disabled}
@@ -115,9 +118,15 @@
 
 <style lang="scss">
   .input {
+    &.variant-regular {
+      --border: var(--tiny-border-color-1);
+    }
+    &.variant-borderless {
+      --border: transparent;
+    }
     width: 100%;
     outline: none;
-    border: 1px solid var(--tiny-border-color-1);
+    border: 1px solid var(--border);
     padding: 5px 6px;
     border-radius: 3px;
     font-size: var(--tiny-font-size-medium);

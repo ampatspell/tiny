@@ -65,3 +65,79 @@ export class Preview {
     }
   };
 }
+
+// The path of a URL typed relative to the current one, if it stays on its origin
+const sameOriginPath = (value: string, current: Location) => {
+  const { origin, pathname, search, hash } = new URL(value, current.href);
+  if (origin === current.origin) {
+    return `${pathname}${search}${hash}`;
+  }
+};
+
+/** The preview's iframe, browsed from its header: its URL, and going back, forward, reloading and to a typed URL. */
+export class PreviewFrame {
+  iframe = $state<HTMLIFrameElement>();
+
+  url = $state<string>();
+  canGoBack = $state(false);
+  canGoForward = $state(false);
+
+  // The site is on the backend's origin, so its window can be read and driven
+  private get window() {
+    return this.iframe?.contentWindow ?? undefined;
+  }
+
+  private readonly sync = () => {
+    const win = this.window;
+    if (!win) {
+      return;
+    }
+    const { pathname, search, hash } = win.location;
+    this.url = `${pathname}${search}${hash}`;
+    // Without the Navigation API both stay enabled, as the iframe's history can't be told apart from the backend's
+    this.canGoBack = win.navigation?.canGoBack ?? true;
+    this.canGoForward = win.navigation?.canGoForward ?? true;
+  };
+
+  /** Each load is a new document, with its own listeners. SvelteKit navigates in it without loading. */
+  readonly onLoad = () => {
+    const win = this.window;
+    if (!win) {
+      return;
+    }
+    this.sync();
+    win.navigation?.addEventListener('currententrychange', this.sync);
+    win.addEventListener('popstate', this.sync);
+    win.addEventListener('hashchange', this.sync);
+  };
+
+  readonly back = () => {
+    this.window?.history.back();
+  };
+
+  readonly forward = () => {
+    this.window?.history.forward();
+  };
+
+  readonly reload = () => {
+    this.window?.location.reload();
+  };
+
+  /** Stays on the site's origin, which keeps its window readable. */
+  readonly navigate = (value: string) => {
+    const win = this.window;
+    if (!win) {
+      return;
+    }
+    const path = sameOriginPath(value.trim() || '/', win.location);
+    if (path) {
+      // Shown right away, rather than the URL it leaves until the new one loads
+      this.url = path;
+      win.location.assign(path);
+    }
+  };
+}
+
+export const usePreviewFrame = () => {
+  return new PreviewFrame();
+};

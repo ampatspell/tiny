@@ -49,14 +49,10 @@
       <!-- svelte-ignore a11y_click_events_have_key_events -->
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div
-        class={[
-          'cell',
-          'date',
-          ...positionFor(idx),
-          date.isCurrent && 'current',
-          date.isToday && 'today',
-          date.isSelected && 'selected',
-        ]}
+        class={['cell', 'date', ...positionFor(idx)]}
+        class:current={date.isCurrent}
+        class:today={date.isToday}
+        class:selected={date.isSelected}
         onclick={date.onSelect}
       >
         <div class="header">
