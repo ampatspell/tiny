@@ -6,6 +6,6 @@ export async function up(db: Kysely<unknown>) {
     .createTable('messages')
     .addColumn('id', 'text', (column) => column.primaryKey().notNull())
     .addColumn('label', 'text', (column) => column.notNull())
-    .addColumn('background_id', 'text')
+    .addColumn('background_id', 'text', (column) => column.references('files.id').onDelete('set null'))
     .execute();
 }
