@@ -18,9 +18,13 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
-    "flc": "npm run format && npm run check && npm run lint"
+    "flc": "npm run format && npm run check && npm run lint",
+    "changeset": "changeset",
+    "release": "npm run build:libs && changeset publish",
+    "version-packages": "changeset version && npm install --package-lock-only"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.1.0",
     "@eslint/js": "^10.0.1",
     "concurrently": "^10.1.0",
     "eslint": "^10.16.0",

@@ -53,6 +53,17 @@ Run from the repository root:
 | `npm run flc`                | Format, check and lint; each package has its own `flc` too                  |
 | `npm run tiny -w playground` | Run the `tiny` command in the playground                                    |
 
+## Releases
+
+Releases use [Changesets](https://github.com/changesets/changesets). The four `@tiny/*` packages always share one
+version; the playground is never published.
+
+1. With a change, run `npm run changeset`, pick patch, minor or major and write a line for the changelog. Commit the
+   file it adds to `.changeset/` along with the change.
+2. To release, run `npm run version-packages`. It bumps the versions, updates the internal dependency ranges and the
+   lockfile, and writes each package's `CHANGELOG.md`. Commit that.
+3. Run `npm run release` to build the libraries and publish them to npm, then `git push --follow-tags`.
+
 ## Using tiny in an app
 
 1. In a SvelteKit app, install `@tiny/vite`, `@tiny/backend`, `@tiny/cli` and `@sveltejs/adapter-node`.
