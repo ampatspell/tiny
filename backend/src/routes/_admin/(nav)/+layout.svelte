@@ -9,7 +9,7 @@
   import { setFloaters } from '#lib/floating/floaters/model.svelte.js';
   import TablerCloud from '#lib/icons/tabler--cloud.svelte';
   import type { NavigationItemOptions } from '#lib/backend/navigation/model.svelte.js';
-  import { resolveBackend } from '#lib/paths.js';
+  import { resolve } from '$app/paths';
   import { getter } from '#lib/utils/options.svelte.js';
   import type { Snippet } from 'svelte';
 
@@ -21,7 +21,7 @@
     {
       name: 'Public',
       icon: TablerCloud,
-      route: resolveBackend('/'),
+      route: resolve('/'),
       cmp: equals,
     },
     ...resources.map((resource) => ({

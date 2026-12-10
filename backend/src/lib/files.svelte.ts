@@ -6,7 +6,7 @@ import { basename as _basename } from './utils/string';
 import type { Size } from './utils/utils';
 import type { ResolvedPathname } from '$app/types';
 import { preview } from 'virtual:tiny/thumbnails';
-import { resolveBackend } from './paths';
+import { resolve } from '$app/paths';
 import type { FileVariant, StoredFile } from '@tiny/server';
 
 export { hashCodeTag, noCloneTag };
@@ -227,7 +227,7 @@ export type UniversalFile = LocalFile | RemoteFile;
  * instead of showing it.
  */
 const resolveVariant = (id: string, opts: { download?: boolean } = {}): ResolvedPathname => {
-  const url = resolveBackend('/_public/files/[id]', { id });
+  const url = resolve('/_public/files/[id]', { id });
   if (opts.download) {
     return `${url}?download` as ResolvedPathname;
   }
@@ -236,7 +236,7 @@ const resolveVariant = (id: string, opts: { download?: boolean } = {}): Resolved
 
 /** Uploads `file` to the backend's `_public/files` route, its bytes as they are; resolves with it stored, and its variants. */
 const uploadFile = async (file: File): Promise<StoredFile> => {
-  const response = await fetch(resolveBackend('/_public/files'), {
+  const response = await fetch(resolve('/_public/files'), {
     method: 'POST',
     headers: {
       'content-type': file.type || 'application/octet-stream',

@@ -565,10 +565,6 @@
       "types": "./dist/page/section.svelte.d.ts",
       "svelte": "./dist/page/section.svelte"
     },
-    "./paths": {
-      "types": "./dist/paths.d.ts",
-      "default": "./dist/paths.js"
-    },
     "./placeholder.svelte": {
       "types": "./dist/placeholder.svelte.d.ts",
       "svelte": "./dist/placeholder.svelte"

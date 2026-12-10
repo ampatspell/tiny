@@ -3,13 +3,13 @@
   import Header from '#lib/header/header.svelte';
   import Title from '#lib/header/title.svelte';
   import { useAction } from '#lib/utils/action.svelte.js';
-  import { resolveBackend } from '#lib/paths.js';
+  import { resolve } from '$app/paths';
   import type { ListResource } from '../define';
   import Add from './add.svelte';
 
   let { resource }: { resource: ListResource } = $props();
   let label = $derived(resource.label);
-  let route = useAction({ action: resolveBackend('/_admin/(nav)') });
+  let route = useAction({ action: resolve('/_admin/(nav)') });
   let canAdd = $derived(!!resource.edit.defaults);
 </script>
 

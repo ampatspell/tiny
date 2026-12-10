@@ -29,8 +29,8 @@ npm run flc         # format, check, lint — also available in each package
 - The backend is a regular SvelteKit app. Its pages live under `src/routes/_admin/` (`ssr = false`, the admin UI)
   and what anyone may load under `src/routes/_public/` (`files`, uploads and their variants). Its root
   `+layout.svelte`, `+error.svelte` and `+page.ts` (a redirect to `/_admin`) are the standalone app's only. Route
-  ids are the same standalone and embedded, so it links with `resolveBackend('/_admin/(nav)/[resource]', …)` from
-  `#lib/paths.js` (plain `resolve()` from `$app/paths`, untyped: a host types it by its own routes).
+  ids are the same standalone and embedded, so it links with plain `resolve('/_admin/(nav)/[resource]', …)` from
+  `$app/paths`: a host's route types include the mirrored ones.
   `embedded` from `virtual:tiny/backend` (also `@tiny/backend/env`) is `false` / `true`.
 - `tiny()` mirrors (by default; `tiny({ backend: false })` opts out of embedding altogether: no mirrored
   routes, layout wrapping or virtual hooks) the backend's `src/routes/_admin` and `src/routes/_public` trees into
