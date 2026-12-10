@@ -146,6 +146,15 @@ export class ArrayField<T extends Entry = Entry, R extends Data = Data> extends 
     this._items = [...this._items, this.item(data, true)];
   }
 
+  /** Sets the order of the field's items: `items` are all of them, in their new order. */
+  reorder(items: ArrayFieldItem<T, R>[]) {
+    const current = this._items;
+    if (items.length !== current.length || !items.every((item) => current.includes(item))) {
+      throw new Error('Reordered items must be the same as the field items');
+    }
+    this._items = items;
+  }
+
   clear() {
     this._items.forEach((item) => item.delete());
   }

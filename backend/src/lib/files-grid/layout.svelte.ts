@@ -3,12 +3,18 @@ import { files, type LocalFile, type UniversalFile } from '../files.svelte.ts';
 import type { ArrayField, ArrayFieldItem, Entry } from '../fields/fields/array.svelte.ts';
 import type { Data } from '../fields/models/types.svelte.ts';
 import type { SerializedFileField } from '../fields/fields/file.svelte.ts';
+import type { NumberFieldDefinition } from '../fields/fields/number.svelte.ts';
 import { images } from '../utils/utils.ts';
 
 export type FilesGridEntry = Entry & {
   name: string;
   position: number;
   file: UniversalFile | undefined;
+};
+
+/** An item's field definitions: `position` is set from the item's index when the grid is reordered. */
+export type FilesGridDefinitions = Data & {
+  position: NumberFieldDefinition;
 };
 
 /** An array item's change, as the field's `serialized.dirty` gives it, with its file field's value as `file`. */
@@ -27,13 +33,14 @@ const upload = async (file: globalThis.File) => {
   return stored.id;
 };
 
-export type FilesGridLayoutOptions<T extends FilesGridEntry, R extends Data> = {
+export type FilesGridLayoutOptions<T extends FilesGridEntry, R extends FilesGridDefinitions> = {
   field: ArrayField<T, R> | undefined;
 };
 
-export class FilesGridLayout<T extends FilesGridEntry = FilesGridEntry, R extends Data = Data> extends Model<
-  FilesGridLayoutOptions<T, R>
-> {
+export class FilesGridLayout<
+  T extends FilesGridEntry = FilesGridEntry,
+  R extends FilesGridDefinitions = FilesGridDefinitions,
+> extends Model<FilesGridLayoutOptions<T, R>> {
   readonly field = $derived.by(() => this.opts.field);
   readonly items = $derived.by(() => this.field?.items ?? []);
   readonly existing = $derived.by(() => this.field?.existing ?? []);
@@ -62,6 +69,18 @@ export class FilesGridLayout<T extends FilesGridEntry = FilesGridEntry, R extend
     for (const file of added) {
       field.add({ name: file.basename, position: position++, file } as T);
     }
+  };
+
+  /** Sets the items' order, and each item's position to its index. */
+  readonly onReorder = (items: ArrayFieldItem<T, R>[]) => {
+    const field = this.field;
+    if (!field) {
+      return;
+    }
+    field.reorder(items);
+    items.forEach((item, position) => {
+      item.record.position.update(position);
+    });
   };
 
   readonly onAdd = $derived.by(() => {

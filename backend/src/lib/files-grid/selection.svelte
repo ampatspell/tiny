@@ -1,4 +1,4 @@
-<script lang="ts" generics="T extends FilesGridEntry, R extends Data">
+<script lang="ts" generics="T extends FilesGridEntry, R extends FilesGridDefinitions">
   import Content from '../form/content/content.svelte';
   import Form from '../form/form.svelte';
   import Section from '../page/section.svelte';
@@ -9,9 +9,8 @@
   import Label from '../button/label.svelte';
   import TablerPhoto from '../icons/tabler--photo.svelte';
   import TablerSquareRoundedPlus from '../icons/tabler--square-rounded-plus.svelte';
-  import type { Data } from '../fields/models/types.svelte.ts';
   import type { ArrayFieldItem } from '../fields/fields/array.svelte.ts';
-  import type { FilesGridLayout, FilesGridEntry } from './layout.svelte.ts';
+  import type { FilesGridLayout, FilesGridEntry, FilesGridDefinitions } from './layout.svelte.ts';
   import type { Snippet } from 'svelte';
 
   let {

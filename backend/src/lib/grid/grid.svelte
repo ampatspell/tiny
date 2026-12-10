@@ -23,7 +23,7 @@
     selected,
     onSelect,
     onDrop: _onDrop,
-    onMove,
+    onReorder,
     children,
   }: {
     accept?: string[];
@@ -34,7 +34,7 @@
     aspectRatio?: AspectRatio;
     selected?: T | undefined;
     onSelect?: (value: T | undefined) => void;
-    onMove?: (from: number, to: number) => void;
+    onReorder?: (models: T[]) => void;
     children: Snippet<[{ model: T; isSelected: boolean }]>;
   } = $props();
 
@@ -55,7 +55,7 @@
   let sortable = createGridSortable<T>({
     models: getter(() => models),
     isEnabled: getter(() => !busy.isBusy),
-    onMove: getter(() => onMove),
+    onReorder: getter(() => onReorder),
   });
 
   let ordered = $derived(sortable.ordered);

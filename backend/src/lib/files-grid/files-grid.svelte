@@ -1,4 +1,4 @@
-<script lang="ts" generics="T extends FilesGridEntry, R extends Data">
+<script lang="ts" generics="T extends FilesGridEntry, R extends FilesGridDefinitions">
   import Form from '../form/form.svelte';
   import Content from '../form/content/content.svelte';
   import Section from '../page/section.svelte';
@@ -7,9 +7,8 @@
   import Selection from './selection.svelte';
   import { images } from '../utils/utils.ts';
   import type { AspectRatio } from '../utils/aspect-ratio.ts';
-  import type { Data } from '../fields/models/types.svelte.ts';
   import type { ArrayFieldItem } from '../fields/fields/array.svelte.ts';
-  import type { FilesGridLayout, FilesGridEntry } from './layout.svelte.ts';
+  import type { FilesGridLayout, FilesGridEntry, FilesGridDefinitions } from './layout.svelte.ts';
   import type { Snippet } from 'svelte';
 
   let {
@@ -31,12 +30,8 @@
   let selectedItem = $derived(layout.selected);
   let onSelect = $derived(layout.onSelect);
   let onDrop = $derived(layout.onFiles);
+  let onReorder = $derived(layout.onReorder);
   let accept = $derived(images);
-
-  // TODO(dnd spike): replace with layout.onMove
-  let onMove = (from: number, to: number) => {
-    console.log('grid move', { from, to });
-  };
 </script>
 
 <SplitView variant="wide">
@@ -56,7 +51,7 @@
   {/snippet}
   {#if hasField}
     <Section title="Files" height="fill">
-      <Grid {models} {aspectRatio} selected={selectedItem} {onSelect} {accept} {onDrop} {onMove}>
+      <Grid {models} {aspectRatio} selected={selectedItem} {onSelect} {accept} {onDrop} {onReorder}>
         {#snippet children({ model, isSelected })}
           {@render item({ item: model, isSelected })}
         {/snippet}

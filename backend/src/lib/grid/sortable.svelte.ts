@@ -6,7 +6,7 @@ import {
   type DragEndEvent,
   type DragOverEvent,
 } from '@dnd-kit/dom';
-import { Sortable, isSortable } from '@dnd-kit/dom/sortable';
+import { Sortable } from '@dnd-kit/dom/sortable';
 import { move } from '@dnd-kit/helpers';
 import { untrack } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
@@ -15,7 +15,7 @@ import { getter, guidFor, options, type OptionsInput } from '../utils/options.sv
 export type GridSortableOptions<T> = {
   models: T[];
   isEnabled: boolean;
-  onMove?: (from: number, to: number) => void;
+  onReorder?: (models: T[]) => void;
 };
 
 /**
@@ -27,8 +27,8 @@ export type GridSortableOptions<T> = {
 export const createGridSortable = <T extends object>(_opts: OptionsInput<GridSortableOptions<T>>) => {
   const opts = options(_opts);
   const models = $derived(opts.models);
-  const onMove = $derived(opts.onMove);
-  const isEnabled = $derived(opts.isEnabled && !!onMove);
+  const onReorder = $derived(opts.onReorder);
+  const isEnabled = $derived(opts.isEnabled && !!onReorder);
 
   const idFor = (model: T) => {
     return guidFor(model);
@@ -81,13 +81,11 @@ export const createGridSortable = <T extends object>(_opts: OptionsInput<GridSor
   };
 
   const onDragEnd = (event: DragEndEvent) => {
-    const { source } = event.operation;
-    if (order && !event.canceled && isSortable(source)) {
-      const id = String(source.id);
-      const from = models.findIndex((model) => idFor(model) === id);
-      const to = order.indexOf(id);
-      if (from !== -1 && to !== -1 && from !== to) {
-        onMove?.(from, to);
+    if (order && !event.canceled) {
+      const reordered = ordered;
+      const isChanged = reordered.some((model, idx) => model !== models[idx]);
+      if (isChanged) {
+        onReorder?.(reordered);
       }
     }
     order = undefined;
