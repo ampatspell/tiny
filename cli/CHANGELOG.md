@@ -1,5 +1,12 @@
 # @ampatspell/tiny-cli
 
+## 0.24.2
+
+### Patch Changes
+
+- 3105096: Load scaffolds from the latest commit on `main`, rather than the branch, so they're current right after a push instead of up to 5 minutes later from GitHub's cache
+- @ampatspell/tiny-server@0.24.2
+
 ## 0.24.1
 
 ### Patch Changes

@@ -1,5 +1,9 @@
 # @ampatspell/tiny-vite
 
+## 0.24.2
+
+No changes in this release.
+
 ## 0.24.1
 
 ### Patch Changes

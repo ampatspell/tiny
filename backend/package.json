@@ -1,6 +1,6 @@
 {
   "name": "@ampatspell/tiny",
-  "version": "0.24.1",
+  "version": "0.24.2",
   "type": "module",
   "imports": {
     "#lib/*": "./src/lib/*"
@@ -852,9 +852,9 @@
     "vite": "^8.4.1"
   },
   "dependencies": {
-    "@ampatspell/tiny-cli": "^0.24.1",
-    "@ampatspell/tiny-server": "^0.24.1",
-    "@ampatspell/tiny-vite": "^0.24.1",
+    "@ampatspell/tiny-cli": "^0.24.2",
+    "@ampatspell/tiny-server": "^0.24.2",
+    "@ampatspell/tiny-vite": "^0.24.2",
     "@dnd-kit/dom": "^0.5.3",
     "@dnd-kit/helpers": "^0.5.3",
     "@floating-ui/dom": "^1.8.0",
