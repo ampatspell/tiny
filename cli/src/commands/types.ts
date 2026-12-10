@@ -2,6 +2,7 @@ import { outro } from '@clack/prompts';
 import { serverTables } from '@tiny/server';
 import fs from 'node:fs';
 import path from 'node:path';
+import type { ViteDevServer } from 'vite';
 import { openAppDatabase, withApp } from '../app.js';
 
 /** Where `tiny types` writes the app's types, in the app. */
@@ -19,18 +20,21 @@ const SERVER_TYPES = '@tiny/backend/database';
  * `createTiny()`'s `database.db`.
  */
 export async function types() {
-  const out = await withApp(async (vite) => {
-    const database = await openAppDatabase(vite);
-    let code;
-    try {
-      // Only the app's tables: its `DB` extends the server's
-      code = await database.generateTypes({ exclude: await serverTables(), extends: SERVER_TYPES });
-    } finally {
-      await database.close();
-    }
-    const out = path.join(vite.config.root, TYPES_FILE);
-    fs.writeFileSync(out, code);
-    return out;
-  });
+  const out = await withApp(writeAppTypes);
   outro(`Generated ${path.relative(process.cwd(), out)}`);
+}
+
+/** Migrates the app's database and writes its tables' types (`tiny types`); resolves to the file written. */
+export async function writeAppTypes(vite: ViteDevServer) {
+  const database = await openAppDatabase(vite);
+  let code;
+  try {
+    // Only the app's tables: its `DB` extends the server's
+    code = await database.generateTypes({ exclude: await serverTables(), extends: SERVER_TYPES });
+  } finally {
+    await database.close();
+  }
+  const out = path.join(vite.config.root, TYPES_FILE);
+  fs.writeFileSync(out, code);
+  return out;
 }

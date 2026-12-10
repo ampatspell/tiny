@@ -1,5 +1,7 @@
-import { outro } from '@clack/prompts';
+import { log, outro } from '@clack/prompts';
+import path from 'node:path';
 import { withApp } from '../../app.js';
+import { writeAppTypes } from '../types.js';
 import { database } from './database.js';
 import { gitignore } from './gitignore.js';
 import { imports } from './imports.js';
@@ -13,12 +15,16 @@ const STEPS: BootstrapStep[] = [imports, gitignore, database, thumbnails, regist
 
 /**
  * Adds tiny's defaults to the app: the `#tiny/*` import, files it doesn't have yet and generated ones (rewritten).
- * Safe to rerun.
+ * Then, with those in place, runs the pending migrations and writes the app's tables' types (`tiny types`, which
+ * migrates first). Safe to rerun.
  */
 export async function bootstrap() {
   const root = await withApp(async (vite) => vite.config.root);
   for (const step of STEPS) {
     step.run(root);
   }
+  // Loaded again: the app's config and `src/tiny` as they are now
+  const types = await withApp(writeAppTypes);
+  log.step(`Migrated, and generated ${path.relative(root, types)}`);
   outro('Bootstrapped');
 }

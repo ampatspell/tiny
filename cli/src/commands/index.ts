@@ -21,7 +21,8 @@ export const commands: Record<string, Command> = {
   bootstrap: {
     hint: "add tiny's defaults to the app",
     description:
-      "Adds tiny's defaults the app doesn't have yet, and rewrites the generated ones. Safe to rerun.\n" +
+      "Adds tiny's defaults the app doesn't have yet, and rewrites the generated ones; then runs the pending\n" +
+      "migrations and writes the app's tables' types (as `tiny migrate` and `tiny types`). Safe to rerun.\n" +
       '- package.json: the `#tiny/*` import of src/tiny\n' +
       "- .gitignore: the app's data (.tiny), if the app has a .gitignore\n" +
       "- src/tiny/database.ts: the app's tables' types (only the server's until `tiny types`)\n" +
