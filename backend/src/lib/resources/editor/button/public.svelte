@@ -9,6 +9,7 @@
   } = $props();
 
   let route = $derived(editor.frontend);
+  $effect(() => console.log(route));
 </script>
 
 <PublicButton {route} />

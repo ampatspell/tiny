@@ -7,7 +7,9 @@ import { FilesGridLayout } from '@tiny/backend/files-grid/layout.svelte';
 import { createGallery, deleteGallery, saveGallery, type Gallery } from './galleries.remote';
 import { notBlank, optionalPermalink } from '@tiny/backend/fields/models/validator.svelte';
 import { slug } from '@tiny/backend/utils/string';
-import { images } from '@tiny/backend/utils/utils';
+import { images, run } from '@tiny/backend/utils/utils';
+import { useAction } from '@tiny/backend/utils/action.svelte';
+import { resolve } from '$app/paths';
 
 const transform = (data: ResourceEditorData<Gallery>) => {
   return {
@@ -25,6 +27,7 @@ export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
   protected readonly transform = transform;
   readonly component = Edit;
   readonly title = $derived(this.data.name);
+
   readonly fields = this.define(({ string, array }) => {
     const name = string('name', {
       label: 'Gallery name',
@@ -88,4 +91,17 @@ export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
   protected readonly destroy = async (id: string) => {
     await deleteGallery({ id });
   };
+
+  readonly frontend = run(() => {
+    const permalink = this.fields.record.permalink;
+    return useAction({
+      isDisabled: getter(() => permalink.isDirty),
+      action: getter(() => {
+        const value = permalink.value;
+        if (value) {
+          return resolve('/galleries/[permalink]', { permalink: value });
+        }
+      }),
+    });
+  });
 }

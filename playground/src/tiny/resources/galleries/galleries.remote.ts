@@ -48,6 +48,16 @@ export const getGallery = query(v.string(), async (id) => {
   return gallery;
 });
 
+/** A gallery by its permalink, with its files in order, for its public page. */
+export const getPublicGallery = query(v.string(), async (permalink) => {
+  const gallery = await getGalleryBy((where) => where('permalink', '==', permalink));
+  if (!gallery) {
+    error(404, 'Not found', { code: ErrorCode.notFound });
+  }
+  const files = gallery.files.toSorted((a, b) => a.position - b.position);
+  return { ...gallery, files };
+});
+
 /** Creates a gallery, refreshes the list, and returns its id. */
 export const createGallery = command(
   v.object({
