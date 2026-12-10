@@ -1,0 +1,37 @@
+# tiny
+
+This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database and file uploads. It is set up by
+`tiny()` from `@tiny/vite` in `vite.config.ts`; what the app adds to it lives in `src/tiny`.
+
+## src/tiny
+
+- `resources.ts`: what the admin edits (`defineResources()`), each resource with its icon, loads and editors
+- `resources/`: those resources' components and remote functions (`getDatabase()` from `@tiny/backend/server`)
+- `migrations/`: the app's database migrations, run as it starts (`npx tiny migration <description>` adds one)
+- `database.ts`: the app's tables' types, written by `npx tiny types`
+- `thumbnails.ts`: the thumbnails made of each image uploaded
+- `tiny.d.ts`: registers these with the backend (generated; don't edit)
+
+The database and files are in `.tiny`, kept out of git: `npx tiny bootstrap` adds it to `.gitignore`.
+
+## Commands
+
+`npx tiny` picks one from a menu; `npx tiny <command>` runs one, and `npx tiny <command> --help` tells about it.
+
+- `bootstrap`: add tiny's defaults to the app (safe to rerun)
+- `migration <description>`: add a migration
+- `migrate`: run pending migrations
+- `types`: generate the app's tables' types into `src/tiny/database.ts`
+- `db`: open the database in litecli (uvx) or sqlite3
+- `purge`: delete the app's data (`.tiny`)
+
+## DevTools
+
+In `vite dev`, the app has Svelte DevTools in the Vite DevTools dock. Its icon starts hidden:
+
+- **Shift+Option+D** (Shift+Alt+D off macOS) shows the dock, and it stays shown in that browser. The first time, it
+  asks for the one-time code the dev server prints in the terminal.
+- **Option+X** (Alt+X), held, is the Svelte Inspector: click an element to open its component in the editor. It
+  works with the dock hidden, once the browser has entered the code.
+
+`tiny({ devtools: false })` turns them off.
