@@ -1,7 +1,8 @@
 import { error } from '@sveltejs/kit';
-import { command, getRequestEvent } from '$app/server';
+import { command, getRequestEvent, query } from '$app/server';
 import * as v from 'valibot';
-import { AUTH_COOKIE as COOKIE, getAuth, type Session, type User } from '../server';
+import { AUTH_COOKIE as COOKIE, EmailTakenError, getAuth, getVerifiedToken, type Session, type User } from '../server';
+import { ErrorCode } from '#lib/errors.js';
 
 /** Where the cookie is sent: everywhere on the site. */
 const PATH = '/';
@@ -20,6 +21,24 @@ const deleteCookie = () => {
   getRequestEvent().cookies.delete(COOKIE, { path: PATH });
 };
 
+/** Who is signed in. */
+export type CurrentUser = {
+  /** The signed-in user, as they are now; `undefined` if the token isn't valid, or they no longer exist. */
+  user: User | undefined;
+  /** Whether the token was made with another role than the user's now: `renew` makes one with theirs. */
+  isRoleChanged: boolean;
+};
+
+/** Who is signed in, from the `tiny` cookie's token. */
+export const getCurrentUser = query(async (): Promise<CurrentUser> => {
+  const verified = await getVerifiedToken();
+  if (!verified) {
+    return { user: undefined, isRoleChanged: false };
+  }
+  const { user, role } = verified;
+  return { user, isRoleChanged: role !== user.role };
+});
+
 /** Signs a user in and keeps their token in the `tiny` cookie, until it expires. Rejects with a 401 if not theirs. */
 export const signIn = command(
   v.object({
@@ -29,9 +48,35 @@ export const signIn = command(
   async (credentials): Promise<User> => {
     const session = await getAuth().signIn(credentials);
     if (!session) {
-      error(401, 'Email or password is not valid');
+      error(401, 'Email or password is not valid', { code: ErrorCode.invalidCredentials });
     }
     setCookie(session);
+    await getCurrentUser().refresh();
+    return session.user;
+  },
+);
+
+/**
+ * Adds a user, a `visitor` (an `admin` if they are the first), signs them in and keeps their token in the `tiny`
+ * cookie, until it expires. Rejects with a 409 if the email is used.
+ */
+export const signUp = command(
+  v.object({
+    email: v.string(),
+    password: v.string(),
+  }),
+  async ({ email, password }): Promise<User> => {
+    let session;
+    try {
+      session = await getAuth().signUp({ email, password });
+    } catch (err) {
+      if (err instanceof EmailTakenError) {
+        error(409, 'Email is already used', { code: ErrorCode.emailTaken });
+      }
+      throw err;
+    }
+    setCookie(session);
+    await getCurrentUser().refresh();
     return session.user;
   },
 );
@@ -44,6 +89,7 @@ export const signOut = command(async () => {
     await getAuth().signOut(token);
   }
   deleteCookie();
+  await getCurrentUser().refresh();
 });
 
 /**
@@ -55,8 +101,10 @@ export const renew = command(async (): Promise<User | undefined> => {
   const session = token ? await getAuth().renew(token) : undefined;
   if (!session) {
     deleteCookie();
+    await getCurrentUser().refresh();
     return undefined;
   }
   setCookie(session);
+  await getCurrentUser().refresh();
   return session.user;
 });

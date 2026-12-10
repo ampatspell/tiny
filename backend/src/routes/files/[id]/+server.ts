@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
+import { ErrorCode } from '#lib/errors.js';
 
 /** A variant's contents never change: a new upload is a new variant, with a new id. */
 const CACHE_CONTROL = 'public, max-age=31536000, immutable';
@@ -24,7 +25,7 @@ export const GET: RequestHandler = async ({ params, url, request, locals }) => {
 
   const opened = await locals.files.variant(params.id);
   if (!opened) {
-    error(404, 'Not found');
+    error(404, 'Not found', { code: ErrorCode.notFound });
   }
 
   const { variant, body } = opened;

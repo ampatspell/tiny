@@ -3,6 +3,7 @@ import { command, query } from '$app/server';
 import * as v from 'valibot';
 import { assertRole, EmailTakenError, getUsers } from '@tiny/backend/server';
 import roles from '../../roles';
+import { ErrorCode } from '@tiny/backend/errors';
 
 type Role = Tiny.Role;
 
@@ -37,7 +38,7 @@ export const getUser = query(v.string(), async (id): Promise<User> => {
   await assertRole('admin');
   const user = await getUsers().getUser(id);
   if (!user) {
-    error(404, 'Not found');
+    error(404, 'Not found', { code: ErrorCode.notFound });
   }
   return { id: user.id, email: user.email, role: user.role };
 });
@@ -48,7 +49,7 @@ const withEmailTaken = async <T>(cb: () => Promise<T>) => {
     return await cb();
   } catch (err) {
     if (err instanceof EmailTakenError) {
-      error(409, 'Email is already used');
+      error(409, 'Email is already used', { code: ErrorCode.emailTaken });
     }
     throw err;
   }

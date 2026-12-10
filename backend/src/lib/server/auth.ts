@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit';
 import { getRequestEvent } from '$app/server';
 import type { VerifiedToken } from '@tiny/server';
-import { ROLE_CHANGED } from '../auth';
 import type { User } from './index';
+import { ErrorCode } from '#lib/errors.js';
 
 /** The cookie the signed-in user's token is kept in. */
 export const AUTH_COOKIE = 'tiny';
@@ -17,7 +17,7 @@ export const getSignedInUser = async (): Promise<User | undefined> => {
 };
 
 /** The `tiny` cookie's token, verified: its user, as they are now, and the role it was made with. */
-const getVerifiedToken = async (): Promise<VerifiedToken<Tiny.Role> | undefined> => {
+export const getVerifiedToken = async (): Promise<VerifiedToken<Tiny.Role> | undefined> => {
   const { cookies, locals } = getRequestEvent();
   const token = cookies.get(AUTH_COOKIE);
   if (!token) {
@@ -25,9 +25,6 @@ const getVerifiedToken = async (): Promise<VerifiedToken<Tiny.Role> | undefined>
   }
   return locals.auth.verifyToken(token);
 };
-
-/** What the asserts reject with, as a 401, when no one is signed in. */
-const NOT_SIGNED_IN = 'Not signed in';
 
 /** What an assert's check resolves to: `true` if the user may go on, else why not. */
 export type AssertResult = true | string;
@@ -41,33 +38,33 @@ export type AssertResult = true | string;
 export const assertUser = async (check?: (user: User) => Promise<AssertResult> | AssertResult): Promise<User> => {
   const user = await getSignedInUser();
   if (!user) {
-    error(401, NOT_SIGNED_IN);
+    error(401, 'Not signed in', { code: ErrorCode.notSignedIn });
   }
   if (check) {
     const result = await check(user);
     if (result !== true) {
-      error(403, result);
+      error(403, result, { code: ErrorCode.forbidden });
     }
   }
   return user;
 };
 
 /**
- * Resolves to the signed-in user, if their role is `role`; else rejects as `assertUser`. Rejects with a 401,
- * `ROLE_CHANGED`, if their token was made with another role than theirs now: the client renews it (a query can't set
+ * Resolves to the signed-in user, if their role is `role`; else rejects as `assertUser`. Rejects with a 401, code
+ * `ErrorCode.roleChanged`, if their token was made with another role than theirs now: the client renews it (a query can't set
  * the cookie).
  */
 export const assertRole = async (role: Tiny.Role): Promise<User> => {
   const verified = await getVerifiedToken();
   if (!verified) {
-    error(401, NOT_SIGNED_IN);
+    error(401, 'Not signed in', { code: ErrorCode.notSignedIn });
   }
   const { user } = verified;
   if (verified.role !== user.role) {
-    error(401, ROLE_CHANGED);
+    error(401, 'Role changed, sign in again', { code: ErrorCode.roleChanged });
   }
   if (user.role !== role) {
-    error(403, 'Role does not match required');
+    error(403, 'Role does not match required', { code: ErrorCode.forbidden });
   }
   return user;
 };

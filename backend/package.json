@@ -25,9 +25,45 @@
       "types": "./dist/auth/auth.remote.d.ts",
       "default": "./dist/auth/auth.remote.js"
     },
+    "./auth/guard/denied.svelte": {
+      "types": "./dist/auth/guard/denied.svelte.d.ts",
+      "svelte": "./dist/auth/guard/denied.svelte"
+    },
+    "./auth/guard/forms/form.svelte": {
+      "types": "./dist/auth/guard/forms/form.svelte.d.ts",
+      "svelte": "./dist/auth/guard/forms/form.svelte"
+    },
+    "./auth/guard/forms/model.svelte": {
+      "types": "./dist/auth/guard/forms/model.svelte.d.ts",
+      "default": "./dist/auth/guard/forms/model.svelte.js"
+    },
+    "./auth/guard/forms/sign-in.svelte": {
+      "types": "./dist/auth/guard/forms/sign-in.svelte.d.ts",
+      "svelte": "./dist/auth/guard/forms/sign-in.svelte"
+    },
+    "./auth/guard/forms/sign-up.svelte": {
+      "types": "./dist/auth/guard/forms/sign-up.svelte.d.ts",
+      "svelte": "./dist/auth/guard/forms/sign-up.svelte"
+    },
+    "./auth/guard/guard.svelte": {
+      "types": "./dist/auth/guard/guard.svelte.d.ts",
+      "svelte": "./dist/auth/guard/guard.svelte"
+    },
+    "./auth/guard/sign-in.svelte": {
+      "types": "./dist/auth/guard/sign-in.svelte.d.ts",
+      "svelte": "./dist/auth/guard/sign-in.svelte"
+    },
+    "./auth/guard/validate.svelte": {
+      "types": "./dist/auth/guard/validate.svelte.d.ts",
+      "default": "./dist/auth/guard/validate.svelte.js"
+    },
     "./auth/renewal": {
       "types": "./dist/auth/renewal.d.ts",
       "default": "./dist/auth/renewal.js"
+    },
+    "./auth/utils.svelte": {
+      "types": "./dist/auth/utils.svelte.d.ts",
+      "default": "./dist/auth/utils.svelte.js"
     },
     "./backend/backend.svelte": {
       "types": "./dist/backend/backend.svelte.d.ts",
@@ -48,6 +84,10 @@
     "./backend/navigation/navigation.svelte": {
       "types": "./dist/backend/navigation/navigation.svelte.d.ts",
       "svelte": "./dist/backend/navigation/navigation.svelte"
+    },
+    "./broadcast.svelte": {
+      "types": "./dist/broadcast.svelte.d.ts",
+      "default": "./dist/broadcast.svelte.js"
     },
     "./busy.svelte": {
       "types": "./dist/busy.svelte.d.ts",
@@ -168,6 +208,10 @@
     "./error.svelte": {
       "types": "./dist/error.svelte.d.ts",
       "svelte": "./dist/error.svelte"
+    },
+    "./errors": {
+      "types": "./dist/errors.d.ts",
+      "default": "./dist/errors.js"
     },
     "./fields/container.svelte": {
       "types": "./dist/fields/container.svelte.d.ts",

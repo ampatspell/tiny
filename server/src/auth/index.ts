@@ -51,7 +51,10 @@ export interface VerifiedToken<R extends string = string> {
 
 /** `R`: the app's roles. */
 export interface AuthService<R extends string = string> {
-  /** Adds a user and signs them in. Rejects as the users service's `addUser`. */
+  /**
+   * Adds a user and signs them in: the first one an `admin`, as the users service's `addUser`. Rejects as
+   * `addUser`.
+   */
   signUp(options: AddUserOptions<R>): Promise<Session<R>>;
   /** Signs a user in, if `password` is theirs; else `undefined`. */
   signIn(options: SignInOptions): Promise<Session<R> | undefined>;

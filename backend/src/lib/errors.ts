@@ -1,0 +1,47 @@
+import { isHttpError } from '@sveltejs/kit';
+
+/**
+ * The `code`s of the errors the backend and apps reject with on purpose, for the client to tell them apart without
+ * reading their messages:
+ *
+ *   error(404, 'Not found', { code: ErrorCode.notFound });
+ */
+export const ErrorCode = {
+  /** 400: a request without what it needs, or with it malformed. */
+  badRequest: 'bad-request',
+  /** 401: no one is signed in, or the token isn't valid. */
+  notSignedIn: 'not-signed-in',
+  /** 401: the token was made with another role than the user's now; renewing it signs them in with the new one. */
+  roleChanged: 'role-changed',
+  /** 401: signing in with an email or password that isn't valid. */
+  invalidCredentials: 'invalid-credentials',
+  /** 403: signed in, but not allowed to. */
+  forbidden: 'forbidden',
+  /** 404: no such thing. */
+  notFound: 'not-found',
+  /** 409: the email is already used by another user. */
+  emailTaken: 'email-taken',
+} as const;
+
+export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
+
+declare global {
+  // SvelteKit's way of typing an error's body: `error(status, message, { code })`, `page.error`
+  // eslint-disable-next-line @typescript-eslint/no-namespace
+  namespace App {
+    interface Error {
+      /** What kind of error it is, if it was rejected with on purpose: unexpected ones have none. */
+      code?: ErrorCode;
+    }
+  }
+}
+
+/** Whether `body`, an error's (e.g. `page.error`), has `code`. */
+export const hasErrorCode = (body: App.Error | null | undefined, code: ErrorCode): boolean => {
+  return body?.code === code;
+};
+
+/** Whether `error`, e.g. a rejected remote function's, is an `HttpError` with `code`. */
+export const isErrorCode = (error: unknown, code: ErrorCode): boolean => {
+  return isHttpError(error) && hasErrorCode(error.body, code);
+};

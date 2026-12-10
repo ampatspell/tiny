@@ -13,6 +13,7 @@ import {
   type SqlBool,
 } from '@tiny/backend/server';
 import type { DB } from '../../database';
+import { ErrorCode } from '@tiny/backend/errors';
 
 /** A gallery in the sidebar's list. */
 export type GallerySummary = {
@@ -42,7 +43,7 @@ export type Gallery = NonNullable<Awaited<ReturnType<typeof getGalleryBy>>>;
 export const getGallery = query(v.string(), async (id) => {
   const gallery = await getGalleryBy((where) => where('id', '==', id));
   if (!gallery) {
-    error(404, 'Not found');
+    error(404, 'Not found', { code: ErrorCode.notFound });
   }
   return gallery;
 });

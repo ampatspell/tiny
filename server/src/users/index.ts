@@ -1,4 +1,4 @@
-import { type Kysely, type Selectable, type Updateable } from 'kysely';
+import { sql, type Kysely, type Selectable, type Updateable } from 'kysely';
 import { currentTimestamp, type DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
 import { createId } from '../id.js';
@@ -56,7 +56,10 @@ export interface UsersService<R extends string = string> {
   roles: readonly R[];
   /** Whether `value` is one of `roles`. */
   isRole(value: unknown): value is R;
-  /** Adds a user. Rejects with `EmailTakenError` if the email is used, and if the role isn't one of `roles`. */
+  /**
+   * Adds a user: the first one an `admin`, whatever their `role`. Rejects with `EmailTakenError` if the email is used,
+   * and if the role isn't one of `roles`.
+   */
   addUser(options: AddUserOptions<R>): Promise<User<R>>;
   /** The user with `id`, if any. */
   getUser(id: string): Promise<User<R> | undefined>;
@@ -153,10 +156,13 @@ export function createUsers<T extends DB, R extends string = string>(
       const email = normalizeEmail(options.email);
       const passwordHash = await hashPassword(checkPassword(options.password));
       const role = options.role === undefined ? DEFAULT_ROLE : checkRole(options.role);
+      // The first user is an admin. One statement, so another user can't be added between checking for users and
+      // adding this one
+      const value = sql<string>`(case when exists (select 1 from users) then ${role} else 'admin' end)`;
       const row = await withEmailTaken(email, () =>
         db
           .insertInto('users')
-          .values({ id: createId(), email, passwordHash, role })
+          .values({ id: createId(), email, passwordHash, role: value })
           .returning(columns)
           .executeTakeFirstOrThrow(),
       );

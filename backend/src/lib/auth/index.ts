@@ -1,12 +1,11 @@
-import { isHttpError } from '@sveltejs/kit';
+import { ErrorCode, hasErrorCode, isErrorCode } from '#lib/errors.js';
 
-/**
- * What `assertRole` rejects with, as a 401, when the token was made with another role than the user's now: renewing
- * it (`withRenewal`) signs them in with the new one.
- */
-export const ROLE_CHANGED = 'Role changed, sign in again';
+/** Whether `body`, an error's (`page.error`), is `assertRole`'s rejection for a token made with another role. */
+export const isRoleChangedBody = (body: App.Error | null | undefined): boolean => {
+  return hasErrorCode(body, ErrorCode.roleChanged);
+};
 
-/** Whether `error` is `assertRole`'s rejection for a token made with another role than the user's now. */
+/** Whether `error`, a rejected remote function's, is `assertRole`'s rejection for a token made with another role. */
 export const isRoleChanged = (error: unknown): boolean => {
-  return isHttpError(error, 401) && error.body.message === ROLE_CHANGED;
+  return isErrorCode(error, ErrorCode.roleChanged);
 };
