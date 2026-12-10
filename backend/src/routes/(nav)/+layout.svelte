@@ -6,7 +6,6 @@
   import { routeFor } from '#lib/resources/routes.js';
   import Floaters from '#lib/floating/floaters/floaters.svelte';
   import { setFloaters } from '#lib/floating/floaters/model.svelte.js';
-  import LucideCat from '#lib/icons/lucide--cat.svelte';
   import TablerCloud from '#lib/icons/tabler--cloud.svelte';
   import { resolveBackend } from '#lib/paths.js';
   import type { Snippet } from 'svelte';
@@ -26,12 +25,6 @@
         icon: resource.icon,
         route: routeFor(resource),
       })),
-      {
-        name: 'Dev',
-        icon: LucideCat,
-        route: resolveBackend('/(nav)/dev'),
-        cmp: equals,
-      },
     ],
   });
 
