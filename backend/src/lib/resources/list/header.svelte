@@ -2,14 +2,13 @@
   import Public from '#lib/button/specific/public.svelte';
   import Header from '#lib/header/header.svelte';
   import Title from '#lib/header/title.svelte';
-  import { useAction } from '#lib/utils/action.svelte.js';
-  import { resolve } from '$app/paths';
+  import { fromOptional } from '#lib/utils/action.svelte.js';
   import type { ListResource } from '../define';
   import Add from './add.svelte';
 
   let { resource }: { resource: ListResource } = $props();
   let label = $derived(resource.label);
-  let route = useAction({ action: resolve('/_admin/(nav)') });
+  let route = $derived(fromOptional(resource.frontend, 'hides', 'hides'));
   let canAdd = $derived(!!resource.edit.defaults);
 </script>
 

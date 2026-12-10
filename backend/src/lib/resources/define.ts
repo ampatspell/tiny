@@ -2,10 +2,12 @@ import type { Busy } from '#lib/busy.svelte.js';
 import type { Data } from '#lib/fields/models/types.svelte.js';
 import type { OptionsInput } from '#lib/utils/options.svelte.js';
 import type { RemoteQueryFunction } from '$app/server';
+import type { ResolvedPathname } from '$app/types';
 import type { Component } from 'svelte';
 import { sentenceCase } from 'text-sentence-case';
 import type { ResourceEditor } from './editor.svelte';
 import type { Any } from '#lib/utils/utils.js';
+import type { Action } from '#lib/utils/action.svelte.js';
 
 /** What a resource's editor edits, as its loader returns it: identified by its `id`. */
 export type ResourceData = Data & { id: string };
@@ -80,6 +82,8 @@ type BaseResourceOptions = {
   label?: string;
   /** Sidebar icon. */
   icon: Component;
+  /** Its public page, if it has one: `asAction(resolve('/galleries'))`. */
+  frontend?: Action<ResolvedPathname>;
 };
 
 export type ListResourceOptions<

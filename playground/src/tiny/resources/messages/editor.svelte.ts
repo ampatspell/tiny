@@ -1,9 +1,11 @@
 import { ResourceEditor } from '@tiny/backend/resources/editor.svelte';
 import type { ResourceEditorData } from '@tiny/backend/resources/define';
 import { files } from '@tiny/backend/files.svelte';
-import { images } from '@tiny/backend/utils/utils';
+import { images, run } from '@tiny/backend/utils/utils';
 import Edit from './edit.svelte';
 import { saveMessage, type Messages } from './messages.remote';
+import { useAction } from '@tiny/backend/utils/action.svelte';
+import { resolve } from '$app/paths';
 
 const transform = (data: ResourceEditorData<Messages>) => {
   return {
@@ -51,4 +53,10 @@ export class MessagesEdit extends ResourceEditor<Messages, MessagesValues> {
   };
 
   protected readonly destroy = undefined;
+
+  readonly frontend = run(() => {
+    return useAction({
+      action: resolve('/'),
+    });
+  });
 }
