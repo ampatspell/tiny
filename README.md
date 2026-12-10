@@ -83,11 +83,3 @@ export default defineConfig({
 What the app keeps in `src/tiny/` is described in the [playground's README](playground/README.md).
 
 In production with adapter-node, set `ORIGIN`, or SvelteKit rejects remote function calls as cross-site.
-
-## SvelteKit 3 notes
-
-The packages use SvelteKit 3, which differs from 2 in a few places:
-
-- There is no `svelte.config.js`: options go to `sveltekit({ … })` in `vite.config.ts`.
-- `$lib` is replaced by `#lib` (`"imports": { "#lib/*": "./src/lib/*" }` in `package.json`).
-- `tsconfig.json` extends `$app/tsconfig`.
