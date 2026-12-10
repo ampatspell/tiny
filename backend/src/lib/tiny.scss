@@ -72,6 +72,18 @@
   margin: 0;
 }
 
+// dnd-kit lifts a dragged element into the top layer as a popover, and resets the browser's popover styles in its
+// own `@layer`, which the revert above wins over: without this, a dragged cell gets the popover's border, padding
+// and background back.
+.tiny-backend :where([data-dnd-dragging][popover]) {
+  overflow: visible;
+  background: unset;
+  border: unset;
+  margin: unset;
+  padding: unset;
+  color: inherit;
+}
+
 .tiny-backend :where(img, picture, video, canvas, svg) {
   display: block;
   max-width: 100%;

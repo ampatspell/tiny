@@ -32,6 +32,11 @@
   let onSelect = $derived(layout.onSelect);
   let onDrop = $derived(layout.onFiles);
   let accept = $derived(images);
+
+  // TODO(dnd spike): replace with layout.onMove
+  let onMove = (from: number, to: number) => {
+    console.log('grid move', { from, to });
+  };
 </script>
 
 <SplitView variant="wide">
@@ -51,7 +56,7 @@
   {/snippet}
   {#if hasField}
     <Section title="Files" height="fill">
-      <Grid {models} {aspectRatio} selected={selectedItem} {onSelect} {accept} {onDrop}>
+      <Grid {models} {aspectRatio} selected={selectedItem} {onSelect} {accept} {onDrop} {onMove}>
         {#snippet children({ model, isSelected })}
           {@render item({ item: model, isSelected })}
         {/snippet}

@@ -1,4 +1,4 @@
-<script lang="ts" generics="T">
+<script lang="ts" generics="T extends object">
   import TablerPhoto from '#lib/icons/tabler--photo.svelte';
   import Placeholder from '#lib/placeholder.svelte';
   import { getter } from '#lib/utils/options.svelte.js';
@@ -12,6 +12,7 @@
   import { files, type LocalFile } from '../files.svelte.ts';
   import { isAcceptingImages } from '../utils/utils.ts';
   import { useBusy } from '../busy.svelte.ts';
+  import { createGridSortable } from './sortable.svelte.ts';
 
   let {
     accept,
@@ -22,6 +23,7 @@
     selected,
     onSelect,
     onDrop: _onDrop,
+    onMove,
     children,
   }: {
     accept?: string[];
@@ -32,6 +34,7 @@
     aspectRatio?: AspectRatio;
     selected?: T | undefined;
     onSelect?: (value: T | undefined) => void;
+    onMove?: (from: number, to: number) => void;
     children: Snippet<[{ model: T; isSelected: boolean }]>;
   } = $props();
 
@@ -49,15 +52,23 @@
 
   let size = $derived(context.size);
 
+  let sortable = createGridSortable<T>({
+    models: getter(() => models),
+    isEnabled: getter(() => !busy.isBusy),
+    onMove: getter(() => onMove),
+  });
+
+  let ordered = $derived(sortable.ordered);
+
   let onClickOutside = () => {
-    if (busy.isBusy) {
+    if (busy.isBusy || sortable.isDragging) {
       return;
     }
     onSelect?.(undefined);
   };
 
   let onKey = (e: KeyboardEvent) => {
-    if (busy.isBusy) {
+    if (busy.isBusy || sortable.isDragging) {
       return;
     }
     if (!getActiveInputElement()) {
@@ -125,8 +136,8 @@
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="overflow" onclick={onClickOutside}>
         <div class="content" style:--width={px(size.width)}>
-          {#each models as model, idx (model)}
-            <Cell {model} {onSelect} bind:this={cells[idx]}>
+          {#each ordered as model, idx (model)}
+            <Cell {model} index={idx} {sortable} {onSelect} bind:this={cells[idx]}>
               {@render children({ model, isSelected: model === selected })}
             </Cell>
           {/each}

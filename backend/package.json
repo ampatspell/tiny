@@ -453,6 +453,10 @@
       "types": "./dist/grid/model.svelte.d.ts",
       "default": "./dist/grid/model.svelte.js"
     },
+    "./grid/sortable.svelte": {
+      "types": "./dist/grid/sortable.svelte.d.ts",
+      "default": "./dist/grid/sortable.svelte.js"
+    },
     "./header/header.svelte": {
       "types": "./dist/header/header.svelte.d.ts",
       "svelte": "./dist/header/header.svelte"
@@ -802,6 +806,8 @@
     "vite": "^8.4.1"
   },
   "dependencies": {
+    "@dnd-kit/dom": "^0.5.3",
+    "@dnd-kit/helpers": "^0.5.3",
     "@floating-ui/dom": "^1.8.0",
     "@tiny/server": "^0.0.1",
     "google-fonts-helper": "^3.7.4",
