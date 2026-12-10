@@ -38,6 +38,7 @@ const CONTENT = [
   "- `types`: generate the app's tables' types into `src/tiny/database.ts`",
   '- `db`: open the database in litecli (uvx) or sqlite3',
   "- `purge`: delete the app's data (`.tiny`)",
+  '- `scaffolds [name]`: add a section (messages, galleries, users, …) from GitHub',
   '',
   '## DevTools',
   '',

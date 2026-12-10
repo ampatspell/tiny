@@ -1,0 +1,98 @@
+# @tiny/vite
+
+The Vite plugin that embeds tiny's backend into a SvelteKit app. It writes nothing to disk: the admin's routes, a
+root layout, an error page and server hooks all reach SvelteKit as virtual files.
+
+```ts
+// vite.config.ts
+import { sveltekit } from '@sveltejs/kit/vite';
+import { tiny } from '@tiny/vite';
+
+export default defineConfig({
+  plugins: [
+    tiny(),
+    sveltekit({
+      experimental: { remoteFunctions: true },
+      compilerOptions: { experimental: { async: true } },
+    }),
+  ],
+});
+```
+
+The backend uses remote functions and `await` in components, so both flags are required. The build fails with a
+clear message if either is off.
+
+For the virtual modules' types, add to `src/app.d.ts`:
+
+```ts
+/// <reference types="@tiny/vite/client" />
+```
+
+## Options
+
+| Option     | Default        | What it does                                                                     |
+| ---------- | -------------- | -------------------------------------------------------------------------------- |
+| `backend`  | `true`         | Embed the backend. `false` for the virtual modules only (the standalone backend) |
+| `routes`   | `'src/routes'` | The app's routes directory, if it isn't the default                              |
+| `logging`  | `false`        | Log each database query and file operation: `true`, or `{ database, files }`     |
+| `devtools` | `true`         | Svelte DevTools in the Vite DevTools dock, in `vite dev` only                    |
+
+## What it adds to the app
+
+- **Admin routes.** The backend's `src/routes/_admin` and `src/routes/_public` trees appear in the app at
+  `src/routes/_admin/` and `src/routes/_public/`. Each virtual file wraps the real one (`<Component {...props} />`, or
+  `export *` for `.ts`), so the code stays in `@tiny/backend`. In dev, route files added to or removed from the backend
+  are picked up live.
+- **Root layout.** The app's root `+layout.svelte` is wrapped in the backend's, so every page renders inside it. An app
+  without one gets one.
+- **Error page.** An app without a root `+error.svelte` gets the backend's.
+- **Server hooks.** An app without `src/hooks.server.{ts,js}` gets one that calls `createTiny()`. An app with its own
+  hooks calls it itself (see [backend](../backend/README.md#server)).
+- **Vite config.** `@tiny/backend` is compiled by the app's Vite (`ssr.noExternal`, excluded from `optimizeDeps`), as
+  it ships uncompiled `.svelte`. `@tiny/server` stays external in SSR, as better-sqlite3's native binding can't be
+  bundled. The backend's real directory is added to `server.fs.allow`, for when it is linked from a workspace.
+
+### How the routes are mirrored
+
+SvelteKit has no API for adding routes, and finds them by reading the file system. So
+[routes.ts](src/routes.ts) patches `fs`, only for the registered paths, to make the virtual files visible to SvelteKit's
+route scan; the plugin's `resolveId` and `load` then serve them to Vite.
+
+This relies on SvelteKit's internals: test again after upgrading SvelteKit.
+
+## Virtual modules
+
+The backend imports these. Most are generated from the app's `src/tiny/` directory:
+
+| Module                    | From                       | What it is                                   |
+| ------------------------- | -------------------------- | -------------------------------------------- |
+| `virtual:tiny/backend`    |                            | Whether the backend is embedded              |
+| `virtual:tiny/resources`  | `src/tiny/resources.ts`    | What the admin edits                         |
+| `virtual:tiny/roles`      | `src/tiny/roles.ts`        | Users' roles                                 |
+| `virtual:tiny/validate`   | `src/tiny/validate.ts`     | Who may see which pages                      |
+| `virtual:tiny/thumbnails` | `src/tiny/thumbnails.ts`   | Which thumbnail previews a file              |
+| `virtual:tiny/server`     | `src/tiny/migrations/*.ts` | Server only: migrations, thumbnails, logging |
+
+Each is a module of its own: the app's resources and `validate.ts` import the backend's modules, so a module those
+import can't also import them without a cycle. They are compiled in the app's build, so they can import the app's
+`#lib`, stores and styles.
+
+## DevTools
+
+In `vite dev`, the plugin adds the [Vite DevTools](https://devtools.vite.dev/) dock with
+[Svelte DevTools](https://www.npmjs.com/package/@sveltejs/vite-devtools-svelte) in it:
+
+- **Shift+Alt+D** shows the dock (its icon starts hidden). A new browser is asked for the one-time code the dev server
+  prints.
+- **Alt+X**, held, is the Svelte Inspector: click an element to open its component in the editor.
+
+Vite won't take its `devtools` option from a plugin, so [devtools.ts](src/devtools.ts) adds the dock's plugins as Vite
+would. An app that sets `devtools` in its own Vite config gets none of this. Nothing of it is in a build.
+
+## Development
+
+```sh
+npm run build   # tsc
+npm run watch   # tsc --watch
+npm run check
+```

@@ -1,0 +1,91 @@
+# @tiny/cli
+
+The `tiny` command. Run it in an app's directory:
+
+```sh
+npx tiny                    # pick a command from a menu
+npx tiny <command>          # run one
+npx tiny --help             # list the commands
+npx tiny <command> --help   # about one command
+```
+
+In this repository, run it in the playground with `npm run tiny -w playground`.
+
+## Commands
+
+| Command                   | What it does                                                 |
+| ------------------------- | ------------------------------------------------------------ |
+| `bootstrap`               | Add tiny's files to the app. Safe to rerun                   |
+| `migration [description]` | Add a migration                                              |
+| `migrate`                 | Run pending migrations                                       |
+| `types`                   | Generate the app's tables' types into `src/tiny/database.ts` |
+| `db`                      | Open the database in litecli, or sqlite3                     |
+| `purge [--yes]`           | Delete the app's data (`.tiny/`)                             |
+| `scaffolds [name]`        | Add a section (messages, galleries, users, …) from GitHub    |
+
+### bootstrap
+
+Adds what the app doesn't have yet, and rewrites the generated files:
+
+- `package.json`: the `#tiny/*` import of `src/tiny`;
+- `.gitignore`: `.tiny`, if the app has a `.gitignore`;
+- `src/tiny/database.ts`, `thumbnails.ts`, `roles.ts`, `validate.ts`;
+- `src/tiny/tiny.d.ts`: registers them with the backend;
+- `README.md`: about tiny in the app, but only in place of the one `npx sv create` writes.
+
+Then it runs `migrate` and `types`.
+
+### migration
+
+Adds `src/tiny/migrations/<timestamp>_<description>.ts` (UTC, `YYYYMMDDHHMMSS`), asking for the description if it isn't
+given. The new migration's `up` throws until you write it: a dev server runs new migrations as they appear, and an
+empty one would be recorded as done.
+
+### migrate
+
+Runs the server's and the app's pending migrations, without starting the app. It loads the migrations through the
+app's own Vite config (nothing listens) and opens the same `.tiny/database.sqlite`. Picked from the menu, it also runs
+`types`.
+
+### types
+
+Migrates the database, then writes the app's own tables' types to `src/tiny/database.ts`. Its `DB` extends the
+server's, so `getDatabase()` knows both. Rerun after adding migrations.
+
+### db
+
+Opens `.tiny/database.sqlite` in [litecli](https://litecli.com) with `uvx litecli`; litecli is downloaded on first use,
+not installed. Without `uvx` it uses `sqlite3`; with neither, it asks you to install [uv](https://docs.astral.sh/uv/).
+
+### purge
+
+Deletes `.tiny/`, the database included, once you confirm (or with `--yes`). The migrations run from the start when the
+app starts again.
+
+### scaffolds
+
+Adds a ready-made section to the app. Lists those it can add, or takes a name:
+
+1. copies its files from the playground in tiny's GitHub repository (asking before overwriting one);
+2. timestamps its migrations now;
+3. registers it in `src/tiny/resources.ts`;
+4. migrates and writes the types.
+
+It warns of thumbnails the section uses that the app doesn't have. The scaffolds are listed in
+[playground/scaffold.json](../playground/scaffold.json).
+
+The repository is private, so it needs a GitHub token: `GITHUB_TOKEN`, `GH_TOKEN`, or the GitHub CLI's
+(`gh auth login`).
+
+## Adding a command
+
+Commands are in [src/commands](src/commands/index.ts), in menu order. Each has a `hint` (for the menu and `--help`),
+optional `args` and `description`, and `run(args, context)`.
+
+## Development
+
+```sh
+npm run build   # tsc
+npm run watch   # tsc --watch
+npm run check
+```

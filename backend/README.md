@@ -1,0 +1,134 @@
+# @tiny/backend
+
+tiny's admin UI. It is two things at once:
+
+- **a SvelteKit app** you can run on its own, to work on the admin without an app around it;
+- **a library** that apps embed with [`@tiny/vite`](../vite/README.md). It ships uncompiled `.svelte` files
+  (`svelte-package`), which the app's Vite compiles.
+
+```sh
+npm run dev:backend   # from the repository root: standalone, at http://localhost:5174
+```
+
+## Routes
+
+| Folder                | Served at  | What it is                                                   |
+| --------------------- | ---------- | ------------------------------------------------------------ |
+| `src/routes/_admin/`  | `/_admin`  | The admin UI (`ssr = false`)                                 |
+| `src/routes/_public/` | `/_public` | What anyone may load: uploads (`files`) and their thumbnails |
+
+The root `+layout.svelte`, `+error.svelte` and `+page.ts` (a redirect to `/_admin`) belong to the standalone app only.
+
+Route ids are the same standalone and embedded, so the backend links with plain
+`resolve('/_admin/(nav)/[resource]', …)` from `$app/paths`. `embedded`, from `@tiny/backend/env`, tells which it is.
+
+## Server
+
+`@tiny/backend/server` sets up the server side and gives remote functions what they need.
+
+### Hooks
+
+`createTiny()` opens the database once, runs pending migrations, and resolves to
+`{ handle, handleError, database, files, users, auth }`. An app without its own `src/hooks.server.ts` gets one from the
+plugin. An app with its own calls it there:
+
+```ts
+// src/hooks.server.ts
+import { sequence } from '@sveltejs/kit/hooks';
+import { createTiny } from '@tiny/backend/server';
+
+const tiny = await createTiny();
+
+export const handle = sequence(tiny.handle, myHandle);
+export const handleError = tiny.handleError;
+```
+
+- `handle` puts the `database`, `files`, `users` and `auth` services on `event.locals`.
+- `handleError` logs unknown errors, and remote functions' invalid arguments, with the request that failed. It doesn't
+  log `error()`s or 404s, and leaves the client SvelteKit's defaults.
+
+Every call to `createTiny()` resolves to the same services, so server code outside a request can use
+`const { database } = await createTiny()`.
+
+The database and files are kept in `.tiny/` in the working directory: the app's root in dev, wherever `node build`
+runs in production.
+
+### In remote functions
+
+In a remote function, a `load` or a `+server.ts` handler:
+
+| Function                                           | What it gives                                        |
+| -------------------------------------------------- | ---------------------------------------------------- |
+| `getDatabase()`                                    | The database (Kysely), typed with the app's tables   |
+| `getFiles()`                                       | The files service: `files.attach(rows, 'fileId')`, … |
+| `getUsers()`                                       | The users service                                    |
+| `getAuth()`                                        | The auth service                                     |
+| `assertUser()`, `assertRole(role)`, `assertId(id)` | The signed-in user, or an error                      |
+
+```ts
+import { query } from '$app/server';
+import { getDatabase } from '@tiny/backend/server';
+
+export const getGalleries = query(async () => {
+  return await getDatabase().selectFrom('galleries').selectAll().execute();
+});
+```
+
+## What an app defines
+
+An app describes itself to the backend in `src/tiny/`, through these helpers:
+
+| File            | Helper                                                    | What it defines                        |
+| --------------- | --------------------------------------------------------- | -------------------------------------- |
+| `resources.ts`  | `defineResources()` from `@tiny/backend/resources/define` | What the admin edits                   |
+| `roles.ts`      | `defineRoles()` from `@tiny/backend/roles`                | Roles besides `visitor` and `admin`    |
+| `validate.ts`   | `defineValidate()` from `@tiny/backend/validate`          | Who may see which pages                |
+| `thumbnails.ts` | `defineThumbnails()` from `@tiny/backend/thumbnails`      | Thumbnails made of each uploaded image |
+
+The [playground](../playground/src/tiny) has an example of each.
+
+### Resources
+
+A resource is a section of the admin: `single` (one record, such as a site's settings) or `list` (many, such as
+galleries). Each has an icon, remote `query` functions that load it, and an editor: a `ResourceEditor` subclass that
+defines its fields and how it saves.
+
+```ts
+// src/tiny/resources.ts
+export default defineResources(({ list, single }) => [
+  single('messages', {
+    icon: TablerBalloon,
+    edit: { load: getMessage, editor: MessagesEdit },
+  }),
+  list('galleries', {
+    icon: TablerPhoto,
+    list: { load: getGalleriesList, component: GalleryItem },
+    edit: { load: getGallery, editor: GalleryEdit, defaults: { name: '', permalink: '', files: [] } },
+  }),
+]);
+```
+
+See [messages](../playground/src/tiny/resources/messages) in the playground for a whole resource.
+
+### Types
+
+`tiny bootstrap` writes the app's `src/tiny/tiny.d.ts`, which fills in `Tiny.Register` with the app's tables, roles and
+thumbnails. From it, `getDatabase()` is typed with the app's tables, `Tiny.Role` lists its roles and `Tiny.Thumbnail`
+its thumbnails.
+
+The server's tables' types are re-exported as `@tiny/backend/database`.
+
+## Exports
+
+Every file in `src/lib` is exported, by its path: `src/lib/card.svelte` is `@tiny/backend/card.svelte`,
+`src/lib/utils/array.ts` is `@tiny/backend/utils/array`. [scripts/exports.ts](scripts/exports.ts) writes them into
+`package.json` on each build; files and folders starting with `_` are left out.
+
+## Development
+
+```sh
+npm run dev       # the standalone app
+npm run build     # svelte-package, then package.json exports, then publint
+npm run watch
+npm run check
+```
