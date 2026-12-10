@@ -22,6 +22,8 @@ export const register = fileStep({
     "      db: import('./database').DB;",
     "      /** `Tiny.Thumbnail`: `original` and these thumbnails' names. */",
     "      thumbnails: typeof import('./thumbnails').default;",
+    '      /** `Tiny.Role`: the default roles and these. */',
+    "      roles: typeof import('./roles').default;",
     '    }',
     '  }',
     '}',

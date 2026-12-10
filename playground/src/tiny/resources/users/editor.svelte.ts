@@ -3,6 +3,13 @@ import type { ResourceEditorData } from '@tiny/backend/resources/define';
 import { optionalPassword, requiredEmail, requiredPassword } from '@tiny/backend/fields/models/validator.svelte';
 import Edit from './edit.svelte';
 import { createUser, deleteUser, saveUser, type User } from './users.remote';
+import { sentenceCase } from '@tiny/backend/utils/string';
+import roles from '../../roles';
+
+/** The role dropdown's items: the app's roles. */
+const roleItems = roles.roles.map((value) => {
+  return { value, label: sentenceCase(value) };
+});
 
 const transform = (data: ResourceEditorData<User>) => {
   return {
@@ -19,7 +26,7 @@ export class UserEdit extends ResourceEditor<User, UserValues> {
   readonly component = Edit;
   readonly title = $derived(this.data.email);
 
-  readonly fields = this.define(({ string }) => {
+  readonly fields = this.define(({ string, dropdown }) => {
     const email = string('email', {
       autofocus: this.isNew,
       autocomplete: 'off',
@@ -34,23 +41,29 @@ export class UserEdit extends ResourceEditor<User, UserValues> {
       validator: this.isNew ? requiredPassword : optionalPassword,
     });
 
+    const role = dropdown('role', {
+      items: roleItems,
+      identifier: 'value',
+    });
+
     return {
       email,
       password,
+      role,
     };
   });
 
   protected readonly create = async () => {
-    const { email, password } = this.fields.serialized.all;
-    return await createUser({ email, password });
+    const { email, password, role } = this.fields.serialized.all;
+    return await createUser({ email, password, role });
   };
 
   protected readonly save = async (id: string) => {
     const dirty = this.fields.serialized.dirty;
     if (dirty) {
-      const { email, password } = dirty;
+      const { email, password, role } = dirty;
       // A cleared password keeps the current one
-      await saveUser({ id, email, password: password || undefined });
+      await saveUser({ id, email, password: password || undefined, role });
     }
   };
 

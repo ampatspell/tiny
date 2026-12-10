@@ -16,6 +16,9 @@ export async function up(db: Kysely<unknown>) {
     )
     /** The password's hash (with its algorithm and salt), never the password itself. */
     .addColumn('password_hash', 'text', (column) => column.notNull())
+    // `visitor` and `admin` by default, and those the app adds (`defineRoles()`): checked by the users service, not
+    // here, so an app can add some
+    .addColumn('role', 'text', (column) => column.notNull().defaultTo('visitor'))
     .addColumn('created_at', 'text', (column) => column.notNull().defaultTo(currentTimestamp()))
     .addColumn('updated_at', 'text', (column) => column.notNull().defaultTo(currentTimestamp()))
     .execute();

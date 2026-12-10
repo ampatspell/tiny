@@ -3,24 +3,38 @@ import { getRequestEvent } from '$app/server';
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import {
   createTinyServer,
+  type AuthService as ServerAuthService,
   type DatabaseService,
   type DB as ServerDB,
   type FilesService,
-  type UsersService,
+  type Session as ServerSession,
+  type User as ServerUser,
+  type UsersService as ServerUsersService,
   version as serverVersion,
 } from '@tiny/server';
 import path from 'node:path';
 import { styleText } from 'node:util';
 import { version as backendVersion } from '@tiny/backend/package.json';
-import { logging, migrations, thumbnails } from 'virtual:tiny/server';
+import { logging, migrations, roles, thumbnails } from 'virtual:tiny/server';
 // `Tiny.Register`, which the app's `src/tiny/tiny.d.ts` fills in
 import type {} from '../index';
 
 /** A new random id, as the server's own (`GZzHgqNYEZMNPaZq8xi1`): for an item an editor's `create` adds. */
 export { createId } from '@tiny/server';
 
-/** A user, without the password hash; and what adding or changing one rejects with when its email is used. */
-export { EmailTakenError, type User } from '@tiny/server';
+/** What adding or changing a user rejects with when its email is used. */
+export { EmailTakenError } from '@tiny/server';
+
+/** A user, with one of the app's roles (`Tiny.Role`). */
+export type User = ServerUser<Tiny.Role>;
+/** The users service, with the app's roles (`Tiny.Role`). */
+export type UsersService = ServerUsersService<Tiny.Role>;
+/** The auth service, with the app's roles (`Tiny.Role`). */
+export type AuthService = ServerAuthService<Tiny.Role>;
+
+/** A signed-in user with their token, and how to sign in. */
+export type Session = ServerSession<Tiny.Role>;
+export type { SignInOptions } from '@tiny/server';
 
 /** An array field's changes: their schema for a remote function, and a handler for each. */
 export { arrayChanges, handleArrayChanges, type ArrayChange, type ArrayChangesHandler } from './array';
@@ -45,14 +59,16 @@ declare global {
       files: FilesService;
       /** The users service, from `createTiny()`'s `handle`. */
       users: UsersService;
+      /** The auth service, from `createTiny()`'s `handle`. */
+      auth: AuthService;
     }
   }
 }
 
 export interface Tiny {
   /**
-   * The backend's server hook: puts the database, files and users services on `event.locals.database`,
-   * `event.locals.files` and `event.locals.users`. Compose
+   * The backend's server hook: puts the database, files, users and auth services on `event.locals.database`,
+   * `event.locals.files`, `event.locals.users` and `event.locals.auth`. Compose
    * with your own hooks using `sequence()`, before those that use it.
    */
   handle: Handle;
@@ -67,6 +83,8 @@ export interface Tiny {
   files: FilesService;
   /** Adds, finds, changes and authenticates users. */
   users: UsersService;
+  /** Signs users up, in and out, as JWTs: a remote `command` keeps the token, in a cookie. */
+  auth: AuthService;
 }
 
 /**
@@ -86,6 +104,14 @@ export const getFiles = (): FilesService => {
 /** The users service, for the request being handled: as `getDatabase()`. */
 export const getUsers = (): UsersService => {
   return getRequestEvent().locals.users;
+};
+
+/**
+ * The auth service, for the request being handled: as `getDatabase()`. It makes and checks tokens; a remote `command`
+ * sets and clears their cookie.
+ */
+export const getAuth = (): AuthService => {
+  return getRequestEvent().locals.auth;
 };
 
 let tiny: Promise<Tiny> | undefined;
@@ -150,23 +176,26 @@ async function open(): Promise<Tiny> {
   // The app's root in dev (Vite's root), wherever `node build` runs in production
   const directory = path.resolve('.tiny');
   // The app's tables are registered from its own migrations' types (`tiny types`)
-  const server = await createTinyServer<TinyDB>({
+  const server = await createTinyServer<TinyDB, Tiny.Role>({
     directory,
     migrations,
     // From `src/tiny/thumbnails.ts`
     thumbnails,
+    // From `src/tiny/roles.ts`, or the default ones
+    roles,
     // From `tiny({ logging })` in the app's Vite config
     logging,
   });
 
   logIntro(performance.now() - started, directory);
 
-  const { database, files, users } = server;
+  const { database, files, users, auth } = server;
 
   const handle: Handle = ({ event, resolve }) => {
     event.locals.database = database;
     event.locals.files = files;
     event.locals.users = users;
+    event.locals.auth = auth;
     return resolve(event);
   };
 
@@ -183,5 +212,5 @@ async function open(): Promise<Tiny> {
     // gets SvelteKit's defaults, `'Internal Error'` for an unknown error.
   };
 
-  return { handle, handleError, database, files, users };
+  return { handle, handleError, database, files, users, auth };
 }

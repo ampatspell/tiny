@@ -32,6 +32,7 @@ export interface Users {
   email: string;
   id: string;
   passwordHash: string;
+  role: Generated<string>;
   updatedAt: Generated<string>;
 }
 

@@ -46,6 +46,7 @@ export default defineResources(({ list, single }) => [
       editor: UserEdit,
       defaults: {
         email: '',
+        role: 'visitor',
       },
     },
   }),

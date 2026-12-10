@@ -11,6 +11,8 @@ declare global {
      *     db: import('./database').DB;
      *     // `Thumbnail`: `original` and these thumbnails' names
      *     thumbnails: typeof import('./thumbnails').default;
+     *     // `Role`: the default roles and these
+     *     roles: typeof import('./roles').default;
      *   }
      */
     // eslint-disable-next-line @typescript-eslint/no-empty-object-type
@@ -20,5 +22,10 @@ declare global {
     export type Thumbnail = Register extends { thumbnails: { thumbnails: infer T } }
       ? 'original' | (keyof T & string)
       : Any;
+
+    /** A user's role: the default ones (`visitor`, `admin`) and the app's. */
+    export type Role = Register extends { roles: { roles: readonly (infer R extends string)[] } }
+      ? R
+      : import('@tiny/server').DefaultRole;
   }
 }

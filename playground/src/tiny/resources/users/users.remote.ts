@@ -2,18 +2,25 @@ import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
 import { EmailTakenError, getUsers } from '@tiny/backend/server';
+import roles from '../../roles';
+
+type Role = Tiny.Role;
+
+/** A role: any string from the client (a dropdown field's value), checked to be one of the app's. */
+const RoleSchema = v.pipe(v.string(), v.picklist(roles.roles));
 
 /** A user in the sidebar's list. */
 export type UserSummary = {
   id: string;
   email: string;
+  role: Role;
 };
 
 /** All users, for the sidebar. */
 export const getUserList = query(async (): Promise<UserSummary[]> => {
   const users = await getUsers().listUsers();
-  return users.map(({ id, email }) => {
-    return { id, email };
+  return users.map(({ id, email, role }) => {
+    return { id, email, role };
   });
 });
 
@@ -21,6 +28,7 @@ export const getUserList = query(async (): Promise<UserSummary[]> => {
 export type User = {
   id: string;
   email: string;
+  role: Role;
 };
 
 /** A user by its id, for its editor. */
@@ -29,7 +37,7 @@ export const getUser = query(v.string(), async (id): Promise<User> => {
   if (!user) {
     error(404, 'Not found');
   }
-  return { id: user.id, email: user.email };
+  return { id: user.id, email: user.email, role: user.role };
 });
 
 /** Runs `cb`, turning an email that is already used into a 409. */
@@ -49,6 +57,7 @@ export const createUser = command(
   v.object({
     email: v.string(),
     password: v.string(),
+    role: RoleSchema,
   }),
   async (values): Promise<string> => {
     const user = await withEmailTaken(() => getUsers().addUser(values));
@@ -63,6 +72,7 @@ export const saveUser = command(
     id: v.string(),
     email: v.optional(v.string()),
     password: v.optional(v.string()),
+    role: v.optional(RoleSchema),
   }),
   async ({ id, ...changes }) => {
     await withEmailTaken(() => getUsers().updateUser(id, changes));

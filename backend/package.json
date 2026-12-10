@@ -589,6 +589,10 @@
       "types": "./dist/resources/single/page.svelte.d.ts",
       "svelte": "./dist/resources/single/page.svelte"
     },
+    "./roles": {
+      "types": "./dist/roles.d.ts",
+      "default": "./dist/roles.js"
+    },
     "./screen.svelte": {
       "types": "./dist/screen.svelte.d.ts",
       "svelte": "./dist/screen.svelte"

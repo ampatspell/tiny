@@ -1,11 +1,20 @@
 // Server-side core of tiny: database (Kysely), files, users, …
 import { readFileSync } from 'node:fs';
+import { createAuth, type AuthService } from './auth/index.js';
 import { openDatabase, type DatabaseService, type DB, type Migration } from './database/index.js';
 import { createFiles, type FileThumbnails, type FilesService } from './files/index.js';
 import { resolveLogging, type LoggingOption } from './log.js';
 import { repeat } from './repeat.js';
 import { createUsers, type UsersService } from './users/index.js';
 
+export {
+  createAuth,
+  secretFile,
+  type AuthOptions,
+  type AuthService,
+  type Session,
+  type SignInOptions,
+} from './auth/index.js';
 export {
   addMigration,
   createDatabase,
@@ -47,9 +56,13 @@ export type { ExpressionBuilder, OperandExpression, SqlBool } from 'kysely';
 export {
   createUsers,
   EmailTakenError,
+  DEFAULT_ROLE,
+  defaultRoles,
   hashPassword,
   verifyPassword,
   type AddUserOptions,
+  type DefaultRole,
+  type UsersOptions,
   type UpdateUserOptions,
   type User,
   type UsersService,
@@ -64,6 +77,8 @@ export interface TinyServerOptions {
   thumbnails?: FileThumbnails;
   /** Reports each migration run. @default console.log */
   log?: (message: string) => void;
+  /** All roles a user can have: `defaultRoles` and the app's own. @default defaultRoles */
+  roles?: readonly string[];
   /**
    * Logs the database's queries and the files' operations as they happen, for development: `true` for both, or
    * `{ database, files }` for some. @default false
@@ -71,14 +86,19 @@ export interface TinyServerOptions {
   logging?: LoggingOption;
 }
 
-/** `T`: the database's tables' types, the server's (`DB`) or an app's that extend them. */
-export interface TinyServer<T extends DB = DB> {
+/**
+ * `T`: the database's tables' types, the server's (`DB`) or an app's that extend them. `R`: the app's roles,
+ * `options.roles`.
+ */
+export interface TinyServer<T extends DB = DB, R extends string = string> {
   /** The database (`database.db` is Kysely), migrated. */
   database: DatabaseService<T>;
   /** Files. */
   files: FilesService;
   /** Adds, finds, changes and authenticates users. */
-  users: UsersService;
+  users: UsersService<R>;
+  /** Signs users up, in and out, as JWTs. */
+  auth: AuthService<R>;
 }
 
 /** How often files nothing has, and folders with no file, are deleted. */
@@ -104,15 +124,20 @@ async function tidyFiles(files: FilesService) {
  * Opens the database in `directory` (creating it if needed) and runs all pending migrations.
  * Rejects if a migration fails.
  */
-export async function createTinyServer<T extends DB = DB>(options: TinyServerOptions): Promise<TinyServer<T>> {
+export async function createTinyServer<T extends DB = DB, R extends string = string>(
+  options: TinyServerOptions,
+): Promise<TinyServer<T, R>> {
   const logging = resolveLogging(options.logging);
   const database = await openDatabase<T>({ ...options, logging: logging.database });
   const files = createFiles(database, { ...options, logging: logging.files });
   // Now and an hour after each run ends: starting up doesn't wait for it, and a failure is only logged
   repeat(() => tidyFiles(files), TIDY_EVERY_MINUTES);
+  // `R` names `options.roles`
+  const users = createUsers<T, R>(database, { roles: options.roles as readonly R[] | undefined });
   return {
     database,
     files,
-    users: createUsers(database),
+    users,
+    auth: createAuth(users, options),
   };
 }

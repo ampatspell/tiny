@@ -52,6 +52,12 @@ declare module 'virtual:tiny/server' {
    */
   export const thumbnails: Record<string, Thumbnail>;
 
+  /**
+   * All roles a user can have: `roles` of `<dir>/roles.ts`'s default export (`defineRoles()` from
+   * `@tiny/backend/roles`), the default ones included, or `undefined` for only the default ones.
+   */
+  export const roles: readonly string[] | undefined;
+
   /** What the server logs as it happens: `tiny({ logging })`. */
   export const logging: boolean | { database?: boolean; files?: boolean };
 }

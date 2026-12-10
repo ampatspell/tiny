@@ -4,6 +4,7 @@
 
   let { item }: { item: UserSummary } = $props();
   let label = $derived(item.email);
+  let description = $derived(item.role);
 </script>
 
-<Label {label} />
+<Label {label} {description} />
