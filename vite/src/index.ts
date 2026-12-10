@@ -2,7 +2,7 @@ import path from 'node:path';
 import type { Plugin, PluginOption } from 'vite';
 import { devtools } from './devtools.js';
 import { backendPackageDir, registerVirtualFiles, resolveBackendLib } from './mounts/index.js';
-import { BACKEND_PACKAGE, SERVER_PACKAGE } from './constants.js';
+import { BACKEND_CLIENT_DEPS, BACKEND_PACKAGE, SERVER_PACKAGE } from './constants.js';
 import { resolveOptions, type TinyOptions } from './options.js';
 import { wrapRootLayout } from './mounts/root-layout.js';
 import { assertSvelteOptions } from './asserts.js';
@@ -38,7 +38,11 @@ export function tiny(userOptions: TinyOptions = {}): PluginOption[] {
       return {
         // The backend ships uncompiled source that imports our virtual modules, so the
         // host app's Vite must process it (no pre-bundling, no externalizing in SSR).
-        optimizeDeps: { exclude: [BACKEND_PACKAGE] },
+        // Its own deps still need pre-bundling, which Vite won't discover inside an excluded package.
+        optimizeDeps: {
+          exclude: [BACKEND_PACKAGE],
+          include: BACKEND_CLIENT_DEPS.map((dep) => `${BACKEND_PACKAGE} > ${dep}`),
+        },
         ssr: { noExternal: [BACKEND_PACKAGE], external: [SERVER_PACKAGE] },
         // SvelteKit sets an explicit `server.fs.allow`; the browser must be able to load
         // the backend's files from wherever the package really lives (e.g. a linked workspace).
