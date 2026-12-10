@@ -40,7 +40,7 @@ npm run flc         # format, check, lint — also available in each package
   the real one (`<Component {...props} />`, or `export *` for `.ts`), so SvelteKit sees host-local
   module ids while the code stays in `@tiny/backend`. In dev, backend route files added/removed are
   picked up live. SvelteKit has no route-injection API and discovers routes with `fs`, so
-  [virtual-routes.ts](vite/src/virtual-routes.ts) patches `fs` (only for registered paths)
+  [routes.ts](vite/src/routes.ts) patches `fs` (only for registered paths)
   to make them visible to Kit's route scan; the plugin's `resolveId`/`load` serve them to Vite.
   This relies on SvelteKit internals: re-test when upgrading Kit.
 - `@tiny/backend` ships uncompiled `.svelte` (via `svelte-package`). The plugin marks it
@@ -52,7 +52,7 @@ npm run flc         # format, check, lint — also available in each package
   (e.g. [about.remote.ts](backend/src/routes/about/about.remote.ts)). Kit registers them when
   the server transforms them, so they work embedded too.
 - The backend uses `await` in components, and it is compiled with the host's Svelte options, so a
-  host must enable both flags (the plugin fails the build with a clear message if `async` is off):
+  host must enable both flags (the plugin fails the build with a clear message if either is off):
   `sveltekit({ experimental: { remoteFunctions: true }, compilerOptions: { experimental: { async: true } } })`.
   Boundaries around awaited remote data have no `pending` snippet, so SSR renders the data.
 - In production with adapter-node, set `ORIGIN` or commands are rejected as cross-site.

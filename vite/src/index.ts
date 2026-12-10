@@ -1,13 +1,13 @@
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { backendPackageDir, registerVirtualFiles, resolveBackendLib } from './backend-mount.js';
-import { BACKEND_PACKAGE, LAYOUT_WRAPPER, SERVER_PACKAGE } from './constants.js';
-import { resolveOptions, rootLayout, type TinyOptions } from './options.js';
-import { assertSvelteAsync } from './svelte-options.js';
-import { loadVirtualModule, resolveVirtualModule } from './virtual-modules.js';
-import { getVirtualFile, isVirtualFile, resolveVirtualFile } from './virtual-routes.js';
+import { backendPackageDir, registerVirtualFiles, resolveBackendLib } from './mounts/index.js';
+import { BACKEND_PACKAGE, SERVER_PACKAGE } from './constants.js';
+import { resolveOptions, type TinyOptions } from './options.js';
+import { wrapRootLayout } from './mounts/root-layout.js';
+import { assertSvelteOptions } from './asserts.js';
+import { loadVirtualModule, resolveVirtualModule } from './modules/index.js';
+import { getVirtualFile, resolveVirtualFile } from './routes.js';
 import { watchFiles } from './watch.js';
-import { wrapLayout } from './wrap-layout.js';
 
 export type { TinyOptions } from './options.js';
 
@@ -59,16 +59,12 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
     },
 
     transform(code, id) {
-      // The virtual layout (no root layout of the app's own) is already wrapped.
-      if (!options.backend || id.includes('?') || id !== rootLayout(root, options) || isVirtualFile(id)) {
-        return;
-      }
-      return wrapLayout(code, id, LAYOUT_WRAPPER);
+      return wrapRootLayout(code, id, root, options);
     },
 
     configResolved(config) {
       if (mount) {
-        assertSvelteAsync(config);
+        assertSvelteOptions(config);
       }
     },
 

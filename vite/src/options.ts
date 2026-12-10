@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { BACKEND_ROUTE } from './constants.js';
 
 export interface TinyOptions {
   /**
@@ -7,6 +8,7 @@ export interface TinyOptions {
    * - the backend's own `src/routes` tree is mirrored under `/_admin`;
    * - the app's root `+layout.svelte` is wrapped in the backend's `hello.svelte`, so every page
    *   (the backend's included) renders inside it. With no root layout, one is provided;
+   * - with no root `+error.svelte`, one is provided that renders the backend's `error.svelte`;
    * - with no `src/hooks.server.{ts,js}` of the app's own, one is provided that sets up the
    *   backend's server side. An app with its own hooks calls `createTiny()` from
    *   `@tiny/backend/server` itself.
@@ -40,7 +42,7 @@ export function routesDir(root: string, options: TinyOptions) {
   return path.resolve(root, options.routes ?? 'src/routes');
 }
 
-/** The app's root `+layout.svelte`, whether or not it exists. */
-export function rootLayout(root: string, options: TinyOptions) {
-  return path.join(routesDir(root, options), '+layout.svelte');
+/** Where the backend is mounted: `''` when standalone. */
+export function backendBase(options: ResolvedOptions) {
+  return options.backend ? BACKEND_ROUTE : '';
 }

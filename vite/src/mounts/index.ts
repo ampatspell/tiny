@@ -1,0 +1,71 @@
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { backendRouteFiles } from './backend-routes.js';
+import { BACKEND_PACKAGE, BACKEND_ROUTE, LIB_PREFIX } from '../constants.js';
+import { routesDir, type TinyOptions } from '../options.js';
+import { rootErrorFile } from './root-error.js';
+import { rootLayoutFile } from './root-layout.js';
+import { serverHooksFile } from './server-hooks.js';
+import { setVirtualFiles } from '../routes.js';
+
+/** Where the backend's routes come from and where they are mirrored to. */
+export interface Mount {
+  /** The backend package's directory. */
+  pkg: string;
+  /** The backend's own `src/routes`. */
+  source: string;
+  /** `<routes>/_admin` in the app. */
+  target: string;
+}
+
+/** The backend package's directory (real path), resolved from the host app. */
+export function backendPackageDir(root: string) {
+  const require = createRequire(path.join(root, 'package.json'));
+  return path.dirname(require.resolve(`${BACKEND_PACKAGE}/package.json`));
+}
+
+/**
+ * Registers the app's virtual files:
+ * - the backend's route tree, mirrored under `<routes>/_admin/`. Each virtual file only wraps
+ *   the real one, so module ids under `src/routes` stay consistent for SvelteKit while the
+ *   code lives in `@tiny/backend`;
+ * - a root `+layout.svelte`, `+error.svelte` and `src/hooks.server.ts`, where the app has none
+ *   of its own.
+ */
+export function registerVirtualFiles(root: string, options: TinyOptions) {
+  if (!options.backend) {
+    setVirtualFiles({});
+    return undefined;
+  }
+
+  const pkg = backendPackageDir(root);
+  const mount: Mount = {
+    pkg,
+    source: path.join(pkg, 'src', 'routes'),
+    target: path.join(routesDir(root, options), ...BACKEND_ROUTE.split('/').filter(Boolean)),
+  };
+
+  setVirtualFiles({
+    ...backendRouteFiles(mount),
+    ...rootLayoutFile(root, options),
+    ...rootErrorFile(root, options),
+    ...serverHooksFile(root),
+  });
+  return mount;
+}
+
+/**
+ * The backend's `#lib/…` import from one of its routes, as a file in its `dist`, if there is one.
+ *
+ * The backend's routes import its lib as `#lib/…`, which the package maps to `src/lib`, while the
+ * app imports `@tiny/backend/…` from `dist`. Two copies of a module mean two of each context
+ * (e.g. floaters set by `tiny.svelte`), so embedded routes use `dist` too.
+ */
+export function resolveBackendLib(mount: Mount, id: string, importer: string | undefined) {
+  if (!id.startsWith(LIB_PREFIX) || !importer?.split('?', 1)[0].startsWith(mount.source + path.sep)) {
+    return undefined;
+  }
+  const file = path.join(mount.pkg, 'dist', id.slice(LIB_PREFIX.length));
+  return fs.existsSync(file) ? file : undefined;
+}
