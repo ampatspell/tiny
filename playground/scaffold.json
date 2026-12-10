@@ -76,7 +76,7 @@
       "src/routes/+page.svelte"
     ],
     "register": {
-      "icon": "@ampatspell/tiny-backend/icons/tabler--balloon.svelte"
+      "icon": "@ampatspell/tiny/icons/tabler--balloon.svelte"
     },
     "thumbnails": ["400x400"]
   },
@@ -92,7 +92,7 @@
       "src/routes/galleries/[permalink]/+page.svelte"
     ],
     "register": {
-      "icon": "@ampatspell/tiny-backend/icons/tabler--photo.svelte"
+      "icon": "@ampatspell/tiny/icons/tabler--photo.svelte"
     },
     "thumbnails": ["400x400"]
   },
@@ -106,7 +106,7 @@
       "src/tiny/resources/users/users.remote.ts"
     ],
     "register": {
-      "icon": "@ampatspell/tiny-backend/icons/tabler--user.svelte"
+      "icon": "@ampatspell/tiny/icons/tabler--user.svelte"
     },
     "thumbnails": []
   }

@@ -1,7 +1,7 @@
 <script lang="ts">
-  import '@ampatspell/tiny-backend/reset.scss';
+  import '@ampatspell/tiny/reset.scss';
   import '#lib/global.scss';
-  import Fonts from '@ampatspell/tiny-backend/fonts.svelte';
+  import Fonts from '@ampatspell/tiny/fonts.svelte';
   import type { Snippet } from 'svelte';
 
   let { children }: { children: Snippet } = $props();

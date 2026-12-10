@@ -30,7 +30,7 @@ export function backendPackageDir(root: string) {
  * - the backend's `_admin` and `_public` route trees, mirrored at `<routes>/_admin/` and `<routes>/_public/`. Each
  *   virtual file only wraps
  *   the real one, so module ids under `src/routes` stay consistent for SvelteKit while the
- *   code lives in `@ampatspell/tiny-backend`;
+ *   code lives in `@ampatspell/tiny`;
  * - a root `+layout.svelte`, `+error.svelte` and `src/hooks.server.ts`, where the app has none
  *   of its own.
  */
@@ -60,7 +60,7 @@ export function registerVirtualFiles(root: string, options: TinyOptions) {
  * The backend's `#lib/…` import from one of its routes, as a file in its `dist`, if there is one.
  *
  * The backend's routes import its lib as `#lib/…`, which the package maps to `src/lib`, while the
- * app imports `@ampatspell/tiny-backend/…` from `dist`. Two copies of a module mean two of each context
+ * app imports `@ampatspell/tiny/…` from `dist`. Two copies of a module mean two of each context
  * (e.g. floaters set by `tiny.svelte`), so embedded routes use `dist` too.
  */
 export function resolveBackendLib(mount: Mount, id: string, importer: string | undefined) {

@@ -14,7 +14,7 @@ import {
 } from '@ampatspell/tiny-server';
 import path from 'node:path';
 import { styleText } from 'node:util';
-import { version as backendVersion } from '@ampatspell/tiny-backend/package.json';
+import { version as backendVersion } from '@ampatspell/tiny/package.json';
 import { logging, migrations, thumbnails } from 'virtual:tiny/server';
 import { roles } from '../auth/roles';
 // `Tiny.Register`, which the app's `src/tiny/tiny.d.ts` fills in

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Label from '@ampatspell/tiny-backend/list/item/label.svelte';
+  import Label from '@ampatspell/tiny/list/item/label.svelte';
   import type { User } from './users.remote';
 
   let { item }: { item: User } = $props();

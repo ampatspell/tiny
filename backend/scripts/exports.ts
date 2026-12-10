@@ -8,6 +8,7 @@
 //   foo.scss            -> "./foo.scss"      dist/foo.scss
 //
 // Skipped: *.d.ts, *.test.ts, *.spec.ts, and files or folders starting with "_".
+// Added: "./vite/client" -> vite-client.d.ts, the Vite plugin's ambient types.
 //
 // Usage: node scripts/exports.ts [--check | --watch]
 
@@ -72,6 +73,8 @@ const generate = () => {
   for (const key of sorted) {
     exports[key] = entries.get(key)!;
   }
+  // The Vite plugin's ambient types, next to its re-export (`vite.ts`); a `.d.ts` outside src/lib
+  exports['./vite/client'] = { types: './vite-client.d.ts' };
   exports['./package.json'] = './package.json';
 
   const source = readFileSync(pkgPath, 'utf8');

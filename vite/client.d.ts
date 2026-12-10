@@ -1,6 +1,6 @@
 // Ambient types for the virtual modules provided by `@ampatspell/tiny-vite`.
 // Reference from an app's `src/app.d.ts`:
-//   /// <reference types="@ampatspell/tiny-vite/client" />
+//   /// <reference types="@ampatspell/tiny/vite/client" />
 
 declare module 'virtual:tiny/backend' {
   /** `true` when the backend is mounted inside a host app, `false` when it runs standalone. */
@@ -10,7 +10,7 @@ declare module 'virtual:tiny/backend' {
 declare module 'virtual:tiny/thumbnails' {
   /**
    * The variant a file's `url` is of: `preview` of `<dir>/thumbnails.ts`'s default export (`defineThumbnails()` from
-   * `@ampatspell/tiny-backend/thumbnails`), or `original`.
+   * `@ampatspell/tiny/thumbnails`), or `original`.
    */
   export const preview: string;
 }
@@ -18,7 +18,7 @@ declare module 'virtual:tiny/thumbnails' {
 declare module 'virtual:tiny/roles' {
   /**
    * All roles a user can have: `roles` of `<dir>/roles.ts`'s default export (`defineRoles()` from
-   * `@ampatspell/tiny-backend/roles`), the default ones included, or `undefined` for only the default ones.
+   * `@ampatspell/tiny/roles`), the default ones included, or `undefined` for only the default ones.
    */
   export const roles: readonly string[] | undefined;
 }
@@ -26,7 +26,7 @@ declare module 'virtual:tiny/roles' {
 declare module 'virtual:tiny/resources' {
   /**
    * The backend's resources: the default export of `<dir>/resources.ts` (`defineResources()` from
-   * `@ampatspell/tiny-backend/resources/define`), or none. Typed by the backend. A module of its own: the app's resources
+   * `@ampatspell/tiny/resources/define`), or none. Typed by the backend. A module of its own: the app's resources
    * extend the backend's modules, so those can't import it without a cycle.
    */
   export const resources: unknown[];
@@ -35,7 +35,7 @@ declare module 'virtual:tiny/resources' {
 declare module 'virtual:tiny/validate' {
   /**
    * Who may see which pages: the default export of `<dir>/validate.ts` (`defineValidate()` from
-   * `@ampatspell/tiny-backend/validate`), or `undefined` for the backend's default. Typed by the backend. A module of its own: the
+   * `@ampatspell/tiny/validate`), or `undefined` for the backend's default. Typed by the backend. A module of its own: the
    * app's `validate.ts` imports the backend's, so that can't import it without a cycle.
    */
   export const validate: unknown;
@@ -62,7 +62,7 @@ declare module 'virtual:tiny/server' {
 
   /**
    * The app's thumbnails: `thumbnails` of `<dir>/thumbnails.ts`'s default export (`defineThumbnails()` from
-   * `@ampatspell/tiny-backend/thumbnails`), keyed by variant name, or none.
+   * `@ampatspell/tiny/thumbnails`), keyed by variant name, or none.
    */
   export const thumbnails: Record<string, Thumbnail>;
 

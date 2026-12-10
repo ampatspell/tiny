@@ -1,15 +1,20 @@
 {
-  "name": "@ampatspell/tiny-backend",
-  "version": "0.0.1",
+  "name": "@ampatspell/tiny",
+  "version": "0.22.0",
   "type": "module",
   "imports": {
     "#lib/*": "./src/lib/*"
   },
   "files": [
+    "bin",
     "dist",
     "src/lib",
-    "src/routes"
+    "src/routes",
+    "vite-client.d.ts"
   ],
+  "bin": {
+    "tiny": "./bin/tiny.js"
+  },
   "svelte": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -783,6 +788,13 @@
       "types": "./dist/validate.d.ts",
       "default": "./dist/validate.js"
     },
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "default": "./dist/vite.js"
+    },
+    "./vite/client": {
+      "types": "./vite-client.d.ts"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -799,14 +811,14 @@
   },
   "peerDependencies": {
     "@sveltejs/kit": "^3.0.0",
-    "svelte": "^5.0.0"
+    "svelte": "^5.0.0",
+    "vite": "^8.3.5"
   },
   "devDependencies": {
     "@sveltejs/adapter-node": "^6.0.6",
     "@sveltejs/kit": "^3.5.0",
     "@sveltejs/package": "^3.0.3",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
-    "@ampatspell/tiny-vite": "*",
     "@types/node": "^24.19.4",
     "@types/slug": "^5.0.9",
     "publint": "^0.3.25",
@@ -816,10 +828,12 @@
     "vite": "^8.4.1"
   },
   "dependencies": {
+    "@ampatspell/tiny-cli": "^0.22.0",
+    "@ampatspell/tiny-server": "^0.22.0",
+    "@ampatspell/tiny-vite": "^0.22.0",
     "@dnd-kit/dom": "^0.5.3",
     "@dnd-kit/helpers": "^0.5.3",
     "@floating-ui/dom": "^1.8.0",
-    "@ampatspell/tiny-server": "^0.0.1",
     "google-fonts-helper": "^3.7.4",
     "kysely": "^0.29.9",
     "slug": "^12.0.1",

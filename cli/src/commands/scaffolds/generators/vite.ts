@@ -10,7 +10,7 @@ import type { Generator } from './generator.js';
 /** The config files Vite looks for, in its order. */
 const CONFIG_FILES = ['vite.config.js', 'vite.config.mjs', 'vite.config.ts', 'vite.config.cjs', 'vite.config.mts'];
 
-const PLUGIN_PACKAGE = '@ampatspell/tiny-vite';
+const PLUGIN_PACKAGE = '@ampatspell/tiny/vite';
 const PLUGIN = 'tiny';
 const SVELTEKIT = 'sveltekit';
 
@@ -47,7 +47,7 @@ export interface ViteConfigResult {
   warnings: string[];
 }
 
-/** The name `tiny` from `@ampatspell/tiny-vite` is imported as, if it is. */
+/** The name `tiny` from `@ampatspell/tiny/vite` is imported as, if it is. */
 const pluginName = (file: SourceFile) => {
   for (const { node, from } of importsOf(file)) {
     if (from !== PLUGIN_PACKAGE) {
@@ -88,7 +88,7 @@ const addPlugin: Edit = (file) => {
   return { message: `Added \`${name}()\` to ${file.getBaseName()}` };
 };
 
-/** `import { tiny } from '@ampatspell/tiny-vite'`, if `tiny()` is called and not imported. */
+/** `import { tiny } from '@ampatspell/tiny/vite'`, if `tiny()` is called and not imported. */
 const addImport: Edit = (file) => {
   if (
     !findCall(file, PLUGIN) ||

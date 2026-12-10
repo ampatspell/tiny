@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Fields from '@ampatspell/tiny-backend/form/content/fields.svelte';
-  import File from '@ampatspell/tiny-backend/grid/file.svelte';
-  import FilesGrid from '@ampatspell/tiny-backend/files-grid/files-grid.svelte';
+  import Fields from '@ampatspell/tiny/form/content/fields.svelte';
+  import File from '@ampatspell/tiny/grid/file.svelte';
+  import FilesGrid from '@ampatspell/tiny/files-grid/files-grid.svelte';
   import type { GalleryEdit } from './editor.svelte';
 
   let { editor }: { editor: GalleryEdit } = $props();

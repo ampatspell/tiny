@@ -95,7 +95,7 @@ export const isRegistered = (source: string, name: string) => {
 /** A new `resources.ts` with only `registration`. */
 export const createResources = ({ kind, imports, entry }: Registration) => {
   return [
-    "import { defineResources } from '@ampatspell/tiny-backend/resources/define';",
+    "import { defineResources } from '@ampatspell/tiny/resources/define';",
     ...imports,
     '',
     `export default defineResources(({ ${kind} }) => [`,

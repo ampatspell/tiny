@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from '$app/state';
-  import { files } from '@ampatspell/tiny-backend/files.svelte';
+  import { files } from '@ampatspell/tiny/files.svelte';
   import { getGalleryByPermalink } from '#tiny/resources/galleries/galleries.remote.js';
 
   let permalink = $derived(page.params.permalink!);

@@ -5,7 +5,7 @@ export const DATA_DIR = '.tiny';
 
 /** What the app defines for tiny. */
 export const TINY_DIR = 'src/tiny';
-/** The app's migrations, which `@ampatspell/tiny-vite` bundles. */
+/** The app's migrations, which `@ampatspell/tiny/vite` bundles. */
 export const MIGRATIONS_DIR = `${TINY_DIR}/migrations`;
 /** The app's tables' types, which `tiny types` writes. */
 export const DATABASE_FILE = `${TINY_DIR}/database.ts`;

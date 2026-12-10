@@ -1,4 +1,4 @@
-import { defineThumbnails, inside } from '@ampatspell/tiny-backend/thumbnails';
+import { defineThumbnails, inside } from '@ampatspell/tiny/thumbnails';
 
 export default defineThumbnails(
   {

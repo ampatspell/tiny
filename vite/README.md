@@ -1,12 +1,13 @@
 # @ampatspell/tiny-vite
 
 The Vite plugin that embeds tiny's backend into a SvelteKit app. It writes nothing to disk: the admin's routes, a
-root layout, an error page and server hooks all reach SvelteKit as virtual files.
+root layout, an error page and server hooks all reach SvelteKit as virtual files. Apps get it through `@ampatspell/tiny`,
+which re-exports it as `@ampatspell/tiny/vite`.
 
 ```ts
 // vite.config.ts
 import { sveltekit } from '@sveltejs/kit/vite';
-import { tiny } from '@ampatspell/tiny-vite';
+import { tiny } from '@ampatspell/tiny/vite';
 
 export default defineConfig({
   plugins: [
@@ -25,7 +26,7 @@ clear message if either is off.
 For the virtual modules' types, add to `src/app.d.ts`:
 
 ```ts
-/// <reference types="@ampatspell/tiny-vite/client" />
+/// <reference types="@ampatspell/tiny/vite/client" />
 ```
 
 ## Options
@@ -41,14 +42,14 @@ For the virtual modules' types, add to `src/app.d.ts`:
 
 - **Admin routes.** The backend's `src/routes/_admin` and `src/routes/_public` trees appear in the app at
   `src/routes/_admin/` and `src/routes/_public/`. Each virtual file wraps the real one (`<Component {...props} />`, or
-  `export *` for `.ts`), so the code stays in `@ampatspell/tiny-backend`. In dev, route files added to or removed from the backend
+  `export *` for `.ts`), so the code stays in `@ampatspell/tiny`. In dev, route files added to or removed from the backend
   are picked up live.
 - **Root layout.** The app's root `+layout.svelte` is wrapped in the backend's, so every page renders inside it. An app
   without one gets one.
 - **Error page.** An app without a root `+error.svelte` gets the backend's.
 - **Server hooks.** An app without `src/hooks.server.{ts,js}` gets one that calls `createTiny()`. An app with its own
   hooks calls it itself (see [backend](../backend/README.md#server)).
-- **Vite config.** `@ampatspell/tiny-backend` is compiled by the app's Vite (`ssr.noExternal`, excluded from `optimizeDeps`), as
+- **Vite config.** `@ampatspell/tiny` is compiled by the app's Vite (`ssr.noExternal`, excluded from `optimizeDeps`), as
   it ships uncompiled `.svelte`. `@ampatspell/tiny-server` stays external in SSR, as better-sqlite3's native binding can't be
   bundled. The backend's real directory is added to `server.fs.allow`, for when it is linked from a workspace.
 

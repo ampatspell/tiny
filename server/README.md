@@ -1,7 +1,7 @@
 # @ampatspell/tiny-server
 
 tiny's server-side core, with no SvelteKit in it: the database, migrations, users, sign-in and files. Apps don't use
-it directly; [`@ampatspell/tiny-backend/server`](../backend/README.md#server) wraps it for SvelteKit, and the
+it directly; [`@ampatspell/tiny/server`](../backend/README.md#server) wraps it for SvelteKit, and the
 [`tiny` command](../cli/README.md) uses it too.
 
 ## createTinyServer()

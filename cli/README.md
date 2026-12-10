@@ -1,6 +1,6 @@
 # @ampatspell/tiny-cli
 
-The `tiny` command. Run it in an app's directory:
+The `tiny` command, which apps get as the `tiny` bin of `@ampatspell/tiny`. Run it in an app's directory:
 
 ```sh
 npx tiny                    # pick a command from a menu

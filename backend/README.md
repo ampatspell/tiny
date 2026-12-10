@@ -1,9 +1,9 @@
-# @ampatspell/tiny-backend
+# @ampatspell/tiny
 
 tiny's admin UI. It is two things at once:
 
 - **a SvelteKit app** you can run on its own, to work on the admin without an app around it;
-- **a library** that apps embed with [`@ampatspell/tiny-vite`](../vite/README.md). It ships uncompiled `.svelte` files
+- **a library** that apps embed with the Vite plugin, [`@ampatspell/tiny/vite`](../vite/README.md). It ships uncompiled `.svelte` files
   (`svelte-package`), which the app's Vite compiles.
 
 ```sh
@@ -20,11 +20,11 @@ npm run dev:backend   # from the repository root: standalone, at http://localhos
 The root `+layout.svelte`, `+error.svelte` and `+page.ts` (a redirect to `/_admin`) belong to the standalone app only.
 
 Route ids are the same standalone and embedded, so the backend links with plain
-`resolve('/_admin/(nav)/[resource]', …)` from `$app/paths`. `embedded`, from `@ampatspell/tiny-backend/env`, tells which it is.
+`resolve('/_admin/(nav)/[resource]', …)` from `$app/paths`. `embedded`, from `@ampatspell/tiny/env`, tells which it is.
 
 ## Server
 
-`@ampatspell/tiny-backend/server` sets up the server side and gives remote functions what they need.
+`@ampatspell/tiny/server` sets up the server side and gives remote functions what they need.
 
 ### Hooks
 
@@ -35,7 +35,7 @@ plugin. An app with its own calls it there:
 ```ts
 // src/hooks.server.ts
 import { sequence } from '@sveltejs/kit/hooks';
-import { createTiny } from '@ampatspell/tiny-backend/server';
+import { createTiny } from '@ampatspell/tiny/server';
 
 const tiny = await createTiny();
 
@@ -67,7 +67,7 @@ In a remote function, a `load` or a `+server.ts` handler:
 
 ```ts
 import { query } from '$app/server';
-import { getDatabase } from '@ampatspell/tiny-backend/server';
+import { getDatabase } from '@ampatspell/tiny/server';
 
 export const getGalleries = query(async () => {
   return await getDatabase().selectFrom('galleries').selectAll().execute();
@@ -78,12 +78,12 @@ export const getGalleries = query(async () => {
 
 An app describes itself to the backend in `src/tiny/`, through these helpers:
 
-| File            | Helper                                                               | What it defines                        |
-| --------------- | -------------------------------------------------------------------- | -------------------------------------- |
-| `resources.ts`  | `defineResources()` from `@ampatspell/tiny-backend/resources/define` | What the admin edits                   |
-| `roles.ts`      | `defineRoles()` from `@ampatspell/tiny-backend/roles`                | Roles besides `visitor` and `admin`    |
-| `validate.ts`   | `defineValidate()` from `@ampatspell/tiny-backend/validate`          | Who may see which pages                |
-| `thumbnails.ts` | `defineThumbnails()` from `@ampatspell/tiny-backend/thumbnails`      | Thumbnails made of each uploaded image |
+| File            | Helper                                                       | What it defines                        |
+| --------------- | ------------------------------------------------------------ | -------------------------------------- |
+| `resources.ts`  | `defineResources()` from `@ampatspell/tiny/resources/define` | What the admin edits                   |
+| `roles.ts`      | `defineRoles()` from `@ampatspell/tiny/roles`                | Roles besides `visitor` and `admin`    |
+| `validate.ts`   | `defineValidate()` from `@ampatspell/tiny/validate`          | Who may see which pages                |
+| `thumbnails.ts` | `defineThumbnails()` from `@ampatspell/tiny/thumbnails`      | Thumbnails made of each uploaded image |
 
 The [playground](../playground/src/tiny) has an example of each.
 
@@ -116,12 +116,12 @@ See [messages](../playground/src/tiny/resources/messages) in the playground for 
 thumbnails. From it, `getDatabase()` is typed with the app's tables, `Tiny.Role` lists its roles and `Tiny.Thumbnail`
 its thumbnails.
 
-The server's tables' types are re-exported as `@ampatspell/tiny-backend/database`.
+The server's tables' types are re-exported as `@ampatspell/tiny/database`.
 
 ## Exports
 
-Every file in `src/lib` is exported, by its path: `src/lib/card.svelte` is `@ampatspell/tiny-backend/card.svelte`,
-`src/lib/utils/array.ts` is `@ampatspell/tiny-backend/utils/array`. [scripts/exports.ts](scripts/exports.ts) writes them into
+Every file in `src/lib` is exported, by its path: `src/lib/card.svelte` is `@ampatspell/tiny/card.svelte`,
+`src/lib/utils/array.ts` is `@ampatspell/tiny/utils/array`. [scripts/exports.ts](scripts/exports.ts) writes them into
 `package.json` on each build; files and folders starting with `_` are left out.
 
 ## Development
