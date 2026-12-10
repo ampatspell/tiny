@@ -3,10 +3,14 @@
   import type { Snippet } from 'svelte';
   import Navigation from './navigation/navigation.svelte';
   import { setSidebars } from '../sidebar/model.svelte.ts';
+  import { useBroadcastChannel } from '../broadcast.svelte.ts';
 
   let { children }: { children: Snippet } = $props();
 
   setSidebars();
+
+  // Listens to the app's other tabs, such as for another tab's saves
+  useBroadcastChannel();
 </script>
 
 <div class="backend">

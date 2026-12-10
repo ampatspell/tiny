@@ -5,6 +5,7 @@
 //   foo.svelte.ts       -> "./foo.svelte"    dist/foo.svelte.js
 //   Foo.svelte          -> "./Foo.svelte"    dist/Foo.svelte
 //   dir/index.ts        -> "./dir"           dist/dir/index.js
+//   foo.scss            -> "./foo.scss"      dist/foo.scss
 //
 // Skipped: *.d.ts, *.test.ts, *.spec.ts, and files or folders starting with "_".
 //
@@ -27,7 +28,7 @@ const generate = () => {
     .map((d) => relative(lib, join(d.parentPath, d.name)).split(sep).join('/'))
     .filter((p) => !p.split('/').some((part) => part.startsWith('_')))
     .filter((p) => !/\.(d|test|spec)\.ts$/.test(p))
-    .filter((p) => p.endsWith('.ts') || p.endsWith('.svelte'));
+    .filter((p) => p.endsWith('.ts') || p.endsWith('.svelte') || p.endsWith('.scss'));
 
   const toKey = (base: string) => {
     const key = base === 'index' ? '' : base.replace(/\/index$/, '');
@@ -39,7 +40,12 @@ const generate = () => {
   for (const file of files) {
     let key: string;
     let entry: Entry;
-    if (file.endsWith('.svelte')) {
+    if (file.endsWith('.scss')) {
+      key = `./${file}`;
+      entry = {
+        default: `./dist/${file}`,
+      };
+    } else if (file.endsWith('.svelte')) {
       key = `./${file}`;
       entry = {
         types: `./dist/${file}.d.ts`,

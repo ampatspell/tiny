@@ -1,27 +1,44 @@
 <script lang="ts">
   import { files } from '@tiny/backend/files.svelte';
+  import { url } from '@tiny/backend/utils/style';
   import { getMessage } from '#tiny/resources/messages/messages.remote.js';
 
   let message = $derived(await getMessage());
   let label = $derived(message.label);
-  let background = $derived(files.asRemote(message.background)?.url);
+  let variant = $derived(files.asRemote(message.background)?.variant.named('original'));
+  let background = $derived(url(variant?.url));
 </script>
 
 <svelte:head>
   <title>{label}</title>
 </svelte:head>
 
-<div class="page" style:background-image={background ? `url(${background})` : undefined}>
+<div class="page" style:--background={background}>
   <div class="label">{label}</div>
 </div>
 
 <style lang="scss">
   .page {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    background-size: cover;
-    background-position: center;
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-image: var(--background, none);
+      background-size: cover;
+      background-position: center;
+      transform: scale(1.2);
+    }
+    > .label {
+      font-size: 18px;
+      color: #000;
+    }
   }
 </style>

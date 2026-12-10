@@ -585,6 +585,9 @@
       "types": "./dist/render.svelte.d.ts",
       "svelte": "./dist/render.svelte"
     },
+    "./reset.scss": {
+      "default": "./dist/reset.scss"
+    },
     "./resources/define": {
       "types": "./dist/resources/define.d.ts",
       "default": "./dist/resources/define.js"
@@ -700,6 +703,9 @@
     "./thumbnails": {
       "types": "./dist/thumbnails.d.ts",
       "default": "./dist/thumbnails.js"
+    },
+    "./tiny.scss": {
+      "default": "./dist/tiny.scss"
     },
     "./tiny.svelte": {
       "types": "./dist/tiny.svelte.d.ts",
