@@ -5,6 +5,7 @@
 ### Minor Changes
 
 - ab1a8de: `tiny scaffolds bootstrap` installs `@sveltejs/adapter-node` with npm, and uninstalls `@sveltejs/adapter-auto`
+- `tiny scaffolds bootstrap` also installs `sass-embedded`, for the layout's `global.scss`
 
 ### Patch Changes
 

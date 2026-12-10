@@ -58,8 +58,8 @@ name. The scaffolds are listed in [playground/scaffold.json](../playground/scaff
   `src/tiny/migrations` now, and registers it in `src/tiny/resources.ts`;
 - `files`: only copies its files, as a resource's. A file is a path, the same in the playground and the app, or
   `{ "from": …, "to": … }` for one the playground keeps elsewhere;
-- `generate`: runs the CLI's `generator` named, which writes or edits a file that isn't copied (`adapter`, `vite`,
-  `imports`, `gitignore`, `readme`, `types`; in [generators](src/commands/scaffolds/generators/index.ts));
+- `generate`: runs the CLI's `generator` named, which writes or edits a file that isn't copied (`dependencies`,
+  `vite`, `imports`, `gitignore`, `readme`, `types`; in [generators](src/commands/scaffolds/generators/index.ts));
 - `compound`: its `scaffolds`, nested by name, in order.
 
 If it added migrations, it then migrates and writes the types (unless it ran the `types` generator). It warns of
@@ -70,8 +70,8 @@ thumbnails a section uses that the app doesn't have.
 `tiny scaffolds bootstrap` adds tiny's defaults, a compound scaffold, in order. It adds what the app doesn't have yet,
 and rewrites the generated files:
 
-- `package.json`: `@sveltejs/adapter-node` installed with npm if the app doesn't depend on it, and
-  `@sveltejs/adapter-auto` (`sv create`'s) uninstalled if it does;
+- `package.json`: `@sveltejs/adapter-node` and `sass-embedded` installed with npm as dev dependencies, those the app
+  doesn't depend on, and `@sveltejs/adapter-auto` (`sv create`'s) uninstalled if it does;
 - `vite.config`: `tiny()` in its plugins, and in `sveltekit({ … })` remote functions and `await` in components, if
   they aren't set; and `@sveltejs/adapter-node` if no adapter is, or `@sveltejs/adapter-auto` (`sv create`'s). It warns
   of what it can't check, such as an option set to `false`;
