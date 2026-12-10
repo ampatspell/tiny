@@ -7,10 +7,10 @@ import type { Resource } from './define';
 
 /** A resource's screen: its list, or its editor for a single resource. */
 export const routeFor = (resource: Resource): ResolvedPathname => {
-  return resolveBackend('/(nav)/[resource]', { resource: resource.name });
+  return resolveBackend('/_admin/(nav)/[resource]', { resource: resource.name });
 };
 
 /** One of a list resource's items, in its editor. */
 export const itemRouteFor = (resource: Resource, id: string): ResolvedPathname => {
-  return resolveBackend('/(nav)/[resource]/[id]', { resource: resource.name, id });
+  return resolveBackend('/_admin/(nav)/[resource]/[id]', { resource: resource.name, id });
 };

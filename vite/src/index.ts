@@ -48,7 +48,7 @@ export function tiny(userOptions: TinyOptions = {}): PluginOption[] {
 
     resolveId(id, importer) {
       return (
-        resolveVirtualModule(id, importer, mount) ??
+        resolveVirtualModule(id) ??
         (mount && resolveBackendLib(mount, id, importer)) ??
         resolveVirtualFile(id, importer, root)
       );

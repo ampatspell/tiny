@@ -26,17 +26,16 @@ npm run flc         # format, check, lint — also available in each package
 
 ## How embedding works
 
-- The backend is a regular SvelteKit app: `src/routes/+layout.svelte`, `+page.svelte`,
-  `about/+page.svelte` and the `[...rest]` catch-all. It links with plain `resolve()` from
-  `$app/paths` using its own route ids (`resolve('/about')`), type-checked against its own routes.
-  When embedded, the plugin redirects `$app/paths` imports _from the backend package_ to a wrapper
-  whose `resolve` prefixes the mount point (`/about` → `/_admin/about`); everything else in
-  `$app/paths` is re-exported unchanged, and the host's own code is unaffected. (`backendBase` from
-  `virtual:tiny/backend` is `''` standalone, `'/_admin'` embedded; `embedded` is `false` / `true`,
-  also exported from `@tiny/backend/env`.)
+- The backend is a regular SvelteKit app. Its pages live under `src/routes/_admin/` (`ssr = false`, the admin UI)
+  and what anyone may load under `src/routes/_public/` (`files`, uploads and their variants). Its root
+  `+layout.svelte`, `+error.svelte` and `+page.ts` (a redirect to `/_admin`) are the standalone app's only. Route
+  ids are the same standalone and embedded, so it links with `resolveBackend('/_admin/(nav)/[resource]', …)` from
+  `#lib/paths.js` (plain `resolve()` from `$app/paths`, untyped: a host types it by its own routes).
+  `embedded` from `virtual:tiny/backend` (also `@tiny/backend/env`) is `false` / `true`.
 - `tiny()` mirrors (by default; `tiny({ backend: false })` opts out of embedding altogether: no mirrored
-  routes, layout wrapping or virtual hooks) the backend's `src/routes` tree into the host as
-  **virtual** files under `src/routes/_admin/` — nothing is written to disk. Each virtual file wraps
+  routes, layout wrapping or virtual hooks) the backend's `src/routes/_admin` and `src/routes/_public` trees into
+  the host as **virtual** files at `src/routes/_admin/` and `src/routes/_public/` — nothing is written to disk. Each
+  virtual file wraps
   the real one (`<Component {...props} />`, or `export *` for `.ts`), so SvelteKit sees host-local
   module ids while the code stays in `@tiny/backend`. In dev, backend route files added/removed are
   picked up live. SvelteKit has no route-injection API and discovers routes with `fs`, so
@@ -74,7 +73,7 @@ npm run flc         # format, check, lint — also available in each package
     `export const handleError = tiny.handleError`.
     In a remote function (or a `load`, or a `+server.ts` handler), `getDatabase()` and `getFiles()` from
     `@tiny/backend/server` are the request's database (Kysely, typed with the app's tables) and files.
-- Files ([server/src/files](server/src/files/index.ts)): the backend uploads a picked file to its `files` route
+- Files ([server/src/files](server/src/files/index.ts)): the backend uploads a picked file to its `_public/files` route
   before the remote function that saves what has it runs, and passes on its id. A table keeps a file by its id in
   a column that references `files.id` (`references('files.id')`). Files nothing has are deleted by themselves:
   `files.collect()` deletes those no such column holds (only foreign keys count, not ids kept in JSON) that are

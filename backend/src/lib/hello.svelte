@@ -2,13 +2,12 @@
   import Guard from './auth/guard/guard.svelte';
   import { validatePrefix } from './auth/guard/validate.svelte';
   import Fonts from './fonts.svelte';
-  import { backendBase } from './paths';
   import type { Snippet } from 'svelte';
 
   let { children }: { children: Snippet } = $props();
 
-  // The backend's pages, under its base (all of them when standalone), are for admins; the app's own are for anyone
-  let validate = validatePrefix({ prefix: backendBase, roles: ['admin'] });
+  // The backend's pages, under its base, are for admins; the app's own are for anyone
+  let validate = validatePrefix({ prefix: '/_admin', roles: ['admin'] });
 </script>
 
 <Fonts

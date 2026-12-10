@@ -17,7 +17,7 @@
       {
         name: 'Index',
         icon: TablerCloud,
-        route: resolveBackend('/(nav)'),
+        route: resolveBackend('/_admin/(nav)'),
         cmp: equals,
       },
       ...resources.map((resource) => ({

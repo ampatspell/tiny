@@ -3,9 +3,6 @@
 //   /// <reference types="@tiny/vite/client" />
 
 declare module 'virtual:tiny/backend' {
-  /** Where the backend is mounted: `''` when standalone, e.g. `'/_admin'` when embedded. */
-  export const backendBase: string;
-
   /** `true` when the backend is mounted inside a host app, `false` when it runs standalone. */
   export const embedded: boolean;
 }

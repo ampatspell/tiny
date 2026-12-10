@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { backendRouteFiles } from './backend-routes.js';
-import { BACKEND_PACKAGE, BACKEND_ROUTE, LIB_PREFIX } from '../constants.js';
+import { BACKEND_PACKAGE, LIB_PREFIX } from '../constants.js';
 import { routesDir, type TinyOptions } from '../options.js';
 import { rootErrorFile } from './root-error.js';
 import { rootLayoutFile } from './root-layout.js';
@@ -15,7 +15,7 @@ export interface Mount {
   pkg: string;
   /** The backend's own `src/routes`. */
   source: string;
-  /** `<routes>/_admin` in the app. */
+  /** The app's routes directory: the backend's `_admin` and `_public` are mirrored into it. */
   target: string;
 }
 
@@ -27,7 +27,8 @@ export function backendPackageDir(root: string) {
 
 /**
  * Registers the app's virtual files:
- * - the backend's route tree, mirrored under `<routes>/_admin/`. Each virtual file only wraps
+ * - the backend's `_admin` and `_public` route trees, mirrored at `<routes>/_admin/` and `<routes>/_public/`. Each
+ *   virtual file only wraps
  *   the real one, so module ids under `src/routes` stay consistent for SvelteKit while the
  *   code lives in `@tiny/backend`;
  * - a root `+layout.svelte`, `+error.svelte` and `src/hooks.server.ts`, where the app has none
@@ -43,7 +44,7 @@ export function registerVirtualFiles(root: string, options: TinyOptions) {
   const mount: Mount = {
     pkg,
     source: path.join(pkg, 'src', 'routes'),
-    target: path.join(routesDir(root, options), ...BACKEND_ROUTE.split('/').filter(Boolean)),
+    target: routesDir(root, options),
   };
 
   setVirtualFiles({

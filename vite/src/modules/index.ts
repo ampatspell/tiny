@@ -1,14 +1,11 @@
 /**
  * The plugin's virtual modules, each in `modules/`:
- * - `virtual:tiny/backend`, where the backend is mounted;
+ * - `virtual:tiny/backend`, whether the backend is embedded;
  * - `virtual:tiny/thumbnails`, the variant files are previewed as;
  * - `virtual:tiny/roles`, users' roles;
  * - `virtual:tiny/resources`, the app's resources: a module of its own, as they extend the backend's modules;
- * - `virtual:tiny/server`, what the backend needs on the server;
- * - a `$app/paths` for the embedded backend's own code, mounted under its route.
+ * - `virtual:tiny/server`, what the backend needs on the server.
  */
-import type { Mount } from '../mounts/index.js';
-import { loadBackendPathsModule, resolveBackendPathsModule } from './backend-paths.js';
 import { loadBackendModule, resolveBackendModule } from './backend.js';
 import { loadResourcesModule, resolveResourcesModule } from './resources.js';
 import { loadRolesModule, resolveRolesModule } from './roles.js';
@@ -17,14 +14,13 @@ import { loadThumbnailsModule, resolveThumbnailsModule } from './thumbnails.js';
 import type { ResolvedOptions } from '../options.js';
 
 /** The id of one of the virtual modules, if `id` imports one. */
-export function resolveVirtualModule(id: string, importer: string | undefined, mount: Mount | undefined) {
+export function resolveVirtualModule(id: string) {
   return (
     resolveBackendModule(id) ??
     resolveThumbnailsModule(id) ??
     resolveRolesModule(id) ??
     resolveResourcesModule(id) ??
-    resolveServerModule(id) ??
-    resolveBackendPathsModule(id, importer, mount)
+    resolveServerModule(id)
   );
 }
 
@@ -35,7 +31,6 @@ export function loadVirtualModule(id: string, options: ResolvedOptions) {
     loadThumbnailsModule(id) ??
     loadRolesModule(id) ??
     loadResourcesModule(id) ??
-    loadServerModule(id, options) ??
-    loadBackendPathsModule(id, options)
+    loadServerModule(id, options)
   );
 }

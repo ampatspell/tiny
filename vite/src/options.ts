@@ -1,11 +1,10 @@
 import path from 'node:path';
-import { BACKEND_ROUTE } from './constants.js';
 
 export interface TinyOptions {
   /**
    * Embed the backend. Nothing is written into the app; all of it happens through virtual files
    * and transforms:
-   * - the backend's own `src/routes` tree is mirrored under `/_admin`;
+   * - the backend's own `src/routes/_admin` and `src/routes/_public` trees are mirrored at `/_admin` and `/_public`;
    * - the app's root `+layout.svelte` is wrapped in the backend's `hello.svelte`, so every page
    *   (the backend's included) renders inside it. With no root layout, one is provided;
    * - with no root `+error.svelte`, one is provided that renders the backend's `error.svelte`;
@@ -46,9 +45,4 @@ export function resolveOptions(options: TinyOptions): ResolvedOptions {
 /** The app's routes directory, absolute. */
 export function routesDir(root: string, options: TinyOptions) {
   return path.resolve(root, options.routes ?? 'src/routes');
-}
-
-/** Where the backend is mounted: `''` when standalone. */
-export function backendBase(options: ResolvedOptions) {
-  return options.backend ? BACKEND_ROUTE : '';
 }

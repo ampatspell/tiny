@@ -9,7 +9,7 @@
 
   let { resource }: { resource: ListResource } = $props();
   let label = $derived(resource.label);
-  let route = useAction({ action: resolveBackend('/(nav)') });
+  let route = useAction({ action: resolveBackend('/_admin/(nav)') });
   let canAdd = $derived(!!resource.edit.defaults);
 </script>
 

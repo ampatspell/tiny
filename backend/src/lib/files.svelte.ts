@@ -223,20 +223,20 @@ export type LocalFile = ReturnType<typeof createLocalFile>;
 export type UniversalFile = LocalFile | RemoteFile;
 
 /**
- * The URL of a file's variant, served by the backend's `files/[id]` route; with `download`, one that downloads it
+ * The URL of a file's variant, served by the backend's `_public/files/[id]` route; with `download`, one that downloads it
  * instead of showing it.
  */
 const resolveVariant = (id: string, opts: { download?: boolean } = {}): ResolvedPathname => {
-  const url = resolveBackend('/files/[id]', { id });
+  const url = resolveBackend('/_public/files/[id]', { id });
   if (opts.download) {
-    return `${url}?download`;
+    return `${url}?download` as ResolvedPathname;
   }
   return url;
 };
 
-/** Uploads `file` to the backend's `files` route, its bytes as they are; resolves with it stored, and its variants. */
+/** Uploads `file` to the backend's `_public/files` route, its bytes as they are; resolves with it stored, and its variants. */
 const uploadFile = async (file: File): Promise<StoredFile> => {
-  const response = await fetch(resolveBackend('/files'), {
+  const response = await fetch(resolveBackend('/_public/files'), {
     method: 'POST',
     headers: {
       'content-type': file.type || 'application/octet-stream',

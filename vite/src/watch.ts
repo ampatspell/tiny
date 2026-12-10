@@ -2,6 +2,7 @@ import path from 'node:path';
 import type { ViteDevServer } from 'vite';
 import type { Mount } from './mounts/index.js';
 import { type TinyOptions } from './options.js';
+import { isMirroredRouteFile } from './mounts/backend-routes.js';
 import { rootError } from './mounts/root-error.js';
 import { rootLayout } from './mounts/root-layout.js';
 import { serverHooks } from './mounts/server-hooks.js';
@@ -43,7 +44,7 @@ export function watchFiles(
         return;
       }
       const next = remount();
-      if (next && path.basename(file).startsWith('+')) {
+      if (next && isMirroredRouteFile(next.source, file)) {
         server.watcher.emit(event, path.join(next.target, path.relative(next.source, file)));
       }
     };
