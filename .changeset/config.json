@@ -2,6 +2,6 @@
   "$schema": "../node_modules/@changesets/config/schema.json",
   "baseBranch": "main",
   "access": "public",
-  "fixed": [["@tiny/*"]],
+  "fixed": [["@ampatspell/tiny-*"]],
   "ignore": []
 }

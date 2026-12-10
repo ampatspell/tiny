@@ -3,7 +3,7 @@
  * Please do not edit it manually.
  */
 
-import type { DB as Base } from '@tiny/backend/database';
+import type { DB as Base } from '@ampatspell/tiny-backend/database';
 
 export interface Galleries {
   id: string;

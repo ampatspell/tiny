@@ -1,4 +1,3 @@
-
 // The backend's boundary. Everything here is scoped to `.tiny-backend`, so none of it reaches the host
 // app's pages, and the host's styles reach the backend as little as plain CSS allows:
 // - `all: initial` stops whatever the host sets on its own elements (color, line-height, …) being inherited;

@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { getRequestEvent } from '$app/server';
-import type { VerifiedToken } from '@tiny/server';
+import type { VerifiedToken } from '@ampatspell/tiny-server';
 import type { User } from './index';
 import { ErrorCode } from '#lib/errors.js';
 

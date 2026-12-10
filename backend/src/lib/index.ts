@@ -26,6 +26,6 @@ declare global {
     /** A user's role: the default ones (`visitor`, `admin`) and the app's. */
     export type Role = Register extends { roles: { roles: readonly (infer R extends string)[] } }
       ? R
-      : import('@tiny/server').DefaultRole;
+      : import('@ampatspell/tiny-server').DefaultRole;
   }
 }

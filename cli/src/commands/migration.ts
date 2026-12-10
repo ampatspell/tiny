@@ -1,5 +1,5 @@
 import { outro, text } from '@clack/prompts';
-import { addMigration } from '@tiny/server';
+import { addMigration } from '@ampatspell/tiny-server';
 import path from 'node:path';
 import { withApp } from '../app.js';
 import { MIGRATIONS_DIR } from '../paths.js';

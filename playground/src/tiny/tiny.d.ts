@@ -2,8 +2,8 @@
 // rerunning it replaces this. It follows changes to those files by itself.
 
 // The backend's own declarations (`Tiny`, `locals.database`, …), which these fill in
-import type {} from '@tiny/backend';
-import type {} from '@tiny/backend/server';
+import type {} from '@ampatspell/tiny-backend';
+import type {} from '@ampatspell/tiny-backend/server';
 
 declare global {
   namespace Tiny {

@@ -11,20 +11,20 @@ import {
   type User as ServerUser,
   type UsersService as ServerUsersService,
   version as serverVersion,
-} from '@tiny/server';
+} from '@ampatspell/tiny-server';
 import path from 'node:path';
 import { styleText } from 'node:util';
-import { version as backendVersion } from '@tiny/backend/package.json';
+import { version as backendVersion } from '@ampatspell/tiny-backend/package.json';
 import { logging, migrations, thumbnails } from 'virtual:tiny/server';
 import { roles } from '../auth/roles';
 // `Tiny.Register`, which the app's `src/tiny/tiny.d.ts` fills in
 import type {} from '../index';
 
 /** A new random id, as the server's own (`GZzHgqNYEZMNPaZq8xi1`): for an item an editor's `create` adds. */
-export { createId } from '@tiny/server';
+export { createId } from '@ampatspell/tiny-server';
 
 /** What adding or changing a user rejects with when its email is used. */
-export { EmailTakenError } from '@tiny/server';
+export { EmailTakenError } from '@ampatspell/tiny-server';
 
 /** A user, with one of the app's roles (`Tiny.Role`). */
 export type User = ServerUser<Tiny.Role>;
@@ -35,7 +35,7 @@ export type AuthService = ServerAuthService<Tiny.Role>;
 
 /** A signed-in user with their token, and how to sign in. */
 export type Session = ServerSession<Tiny.Role>;
-export type { SignInOptions } from '@tiny/server';
+export type { SignInOptions } from '@ampatspell/tiny-server';
 
 /** The signed-in user, and asserts on them for a remote function: who is signed in, their role, their id. */
 export {
@@ -52,7 +52,7 @@ export {
 export { arrayChanges, handleArrayChanges, type ArrayChange, type ArrayChangesHandler } from './array';
 
 /** Kysely's types for an app's queries, e.g. a `where` callback: `(eb: ExpressionBuilder<DB, 'table'>) => OperandExpression<SqlBool>`. */
-export type { ExpressionBuilder, OperandExpression, SqlBool } from '@tiny/server';
+export type { ExpressionBuilder, OperandExpression, SqlBool } from '@ampatspell/tiny-server';
 
 /**
  * The app's database type: its own tables and the server's, as registered in `Tiny.Register` (its `db`, from

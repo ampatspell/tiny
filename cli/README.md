@@ -1,4 +1,4 @@
-# @tiny/cli
+# @ampatspell/tiny-cli
 
 The `tiny` command. Run it in an app's directory:
 

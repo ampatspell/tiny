@@ -1,9 +1,9 @@
 import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
-import { hasKeys } from '@tiny/backend/utils/object';
-import { arrayChanges, createId, getDatabase, getFiles, handleArrayChanges } from '@tiny/backend/server';
-import { ErrorCode } from '@tiny/backend/errors';
+import { hasKeys } from '@ampatspell/tiny-backend/utils/object';
+import { arrayChanges, createId, getDatabase, getFiles, handleArrayChanges } from '@ampatspell/tiny-backend/server';
+import { ErrorCode } from '@ampatspell/tiny-backend/errors';
 
 export const getGalleriesList = query(async () => {
   return await getDatabase().selectFrom('galleries').select(['id', 'name', 'permalink']).orderBy('name').execute();

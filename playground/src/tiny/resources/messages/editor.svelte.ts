@@ -1,10 +1,10 @@
-import { ResourceEditor } from '@tiny/backend/resources/editor.svelte';
-import type { ResourceEditorData } from '@tiny/backend/resources/define';
-import { files } from '@tiny/backend/files.svelte';
-import { images, run } from '@tiny/backend/utils/utils';
+import { ResourceEditor } from '@ampatspell/tiny-backend/resources/editor.svelte';
+import type { ResourceEditorData } from '@ampatspell/tiny-backend/resources/define';
+import { files } from '@ampatspell/tiny-backend/files.svelte';
+import { images, run } from '@ampatspell/tiny-backend/utils/utils';
 import Page from './page.svelte';
 import { saveMessage, type Messages } from './messages.remote';
-import { useAction } from '@tiny/backend/utils/action.svelte';
+import { useAction } from '@ampatspell/tiny-backend/utils/action.svelte';
 import { resolve } from '$app/paths';
 
 const transform = (data: ResourceEditorData<Messages>) => {

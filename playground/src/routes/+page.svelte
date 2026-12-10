@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { files } from '@tiny/backend/files.svelte';
-  import { url } from '@tiny/backend/utils/style';
+  import { files } from '@ampatspell/tiny-backend/files.svelte';
+  import { url } from '@ampatspell/tiny-backend/utils/style';
   import { getMessage } from '#tiny/resources/messages/messages.remote.js';
 
   let message = $derived(await getMessage());

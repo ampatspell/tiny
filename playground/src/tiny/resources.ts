@@ -1,7 +1,7 @@
-import { defineResources } from '@tiny/backend/resources/define';
-import TablerBalloon from '@tiny/backend/icons/tabler--balloon.svelte';
-import TablerPhoto from '@tiny/backend/icons/tabler--photo.svelte';
-import TablerUser from '@tiny/backend/icons/tabler--user.svelte';
+import { defineResources } from '@ampatspell/tiny-backend/resources/define';
+import TablerBalloon from '@ampatspell/tiny-backend/icons/tabler--balloon.svelte';
+import TablerPhoto from '@ampatspell/tiny-backend/icons/tabler--photo.svelte';
+import TablerUser from '@ampatspell/tiny-backend/icons/tabler--user.svelte';
 import { GalleryEdit } from './resources/galleries/editor.svelte';
 import { getGalleriesList, getGallery } from './resources/galleries/galleries.remote';
 import GalleryItem from './resources/galleries/item.svelte';

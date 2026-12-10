@@ -7,7 +7,7 @@ import type { Size } from './utils/utils';
 import type { ResolvedPathname } from '$app/types';
 import { preview } from 'virtual:tiny/thumbnails';
 import { resolve } from '$app/paths';
-import type { FileVariant, StoredFile } from '@tiny/server';
+import type { FileVariant, StoredFile } from '@ampatspell/tiny-server';
 
 export { hashCodeTag, noCloneTag };
 

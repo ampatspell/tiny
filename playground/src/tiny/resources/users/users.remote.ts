@@ -1,9 +1,9 @@
 import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
-import { assertRole, EmailTakenError, getUsers } from '@tiny/backend/server';
-import { roles } from '@tiny/backend/auth/roles';
-import { ErrorCode } from '@tiny/backend/errors';
+import { assertRole, EmailTakenError, getUsers } from '@ampatspell/tiny-backend/server';
+import { roles } from '@ampatspell/tiny-backend/auth/roles';
+import { ErrorCode } from '@ampatspell/tiny-backend/errors';
 
 type Role = Tiny.Role;
 

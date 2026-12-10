@@ -1,7 +1,7 @@
 import { command, query } from '$app/server';
 import * as v from 'valibot';
-import { hasKeys } from '@tiny/backend/utils/object';
-import { getDatabase, getFiles } from '@tiny/backend/server';
+import { hasKeys } from '@ampatspell/tiny-backend/utils/object';
+import { getDatabase, getFiles } from '@ampatspell/tiny-backend/server';
 
 const ID = 'messages';
 

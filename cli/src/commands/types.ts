@@ -1,20 +1,20 @@
 import { outro } from '@clack/prompts';
-import { serverTables } from '@tiny/server';
+import { serverTables } from '@ampatspell/tiny-server';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ViteDevServer } from 'vite';
 import { openAppDatabase, withApp } from '../app.js';
 import { DATABASE_FILE } from '../paths.js';
 /**
- * The server's types (generated in `@tiny/server`, re-exported by `@tiny/backend`, a dependency
+ * The server's types (generated in `@ampatspell/tiny-server`, re-exported by `@ampatspell/tiny-backend`, a dependency
  * of apps); the app's extend them.
  */
-const SERVER_TYPES = '@tiny/backend/database';
+const SERVER_TYPES = '@ampatspell/tiny-backend/database';
 
 /**
  * Generates Kysely types for the app's own tables into `src/tiny/database.ts`: migrates the
  * app's database, then generates types for it, leaving out the server's tables. The app's `DB`
- * extends the server's, from `@tiny/backend/database`. `src/tiny/tiny.d.ts` (`tiny scaffolds bootstrap`) registers it, typing
+ * extends the server's, from `@ampatspell/tiny-backend/database`. `src/tiny/tiny.d.ts` (`tiny scaffolds bootstrap`) registers it, typing
  * `createTiny()`'s `database.db`.
  */
 export async function types() {

@@ -1,12 +1,12 @@
 # {name}
 
 This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database and file uploads. It is set up by
-`tiny()` from `@tiny/vite` in `vite.config.ts`; what the app adds to it lives in `src/tiny`.
+`tiny()` from `@ampatspell/tiny-vite` in `vite.config.ts`; what the app adds to it lives in `src/tiny`.
 
 ## src/tiny
 
 - `resources.ts`: what the admin edits (`defineResources()`), each resource with its icon, loads and editors
-- `resources/`: those resources' components and remote functions (`getDatabase()` from `@tiny/backend/server`)
+- `resources/`: those resources' components and remote functions (`getDatabase()` from `@ampatspell/tiny-backend/server`)
 - `migrations/`: the app's database migrations, run as it starts (`npx tiny migration <description>` adds one)
 - `database.ts`: the app's tables' types, written by `npx tiny types`
 - `thumbnails.ts`: the thumbnails made of each image uploaded

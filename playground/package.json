@@ -18,15 +18,15 @@
     "flc": "npm run format && npm run check && npm run lint"
   },
   "dependencies": {
-    "@tiny/backend": "*",
+    "@ampatspell/tiny-backend": "*",
     "valibot": "^1.6.0"
   },
   "devDependencies": {
     "@sveltejs/adapter-node": "^6.0.6",
     "@sveltejs/kit": "^3.5.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
-    "@tiny/cli": "*",
-    "@tiny/vite": "*",
+    "@ampatspell/tiny-cli": "*",
+    "@ampatspell/tiny-vite": "*",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "typescript": "^6.0.3",

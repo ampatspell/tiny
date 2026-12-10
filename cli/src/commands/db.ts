@@ -1,5 +1,5 @@
 import { log, outro } from '@clack/prompts';
-import { databaseFile } from '@tiny/server';
+import { databaseFile } from '@ampatspell/tiny-server';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';

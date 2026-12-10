@@ -10,10 +10,10 @@
     "playground"
   ],
   "scripts": {
-    "build:libs": "npm run build -w @tiny/vite && npm run build -w @tiny/server && npm run build -w @tiny/cli && npm run build -w @tiny/backend",
+    "build:libs": "npm run build -w @ampatspell/tiny-vite && npm run build -w @ampatspell/tiny-server && npm run build -w @ampatspell/tiny-cli && npm run build -w @ampatspell/tiny-backend",
     "build": "npm run build:libs && npm run build -w playground",
-    "dev": "npm run build:libs && concurrently -k -n vite,server,cli,backend,playground -c blue,cyan,yellow,magenta,green \"npm run watch -w @tiny/vite\" \"npm run watch -w @tiny/server\" \"npm run watch -w @tiny/cli\" \"npm run watch -w @tiny/backend\" \"npm run dev -w playground\"",
-    "dev:backend": "npm run build -w @tiny/vite && npm run dev -w @tiny/backend",
+    "dev": "npm run build:libs && concurrently -k -n vite,server,cli,backend,playground -c blue,cyan,yellow,magenta,green \"npm run watch -w @ampatspell/tiny-vite\" \"npm run watch -w @ampatspell/tiny-server\" \"npm run watch -w @ampatspell/tiny-cli\" \"npm run watch -w @ampatspell/tiny-backend\" \"npm run dev -w playground\"",
+    "dev:backend": "npm run build -w @ampatspell/tiny-vite && npm run dev -w @ampatspell/tiny-backend",
     "check": "npm run build:libs && npm run check --workspaces",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

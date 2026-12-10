@@ -12,20 +12,20 @@ Nothing is copied into the app: the admin's routes are served to SvelteKit as vi
 
 ## Workspaces
 
-| Folder                              | Package         | What it is                                                           |
-| ----------------------------------- | --------------- | -------------------------------------------------------------------- |
-| [vite/](vite/README.md)             | `@tiny/vite`    | The Vite plugin that embeds the backend into an app                  |
-| [server/](server/README.md)         | `@tiny/server`  | Server-side core: database, migrations, users, auth, files           |
-| [backend/](backend/README.md)       | `@tiny/backend` | The admin UI: a runnable SvelteKit app and a library                 |
-| [cli/](cli/README.md)               | `@tiny/cli`     | The `tiny` command                                                   |
-| [playground/](playground/README.md) | `playground`    | A sample app with the backend embedded; also the source of scaffolds |
+| Folder                              | Package                    | What it is                                                           |
+| ----------------------------------- | -------------------------- | -------------------------------------------------------------------- |
+| [vite/](vite/README.md)             | `@ampatspell/tiny-vite`    | The Vite plugin that embeds the backend into an app                  |
+| [server/](server/README.md)         | `@ampatspell/tiny-server`  | Server-side core: database, migrations, users, auth, files           |
+| [backend/](backend/README.md)       | `@ampatspell/tiny-backend` | The admin UI: a runnable SvelteKit app and a library                 |
+| [cli/](cli/README.md)               | `@ampatspell/tiny-cli`     | The `tiny` command                                                   |
+| [playground/](playground/README.md) | `playground`               | A sample app with the backend embedded; also the source of scaffolds |
 
 How they depend on each other:
 
 ```
-playground ──► @tiny/vite      (plugin, in vite.config.ts)
-           ──► @tiny/backend ──► @tiny/server
-           ──► @tiny/cli     ──► @tiny/server
+playground ──► @ampatspell/tiny-vite      (plugin, in vite.config.ts)
+           ──► @ampatspell/tiny-backend ──► @ampatspell/tiny-server
+           ──► @ampatspell/tiny-cli     ──► @ampatspell/tiny-server
 ```
 
 ## Getting started
@@ -55,7 +55,7 @@ Run from the repository root:
 
 ## Releases
 
-Releases use [Changesets](https://github.com/changesets/changesets). The four `@tiny/*` packages always share one
+Releases use [Changesets](https://github.com/changesets/changesets). The four `@ampatspell/tiny-*` packages always share one
 version; the playground is never published.
 
 1. With a change, run `npm run changeset`, pick patch, minor or major and write a line for the changelog. Commit the
@@ -66,7 +66,7 @@ version; the playground is never published.
 
 ## Using tiny in an app
 
-1. In a SvelteKit app, install `@tiny/vite`, `@tiny/backend`, `@tiny/cli` and `@sveltejs/adapter-node`.
+1. In a SvelteKit app, install `@ampatspell/tiny-vite`, `@ampatspell/tiny-backend`, `@ampatspell/tiny-cli` and `@sveltejs/adapter-node`.
 2. Run `npx tiny scaffolds bootstrap`. It adds `tiny()` to `vite.config.ts`, with the options the backend needs and
    adapter-node, and adds tiny's files to `src/tiny/`.
 3. Add content with `npx tiny scaffolds`, or write your own resources (see [backend](backend/README.md)).
@@ -76,7 +76,7 @@ version; the playground is never published.
 ```ts
 import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { tiny } from '@tiny/vite';
+import { tiny } from '@ampatspell/tiny-vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({

@@ -1,4 +1,4 @@
-import type { FileThumbnail, FileThumbnails } from '@tiny/server';
+import type { FileThumbnail, FileThumbnails } from '@ampatspell/tiny-server';
 
 export interface ThumbnailsOptions<T extends FileThumbnails> {
   /** The variant a file's `url` is of: `original` or one of the thumbnails. Files without it use `original`. @default 'original' */

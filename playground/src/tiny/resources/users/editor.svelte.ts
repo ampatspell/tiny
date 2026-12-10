@@ -1,10 +1,14 @@
-import { ResourceEditor } from '@tiny/backend/resources/editor.svelte';
-import type { ResourceEditorData } from '@tiny/backend/resources/define';
-import { optionalPassword, requiredEmail, requiredPassword } from '@tiny/backend/fields/models/validator.svelte';
+import { ResourceEditor } from '@ampatspell/tiny-backend/resources/editor.svelte';
+import type { ResourceEditorData } from '@ampatspell/tiny-backend/resources/define';
+import {
+  optionalPassword,
+  requiredEmail,
+  requiredPassword,
+} from '@ampatspell/tiny-backend/fields/models/validator.svelte';
 import Page from './page.svelte';
 import { createUser, deleteUser, saveUser, type User } from './users.remote';
-import { sentenceCase } from '@tiny/backend/utils/string';
-import { roles } from '@tiny/backend/auth/roles';
+import { sentenceCase } from '@ampatspell/tiny-backend/utils/string';
+import { roles } from '@ampatspell/tiny-backend/auth/roles';
 
 /** The role dropdown's items: the app's roles. */
 const roleItems = roles.map((value) => {

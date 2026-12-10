@@ -10,7 +10,7 @@ export interface TinyOptions {
    * - with no root `+error.svelte`, one is provided that renders the backend's `error.svelte`;
    * - with no `src/hooks.server.{ts,js}` of the app's own, one is provided that sets up the
    *   backend's server side. An app with its own hooks calls `createTiny()` from
-   *   `@tiny/backend/server` itself.
+   *   `@ampatspell/tiny-backend/server` itself.
    *
    * Pass `false` for none of it (e.g. the standalone backend).
    * @default true

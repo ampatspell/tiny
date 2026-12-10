@@ -1,5 +1,5 @@
 {
-  "name": "@tiny/server",
+  "name": "@ampatspell/tiny-server",
   "version": "0.0.1",
   "type": "module",
   "files": [
@@ -30,7 +30,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "watch": "tsc -p tsconfig.json --watch --preserveWatchOutput",
-    "types": "tsc -p tsconfig.json && node -e \"import('@tiny/server').then(async ({ generateServerTypes }) => require('node:fs').writeFileSync('src/database/schema.ts', await generateServerTypes()))\" && prettier --write --log-level=warn src/database/schema.ts",
+    "types": "tsc -p tsconfig.json && node -e \"import('@ampatspell/tiny-server').then(async ({ generateServerTypes }) => require('node:fs').writeFileSync('src/database/schema.ts', await generateServerTypes()))\" && prettier --write --log-level=warn src/database/schema.ts",
     "format": "prettier --write . --ignore-path ../.gitignore --ignore-path ../.prettierignore",
     "check": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",

@@ -1,14 +1,14 @@
-import { ResourceEditor } from '@tiny/backend/resources/editor.svelte';
-import type { ResourceEditorData } from '@tiny/backend/resources/define';
-import { files } from '@tiny/backend/files.svelte';
-import { getter } from '@tiny/backend/utils/options.svelte';
+import { ResourceEditor } from '@ampatspell/tiny-backend/resources/editor.svelte';
+import type { ResourceEditorData } from '@ampatspell/tiny-backend/resources/define';
+import { files } from '@ampatspell/tiny-backend/files.svelte';
+import { getter } from '@ampatspell/tiny-backend/utils/options.svelte';
 import Page from './page.svelte';
-import { FilesGridLayout } from '@tiny/backend/files-grid/layout.svelte';
+import { FilesGridLayout } from '@ampatspell/tiny-backend/files-grid/layout.svelte';
 import { createGallery, deleteGallery, saveGallery, type Gallery } from './galleries.remote';
-import { notBlank, optionalPermalink } from '@tiny/backend/fields/models/validator.svelte';
-import { slug } from '@tiny/backend/utils/string';
-import { images, run } from '@tiny/backend/utils/utils';
-import { useAction } from '@tiny/backend/utils/action.svelte';
+import { notBlank, optionalPermalink } from '@ampatspell/tiny-backend/fields/models/validator.svelte';
+import { slug } from '@ampatspell/tiny-backend/utils/string';
+import { images, run } from '@ampatspell/tiny-backend/utils/utils';
+import { useAction } from '@ampatspell/tiny-backend/utils/action.svelte';
 import { resolve } from '$app/paths';
 
 const transform = (data: ResourceEditorData<Gallery>) => {
