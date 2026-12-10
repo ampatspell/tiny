@@ -84,8 +84,7 @@ export const commands: Record<string, Command> = {
       "takes its name. Copies its files from the playground in tiny's repository on GitHub (asks before overwriting\n" +
       'one), its migrations timestamped now, and registers it in src/tiny/resources.ts as the playground does. Then\n' +
       "migrates and writes the app's tables' types (as `tiny types`). Warns of thumbnails it uses that the app lacks.\n" +
-      'Without a terminal and a name, only lists them. The repository is private:\n' +
-      "it uses GITHUB_TOKEN, GH_TOKEN or the GitHub CLI's token (`gh auth login`).",
+      'Without a terminal and a name, only lists them.',
     run: scaffolds,
   },
 };

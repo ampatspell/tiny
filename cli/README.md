@@ -77,9 +77,6 @@ Adds a ready-made section to the app. Lists those it can add, or takes a name:
 It warns of thumbnails the section uses that the app doesn't have. The scaffolds are listed in
 [playground/scaffold.json](../playground/scaffold.json).
 
-The repository is private, so it needs a GitHub token: `GITHUB_TOKEN`, `GH_TOKEN`, or the GitHub CLI's
-(`gh auth login`).
-
 ## Adding a command
 
 Commands are in [src/commands](src/commands/index.ts), in menu order. Each has a `hint` (for the menu and `--help`),
