@@ -1,19 +1,31 @@
 # playground
 
-A sample app with tiny embedded, for working on tiny. `npm run dev` at the repository root runs it at
-http://localhost:5173, with the admin at http://localhost:5173/_admin. It logs each query and file operation
-(`tiny({ logging: true })`).
+A sample app with tiny embedded, for working on tiny; also the source of the scaffolds `npx tiny scaffolds` copies into
+other apps.
 
-It has three sections, which are also the scaffolds `tiny scaffolds` copies into other apps:
+## The sample app
+
+`npm run dev` at the repository root runs it at http://localhost:5173, with the admin at http://localhost:5173/_admin.
+It logs each query and file operation (`tiny({ logging: true })`).
+
+It has three sections:
 
 - `messages`: an index page that renders a message over a background photo;
 - `galleries`: photo galleries, each with a public page at `/galleries/<permalink>`;
 - `users`: user accounts and their roles.
 
-[scaffold.json](scaffold.json) lists each scaffold's files, the icon it is registered with and the thumbnails it uses.
-When you change a section's files, update it too.
+## Scaffolds and `npx tiny`
 
 Run the `tiny` command here with `npm run tiny` (or `npm run tiny -w playground` from the root).
 
-[bootstrap/README.md](bootstrap/README.md) is the README `tiny scaffolds bootstrap` copies into an app: about tiny,
-its files and commands.
+`npx tiny scaffolds` copies the playground's files into other apps, from tiny's repository on GitHub.
+[scaffold.json](scaffold.json) lists the scaffolds (see [the CLI](../cli/README.md#scaffolds) for their kinds):
+
+- `messages`, `galleries` and `users`: the sections above, each with its files, the icon it is registered with and the
+  thumbnails it uses;
+- `bootstrap`: tiny's defaults for a new app. It copies `src/tiny/thumbnails.ts`, `roles.ts`, `validate.ts` and
+  `tiny.d.ts`, the root layout and `src/lib/global.scss`, and [bootstrap/README.md](bootstrap/README.md) as the app's
+  README (with its name in place of `{name}`); the CLI generates the rest.
+
+When you change a file a scaffold copies, or add one, update [scaffold.json](scaffold.json) too: what's in it is what
+apps get once it's on `main`.
