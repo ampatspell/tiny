@@ -3,7 +3,7 @@ import { db } from './db.js';
 import { migrate } from './migrate.js';
 import { migration } from './migration.js';
 import { purge } from './purge.js';
-import { scaffolds } from './scaffolds.js';
+import { scaffolds } from './scaffolds/index.js';
 import { types } from './types.js';
 
 /** How a command was started. */
@@ -75,12 +75,14 @@ export const commands: Record<string, Command> = {
     run: purge,
   },
   scaffolds: {
-    hint: 'pick one of the sections an app can scaffold (from GitHub)',
+    hint: 'add a section (messages, galleries, users, …) from GitHub',
     args: '[name]',
     description:
-      'Lists the sections an app can scaffold (messages, galleries, users, …) to pick one from, or takes its name,\n' +
-      'and shows its kind, files and the thumbnails it needs. Without a terminal and a name, shows them all.\n' +
-      "They come from playground/scaffold.json in tiny's repository on GitHub. The repository is private:\n" +
+      'Adds a section to the app: lists those it can scaffold (messages, galleries, users, …) to pick one from, or\n' +
+      "takes its name. Copies its files from the playground in tiny's repository on GitHub (asks before overwriting\n" +
+      'one), its migrations timestamped now, and registers it in src/tiny/resources.ts as the playground does. Then\n' +
+      "migrates and writes the app's tables' types (as `tiny types`). Warns of thumbnails it uses that the app lacks.\n" +
+      'Without a terminal and a name, only lists them. The repository is private:\n' +
       "it uses GITHUB_TOKEN, GH_TOKEN or the GitHub CLI's token (`gh auth login`).",
     run: scaffolds,
   },
