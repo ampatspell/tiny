@@ -75,10 +75,12 @@ export const commands: Record<string, Command> = {
     run: purge,
   },
   scaffolds: {
-    hint: 'list the sections an app can scaffold (from GitHub)',
+    hint: 'pick one of the sections an app can scaffold (from GitHub)',
+    args: '[name]',
     description:
-      "Lists the sections an app can scaffold (messages, galleries, users, …): each one's kind, files and the\n" +
-      "thumbnails it needs, from playground/scaffold.json in tiny's repository on GitHub. The repository is private:\n" +
+      'Lists the sections an app can scaffold (messages, galleries, users, …) to pick one from, or takes its name,\n' +
+      'and shows its kind, files and the thumbnails it needs. Without a terminal and a name, shows them all.\n' +
+      "They come from playground/scaffold.json in tiny's repository on GitHub. The repository is private:\n" +
       "it uses GITHUB_TOKEN, GH_TOKEN or the GitHub CLI's token (`gh auth login`).",
     run: scaffolds,
   },

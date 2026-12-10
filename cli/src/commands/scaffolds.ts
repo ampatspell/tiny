@@ -1,4 +1,4 @@
-import { log, outro, spinner } from '@clack/prompts';
+import { cancel, isCancel, log, outro, select, spinner } from '@clack/prompts';
 import { execFileSync } from 'node:child_process';
 import * as v from 'valibot';
 
@@ -85,8 +85,33 @@ const describe = (name: string, { label, kind, files, thumbnails }: Scaffold) =>
   return lines.join('\n');
 };
 
-/** Lists the sections an app can scaffold, as tiny's repository on GitHub has them. */
-export async function scaffolds() {
+/** The scaffold named `name`, or the one picked from the list (asked for). */
+const chooseScaffold = async (list: Scaffolds, name: string | undefined) => {
+  if (name !== undefined) {
+    if (!Object.hasOwn(list, name)) {
+      throw new Error(`No scaffold named ${name}: ${Object.keys(list).join(', ')}`);
+    }
+    return name;
+  }
+  const choice = await select({
+    message: 'Pick a scaffold',
+    options: Object.entries(list).map(([value, { label }]) => {
+      return { value, label, hint: value };
+    }),
+    showInstructions: false,
+  });
+  if (isCancel(choice)) {
+    cancel('Cancelled');
+    process.exit(0);
+  }
+  return choice;
+};
+
+/**
+ * Loads the sections an app can scaffold from tiny's repository on GitHub, and shows the one named or picked from
+ * them. Without a terminal to ask in, and no name, shows them all.
+ */
+export async function scaffolds(args: string[]) {
   const progress = spinner();
   progress.start(`Loading ${FILE} from ${REPOSITORY}`);
   let list: Scaffolds;
@@ -98,8 +123,16 @@ export async function scaffolds() {
   }
   progress.stop(`Loaded ${FILE} from ${REPOSITORY}`);
 
-  for (const [name, scaffold] of Object.entries(list)) {
-    log.message(describe(name, scaffold));
+  const [name] = args;
+  if (name === undefined && !process.stdin.isTTY) {
+    for (const [each, scaffold] of Object.entries(list)) {
+      log.message(describe(each, scaffold));
+    }
+    outro(`${Object.keys(list).length} scaffolds`);
+    return;
   }
-  outro(`${Object.keys(list).length} scaffolds`);
+
+  const chosen = await chooseScaffold(list, name);
+  log.message(describe(chosen, list[chosen]));
+  outro(`Picked ${chosen}`);
 }
