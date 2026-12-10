@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { command, getRequestEvent } from '$app/server';
 import * as v from 'valibot';
-import { AUTH_COOKIE as COOKIE, getAuth, type Session, type User } from './server';
+import { AUTH_COOKIE as COOKIE, getAuth, type Session, type User } from '../server';
 
 /** Where the cookie is sent: everywhere on the site. */
 const PATH = '/';

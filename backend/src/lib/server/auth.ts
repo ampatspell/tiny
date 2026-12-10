@@ -1,6 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { getRequestEvent } from '$app/server';
 import type { VerifiedToken } from '@tiny/server';
+import { ROLE_CHANGED } from '../auth';
 import type { User } from './index';
 
 /** The cookie the signed-in user's token is kept in. */
@@ -24,9 +25,6 @@ const getVerifiedToken = async (): Promise<VerifiedToken<Tiny.Role> | undefined>
   }
   return locals.auth.verifyToken(token);
 };
-
-/** What `assertRole` rejects with, as a 401, when the token's role is no longer the user's: the client signs out. */
-export const ROLE_CHANGED = 'Role changed, sign in again';
 
 /** What the asserts reject with, as a 401, when no one is signed in. */
 const NOT_SIGNED_IN = 'Not signed in';
@@ -56,8 +54,8 @@ export const assertUser = async (check?: (user: User) => Promise<AssertResult> |
 
 /**
  * Resolves to the signed-in user, if their role is `role`; else rejects as `assertUser`. Rejects with a 401,
- * `ROLE_CHANGED`, if their token was made with another role than theirs now: the client signs out (a query can't
- * delete the cookie).
+ * `ROLE_CHANGED`, if their token was made with another role than theirs now: the client renews it (a query can't set
+ * the cookie).
  */
 export const assertRole = async (role: Tiny.Role): Promise<User> => {
   const verified = await getVerifiedToken();

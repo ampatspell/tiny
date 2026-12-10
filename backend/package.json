@@ -17,9 +17,17 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./auth.remote": {
-      "types": "./dist/auth.remote.d.ts",
-      "default": "./dist/auth.remote.js"
+    "./auth": {
+      "types": "./dist/auth/index.d.ts",
+      "default": "./dist/auth/index.js"
+    },
+    "./auth/auth.remote": {
+      "types": "./dist/auth/auth.remote.d.ts",
+      "default": "./dist/auth/auth.remote.js"
+    },
+    "./auth/renewal": {
+      "types": "./dist/auth/renewal.d.ts",
+      "default": "./dist/auth/renewal.js"
     },
     "./backend/backend.svelte": {
       "types": "./dist/backend/backend.svelte.d.ts",
