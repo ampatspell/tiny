@@ -19,6 +19,9 @@ import type {} from '../index';
 /** A new random id, as the server's own (`GZzHgqNYEZMNPaZq8xi1`): for an item an editor's `create` adds. */
 export { createId } from '@tiny/server';
 
+/** A user, without the password hash; and what adding or changing one rejects with when its email is used. */
+export { EmailTakenError, type User } from '@tiny/server';
+
 /** An array field's changes: their schema for a remote function, and a handler for each. */
 export { arrayChanges, handleArrayChanges, type ArrayChange, type ArrayChangesHandler } from './array';
 
@@ -40,14 +43,16 @@ declare global {
       database: DatabaseService<TinyDB>;
       /** The files service, from `createTiny()`'s `handle`. */
       files: FilesService;
+      /** The users service, from `createTiny()`'s `handle`. */
+      users: UsersService;
     }
   }
 }
 
 export interface Tiny {
   /**
-   * The backend's server hook: puts the database and files services on `event.locals.database` and
-   * `event.locals.files`. Compose
+   * The backend's server hook: puts the database, files and users services on `event.locals.database`,
+   * `event.locals.files` and `event.locals.users`. Compose
    * with your own hooks using `sequence()`, before those that use it.
    */
   handle: Handle;
@@ -76,6 +81,11 @@ export const getDatabase = (): DatabaseService<TinyDB>['db'] => {
 /** The files service, for the request being handled: as `getDatabase()`. */
 export const getFiles = (): FilesService => {
   return getRequestEvent().locals.files;
+};
+
+/** The users service, for the request being handled: as `getDatabase()`. */
+export const getUsers = (): UsersService => {
+  return getRequestEvent().locals.users;
 };
 
 let tiny: Promise<Tiny> | undefined;
@@ -156,6 +166,7 @@ async function open(): Promise<Tiny> {
   const handle: Handle = ({ event, resolve }) => {
     event.locals.database = database;
     event.locals.files = files;
+    event.locals.users = users;
     return resolve(event);
   };
 
