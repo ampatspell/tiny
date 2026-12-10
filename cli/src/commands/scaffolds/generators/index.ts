@@ -1,4 +1,5 @@
 // The generators `generate` scaffolds name, in `scaffold.json`: `{ "kind": "generate", "generator": "vite" }`.
+import { adapter } from './adapter.js';
 import type { Generator } from './generator.js';
 import { gitignore } from './gitignore.js';
 import { imports } from './imports.js';
@@ -8,6 +9,7 @@ import { vite } from './vite.js';
 
 /** The generators, by name. */
 const GENERATORS: Record<string, Generator> = {
+  adapter,
   vite,
   imports,
   gitignore,

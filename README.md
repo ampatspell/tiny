@@ -74,9 +74,9 @@ Notes:
 
 ## Using tiny in an app
 
-1. In a SvelteKit app, install `@ampatspell/tiny` and `@sveltejs/adapter-node`.
+1. In a SvelteKit app, install `@ampatspell/tiny`.
 2. Run `npx tiny scaffolds bootstrap`. It adds `tiny()` to `vite.config.ts`, with the options the backend needs and
-   adapter-node, and adds tiny's files to `src/tiny/`.
+   adapter-node (installing it with npm, and uninstalling adapter-auto), and adds tiny's files to `src/tiny/`.
 3. Add content with `npx tiny scaffolds`, or write your own resources (see [backend](backend/README.md)).
 
 `vite.config.ts` then looks like this:

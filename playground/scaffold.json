@@ -3,6 +3,11 @@
     "label": "Tiny's defaults: the Vite config, src/tiny's files, the layout and the README; then the types",
     "kind": "compound",
     "scaffolds": {
+      "adapter": {
+        "label": "@sveltejs/adapter-node installed with npm, in place of @sveltejs/adapter-auto",
+        "kind": "generate",
+        "generator": "adapter"
+      },
       "vite": {
         "label": "tiny() in the Vite config, with the SvelteKit options and adapter the backend needs",
         "kind": "generate",
