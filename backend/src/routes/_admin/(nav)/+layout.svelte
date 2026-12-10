@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { useGuard } from '#lib/auth/guard/model.svelte.js';
   import Backend from '#lib/backend/backend.svelte';
   import { setBackend } from '#lib/backend/context.svelte.js';
   import { equals } from '#lib/backend/navigation/model.svelte.js';
@@ -7,25 +8,34 @@
   import Floaters from '#lib/floating/floaters/floaters.svelte';
   import { setFloaters } from '#lib/floating/floaters/model.svelte.js';
   import TablerCloud from '#lib/icons/tabler--cloud.svelte';
+  import type { NavigationItemOptions } from '#lib/backend/navigation/model.svelte.js';
   import { resolveBackend } from '#lib/paths.js';
+  import { getter } from '#lib/utils/options.svelte.js';
   import type { Snippet } from 'svelte';
 
   let { children }: { children: Snippet } = $props();
 
+  let guard = useGuard();
+
+  const all: NavigationItemOptions[] = [
+    {
+      name: 'Public',
+      icon: TablerCloud,
+      route: resolveBackend('/'),
+      cmp: equals,
+    },
+    ...resources.map((resource) => ({
+      name: resource.label,
+      icon: resource.icon,
+      route: routeFor(resource),
+    })),
+  ];
+
+  // Only those the signed-in user may see
+  let items = $derived(all.filter((item) => guard.canAccess(item.route)));
+
   setBackend({
-    items: [
-      {
-        name: 'Index',
-        icon: TablerCloud,
-        route: resolveBackend('/_admin/(nav)'),
-        cmp: equals,
-      },
-      ...resources.map((resource) => ({
-        name: resource.label,
-        icon: resource.icon,
-        route: routeFor(resource),
-      })),
-    ],
+    items: getter(() => items),
   });
 
   setFloaters();

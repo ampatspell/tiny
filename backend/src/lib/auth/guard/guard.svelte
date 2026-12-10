@@ -12,12 +12,12 @@
 
   let { children, validate }: { children: Snippet; validate?: ValidateFunction } = $props();
 
-  let current = $derived(await getCurrentUser());
-
   let guard = setGuard({
     current: getter(() => current),
     validate: getter(() => validate),
   });
+
+  let current = $derived(await getCurrentUser());
 
   let resolution = $derived(guard.resolution);
 </script>

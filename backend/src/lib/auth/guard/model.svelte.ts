@@ -3,6 +3,7 @@ import { page } from '$app/state';
 import { Model, type OptionsInput } from '#lib/utils/options.svelte.js';
 import type { ValidateFunction, ValidateResolution } from '#lib/validate.js';
 import { createContext, untrack } from 'svelte';
+import { SvelteURL } from 'svelte/reactivity';
 import type { CurrentUser } from '../auth.remote';
 import { isRoleChangedBody } from '../index';
 import { renewToken } from '../renewal';
@@ -41,6 +42,12 @@ export class Guard extends Model<GuardOptions> {
    */
   isRenewalFailed = $state(false);
 
+  /**
+   * Whether the token is being renewed for `isRoleChangedError`. Only until it is: the error stays the page's until the
+   * page is loaded again, which may not replace it (a navigation that fails, or is left for another).
+   */
+  private isRenewingForError = $state(false);
+
   /** Who it is signed in as, to tell when that changes. */
   private readonly signedIn = $derived(this.user ? `${this.user.id}:${this.user.role}` : undefined);
 
@@ -51,10 +58,15 @@ export class Guard extends Model<GuardOptions> {
   });
 
   readonly resolution = $derived.by((): GuardResolution => {
-    // The page's own query was rejected for the old role: renewing replaces its error, as does a failure to renew. A
-    // token being renewed doesn't hold back a page anyone may see: nothing on it is for the user's role.
-    if (this.isRoleChangedError || (this.isRoleChanged && !this.isOpen)) {
-      return this.isRenewalFailed ? 'renewal-failed' : 'renewing';
+    // A token being renewed doesn't hold back a page anyone may see: nothing on it is for the user's role. The page's
+    // own query rejected for the old role does: renewing replaces its error, as does a failure to renew. Once renewed,
+    // the page is for the user's role now, whatever error it still has.
+    const isStale = (this.isRoleChanged && !this.isOpen) || this.isRoleChangedError;
+    if (this.isRenewalFailed && isStale) {
+      return 'renewal-failed';
+    }
+    if ((this.isRoleChanged && !this.isOpen) || this.isRenewingForError) {
+      return 'renewing';
     }
     const { validate } = this.opts;
     if (!validate) {
@@ -85,9 +97,15 @@ export class Guard extends Model<GuardOptions> {
       }
       // Untracked, as above
       untrack(() => {
-        this.renew(() => {
-          this.reload();
-        });
+        this.isRenewingForError = true;
+        this.renew(
+          () => {
+            this.reload();
+          },
+          () => {
+            this.isRenewingForError = false;
+          },
+        );
       });
     });
 
@@ -103,18 +121,22 @@ export class Guard extends Model<GuardOptions> {
     });
   }
 
-  /** Renews the token, then `onRenewed` if it did; `isRenewalFailed` if it rejected. */
-  private renew(onRenewed?: () => void) {
-    renewToken().then(
-      (renewed) => {
-        if (renewed) {
-          onRenewed?.();
-        }
-      },
-      () => {
-        this.isRenewalFailed = true;
-      },
-    );
+  /** Renews the token, then `onRenewed` if it did; `isRenewalFailed` if it rejected. `onSettled` after either. */
+  private renew(onRenewed?: () => void, onSettled?: () => void) {
+    renewToken()
+      .then(
+        (renewed) => {
+          if (renewed) {
+            onRenewed?.();
+          }
+        },
+        () => {
+          this.isRenewalFailed = true;
+        },
+      )
+      .finally(() => {
+        onSettled?.();
+      });
   }
 
   /**
@@ -128,6 +150,20 @@ export class Guard extends Model<GuardOptions> {
       void goto(page.url.href, { replace: true, reset: false, refreshAll: true });
     });
   }
+
+  /**
+   * Whether the signed-in user may see the page at `pathname` (an app's or the backend's, resolved): for links to it,
+   * such as the backend's navigation.
+   */
+  readonly canAccess = (pathname: string) => {
+    const { validate } = this.opts;
+    if (!validate) {
+      return true;
+    }
+    // Never changed: a SvelteURL only for the linter
+    const url = new SvelteURL(pathname, page.url.origin);
+    return validate({ url, user: this.user }) === 'allowed';
+  };
 
   /** Renews the token again, after it failed. */
   readonly retryRenewal = () => {
