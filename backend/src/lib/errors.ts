@@ -17,6 +17,8 @@ export const ErrorCode = {
   invalidCredentials: 'invalid-credentials',
   /** 403: signed in, but not allowed to. */
   forbidden: 'forbidden',
+  /** 403: signed in as another user than the one it is for (`assertId`). */
+  userMismatch: 'user-mismatch',
   /** 404: no such thing. */
   notFound: 'not-found',
   /** 409: the email is already used by another user. */

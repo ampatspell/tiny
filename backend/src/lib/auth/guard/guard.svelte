@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { refreshAll } from '$app/navigation';
+  import { goto } from '$app/navigation';
   import { page } from '$app/state';
-  import { type Snippet } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import Tiny from '#lib/tiny.svelte';
   import { getCurrentUser } from '../auth.remote';
   import { isRoleChangedBody } from '../index';
@@ -12,6 +12,18 @@
 
   let { children, validate }: { children: Snippet; validate?: ValidateFunction } = $props();
 
+  /**
+   * Loads the page again, from scratch: a navigation to it, which replaces an error it shows, unlike `refreshAll()`.
+   * Untracked: for effects.
+   */
+  const reload = () => {
+    untrack(() => {
+      // The current page's own URL, already resolved
+      // eslint-disable-next-line svelte/no-navigation-without-resolve
+      void goto(page.url.href, { replace: true, reset: false, refreshAll: true });
+    });
+  };
+
   let current = $derived(await getCurrentUser());
   let isRoleChanged = $derived(current.isRoleChanged);
 
@@ -19,7 +31,10 @@
   // rendering anything that would be rejected for it
   $effect(() => {
     if (isRoleChanged) {
-      void renewToken();
+      // Untracked: calling a command reads and changes its own state, which would run this again, renewing in a loop
+      untrack(() => {
+        void renewToken();
+      });
     }
   });
 
@@ -31,11 +46,27 @@
     if (!isRoleChangedError) {
       return;
     }
-    void renewToken().then((renewed) => {
-      if (renewed) {
-        return refreshAll();
-      }
+    // Untracked, as above
+    untrack(() => {
+      void renewToken().then((renewed) => {
+        if (renewed) {
+          reload();
+        }
+      });
     });
+  });
+
+  // Someone else signed in, or out, or their role changed (here, in another tab, or by renewing): load the page again
+  // for them, so nothing loaded, or rejected, for whoever was signed in before is still shown
+  let signedIn = $derived(current.user ? `${current.user.id}:${current.user.role}` : undefined);
+  let previous: string | undefined | null = null;
+
+  $effect(() => {
+    const next = signedIn;
+    if (previous !== null && previous !== next) {
+      reload();
+    }
+    previous = next;
   });
 
   let resolution = $derived.by((): ValidateResolution | 'renewing' => {

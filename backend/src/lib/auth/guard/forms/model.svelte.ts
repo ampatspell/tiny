@@ -9,9 +9,7 @@ export const useForm = (opts: {
   autocomplete: { email: InputAutocomplete; password: InputAutocomplete };
   perform: (credentials: Credentials) => Promise<boolean>;
 }) => {
-  const data = $state({ email: '', password: '' });
-
-  const model = withDataFields({ data }).define(({ string }) => ({
+  const model = withDataFields({ data: { email: '', password: '' } }).define(({ string }) => ({
     email: string('email', {
       validator: requiredEmail,
       autofocus: true,
@@ -31,7 +29,8 @@ export const useForm = (opts: {
       return;
     }
     isError = false;
-    const { email, password } = data;
+    // What was typed in, not `data`: the fields keep their own values
+    const { email, password } = model.serialized.all;
     if (!(await opts.perform({ email, password }))) {
       isError = true;
     }

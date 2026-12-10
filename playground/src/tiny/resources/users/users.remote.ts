@@ -58,8 +58,8 @@ const withEmailTaken = async <T>(cb: () => Promise<T>) => {
 /** Adds a user, refreshes the list, and returns its id. */
 export const createUser = command(
   v.object({
-    email: v.string(),
-    password: v.string(),
+    email: v.pipe(v.string(), v.trim(), v.nonEmpty()),
+    password: v.pipe(v.string(), v.nonEmpty()),
     role: RoleSchema,
   }),
   async (values): Promise<string> => {

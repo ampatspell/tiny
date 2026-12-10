@@ -26,8 +26,11 @@ export const getVerifiedToken = async (): Promise<VerifiedToken<Tiny.Role> | und
   return locals.auth.verifyToken(token);
 };
 
-/** What an assert's check resolves to: `true` if the user may go on, else why not. */
-export type AssertResult = true | string;
+/**
+ * What an assert's check resolves to: `true` if the user may go on, else why not: a message (code
+ * `ErrorCode.forbidden`), or a message and its own code.
+ */
+export type AssertResult = true | string | { message: string; code: ErrorCode };
 
 /**
  * Resolves to the signed-in user, if `check` (if given) resolves to `true` for them. Rejects with a 401 if no one is
@@ -42,8 +45,10 @@ export const assertUser = async (check?: (user: User) => Promise<AssertResult> |
   }
   if (check) {
     const result = await check(user);
-    if (result !== true) {
+    if (typeof result === 'string') {
       error(403, result, { code: ErrorCode.forbidden });
+    } else if (result !== true) {
+      error(403, result.message, { code: result.code });
     }
   }
   return user;
@@ -51,8 +56,8 @@ export const assertUser = async (check?: (user: User) => Promise<AssertResult> |
 
 /**
  * Resolves to the signed-in user, if their role is `role`; else rejects as `assertUser`. Rejects with a 401, code
- * `ErrorCode.roleChanged`, if their token was made with another role than theirs now: the client renews it (a query can't set
- * the cookie).
+ * `ErrorCode.roleChanged`, if their token was made with another role than theirs now: the client renews it (a query
+ * can't set the cookie).
  */
 export const assertRole = async (role: Tiny.Role): Promise<User> => {
   const verified = await getVerifiedToken();
@@ -69,9 +74,12 @@ export const assertRole = async (role: Tiny.Role): Promise<User> => {
   return user;
 };
 
-/** Resolves to the signed-in user, if they are the user `id`; else rejects as `assertUser`. */
+/**
+ * Resolves to the signed-in user, if they are the user `id`; else rejects as `assertUser`, a 403 with code
+ * `ErrorCode.userMismatch`.
+ */
 export const assertId = async (id: string): Promise<User> => {
   return assertUser((user) => {
-    return user.id === id || 'User id does not match';
+    return user.id === id || { message: 'User id does not match', code: ErrorCode.userMismatch };
   });
 };

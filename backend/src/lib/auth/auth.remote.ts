@@ -4,6 +4,12 @@ import * as v from 'valibot';
 import { AUTH_COOKIE as COOKIE, EmailTakenError, getAuth, getVerifiedToken, type Session, type User } from '../server';
 import { ErrorCode } from '#lib/errors.js';
 
+/** An email and password to sign in or up with: neither empty, else a 400. */
+const CredentialsSchema = v.object({
+  email: v.pipe(v.string(), v.trim(), v.nonEmpty()),
+  password: v.pipe(v.string(), v.nonEmpty()),
+});
+
 /** Where the cookie is sent: everywhere on the site. */
 const PATH = '/';
 
@@ -40,46 +46,34 @@ export const getCurrentUser = query(async (): Promise<CurrentUser> => {
 });
 
 /** Signs a user in and keeps their token in the `tiny` cookie, until it expires. Rejects with a 401 if not theirs. */
-export const signIn = command(
-  v.object({
-    email: v.string(),
-    password: v.string(),
-  }),
-  async (credentials): Promise<User> => {
-    const session = await getAuth().signIn(credentials);
-    if (!session) {
-      error(401, 'Email or password is not valid', { code: ErrorCode.invalidCredentials });
-    }
-    setCookie(session);
-    await getCurrentUser().refresh();
-    return session.user;
-  },
-);
+export const signIn = command(CredentialsSchema, async (credentials): Promise<User> => {
+  const session = await getAuth().signIn(credentials);
+  if (!session) {
+    error(401, 'Email or password is not valid', { code: ErrorCode.invalidCredentials });
+  }
+  setCookie(session);
+  await getCurrentUser().refresh();
+  return session.user;
+});
 
 /**
  * Adds a user, a `visitor` (an `admin` if they are the first), signs them in and keeps their token in the `tiny`
  * cookie, until it expires. Rejects with a 409 if the email is used.
  */
-export const signUp = command(
-  v.object({
-    email: v.string(),
-    password: v.string(),
-  }),
-  async ({ email, password }): Promise<User> => {
-    let session;
-    try {
-      session = await getAuth().signUp({ email, password });
-    } catch (err) {
-      if (err instanceof EmailTakenError) {
-        error(409, 'Email is already used', { code: ErrorCode.emailTaken });
-      }
-      throw err;
+export const signUp = command(CredentialsSchema, async ({ email, password }): Promise<User> => {
+  let session;
+  try {
+    session = await getAuth().signUp({ email, password });
+  } catch (err) {
+    if (err instanceof EmailTakenError) {
+      error(409, 'Email is already used', { code: ErrorCode.emailTaken });
     }
-    setCookie(session);
-    await getCurrentUser().refresh();
-    return session.user;
-  },
-);
+    throw err;
+  }
+  setCookie(session);
+  await getCurrentUser().refresh();
+  return session.user;
+});
 
 /** Signs out of the `tiny` cookie's token, if there is one, and deletes the cookie. */
 export const signOut = command(async () => {
