@@ -123,7 +123,12 @@ export function createDatabase<T extends DB = DB>(options: DatabaseOptions = {})
     plugins: [new CamelCasePlugin(), new ParseJSONResultsPlugin(), new SafeNullComparisonPlugin()],
     ...(options.logging && { log: logQueries }),
   });
-  const migrator = new Migrator({ db, provider: { getMigrations: async () => migrations } });
+  // Unordered: a server migration released after an app migration has run may still be named before it
+  const migrator = new Migrator({
+    db,
+    provider: { getMigrations: async () => migrations },
+    allowUnorderedMigrations: true,
+  });
 
   return {
     file,
