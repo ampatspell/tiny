@@ -1,4 +1,4 @@
-import { options, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { getter, options, type OptionsInput } from '#lib/utils/options.svelte.js';
 import { defer, type Deferred } from '#lib/utils/promise.js';
 import { type Any } from '#lib/utils/utils.js';
 import type { FloaterOpenOptions } from '../floaters/model.svelte.ts';
@@ -40,19 +40,11 @@ export class Floater<Req = Any, Res = Any> {
     }
   };
 
-  get opts(): {
-    request: Req;
-    resolve: (resolution: Res) => void;
-    close: () => void;
-  } {
-    const { request } = this._opts;
-    const { resolve, close } = this;
-    return {
-      request,
-      resolve,
-      close,
-    };
-  }
+  readonly opts = options({
+    request: getter(() => this._opts.request),
+    resolve: this.resolve,
+    close: this.close,
+  });
 
   get response() {
     return this._deferred.promise;

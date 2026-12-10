@@ -1,4 +1,4 @@
-import { addObject, removeObject } from '#lib/utils/array.js';
+import { addObject, lastObject, removeObject } from '#lib/utils/array.js';
 import { getter, options, type OptionsInput } from '#lib/utils/options.svelte.js';
 import type { ComputePositionConfig } from '@floating-ui/dom';
 import { createContext, tick, type Snippet } from 'svelte';
@@ -22,6 +22,11 @@ export type FloaterOpenOptions<Req, Res> = {
 
 export class Floaters {
   readonly all = $state<Floater[]>([]);
+
+  /** Whether `floater` is the one opened last, which a click outside it or Escape closes. */
+  readonly isTopmost = (floater: Floater) => {
+    return lastObject(this.all) === floater;
+  };
 
   private readonly onClosed = async (floater: Floater) => {
     await tick();

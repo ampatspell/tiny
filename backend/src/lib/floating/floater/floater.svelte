@@ -2,9 +2,15 @@
   import { elementContainsEventTarget, getActiveInputElement } from '#lib/utils/dom.js';
   import { autoUpdate, computePosition } from '@floating-ui/dom';
   import { px } from '../../utils/style';
+  import { useFloaters } from '../floaters/model.svelte.ts';
   import type { Floater as TFloater } from './model.svelte.ts';
 
   let { floater }: { floater: TFloater } = $props();
+
+  let floaters = useFloaters();
+  // Only the one opened last closes on a click outside it or Escape: a dropdown opened in another floater is outside
+  // that one, which stays open
+  let isTopmost = $derived(floaters.isTopmost(floater));
 
   let reference = $derived(floater.reference);
   let snippet = $derived(floater.snippet);
@@ -13,7 +19,7 @@
   let element = $state<HTMLDivElement>();
 
   let onWindowClick = (e: MouseEvent) => {
-    if (element) {
+    if (element && isTopmost) {
       if (!elementContainsEventTarget(element, e)) {
         e.preventDefault();
         e.stopPropagation();
@@ -23,7 +29,7 @@
   };
 
   let onKey = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && !getActiveInputElement()) {
+    if (isTopmost && e.key === 'Escape' && !getActiveInputElement()) {
       floater.close();
     }
   };
