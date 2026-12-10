@@ -24,5 +24,5 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
   const type = request.headers.get('content-type') ?? '';
   const file = new File([await request.arrayBuffer()], filename, { type });
-  return json(await locals.files.save(file), { status: 201 });
+  return json(await locals.files.saveFile(file), { status: 201 });
 };

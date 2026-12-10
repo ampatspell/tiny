@@ -90,7 +90,12 @@ export interface FilesService {
    * Stores `file` as a new file: its `original` variant and, for an image, a variant per thumbnail. An image's
    * content type and dimensions are read from the image itself. Leaves nothing behind if it fails.
    */
-  save(file: File): Promise<StoredFile>;
+  saveFile(file: File): Promise<StoredFile>;
+  /**
+   * Stores `blob` as a new file named `filename`, as `saveFile` does: its content type is `blob`'s, if it isn't an
+   * image (an image's is read from the image).
+   */
+  saveBlob(blob: Blob, filename: string): Promise<StoredFile>;
   /** The file with `id`, or `undefined` if there is none. */
   byId(id: string): Promise<StoredFile | undefined>;
   /** The files with `ids`, in their order, each once; ids with no file are skipped. */
@@ -115,7 +120,7 @@ export interface FilesService {
   collect(): Promise<string[]>;
   /**
    * Deletes the folders in the files directory with no file's row: left behind by a `destroy()` that failed after
-   * deleting the row, or by a row deleted some other way. Folders changed in the last hour are kept, as a `save()`
+   * deleting the row, or by a row deleted some other way. Folders changed in the last hour are kept, as a `saveFile()`
    * writes its folder before its row. Resolves to the ids of the folders deleted.
    */
   sweep(): Promise<string[]>;
@@ -158,7 +163,7 @@ function describeVariant(variant: FileVariant) {
 }
 
 /**
- * How old a file or its folder must be to be deleted for being unused: a `save()` in progress has its folder but no
+ * How old a file or its folder must be to be deleted for being unused: a `saveFile()` in progress has its folder but no
  * row yet, and a file just uploaded nothing has yet, until what has it is saved.
  */
 const UNUSED_AFTER_MINUTES = 60;
@@ -341,67 +346,74 @@ export function createFiles<T extends DB>(database: DatabaseService<T>, options:
     return ids;
   };
 
-  return {
-    async save(file) {
-      const started = performance.now();
-      const id = createId();
-      const buffer = Buffer.from(await file.arrayBuffer());
-      const image = await readImage(buffer);
-      const original: FileVariant = {
-        id: createId(),
-        variant: ORIGINAL,
-        filename: file.name,
-        // The browser's guess is from the file's extension
-        contentType: image?.contentType ?? (file.type || 'application/octet-stream'),
-        size: buffer.byteLength,
-        width: image?.width ?? null,
-        height: image?.height ?? null,
-      };
-      const variants = [{ variant: original, contents: buffer }];
+  const saveFile = async (file: File): Promise<StoredFile> => {
+    const started = performance.now();
+    const id = createId();
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const image = await readImage(buffer);
+    const original: FileVariant = {
+      id: createId(),
+      variant: ORIGINAL,
+      filename: file.name,
+      // The browser's guess is from the file's extension
+      contentType: image?.contentType ?? (file.type || 'application/octet-stream'),
+      size: buffer.byteLength,
+      width: image?.width ?? null,
+      height: image?.height ?? null,
+    };
+    const variants = [{ variant: original, contents: buffer }];
 
-      const fileDirectory = path.join(directory, id);
-      try {
-        if (image) {
-          for (const [name, thumbnail] of Object.entries(thumbnails)) {
-            variants.push(await makeThumbnail(buffer, file.name, name, thumbnail));
-          }
+    const fileDirectory = path.join(directory, id);
+    try {
+      if (image) {
+        for (const [name, thumbnail] of Object.entries(thumbnails)) {
+          variants.push(await makeThumbnail(buffer, file.name, name, thumbnail));
         }
-        await fs.mkdir(fileDirectory, { recursive: true });
-        for (const { variant, contents } of variants) {
-          await fs.writeFile(path.join(fileDirectory, variant.variant), contents);
-        }
-        await db.transaction().execute(async (trx) => {
-          await trx.insertInto('files').values({ id }).execute();
-          await trx
-            .insertInto('fileVariants')
-            .values(
-              variants.map(({ variant }) => {
-                return { fileId: id, ...variant };
-              }),
-            )
-            .execute();
-        });
-      } catch (error) {
-        await fs.rm(fileDirectory, { recursive: true, force: true });
-        const message = error instanceof Error ? error.message : String(error);
-        log(
-          `${formatDuration(performance.now() - started)} ${paint('red', '✗')} save ${file.name} ${paint('red', `— ${message}`)}`,
-        );
-        throw error;
       }
-
-      const described = variants.map(({ variant }) => {
-        return describeVariant(variant);
+      await fs.mkdir(fileDirectory, { recursive: true });
+      for (const { variant, contents } of variants) {
+        await fs.writeFile(path.join(fileDirectory, variant.variant), contents);
+      }
+      await db.transaction().execute(async (trx) => {
+        await trx.insertInto('files').values({ id }).execute();
+        await trx
+          .insertInto('fileVariants')
+          .values(
+            variants.map(({ variant }) => {
+              return { fileId: id, ...variant };
+            }),
+          )
+          .execute();
       });
-      log(`${formatDuration(performance.now() - started)}   saved ${id} ${file.name}: ${described.join(', ')}`);
+    } catch (error) {
+      await fs.rm(fileDirectory, { recursive: true, force: true });
+      const message = error instanceof Error ? error.message : String(error);
+      log(
+        `${formatDuration(performance.now() - started)} ${paint('red', '✗')} save ${file.name} ${paint('red', `— ${message}`)}`,
+      );
+      throw error;
+    }
 
-      return {
-        id,
-        variants: variants.map(({ variant }) => {
-          return variant;
-        }),
-      };
-    },
+    const described = variants.map(({ variant }) => {
+      return describeVariant(variant);
+    });
+    log(`${formatDuration(performance.now() - started)}   saved ${id} ${file.name}: ${described.join(', ')}`);
+
+    return {
+      id,
+      variants: variants.map(({ variant }) => {
+        return variant;
+      }),
+    };
+  };
+
+  const saveBlob = (blob: Blob, filename: string): Promise<StoredFile> => {
+    return saveFile(new File([blob], filename, { type: blob.type }));
+  };
+
+  return {
+    saveFile,
+    saveBlob,
 
     async byId(id) {
       const [file] = await byIds([id]);
