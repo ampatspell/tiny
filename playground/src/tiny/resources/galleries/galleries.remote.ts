@@ -12,7 +12,7 @@ import {
   type OperandExpression,
   type SqlBool,
 } from '@tiny/admin/server';
-import type { DB } from '../database';
+import type { DB } from '../../database';
 
 /** A gallery in the sidebar's list. */
 export type GallerySummary = {
