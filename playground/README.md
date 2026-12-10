@@ -11,6 +11,7 @@ This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database
 - `database.ts`: the app's tables' types, written by `npx tiny types`
 - `thumbnails.ts`: the thumbnails made of each image uploaded
 - `roles.ts`: users' roles besides the default ones (`visitor` and `admin`)
+- `validate.ts`: who may see which pages (`defineValidate([…])`, asked in turn); by default, `/_admin` is for admins
 - `tiny.d.ts`: registers these with the backend (generated; don't edit)
 
 The database and files are in `.tiny`, kept out of git: `npx tiny bootstrap` adds it to `.gitignore`.

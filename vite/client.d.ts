@@ -32,6 +32,15 @@ declare module 'virtual:tiny/resources' {
   export const resources: unknown[];
 }
 
+declare module 'virtual:tiny/validate' {
+  /**
+   * Who may see which pages: the default export of `<dir>/validate.ts` (`defineValidate()` from
+   * `@tiny/backend/validate`), or `undefined` for the backend's default. Typed by the backend. A module of its own: the
+   * app's `validate.ts` imports the backend's, so that can't import it without a cycle.
+   */
+  export const validate: unknown;
+}
+
 declare module 'virtual:tiny/server' {
   // Kysely's `Migration`, without depending on kysely here
   /* eslint-disable @typescript-eslint/no-explicit-any */

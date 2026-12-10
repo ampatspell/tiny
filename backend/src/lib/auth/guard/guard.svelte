@@ -8,7 +8,7 @@
   import { renewToken } from '../renewal';
   import Denied from './denied.svelte';
   import SignIn from './sign-in.svelte';
-  import type { ValidateFunction, ValidateResolution } from './validate.svelte';
+  import type { ValidateFunction, ValidateResolution } from '#lib/validate.js';
 
   let { children, validate }: { children: Snippet; validate?: ValidateFunction } = $props();
 

@@ -53,10 +53,6 @@
       "types": "./dist/auth/guard/sign-in.svelte.d.ts",
       "svelte": "./dist/auth/guard/sign-in.svelte"
     },
-    "./auth/guard/validate.svelte": {
-      "types": "./dist/auth/guard/validate.svelte.d.ts",
-      "default": "./dist/auth/guard/validate.svelte.js"
-    },
     "./auth/renewal": {
       "types": "./dist/auth/renewal.d.ts",
       "default": "./dist/auth/renewal.js"
@@ -748,6 +744,10 @@
     "./utils/utils": {
       "types": "./dist/utils/utils.d.ts",
       "default": "./dist/utils/utils.js"
+    },
+    "./validate": {
+      "types": "./dist/validate.d.ts",
+      "default": "./dist/validate.js"
     },
     "./package.json": "./package.json"
   },

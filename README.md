@@ -45,9 +45,10 @@ npm run flc         # format, check, lint — also available in each package
 - `@tiny/backend` ships uncompiled `.svelte` (via `svelte-package`). The plugin marks it
   `ssr.noExternal` and excludes it from `optimizeDeps`, so the host's Vite compiles it.
 - The backend imports the plugin's virtual modules: `virtual:tiny/backend` (where it is mounted), and, generated
-  from the host app's `src/tiny/` directory, `virtual:tiny/thumbnails` (`thumbnails.ts` → files' `preview`), `virtual:tiny/roles` (`roles.ts` → users' roles) and
+  from the host app's `src/tiny/` directory, `virtual:tiny/thumbnails` (`thumbnails.ts` → files' `preview`), `virtual:tiny/roles` (`roles.ts` → users' roles),
+  `virtual:tiny/validate` (`validate.ts` → who may see which pages) and
   `virtual:tiny/resources` (`resources.ts` → the backend's resources). Each is a module of its own: the app's
-  resources extend the backend's modules, so a module those import can't also import the resources without a cycle. Extensions are compiled in
+  resources and `validate.ts` import the backend's modules, so a module those import can't also import them without a cycle. Extensions are compiled in
   the host build, so they can import the host's `#lib`, stores and styles.
 - Backend routes may use [remote functions](https://svelte.dev/docs/kit/remote-functions)
   (e.g. [about.remote.ts](backend/src/routes/about/about.remote.ts)). Kit registers them when

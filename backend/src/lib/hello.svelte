@@ -1,13 +1,14 @@
 <script lang="ts">
   import Guard from './auth/guard/guard.svelte';
-  import { validatePrefix } from './auth/guard/validate.svelte';
+  import { defaultValidate, type ValidateFunction } from './validate';
+  import { validate as appValidate } from 'virtual:tiny/validate';
   import Fonts from './fonts.svelte';
   import type { Snippet } from 'svelte';
 
   let { children }: { children: Snippet } = $props();
 
-  // The backend's pages, under its base, are for admins; the app's own are for anyone
-  let validate = validatePrefix({ prefix: '/_admin', roles: ['admin'] });
+  // Who may see which pages: the app's `src/tiny/validate.ts`, or the backend's for admins and the app's for anyone
+  let validate = (appValidate ?? defaultValidate) as ValidateFunction;
 </script>
 
 <Fonts

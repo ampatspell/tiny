@@ -10,9 +10,10 @@ import { register } from './register.js';
 import { roles } from './roles.js';
 import type { BootstrapStep } from './step.js';
 import { thumbnails } from './thumbnails.js';
+import { validate } from './validate.js';
 
 /** What `tiny bootstrap` does, in order. */
-const STEPS: BootstrapStep[] = [imports, gitignore, database, thumbnails, roles, register, readme];
+const STEPS: BootstrapStep[] = [imports, gitignore, database, thumbnails, roles, validate, register, readme];
 
 /**
  * Adds tiny's defaults to the app: the `#tiny/*` import, files it doesn't have yet and generated ones (rewritten).
