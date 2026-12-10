@@ -1,8 +1,8 @@
 import { bootstrap } from './bootstrap/index.js';
 import { db } from './db.js';
-import { deleteData } from './delete-data.js';
 import { migrate } from './migrate.js';
 import { migration } from './migration.js';
+import { purge } from './purge.js';
 import { types } from './types.js';
 
 export interface Command {
@@ -38,7 +38,7 @@ export const commands: Record<string, Command> = {
   },
   migrate: {
     hint: 'run pending migrations',
-    description: "Runs the server's and the app's pending migrations on .local/database.sqlite.",
+    description: "Runs the server's and the app's pending migrations on .tiny/database.sqlite.",
     run: migrate,
   },
   types: {
@@ -51,15 +51,15 @@ export const commands: Record<string, Command> = {
   },
   db: {
     hint: 'open the database in litecli (uvx) or sqlite3',
-    description: 'Opens .local/database.sqlite in litecli through uvx, or in sqlite3 without uv.',
+    description: 'Opens .tiny/database.sqlite in litecli through uvx, or in sqlite3 without uv.',
     run: db,
   },
-  'delete-data': {
-    hint: "delete the app's data (.local)",
+  purge: {
+    hint: "delete the app's data (.tiny)",
     args: '[--yes]',
     description:
-      'Deletes .local, the database included, once confirmed (or with --yes).\n' +
+      'Deletes .tiny, the database included, once confirmed (or with --yes).\n' +
       'The migrations rerun from the start when the app starts again.',
-    run: deleteData,
+    run: purge,
   },
 };

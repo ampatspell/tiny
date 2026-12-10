@@ -80,7 +80,7 @@ npm run flc         # format, check, lint — also available in each package
   starts and every hour. So a remote function only deletes or changes its rows, never files, and uploads whose
   save failed go too. `files.attach(rows, 'fileId')` gives each row its `file` (`StoredFile`), in one query.
 - `createTiny()` calls `createTinyServer()` from `@tiny/server` with:
-  - `directory`: where the database lives, `.local` in the working directory (the app's root in
+  - `directory`: where the database lives, `.tiny` in the working directory (the app's root in
     dev, wherever `node build` runs in production; git-ignored);
   - `migrations`: the app's `src/tiny/migrations/*.ts`, keyed by file name, from the server-only
     `virtual:tiny/server` (`import.meta.glob`, so they are bundled into the build). The server adds
@@ -102,7 +102,7 @@ npm run flc         # format, check, lint — also available in each package
 - `npm run tiny` (in the playground; `tiny` in an app) picks a command from a menu; `tiny <command>`
   runs one directly. `tiny --help` lists the commands, `tiny <command> --help` tells about one. `npm run tiny migrate` runs pending migrations without
   starting the app: it loads `virtual:tiny/server` through the app's own Vite config (nothing
-  listens) and opens the same `.local` with `openDatabase()`.
+  listens) and opens the same `.tiny` with `openDatabase()`.
 - `tiny migration <description>` (or asked for) adds `src/tiny/migrations/<timestamp>_<description>.ts`
   (UTC `YYYYMMDDHHMMSS`). Its `up` throws until written: a dev server runs new migrations as they
   appear, and an empty one would be recorded as done.
@@ -110,14 +110,14 @@ npm run flc         # format, check, lint — also available in each package
   into [server/src/database/schema.ts](server/src/database/schema.ts), exported from
   `@tiny/server/database` (and re-exported as `@tiny/backend/database`). Rerun after changing the
   server's migrations.
-  `tiny types` in an app migrates `.local` and generates only the app's own tables into
+  `tiny types` in an app migrates `.tiny` and generates only the app's own tables into
   `src/tiny/database.ts`, whose `DB` extends the server's, so `Kysely<DB>` has both. The file
   registers `DB` with `@tiny/backend/server` (`interface Register { db: DB }`), which types
   `createTiny()`'s `database.db`. Rerun after adding migrations.
-- `tiny db` opens `.local/database.sqlite` in [litecli](https://litecli.com), run with `uvx litecli`
+- `tiny db` opens `.tiny/database.sqlite` in [litecli](https://litecli.com), run with `uvx litecli`
   (litecli is downloaded on first use, not installed). Without `uvx` it falls back to `sqlite3`;
   with neither, it asks you to install [uv](https://docs.astral.sh/uv/).
-- `tiny delete-data` deletes `.local` (the database included) once confirmed, or with `--yes`; the
+- `tiny purge` deletes `.tiny` (the database included) once confirmed, or with `--yes`; the
   migrations rerun from the start when the app starts again.
 - Logging, for development: `tiny({ logging: true })` (the playground's) logs each database query (its SQL with
   its parameters, how long it took — yellow from 10ms, red from 100ms — and its error) and each file saved, read,

@@ -33,7 +33,7 @@ export interface FileThumbnail {
 export type FileThumbnails = Record<string, FileThumbnail>;
 
 export interface FilesOptions {
-  /** Absolute path of the directory with the files directory (e.g. `<app>/.local`). */
+  /** Absolute path of the directory with the files directory (e.g. `<app>/.tiny`). */
   directory: string;
   /** Thumbnails made of each image saved. @default {} */
   thumbnails?: FileThumbnails;

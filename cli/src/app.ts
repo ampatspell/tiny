@@ -6,7 +6,7 @@ import { createServer, type ViteDevServer } from 'vite';
 
 /** The app's database directory; the same as `createTiny()` in `@tiny/backend/server` uses. */
 export function databaseDirectory(vite: ViteDevServer) {
-  return path.resolve(vite.config.root, '.local');
+  return path.resolve(vite.config.root, '.tiny');
 }
 
 /**
@@ -34,7 +34,7 @@ export async function withApp<T>(fn: (vite: ViteDevServer) => Promise<T>): Promi
   }
 }
 
-/** Opens the app's database (`.local`) with its migrations, and runs those pending. */
+/** Opens the app's database (`.tiny`) with its migrations, and runs those pending. */
 export async function openAppDatabase(vite: ViteDevServer): Promise<DatabaseService> {
   // The app's migrations are bundled by `@tiny/vite` (`virtual:tiny/server`)
   const { migrations } = (await vite.ssrLoadModule('virtual:tiny/server')) as {

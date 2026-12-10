@@ -15,7 +15,7 @@ export async function db() {
     throw new Error(`No database at ${file} yet: run \`tiny migrate\` or start the app`);
   }
 
-  // Relative, so the shells' prompts show `.local/database.sqlite`, not the whole path
+  // Relative, so the shells' prompts show `.tiny/database.sqlite`, not the whole path
   const relative = path.relative(process.cwd(), file);
   const shells: [command: string, args: string[]][] = [
     ['uvx', ['litecli', relative]],

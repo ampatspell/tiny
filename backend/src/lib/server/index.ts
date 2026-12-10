@@ -53,9 +53,9 @@ export interface Tiny {
    * they failed, and leaves the client SvelteKit's defaults. Export it as `handleError`, or call it from your own.
    */
   handleError: HandleServerError;
-  /** The database service (`.local/database.sqlite`), migrated; typed with the app's tables. */
+  /** The database service (`.tiny/database.sqlite`), migrated; typed with the app's tables. */
   database: DatabaseService<TinyDB>;
-  /** Files (`.local/files`). */
+  /** Files (`.tiny/files`). */
   files: FilesService;
   /** Adds, finds, changes and authenticates users. */
   users: UsersService;
@@ -101,7 +101,7 @@ async function open(): Promise<Tiny> {
   // The app's tables are registered from its own migrations' types (`tiny types`)
   const server = await createTinyServer<TinyDB>({
     // The app's root in dev (Vite's root), wherever `node build` runs in production
-    directory: path.resolve('.local'),
+    directory: path.resolve('.tiny'),
     migrations,
     // From `src/tiny/thumbnails.ts`
     thumbnails,

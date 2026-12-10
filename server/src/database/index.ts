@@ -33,7 +33,7 @@ export function databaseFile(directory: string) {
 
 export interface DatabaseOptions {
   /**
-   * Absolute path of the directory with the database file (e.g. `<app>/.local`); created if
+   * Absolute path of the directory with the database file (e.g. `<app>/.tiny`); created if
    * needed. Omit for an in-memory database.
    */
   directory?: string;

@@ -48,7 +48,7 @@ export {
 } from './users/index.js';
 
 export interface TinyServerOptions {
-  /** Absolute path of the directory with the database and files (e.g. `<app>/.local`). */
+  /** Absolute path of the directory with the database and files (e.g. `<app>/.tiny`). */
   directory: string;
   /** The app's migrations, keyed by name. Run together with the server's own. */
   migrations: Record<string, Migration>;
