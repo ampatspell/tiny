@@ -20,7 +20,7 @@ export type GuardOptions = {
 
 /**
  * Who may see the page, for the signed-in user, and whether their token is out of step with their role: then the guard
- * asks them to `renew` it, never renewing it by itself. Created by the guard's component, during its initialisation: it
+ * renews it once, with `renew`. Created by the guard's component, during its initialisation: it
  * runs effects. For what the guard renders, with `useGuard()`.
  */
 export class Guard extends Model<GuardOptions> {
@@ -47,7 +47,7 @@ export class Guard extends Model<GuardOptions> {
   /** Whether `renew` is renewing the token. */
   isRenewing = $state(false);
 
-  /** Whether `renew` rejected (network, server): it can be tried again. */
+  /** Whether `renew` rejected (network, server). */
   isRenewalFailed = $state(false);
 
   /** Who it is signed in as, to tell when that changes. */
