@@ -23,9 +23,11 @@ export const commands: Record<string, Command> = {
     description:
       "Adds tiny's defaults the app doesn't have yet, and rewrites the generated ones. Safe to rerun.\n" +
       '- package.json: the `#tiny/*` import of src/tiny\n' +
+      "- .gitignore: the app's data (.tiny), if the app has a .gitignore\n" +
       "- src/tiny/database.ts: the app's tables' types (only the server's until `tiny types`)\n" +
       '- src/tiny/thumbnails.ts: the thumbnails made of each image uploaded (an example)\n' +
-      "- src/tiny/tiny.d.ts: registers them with the backend (`database.db`'s tables, `Tiny.Thumbnail`'s names)",
+      "- src/tiny/tiny.d.ts: registers them with the backend (`database.db`'s tables, `Tiny.Thumbnail`'s names)\n" +
+      "- README.md: about tiny, its files and commands, and the DevTools (Shift+Option+D); only replaces `sv create`'s",
     run: bootstrap,
   },
   migration: {
