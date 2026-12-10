@@ -68,7 +68,7 @@ Notes:
 
 - A changeset for any one package bumps all four, because they're in a `fixed` group. A minor bump takes 0.22.0 to
   0.23.0.
-- Choose minor for new features while the version is below 1.0: major would jump to 1.0.0.
+- For now, mark every changeset minor, fixes included, not patch. Major would jump to 1.0.0.
 - For a pre-release on the `next` dist-tag, run `npx changeset pre enter next` before step 2. Versions then come out
   as `0.23.0-next.0`. Run `npx changeset pre exit` before the final release.
 
