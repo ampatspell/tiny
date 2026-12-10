@@ -16,7 +16,7 @@ const createBroadcastChannel = () => {
       if (json.type === 'did-save') {
         void refreshAll();
       } else if (json.type === 'token-did-change') {
-        void getCurrentUser().refresh();
+        void getCurrentUser().reconnect();
       }
     } catch (err) {
       console.error(err);

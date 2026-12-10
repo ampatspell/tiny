@@ -8,7 +8,6 @@ import type { Factory, FactoryCallback } from '#lib/fields/models/factory.svelte
 import type { Fields } from '#lib/fields/models/fields.svelte.js';
 import type { Data } from '#lib/fields/models/types.svelte.js';
 import { asMutable } from '#lib/utils/utils.js';
-import { withRoleChanged } from '#lib/auth/renewal.js';
 import { routeFor } from './routes';
 
 /** The props of a resource's edit component. */
@@ -128,8 +127,7 @@ export abstract class ResourceEditor<
   protected abstract readonly destroy: ((id: string) => Promise<void>) | undefined;
 
   /**
-   * Runs `cb` busy, once at a time, if every field is valid: `undefined` if it didn't. If the user's role changed, the
-   * guard asks them to renew their token (`withRoleChanged`).
+   * Runs `cb` busy, once at a time, if every field is valid: `undefined` if it didn't.
    */
   private readonly saving = async <T>(cb: () => Promise<T>): Promise<T | undefined> => {
     if (this.isSaving) {
@@ -142,7 +140,7 @@ export abstract class ResourceEditor<
         if (!this.fields.touch()) {
           return;
         }
-        return await withRoleChanged(cb);
+        return await cb();
       });
     } finally {
       asMutable(this).isSaving = false;
@@ -172,7 +170,7 @@ export abstract class ResourceEditor<
       if (_destroy) {
         destroy = () => {
           return this.busy.with(async () => {
-            await withRoleChanged(() => _destroy(id));
+            await _destroy(id);
             asMutable(this).isDestroyed = true;
           });
         };

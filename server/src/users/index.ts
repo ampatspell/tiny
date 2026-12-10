@@ -76,6 +76,11 @@ export interface UsersService<R extends string = string> {
   deleteUser(id: string): Promise<boolean>;
   /** The user with `email` if `password` is theirs, else `undefined`. */
   authenticate(email: string, password: string): Promise<User<R> | undefined>;
+  /**
+   * Calls `listener` with a user's id after they are changed (`updateUser`) or deleted (`deleteUser`), in this process.
+   * Returns a function that stops calling it.
+   */
+  onDidChange(listener: (id: string) => void): () => void;
 }
 
 const columns = ['id', 'email', 'role', 'createdAt', 'updatedAt'] as const;
@@ -131,6 +136,18 @@ export function createUsers<T extends DB, R extends string = string>(
   // doesn't take a `Kysely<T>` as a `Kysely<DB>` by itself
   const db = database.db as unknown as Kysely<DB>;
   const dummyHash = hashPassword(createId());
+
+  const listeners = new Set<(id: string) => void>();
+
+  const didChange = (id: string) => {
+    for (const listener of listeners) {
+      try {
+        listener(id);
+      } catch (error) {
+        console.error('[tiny] A user change listener failed', error);
+      }
+    }
+  };
 
   const getUser = async (id: string) => {
     const row = await db.selectFrom('users').select(columns).where('id', '=', id).executeTakeFirst();
@@ -205,12 +222,20 @@ export function createUsers<T extends DB, R extends string = string>(
           .returning(columns)
           .executeTakeFirst(),
       );
-      return row && toUser(row);
+      if (!row) {
+        return undefined;
+      }
+      didChange(id);
+      return toUser(row);
     },
 
     async deleteUser(id) {
       const result = await db.deleteFrom('users').where('id', '=', id).executeTakeFirst();
-      return result.numDeletedRows > 0n;
+      const deleted = result.numDeletedRows > 0n;
+      if (deleted) {
+        didChange(id);
+      }
+      return deleted;
     },
 
     async authenticate(email, password) {
@@ -225,6 +250,13 @@ export function createUsers<T extends DB, R extends string = string>(
         return undefined;
       }
       return toUser(row);
+    },
+
+    onDidChange(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
     },
   };
 }

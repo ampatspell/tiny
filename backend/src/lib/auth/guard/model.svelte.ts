@@ -37,8 +37,8 @@ export class Guard extends Model<GuardOptions> {
   private renewedError = $state.raw<App.Error | null>(null);
 
   /**
-   * Whether a query was rejected because the user's role changed while the page was open (`getCurrentUser` is as it
-   * was then), and the token wasn't renewed since. Commands tell the guard themselves (`withRoleChanged`).
+   * Whether a query was rejected because the user's role changed while the page was open, perhaps before
+   * `getCurrentUser` told of it, and the token wasn't renewed since.
    */
   readonly isRoleChangedError = $derived(
     page.status === 401 && isRoleChangedBody(page.error) && page.error !== this.renewedError,

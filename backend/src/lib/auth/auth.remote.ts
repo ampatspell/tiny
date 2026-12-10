@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { command, getRequestEvent, query } from '$app/server';
 import * as v from 'valibot';
-import { AUTH_COOKIE as COOKIE, EmailTakenError, getAuth, getVerifiedToken, type Session, type User } from '../server';
+import { AUTH_COOKIE as COOKIE, EmailTakenError, getAuth, type Session, type User } from '../server';
 import { ErrorCode } from '#lib/errors.js';
 
 /** An email and password to sign in or up with: neither empty, else a 400. */
@@ -35,14 +35,47 @@ export type CurrentUser = {
   isRoleChanged: boolean;
 };
 
-/** Who is signed in, from the `tiny` cookie's token. */
-export const getCurrentUser = query(async (): Promise<CurrentUser> => {
-  const verified = await getVerifiedToken();
-  if (!verified) {
-    return { user: undefined, isRoleChanged: false };
+/**
+ * Who is signed in, from the `tiny` cookie's token: now, and again each time their user is changed or deleted (their
+ * role, here or in another tab or browser). The commands that change the cookie reconnect it.
+ */
+export const getCurrentUser = query.live(async function* (): AsyncGenerator<CurrentUser> {
+  // Read once: the cookie doesn't change during the stream, and the request may not be at hand once it yields
+  const { cookies, locals } = getRequestEvent();
+  const token = cookies.get(COOKIE);
+  if (!token) {
+    yield { user: undefined, isRoleChanged: false };
+    return;
   }
-  const { user, role } = verified;
-  return { user, isRoleChanged: role !== user.role };
+
+  let id: string | undefined;
+  let isChanged: boolean;
+  let wake: (() => void) | undefined;
+  const stop = locals.users.onDidChange((changed) => {
+    if (changed === id) {
+      isChanged = true;
+      wake?.();
+    }
+  });
+
+  try {
+    while (true) {
+      isChanged = false;
+      const verified = await locals.auth.verifyToken(token);
+      id = verified?.user.id;
+      yield verified
+        ? { user: verified.user, isRoleChanged: verified.role !== verified.user.role }
+        : { user: undefined, isRoleChanged: false };
+      if (!isChanged) {
+        await new Promise<void>((resolve) => {
+          wake = resolve;
+        });
+        wake = undefined;
+      }
+    }
+  } finally {
+    stop();
+  }
 });
 
 /** Signs a user in and keeps their token in the `tiny` cookie, until it expires. Rejects with a 401 if not theirs. */
@@ -52,7 +85,7 @@ export const signIn = command(CredentialsSchema, async (credentials): Promise<Us
     error(401, 'Email or password is not valid', { code: ErrorCode.invalidCredentials });
   }
   setCookie(session);
-  await getCurrentUser().refresh();
+  await getCurrentUser().reconnect();
   return session.user;
 });
 
@@ -71,7 +104,7 @@ export const signUp = command(CredentialsSchema, async ({ email, password }): Pr
     throw err;
   }
   setCookie(session);
-  await getCurrentUser().refresh();
+  await getCurrentUser().reconnect();
   return session.user;
 });
 
@@ -83,7 +116,7 @@ export const signOut = command(async () => {
     await getAuth().signOut(token);
   }
   deleteCookie();
-  await getCurrentUser().refresh();
+  await getCurrentUser().reconnect();
 });
 
 /**
@@ -95,10 +128,10 @@ export const renew = command(async (): Promise<User | undefined> => {
   const session = token ? await getAuth().renew(token) : undefined;
   if (!session) {
     deleteCookie();
-    await getCurrentUser().refresh();
+    await getCurrentUser().reconnect();
     return undefined;
   }
   setCookie(session);
-  await getCurrentUser().refresh();
+  await getCurrentUser().reconnect();
   return session.user;
 });
