@@ -29,12 +29,18 @@ export interface TinyOptions {
    * @default false
    */
   logging?: boolean | { database?: boolean; files?: boolean };
+  /**
+   * Svelte DevTools in the Vite DevTools dock, with the Svelte Inspector (alt-x), in dev. Left out when the app sets
+   * Vite's `devtools` option itself.
+   * @default true
+   */
+  devtools?: boolean;
 }
 
-export type ResolvedOptions = TinyOptions & { backend: boolean };
+export type ResolvedOptions = TinyOptions & { backend: boolean; devtools: boolean };
 
 export function resolveOptions(options: TinyOptions): ResolvedOptions {
-  return { ...options, backend: options.backend ?? true };
+  return { ...options, backend: options.backend ?? true, devtools: options.devtools ?? true };
 }
 
 /** The app's routes directory, absolute. */

@@ -1,5 +1,6 @@
 import path from 'node:path';
-import type { Plugin } from 'vite';
+import type { Plugin, PluginOption } from 'vite';
+import { devtools } from './devtools.js';
 import { backendPackageDir, registerVirtualFiles, resolveBackendLib } from './mounts/index.js';
 import { BACKEND_PACKAGE, SERVER_PACKAGE } from './constants.js';
 import { resolveOptions, type TinyOptions } from './options.js';
@@ -11,7 +12,7 @@ import { watchFiles } from './watch.js';
 
 export type { TinyOptions } from './options.js';
 
-export function tiny(userOptions: TinyOptions = {}): Plugin {
+export function tiny(userOptions: TinyOptions = {}): PluginOption[] {
   const options = resolveOptions(userOptions);
   let root = process.cwd();
 
@@ -23,7 +24,7 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
     return mount;
   };
 
-  return {
+  const plugin: Plugin = {
     name: 'tiny',
     // Run before SvelteKit and vite-plugin-svelte so our resolve/load hooks win.
     enforce: 'pre',
@@ -74,4 +75,6 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
       }
     },
   };
+
+  return [plugin, options.devtools && devtools()];
 }

@@ -124,6 +124,13 @@ npm run flc         # format, check, lint — also available in each package
   deleted and swept to the server's console (not migrations' queries: those run are reported by name); `{ database: true }` or `{ files: true }` for one of them. Off by
   default. It reaches `createTiny()` through `virtual:tiny/server` (`createTinyServer({ logging })`); colors follow
   the console (none with `NO_COLOR`, or piped).
+- Svelte DevTools, for development: in `vite dev`, `tiny()` adds the [Vite DevTools](https://devtools.vite.dev/) dock
+  with [Svelte DevTools](https://www.npmjs.com/package/@sveltejs/vite-devtools-svelte) in it, the Svelte Inspector
+  included (hold alt-x, click an element to open its component). The dock's icon starts hidden: shift-alt-d shows it
+  (and asks a new browser for the one-time code the dev server prints, which the inspector needs too). Vite won't
+  take its `devtools` option from a plugin, so [devtools.ts](vite/src/devtools.ts) adds the dock's plugins as Vite would. An app that sets `devtools` in its
+  Vite config gets none of it and sets it up itself; `tiny({ devtools: false })` for none at all. Nothing of it is
+  in a build, or in the `tiny` commands.
 - Types for the virtual modules: `/// <reference types="@tiny/vite/client" />` in `src/app.d.ts`.
 
 ## SvelteKit 3 notes

@@ -18,6 +18,8 @@ export async function withApp<T>(fn: (vite: ViteDevServer) => Promise<T>): Promi
     server: { middlewareMode: true, hmr: false, ws: false },
     appType: 'custom',
     logLevel: 'error',
+    // No Vite DevTools (and no Svelte DevTools from `tiny()`): nothing is served
+    devtools: false,
   });
   try {
     if (!vite.config.plugins.some((plugin) => plugin.name === 'tiny')) {
