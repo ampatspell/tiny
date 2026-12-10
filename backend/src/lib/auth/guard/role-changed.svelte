@@ -24,6 +24,6 @@
 </script>
 
 <Placeholder {icon} {label}>
-  <Button label="Refresh" isBusy={isRenewing} onClick={onRefresh} />
-  <Button label="Sign out" variant="light" onClick={onSignOut} />
+  <Button label="Refresh" variant="light" isBusy={isRenewing} onClick={onRefresh} />
+  <Button label="Sign out" onClick={onSignOut} />
 </Placeholder>
