@@ -48,6 +48,36 @@ export function watchFiles(
   };
   server.watcher.on('add', onBackendFile('add'));
   server.watcher.on('unlink', onBackendFile('unlink'));
+
+  // The backend's `dist` rewritten (`svelte-package --watch` empties and rebuilds it on start):
+  // Vite's HMR leaves importers with different `?t=` for the same module, i.e. two copies of it
+  // and of its contexts (e.g. floaters). Once the writes settle, start over with one copy each.
+  const dist = path.join(mount.pkg, 'dist');
+  server.watcher.add(dist);
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  const onDistFile = (file: string) => {
+    if (!file.startsWith(dist + path.sep)) {
+      return;
+    }
+    clearTimeout(timeout);
+    timeout = setTimeout(() => {
+      reload(server);
+    }, DIST_SETTLE_MS);
+  };
+  server.watcher.on('add', onDistFile);
+  server.watcher.on('change', onDistFile);
+  server.watcher.on('unlink', onDistFile);
+}
+
+/** How long the backend's `dist` must go unwritten before the app is reloaded. */
+const DIST_SETTLE_MS = 300;
+
+/** Drops every environment's module graph and reloads it, so each module is loaded once again. */
+function reload(server: ViteDevServer) {
+  for (const environment of Object.values(server.environments)) {
+    environment.moduleGraph.invalidateAll();
+    environment.hot.send({ type: 'full-reload' });
+  }
 }
 
 /** Drops the files' modules from every environment's module graph, so they are loaded again. */
