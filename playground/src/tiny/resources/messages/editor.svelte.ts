@@ -33,7 +33,7 @@ export class MessagesEdit extends ResourceEditor<Messages, MessagesValues> {
     label: string('label'),
     background: file('background', {
       accept: images,
-      variant: 'small',
+      variant: '400x400',
     }),
   }));
 

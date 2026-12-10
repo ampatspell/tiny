@@ -156,7 +156,7 @@ function compareVariants(a: FileVariant, b: FileVariant) {
   return a.variant.localeCompare(b.variant);
 }
 
-/** A variant for a log: `small image/webp 400×300 34.2 KB`. */
+/** A variant for a log: `400x400 image/webp 400×300 34.2 KB`. */
 function describeVariant(variant: FileVariant) {
   const dimensions = variant.width !== null && variant.height !== null ? ` ${variant.width}×${variant.height}` : '';
   return `${paint('bold', variant.variant)} ${variant.contentType}${dimensions} ${formatSize(variant.size)}`;

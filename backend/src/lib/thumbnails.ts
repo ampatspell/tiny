@@ -1,4 +1,4 @@
-import type { FileThumbnails } from '@tiny/server';
+import type { FileThumbnail, FileThumbnails } from '@tiny/server';
 
 export interface ThumbnailsOptions<T extends FileThumbnails> {
   /** The variant a file's `url` is of: `original` or one of the thumbnails. Files without it use `original`. @default 'original' */
@@ -19,9 +19,9 @@ export interface ThumbnailsDefinition<T extends FileThumbnails = FileThumbnails>
  *
  *   export default defineThumbnails(
  *     {
- *       small: { process: (image) => image.resize(400, 400, { fit: 'inside' }).webp() },
+ *       '400x400': inside(400, 400),
  *     },
- *     { preview: 'small' },
+ *     { preview: '400x400' },
  *   );
  *
  * `tiny bootstrap` sets it up: adds the file if there is none, and registers its thumbnails, so `Tiny.Thumbnail` has
@@ -33,3 +33,16 @@ export function defineThumbnails<const T extends FileThumbnails>(
 ): ThumbnailsDefinition<T> {
   return { thumbnails, preview: options.preview ?? 'original' };
 }
+
+/**
+ * A thumbnail that fits the image inside `width` × `height`, keeping its proportions and never enlarging it, as WebP:
+ *
+ *   '400x400': inside(400, 400),
+ */
+export const inside = (width: number, height: number): FileThumbnail => {
+  return {
+    process: (image) => {
+      return image.resize(width, height, { fit: 'inside', withoutEnlargement: true }).webp();
+    },
+  };
+};

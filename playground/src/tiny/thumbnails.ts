@@ -1,12 +1,10 @@
-import { defineThumbnails } from '@tiny/backend/thumbnails';
+import { defineThumbnails, inside } from '@tiny/backend/thumbnails';
 
 export default defineThumbnails(
   {
-    small: {
-      process: (image) => {
-        return image.resize(400, 400, { fit: 'inside', withoutEnlargement: true }).webp();
-      },
-    },
+    '400x400': inside(400, 400),
+    '1024x1024': inside(1024, 1024),
+    '2048x2048': inside(2048, 2048),
   },
-  { preview: 'small' },
+  { preview: '400x400' },
 );

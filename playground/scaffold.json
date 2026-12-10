@@ -14,7 +14,7 @@
     "register": {
       "icon": "@tiny/backend/icons/tabler--balloon.svelte"
     },
-    "thumbnails": ["small"]
+    "thumbnails": ["400x400"]
   },
   "galleries": {
     "label": "Photo galleries, each with a public page",
@@ -32,7 +32,7 @@
     "register": {
       "icon": "@tiny/backend/icons/tabler--photo.svelte"
     },
-    "thumbnails": ["small"]
+    "thumbnails": ["400x400"]
   },
   "users": {
     "label": "User accounts and their roles",

@@ -51,7 +51,7 @@ export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
           position: number('position'),
           file: file('file', {
             accept: images,
-            variant: 'small',
+            variant: '400x400',
             isRequired: true,
             didUpdate: ({ field, after }) => {
               this.fields.record.files?.itemForField(field)?.record.name.update(after?.basename ?? '');
