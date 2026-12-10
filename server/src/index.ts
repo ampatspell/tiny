@@ -1,4 +1,5 @@
 // Server-side core of tiny: database (Kysely), files, users, …
+import { readFileSync } from 'node:fs';
 import { openDatabase, type DatabaseService, type DB, type Migration } from './database/index.js';
 import { createFiles, type FileThumbnails, type FilesService } from './files/index.js';
 import { resolveLogging, type LoggingOption } from './log.js';
@@ -74,6 +75,12 @@ export interface TinyServer<T extends DB = DB> {
   users: UsersService;
 }
 
+/** This package's version, from its `package.json` (next to `dist`). */
+function readVersion(): string {
+  const contents = readFileSync(new URL('../package.json', import.meta.url), 'utf8');
+  return (JSON.parse(contents) as { version: string }).version;
+}
+
 /** How often files nothing has, and folders with no file, are deleted. */
 const TIDY_EVERY_MINUTES = 60;
 
@@ -98,6 +105,7 @@ async function tidyFiles(files: FilesService) {
  * Rejects if a migration fails.
  */
 export async function createTinyServer<T extends DB = DB>(options: TinyServerOptions): Promise<TinyServer<T>> {
+  console.log(`Tiny v${readVersion()}`);
   const logging = resolveLogging(options.logging);
   const database = await openDatabase<T>({ ...options, logging: logging.database });
   const files = createFiles(database, { ...options, logging: logging.files });
