@@ -10,16 +10,19 @@ declare module 'virtual:tiny/client' {
   export const embedded: boolean;
 
   /**
-   * The backend's resources: the default export of `<dir>/resources.ts` (`defineResources()` from
-   * `@tiny/backend/resources/define`), or none. Typed by the backend.
-   */
-  export const resources: unknown[];
-
-  /**
    * The variant a file's `url` is of: `preview` of `<dir>/thumbnails.ts`'s default export (`defineThumbnails()` from
    * `@tiny/backend/thumbnails`), or `original`.
    */
   export const preview: string;
+}
+
+declare module 'virtual:tiny/resources' {
+  /**
+   * The backend's resources: the default export of `<dir>/resources.ts` (`defineResources()` from
+   * `@tiny/backend/resources/define`), or none. Typed by the backend. Apart from `virtual:tiny/client`: the app's
+   * resources extend the backend's modules, which import that one.
+   */
+  export const resources: unknown[];
 }
 
 declare module 'virtual:tiny/server' {

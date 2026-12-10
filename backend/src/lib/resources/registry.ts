@@ -1,4 +1,4 @@
-import { resources as appResources } from 'virtual:tiny/client';
+import { resources as appResources } from 'virtual:tiny/resources';
 import type { Resource } from './define';
 
 /** The app's resources (`src/tiny/resources.ts`), in sidebar order; none when it has no such file. */

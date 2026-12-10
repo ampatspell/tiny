@@ -1,4 +1,7 @@
-/** `virtual:tiny/client`: what the backend needs in the browser. */
+/**
+ * `virtual:tiny/client`: what the backend needs in the browser. Not the app's resources (`virtual:tiny/resources`): the
+ * backend's own modules import this one.
+ */
 import { EXTENSIONS_DIR } from '../constants.js';
 import { backendBase, type ResolvedOptions } from '../options.js';
 
@@ -16,11 +19,8 @@ export function loadClientModule(id: string, options: ResolvedOptions) {
   return [
     `export const backendBase = ${JSON.stringify(backendBase(options))};`,
     `export const embedded = ${JSON.stringify(options.backend)};`,
-    // Optional: a glob, so an app without the file still builds. import.meta.glob inside a virtual
-    // module must use root-relative ("/…") patterns.
-    `const resourceModules = import.meta.glob(${JSON.stringify(`${EXTENSIONS_DIR}/resources.ts`)}, { eager: true, import: 'default' });`,
-    'export const resources = Object.values(resourceModules)[0] ?? [];',
-    // Only its `preview`: the thumbnails themselves are made on the server
+    // Only its `preview`: the thumbnails themselves are made on the server. Optional: a glob, so an app without the
+    // file still builds; import.meta.glob inside a virtual module must use root-relative ("/…") patterns.
     `const thumbnailModules = import.meta.glob(${JSON.stringify(`${EXTENSIONS_DIR}/thumbnails.ts`)}, { eager: true, import: 'default' });`,
     "export const preview = Object.values(thumbnailModules)[0]?.preview ?? 'original';",
     '',
