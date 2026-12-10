@@ -1,9 +1,10 @@
 <script lang="ts">
-  // import Auth from '../../auth/navigation/item.svelte';
   import { useBackend } from '../context.svelte.ts';
   import Item from './item.svelte';
+  import Preview from '#lib/preview/navigation/item.svelte';
 
   let backend = useBackend();
+  let preview = backend.preview;
 </script>
 
 <div class="navigation">
@@ -13,7 +14,7 @@
     {/each}
   </div>
   <div class="items">
-    <!-- <Auth /> -->
+    <Preview {preview} />
   </div>
 </div>
 

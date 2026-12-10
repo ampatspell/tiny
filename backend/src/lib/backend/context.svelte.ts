@@ -1,6 +1,7 @@
 import { createContext } from 'svelte';
 import { createItem, type NavigationItemOptions } from './navigation/model.svelte';
 import { getter, options, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { Preview } from '#lib/preview/model.svelte.js';
 
 const [get, set] = createContext<Backend>();
 
@@ -28,10 +29,13 @@ const createBackend = (_opts: OptionsInput<BackendOptions>) => {
     return section;
   });
 
+  const preview = new Preview();
+
   return options(
     {
       items: getter(() => items),
       item: getter(() => item),
+      preview,
     },
     {
       name: 'Backend',

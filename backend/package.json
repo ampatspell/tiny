@@ -526,6 +526,14 @@
       "types": "./dist/icons/tabler--info-circle.svelte.d.ts",
       "svelte": "./dist/icons/tabler--info-circle.svelte"
     },
+    "./icons/tabler--layout-sidebar-right-collapse.svelte": {
+      "types": "./dist/icons/tabler--layout-sidebar-right-collapse.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--layout-sidebar-right-collapse.svelte"
+    },
+    "./icons/tabler--layout-sidebar-right.svelte": {
+      "types": "./dist/icons/tabler--layout-sidebar-right.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--layout-sidebar-right.svelte"
+    },
     "./icons/tabler--photo.svelte": {
       "types": "./dist/icons/tabler--photo.svelte.d.ts",
       "svelte": "./dist/icons/tabler--photo.svelte"
@@ -585,6 +593,18 @@
     "./placeholder.svelte": {
       "types": "./dist/placeholder.svelte.d.ts",
       "svelte": "./dist/placeholder.svelte"
+    },
+    "./preview/model.svelte": {
+      "types": "./dist/preview/model.svelte.d.ts",
+      "default": "./dist/preview/model.svelte.js"
+    },
+    "./preview/navigation/item.svelte": {
+      "types": "./dist/preview/navigation/item.svelte.d.ts",
+      "svelte": "./dist/preview/navigation/item.svelte"
+    },
+    "./preview/preview.svelte": {
+      "types": "./dist/preview/preview.svelte.d.ts",
+      "svelte": "./dist/preview/preview.svelte"
     },
     "./render.svelte": {
       "types": "./dist/render.svelte.d.ts",
@@ -739,6 +759,10 @@
     "./utils/equals": {
       "types": "./dist/utils/equals.d.ts",
       "default": "./dist/utils/equals.js"
+    },
+    "./utils/local-storage.svelte": {
+      "types": "./dist/utils/local-storage.svelte.d.ts",
+      "default": "./dist/utils/local-storage.svelte.js"
     },
     "./utils/mark": {
       "types": "./dist/utils/mark.d.ts",
