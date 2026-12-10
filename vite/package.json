@@ -1,6 +1,6 @@
 {
   "name": "@ampatspell/tiny-vite",
-  "version": "0.22.0",
+  "version": "0.23.0",
   "type": "module",
   "files": [
     "dist",
