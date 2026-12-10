@@ -5,8 +5,9 @@
   import Button from '../button/button.svelte';
   import Placeholder from '../placeholder.svelte';
   import Row from '../form/content/row.svelte';
+  import FormLabel from '../form/content/label.svelte';
   import Icon from '../button/icon.svelte';
-  import Label from '../button/label.svelte';
+  import ButtonLabel from '../button/label.svelte';
   import TablerPhoto from '../icons/tabler--photo.svelte';
   import TablerSquareRoundedPlus from '../icons/tabler--square-rounded-plus.svelte';
   import type { ArrayFieldItem } from '../fields/fields/array.svelte.ts';
@@ -49,13 +50,20 @@
       </Content>
     </Form>
   {:else if count > 1}
-    <Placeholder icon={TablerPhoto} label={selectionLabel}>
-      {#if hasSelectedExisting}
-        <Button variant="light" label="Delete" onClick={deleteSelected} />
-      {:else}
-        <Button variant="light" label="Restore" onClick={restoreSelected} />
-      {/if}
-    </Placeholder>
+    <Form>
+      <Content>
+        <Row>
+          <FormLabel value={selectionLabel} />
+        </Row>
+        <Row>
+          {#if hasSelectedExisting}
+            <Button variant="light" label="Delete" onClick={deleteSelected} />
+          {:else}
+            <Button variant="light" label="Restore" onClick={restoreSelected} />
+          {/if}
+        </Row>
+      </Content>
+    </Form>
   {:else}
     <Placeholder icon={TablerPhoto} label="No selection" />
   {/if}
@@ -67,7 +75,7 @@
         {#if onAdd}
           <Button onClick={onAdd}>
             <Icon icon={TablerSquareRoundedPlus} />
-            <Label>Add files</Label>
+            <ButtonLabel>Add files</ButtonLabel>
           </Button>
         {/if}
         {#if hasItems}
