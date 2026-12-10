@@ -1,10 +1,6 @@
 import { ResourceEditor } from '@ampatspell/tiny/resources/editor.svelte';
 import type { ResourceEditorData } from '@ampatspell/tiny/resources/define';
-import {
-  optionalPassword,
-  requiredEmail,
-  requiredPassword,
-} from '@ampatspell/tiny/fields/models/validator.svelte';
+import { optionalPassword, requiredEmail, requiredPassword } from '@ampatspell/tiny/fields/models/validator.svelte';
 import Page from './page.svelte';
 import { createUser, deleteUser, saveUser, type User } from './users.remote';
 import { sentenceCase } from '@ampatspell/tiny/utils/string';

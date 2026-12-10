@@ -70,3 +70,12 @@ export function resolveBackendLib(mount: Mount, id: string, importer: string | u
   const file = path.join(mount.pkg, 'dist', id.slice(LIB_PREFIX.length));
   return fs.existsSync(file) ? file : undefined;
 }
+
+/**
+ * Vite's version query (`?v=…`) of a resolved id, or `''`. Vite adds it to the backend's files when the package is in
+ * `node_modules`, and relative imports inherit it: a file imported with it and without is two modules.
+ */
+export function versionQuery(id: string | undefined) {
+  const match = id?.match(/[?&](v=[\w-]+)/);
+  return match ? `?${match[1]}` : '';
+}

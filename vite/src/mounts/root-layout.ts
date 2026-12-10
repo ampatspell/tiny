@@ -5,7 +5,7 @@ import { isVirtualFile, realExists } from '../routes.js';
 import { wrapLayout } from '../layout.js';
 
 /** Component the app's root layout is wrapped in. */
-const LAYOUT_WRAPPER = `${BACKEND_PACKAGE}/hello.svelte`;
+export const LAYOUT_WRAPPER = `${BACKEND_PACKAGE}/hello.svelte`;
 
 /** The app's root `+layout.svelte`, whether or not it exists. */
 export function rootLayout(root: string, options: TinyOptions) {

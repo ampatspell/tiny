@@ -1,10 +1,10 @@
 import path from 'node:path';
 import type { Plugin, PluginOption } from 'vite';
 import { devtools } from './devtools.js';
-import { backendPackageDir, registerVirtualFiles, resolveBackendLib } from './mounts/index.js';
+import { backendPackageDir, registerVirtualFiles, resolveBackendLib, versionQuery } from './mounts/index.js';
 import { BACKEND_CLIENT_DEPS, BACKEND_PACKAGE, SERVER_PACKAGE } from './constants.js';
 import { resolveOptions, type TinyOptions } from './options.js';
-import { wrapRootLayout } from './mounts/root-layout.js';
+import { LAYOUT_WRAPPER, wrapRootLayout } from './mounts/root-layout.js';
 import { assertSvelteOptions } from './asserts.js';
 import { loadVirtualModule, resolveVirtualModule } from './modules/index.js';
 import { getVirtualFile, resolveVirtualFile } from './routes.js';
@@ -50,12 +50,15 @@ export function tiny(userOptions: TinyOptions = {}): PluginOption[] {
       };
     },
 
-    resolveId(id, importer) {
-      return (
-        resolveVirtualModule(id) ??
-        (mount && resolveBackendLib(mount, id, importer)) ??
-        resolveVirtualFile(id, importer, root)
-      );
+    async resolveId(id, importer) {
+      const lib = mount && resolveBackendLib(mount, id, importer);
+      if (lib) {
+        // As the app's root layout imports the wrapper (`?v=…` when installed in node_modules), so
+        // the routes and the wrapper share one copy of each module, and of each context
+        const wrapper = await this.resolve(LAYOUT_WRAPPER, undefined, { skipSelf: true });
+        return lib + versionQuery(wrapper?.id);
+      }
+      return resolveVirtualModule(id) ?? resolveVirtualFile(id, importer, root);
     },
 
     load(id) {
