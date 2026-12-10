@@ -1,12 +1,12 @@
 /**
  * The plugin's virtual modules:
- * - `virtual:tiny/client`, what the admin needs in the browser;
+ * - `virtual:tiny/client`, what the backend needs in the browser;
  * - `virtual:tiny/server`, what it needs on the server;
- * - a `$app/paths` for the embedded admin's own code, mounted under its route.
+ * - a `$app/paths` for the embedded backend's own code, mounted under its route.
  */
 import path from 'node:path';
-import type { Mount } from './admin-mount.js';
-import { ADMIN_ROUTE, EXTENSIONS_DIR } from './constants.js';
+import type { Mount } from './backend-mount.js';
+import { BACKEND_ROUTE, EXTENSIONS_DIR } from './constants.js';
 import type { ResolvedOptions } from './options.js';
 
 const CLIENT_ID = 'virtual:tiny/client';
@@ -15,12 +15,12 @@ const RESOLVED_CLIENT_ID = '\0' + CLIENT_ID;
 const SERVER_ID = 'virtual:tiny/server';
 const RESOLVED_SERVER_ID = '\0' + SERVER_ID;
 const APP_PATHS = '$app/paths';
-const RESOLVED_ADMIN_PATHS = '\0tiny:admin-paths';
+const RESOLVED_BACKEND_PATHS = '\0tiny:backend-paths';
 const KIT_APP_PATHS = /[\\/]@sveltejs[\\/]kit[\\/]src[\\/]runtime[\\/]app[\\/]paths(?:[\\/]index\.js)?$/;
 
-/** Where the admin is mounted: `''` when standalone. */
-function adminBase(options: ResolvedOptions) {
-  return options.admin ? ADMIN_ROUTE : '';
+/** Where the backend is mounted: `''` when standalone. */
+function backendBase(options: ResolvedOptions) {
+  return options.backend ? BACKEND_ROUTE : '';
 }
 
 /** The id of one of the virtual modules, if `id` imports one. */
@@ -31,7 +31,7 @@ export function resolveVirtualModule(id: string, importer: string | undefined, m
   if (id === SERVER_ID) {
     return RESOLVED_SERVER_ID;
   }
-  // Admin code writes `resolve('/about')` against its own route ids; when embedded,
+  // Backend code writes `resolve('/about')` against its own route ids; when embedded,
   // give it a `$app/paths` whose `resolve` prefixes the mount point.
   // (SvelteKit aliases `$app/paths` to its runtime before plugins see it, so match both)
   if (
@@ -39,7 +39,7 @@ export function resolveVirtualModule(id: string, importer: string | undefined, m
     mount &&
     importer?.split('?', 1)[0].startsWith(mount.pkg + path.sep)
   ) {
-    return RESOLVED_ADMIN_PATHS;
+    return RESOLVED_BACKEND_PATHS;
   }
   return undefined;
 }
@@ -52,16 +52,16 @@ export function loadVirtualModule(id: string, options: ResolvedOptions) {
   if (id === RESOLVED_SERVER_ID) {
     return serverModule(options);
   }
-  if (id === RESOLVED_ADMIN_PATHS) {
-    return adminPathsModule(options);
+  if (id === RESOLVED_BACKEND_PATHS) {
+    return backendPathsModule(options);
   }
   return undefined;
 }
 
 function clientModule(options: ResolvedOptions) {
   return [
-    `export const adminBase = ${JSON.stringify(adminBase(options))};`,
-    `export const embedded = ${JSON.stringify(options.admin)};`,
+    `export const backendBase = ${JSON.stringify(backendBase(options))};`,
+    `export const embedded = ${JSON.stringify(options.backend)};`,
     // Optional: a glob, so an app without the file still builds. import.meta.glob inside a virtual
     // module must use root-relative ("/…") patterns.
     `const resourceModules = import.meta.glob(${JSON.stringify(`${EXTENSIONS_DIR}/resources.ts`)}, { eager: true, import: 'default' });`,
@@ -91,12 +91,12 @@ function serverModule(options: ResolvedOptions) {
   ].join('\n');
 }
 
-function adminPathsModule(options: ResolvedOptions) {
+function backendPathsModule(options: ResolvedOptions) {
   return [
     `import { resolve as resolveRoute } from ${JSON.stringify(APP_PATHS)};`,
     `export * from ${JSON.stringify(APP_PATHS)};`,
-    `const mount = ${JSON.stringify(adminBase(options))};`,
-    '/** `resolve()` for admin route ids/paths (`/about`), mounted under the admin route. */',
+    `const mount = ${JSON.stringify(backendBase(options))};`,
+    '/** `resolve()` for backend route ids/paths (`/about`), mounted under the backend route. */',
     'export function resolve(id, ...rest) {',
     '  return resolveRoute(/^\\/(?=$|[?#])/.test(id) ? mount + id.slice(1) : mount + id, ...rest);',
     '}',

@@ -2,19 +2,19 @@ import path from 'node:path';
 
 export interface TinyOptions {
   /**
-   * Embed the admin. Nothing is written into the app; all of it happens through virtual files
+   * Embed the backend. Nothing is written into the app; all of it happens through virtual files
    * and transforms:
-   * - the admin's own `src/routes` tree is mirrored under `/_admin`;
-   * - the app's root `+layout.svelte` is wrapped in the admin's `hello.svelte`, so every page
-   *   (the admin's included) renders inside it. With no root layout, one is provided;
+   * - the backend's own `src/routes` tree is mirrored under `/_admin`;
+   * - the app's root `+layout.svelte` is wrapped in the backend's `hello.svelte`, so every page
+   *   (the backend's included) renders inside it. With no root layout, one is provided;
    * - with no `src/hooks.server.{ts,js}` of the app's own, one is provided that sets up the
-   *   admin's server side. An app with its own hooks calls `createTiny()` from
-   *   `@tiny/admin/server` itself.
+   *   backend's server side. An app with its own hooks calls `createTiny()` from
+   *   `@tiny/backend/server` itself.
    *
-   * Pass `false` for none of it (e.g. the standalone admin).
+   * Pass `false` for none of it (e.g. the standalone backend).
    * @default true
    */
-  admin?: boolean;
+  backend?: boolean;
   /**
    * The app's routes directory (SvelteKit's `files.routes`).
    * @default 'src/routes'
@@ -29,10 +29,10 @@ export interface TinyOptions {
   logging?: boolean | { database?: boolean; files?: boolean };
 }
 
-export type ResolvedOptions = TinyOptions & { admin: boolean };
+export type ResolvedOptions = TinyOptions & { backend: boolean };
 
 export function resolveOptions(options: TinyOptions): ResolvedOptions {
-  return { ...options, admin: options.admin ?? true };
+  return { ...options, backend: options.backend ?? true };
 }
 
 /** The app's routes directory, absolute. */

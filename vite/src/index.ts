@@ -1,7 +1,7 @@
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { adminPackageDir, registerVirtualFiles, resolveAdminLib } from './admin-mount.js';
-import { ADMIN_PACKAGE, LAYOUT_WRAPPER, SERVER_PACKAGE } from './constants.js';
+import { backendPackageDir, registerVirtualFiles, resolveBackendLib } from './backend-mount.js';
+import { BACKEND_PACKAGE, LAYOUT_WRAPPER, SERVER_PACKAGE } from './constants.js';
 import { resolveOptions, rootLayout, type TinyOptions } from './options.js';
 import { assertSvelteAsync } from './svelte-options.js';
 import { loadVirtualModule, resolveVirtualModule } from './virtual-modules.js';
@@ -35,20 +35,20 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
         remount();
       }
       return {
-        // The admin ships uncompiled source that imports our virtual modules, so the
+        // The backend ships uncompiled source that imports our virtual modules, so the
         // host app's Vite must process it (no pre-bundling, no externalizing in SSR).
-        optimizeDeps: { exclude: [ADMIN_PACKAGE] },
-        ssr: { noExternal: [ADMIN_PACKAGE], external: [SERVER_PACKAGE] },
+        optimizeDeps: { exclude: [BACKEND_PACKAGE] },
+        ssr: { noExternal: [BACKEND_PACKAGE], external: [SERVER_PACKAGE] },
         // SvelteKit sets an explicit `server.fs.allow`; the browser must be able to load
-        // the admin's files from wherever the package really lives (e.g. a linked workspace).
-        ...(mount && { server: { fs: { allow: [adminPackageDir(root)] } } }),
+        // the backend's files from wherever the package really lives (e.g. a linked workspace).
+        ...(mount && { server: { fs: { allow: [backendPackageDir(root)] } } }),
       };
     },
 
     resolveId(id, importer) {
       return (
         resolveVirtualModule(id, importer, mount) ??
-        (mount && resolveAdminLib(mount, id, importer)) ??
+        (mount && resolveBackendLib(mount, id, importer)) ??
         resolveVirtualFile(id, importer, root)
       );
     },
@@ -60,7 +60,7 @@ export function tiny(userOptions: TinyOptions = {}): Plugin {
 
     transform(code, id) {
       // The virtual layout (no root layout of the app's own) is already wrapped.
-      if (!options.admin || id.includes('?') || id !== rootLayout(root, options) || isVirtualFile(id)) {
+      if (!options.backend || id.includes('?') || id !== rootLayout(root, options) || isVirtualFile(id)) {
         return;
       }
       return wrapLayout(code, id, LAYOUT_WRAPPER);

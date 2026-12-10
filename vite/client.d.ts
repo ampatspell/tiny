@@ -3,21 +3,21 @@
 //   /// <reference types="@tiny/vite/client" />
 
 declare module 'virtual:tiny/client' {
-  /** Where the admin is mounted: `''` when standalone, e.g. `'/_admin'` when embedded. */
-  export const adminBase: string;
+  /** Where the backend is mounted: `''` when standalone, e.g. `'/_admin'` when embedded. */
+  export const backendBase: string;
 
-  /** `true` when the admin is mounted inside a host app, `false` when it runs standalone. */
+  /** `true` when the backend is mounted inside a host app, `false` when it runs standalone. */
   export const embedded: boolean;
 
   /**
-   * The admin's resources: the default export of `<dir>/resources.ts` (`defineResources()` from
-   * `@tiny/admin/resources/define`), or none. Typed by the admin.
+   * The backend's resources: the default export of `<dir>/resources.ts` (`defineResources()` from
+   * `@tiny/backend/resources/define`), or none. Typed by the backend.
    */
   export const resources: unknown[];
 
   /**
    * The variant a file's `url` is of: `preview` of `<dir>/thumbnails.ts`'s default export (`defineThumbnails()` from
-   * `@tiny/admin/thumbnails`), or `original`.
+   * `@tiny/backend/thumbnails`), or `original`.
    */
   export const preview: string;
 }
@@ -43,7 +43,7 @@ declare module 'virtual:tiny/server' {
 
   /**
    * The app's thumbnails: `thumbnails` of `<dir>/thumbnails.ts`'s default export (`defineThumbnails()` from
-   * `@tiny/admin/thumbnails`), keyed by variant name, or none.
+   * `@tiny/backend/thumbnails`), keyed by variant name, or none.
    */
   export const thumbnails: Record<string, Thumbnail>;
 

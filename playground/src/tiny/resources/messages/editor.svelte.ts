@@ -1,4 +1,4 @@
-import { ResourceEditor } from '@tiny/admin/resources/editor.svelte';
+import { ResourceEditor } from '@tiny/backend/resources/editor.svelte';
 import Edit from './edit.svelte';
 import { saveMessage, type Messages } from './messages.remote';
 

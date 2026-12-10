@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Label from '@tiny/admin/list/item/label.svelte';
+  import Label from '@tiny/backend/list/item/label.svelte';
   import type { GallerySummary } from './galleries.remote';
 
   let { item }: { item: GallerySummary } = $props();

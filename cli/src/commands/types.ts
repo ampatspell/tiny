@@ -7,15 +7,15 @@ import { openAppDatabase, withApp } from '../app.js';
 /** Where `tiny types` writes the app's types, in the app. */
 const TYPES_FILE = 'src/tiny/database.ts';
 /**
- * The server's types (generated in `@tiny/server`, re-exported by `@tiny/admin`, a dependency
+ * The server's types (generated in `@tiny/server`, re-exported by `@tiny/backend`, a dependency
  * of apps); the app's extend them.
  */
-const SERVER_TYPES = '@tiny/admin/database';
+const SERVER_TYPES = '@tiny/backend/database';
 
 /**
  * Generates Kysely types for the app's own tables into `src/tiny/database.ts`: migrates the
  * app's database, then generates types for it, leaving out the server's tables. The app's `DB`
- * extends the server's, from `@tiny/admin/database`. `src/tiny/tiny.d.ts` (`tiny bootstrap`) registers it, typing
+ * extends the server's, from `@tiny/backend/database`. `src/tiny/tiny.d.ts` (`tiny bootstrap`) registers it, typing
  * `createTiny()`'s `database.db`.
  */
 export async function types() {

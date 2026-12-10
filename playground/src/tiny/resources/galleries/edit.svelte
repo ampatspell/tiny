@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Fields from '@tiny/admin/form/content/fields.svelte';
-  import File from '@tiny/admin/grid/file.svelte';
-  import FilesGrid from '@tiny/admin/files-grid/files-grid.svelte';
+  import Fields from '@tiny/backend/form/content/fields.svelte';
+  import File from '@tiny/backend/grid/file.svelte';
+  import FilesGrid from '@tiny/backend/files-grid/files-grid.svelte';
   import type { GalleryEdit } from './editor.svelte';
 
   let { editor }: { editor: GalleryEdit } = $props();

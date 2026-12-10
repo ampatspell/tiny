@@ -1,7 +1,7 @@
 import { command, query } from '$app/server';
 import * as v from 'valibot';
-import { hasKeys } from '@tiny/admin/utils/object';
-import { getDatabase } from '@tiny/admin/server';
+import { hasKeys } from '@tiny/backend/utils/object';
+import { getDatabase } from '@tiny/backend/server';
 
 /** The site's messages, as their editor edits them. */
 export type Messages = {

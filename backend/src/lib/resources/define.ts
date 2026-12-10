@@ -114,7 +114,7 @@ export type ListResource<
   E extends AnyResourceEditor<D> = AnyResourceEditor<D>,
 > = {
   kind: 'list';
-  /** Its name in the admin's URLs. */
+  /** Its name in the backend's URLs. */
   name: string;
   /** Its `label`, or its name in sentence case. */
   label: string;
@@ -126,7 +126,7 @@ export type SingleResource<
   E extends AnyResourceEditor<D> = AnyResourceEditor<D>,
 > = {
   kind: 'single';
-  /** Its name in the admin's URLs. */
+  /** Its name in the backend's URLs. */
   name: string;
   /** Its `label`, or its name in sentence case. */
   label: string;
@@ -162,7 +162,7 @@ const builders = {
 export type ResourceBuilders = typeof builders;
 
 /**
- * The admin's resources, in sidebar order. Default-export them from the app's `src/tiny/resources.ts`.
+ * The backend's resources, in sidebar order. Default-export them from the app's `src/tiny/resources.ts`.
  * Their data comes from the app's own remote queries:
  *
  *   export default defineResources(({ list, single }) => [

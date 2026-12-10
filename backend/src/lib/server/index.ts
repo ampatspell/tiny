@@ -43,13 +43,13 @@ declare global {
 
 export interface Tiny {
   /**
-   * The admin's server hook: puts the database and files services on `event.locals.database` and
+   * The backend's server hook: puts the database and files services on `event.locals.database` and
    * `event.locals.files`. Compose
    * with your own hooks using `sequence()`, before those that use it.
    */
   handle: Handle;
   /**
-   * The admin's server error hook: logs unknown errors and remote functions' invalid arguments with the request
+   * The backend's server error hook: logs unknown errors and remote functions' invalid arguments with the request
    * they failed, and leaves the client SvelteKit's defaults. Export it as `handleError`, or call it from your own.
    */
   handleError: HandleServerError;
@@ -78,7 +78,7 @@ export const getFiles = (): FilesService => {
 let tiny: Promise<Tiny> | undefined;
 
 /**
- * Sets up the admin's server side: opens the database and runs pending migrations, once:
+ * Sets up the backend's server side: opens the database and runs pending migrations, once:
  * every call resolves to the same `Tiny`. Call it in `src/hooks.server.ts`:
  *
  *   const tiny = await createTiny();

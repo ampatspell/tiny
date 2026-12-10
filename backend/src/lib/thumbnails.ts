@@ -9,7 +9,7 @@ export interface ThumbnailsOptions<T extends FileThumbnails> {
 export interface ThumbnailsDefinition<T extends FileThumbnails = FileThumbnails> {
   /** Made of each image uploaded (on the server). */
   thumbnails: T;
-  /** The variant a file's `url` is of (in the admin). */
+  /** The variant a file's `url` is of (in the backend). */
   preview: 'original' | (keyof T & string);
 }
 

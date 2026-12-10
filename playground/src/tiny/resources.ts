@@ -1,6 +1,6 @@
-import { defineResources } from '@tiny/admin/resources/define';
-import TablerBalloon from '@tiny/admin/icons/tabler--balloon.svelte';
-import TablerPhoto from '@tiny/admin/icons/tabler--photo.svelte';
+import { defineResources } from '@tiny/backend/resources/define';
+import TablerBalloon from '@tiny/backend/icons/tabler--balloon.svelte';
+import TablerPhoto from '@tiny/backend/icons/tabler--photo.svelte';
 import { GalleryEdit } from './resources/galleries/editor.svelte';
 import { getGalleries, getGallery } from './resources/galleries/galleries.remote';
 import GalleryItem from './resources/galleries/item.svelte';

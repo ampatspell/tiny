@@ -1,6 +1,6 @@
 import path from 'node:path';
 import type { ViteDevServer } from 'vite';
-import type { Mount } from './admin-mount.js';
+import type { Mount } from './backend-mount.js';
 import { SERVER_HOOKS } from './constants.js';
 import { rootLayout, type TinyOptions } from './options.js';
 
@@ -32,10 +32,10 @@ export function watchFiles(
   server.watcher.on('add', onFile);
   server.watcher.on('unlink', onFile);
 
-  // Admin route files added/removed: update the virtual mirror, then replay the
+  // Backend route files added/removed: update the virtual mirror, then replay the
   // event for its virtual path so SvelteKit rescans its routes.
   server.watcher.add(mount.source);
-  const onAdminFile = (event: 'add' | 'unlink') => {
+  const onBackendFile = (event: 'add' | 'unlink') => {
     return (file: string) => {
       if (!file.startsWith(mount.source + path.sep)) {
         return;
@@ -46,8 +46,8 @@ export function watchFiles(
       }
     };
   };
-  server.watcher.on('add', onAdminFile('add'));
-  server.watcher.on('unlink', onAdminFile('unlink'));
+  server.watcher.on('add', onBackendFile('add'));
+  server.watcher.on('unlink', onBackendFile('unlink'));
 }
 
 /** Drops the files' modules from every environment's module graph, so they are loaded again. */

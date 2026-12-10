@@ -97,7 +97,7 @@ export abstract class ResourceEditor<
 
   /**
    * Creates a new item from the fields' values (`this.fields.serialized.all`), typically with the app's own remote
-   * `command`, which makes its id (`createId()` from `@tiny/admin/server`) and refreshes the list, and returns its
+   * `command`, which makes its id (`createId()` from `@tiny/backend/server`) and refreshes the list, and returns its
    * id. Only called when every field is valid. `undefined` if items can't be created, as a single resource's:
    *
    *   protected readonly create = async () => {
@@ -191,7 +191,7 @@ export abstract class ResourceEditor<
 
   declare readonly frontend?: Action<ResolvedPathname | undefined>;
 
-  readonly admin = $derived.by(() => {
+  readonly backend = $derived.by(() => {
     return routeFor(this.resource);
   });
 }

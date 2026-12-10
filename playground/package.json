@@ -18,7 +18,7 @@
     "flc": "npm run format && npm run check && npm run lint"
   },
   "dependencies": {
-    "@tiny/admin": "*",
+    "@tiny/backend": "*",
     "valibot": "^1.6.0"
   },
   "devDependencies": {

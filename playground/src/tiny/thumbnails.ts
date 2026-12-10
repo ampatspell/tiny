@@ -1,4 +1,4 @@
-import { defineThumbnails } from '@tiny/admin/thumbnails';
+import { defineThumbnails } from '@tiny/backend/thumbnails';
 
 export default defineThumbnails(
   {

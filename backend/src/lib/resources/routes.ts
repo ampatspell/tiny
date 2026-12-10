@@ -1,4 +1,4 @@
-import { resolveAdmin } from '#lib/paths.js';
+import { resolveBackend } from '#lib/paths.js';
 import type { ResolvedPathname } from '$app/types';
 import type { Resource } from './define';
 
@@ -7,10 +7,10 @@ import type { Resource } from './define';
 
 /** A resource's screen: its list, or its editor for a single resource. */
 export const routeFor = (resource: Resource): ResolvedPathname => {
-  return resolveAdmin('/(nav)/[resource]', { resource: resource.name });
+  return resolveBackend('/(nav)/[resource]', { resource: resource.name });
 };
 
 /** One of a list resource's items, in its editor. */
 export const itemRouteFor = (resource: Resource, id: string): ResolvedPathname => {
-  return resolveAdmin('/(nav)/[resource]/[id]', { resource: resource.name, id });
+  return resolveBackend('/(nav)/[resource]/[id]', { resource: resource.name, id });
 };

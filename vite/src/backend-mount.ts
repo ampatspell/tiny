@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import {
-  ADMIN_PACKAGE,
-  ADMIN_ROUTE,
+  BACKEND_PACKAGE,
+  BACKEND_ROUTE,
   HOOKS_EXTENSIONS,
   LAYOUT_WRAPPER,
   LIB_PREFIX,
@@ -13,11 +13,11 @@ import {
 import { rootLayout, routesDir, type TinyOptions } from './options.js';
 import { realExists, setVirtualFiles } from './virtual-routes.js';
 
-/** Where the admin's routes come from and where they are mirrored to. */
+/** Where the backend's routes come from and where they are mirrored to. */
 export interface Mount {
-  /** The admin package's directory. */
+  /** The backend package's directory. */
   pkg: string;
-  /** The admin's own `src/routes`. */
+  /** The backend's own `src/routes`. */
   source: string;
   /** `<routes>/_admin` in the app. */
   target: string;
@@ -25,34 +25,34 @@ export interface Mount {
 
 const ROUTE_FILE = /^\+(page|layout|error|server)(@[^.]*)?(\.server)?\.(svelte|ts|js)$/;
 
-/** The admin package's directory (real path), resolved from the host app. */
-export function adminPackageDir(root: string) {
+/** The backend package's directory (real path), resolved from the host app. */
+export function backendPackageDir(root: string) {
   const require = createRequire(path.join(root, 'package.json'));
-  return path.dirname(require.resolve(`${ADMIN_PACKAGE}/package.json`));
+  return path.dirname(require.resolve(`${BACKEND_PACKAGE}/package.json`));
 }
 
 /**
  * Registers the app's virtual files:
- * - the admin's route tree, mirrored under `<routes>/_admin/`. Each virtual file only wraps
+ * - the backend's route tree, mirrored under `<routes>/_admin/`. Each virtual file only wraps
  *   the real one, so module ids under `src/routes` stay consistent for SvelteKit while the
- *   code lives in `@tiny/admin`;
+ *   code lives in `@tiny/backend`;
  * - a root `+layout.svelte` and `src/hooks.server.ts`, where the app has none of its own.
  */
 export function registerVirtualFiles(root: string, options: TinyOptions) {
-  if (!options.admin) {
+  if (!options.backend) {
     setVirtualFiles({});
     return undefined;
   }
 
-  const pkg = adminPackageDir(root);
+  const pkg = backendPackageDir(root);
   const mount: Mount = {
     pkg,
     source: path.join(pkg, 'src', 'routes'),
-    target: path.join(routesDir(root, options), ...ADMIN_ROUTE.split('/').filter(Boolean)),
+    target: path.join(routesDir(root, options), ...BACKEND_ROUTE.split('/').filter(Boolean)),
   };
 
   setVirtualFiles({
-    ...adminRouteFiles(mount),
+    ...backendRouteFiles(mount),
     ...rootLayoutFile(root, options),
     ...serverHooksFile(root),
   });
@@ -60,13 +60,13 @@ export function registerVirtualFiles(root: string, options: TinyOptions) {
 }
 
 /**
- * The admin's `#lib/…` import from one of its routes, as a file in its `dist`, if there is one.
+ * The backend's `#lib/…` import from one of its routes, as a file in its `dist`, if there is one.
  *
- * The admin's routes import its lib as `#lib/…`, which the package maps to `src/lib`, while the
- * app imports `@tiny/admin/…` from `dist`. Two copies of a module mean two of each context
+ * The backend's routes import its lib as `#lib/…`, which the package maps to `src/lib`, while the
+ * app imports `@tiny/backend/…` from `dist`. Two copies of a module mean two of each context
  * (e.g. floaters set by `tiny.svelte`), so embedded routes use `dist` too.
  */
-export function resolveAdminLib(mount: Mount, id: string, importer: string | undefined) {
+export function resolveBackendLib(mount: Mount, id: string, importer: string | undefined) {
   if (!id.startsWith(LIB_PREFIX) || !importer?.split('?', 1)[0].startsWith(mount.source + path.sep)) {
     return undefined;
   }
@@ -74,8 +74,8 @@ export function resolveAdminLib(mount: Mount, id: string, importer: string | und
   return fs.existsSync(file) ? file : undefined;
 }
 
-/** Each of the admin's route files, mirrored under the mount's target as a module that wraps it. */
-function adminRouteFiles({ source, target }: Mount) {
+/** Each of the backend's route files, mirrored under the mount's target as a module that wraps it. */
+function backendRouteFiles({ source, target }: Mount) {
   const files: Record<string, string> = {};
   for (const file of walk(source)) {
     if (!ROUTE_FILE.test(path.basename(file))) {
@@ -112,7 +112,7 @@ function rootLayoutFile(root: string, options: TinyOptions): Record<string, stri
   };
 }
 
-/** No server hooks of the app's own: ones that set up the admin's server side. */
+/** No server hooks of the app's own: ones that set up the backend's server side. */
 function serverHooksFile(root: string): Record<string, string> {
   const entry = path.resolve(root, SERVER_HOOKS);
   // SvelteKit accepts `hooks.server.ts` or a `hooks.server/index.ts` directory (any extension)

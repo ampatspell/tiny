@@ -1,5 +1,5 @@
 {
-  "name": "@tiny/admin",
+  "name": "@tiny/backend",
   "version": "0.0.1",
   "type": "module",
   "imports": {

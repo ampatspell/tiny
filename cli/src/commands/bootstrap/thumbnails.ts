@@ -5,7 +5,7 @@ export const thumbnails = fileStep({
   file: 'src/tiny/thumbnails.ts',
   mode: 'create',
   content: [
-    "import { defineThumbnails } from '@tiny/admin/thumbnails';",
+    "import { defineThumbnails } from '@tiny/backend/thumbnails';",
     '',
     '// Made of each image uploaded, keyed by variant name',
     'export default defineThumbnails(',

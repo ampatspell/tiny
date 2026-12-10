@@ -25,7 +25,7 @@ export const commands: Record<string, Command> = {
       '- package.json: the `#tiny/*` import of src/tiny\n' +
       "- src/tiny/database.ts: the app's tables' types (only the server's until `tiny types`)\n" +
       '- src/tiny/thumbnails.ts: the thumbnails made of each image uploaded (an example)\n' +
-      "- src/tiny/tiny.d.ts: registers them with the admin (`database.db`'s tables, `Tiny.Thumbnail`'s names)",
+      "- src/tiny/tiny.d.ts: registers them with the backend (`database.db`'s tables, `Tiny.Thumbnail`'s names)",
     run: bootstrap,
   },
   migration: {

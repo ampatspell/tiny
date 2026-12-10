@@ -6,14 +6,14 @@
     "vite",
     "server",
     "cli",
-    "admin",
+    "backend",
     "playground"
   ],
   "scripts": {
-    "build:libs": "npm run build -w @tiny/vite && npm run build -w @tiny/server && npm run build -w @tiny/cli && npm run build -w @tiny/admin",
+    "build:libs": "npm run build -w @tiny/vite && npm run build -w @tiny/server && npm run build -w @tiny/cli && npm run build -w @tiny/backend",
     "build": "npm run build:libs && npm run build -w playground",
-    "dev": "npm run build:libs && concurrently -k -n vite,server,cli,admin,playground -c blue,cyan,yellow,magenta,green \"npm run watch -w @tiny/vite\" \"npm run watch -w @tiny/server\" \"npm run watch -w @tiny/cli\" \"npm run watch -w @tiny/admin\" \"npm run dev -w playground\"",
-    "dev:admin": "npm run build -w @tiny/vite && npm run dev -w @tiny/admin",
+    "dev": "npm run build:libs && concurrently -k -n vite,server,cli,backend,playground -c blue,cyan,yellow,magenta,green \"npm run watch -w @tiny/vite\" \"npm run watch -w @tiny/server\" \"npm run watch -w @tiny/cli\" \"npm run watch -w @tiny/backend\" \"npm run dev -w playground\"",
+    "dev:backend": "npm run build -w @tiny/vite && npm run dev -w @tiny/backend",
     "check": "npm run build:libs && npm run check --workspaces",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

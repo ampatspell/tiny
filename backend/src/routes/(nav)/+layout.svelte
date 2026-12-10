@@ -8,7 +8,7 @@
   import { setFloaters } from '#lib/floating/floaters/model.svelte.js';
   import LucideCat from '#lib/icons/lucide--cat.svelte';
   import TablerCloud from '#lib/icons/tabler--cloud.svelte';
-  import { resolveAdmin } from '#lib/paths.js';
+  import { resolveBackend } from '#lib/paths.js';
   import type { Snippet } from 'svelte';
 
   let { children }: { children: Snippet } = $props();
@@ -18,7 +18,7 @@
       {
         name: 'Index',
         icon: TablerCloud,
-        route: resolveAdmin('/(nav)'),
+        route: resolveBackend('/(nav)'),
         cmp: equals,
       },
       ...resources.map((resource) => ({
@@ -29,7 +29,7 @@
       {
         name: 'Dev',
         icon: LucideCat,
-        route: resolveAdmin('/(nav)/dev'),
+        route: resolveBackend('/(nav)/dev'),
         cmp: equals,
       },
     ],

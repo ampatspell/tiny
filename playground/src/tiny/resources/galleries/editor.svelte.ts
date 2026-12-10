@@ -1,13 +1,13 @@
-import { ResourceEditor } from '@tiny/admin/resources/editor.svelte';
-import type { ResourceEditorData } from '@tiny/admin/resources/define';
-import { files } from '@tiny/admin/files.svelte';
-import { getter } from '@tiny/admin/utils/options.svelte';
+import { ResourceEditor } from '@tiny/backend/resources/editor.svelte';
+import type { ResourceEditorData } from '@tiny/backend/resources/define';
+import { files } from '@tiny/backend/files.svelte';
+import { getter } from '@tiny/backend/utils/options.svelte';
 import Edit from './edit.svelte';
-import { FilesGridLayout } from '@tiny/admin/files-grid/layout.svelte';
+import { FilesGridLayout } from '@tiny/backend/files-grid/layout.svelte';
 import { createGallery, deleteGallery, saveGallery, type Gallery } from './galleries.remote';
-import { notBlank, optionalPermalink } from '@tiny/admin/fields/models/validator.svelte';
-import { slug } from '@tiny/admin/utils/string';
-import { images } from '@tiny/admin/utils/utils';
+import { notBlank, optionalPermalink } from '@tiny/backend/fields/models/validator.svelte';
+import { slug } from '@tiny/backend/utils/string';
+import { images } from '@tiny/backend/utils/utils';
 
 const transform = (data: ResourceEditorData<Gallery>) => {
   return {

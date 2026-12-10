@@ -3,7 +3,7 @@
  * Please do not edit it manually.
  */
 
-import type { DB as Base } from '@tiny/admin/database';
+import type { DB as Base } from '@tiny/backend/database';
 
 export interface Galleries {
   id: string;

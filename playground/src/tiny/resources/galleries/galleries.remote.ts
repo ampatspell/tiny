@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
-import { hasKeys } from '@tiny/admin/utils/object';
+import { hasKeys } from '@tiny/backend/utils/object';
 import {
   arrayChanges,
   createId,
@@ -11,7 +11,7 @@ import {
   type ExpressionBuilder,
   type OperandExpression,
   type SqlBool,
-} from '@tiny/admin/server';
+} from '@tiny/backend/server';
 import type { DB } from '../../database';
 
 /** A gallery in the sidebar's list. */

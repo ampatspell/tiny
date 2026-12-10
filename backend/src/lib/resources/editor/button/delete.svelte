@@ -9,7 +9,7 @@
   let { editor }: { editor: ResourceEditor } = $props();
 
   let floaters = useFloaters();
-  let route = $derived(editor.admin);
+  let route = $derived(editor.backend);
 
   let onClick = async (reference: HTMLElement) => {
     let ok = await confirm({

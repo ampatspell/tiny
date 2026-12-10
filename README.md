@@ -4,19 +4,19 @@ PocketBase-style backend embedded into a SvelteKit app via a Vite plugin.
 
 ```
 ./
-  vite/        @tiny/vite   – Vite plugin: virtual modules, virtual admin routes
-  server/      @tiny/server – server-side core: database (Kysely), auth, … (empty for now)
-  cli/         @tiny/cli    – `tiny` command-line tool, runnable from the playground
-  admin/       @tiny/admin  – admin UI; a runnable SvelteKit app *and* a packaged library
-  playground/  playground      – host SvelteKit app with the admin embedded at /_admin
+  vite/        @tiny/vite    – Vite plugin: virtual modules, virtual backend routes
+  server/      @tiny/server  – server-side core: database (Kysely), auth, … (empty for now)
+  cli/         @tiny/cli     – `tiny` command-line tool, runnable from the playground
+  backend/     @tiny/backend – backend UI; a runnable SvelteKit app *and* a packaged library
+  playground/  playground    – host SvelteKit app with the backend embedded at /_admin
 ```
 
 ## Scripts
 
 ```sh
 npm install
-npm run dev         # build libs, then watch vite + server + cli + admin and run the playground (http://localhost:5173)
-npm run dev:admin   # admin as a standalone app (http://localhost:5174)
+npm run dev         # build libs, then watch vite + server + cli + backend and run the playground (http://localhost:5173)
+npm run dev:backend # backend as a standalone app (http://localhost:5174)
 npm run build       # build everything
 npm run check       # build libs, then type-check every package (svelte-check / tsc)
 npm run format      # prettier --write (format:check to only check)
@@ -26,53 +26,53 @@ npm run flc         # format, check, lint — also available in each package
 
 ## How embedding works
 
-- The admin is a regular SvelteKit app: `src/routes/+layout.svelte`, `+page.svelte`,
+- The backend is a regular SvelteKit app: `src/routes/+layout.svelte`, `+page.svelte`,
   `about/+page.svelte` and the `[...rest]` catch-all. It links with plain `resolve()` from
   `$app/paths` using its own route ids (`resolve('/about')`), type-checked against its own routes.
-  When embedded, the plugin redirects `$app/paths` imports _from the admin package_ to a wrapper
+  When embedded, the plugin redirects `$app/paths` imports _from the backend package_ to a wrapper
   whose `resolve` prefixes the mount point (`/about` → `/_admin/about`); everything else in
-  `$app/paths` is re-exported unchanged, and the host's own code is unaffected. (`adminBase` from
+  `$app/paths` is re-exported unchanged, and the host's own code is unaffected. (`backendBase` from
   `virtual:tiny/client` is `''` standalone, `'/_admin'` embedded; `embedded` is `false` / `true`,
-  also exported from `@tiny/admin/env`.)
-- `tiny()` mirrors (by default; `tiny({ admin: false })` opts out of embedding altogether: no mirrored
-  routes, layout wrapping or virtual hooks) the admin's `src/routes` tree into the host as
+  also exported from `@tiny/backend/env`.)
+- `tiny()` mirrors (by default; `tiny({ backend: false })` opts out of embedding altogether: no mirrored
+  routes, layout wrapping or virtual hooks) the backend's `src/routes` tree into the host as
   **virtual** files under `src/routes/_admin/` — nothing is written to disk. Each virtual file wraps
   the real one (`<Component {...props} />`, or `export *` for `.ts`), so SvelteKit sees host-local
-  module ids while the code stays in `@tiny/admin`. In dev, admin route files added/removed are
+  module ids while the code stays in `@tiny/backend`. In dev, backend route files added/removed are
   picked up live. SvelteKit has no route-injection API and discovers routes with `fs`, so
   [virtual-routes.ts](vite/src/virtual-routes.ts) patches `fs` (only for registered paths)
   to make them visible to Kit's route scan; the plugin's `resolveId`/`load` serve them to Vite.
   This relies on SvelteKit internals: re-test when upgrading Kit.
-- `@tiny/admin` ships uncompiled `.svelte` (via `svelte-package`). The plugin marks it
+- `@tiny/backend` ships uncompiled `.svelte` (via `svelte-package`). The plugin marks it
   `ssr.noExternal` and excludes it from `optimizeDeps`, so the host's Vite compiles it.
-- The admin imports `virtual:tiny/client`, which the plugin generates from the host app's
-  `src/tiny/` directory (`resources.ts` → the admin's resources). Extensions are compiled in
+- The backend imports `virtual:tiny/client`, which the plugin generates from the host app's
+  `src/tiny/` directory (`resources.ts` → the backend's resources). Extensions are compiled in
   the host build, so they can import the host's `#lib`, stores and styles.
-- Admin routes may use [remote functions](https://svelte.dev/docs/kit/remote-functions)
-  (e.g. [about.remote.ts](admin/src/routes/about/about.remote.ts)). Kit registers them when
+- Backend routes may use [remote functions](https://svelte.dev/docs/kit/remote-functions)
+  (e.g. [about.remote.ts](backend/src/routes/about/about.remote.ts)). Kit registers them when
   the server transforms them, so they work embedded too.
-- The admin uses `await` in components, and it is compiled with the host's Svelte options, so a
+- The backend uses `await` in components, and it is compiled with the host's Svelte options, so a
   host must enable both flags (the plugin fails the build with a clear message if `async` is off):
   `sveltekit({ experimental: { remoteFunctions: true }, compilerOptions: { experimental: { async: true } } })`.
   Boundaries around awaited remote data have no `pending` snippet, so SSR renders the data.
 - In production with adapter-node, set `ORIGIN` or commands are rejected as cross-site.
-- The plugin adds the admin package's real directory to `server.fs.allow`, so the browser can
+- The plugin adds the backend package's real directory to `server.fs.allow`, so the browser can
   load its modules in dev when the package is linked from a workspace.
-- The admin's server side lives in `@tiny/admin/server`: `await createTiny()` resolves to
+- The backend's server side lives in `@tiny/backend/server`: `await createTiny()` resolves to
   `{ handle, handleError, database, users }` (`database.db` is typed with the app's tables). `handle`
-  puts the database service on `event.locals.database` (`App.Locals` is typed by `@tiny/admin/server`).
+  puts the database service on `event.locals.database` (`App.Locals` is typed by `@tiny/backend/server`).
   `handleError` logs unknown errors and invalid remote function arguments with the request that
   failed (not `error()`s or 404s), and leaves the client SvelteKit's defaults. `createTiny()` opens
   the database once: every call resolves to the same one, so server code outside a request gets it
   with `const { database } = await createTiny()`. It is called from `src/hooks.server.ts`:
-  - standalone: [admin/src/hooks.server.ts](admin/src/hooks.server.ts);
+  - standalone: [backend/src/hooks.server.ts](backend/src/hooks.server.ts);
   - embedded: an app with no `src/hooks.server.{ts,js}` gets a **virtual** one from the plugin
     (`handle` and `handleError` from `await createTiny()`, roughly). An app with its own hooks calls it
     itself, e.g. `export const handle = sequence(tiny.handle, myHandle)` and
     `export const handleError = tiny.handleError`.
     In a remote function (or a `load`, or a `+server.ts` handler), `getDatabase()` and `getFiles()` from
-    `@tiny/admin/server` are the request's database (Kysely, typed with the app's tables) and files.
-- Files ([server/src/files](server/src/files/index.ts)): the admin uploads a picked file to its `files` route
+    `@tiny/backend/server` are the request's database (Kysely, typed with the app's tables) and files.
+- Files ([server/src/files](server/src/files/index.ts)): the backend uploads a picked file to its `files` route
   before the remote function that saves what has it runs, and passes on its id. A table keeps a file by its id in
   a column that references `files.id` (`references('files.id')`). Files nothing has are deleted by themselves:
   `files.collect()` deletes those no such column holds (only foreign keys count, not ids kept in JSON) that are
@@ -108,11 +108,11 @@ npm run flc         # format, check, lint — also available in each package
   appear, and an empty one would be recorded as done.
 - Kysely types: `npm run types -w @tiny/server` writes the server's tables (`generateServerTypes()`)
   into [server/src/database/schema.ts](server/src/database/schema.ts), exported from
-  `@tiny/server/database` (and re-exported as `@tiny/admin/database`). Rerun after changing the
+  `@tiny/server/database` (and re-exported as `@tiny/backend/database`). Rerun after changing the
   server's migrations.
   `tiny types` in an app migrates `.local` and generates only the app's own tables into
   `src/tiny/database.ts`, whose `DB` extends the server's, so `Kysely<DB>` has both. The file
-  registers `DB` with `@tiny/admin/server` (`interface Register { db: DB }`), which types
+  registers `DB` with `@tiny/backend/server` (`interface Register { db: DB }`), which types
   `createTiny()`'s `database.db`. Rerun after adding migrations.
 - `tiny db` opens `.local/database.sqlite` in [litecli](https://litecli.com), run with `uvx litecli`
   (litecli is downloaded on first use, not installed). Without `uvx` it falls back to `sqlite3`;

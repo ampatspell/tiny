@@ -1,4 +1,4 @@
-// Standalone admin only: when embedded, the host app's hooks.server (its own, or one
+// Standalone backend only: when embedded, the host app's hooks.server (its own, or one
 // provided by `@tiny/vite`) calls `createTiny()` instead.
 import { createTiny } from '#lib/server/index.js';
 

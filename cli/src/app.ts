@@ -4,7 +4,7 @@ import { openDatabase, type DatabaseService, type Migration } from '@tiny/server
 import path from 'node:path';
 import { createServer, type ViteDevServer } from 'vite';
 
-/** The app's database directory; the same as `createTiny()` in `@tiny/admin/server` uses. */
+/** The app's database directory; the same as `createTiny()` in `@tiny/backend/server` uses. */
 export function databaseDirectory(vite: ViteDevServer) {
   return path.resolve(vite.config.root, '.local');
 }
