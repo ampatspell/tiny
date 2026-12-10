@@ -173,6 +173,10 @@
       "types": "./dist/date.svelte.d.ts",
       "svelte": "./dist/date.svelte"
     },
+    "./disable-zoom.svelte": {
+      "types": "./dist/disable-zoom.svelte.d.ts",
+      "svelte": "./dist/disable-zoom.svelte"
+    },
     "./dropdown/basic/content.svelte": {
       "types": "./dist/dropdown/basic/content.svelte.d.ts",
       "svelte": "./dist/dropdown/basic/content.svelte"
