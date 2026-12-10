@@ -49,6 +49,10 @@
       "types": "./dist/auth/guard/guard.svelte.d.ts",
       "svelte": "./dist/auth/guard/guard.svelte"
     },
+    "./auth/guard/model.svelte": {
+      "types": "./dist/auth/guard/model.svelte.d.ts",
+      "default": "./dist/auth/guard/model.svelte.js"
+    },
     "./auth/guard/renewal-failed.svelte": {
       "types": "./dist/auth/guard/renewal-failed.svelte.d.ts",
       "svelte": "./dist/auth/guard/renewal-failed.svelte"

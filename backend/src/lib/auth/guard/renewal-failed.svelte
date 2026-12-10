@@ -3,8 +3,13 @@
   import TablerCircleX from '#lib/icons/tabler--circle-x.svelte';
   import Placeholder from '#lib/placeholder.svelte';
   import { signOut } from '../utils.svelte';
+  import { useGuard } from './model.svelte';
 
-  let { onRetry }: { onRetry: () => void } = $props();
+  let guard = useGuard();
+
+  let onRetry = () => {
+    guard.retryRenewal();
+  };
 
   let onSignOut = async () => {
     await signOut();
