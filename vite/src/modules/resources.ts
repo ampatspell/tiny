@@ -1,7 +1,7 @@
 /**
- * `virtual:tiny/resources`: the app's resources (`resources.ts`). Apart from `virtual:tiny/client`, which the backend's
- * own modules import (`ResourceEditor`'s among them): the app's resources extend those, so importing them from there
- * would be a cycle.
+ * `virtual:tiny/resources`: the app's resources (`resources.ts`). A module of its own, imported only by the backend's
+ * registry: the app's resources extend the backend's modules (`ResourceEditor`), so any of those importing it would be
+ * a cycle.
  */
 import { EXTENSIONS_DIR } from '../constants.js';
 

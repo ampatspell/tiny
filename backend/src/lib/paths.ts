@@ -1,6 +1,6 @@
 import { resolve } from '$app/paths';
 import type { ResolvedPathname } from '$app/types';
-import { backendBase } from 'virtual:tiny/client';
+import { backendBase } from 'virtual:tiny/backend';
 
 /** Where the backend is mounted: `''` standalone, e.g. `'/_admin'` when embedded. For links use `resolve()` from `$app/paths`. */
 export { backendBase };

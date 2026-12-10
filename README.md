@@ -32,7 +32,7 @@ npm run flc         # format, check, lint — also available in each package
   When embedded, the plugin redirects `$app/paths` imports _from the backend package_ to a wrapper
   whose `resolve` prefixes the mount point (`/about` → `/_admin/about`); everything else in
   `$app/paths` is re-exported unchanged, and the host's own code is unaffected. (`backendBase` from
-  `virtual:tiny/client` is `''` standalone, `'/_admin'` embedded; `embedded` is `false` / `true`,
+  `virtual:tiny/backend` is `''` standalone, `'/_admin'` embedded; `embedded` is `false` / `true`,
   also exported from `@tiny/backend/env`.)
 - `tiny()` mirrors (by default; `tiny({ backend: false })` opts out of embedding altogether: no mirrored
   routes, layout wrapping or virtual hooks) the backend's `src/routes` tree into the host as
@@ -45,10 +45,10 @@ npm run flc         # format, check, lint — also available in each package
   This relies on SvelteKit internals: re-test when upgrading Kit.
 - `@tiny/backend` ships uncompiled `.svelte` (via `svelte-package`). The plugin marks it
   `ssr.noExternal` and excludes it from `optimizeDeps`, so the host's Vite compiles it.
-- The backend imports `virtual:tiny/client` and `virtual:tiny/resources`, which the plugin generates from the host
-  app's `src/tiny/` directory (`thumbnails.ts` → files' `preview`, `resources.ts` → the backend's resources). The
-  resources are a module of their own: they extend the backend's modules, which import `virtual:tiny/client`, so
-  importing them from it would be a cycle. Extensions are compiled in
+- The backend imports the plugin's virtual modules: `virtual:tiny/backend` (where it is mounted), and, generated
+  from the host app's `src/tiny/` directory, `virtual:tiny/thumbnails` (`thumbnails.ts` → files' `preview`) and
+  `virtual:tiny/resources` (`resources.ts` → the backend's resources). Each is a module of its own: the app's
+  resources extend the backend's modules, so a module those import can't also import the resources without a cycle. Extensions are compiled in
   the host build, so they can import the host's `#lib`, stores and styles.
 - Backend routes may use [remote functions](https://svelte.dev/docs/kit/remote-functions)
   (e.g. [about.remote.ts](backend/src/routes/about/about.remote.ts)). Kit registers them when

@@ -5,7 +5,7 @@ import { defer } from './utils/promise';
 import { basename as _basename } from './utils/string';
 import type { Size } from './utils/utils';
 import type { ResolvedPathname } from '$app/types';
-import { preview } from 'virtual:tiny/client';
+import { preview } from 'virtual:tiny/thumbnails';
 import { resolveBackend } from './paths';
 import type { FileVariant, StoredFile } from '@tiny/server';
 

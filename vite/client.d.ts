@@ -2,13 +2,15 @@
 // Reference from an app's `src/app.d.ts`:
 //   /// <reference types="@tiny/vite/client" />
 
-declare module 'virtual:tiny/client' {
+declare module 'virtual:tiny/backend' {
   /** Where the backend is mounted: `''` when standalone, e.g. `'/_admin'` when embedded. */
   export const backendBase: string;
 
   /** `true` when the backend is mounted inside a host app, `false` when it runs standalone. */
   export const embedded: boolean;
+}
 
+declare module 'virtual:tiny/thumbnails' {
   /**
    * The variant a file's `url` is of: `preview` of `<dir>/thumbnails.ts`'s default export (`defineThumbnails()` from
    * `@tiny/backend/thumbnails`), or `original`.
@@ -19,8 +21,8 @@ declare module 'virtual:tiny/client' {
 declare module 'virtual:tiny/resources' {
   /**
    * The backend's resources: the default export of `<dir>/resources.ts` (`defineResources()` from
-   * `@tiny/backend/resources/define`), or none. Typed by the backend. Apart from `virtual:tiny/client`: the app's
-   * resources extend the backend's modules, which import that one.
+   * `@tiny/backend/resources/define`), or none. Typed by the backend. A module of its own: the app's resources
+   * extend the backend's modules, so those can't import it without a cycle.
    */
   export const resources: unknown[];
 }
