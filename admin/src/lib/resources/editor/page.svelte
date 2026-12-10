@@ -12,11 +12,9 @@
 
   let {
     resource,
-    label,
     query,
   }: {
     resource: Resource;
-    label: string;
     query: RemoteQuery<ResourceData>;
   } = $props();
 
@@ -33,7 +31,7 @@
 
   let Editor = $derived(editor.component);
   let isBusy = $derived(editor.isSaving);
-  let title = $derived(editor.title || label);
+  let title = $derived(editor.title);
 
   useNavigationConfirmation({
     isDirty: getter(() => editor.isDirty),

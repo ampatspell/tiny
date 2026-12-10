@@ -16,4 +16,4 @@
   let query = $derived(resource.edit.load(id));
 </script>
 
-<Content {resource} label={id} {query} />
+<Content {resource} {query} />

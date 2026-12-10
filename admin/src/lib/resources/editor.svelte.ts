@@ -1,5 +1,5 @@
 import { getter, Model } from '#lib/utils/options.svelte.js';
-import type { Component } from 'svelte';
+import { tick, type Component } from 'svelte';
 import type { ResourceData, ResourceEditorData, ResourceEditorOptions } from './define';
 import type { ResolvedPathname } from '$app/types';
 import type { Action } from '#lib/utils/action.svelte.js';
@@ -47,7 +47,7 @@ export abstract class ResourceEditor<
   D extends ResourceData = ResourceData,
   V extends Data = ResourceEditorData<D>,
 > extends Model<ResourceEditorOptions<D>> {
-  protected readonly resource = $derived(this.opts.resource);
+  readonly resource = $derived(this.opts.resource);
   protected readonly data = $derived<ResourceEditorData<D>>(this.opts.data);
 
   /**
@@ -70,7 +70,7 @@ export abstract class ResourceEditor<
     return data as unknown as V;
   });
   /** `undefined` until a new item is created. */
-  protected readonly id = $derived(this.data.id);
+  readonly id = $derived(this.data.id);
   /** Whether it edits a new item's `defaults`, yet to be created. */
   readonly isNew = $derived(this.id === undefined);
   protected readonly busy = $derived(this.opts.busy);
@@ -132,6 +132,7 @@ export abstract class ResourceEditor<
       return;
     }
     asMutable(this).isSaving = true;
+    await tick();
     try {
       return await this.busy.with(async () => {
         if (!this.fields.touch()) {
@@ -182,13 +183,13 @@ export abstract class ResourceEditor<
   });
 
   /**
-   * Its screen's header; the resource's label or the item's `id` if left out. Typically from `data`, as saved:
+   * Its screen's header. Typically from `data`, as saved:
    *
    *   readonly title = $derived(this.data.message);
    */
-  readonly title?: string;
+  abstract readonly title: string;
 
-  readonly frontend?: Action<ResolvedPathname | undefined>;
+  declare readonly frontend?: Action<ResolvedPathname | undefined>;
 
   readonly admin = $derived.by(() => {
     return routeFor(this.resource);
