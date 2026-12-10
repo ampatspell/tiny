@@ -77,7 +77,8 @@ Notes:
 1. In a SvelteKit app, install `@ampatspell/tiny`.
 2. Run `npx tiny scaffolds bootstrap`. It adds `tiny()` to `vite.config.ts`, with the options the backend needs and
    adapter-node, and adds tiny's files to `src/tiny/`. It installs adapter-node and sass-embedded with npm, and
-   uninstalls adapter-auto.
+   uninstalls adapter-auto. It denies the install scripts of better-sqlite3, @parcel/watcher and fsevents in
+   `allowScripts`, as each ships its binary prebuilt, so npm doesn't warn of them.
 3. Add content with `npx tiny scaffolds`, or write your own resources (see [backend](backend/README.md)).
 
 `vite.config.ts` then looks like this:

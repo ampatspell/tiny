@@ -37,7 +37,9 @@
     "typescript-eslint": "^8.75.0"
   },
   "allowScripts": {
-    "better-sqlite3@13.2.0": true
+    "better-sqlite3": false,
+    "@parcel/watcher": false,
+    "fsevents": false
   },
   "overrides": {
     "kysely-codegen": {

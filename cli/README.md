@@ -71,7 +71,9 @@ thumbnails a section uses that the app doesn't have.
 and rewrites the generated files:
 
 - `package.json`: `@sveltejs/adapter-node` and `sass-embedded` installed with npm as dev dependencies, those the app
-  doesn't depend on, and `@sveltejs/adapter-auto` (`sv create`'s) uninstalled if it does;
+  doesn't depend on, and `@sveltejs/adapter-auto` (`sv create`'s) uninstalled if it does; and in `allowScripts`, the
+  install scripts of `better-sqlite3`, `@parcel/watcher` and `fsevents` denied, those it has no entry for, as each
+  ships its binary prebuilt;
 - `vite.config`: `tiny()` in its plugins, and in `sveltekit({ … })` remote functions and `await` in components, if
   they aren't set; and `@sveltejs/adapter-node` if no adapter is, or `@sveltejs/adapter-auto` (`sv create`'s). It warns
   of what it can't check, such as an option set to `false`;

@@ -4,7 +4,7 @@
     "kind": "compound",
     "scaffolds": {
       "dependencies": {
-        "label": "@sveltejs/adapter-node (in place of @sveltejs/adapter-auto) and sass-embedded, installed with npm",
+        "label": "@sveltejs/adapter-node (in place of @sveltejs/adapter-auto) and sass-embedded, installed with npm; the install scripts npm would warn of, denied",
         "kind": "generate",
         "generator": "dependencies"
       },
