@@ -1,6 +1,6 @@
 {
   "name": "@ampatspell/tiny-cli",
-  "version": "0.24.0",
+  "version": "0.24.1",
   "type": "module",
   "files": [
     "dist"
@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@clack/prompts": "^1.9.0",
-    "@ampatspell/tiny-server": "^0.24.0",
+    "@ampatspell/tiny-server": "^0.24.1",
     "ts-morph": "^28.0.0",
     "valibot": "^1.6.0"
   },
