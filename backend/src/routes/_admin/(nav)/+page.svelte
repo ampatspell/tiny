@@ -1,6 +1,6 @@
 <script lang="ts">
-  import TablerBalloon from '#lib/icons/tabler--balloon.svelte';
+  import TablerLayoutDashboard from '#lib/icons/tabler--layout-dashboard.svelte';
   import Placeholder from '#lib/placeholder.svelte';
 </script>
 
-<Placeholder icon={TablerBalloon} label="Dashboard" />
+<Placeholder icon={TablerLayoutDashboard} label="Dashboard" />
