@@ -3,14 +3,14 @@
 - [x] Current user info somewhere near logout
 - [x] Preview navigation
 - [x] Preview & backend page sync
+- [ ] Generate resource
 - [ ] dockerfile for playground
 - [ ] dockerfile in scaffold
-- [ ] Update scaffolds. Models
-- [ ] Compare with blank svelte project
+- [x] Update scaffolds. Models
 - [x] Item as optional title, description object
 - [ ] Background jobs
 - [ ] Sending emails
-- [ ] Generate resource
 - [ ] Lazy thumbnails
 - [ ] Daily scaffold
 - [ ] clean up useSidebars and pins
+- [ ] Compare with blank svelte project
