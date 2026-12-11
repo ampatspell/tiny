@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-export interface TinyOptions {
+export type TinyOptions = {
   /**
    * Embed the backend. Nothing is written into the app; all of it happens through virtual files
    * and transforms:
@@ -34,15 +34,15 @@ export interface TinyOptions {
    * @default true
    */
   devtools?: boolean;
-}
+};
 
-export type ResolvedOptions = TinyOptions & { backend: boolean; devtools: boolean };
-
-export function resolveOptions(options: TinyOptions): ResolvedOptions {
+export const resolveOptions = (options: TinyOptions) => {
   return { ...options, backend: options.backend ?? true, devtools: options.devtools ?? true };
-}
+};
+
+export type ResolvedOptions = ReturnType<typeof resolveOptions>;
 
 /** The app's routes directory, absolute. */
-export function routesDir(root: string, options: TinyOptions) {
+export const routesDir = (root: string, options: TinyOptions) => {
   return path.resolve(root, options.routes ?? 'src/routes');
-}
+};

@@ -6,12 +6,12 @@ import { scaffolds } from './scaffolds/index.js';
 import { types } from './types.js';
 
 /** How a command was started. */
-export interface CommandContext {
+export type CommandContext = {
   /** Whether it was picked from the menu (plain `tiny`), not named on the command line. */
   fromMenu: boolean;
-}
+};
 
-export interface Command {
+export type Command = {
   /** Shown next to the command in the menu and in `--help`. */
   hint: string;
   /** The arguments it takes, for `--help` (e.g. `[description]`). */
@@ -20,7 +20,7 @@ export interface Command {
   description?: string;
   /** Runs the command with the arguments after its name (`tiny <command> <args…>`). */
   run(args: string[], context: CommandContext): Promise<void>;
-}
+};
 
 /** The `tiny` commands, in menu order. */
 export const commands: Record<string, Command> = {

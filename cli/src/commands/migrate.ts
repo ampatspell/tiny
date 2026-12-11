@@ -8,7 +8,7 @@ import { writeAppTypes } from './types.js';
  * Runs the app's pending migrations, as the app does when it starts. Picked from the menu, then also writes the app's
  * tables' types (`tiny types`).
  */
-export async function migrate(_args: string[], { fromMenu }: CommandContext) {
+export const migrate = async (_args: string[], { fromMenu }: CommandContext) => {
   if (fromMenu) {
     // Migrates first
     const out = await withApp(writeAppTypes);
@@ -20,4 +20,4 @@ export async function migrate(_args: string[], { fromMenu }: CommandContext) {
     await database.close();
   });
   outro('Migrated');
-}
+};

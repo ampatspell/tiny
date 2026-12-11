@@ -4,12 +4,12 @@ import type { Command } from './commands/index.js';
 const HELP_FLAGS = ['-h', '--help'];
 
 /** Whether `args` ask for help. */
-export function isHelp(args: string[]) {
+export const isHelp = (args: string[]) => {
   return args.some((arg) => HELP_FLAGS.includes(arg));
-}
+};
 
 /** Usage of `tiny`: every command, with its arguments and hint. */
-export function help(commands: Record<string, Command>) {
+export const help = (commands: Record<string, Command>) => {
   const rows = Object.entries(commands).map(([name, command]) => [usage(name, command), command.hint]);
   const width = Math.max(...rows.map(([left]) => left.length));
   return [
@@ -24,13 +24,13 @@ export function help(commands: Record<string, Command>) {
     "Run in a tiny app's directory. Without a command, pick one from a menu.",
     '',
   ].join('\n');
-}
+};
 
 /** Usage of one command. */
-export function commandHelp(name: string, command: Command) {
+export const commandHelp = (name: string, command: Command) => {
   return [`Usage: tiny ${usage(name, command)}`, '', command.description ?? command.hint, ''].join('\n');
-}
+};
 
-function usage(name: string, command: Command) {
+const usage = (name: string, command: Command) => {
   return command.args ? `${name} ${command.args}` : name;
-}
+};

@@ -10,12 +10,12 @@ const SERVER_HOOKS = 'src/hooks.server';
 const HOOKS_EXTENSIONS = ['.ts', '.js'];
 
 /** The app's server hooks entry, absolute and without extension, whether or not it exists. */
-export function serverHooks(root: string) {
+export const serverHooks = (root: string) => {
   return path.resolve(root, SERVER_HOOKS);
-}
+};
 
 /** No server hooks of the app's own: ones that set up the backend's server side. */
-export function serverHooksFile(root: string): Record<string, string> {
+export const serverHooksFile = (root: string): Record<string, string> => {
   const entry = serverHooks(root);
   // SvelteKit accepts `hooks.server.ts` or a `hooks.server/index.ts` directory (any extension)
   const candidates = HOOKS_EXTENSIONS.flatMap((ext) => [entry + ext, path.join(entry, 'index' + ext)]);
@@ -33,4 +33,4 @@ export function serverHooksFile(root: string): Record<string, string> {
       '',
     ].join('\n'),
   };
-}
+};

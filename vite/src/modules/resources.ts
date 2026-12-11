@@ -8,11 +8,11 @@ import { EXTENSIONS_DIR } from '../constants.js';
 const ID = 'virtual:tiny/resources';
 const RESOLVED_ID = '\0' + ID;
 
-export function resolveResourcesModule(id: string) {
+export const resolveResourcesModule = (id: string) => {
   return id === ID ? RESOLVED_ID : undefined;
-}
+};
 
-export function loadResourcesModule(id: string) {
+export const loadResourcesModule = (id: string) => {
   if (id !== RESOLVED_ID) {
     return undefined;
   }
@@ -23,4 +23,4 @@ export function loadResourcesModule(id: string) {
     'export const resources = Object.values(resourceModules)[0] ?? [];',
     '',
   ].join('\n');
-}
+};

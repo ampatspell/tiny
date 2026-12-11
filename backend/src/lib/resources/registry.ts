@@ -5,12 +5,12 @@ import type { Resource } from './define';
 export const resources = (appResources ?? []) as Resource[];
 
 /** The resource named in a URL, if there is one. */
-export const findResource = (name: string): Resource | undefined => {
+export const findResource = (name: string) => {
   return resources.find((resource) => resource.name === name);
 };
 
 /** The resource for a name the route's load (`[resource]/+layout.ts`) vouched for. */
-export const resourceFor = (name: string): Resource => {
+export const resourceFor = (name: string) => {
   const resource = findResource(name);
   if (!resource) {
     throw new Error(`[tiny] There is no resource '${name}'`);

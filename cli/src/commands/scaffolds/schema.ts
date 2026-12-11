@@ -20,7 +20,7 @@ export type FileEntry = string | { from: string; to: string };
 export type Files = FileEntry[];
 
 /** A resource: its files, registered in `src/tiny/resources.ts`. */
-export interface ResourceScaffold {
+export type ResourceScaffold = {
   /** What it is, for people. */
   label: string;
   /** The resource's kind. */
@@ -30,29 +30,29 @@ export interface ResourceScaffold {
   register: { icon: string };
   /** The thumbnails it uses, which the app's `thumbnails.ts` must define. */
   thumbnails: string[];
-}
+};
 
 /** Only files, copied from the playground: nothing to register. */
-export interface FilesScaffold {
+export type FilesScaffold = {
   label: string;
   kind: 'files';
   files: Files;
   thumbnails?: string[];
-}
+};
 
 /** A file written or edited by the CLI itself, not copied: by the generator named. */
-export interface GenerateScaffold {
+export type GenerateScaffold = {
   label: string;
   kind: 'generate';
   generator: string;
-}
+};
 
 /** Other scaffolds, by name, applied in order. */
-export interface CompoundScaffold {
+export type CompoundScaffold = {
   label: string;
   kind: 'compound';
   scaffolds: Record<string, Scaffold>;
-}
+};
 
 /** One section an app can scaffold, as `scaffold.json` lists it. */
 export type Scaffold = ResourceScaffold | FilesScaffold | GenerateScaffold | CompoundScaffold;

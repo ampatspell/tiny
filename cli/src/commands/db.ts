@@ -9,7 +9,7 @@ import { databaseDirectory, withApp } from '../app.js';
  * Opens the app's database in litecli, run through `uvx` (no install needed), or in `sqlite3`
  * where there is no `uvx`.
  */
-export async function db() {
+export const db = async () => {
   const file = await withApp(async (vite) => databaseFile(databaseDirectory(vite)));
   if (!fs.existsSync(file)) {
     throw new Error(`No database at ${file} yet: run \`tiny migrate\` or start the app`);
@@ -34,13 +34,13 @@ export async function db() {
     return;
   }
   throw new Error('Install uv to open the database in litecli: https://docs.astral.sh/uv/');
-}
+};
 
 /**
  * Runs a command that owns the terminal until it exits. Resolves with its exit code, or
  * `undefined` if the command isn't installed.
  */
-async function interactive(command: string, args: string[]) {
+const interactive = async (command: string, args: string[]) => {
   // Ctrl-C is for the command, not for us.
   const ignore = () => {};
   process.on('SIGINT', ignore);
@@ -53,4 +53,4 @@ async function interactive(command: string, args: string[]) {
   } finally {
     process.off('SIGINT', ignore);
   }
-}
+};

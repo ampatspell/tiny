@@ -5,7 +5,7 @@ import { currentTimestamp } from '../sql.js';
  * Files stored in the files directory: one row per file, with a row per variant of it in
  * `file_variants`.
  */
-export async function up(db: Kysely<unknown>) {
+export const up = async (db: Kysely<unknown>) => {
   await db.schema
     .createTable('files')
     // From `createId()`
@@ -36,9 +36,9 @@ export async function up(db: Kysely<unknown>) {
     // A file has each variant once; also the index for a file's variants
     .addUniqueConstraint('file_variants_file_id_variant_unique', ['file_id', 'variant'])
     .execute();
-}
+};
 
-export async function down(db: Kysely<unknown>) {
+export const down = async (db: Kysely<unknown>) => {
   await db.schema.dropTable('file_variants').execute();
   await db.schema.dropTable('files').execute();
-}
+};

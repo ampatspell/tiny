@@ -12,7 +12,7 @@ import { watchFiles } from './watch.js';
 
 export type { TinyOptions } from './options.js';
 
-export function tiny(userOptions: TinyOptions = {}): PluginOption[] {
+export const tiny = (userOptions: TinyOptions = {}): PluginOption[] => {
   const options = resolveOptions(userOptions);
   let root = process.cwd();
 
@@ -84,4 +84,4 @@ export function tiny(userOptions: TinyOptions = {}): PluginOption[] {
   };
 
   return [plugin, options.devtools && devtools()];
-}
+};

@@ -4,11 +4,11 @@ import { EXTENSIONS_DIR } from '../constants.js';
 const ID = 'virtual:tiny/thumbnails';
 const RESOLVED_ID = '\0' + ID;
 
-export function resolveThumbnailsModule(id: string) {
+export const resolveThumbnailsModule = (id: string) => {
   return id === ID ? RESOLVED_ID : undefined;
-}
+};
 
-export function loadThumbnailsModule(id: string) {
+export const loadThumbnailsModule = (id: string) => {
   if (id !== RESOLVED_ID) {
     return undefined;
   }
@@ -20,4 +20,4 @@ export function loadThumbnailsModule(id: string) {
     "export const preview = Object.values(modules)[0]?.preview ?? 'original';",
     '',
   ].join('\n');
-}
+};

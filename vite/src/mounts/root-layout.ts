@@ -8,12 +8,12 @@ import { wrapLayout } from '../layout.js';
 export const LAYOUT_WRAPPER = `${BACKEND_PACKAGE}/hello.svelte`;
 
 /** The app's root `+layout.svelte`, whether or not it exists. */
-export function rootLayout(root: string, options: TinyOptions) {
+export const rootLayout = (root: string, options: TinyOptions) => {
   return path.join(routesDir(root, options), '+layout.svelte');
-}
+};
 
 /** No root layout of the app's own: one that renders its children in the wrapper. */
-export function rootLayoutFile(root: string, options: TinyOptions): Record<string, string> {
+export const rootLayoutFile = (root: string, options: TinyOptions): Record<string, string> => {
   const layout = rootLayout(root, options);
   if (realExists(layout)) {
     return {};
@@ -31,13 +31,13 @@ export function rootLayoutFile(root: string, options: TinyOptions): Record<strin
       '',
     ].join('\n'),
   };
-}
+};
 
 /** The app's own root layout, wrapped in the wrapper; anything else is left alone. */
-export function wrapRootLayout(code: string, id: string, root: string, options: TinyOptions) {
+export const wrapRootLayout = (code: string, id: string, root: string, options: TinyOptions) => {
   // The virtual layout (no root layout of the app's own) is already wrapped.
   if (!options.backend || id.includes('?') || id !== rootLayout(root, options) || isVirtualFile(id)) {
     return undefined;
   }
   return wrapLayout(code, id, LAYOUT_WRAPPER);
-}
+};

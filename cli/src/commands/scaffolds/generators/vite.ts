@@ -21,11 +21,11 @@ const AUTO_ADAPTER_PACKAGE = '@sveltejs/adapter-auto';
 const ADAPTER = 'adapter';
 
 /** An option of `sveltekit({ … })` the backend needs `true`, by its path. */
-interface RequiredOption {
+type RequiredOption = {
   path: string[];
   /** What it enables, for the log. */
   label: string;
-}
+};
 
 const REQUIRED_OPTIONS: RequiredOption[] = [
   { path: ['experimental', 'remoteFunctions'], label: 'remote functions' },
@@ -37,15 +37,6 @@ type Change = { message: string } | { warning: string } | undefined;
 
 /** One edit of the config, which finds what it needs again: an edit forgets the nodes found before it. */
 type Edit = (file: SourceFile) => Change;
-
-/** What `configureVite()` did to a config. */
-export interface ViteConfigResult {
-  source: string;
-  /** What was added. */
-  messages: string[];
-  /** What couldn't be checked or added, to do by hand. */
-  warnings: string[];
-}
 
 /** The name `tiny` from `@ampatspell/tiny/vite` is imported as, if it is. */
 const pluginName = (file: SourceFile) => {
@@ -211,7 +202,7 @@ const EDITS: Edit[] = [
 ];
 
 /** `source`, the config `fileName`, with `tiny()` and the options the backend needs. */
-export const configureVite = (fileName: string, source: string): ViteConfigResult => {
+export const configureVite = (fileName: string, source: string) => {
   const file = parse(fileName, source);
   const messages: string[] = [];
   const warnings: string[] = [];
@@ -226,8 +217,17 @@ export const configureVite = (fileName: string, source: string): ViteConfigResul
       warnings.push(change.warning);
     }
   }
-  return { source: file.getFullText(), messages, warnings };
+  return {
+    source: file.getFullText(),
+    /** What was added. */
+    messages,
+    /** What couldn't be checked or added, to do by hand. */
+    warnings,
+  };
 };
+
+/** What `configureVite()` did to a config. */
+export type ViteConfigResult = ReturnType<typeof configureVite>;
 
 /**
  * Adds `tiny()` to the app's Vite config, enables remote functions and `await` in components if they aren't, and

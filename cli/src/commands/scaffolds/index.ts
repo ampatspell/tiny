@@ -103,7 +103,7 @@ const runScaffold = async (list: Scaffolds, name: string) => {
  * Loads the sections an app can scaffold from tiny's repository on GitHub, and adds the one named or picked from them
  * to the app. Without a terminal to ask in, and no name, only shows them all.
  */
-export async function scaffolds(args: string[]) {
+export const scaffolds = async (args: string[]) => {
   const list = await fetchScaffolds();
   const [name] = args;
   if (name === undefined && !process.stdin.isTTY) {
@@ -116,4 +116,4 @@ export async function scaffolds(args: string[]) {
   const chosen = await chooseScaffold(list, name);
   await runScaffold(list, chosen);
   outro(`Scaffolded ${chosen}`);
-}
+};

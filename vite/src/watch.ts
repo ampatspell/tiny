@@ -11,13 +11,13 @@ import { serverHooks } from './mounts/server-hooks.js';
  * Keeps the virtual files in step with the disk while the dev server runs. `remount` registers
  * them again and returns the new mount.
  */
-export function watchFiles(
+export const watchFiles = (
   server: ViteDevServer,
   root: string,
   options: TinyOptions,
   mount: Mount,
   remount: () => Mount | undefined,
-) {
+) => {
   // A root layout, error page or server hooks file created or deleted: drop or provide the
   // virtual one, before SvelteKit handles the event and rescans. Vite has the
   // module at that path cached as it was (virtual or real), so drop that too.
@@ -70,21 +70,21 @@ export function watchFiles(
   server.watcher.on('add', onDistFile);
   server.watcher.on('change', onDistFile);
   server.watcher.on('unlink', onDistFile);
-}
+};
 
 /** How long the backend's `dist` must go unwritten before the app is reloaded. */
 const DIST_SETTLE_MS = 300;
 
 /** Drops every environment's module graph and reloads it, so each module is loaded once again. */
-function reload(server: ViteDevServer) {
+const reload = (server: ViteDevServer) => {
   for (const environment of Object.values(server.environments)) {
     environment.moduleGraph.invalidateAll();
     environment.hot.send({ type: 'full-reload' });
   }
-}
+};
 
 /** Drops the files' modules from every environment's module graph, so they are loaded again. */
-function invalidate(server: ViteDevServer, files: string[]) {
+const invalidate = (server: ViteDevServer, files: string[]) => {
   for (const environment of Object.values(server.environments)) {
     for (const file of files) {
       for (const mod of environment.moduleGraph.getModulesByFile(file) ?? []) {
@@ -92,4 +92,4 @@ function invalidate(server: ViteDevServer, files: string[]) {
       }
     }
   }
-}
+};

@@ -59,7 +59,7 @@ export class Guard extends Model<GuardOptions> {
     return !validate || validate({ url: page.url, user: undefined }) === 'allowed';
   });
 
-  readonly resolution = $derived.by((): GuardResolution => {
+  readonly resolution = $derived.by(() => {
     // A token made for another role doesn't hold back a page anyone may see: nothing on it is for the user's role. The
     // page's own query rejected for the old role does. Once renewed, the page is for the user's role now, whatever
     // error it still has.

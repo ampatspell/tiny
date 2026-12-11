@@ -14,7 +14,7 @@ import type { Plugin } from 'vite';
  * `config()` hook), so its plugins are added here, as Vite would add them for `devtools: { … }`. An app that sets
  * `devtools` itself gets none of these: it sets up the dock, and `svelteDevtools()`, as it likes.
  */
-export async function devtools(): Promise<Plugin[]> {
+export const devtools = async (): Promise<Plugin[]> => {
   const options = { embeddedVisibility: 'passive' } as const;
   const integration = (await DevToolsIntegration({ command: 'serve', devtools: { options } })) as Plugin[];
   const plugins = [...integration, ...svelteDevtools()];
@@ -22,7 +22,7 @@ export async function devtools(): Promise<Plugin[]> {
     onlyWhenServing(plugin);
   }
   return plugins;
-}
+};
 
 /** Keeps the plugin to `vite dev` (on top of its own `apply`), and out of an app that sets `devtools` itself. */
 const onlyWhenServing = (plugin: Plugin) => {

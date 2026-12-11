@@ -7,11 +7,11 @@ import { EXTENSIONS_DIR } from '../constants.js';
 const ID = 'virtual:tiny/validate';
 const RESOLVED_ID = '\0' + ID;
 
-export function resolveValidateModule(id: string) {
+export const resolveValidateModule = (id: string) => {
   return id === ID ? RESOLVED_ID : undefined;
-}
+};
 
-export function loadValidateModule(id: string) {
+export const loadValidateModule = (id: string) => {
   if (id !== RESOLVED_ID) {
     return undefined;
   }
@@ -23,4 +23,4 @@ export function loadValidateModule(id: string) {
     'export const validate = Object.values(modules)[0];',
     '',
   ].join('\n');
-}
+};

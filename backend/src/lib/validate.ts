@@ -120,7 +120,7 @@ const resolve = (roles: ValidateRoles, user: User | undefined): ValidateResoluti
  * under paths without roles, are for anyone.
  * `tiny scaffolds bootstrap` copies the playground's. Without it, `defaultValidate`.
  */
-export function defineValidate(cb: (builders: ValidateBuilders) => void): ValidateFunction {
+export const defineValidate = (cb: (builders: ValidateBuilders) => void): ValidateFunction => {
   // Deepest first, so the first a page is under decides
   const rules = flatten(buildTree(cb), { segments: [], roles: undefined }).sort((a, b) => {
     return b.segments.length - a.segments.length;
@@ -138,7 +138,7 @@ export function defineValidate(cb: (builders: ValidateBuilders) => void): Valida
     const rule = rules.find((rule) => isUnder(segments, rule));
     return resolve(rule?.roles ?? 'anyone', user);
   };
-}
+};
 
 /** Without the app's `src/tiny/validate.ts`: the backend's pages, under `/_admin`, are for admins; the app's for anyone. */
 export const defaultValidate: ValidateFunction = defineValidate(({ path }) => {

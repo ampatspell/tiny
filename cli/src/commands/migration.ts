@@ -9,7 +9,7 @@ import { orExit } from '../prompts.js';
  * Adds an app migration, `src/tiny/migrations/<timestamp>_<description>.ts`: the description
  * from `tiny migration <description>`, or asked for.
  */
-export async function migration(args: string[]) {
+export const migration = async (args: string[]) => {
   let description = args.join(' ');
   if (!description && process.stdin.isTTY) {
     description = orExit(await text({ message: 'Description', placeholder: 'create posts' }));
@@ -19,4 +19,4 @@ export async function migration(args: string[]) {
   }
   const file = await withApp(async (vite) => addMigration(path.join(vite.config.root, MIGRATIONS_DIR), description));
   outro(`Created ${path.relative(process.cwd(), file)}`);
-}
+};

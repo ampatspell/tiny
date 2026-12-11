@@ -6,16 +6,16 @@ import type { Mount } from './index.js';
 const ROUTE_FILE = /^\+(page|layout|error|server)(@[^.]*)?(\.server)?\.(svelte|ts|js)$/;
 
 /** Whether `file` is one of the backend's mirrored route files (under `_admin` or `_public`). */
-export function isMirroredRouteFile(source: string, file: string) {
+export const isMirroredRouteFile = (source: string, file: string) => {
   const [dir] = path.relative(source, file).split(path.sep);
   return (BACKEND_ROUTES as readonly string[]).includes(dir) && ROUTE_FILE.test(path.basename(file));
-}
+};
 
 /**
  * Each of the backend's route files under `_admin` and `_public`, mirrored at the same path under the mount's target
  * as a module that wraps it. Its root layout, error page and page are the standalone app's, and not mirrored.
  */
-export function backendRouteFiles({ source, target }: Mount) {
+export const backendRouteFiles = ({ source, target }: Mount) => {
   const files: Record<string, string> = {};
   const all = BACKEND_ROUTES.flatMap((dir) => {
     const absolute = path.join(source, dir);
@@ -33,7 +33,7 @@ export function backendRouteFiles({ source, target }: Mount) {
       : `export * from ${real};\n`;
   }
   return files;
-}
+};
 
 function* walk(dir: string): Generator<string> {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

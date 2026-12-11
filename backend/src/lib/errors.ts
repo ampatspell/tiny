@@ -39,11 +39,11 @@ declare global {
 }
 
 /** Whether `body`, an error's (e.g. `page.error`), has `code`. */
-export const hasErrorCode = (body: App.Error | null | undefined, code: ErrorCode): boolean => {
+export const hasErrorCode = (body: App.Error | null | undefined, code: ErrorCode) => {
   return body?.code === code;
 };
 
 /** Whether `error`, e.g. a rejected remote function's, is an `HttpError` with `code`. */
-export const isErrorCode = (error: unknown, code: ErrorCode): boolean => {
+export const isErrorCode = (error: unknown, code: ErrorCode) => {
   return isHttpError(error) && hasErrorCode(error.body, code);
 };

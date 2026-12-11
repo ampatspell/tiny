@@ -20,7 +20,7 @@ const files = new Map<string, string>();
 /** Absolute directory path → names of virtual children (files or dirs). */
 const dirs = new Map<string, Set<string>>();
 
-export function setVirtualFiles(entries: Record<string, string>) {
+export const setVirtualFiles = (entries: Record<string, string>) => {
   files.clear();
   dirs.clear();
   for (const [file, contents] of Object.entries(entries)) {
@@ -45,18 +45,18 @@ export function setVirtualFiles(entries: Record<string, string>) {
     }
   }
   install();
-}
+};
 
-export function getVirtualFile(file: string): string | undefined {
+export const getVirtualFile = (file: string): string | undefined => {
   return files.get(file);
-}
+};
 
-export function isVirtualFile(file: string): boolean {
+export const isVirtualFile = (file: string): boolean => {
   return files.has(file);
-}
+};
 
 /** Maps an import specifier to a virtual file, if it is one; its query is kept. */
-export function resolveVirtualFile(id: string, importer: string | undefined, root: string) {
+export const resolveVirtualFile = (id: string, importer: string | undefined, root: string) => {
   const [file] = id.split('?', 1);
   const candidates = file.startsWith('.')
     ? importer
@@ -67,7 +67,7 @@ export function resolveVirtualFile(id: string, importer: string | undefined, roo
       : [];
   const match = candidates.find(isVirtualFile);
   return match && match + id.slice(file.length);
-}
+};
 
 // ---------------------------------------------------------------------------
 
@@ -82,11 +82,11 @@ const real = {
 let installed = false;
 
 /** Whether a path exists on disk (not counting virtual files). */
-export function realExists(p: string) {
+export const realExists = (p: string) => {
   return real.existsSync(p);
-}
+};
 
-function key(p: fs.PathLike): string | undefined {
+const key = (p: fs.PathLike): string | undefined => {
   if (typeof p === 'string') {
     return path.resolve(p);
   }
@@ -94,13 +94,13 @@ function key(p: fs.PathLike): string | undefined {
     return path.resolve(decodeURIComponent(p.pathname));
   }
   return undefined;
-}
+};
 
-function isVirtualDir(p: string) {
+const isVirtualDir = (p: string) => {
   return dirs.has(p) && !realExists(p);
-}
+};
 
-function fakeStats(isDir: boolean, size = 0): fs.Stats {
+const fakeStats = (isDir: boolean, size = 0): fs.Stats => {
   const now = new Date();
   return Object.assign(Object.create(fs.Stats.prototype), {
     dev: 0,
@@ -129,9 +129,9 @@ function fakeStats(isDir: boolean, size = 0): fs.Stats {
     isFIFO: () => false,
     isSocket: () => false,
   });
-}
+};
 
-function fakeDirent(parent: string, name: string) {
+const fakeDirent = (parent: string, name: string) => {
   const isDir = dirs.has(path.join(parent, name));
   return {
     name,
@@ -145,9 +145,9 @@ function fakeDirent(parent: string, name: string) {
     isFIFO: () => false,
     isSocket: () => false,
   } as fs.Dirent;
-}
+};
 
-function install() {
+const install = () => {
   if (installed) {
     return;
   }
@@ -237,4 +237,4 @@ function install() {
 
   // keep `import { readdirSync } from 'node:fs'` named bindings in sync too
   syncBuiltinESMExports();
-}
+};

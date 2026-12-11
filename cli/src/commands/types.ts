@@ -17,13 +17,13 @@ const SERVER_TYPES = '@ampatspell/tiny/database';
  * extends the server's, from `@ampatspell/tiny/database`. `src/tiny/tiny.d.ts` (`tiny scaffolds bootstrap`) registers it, typing
  * `createTiny()`'s `database.db`.
  */
-export async function types() {
+export const types = async () => {
   const out = await withApp(writeAppTypes);
   outro(`Generated ${path.relative(process.cwd(), out)}`);
-}
+};
 
 /** Migrates the app's database and writes its tables' types (`tiny types`); resolves to the file written. */
-export async function writeAppTypes(vite: ViteDevServer) {
+export const writeAppTypes = async (vite: ViteDevServer) => {
   const database = await openAppDatabase(vite);
   let code;
   try {
@@ -35,4 +35,4 @@ export async function writeAppTypes(vite: ViteDevServer) {
   const out = path.join(vite.config.root, DATABASE_FILE);
   fs.writeFileSync(out, code);
   return out;
-}
+};

@@ -2,6 +2,6 @@
 import { sql } from 'kysely';
 
 /** SQLite's `current_timestamp` (UTC `YYYY-MM-DD HH:MM:SS`), e.g. to set `updatedAt`. */
-export function currentTimestamp() {
+export const currentTimestamp = () => {
   return sql<string>`current_timestamp`;
-}
+};

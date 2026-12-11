@@ -15,18 +15,18 @@ export type User = {
   role: Role;
 };
 
-const toUser = ({ id, email, role }: User): User => {
+const toUser = ({ id, email, role }: User) => {
   return { id, email, role };
 };
 
-export const getUserList = query(async (): Promise<User[]> => {
+export const getUserList = query(async () => {
   await assertRole('admin');
   const users = await getUsers().listUsers();
   return users.map(toUser);
 });
 
 /** A user by its id, for its editor. */
-export const getUser = query(v.string(), async (id): Promise<User> => {
+export const getUser = query(v.string(), async (id) => {
   await assertRole('admin');
   const user = await getUsers().getUser(id);
   if (!user) {

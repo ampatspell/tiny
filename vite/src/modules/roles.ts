@@ -4,11 +4,11 @@ import { EXTENSIONS_DIR } from '../constants.js';
 const ID = 'virtual:tiny/roles';
 const RESOLVED_ID = '\0' + ID;
 
-export function resolveRolesModule(id: string) {
+export const resolveRolesModule = (id: string) => {
   return id === ID ? RESOLVED_ID : undefined;
-}
+};
 
-export function loadRolesModule(id: string) {
+export const loadRolesModule = (id: string) => {
   if (id !== RESOLVED_ID) {
     return undefined;
   }
@@ -20,4 +20,4 @@ export function loadRolesModule(id: string) {
     'export const roles = Object.values(modules)[0]?.roles;',
     '',
   ].join('\n');
-}
+};

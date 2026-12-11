@@ -8,11 +8,11 @@ import type { ResolvedOptions } from '../options.js';
 const ID = 'virtual:tiny/server';
 const RESOLVED_ID = '\0' + ID;
 
-export function resolveServerModule(id: string) {
+export const resolveServerModule = (id: string) => {
   return id === ID ? RESOLVED_ID : undefined;
-}
+};
 
-export function loadServerModule(id: string, options: ResolvedOptions) {
+export const loadServerModule = (id: string, options: ResolvedOptions) => {
   if (id !== RESOLVED_ID) {
     return undefined;
   }
@@ -31,4 +31,4 @@ export function loadServerModule(id: string, options: ResolvedOptions) {
     `export const logging = ${JSON.stringify(options.logging ?? false)};`,
     '',
   ].join('\n');
-}
+};

@@ -16,7 +16,7 @@ const toDescriptors = <T>(arg: SortDescriptors<T>) => {
   return [arg];
 };
 
-export function sortedBy<T>(arr: T[], _descriptors: SortDescriptors<T> | undefined): T[] {
+export const sortedBy = <T>(arr: T[], _descriptors: SortDescriptors<T> | undefined): T[] => {
   if (!_descriptors) {
     return arr;
   }
@@ -45,21 +45,21 @@ export function sortedBy<T>(arr: T[], _descriptors: SortDescriptors<T> | undefin
     }
     return 0;
   });
-}
+};
 
-export function isTruthy<T>(value?: T | undefined | null | false): value is T {
+export const isTruthy = <T>(value?: T | undefined | null | false): value is T => {
   return !!value;
-}
+};
 
-export function firstObject<T>(arr: readonly T[]): T | undefined {
+export const firstObject = <T>(arr: readonly T[]): T | undefined => {
   return arr && arr[0];
-}
+};
 
-export function lastObject<T>(arr: readonly T[]): T | undefined {
+export const lastObject = <T>(arr: readonly T[]): T | undefined => {
   return arr[arr.length - 1];
-}
+};
 
-export function nextObject<T>(array: readonly T[], item: T, wrap: boolean = false) {
+export const nextObject = <T>(array: readonly T[], item: T, wrap: boolean = false) => {
   const idx = array.indexOf(item);
   if (idx === -1) {
     return;
@@ -67,7 +67,7 @@ export function nextObject<T>(array: readonly T[], item: T, wrap: boolean = fals
     return array[0];
   }
   return array[idx + 1];
-}
+};
 
 export const prevObject = <T>(array: readonly T[], object: T, wrap: boolean = false) => {
   const idx = array.indexOf(object);

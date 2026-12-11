@@ -20,17 +20,17 @@ const signingIn = async (code: ErrorCode, cb: () => Promise<unknown>) => {
 };
 
 /** Signs in, and tells the app's other tabs: `false` if the email or password is not valid. */
-export const signIn = async (credentials: Credentials): Promise<boolean> => {
+export const signIn = async (credentials: Credentials) => {
   return signingIn(ErrorCode.invalidCredentials, () => signInCommand(credentials));
 };
 
 /** Signs up, as a `visitor` (an `admin` if they are the first), and tells the app's other tabs: `false` if the email is used. */
-export const signUp = async (credentials: Credentials): Promise<boolean> => {
+export const signUp = async (credentials: Credentials) => {
   return signingIn(ErrorCode.emailTaken, () => signUpCommand(credentials));
 };
 
 /** Signs out, and tells the app's other tabs. */
-export const signOut = async (): Promise<void> => {
+export const signOut = async () => {
   await signOutCommand();
   useBroadcastChannel().notifyTokenDidChange();
 };

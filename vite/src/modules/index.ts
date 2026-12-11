@@ -16,7 +16,7 @@ import { loadValidateModule, resolveValidateModule } from './validate.js';
 import type { ResolvedOptions } from '../options.js';
 
 /** The id of one of the virtual modules, if `id` imports one. */
-export function resolveVirtualModule(id: string) {
+export const resolveVirtualModule = (id: string) => {
   return (
     resolveBackendModule(id) ??
     resolveThumbnailsModule(id) ??
@@ -25,10 +25,10 @@ export function resolveVirtualModule(id: string) {
     resolveValidateModule(id) ??
     resolveServerModule(id)
   );
-}
+};
 
 /** The code of one of the virtual modules, if `id` is one. */
-export function loadVirtualModule(id: string, options: ResolvedOptions) {
+export const loadVirtualModule = (id: string, options: ResolvedOptions) => {
   return (
     loadBackendModule(id, options) ??
     loadThumbnailsModule(id) ??
@@ -37,4 +37,4 @@ export function loadVirtualModule(id: string, options: ResolvedOptions) {
     loadValidateModule(id) ??
     loadServerModule(id, options)
   );
-}
+};

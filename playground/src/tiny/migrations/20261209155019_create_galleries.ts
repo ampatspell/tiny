@@ -1,6 +1,6 @@
 import type { Kysely } from 'kysely';
 
-export async function up(db: Kysely<unknown>) {
+export const up = async (db: Kysely<unknown>) => {
   await db.schema
     .createTable('galleries')
     .addColumn('id', 'text', (column) => column.primaryKey().notNull())
@@ -16,4 +16,4 @@ export async function up(db: Kysely<unknown>) {
     .addColumn('position', 'integer', (column) => column.notNull())
     .addColumn('file_id', 'text', (column) => column.notNull().references('files.id').onDelete('cascade'))
     .execute();
-}
+};

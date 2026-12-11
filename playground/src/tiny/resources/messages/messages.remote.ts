@@ -57,7 +57,7 @@ const getMessageRow = async () => {
 export type Messages = NonNullable<Awaited<ReturnType<typeof getMessageRow>>>;
 
 /** The site's messages, inserted with their defaults the first time. */
-export const getMessage = query(async (): Promise<Messages> => {
+export const getMessage = query(async () => {
   let messages = await getMessageRow();
   if (!messages) {
     await insertDefaults();

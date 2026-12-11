@@ -15,14 +15,14 @@ export const readAppFile = (root: string, file: string) => {
   return fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : undefined;
 };
 
-export interface WriteOptions {
+export type WriteOptions = {
   /** How an existing file's change is logged. @default 'Updated' */
   updated?: string;
   /** Said after the file's name in the log, e.g. `: registers galleries`. */
   note?: string;
   /** Log it. @default true */
   log?: boolean;
-}
+};
 
 /** Writes the app's `file`, with its folders, and logs it as created or `updated`. */
 export const writeAppFile = (
@@ -46,12 +46,12 @@ export const keptAppFile = (file: string, note = '') => {
 };
 
 /** What tiny reads of and adds to the app's `package.json`; the rest is kept. */
-export interface PackageJson {
+export type PackageJson = {
   imports?: Record<string, string>;
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
   [key: string]: unknown;
-}
+};
 
 /** The app's `package.json`. */
 export const readPackage = (root: string) => {

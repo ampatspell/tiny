@@ -21,7 +21,7 @@ const TOP_LEVEL_ONLY = new Set(['SvelteHead', 'SvelteWindow', 'SvelteBody', 'Sve
 /** The wrapper's local name: unlikely to clash with the layout's own, uppercase to be a component. */
 const WRAPPER = 'TinyLayoutWrapper__';
 
-export function wrapLayout(code: string, filename: string, wrapperModule: string) {
+export const wrapLayout = (code: string, filename: string, wrapperModule: string) => {
   const ast = parseMarkup(code, filename);
   const s = new MagicString(code);
 
@@ -34,23 +34,23 @@ export function wrapLayout(code: string, filename: string, wrapperModule: string
     code: s.toString(),
     map: s.generateMap({ hires: true, source: filename, includeContent: true }),
   };
-}
+};
 
 /**
  * Parses the component. Only its markup and script tags matter here, so `<style>`
  * contents are blanked out first (offsets kept): they may be SCSS, which the parser
  * can't read.
  */
-function parseMarkup(code: string, filename: string) {
+const parseMarkup = (code: string, filename: string) => {
   const blankStyles = code.replace(
     /(<style\b[^>]*>)([\s\S]*?)(<\/style>)/g,
     (_, open: string, css: string, close: string) => open + css.replace(/[^\n]/g, ' ') + close,
   );
   return parse(blankStyles, { modern: true, filename });
-}
+};
 
 /** Wraps the top-level nodes in the wrapper. Returns false if there is nothing to wrap. */
-function wrapMarkup(s: MagicString, nodes: Node[]) {
+const wrapMarkup = (s: MagicString, nodes: Node[]) => {
   const isBlank = (node: Node) => {
     return node.type === 'Text' && !node.data?.trim();
   };
@@ -73,14 +73,14 @@ function wrapMarkup(s: MagicString, nodes: Node[]) {
   s.prependRight(start, `<${WRAPPER}>`);
   s.appendLeft(end, `</${WRAPPER}>`);
   return true;
-}
+};
 
 /** Adds the import to the instance `<script>`, or adds such a script. */
-function addImport(s: MagicString, code: string, instance: { start: number } | null, line: string) {
+const addImport = (s: MagicString, code: string, instance: { start: number } | null, line: string) => {
   if (instance) {
     const afterOpeningTag = code.indexOf('>', instance.start) + 1;
     s.appendLeft(afterOpeningTag, `\n  ${line}`);
   } else {
     s.prepend(`<script>\n  ${line}\n</script>\n\n`);
   }
-}
+};

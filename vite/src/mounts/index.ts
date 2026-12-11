@@ -10,20 +10,20 @@ import { serverHooksFile } from './server-hooks.js';
 import { setVirtualFiles } from '../routes.js';
 
 /** Where the backend's routes come from and where they are mirrored to. */
-export interface Mount {
+export type Mount = {
   /** The backend package's directory. */
   pkg: string;
   /** The backend's own `src/routes`. */
   source: string;
   /** The app's routes directory: the backend's `_admin` and `_public` are mirrored into it. */
   target: string;
-}
+};
 
 /** The backend package's directory (real path), resolved from the host app. */
-export function backendPackageDir(root: string) {
+export const backendPackageDir = (root: string) => {
   const require = createRequire(path.join(root, 'package.json'));
   return path.dirname(require.resolve(`${BACKEND_PACKAGE}/package.json`));
-}
+};
 
 /**
  * Registers the app's virtual files:
@@ -34,7 +34,7 @@ export function backendPackageDir(root: string) {
  * - a root `+layout.svelte`, `+error.svelte` and `src/hooks.server.ts`, where the app has none
  *   of its own.
  */
-export function registerVirtualFiles(root: string, options: TinyOptions) {
+export const registerVirtualFiles = (root: string, options: TinyOptions) => {
   if (!options.backend) {
     setVirtualFiles({});
     return undefined;
@@ -54,7 +54,7 @@ export function registerVirtualFiles(root: string, options: TinyOptions) {
     ...serverHooksFile(root),
   });
   return mount;
-}
+};
 
 /**
  * The backend's `#lib/…` import from one of its routes, as a file in its `dist`, if there is one.
@@ -63,19 +63,19 @@ export function registerVirtualFiles(root: string, options: TinyOptions) {
  * app imports `@ampatspell/tiny/…` from `dist`. Two copies of a module mean two of each context
  * (e.g. floaters set by `tiny.svelte`), so embedded routes use `dist` too.
  */
-export function resolveBackendLib(mount: Mount, id: string, importer: string | undefined) {
+export const resolveBackendLib = (mount: Mount, id: string, importer: string | undefined) => {
   if (!id.startsWith(LIB_PREFIX) || !importer?.split('?', 1)[0].startsWith(mount.source + path.sep)) {
     return undefined;
   }
   const file = path.join(mount.pkg, 'dist', id.slice(LIB_PREFIX.length));
   return fs.existsSync(file) ? file : undefined;
-}
+};
 
 /**
  * Vite's version query (`?v=…`) of a resolved id, or `''`. Vite adds it to the backend's files when the package is in
  * `node_modules`, and relative imports inherit it: a file imported with it and without is two modules.
  */
-export function versionQuery(id: string | undefined) {
+export const versionQuery = (id: string | undefined) => {
   const match = id?.match(/[?&](v=[\w-]+)/);
   return match ? `?${match[1]}` : '';
-}
+};

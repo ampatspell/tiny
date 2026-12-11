@@ -1,11 +1,11 @@
 // Server-side core of tiny: database (Kysely), files, users, …
 import { readFileSync } from 'node:fs';
-import { createAuth, type AuthService } from './auth/index.js';
-import { openDatabase, type DatabaseService, type DB, type Migration } from './database/index.js';
+import { createAuth } from './auth/index.js';
+import { openDatabase, type DB, type Migration } from './database/index.js';
 import { createFiles, type FileThumbnails, type FilesService } from './files/index.js';
 import { resolveLogging, type LoggingOption } from './log.js';
-import { repeat } from './repeat.js';
-import { createUsers, type UsersService } from './users/index.js';
+import { repeat } from './utils.js';
+import { createUsers } from './users/index.js';
 
 export {
   createAuth,
@@ -45,7 +45,7 @@ export {
   type ThumbnailsResult,
   type WithFile,
 } from './files/index.js';
-export { createId } from './id.js';
+export { createId } from './utils.js';
 
 /** This package's version, from its `package.json` (next to `dist`). */
 export const version = (
@@ -70,7 +70,7 @@ export {
   type UsersService,
 } from './users/index.js';
 
-export interface TinyServerOptions {
+export type TinyServerOptions = {
   /** Absolute path of the directory with the database and files (e.g. `<app>/.tiny`). */
   directory: string;
   /** The app's migrations, keyed by name. Run together with the server's own. */
@@ -86,28 +86,13 @@ export interface TinyServerOptions {
    * `{ database, files }` for some. @default false
    */
   logging?: LoggingOption;
-}
-
-/**
- * `T`: the database's tables' types, the server's (`DB`) or an app's that extend them. `R`: the app's roles,
- * `options.roles`.
- */
-export interface TinyServer<T extends DB = DB, R extends string = string> {
-  /** The database (`database.db` is Kysely), migrated. */
-  database: DatabaseService<T>;
-  /** Files. */
-  files: FilesService;
-  /** Adds, finds, changes and authenticates users. */
-  users: UsersService<R>;
-  /** Signs users up, in and out, as JWTs. */
-  auth: AuthService<R>;
-}
+};
 
 /** How often files nothing has, and folders with no file, are deleted. */
 const TIDY_EVERY_MINUTES = 60;
 
 /** Deletes the files nothing has, then the folders with no file; logs what it deleted, or that it failed. */
-async function tidyFiles(files: FilesService) {
+const tidyFiles = async (files: FilesService) => {
   try {
     const collected = await files.collect();
     const swept = await files.sweep();
@@ -120,10 +105,10 @@ async function tidyFiles(files: FilesService) {
   } catch (error) {
     console.error('[tiny] Deleting unused files failed', error);
   }
-}
+};
 
 /** Makes the images' missing thumbnails and deletes the ones no longer defined; logs what it did, or that it failed. */
-async function updateThumbnails(files: FilesService) {
+const updateThumbnails = async (files: FilesService) => {
   try {
     const { made, deleted } = await files.thumbnails();
     if (made.length > 0) {
@@ -135,15 +120,13 @@ async function updateThumbnails(files: FilesService) {
   } catch (error) {
     console.error('[tiny] Updating thumbnails failed', error);
   }
-}
+};
 
 /**
  * Opens the database in `directory` (creating it if needed) and runs all pending migrations.
  * Rejects if a migration fails.
  */
-export async function createTinyServer<T extends DB = DB, R extends string = string>(
-  options: TinyServerOptions,
-): Promise<TinyServer<T, R>> {
+export const createTinyServer = async <T extends DB = DB, R extends string = string>(options: TinyServerOptions) => {
   const logging = resolveLogging(options.logging);
   const database = await openDatabase<T>({ ...options, logging: logging.database });
   const files = createFiles(database, { ...options, logging: logging.files });
@@ -154,9 +137,21 @@ export async function createTinyServer<T extends DB = DB, R extends string = str
   // `R` names `options.roles`
   const users = createUsers<T, R>(database, { roles: options.roles as readonly R[] | undefined });
   return {
+    /** The database (`database.db` is Kysely), migrated. */
     database,
+    /** Files. */
     files,
+    /** Adds, finds, changes and authenticates users. */
     users,
+    /** Signs users up, in and out, as JWTs. */
     auth: createAuth(users, options),
   };
-}
+};
+
+/**
+ * `T`: the database's tables' types, the server's (`DB`) or an app's that extend them. `R`: the app's roles,
+ * `options.roles`.
+ */
+export type TinyServer<T extends DB = DB, R extends string = string> = Awaited<
+  ReturnType<typeof createTinyServer<T, R>>
+>;

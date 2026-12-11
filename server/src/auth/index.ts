@@ -6,9 +6,9 @@ import path from 'node:path';
 import type { AddUserOptions, User, UsersService } from '../users/index.js';
 
 /** The signing secret's file in `directory`. */
-export function secretFile(directory: string) {
+export const secretFile = (directory: string) => {
   return path.join(directory, 'secret');
-}
+};
 
 const ALGORITHM = 'HS256';
 const SECRET_LENGTH = 32;
@@ -17,21 +17,21 @@ const ISSUER = 'tiny';
 /** How long a token is valid. */
 const EXPIRES_IN_DAYS = 30;
 
-export interface AuthOptions {
+export type AuthOptions = {
   /**
    * Absolute path of the directory with the signing secret (e.g. `<app>/.tiny`): its `secret` file, created with a
    * random one if there is none.
    */
   directory: string;
-}
+};
 
-export interface SignInOptions {
+export type SignInOptions = {
   email: string;
   password: string;
-}
+};
 
 /** A signed-in user and their token. `R`: the app's roles. */
-export interface Session<R extends string = string> {
+export type Session<R extends string = string> = {
   user: User<R>;
   /**
    * The JWT: the user's id as its `sub` and their role as its `role`, as they were when it was made. `verify` reads the
@@ -40,45 +40,17 @@ export interface Session<R extends string = string> {
   token: string;
   /** When `token` stops being valid. */
   expires: Date;
-}
+};
 
 /** A valid token's user, as they are now, and the role it was made with. `R`: the app's roles. */
-export interface VerifiedToken<R extends string = string> {
+export type VerifiedToken<R extends string = string> = {
   user: User<R>;
   /** The role the token was made with: `user`'s then, which may not be theirs now. */
   role: string | undefined;
-}
-
-/** `R`: the app's roles. */
-export interface AuthService<R extends string = string> {
-  /**
-   * Adds a user and signs them in: the first one an `admin`, as the users service's `addUser`. Rejects as
-   * `addUser`.
-   */
-  signUp(options: AddUserOptions<R>): Promise<Session<R>>;
-  /** Signs a user in, if `password` is theirs; else `undefined`. */
-  signIn(options: SignInOptions): Promise<Session<R> | undefined>;
-  /**
-   * Signs out of `token`. Tokens aren't stored, so this does nothing yet: forgetting the token (clearing its cookie)
-   * signs out.
-   */
-  signOut(token: string): Promise<void>;
-  /** The user `token` is for, if it is valid and they still exist; else `undefined`. */
-  verify(token: string): Promise<User<R> | undefined>;
-  /**
-   * As `verify`, with the role `token` was made with too (`undefined` for a token made without one), which may no
-   * longer be the user's.
-   */
-  verifyToken(token: string): Promise<VerifiedToken<R> | undefined>;
-  /**
-   * Signs the user `token` is for in again: a new token, valid from now, if `token` is valid and they still exist;
-   * else `undefined`.
-   */
-  renew(token: string): Promise<Session<R> | undefined>;
-}
+};
 
 /** The secret in `directory`'s `secret` file, written with a random one first if there is none. */
-function readSecret(directory: string) {
+const readSecret = (directory: string) => {
   const file = secretFile(directory);
   try {
     // Only if there is none: another process may have just written it
@@ -90,10 +62,10 @@ function readSecret(directory: string) {
     }
   }
   return Buffer.from(fs.readFileSync(file, 'utf8').trim(), 'base64');
-}
+};
 
 /** The auth service, over the users service. */
-export function createAuth<R extends string>(users: UsersService<R>, options: AuthOptions): AuthService<R> {
+export const createAuth = <R extends string>(users: UsersService<R>, options: AuthOptions) => {
   const secret = readSecret(options.directory);
 
   const createSession = async (user: User<R>): Promise<Session<R>> => {
@@ -132,34 +104,64 @@ export function createAuth<R extends string>(users: UsersService<R>, options: Au
     return verified?.user;
   };
 
+  const signUp = async (options: AddUserOptions<R>) => {
+    const user = await users.addUser(options);
+    return createSession(user);
+  };
+
+  const signIn = async ({ email, password }: SignInOptions) => {
+    const user = await users.authenticate(email, password);
+    if (!user) {
+      return undefined;
+    }
+    return createSession(user);
+  };
+
+  const signOut = async (token: string) => {
+    void token;
+    // Nothing stored to forget yet
+  };
+
+  const renew = async (token: string) => {
+    const user = await verify(token);
+    if (!user) {
+      return undefined;
+    }
+    return createSession(user);
+  };
+
   return {
-    async signUp(options) {
-      const user = await users.addUser(options);
-      return createSession(user);
-    },
+    /**
+     * Adds a user and signs them in: the first one an `admin`, as the users service's `addUser`. Rejects as
+     * `addUser`.
+     */
+    signUp,
 
-    async signIn({ email, password }) {
-      const user = await users.authenticate(email, password);
-      if (!user) {
-        return undefined;
-      }
-      return createSession(user);
-    },
+    /** Signs a user in, if `password` is theirs; else `undefined`. */
+    signIn,
 
-    async signOut() {
-      // Nothing stored to forget yet
-    },
+    /**
+     * Signs out of `token`. Tokens aren't stored, so this does nothing yet: forgetting the token (clearing its cookie)
+     * signs out.
+     */
+    signOut,
 
+    /** The user `token` is for, if it is valid and they still exist; else `undefined`. */
     verify,
 
+    /**
+     * As `verify`, with the role `token` was made with too (`undefined` for a token made without one), which may no
+     * longer be the user's.
+     */
     verifyToken,
 
-    async renew(token) {
-      const user = await verify(token);
-      if (!user) {
-        return undefined;
-      }
-      return createSession(user);
-    },
+    /**
+     * Signs the user `token` is for in again: a new token, valid from now, if `token` is valid and they still exist;
+     * else `undefined`.
+     */
+    renew,
   };
-}
+};
+
+/** `R`: the app's roles. */
+export type AuthService<R extends string = string> = ReturnType<typeof createAuth<R>>;

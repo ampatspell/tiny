@@ -3,30 +3,30 @@ import type { LogEvent } from 'kysely';
 import { styleText } from 'node:util';
 
 /** What the server logs as it happens. */
-export interface Logging {
+export type Logging = {
   /** Each query: its SQL with its parameters, how long it took, and its error if it failed. */
   database?: boolean;
   /** Each file saved, read, deleted and swept. */
   files?: boolean;
-}
+};
 
 /** `true` logs everything, `false` nothing. */
 export type LoggingOption = boolean | Logging;
 
 /** `option` with each scope `true` or `false`. */
-export function resolveLogging(option: LoggingOption = false): Required<Logging> {
+export const resolveLogging = (option: LoggingOption = false): Required<Logging> => {
   if (typeof option === 'boolean') {
     return { database: option, files: option };
   }
   return { database: option.database ?? false, files: option.files ?? false };
-}
+};
 
 type Color = Parameters<typeof styleText>[0];
 
 /** `text` in `color`, if the console shows colors (not with `NO_COLOR`, or piped). */
-export function paint(color: Color, text: string) {
+export const paint = (color: Color, text: string) => {
   return styleText(color, text, { stream: process.stdout });
-}
+};
 
 /** Writes a line of `scope`: `[tiny] files  saved …`. */
 export type Log = (message: string) => void;
@@ -34,7 +34,7 @@ export type Log = (message: string) => void;
 const SCOPE_WIDTH = 5;
 
 /** A log for `scope`, in `color`; one that writes nothing unless `enabled`. */
-export function createLog(scope: string, color: Color, enabled: boolean): Log {
+export const createLog = (scope: string, color: Color, enabled: boolean): Log => {
   if (!enabled) {
     return () => {};
   }
@@ -42,10 +42,10 @@ export function createLog(scope: string, color: Color, enabled: boolean): Log {
   return (message) => {
     console.log(`${prefix} ${message}`);
   };
-}
+};
 
 /** `bytes` for people: `512 B`, `34.2 KB`, `2.4 MB`. */
-export function formatSize(bytes: number) {
+export const formatSize = (bytes: number) => {
   const units = ['B', 'KB', 'MB', 'GB'];
   let size = bytes;
   let unit = 0;
@@ -54,7 +54,7 @@ export function formatSize(bytes: number) {
     unit++;
   }
   return unit === 0 ? `${size} ${units[unit]}` : `${size.toFixed(1)} ${units[unit]}`;
-}
+};
 
 /** Durations from this long are yellow, … */
 const SLOW = 10;
@@ -62,7 +62,7 @@ const SLOW = 10;
 const VERY_SLOW = 100;
 
 /** `milliseconds`, right-aligned, colored by how slow it is. */
-export function formatDuration(milliseconds: number) {
+export const formatDuration = (milliseconds: number) => {
   const text = `${milliseconds.toFixed(1)}ms`.padStart(7);
   if (milliseconds >= VERY_SLOW) {
     return paint('red', text);
@@ -71,13 +71,13 @@ export function formatDuration(milliseconds: number) {
     return paint('yellow', text);
   }
   return paint('dim', text);
-}
+};
 
 /** Longer strings are cut short. */
 const MAX_STRING = 80;
 
 /** A query's parameter as SQL would show it: `'text'`, `42`, `null`, `<blob 2.4 MB>`. */
-function formatParameter(value: unknown): string {
+const formatParameter = (value: unknown) => {
   if (value === null || value === undefined) {
     return 'null';
   }
@@ -92,18 +92,18 @@ function formatParameter(value: unknown): string {
     return String(value);
   }
   return JSON.stringify(value) ?? String(value);
-}
+};
 
 /** `in (…)` lists longer than this show only their first few values. */
 const MAX_LIST = 5;
 
 /** `values`, comma-separated: the first few of a long list, then how many more. */
-function formatList(values: string[]) {
+const formatList = (values: string[]) => {
   if (values.length <= MAX_LIST) {
     return values.join(', ');
   }
   return `${values.slice(0, MAX_LIST - 1).join(', ')}, ${paint('dim', `… ${values.length - (MAX_LIST - 1)} more`)}`;
-}
+};
 
 /** An `in` list of placeholders, ` in (?, ?, ?)`, or one placeholder. */
 const PLACEHOLDERS = / in \(\?(?:, \?)*\)|\?/g;
@@ -112,7 +112,7 @@ const PLACEHOLDERS = / in \(\?(?:, \?)*\)|\?/g;
  * `sql` with its `parameters` in place of its `?`s, and long `in (…)` lists shortened; after it if they don't match
  * (e.g. a `?` in a string).
  */
-function formatQuery(sql: string, parameters: readonly unknown[]) {
+const formatQuery = (sql: string, parameters: readonly unknown[]) => {
   const values = parameters.map((parameter) => {
     return paint('green', formatParameter(parameter));
   });
@@ -126,10 +126,10 @@ function formatQuery(sql: string, parameters: readonly unknown[]) {
     next += count;
     return placeholders === '?' ? list[0] : ` in (${formatList(list)})`;
   });
-}
+};
 
 /** Kysely's `log`: each query, or its error, to `log`. */
-export function createQueryLogger(log: Log) {
+export const createQueryLogger = (log: Log) => {
   return (event: LogEvent) => {
     const query = formatQuery(event.query.sql, event.query.parameters);
     const duration = formatDuration(event.queryDurationMillis);
@@ -140,4 +140,4 @@ export function createQueryLogger(log: Log) {
       log(`${duration}   ${query}`);
     }
   };
-}
+};

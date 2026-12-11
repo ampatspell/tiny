@@ -77,7 +77,7 @@ declare global {
   }
 }
 
-export interface Tiny {
+export type Tiny = {
   /**
    * The backend's server hook: puts the database, files, users and auth services on `event.locals.database`,
    * `event.locals.files`, `event.locals.users` and `event.locals.auth`. Compose
@@ -97,7 +97,7 @@ export interface Tiny {
   users: UsersService;
   /** Signs users up, in and out, as JWTs: a remote `command` keeps the token, in a cookie. */
   auth: AuthService;
-}
+};
 
 /**
  * The app's database (Kysely, typed with its tables), for the request being handled: call it in a remote function, a
@@ -139,14 +139,14 @@ let tiny: Promise<Tiny> | undefined;
  * Requests have the database as `event.locals.database` (`locals.database` in a `load` or
  * action); elsewhere on the server, `const { database } = await createTiny()`.
  */
-export function createTiny(): Promise<Tiny> {
+export const createTiny = (): Promise<Tiny> => {
   tiny ??= open().catch((error: unknown) => {
     // Let a later call try again (e.g. after a failed migration is fixed)
     tiny = undefined;
     throw error;
   });
   return tiny;
-}
+};
 
 type Color = Parameters<typeof styleText>[0];
 
@@ -171,9 +171,10 @@ const logIntro = (milliseconds: number, directory: string) => {
     ['Local', directory],
   ];
   const width = Math.max(...rows.map(([label]) => label.length)) + 1;
+  const elapsed = paint('bold', String(Math.round(milliseconds)));
   const lines = [
     '',
-    `  ${paint(['bold', 'green'], 'TINY')}  ${paint('dim', 'ready in')} ${paint('bold', String(Math.round(milliseconds)))} ${paint('dim', 'ms')}`,
+    `  ${paint(['bold', 'green'], 'TINY')}  ${paint('dim', 'ready in')} ${elapsed} ${paint('dim', 'ms')}`,
     '',
     ...rows.map(([label, value]) => {
       return `  ${paint('green', '➜')}  ${paint('bold', `${label}:`.padEnd(width))} ${paint('cyan', value)}`;
@@ -183,7 +184,7 @@ const logIntro = (milliseconds: number, directory: string) => {
   console.log(lines.join('\n'));
 };
 
-async function open(): Promise<Tiny> {
+const open = async (): Promise<Tiny> => {
   const started = performance.now();
   // The app's root in dev (Vite's root), wherever `node build` runs in production
   const directory = path.resolve('.tiny');
@@ -225,4 +226,4 @@ async function open(): Promise<Tiny> {
   };
 
   return { handle, handleError, database, files, users, auth };
-}
+};

@@ -1,7 +1,7 @@
 import { sql, type Kysely, type Selectable, type Updateable } from 'kysely';
 import { currentTimestamp, type DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
-import { createId } from '../id.js';
+import { createId } from '../utils.js';
 import { hashPassword, verifyPassword } from './password.js';
 
 export { hashPassword, verifyPassword };
@@ -16,31 +16,31 @@ export const defaultRoles = [DEFAULT_ROLE, 'admin'] as const;
 export type DefaultRole = (typeof defaultRoles)[number];
 
 /** A user, without the password hash. `R`: their role, one of the app's. */
-export interface User<R extends string = string> {
+export type User<R extends string = string> = {
   id: string;
   email: string;
   role: R;
   createdAt: string;
   updatedAt: string;
-}
+};
 
-export interface AddUserOptions<R extends string = string> {
+export type AddUserOptions<R extends string = string> = {
   email: string;
   password: string;
   /** @default 'visitor' */
   role?: R;
-}
+};
 
-export interface UpdateUserOptions<R extends string = string> {
+export type UpdateUserOptions<R extends string = string> = {
   email?: string;
   password?: string;
   role?: R;
-}
+};
 
-export interface UsersOptions<R extends string = string> {
+export type UsersOptions<R extends string = string> = {
   /** All roles a user can have: `defaultRoles` and the app's own. @default defaultRoles */
   roles?: readonly R[];
-}
+};
 
 /** Thrown when an email is already used by another user (regardless of case). */
 export class EmailTakenError extends Error {
@@ -50,63 +50,30 @@ export class EmailTakenError extends Error {
   }
 }
 
-/** `R`: the app's roles. */
-export interface UsersService<R extends string = string> {
-  /** All roles a user can have. */
-  roles: readonly R[];
-  /** Whether `value` is one of `roles`. */
-  isRole(value: unknown): value is R;
-  /**
-   * Adds a user: the first one an `admin`, whatever their `role`. Rejects with `EmailTakenError` if the email is used,
-   * and if the role isn't one of `roles`.
-   */
-  addUser(options: AddUserOptions<R>): Promise<User<R>>;
-  /** The user with `id`, if any. */
-  getUser(id: string): Promise<User<R> | undefined>;
-  /** The user with `email` (regardless of case), if any. */
-  getUserByEmail(email: string): Promise<User<R> | undefined>;
-  /** All users, oldest first. */
-  listUsers(): Promise<User<R>[]>;
-  /**
-   * Changes a user's email, password or role. Resolves to the user, or `undefined` if there is none. Rejects as
-   * `addUser`.
-   */
-  updateUser(id: string, options: UpdateUserOptions<R>): Promise<User<R> | undefined>;
-  /** Deletes a user. Resolves to whether there was one. */
-  deleteUser(id: string): Promise<boolean>;
-  /** The user with `email` if `password` is theirs, else `undefined`. */
-  authenticate(email: string, password: string): Promise<User<R> | undefined>;
-  /**
-   * Calls `listener` with a user's id after they are changed (`updateUser`) or deleted (`deleteUser`), in this process.
-   * Returns a function that stops calling it.
-   */
-  onDidChange(listener: (id: string) => void): () => void;
-}
-
 const columns = ['id', 'email', 'role', 'createdAt', 'updatedAt'] as const;
 
 type UserRow = Pick<Selectable<DB['users']>, (typeof columns)[number]>;
 
-function normalizeEmail(email: string) {
+const normalizeEmail = (email: string) => {
   const normalized = email.trim();
   if (!normalized) {
     throw new Error('[tiny] Email is required');
   }
   return normalized;
-}
+};
 
-function checkPassword(password: string) {
+const checkPassword = (password: string) => {
   if (!password) {
     throw new Error('[tiny] Password is required');
   }
   return password;
-}
+};
 
 /** The users service, over the database service (migrated: the server's `users` table). */
-export function createUsers<T extends DB, R extends string = string>(
+export const createUsers = <T extends DB, R extends string = string>(
   database: DatabaseService<T>,
   options: UsersOptions<R> = {},
-): UsersService<R> {
+) => {
   // Without the app's roles, `R` is its default: any string
   const roles = options.roles ?? (defaultRoles as readonly string[] as readonly R[]);
   for (const role of defaultRoles) {
@@ -165,98 +132,134 @@ export function createUsers<T extends DB, R extends string = string>(
     }
   };
 
+  const addUser = async (options: AddUserOptions<R>) => {
+    const email = normalizeEmail(options.email);
+    const passwordHash = await hashPassword(checkPassword(options.password));
+    const role = options.role === undefined ? DEFAULT_ROLE : checkRole(options.role);
+    // The first user is an admin. One statement, so another user can't be added between checking for users and
+    // adding this one
+    const value = sql<string>`(case when exists (select 1 from users) then ${role} else 'admin' end)`;
+    const row = await withEmailTaken(email, () =>
+      db
+        .insertInto('users')
+        .values({ id: createId(), email, passwordHash, role: value })
+        .returning(columns)
+        .executeTakeFirstOrThrow(),
+    );
+    return toUser(row);
+  };
+
+  const getUserByEmail = async (email: string) => {
+    // `email` is `collate nocase`, so this matches regardless of case
+    const row = await db.selectFrom('users').select(columns).where('email', '=', email.trim()).executeTakeFirst();
+    return row && toUser(row);
+  };
+
+  const listUsers = async () => {
+    const rows = await db.selectFrom('users').select(columns).orderBy('createdAt').orderBy('id').execute();
+    return rows.map(toUser);
+  };
+
+  const updateUser = async (id: string, options: UpdateUserOptions<R>) => {
+    const values: Pick<Updateable<DB['users']>, 'email' | 'passwordHash' | 'role'> = {};
+    if (options.email !== undefined) {
+      values.email = normalizeEmail(options.email);
+    }
+    if (options.password !== undefined) {
+      values.passwordHash = await hashPassword(checkPassword(options.password));
+    }
+    if (options.role !== undefined) {
+      values.role = checkRole(options.role);
+    }
+    if (!values.email && !values.passwordHash && !values.role) {
+      return getUser(id);
+    }
+
+    const row = await withEmailTaken(values.email ?? '', () =>
+      db
+        .updateTable('users')
+        .set({ ...values, updatedAt: currentTimestamp() })
+        .where('id', '=', id)
+        .returning(columns)
+        .executeTakeFirst(),
+    );
+    if (!row) {
+      return undefined;
+    }
+    didChange(id);
+    return toUser(row);
+  };
+
+  const deleteUser = async (id: string) => {
+    const result = await db.deleteFrom('users').where('id', '=', id).executeTakeFirst();
+    const deleted = result.numDeletedRows > 0n;
+    if (deleted) {
+      didChange(id);
+    }
+    return deleted;
+  };
+
+  const authenticate = async (email: string, password: string) => {
+    const row = await db
+      .selectFrom('users')
+      .select([...columns, 'passwordHash'])
+      .where('email', '=', email.trim())
+      .executeTakeFirst();
+    // Hashes even without a user, so the time taken doesn't tell whether the email is used
+    const valid = await verifyPassword(password, row?.passwordHash ?? (await dummyHash));
+    if (!row || !valid) {
+      return undefined;
+    }
+    return toUser(row);
+  };
+
+  const onDidChange = (listener: (id: string) => void) => {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  };
+
   return {
+    /** All roles a user can have. */
     roles,
+    /** Whether `value` is one of `roles`. */
     isRole,
 
-    async addUser(options) {
-      const email = normalizeEmail(options.email);
-      const passwordHash = await hashPassword(checkPassword(options.password));
-      const role = options.role === undefined ? DEFAULT_ROLE : checkRole(options.role);
-      // The first user is an admin. One statement, so another user can't be added between checking for users and
-      // adding this one
-      const value = sql<string>`(case when exists (select 1 from users) then ${role} else 'admin' end)`;
-      const row = await withEmailTaken(email, () =>
-        db
-          .insertInto('users')
-          .values({ id: createId(), email, passwordHash, role: value })
-          .returning(columns)
-          .executeTakeFirstOrThrow(),
-      );
-      return toUser(row);
-    },
+    /**
+     * Adds a user: the first one an `admin`, whatever their `role`. Rejects with `EmailTakenError` if the email is
+     * used, and if the role isn't one of `roles`.
+     */
+    addUser,
 
+    /** The user with `id`, if any. */
     getUser,
 
-    async getUserByEmail(email) {
-      // `email` is `collate nocase`, so this matches regardless of case
-      const row = await db.selectFrom('users').select(columns).where('email', '=', email.trim()).executeTakeFirst();
-      return row && toUser(row);
-    },
+    /** The user with `email` (regardless of case), if any. */
+    getUserByEmail,
 
-    async listUsers() {
-      const rows = await db.selectFrom('users').select(columns).orderBy('createdAt').orderBy('id').execute();
-      return rows.map(toUser);
-    },
+    /** All users, oldest first. */
+    listUsers,
 
-    async updateUser(id, options) {
-      const values: Pick<Updateable<DB['users']>, 'email' | 'passwordHash' | 'role'> = {};
-      if (options.email !== undefined) {
-        values.email = normalizeEmail(options.email);
-      }
-      if (options.password !== undefined) {
-        values.passwordHash = await hashPassword(checkPassword(options.password));
-      }
-      if (options.role !== undefined) {
-        values.role = checkRole(options.role);
-      }
-      if (!values.email && !values.passwordHash && !values.role) {
-        return getUser(id);
-      }
+    /**
+     * Changes a user's email, password or role. Resolves to the user, or `undefined` if there is none. Rejects as
+     * `addUser`.
+     */
+    updateUser,
 
-      const row = await withEmailTaken(values.email ?? '', () =>
-        db
-          .updateTable('users')
-          .set({ ...values, updatedAt: currentTimestamp() })
-          .where('id', '=', id)
-          .returning(columns)
-          .executeTakeFirst(),
-      );
-      if (!row) {
-        return undefined;
-      }
-      didChange(id);
-      return toUser(row);
-    },
+    /** Deletes a user. Resolves to whether there was one. */
+    deleteUser,
 
-    async deleteUser(id) {
-      const result = await db.deleteFrom('users').where('id', '=', id).executeTakeFirst();
-      const deleted = result.numDeletedRows > 0n;
-      if (deleted) {
-        didChange(id);
-      }
-      return deleted;
-    },
+    /** The user with `email` if `password` is theirs, else `undefined`. */
+    authenticate,
 
-    async authenticate(email, password) {
-      const row = await db
-        .selectFrom('users')
-        .select([...columns, 'passwordHash'])
-        .where('email', '=', email.trim())
-        .executeTakeFirst();
-      // Hashes even without a user, so the time taken doesn't tell whether the email is used
-      const valid = await verifyPassword(password, row?.passwordHash ?? (await dummyHash));
-      if (!row || !valid) {
-        return undefined;
-      }
-      return toUser(row);
-    },
-
-    onDidChange(listener) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
+    /**
+     * Calls `listener` with a user's id after they are changed (`updateUser`) or deleted (`deleteUser`), in this
+     * process. Returns a function that stops calling it.
+     */
+    onDidChange,
   };
-}
+};
+
+/** `R`: the app's roles. */
+export type UsersService<R extends string = string> = ReturnType<typeof createUsers<DB, R>>;

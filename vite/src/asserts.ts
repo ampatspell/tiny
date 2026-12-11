@@ -13,7 +13,7 @@ type SvelteKitSetupPlugin = Plugin & {
  * The backend is compiled with the host's Svelte options: it uses `await` in markup, and its
  * routes and lib use remote functions.
  */
-export function assertSvelteOptions(config: ResolvedConfig) {
+export const assertSvelteOptions = (config: ResolvedConfig) => {
   const missing = [...missingAsync(config), ...missingRemoteFunctions(config)];
   if (missing.length) {
     throw new Error(
@@ -22,26 +22,26 @@ export function assertSvelteOptions(config: ResolvedConfig) {
         `\`sveltekit({ ${missing.map(({ option }) => option).join(', ')} })\``,
     );
   }
-}
+};
 
-function missingAsync(config: ResolvedConfig) {
+const missingAsync = (config: ResolvedConfig) => {
   const svelte = findPlugin<SvelteConfigPlugin>(config, 'vite-plugin-svelte:config');
   const options = svelte?.api?.options;
   if (!options || options.compilerOptions?.experimental?.async) {
     return [];
   }
   return [{ uses: '`await` in components', option: 'compilerOptions: { experimental: { async: true } }' }];
-}
+};
 
-function missingRemoteFunctions(config: ResolvedConfig) {
+const missingRemoteFunctions = (config: ResolvedConfig) => {
   const kit = findPlugin<SvelteKitSetupPlugin>(config, 'vite-plugin-sveltekit-setup');
   const options = kit?.api?.options;
   if (!options || options.experimental?.remoteFunctions) {
     return [];
   }
   return [{ uses: 'remote functions', option: 'experimental: { remoteFunctions: true }' }];
-}
+};
 
-function findPlugin<T extends Plugin>(config: ResolvedConfig, name: string) {
+const findPlugin = <T extends Plugin>(config: ResolvedConfig, name: string) => {
   return config.plugins.find((p) => p.name === name) as T | undefined;
-}
+};

@@ -9,12 +9,12 @@ const ERROR_PAGE = `${BACKEND_PACKAGE}/error.svelte`;
 const BOUNDARY = `${BACKEND_PACKAGE}/tiny.svelte`;
 
 /** The app's root `+error.svelte`, whether or not it exists. */
-export function rootError(root: string, options: TinyOptions) {
+export const rootError = (root: string, options: TinyOptions) => {
   return path.join(routesDir(root, options), '+error.svelte');
-}
+};
 
 /** No root error page of the app's own: one that renders the backend's. */
-export function rootErrorFile(root: string, options: TinyOptions): Record<string, string> {
+export const rootErrorFile = (root: string, options: TinyOptions): Record<string, string> => {
   const page = rootError(root, options);
   if (realExists(page)) {
     return {};
@@ -32,4 +32,4 @@ export function rootErrorFile(root: string, options: TinyOptions): Record<string
       '',
     ].join('\n'),
   };
-}
+};

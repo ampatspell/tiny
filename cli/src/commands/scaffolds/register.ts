@@ -14,14 +14,7 @@ import {
 import type { ResourceScaffold } from './schema.js';
 
 /** What a scaffold adds to `resources.ts`: the imports it needs and its entry, `list('name', { … })`. */
-export interface Registration {
-  /** `single` or `list`: what `defineResources` hands it. */
-  kind: ResourceScaffold['kind'];
-  /** Its import declarations, as written in the playground's. */
-  imports: string[];
-  /** Its entry, as written in the playground's. */
-  entry: string;
-}
+export type Registration = ReturnType<typeof extractRegistration>;
 
 const parse = (source: string) => {
   return parseSource(RESOURCES_FILE, source);
@@ -67,11 +60,7 @@ const findDefine = (file: SourceFile) => {
  * The scaffold `name`'s registration in the playground's `resources.ts`: its entry, and the imports of its own files
  * (`./resources/<name>/…`) and its icon.
  */
-export const extractRegistration = (
-  source: string,
-  name: string,
-  { kind, register }: ResourceScaffold,
-): Registration => {
+export const extractRegistration = (source: string, name: string, { kind, register }: ResourceScaffold) => {
   const file = parse(source);
   const entry = findEntry(file, name);
   if (!entry) {
@@ -84,7 +73,14 @@ export const extractRegistration = (
     .map(({ node }) => {
       return node.getText();
     });
-  return { kind, imports, entry: entry.getText() };
+  return {
+    /** `single` or `list`: what `defineResources` hands it. */
+    kind,
+    /** Its import declarations, as written in the playground's. */
+    imports,
+    /** Its entry, as written in the playground's. */
+    entry: entry.getText(),
+  };
 };
 
 /** Whether the app's `resources.ts` already registers `name`. */

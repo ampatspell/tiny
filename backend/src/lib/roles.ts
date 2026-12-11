@@ -6,12 +6,6 @@ import type { DefaultRole } from '@ampatspell/tiny-server';
  */
 export const defaultRoles: readonly DefaultRole[] = ['visitor', 'admin'];
 
-/** The app's roles, as `defineRoles()` returns them. */
-export interface RolesDefinition<R extends string = string> {
-  /** All roles a user can have: the default ones, then the app's. */
-  roles: readonly (DefaultRole | R)[];
-}
-
 /**
  * The roles the app adds to the default ones (`visitor`, a new user's, and `admin`). The default export of
  * `src/tiny/roles.ts`:
@@ -21,7 +15,13 @@ export interface RolesDefinition<R extends string = string> {
  * `tiny scaffolds bootstrap` sets it up: copies the playground's, and registers its roles, so `Tiny.Role` has them.
  * Without it, users have the default ones.
  */
-export function defineRoles<const R extends string>(roles: readonly R[]): RolesDefinition<R> {
+export const defineRoles = <const R extends string>(roles: readonly R[]) => {
   const all = [...defaultRoles, ...roles];
-  return { roles: all.filter((role, index) => all.indexOf(role) === index) };
-}
+  return {
+    /** All roles a user can have: the default ones, then the app's. */
+    roles: all.filter((role, index) => all.indexOf(role) === index),
+  };
+};
+
+/** The app's roles, as `defineRoles()` returns them. */
+export type RolesDefinition<R extends string = string> = ReturnType<typeof defineRoles<R>>;

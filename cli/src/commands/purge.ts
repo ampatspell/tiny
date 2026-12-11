@@ -8,7 +8,7 @@ import { exitCancelled, orExit } from '../prompts.js';
  * Deletes the app's data, its `.tiny` directory (the database included), once confirmed: asked for, or
  * with `--yes`. The app's migrations rerun from the start when it starts again.
  */
-export async function purge(args: string[]) {
+export const purge = async (args: string[]) => {
   const directory = await withApp(async (vite) => databaseDirectory(vite));
   const relative = path.relative(process.cwd(), directory) || '.';
   if (!fs.existsSync(directory)) {
@@ -35,4 +35,4 @@ export async function purge(args: string[]) {
   log.warn('A running app keeps the deleted database open: restart it');
   fs.rmSync(directory, { recursive: true, force: true });
   outro(`Deleted ${relative}`);
-}
+};

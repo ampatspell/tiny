@@ -2,7 +2,7 @@ import { sql, type Kysely } from 'kysely';
 import { currentTimestamp } from '../sql.js';
 
 /** Users who sign in with email and password. */
-export async function up(db: Kysely<unknown>) {
+export const up = async (db: Kysely<unknown>) => {
   await db.schema
     .createTable('users')
     // From `createId()`
@@ -22,8 +22,8 @@ export async function up(db: Kysely<unknown>) {
     .addColumn('created_at', 'text', (column) => column.notNull().defaultTo(currentTimestamp()))
     .addColumn('updated_at', 'text', (column) => column.notNull().defaultTo(currentTimestamp()))
     .execute();
-}
+};
 
-export async function down(db: Kysely<unknown>) {
+export const down = async (db: Kysely<unknown>) => {
   await db.schema.dropTable('users').execute();
-}
+};

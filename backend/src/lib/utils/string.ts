@@ -3,7 +3,7 @@ import { sentenceCase } from 'text-sentence-case';
 
 export { sentenceCase, slug };
 
-export function widow(text: string): string {
+export const widow = (text: string) => {
   if (text === ' ') {
     return text;
   }
@@ -19,7 +19,7 @@ export function widow(text: string): string {
   const last = words.pop();
   const start = words.join(' ').trim();
   return `${start}\u00A0${last}`;
-}
+};
 
 export const capitalize = (string: string) => {
   const first = string.charAt(0).toUpperCase();
