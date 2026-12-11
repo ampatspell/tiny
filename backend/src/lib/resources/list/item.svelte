@@ -7,16 +7,22 @@
 
   let { resource, item }: { resource: ListResource; item: ResourceItem } = $props();
   let id = $derived(page.params.id);
-  let Component = $derived(resource.list.component);
   let route = $derived(itemRouteFor(resource, item.id));
   let isCurrent = $derived(id === item.id);
-  let label = $derived(item.id);
+  let option = $derived(resource.list.item);
+  let Component = $derived(option?.component);
+  let label = $derived.by(() => {
+    if (option?.fn) {
+      return option.fn(item);
+    }
+    return { label: item.id };
+  });
 </script>
 
 <Item {route} {isCurrent}>
   {#if Component}
     <Component {item} />
   {:else}
-    <Label {label} />
+    <Label label={label.label} description={label.description} />
   {/if}
 </Item>

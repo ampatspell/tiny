@@ -57,12 +57,36 @@ export type ResourceListItemProps<I extends ResourceItem = ResourceItem> = {
   item: I;
 };
 
+/** What a list resource's row shows for an item, in the sidebar's default row. */
+export type ResourceListItemLabel = {
+  /** The row's first line. */
+  label: string;
+  /** The row's second line, if any. */
+  description?: string;
+};
+
+/**
+ * How a list resource's row renders an item: its own `component`, or `fn` returning what the default row shows. They
+ * are wrapped in an object because a component is itself a function.
+ */
+export type ResourceListItem<I extends ResourceItem = ResourceItem> =
+  | {
+      /** Renders the item's row, inside its link. */
+      component: Component<ResourceListItemProps<I>>;
+      fn?: never;
+    }
+  | {
+      /** The item's label and description, for the default row. */
+      fn: (item: I) => ResourceListItemLabel;
+      component?: never;
+    };
+
 /** How a list resource's items are loaded and shown in the sidebar. */
 export type ResourceListOptions<I extends ResourceItem = ResourceItem> = {
   /** Its items, for the sidebar. */
   load: ResourceListLoader<I>;
-  /** Renders an item's row in the sidebar, inside its link; the item's `id` if left out. */
-  component?: Component<ResourceListItemProps<I>>;
+  /** How an item's row in the sidebar renders it; the item's `id` if left out. */
+  item?: ResourceListItem<I>;
 };
 
 /** How a resource's data is loaded and edited on its screen. */
@@ -173,7 +197,7 @@ export type ResourceBuilders = typeof builders;
  *     list('messages', {
  *       label: 'Messages',
  *       icon,
- *       list: { load: getMessages, component: MessageItem },
+ *       list: { load: getMessages, item: { fn: (item) => ({ label: item.message }) } },
  *       edit: { load: getMessage, editor: MessagesEdit, defaults: { message: '' } },
  *     }),
  *     single('settings', {

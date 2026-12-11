@@ -7,7 +7,7 @@
 - [ ] dockerfile in scaffold
 - [ ] Update scaffolds. Models
 - [ ] Compare with blank svelte project
-- [ ] Item as optional title, description object
+- [x] Item as optional title, description object
 - [ ] Background jobs
 - [ ] Sending emails
 - [ ] Generate resource

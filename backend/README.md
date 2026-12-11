@@ -102,11 +102,15 @@ export default defineResources(({ list, single }) => [
   }),
   list('galleries', {
     icon: TablerPhoto,
-    list: { load: getGalleriesList, component: GalleryItem },
+    list: { load: getGalleriesList, item: { fn: (item) => ({ label: item.name, description: item.permalink }) } },
     edit: { load: getGallery, editor: GalleryEdit, defaults: { name: '', permalink: '', files: [] } },
   }),
 ]);
 ```
+
+A list resource's `list.item` sets how each sidebar row shows its item: `{ fn }` returns the `label` and optional
+`description` of the default row, `{ component }` renders the row itself, given `{ item }`. Left out, a row shows the
+item's `id`.
 
 See [message](../playground/src/tiny/resources/message) in the playground for a whole resource.
 
