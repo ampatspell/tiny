@@ -37,7 +37,9 @@
       transform: scale(1.2);
     }
     > .label {
+      padding: 50px;
       font-size: 18px;
+      text-align: center;
       color: #000;
     }
   }
