@@ -16,6 +16,13 @@ FROM node:${NODE_VERSION}-slim
 WORKDIR /app
 ENV NODE_ENV=production
 
+# litecli, to look into the database: `db` in the container's terminal opens it on the app's database
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends litecli \
+  && rm -rf /var/lib/apt/lists/* \
+  && printf '#!/bin/sh\nexec litecli /app/.tiny/database.sqlite "$@"\n' > /usr/local/bin/db \
+  && chmod +x /usr/local/bin/db
+
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules node_modules
 COPY --from=build /app/build build
