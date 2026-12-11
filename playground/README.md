@@ -14,6 +14,13 @@ It has three sections:
 - `galleries`: photo galleries, each with a public page at `/galleries/<permalink>`;
 - `users`: user accounts and their roles.
 
+## Docker
+
+`docker compose up --build` here builds the playground as an app on its own and serves it at http://localhost:3000. It
+installs `@ampatspell/tiny` from npm, not from this repository, so the playground needs what tiny's latest release
+offers. It keeps `.tiny` (the database, the signing secret and files) in the `tiny` volume. Serving it elsewhere, set
+`ORIGIN` in [docker-compose.yml](docker-compose.yml) to its URL.
+
 ## Scaffolds and `npx tiny`
 
 Run the `tiny` command here with `npm run tiny` (or `npm run tiny -w playground` from the root).
