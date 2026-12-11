@@ -3,7 +3,7 @@
 - [x] Current user info somewhere near logout
 - [x] Preview navigation
 - [x] Preview & backend page sync
-- [ ] Generate resource
+- [x] Generate resource
 - [ ] dockerfile for playground
 - [ ] dockerfile in scaffold
 - [x] Update scaffolds. Models

@@ -1,6 +1,6 @@
 import type { Command, Group } from '../index.js';
 import { migration } from './migration.js';
-import { single } from './single.js';
+import { generateResource } from './resource.js';
 
 /** What `tiny generate` adds to the app, in menu order. */
 const commands: Record<string, Command> = {
@@ -19,7 +19,16 @@ const commands: Record<string, Command> = {
       "Adds a single resource named <name> (a-z, 0-9; asked for if not given), made from the playground's `single`:\n" +
       'its migration, timestamped now, src/tiny/resources/<name>/ (its query and command, editor and page), and its\n' +
       "entry in src/tiny/resources.ts. Then migrates and writes the app's tables' types (as `tiny types`).",
-    run: single,
+    run: generateResource({ kind: 'single', migration: '20261211211701', placeholder: 'about' }),
+  },
+  list: {
+    hint: 'add a list resource: rows added, edited and deleted in the admin',
+    args: '[name]',
+    description:
+      "Adds a list resource named <name> (a-z, 0-9; asked for if not given), made from the playground's `list`:\n" +
+      'its migration, timestamped now, src/tiny/resources/<name>/ (its queries and commands, editor and page), and its\n' +
+      "entry in src/tiny/resources.ts. Then migrates and writes the app's tables' types (as `tiny types`).",
+    run: generateResource({ kind: 'list', migration: '20261211213305', placeholder: 'posts' }),
   },
 };
 

@@ -12,6 +12,9 @@ npx tiny <command> --help   # about one command
 A group, such as `generate`, holds commands of its own: `npx tiny generate <command>` runs one, plain
 `npx tiny generate` picks one from a menu, and `npx tiny generate --help` lists them.
 
+It runs only in a tiny app's folder: one whose `package.json` depends on `@ampatspell/tiny`. Anywhere else, such as a
+parent folder, it stops before doing anything.
+
 In this repository, run it in the playground with `npm run tiny -w playground`.
 
 ## Commands
@@ -20,6 +23,7 @@ In this repository, run it in the playground with `npm run tiny -w playground`.
 | ---------------------------------- | ------------------------------------------------------------ |
 | `generate migration [description]` | Add a migration                                              |
 | `generate single [name]`           | Add a single resource                                        |
+| `generate list [name]`             | Add a list resource                                          |
 | `migrate`                          | Run pending migrations                                       |
 | `types`                            | Generate the app's tables' types into `src/tiny/database.ts` |
 | `db`                               | Open the database in litecli, or sqlite3                     |
@@ -49,6 +53,14 @@ in its files and their names replaced by the name (and `Single` by `About`). It 
 
 Then it migrates and writes the types, as `types`. It stops before writing anything if the app already registers the
 name, has its folder, or has a migration that creates its table.
+
+#### generate list
+
+Adds a list resource, rows added, edited and deleted in the admin, as `generate single` adds a single one: made from the
+playground's `list` resource, with each `list` in its files and their names replaced by the name, such as `posts` (and
+`List` by `Posts`: `getPosts`, `getPostsItem`, `PostsItemEdit`). Its `<name>.remote.ts` has its items' query (for the
+sidebar, which shows each item's `id`), an item's query, and its create, save and delete commands. In `resources.ts`
+only its name and what it imports are renamed: `list(…)` and its `list` option stay.
 
 ### migrate
 

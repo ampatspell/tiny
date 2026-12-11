@@ -3,8 +3,30 @@ import { log } from '@clack/prompts';
 import { openDatabase, type DatabaseService, type Migration } from '@ampatspell/tiny-server';
 import path from 'node:path';
 import { createServer, type ViteDevServer } from 'vite';
-import { DATA_DIR } from './paths.js';
+import { dependsOn, hasAppFile, readPackage } from './files.js';
+import { DATA_DIR, PACKAGE_FILE } from './paths.js';
 import { run } from './utils.js';
+
+/** The package a tiny app depends on, whose bin `tiny` is. */
+const TINY_PACKAGE = '@ampatspell/tiny';
+
+/**
+ * Throws unless `root` is a tiny app's folder: one whose `package.json` depends on `@ampatspell/tiny`. Checked before
+ * any command runs, so that none writes into a folder that isn't an app's, such as a parent's.
+ */
+export const assertApp = (root: string) => {
+  const reason = run(() => {
+    if (!hasAppFile(root, PACKAGE_FILE)) {
+      return `it has no ${PACKAGE_FILE}`;
+    }
+    if (!dependsOn(readPackage(root), TINY_PACKAGE)) {
+      return `its ${PACKAGE_FILE} doesn't depend on ${TINY_PACKAGE}`;
+    }
+  });
+  if (reason !== undefined) {
+    throw new Error(`${root} isn't a tiny app's folder: ${reason}. Run tiny in the app's folder.`);
+  }
+};
 
 /** The app's database directory; the same as `createTiny()` in `@ampatspell/tiny/server` uses. */
 export const databaseDirectory = (vite: ViteDevServer) => {

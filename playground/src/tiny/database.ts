@@ -19,6 +19,10 @@ export interface GalleryFiles {
   position: number;
 }
 
+export interface List {
+  id: string;
+}
+
 export interface Message {
   backgroundId: string | null;
   id: string;
@@ -32,6 +36,7 @@ export interface Single {
 export interface DB extends Base {
   galleries: Galleries;
   galleryFiles: GalleryFiles;
+  list: List;
   message: Message;
   single: Single;
 }

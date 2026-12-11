@@ -7,6 +7,8 @@ import { GalleryEdit } from './resources/galleries/galleries.svelte';
 import { getGalleriesList, getGallery } from './resources/galleries/galleries.remote';
 import { SingleEdit } from './resources/single/single.svelte';
 import { getSingle } from './resources/single/single.remote';
+import { ListItemEdit } from './resources/list/list.svelte';
+import { getList, getListItem } from './resources/list/list.remote';
 import { MessageEdit } from './resources/message/message.svelte';
 import { getMessage } from './resources/message/message.remote';
 import { UserEdit } from './resources/users/users.svelte';
@@ -25,6 +27,17 @@ export default defineResources(({ list, single }) => [
     edit: {
       load: getMessage,
       editor: MessageEdit,
+    },
+  }),
+  list('list', {
+    icon: LucideCat,
+    list: {
+      load: getList,
+    },
+    edit: {
+      load: getListItem,
+      editor: ListItemEdit,
+      defaults: {},
     },
   }),
   list('galleries', {

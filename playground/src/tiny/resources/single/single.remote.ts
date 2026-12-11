@@ -1,7 +1,7 @@
 import { command, query } from '$app/server';
 import * as v from 'valibot';
 import { hasKeys } from '@ampatspell/tiny/utils/object';
-import { getDatabase } from '@ampatspell/tiny/server';
+import { assertRole, getDatabase } from '@ampatspell/tiny/server';
 
 const ID = 'single';
 
@@ -24,6 +24,7 @@ export type Single = NonNullable<Awaited<ReturnType<typeof getSingleRow>>>;
 
 /** The single, inserted with its defaults the first time. */
 export const getSingle = query(async () => {
+  await assertRole('admin');
   let single = await getSingleRow();
   if (!single) {
     await insertDefaults();
@@ -37,6 +38,7 @@ export const getSingle = query(async () => {
 
 /** Saves the single's changed fields, and refreshes it. */
 export const saveSingle = command(v.object({}), async (changes) => {
+  await assertRole('admin');
   if (hasKeys(changes)) {
     await getDatabase().updateTable('single').set(changes).where('id', '=', ID).execute();
     getSingle().refresh();

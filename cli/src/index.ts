@@ -2,6 +2,7 @@
 // `tiny <group>`) asks which; `--help` tells.
 import { cancel, intro, log, select } from '@clack/prompts';
 import { commands, isGroup, type Command, type Group } from './commands/index.js';
+import { assertApp } from './app.js';
 import { helpFor, isHelp } from './help.js';
 import { orExit } from './prompts.js';
 
@@ -35,6 +36,14 @@ const unknown = (name: string | undefined, usage: string): never => {
 };
 
 intro('Tiny');
+
+try {
+  assertApp(process.cwd());
+} catch (error) {
+  log.error(error instanceof Error ? error.message : String(error));
+  cancel('Failed');
+  process.exit(1);
+}
 
 let [name, ...args] = argv;
 

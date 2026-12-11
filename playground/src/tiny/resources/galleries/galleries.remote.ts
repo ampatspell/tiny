@@ -2,10 +2,11 @@ import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
 import { hasKeys } from '@ampatspell/tiny/utils/object';
-import { arrayChanges, createId, getDatabase, getFiles, handleArrayChanges } from '@ampatspell/tiny/server';
+import { arrayChanges, assertRole, createId, getDatabase, getFiles, handleArrayChanges } from '@ampatspell/tiny/server';
 import { ErrorCode } from '@ampatspell/tiny/errors';
 
 export const getGalleriesList = query(async () => {
+  await assertRole('admin');
   return await getDatabase().selectFrom('galleries').select(['id', 'name', 'permalink']).orderBy('name').execute();
 });
 
@@ -29,6 +30,7 @@ const getGalleryBy = async (column: 'id' | 'permalink', value: string) => {
 export type Gallery = Awaited<ReturnType<typeof getGalleryBy>>;
 
 export const getGallery = query(v.string(), async (id) => {
+  await assertRole('admin');
   return await getGalleryBy('id', id);
 });
 
@@ -42,6 +44,7 @@ export const createGallery = command(
     permalink: v.string(),
   }),
   async (values) => {
+    await assertRole('admin');
     const id = createId();
     await getDatabase()
       .insertInto('galleries')
@@ -66,6 +69,7 @@ export const saveGallery = command(
     ),
   }),
   async ({ id, files, ...changes }) => {
+    await assertRole('admin');
     if (!hasKeys(changes) && !files?.length) {
       return;
     }
@@ -105,6 +109,7 @@ export const deleteGallery = command(
     id: v.string(),
   }),
   async ({ id }) => {
+    await assertRole('admin');
     await getDatabase().deleteFrom('galleries').where('id', '=', id).execute();
     getGalleriesList().refresh();
   },
