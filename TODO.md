@@ -2,3 +2,5 @@
 - [ ] Current user info somewhere near logout
 - [x] Preview navigation
 - [x] Preview & backend page sync
+- [ ] dockerfile for playground
+- [ ] dockerfile in scaffold
