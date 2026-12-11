@@ -1,8 +1,7 @@
 services:
   playground:
     build: .
-    ports:
-      - '3000:3000'
+    pull_policy: build
     environment:
       ORIGIN: http://localhost:3000
       BODY_SIZE_LIMIT: 100M
