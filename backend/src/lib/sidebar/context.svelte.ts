@@ -1,9 +1,6 @@
+import { compact } from '#lib/media-queries.js';
 import { addObject, removeObject } from '#lib/utils/array.js';
-import { getContext, setContext, untrack } from 'svelte';
-import { MediaQuery } from 'svelte/reactivity';
-
-// Below this width a split view's sidebar opens over the content from a kebab button instead of taking up a column
-const compact = new MediaQuery('max-width: 720px');
+import { createContext, untrack } from 'svelte';
 
 /** A split view's sidebar, which on a narrow screen opens and closes from a kebab button. */
 export class Sidebar {
@@ -57,13 +54,13 @@ export class Sidebars {
   };
 }
 
-const key = Symbol('sidebars');
+const [get, set] = createContext<Sidebars>();
 
-/** The nearest sidebars above, if any: a split view without them keeps its sidebar as a column. */
+/** The nearest sidebars above; throws if none were set (`backend.svelte` sets the outermost). */
 export const useSidebars = () => {
-  return getContext<Sidebars | undefined>(key);
+  return get();
 };
 
 export const setSidebars = () => {
-  return setContext(key, new Sidebars());
+  return set(new Sidebars());
 };

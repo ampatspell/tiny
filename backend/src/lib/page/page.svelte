@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
   import Header from '../header/header.svelte';
   import Title from '../header/title.svelte';
-  import { setSidebars, useSidebars } from '../sidebar/model.svelte.ts';
+  import { setSidebars, useSidebars } from '../sidebar/context.svelte.ts';
   import Toggle from '../sidebar/toggle.svelte';
   import TablerChevronLeft from '../icons/tabler--chevron-left.svelte';
 
@@ -23,7 +23,7 @@
   // The split view this page is in opens its sidebar from the left of the header, one inside it from the right
   let outer = useSidebars();
   let inner = setSidebars();
-  let leading = $derived(outer?.all ?? []);
+  let leading = $derived(outer.all);
   let trailing = $derived(inner.all);
 </script>
 

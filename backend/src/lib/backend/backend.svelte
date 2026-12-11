@@ -3,7 +3,7 @@
   import type { Snippet } from 'svelte';
   import Navigation from './navigation/navigation.svelte';
   import Preview from '#lib/preview/preview.svelte';
-  import { setSidebars } from '../sidebar/model.svelte.ts';
+  import { setSidebars } from '../sidebar/context.svelte.ts';
   import { useBroadcastChannel } from '../broadcast.svelte.ts';
   import { setPreview } from '#lib/preview/model.svelte.js';
   import { getter } from '#lib/utils/options.svelte.js';

@@ -3,7 +3,7 @@
   import Icon from '#lib/button/icon.svelte';
   import TablerDotsVertical from '#lib/icons/tabler--dots-vertical.svelte';
   import type { Component } from 'svelte';
-  import type { Sidebar } from './model.svelte.ts';
+  import type { Sidebar } from './context.svelte.ts';
 
   let { sidebar, icon = TablerDotsVertical }: { sidebar: Sidebar; icon?: Component } = $props();
 

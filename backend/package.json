@@ -602,6 +602,10 @@
       "types": "./dist/list/list.svelte.d.ts",
       "svelte": "./dist/list/list.svelte"
     },
+    "./media-queries": {
+      "types": "./dist/media-queries.d.ts",
+      "default": "./dist/media-queries.js"
+    },
     "./page/page.svelte": {
       "types": "./dist/page/page.svelte.d.ts",
       "svelte": "./dist/page/page.svelte"
@@ -745,9 +749,9 @@
       "types": "./dist/server/auth.d.ts",
       "default": "./dist/server/auth.js"
     },
-    "./sidebar/model.svelte": {
-      "types": "./dist/sidebar/model.svelte.d.ts",
-      "default": "./dist/sidebar/model.svelte.js"
+    "./sidebar/context.svelte": {
+      "types": "./dist/sidebar/context.svelte.d.ts",
+      "default": "./dist/sidebar/context.svelte.js"
     },
     "./sidebar/toggle.svelte": {
       "types": "./dist/sidebar/toggle.svelte.d.ts",

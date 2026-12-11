@@ -3,6 +3,7 @@
 </script>
 
 <script lang="ts">
+  import { compact } from '#lib/media-queries.js';
   import type { Snippet } from 'svelte';
 
   let {
@@ -24,11 +25,11 @@
 </script>
 
 {#if onSubmit}
-  <form class={classes} {onsubmit}>
+  <form class={classes} class:compact={compact.current} {onsubmit}>
     {@render children?.()}
   </form>
 {:else}
-  <div class={classes}>
+  <div class={classes} class:compact={compact.current}>
     {@render children?.()}
   </div>
 {/if}
@@ -39,8 +40,7 @@
       --min: 280px;
       --max: 320px;
       --width: fit-content;
-      /* The width below which a split view's sidebar opens from a kebab button (sidebar/model.svelte.ts) */
-      @media (max-width: 720px) {
+      &.compact {
         --max: 100%;
         --width: 100%;
       }

@@ -1,6 +1,6 @@
 <script lang="ts">
   import Placeholder from '#lib/placeholder.svelte';
-  import { useSidebars } from '#lib/sidebar/model.svelte.js';
+  import { useSidebars } from '#lib/sidebar/context.svelte.js';
   import { resourceFor } from './registry';
   import Single from './single/page.svelte';
 
@@ -13,7 +13,7 @@
 
   // Nothing chosen yet: on a narrow screen the list takes the placeholder's place
   let sidebars = useSidebars();
-  let all = $derived(sidebars?.all ?? []);
+  let all = $derived(sidebars.all);
 
   $effect(() => {
     if (isList) {
