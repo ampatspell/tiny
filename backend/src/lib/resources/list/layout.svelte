@@ -1,5 +1,6 @@
 <script lang="ts">
   import List from '#lib/list/list.svelte';
+  import { useResources } from '../context.svelte';
   import type { ListResource } from '../define';
   import { routeFor } from '../routes';
   import Header from './header.svelte';
@@ -7,6 +8,8 @@
 
   let { resource }: { resource: ListResource } = $props();
   let route = $derived(routeFor(resource));
+
+  useResources().resource(() => resource);
 </script>
 
 <List {route}>

@@ -4,6 +4,7 @@
   import { useNavigationConfirmation } from '#lib/utils/navigation.js';
   import { getter } from '#lib/utils/options.svelte.js';
   import type { RemoteQuery } from '$app/server';
+  import { useResources } from '../context.svelte';
   import type { Resource, ResourceData } from '../define';
   import Delete from './button/delete.svelte';
   import Discard from './button/discard.svelte';
@@ -19,6 +20,7 @@
   } = $props();
 
   let busy = useBusy();
+  let resources = useResources();
   let data = $derived(await query);
 
   let editor = $derived.by(() => {
@@ -28,6 +30,8 @@
       busy,
     });
   });
+
+  resources.editor(() => editor);
 
   let Editor = $derived(editor.component);
   let isBusy = $derived(editor.isSaving);

@@ -49,3 +49,9 @@ export const fromOptional = <T>(
     isHidden,
   });
 };
+
+export const asEnabled = <T>(action?: Action<T>) => {
+  if (action && !action.isDisabled && !action.isHidden) {
+    return action;
+  }
+};

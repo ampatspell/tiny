@@ -1,42 +1,29 @@
-import { createContext, untrack } from 'svelte';
+import { createContext } from 'svelte';
 import type { AnyResourceEditor, BaseResourceOptions } from './define';
-
-export type Model = AnyResourceEditor | BaseResourceOptions;
-
-type Fn = () => Model;
-
-class StackItem {
-  private readonly fn: Fn;
-
-  constructor(fn: Fn) {
-    this.fn = fn;
-  }
-
-  readonly action = $derived.by(() => this.fn().frontend);
-
-  readonly url = $derived.by(() => {
-    const action = this.action;
-    if (action?.action && !action.isDisabled && !action.isHidden) {
-      return action.action;
-    }
-  });
-}
+import { asEnabled } from '#lib/utils/action.svelte.js';
 
 export class Resources {
-  stack = $state.raw<StackItem[]>([]);
-  readonly current = $derived(this.stack.toReversed().find((item) => !!item.url)?.url);
+  private _resource = $state.raw<BaseResourceOptions>();
+  private _editor = $state.raw<AnyResourceEditor>();
 
-  // Call while a component initializes: the item leaves the stack when that component is destroyed.
-  register(fn: Fn) {
-    const item = new StackItem(fn);
-    untrack(() => {
-      this.stack = [...this.stack, item];
-    });
+  private readonly item = $derived(this._editor ?? this._resource);
+  private readonly frontend = $derived(this.item?.frontend);
+  readonly url = $derived(asEnabled(this.frontend)?.action);
+
+  resource(fn: () => BaseResourceOptions) {
     $effect(() => {
+      this._resource = fn();
       return () => {
-        untrack(() => {
-          this.stack = this.stack.filter((entry) => entry !== item);
-        });
+        this._resource = undefined;
+      };
+    });
+  }
+
+  editor(fn: () => AnyResourceEditor) {
+    $effect(() => {
+      this._editor = fn();
+      return () => {
+        this._editor = undefined;
       };
     });
   }
