@@ -1,6 +1,7 @@
 import { useResources } from '#lib/resources/context.svelte.js';
 import { useLocalStorage } from '#lib/utils/local-storage.svelte.js';
 import type { ResolvedPathname } from '$app/types';
+import { untrack } from 'svelte';
 import * as v from 'valibot';
 
 const minWidth = 240;
@@ -85,13 +86,23 @@ export const usePreview = () => {
 
 // The path of a URL typed relative to the current one, if it stays on its origin
 const sameOriginPath = (value: string, current: Location) => {
-  const { origin, pathname, search, hash } = new URL(value, current.href);
-  if (origin === current.origin) {
-    return `${pathname}${search}${hash}`;
+  const url = URL.parse(value, current.href);
+  if (url?.origin === current.origin) {
+    return `${url.pathname}${url.search}${url.hash}`;
   }
 };
 
-/** The preview's iframe, browsed from its header: its URL, and going back, forward, reloading and to a typed URL. */
+// After the iframe's page is replaced with one it was replaced away from, Chrome can list that page twice and
+// leave the current entry out (index -1), while canGoBack still says it can go back, to the same page
+const canTraverse = (navigation: Navigation) => {
+  const index = navigation.currentEntry?.index ?? -1;
+  return {
+    back: index > 0,
+    forward: index !== -1 && index < navigation.entries().length - 1,
+  };
+};
+
+/** The preview's iframe, browsed from its header: its path, and going back, forward, reloading and to a typed URL. */
 export class PreviewFrame {
   private readonly preview: Preview;
 
@@ -100,7 +111,7 @@ export class PreviewFrame {
   /** Where the iframe starts, as it is when it is created: changing it would load the site again. */
   readonly src: ResolvedPathname;
 
-  url = $state<string>();
+  path = $state<string>();
   canGoBack = $state(false);
   canGoForward = $state(false);
 
@@ -108,11 +119,29 @@ export class PreviewFrame {
 
   constructor(preview: Preview) {
     this.preview = preview;
-    this.src = '/';
+    this.src = untrack(() => this.followed) ?? '/';
 
+    // Opened later, the iframe starts at the followed page through src
     $effect(() => {
-      console.log(this.resources.url);
+      const followed = this.followed;
+      if (followed) {
+        untrack(() => this.follow(followed));
+      }
     });
+  }
+
+  /** The public page of the backend's current screen, while the preview follows it. */
+  private get followed() {
+    if (this.preview.isFollowing) {
+      return this.resources.path;
+    }
+  }
+
+  // Already there, such as after following it from the site, it isn't loaded again
+  private follow(path: ResolvedPathname) {
+    if (this.path !== path) {
+      this.load(path, 'replace');
+    }
   }
 
   // The site is on the backend's origin, so its window can be read and driven
@@ -126,10 +155,11 @@ export class PreviewFrame {
       return;
     }
     const { pathname, search, hash } = win.location;
-    this.url = `${pathname}${search}${hash}`;
+    this.path = `${pathname}${search}${hash}`;
     // Without the Navigation API both stay enabled, as the iframe's history can't be told apart from the backend's
-    this.canGoBack = win.navigation?.canGoBack ?? true;
-    this.canGoForward = win.navigation?.canGoForward ?? true;
+    const can = win.navigation ? canTraverse(win.navigation) : { back: true, forward: true };
+    this.canGoBack = can.back;
+    this.canGoForward = can.forward;
   };
 
   /** Each load is a new document, with its own listeners. SvelteKit navigates in it without loading. */
@@ -144,12 +174,28 @@ export class PreviewFrame {
     win.addEventListener('hashchange', this.sync);
   };
 
+  // The iframe shares the tab's history with the backend, so history.back() can move the backend instead.
+  // The Navigation API stays within the iframe's own entries.
   readonly back = () => {
-    this.window?.history.back();
+    const win = this.window;
+    if (win?.navigation) {
+      if (canTraverse(win.navigation).back) {
+        win.navigation.back();
+      }
+    } else {
+      win?.history.back();
+    }
   };
 
   readonly forward = () => {
-    this.window?.history.forward();
+    const win = this.window;
+    if (win?.navigation) {
+      if (canTraverse(win.navigation).forward) {
+        win.navigation.forward();
+      }
+    } else {
+      win?.history.forward();
+    }
   };
 
   readonly reload = () => {
@@ -164,11 +210,25 @@ export class PreviewFrame {
     }
     const path = sameOriginPath(value.trim() || '/', win.location);
     if (path) {
-      // Shown right away, rather than the URL it leaves until the new one loads
-      this.url = path;
-      win.location.assign(path);
+      this.load(path, 'push');
     }
   };
+
+  // A path on the site, even before the iframe has loaded it, while its window is still about:blank.
+  // Following replaces the page it leaves, adding nothing to the tab's history; a typed path can be gone back from.
+  private load(path: string, history: 'push' | 'replace') {
+    const win = this.window;
+    if (!win) {
+      return;
+    }
+    // Shown right away, rather than the path it leaves until the new one loads
+    this.path = path;
+    if (history === 'push') {
+      win.location.assign(path);
+    } else {
+      win.location.replace(path);
+    }
+  }
 }
 
 export const usePreviewFrame = (preview: Preview) => {

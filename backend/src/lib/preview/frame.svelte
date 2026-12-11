@@ -17,7 +17,7 @@
   const frame = usePreviewFrame(preview);
   const src = frame.src;
 
-  let url = $derived(frame.url);
+  let path = $derived(frame.path);
   let canGoBack = $derived(frame.canGoBack);
   let canGoForward = $derived(frame.canGoForward);
   let isFollowing = $derived(preview.isFollowing);
@@ -50,8 +50,8 @@
     <Tooltip label={follow.label}>
       {@render action(follow.icon, preview.toggleFollowing)}
     </Tooltip>
-    <div class="url">
-      <Input value={url} onEnter={frame.navigate} variant="borderless" />
+    <div class="path">
+      <Input value={path} onEnter={frame.navigate} variant="borderless" />
     </div>
   </div>
   <iframe bind:this={frame.iframe} {src} title="Public" onload={frame.onLoad}></iframe>
@@ -72,7 +72,7 @@
       align-items: center;
       gap: 8px;
       padding: 0 8px;
-      > .url {
+      > .path {
         flex: 1;
         min-width: 0;
         display: flex;

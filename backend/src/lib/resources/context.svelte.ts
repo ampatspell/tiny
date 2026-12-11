@@ -8,7 +8,7 @@ export class Resources {
 
   private readonly item = $derived(this._editor ?? this._resource);
   private readonly frontend = $derived(this.item?.frontend);
-  readonly url = $derived(asEnabled(this.frontend)?.action);
+  readonly path = $derived(asEnabled(this.frontend)?.action);
 
   resource(fn: () => BaseResourceOptions) {
     $effect(() => {
