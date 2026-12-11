@@ -18,8 +18,9 @@ It has three sections:
 
 `docker compose up --build` here builds the playground as an app on its own and serves it at http://localhost:3000. It
 installs `@ampatspell/tiny` from npm, not from this repository, so the playground needs what tiny's latest release
-offers. It keeps `.tiny` (the database, the signing secret and files) in the `tiny` volume. Serving it elsewhere, set
-`ORIGIN` in [docker-compose.yml](docker-compose.yml) to its URL.
+offers. A rebuild reinstalls once tiny is released, and keeps its cached install until then. It keeps `.tiny` (the
+database, the signing secret and files) in the `tiny` volume. Serving it elsewhere, set `ORIGIN` in
+[docker-compose.yml](docker-compose.yml) to its URL.
 
 ## Scaffolds and `npx tiny`
 
@@ -33,6 +34,8 @@ Run the `tiny` command here with `npm run tiny` (or `npm run tiny -w playground`
 - `bootstrap`: tiny's defaults for a new app. It copies `src/tiny/thumbnails.ts`, `roles.ts`, `validate.ts` and
   `tiny.d.ts`, the root layout and `src/lib/global.scss`, and [bootstrap/README.md](bootstrap/README.md) as the app's
   README (with its name in place of `{name}`); the CLI generates the rest.
+- `docker`: the [Dockerfile](Dockerfile), [.dockerignore](.dockerignore) and [docker-compose.yml](docker-compose.yml)
+  above, with the service named after the app.
 
 When you change a file a scaffold copies, or add one, update [scaffold.json](scaffold.json) too: what's in it is what
 apps get once it's on `main`.

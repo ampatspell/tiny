@@ -1,13 +1,17 @@
-# The playground as an app on its own: tiny is installed from npm, not from the monorepo's packages.
+# A tiny app, built with adapter-node and served by node. `npx tiny scaffolds docker` copies it into an app.
 
 ARG NODE_VERSION=26
 
 FROM node:${NODE_VERSION}-slim AS build
 WORKDIR /app
 
-# No lockfile: the playground's is the monorepo's, so `@ampatspell/tiny` resolves to its latest release
-COPY package.json ./
-RUN npm install
+# With the app's lockfile if it has one. The playground has none (it uses the monorepo's), so it gets tiny's latest
+# release from npm, not the monorepo's packages
+COPY package*.json ./
+# npm's record of tiny's latest release: fetched on each build, it reinstalls once tiny is released, where the cached
+# install would keep the version it first got
+ADD https://registry.npmjs.org/@ampatspell/tiny/latest /tmp/tiny-latest.json
+RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
 COPY . .
 RUN npm run build && npm prune --omit=dev

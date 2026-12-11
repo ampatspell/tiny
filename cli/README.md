@@ -93,7 +93,7 @@ name. The scaffolds are listed in [playground/scaffold.json](../playground/scaff
 - `files`: only copies its files, as a resource's. A file is a path, the same in the playground and the app, or
   `{ "from": …, "to": … }` for one the playground keeps elsewhere;
 - `generate`: runs the CLI's `generator` named, which writes or edits a file that isn't copied (`dependencies`,
-  `vite`, `imports`, `gitignore`, `readme`, `types`; in [generators](src/commands/scaffolds/generators/index.ts));
+  `vite`, `imports`, `gitignore`, `readme`, `types`, `docker`; in [generators](src/commands/scaffolds/generators/index.ts));
 - `compound`: its `scaffolds`, nested by name, in order.
 
 If it added migrations, it then migrates and writes the types (unless it ran the `types` generator). It warns of
@@ -121,6 +121,20 @@ and rewrites the generated files:
   name from `package.json` (in place of `{name}`).
 
 Then it runs `migrate` and `types`, which writes `src/tiny/database.ts`.
+
+#### docker
+
+`tiny scaffolds docker` adds what builds the app into a Docker image and runs it:
+
+- `Dockerfile`, `.dockerignore` and `docker-compose.yml`, copied from the playground. The image installs the app's
+  dependencies (with `npm ci` if it has a `package-lock.json`; again whenever tiny is released), builds it, and serves
+  `build` with node on port 3000. `.tiny` (the database, the signing secret and files) is a volume. `db` in the
+  container's terminal opens the database in litecli;
+- in `docker-compose.yml`, the service named after the app, from its `package.json` name (without its scope), in place
+  of `playground`.
+
+Set `ORIGIN`, the app's URL, in the service's `environment`, and publish its port (`ports: ['3000:3000']`) or put it
+behind a proxy.
 
 ## Adding a command
 

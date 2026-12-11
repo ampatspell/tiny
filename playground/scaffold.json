@@ -70,6 +70,22 @@
       }
     }
   },
+  "docker": {
+    "label": "A Dockerfile and docker-compose.yml that build the app and serve it with node, its data in a volume",
+    "kind": "compound",
+    "scaffolds": {
+      "files": {
+        "label": "Dockerfile, .dockerignore and docker-compose.yml, copied from the playground",
+        "kind": "files",
+        "files": ["Dockerfile", ".dockerignore", "docker-compose.yml"]
+      },
+      "service": {
+        "label": "The app's name, from package.json, as the service's in docker-compose.yml",
+        "kind": "generate",
+        "generator": "docker"
+      }
+    }
+  },
   "message": {
     "label": "An index page that renders a message over a background photo",
     "kind": "single",

@@ -16,3 +16,5 @@ export const THUMBNAILS_FILE = `${TINY_DIR}/thumbnails.ts`;
 
 export const PACKAGE_FILE = 'package.json';
 export const GITIGNORE_FILE = '.gitignore';
+/** The app's Compose file, which the `docker` scaffold copies. */
+export const COMPOSE_FILE = 'docker-compose.yml';
