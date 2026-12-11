@@ -3,7 +3,7 @@ services:
     build: .
     pull_policy: build
     environment:
-      ORIGIN: http://localhost:3000
+      ORIGIN: https://playground.app.amateurinmotion.com
       BODY_SIZE_LIMIT: 100M
     volumes:
       - tiny:/app/.tiny
