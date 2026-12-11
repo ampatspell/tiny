@@ -1,16 +1,18 @@
 <script lang="ts">
+  import { page } from '$app/state';
   import Frame from './frame.svelte';
-  import type { Preview } from './model.svelte.ts';
+  import { usePreview } from './model.svelte.ts';
 
-  let { preview }: { preview: Preview } = $props();
+  let preview = usePreview();
 
-  let width = $derived(preview.width);
+  let width = $derived(preview.previewWidth);
   let isOpen = $derived(preview.isOpen);
   let isResizing = $derived(preview.isResizing);
+  let isVisible = $derived(!page.error && preview.isVisible);
 
   let drag: { x: number; width: number } | undefined;
 
-  let onPointerDown = (e: PointerEvent) => {
+  let onpointerdown = (e: PointerEvent) => {
     if (e.button !== 0) {
       return;
     }
@@ -22,38 +24,44 @@
   };
 
   // The handle is on the left edge, so dragging left widens it
-  let onPointerMove = (e: PointerEvent) => {
+  let onpointermove = (e: PointerEvent) => {
     if (drag) {
       preview.resize(drag.width + drag.x - e.clientX);
     }
   };
 
-  let onPointerUp = () => {
+  let onpointerup = () => {
     drag = undefined;
     preview.isResizing = false;
   };
 
+  let onpointercancel = () => {
+    onpointerup();
+  };
+
   // Removed mid-drag, such as by an error page, it would otherwise stay in place collapsed
-  $effect(() => {
+  let onRemove = () => {
     return () => {
       preview.isResizing = false;
     };
-  });
+  };
 </script>
 
-<div class="preview" class:resizing={isResizing} class:collapsed={!isOpen} style:--width="{width}px">
-  <!-- svelte-ignore a11y_no_static_element_interactions -->
+{#if isVisible}
   <div
-    class="handle"
-    onpointerdown={onPointerDown}
-    onpointermove={onPointerMove}
-    onpointerup={onPointerUp}
-    onpointercancel={onPointerUp}
-  ></div>
-  {#if isOpen}
-    <Frame {preview} {isResizing} />
-  {/if}
-</div>
+    class="preview"
+    class:resizing={isResizing}
+    class:collapsed={!isOpen}
+    style:--width="{width}px"
+    {@attach onRemove}
+  >
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="handle" {onpointerdown} {onpointermove} {onpointerup} {onpointercancel}></div>
+    {#if isOpen}
+      <Frame {isResizing} />
+    {/if}
+  </div>
+{/if}
 
 <style lang="scss">
   .preview {

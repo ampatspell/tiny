@@ -36,11 +36,9 @@
   let items = $derived(all.filter((item) => guard.canAccess(item.route)));
 
   setResources();
-
   setBackend({
     items: getter(() => items),
   });
-
   setFloaters();
 </script>
 

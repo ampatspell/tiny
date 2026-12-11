@@ -9,11 +9,11 @@
   import TablerRefresh from '#lib/icons/tabler--refresh.svelte';
   import type { Component } from 'svelte';
   import Tooltip from '#lib/floating/tooltip.svelte';
-  import { usePreviewFrame, type Preview } from './model.svelte.ts';
+  import { usePreview, usePreviewFrame } from './model.svelte.ts';
 
-  let { preview, isResizing }: { preview: Preview; isResizing: boolean } = $props();
+  let { isResizing }: { isResizing: boolean } = $props();
 
-  // svelte-ignore state_referenced_locally
+  const preview = usePreview();
   const frame = usePreviewFrame(preview);
   const src = frame.src;
 

@@ -1,34 +1,39 @@
 import { useResources } from '#lib/resources/context.svelte.js';
 import { useLocalStorage } from '#lib/utils/local-storage.svelte.js';
 import type { ResolvedPathname } from '$app/types';
-import { untrack } from 'svelte';
+import { createContext, untrack } from 'svelte';
+import { Model, type OptionsInput } from '#lib/utils/options.svelte.js';
 import * as v from 'valibot';
 
-const minWidth = 240;
-const defaultWidth = 480;
+const minPreviewWidth = 240;
+const minBackendWidth = 316;
+const defaultPreviewWidth = 480;
 
 const clampWidth = (width: number) => {
-  return Math.max(minWidth, Math.round(width));
+  return Math.max(minPreviewWidth, Math.round(width));
 };
 
 // A field missing or out of range keeps the rest of what was stored
 const StoredSchema = v.object({
   isOpen: v.optional(v.boolean(), false),
-  width: v.optional(v.pipe(v.number(), v.finite(), v.transform(clampWidth)), defaultWidth),
+  width: v.optional(v.pipe(v.number(), v.finite(), v.transform(clampWidth)), defaultPreviewWidth),
   isFollowing: v.optional(v.boolean(), true),
 });
 
 type Stored = v.InferOutput<typeof StoredSchema>;
 
 /** The sidebar on the backend's right which shows the app's site, kept open and at its width across reloads and tabs. */
-export class Preview {
+export type PreviewOptions = {
+  /** The backend's whole width, the preview's included, once it's measured. */
+  backendWidth: number | undefined;
+};
+
+export class Preview extends Model<PreviewOptions> {
   private readonly storage = useLocalStorage('tiny:backend:preview', StoredSchema, {
     isOpen: false,
-    width: defaultWidth,
+    width: defaultPreviewWidth,
     isFollowing: true,
   });
-
-  minWidth = minWidth;
 
   /** While its edge is dragged it stays, collapsed or not, so the drag can open it again. */
   isResizing = $state(false);
@@ -37,12 +42,37 @@ export class Preview {
     return this.storage.current.isOpen;
   }
 
+  constructor(opts: OptionsInput<PreviewOptions>) {
+    super(opts);
+    // A window too narrow for it closes it, and widening the window again doesn't reopen it
+    $effect(() => {
+      if (this.isOpen && !this.hasRoom) {
+        untrack(() => this.close());
+      }
+    });
+  }
+
   get isVisible() {
     return this.isOpen || this.isResizing;
   }
 
-  get width() {
-    return this.storage.current.width;
+  // Whether it fits at its narrowest, once the backend's width is known
+  private get hasRoom() {
+    return this.fit(minPreviewWidth) >= minPreviewWidth;
+  }
+
+  /** As stored, unless that would leave the backend too little room, such as in a narrower window. */
+  get previewWidth() {
+    return this.fit(this.storage.current.width);
+  }
+
+  // Leaves the backend beside it its room, once its width is known
+  private fit(width: number) {
+    const backendWidth = this.opts.backendWidth;
+    if (backendWidth === undefined) {
+      return width;
+    }
+    return Math.min(width, backendWidth - minBackendWidth);
   }
 
   /** Whether the site follows the backend's screens to their public pages. */
@@ -70,9 +100,13 @@ export class Preview {
     this.save({ isFollowing: !this.isFollowing });
   };
 
-  /** Dragged narrower than it can be, it collapses, keeping the width it had; dragged wider again, it opens. */
+  /**
+   * Dragged narrower than it can be, it collapses, keeping the width it had; dragged wider again, it opens.
+   * It stops where the backend would have too little room.
+   */
   readonly resize = (width: number) => {
-    if (width < minWidth) {
+    width = this.fit(width);
+    if (width < minPreviewWidth) {
       this.close();
     } else {
       this.save({ isOpen: true, width: clampWidth(width) });
@@ -80,8 +114,14 @@ export class Preview {
   };
 }
 
+const [get, set] = createContext<Preview>();
+
+export const setPreview = (opts: OptionsInput<PreviewOptions>) => {
+  return set(new Preview(opts));
+};
+
 export const usePreview = () => {
-  return new Preview();
+  return get();
 };
 
 // The path of a URL typed relative to the current one, if it stays on its origin

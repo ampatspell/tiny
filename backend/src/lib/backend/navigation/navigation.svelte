@@ -4,7 +4,6 @@
   import Preview from '#lib/preview/navigation/item.svelte';
 
   let backend = useBackend();
-  let preview = backend.preview;
 </script>
 
 <div class="navigation">
@@ -14,7 +13,7 @@
     {/each}
   </div>
   <div class="items">
-    <Preview {preview} />
+    <Preview />
   </div>
 </div>
 
