@@ -1,5 +1,11 @@
 # @ampatspell/tiny-cli
 
+## 0.28.0
+
+### Patch Changes
+
+- @ampatspell/tiny-server@0.28.0
+
 ## 0.27.0
 
 ### Minor Changes

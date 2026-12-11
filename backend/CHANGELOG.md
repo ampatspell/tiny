@@ -1,5 +1,22 @@
 # @ampatspell/tiny
 
+## 0.28.0
+
+### Minor Changes
+
+- df7c00f: A small form widens to the full width on a narrow screen by following `compact` from `@ampatspell/tiny/media-queries`,
+  not a CSS `@media` query of its own. Rendered on the server, it shows its narrow width until the page hydrates.
+- 515f202: `compact`, the narrow-screen `MediaQuery` below which a split view's sidebar opens from a kebab button, is exported from
+  `@ampatspell/tiny/media-queries`.
+- f7dac83: `@ampatspell/tiny/sidebar/model.svelte` is now `@ampatspell/tiny/sidebar/context.svelte`, and its sidebars' context is
+  made with Svelte's `createContext`. `useSidebars()` throws outside the backend instead of returning `undefined`.
+
+### Patch Changes
+
+- @ampatspell/tiny-cli@0.28.0
+  - @ampatspell/tiny-server@0.28.0
+  - @ampatspell/tiny-vite@0.28.0
+
 ## 0.27.0
 
 ### Minor Changes
