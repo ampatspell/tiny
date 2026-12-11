@@ -60,7 +60,11 @@ const findDefine = (file: SourceFile) => {
  * The scaffold `name`'s registration in the playground's `resources.ts`: its entry, and the imports of its own files
  * (`./resources/<name>/…`) and its icon.
  */
-export const extractRegistration = (source: string, name: string, { kind, register }: ResourceScaffold) => {
+export const extractRegistration = (
+  source: string,
+  name: string,
+  { kind, register }: Pick<ResourceScaffold, 'kind' | 'register'>,
+) => {
   const file = parse(source);
   const entry = findEntry(file, name);
   if (!entry) {

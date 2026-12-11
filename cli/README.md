@@ -9,24 +9,46 @@ npx tiny --help             # list the commands
 npx tiny <command> --help   # about one command
 ```
 
+A group, such as `generate`, holds commands of its own: `npx tiny generate <command>` runs one, plain
+`npx tiny generate` picks one from a menu, and `npx tiny generate --help` lists them.
+
 In this repository, run it in the playground with `npm run tiny -w playground`.
 
 ## Commands
 
-| Command                   | What it does                                                 |
-| ------------------------- | ------------------------------------------------------------ |
-| `migration [description]` | Add a migration                                              |
-| `migrate`                 | Run pending migrations                                       |
-| `types`                   | Generate the app's tables' types into `src/tiny/database.ts` |
-| `db`                      | Open the database in litecli, or sqlite3                     |
-| `purge [--yes]`           | Delete the app's data (`.tiny/`)                             |
-| `scaffolds [name]`        | Add tiny's defaults (`bootstrap`) or a section from GitHub   |
+| Command                            | What it does                                                 |
+| ---------------------------------- | ------------------------------------------------------------ |
+| `generate migration [description]` | Add a migration                                              |
+| `generate single [name]`           | Add a single resource                                        |
+| `migrate`                          | Run pending migrations                                       |
+| `types`                            | Generate the app's tables' types into `src/tiny/database.ts` |
+| `db`                               | Open the database in litecli, or sqlite3                     |
+| `purge [--yes]`                    | Delete the app's data (`.tiny/`)                             |
+| `scaffolds [name]`                 | Add tiny's defaults (`bootstrap`) or a section from GitHub   |
 
-### migration
+### generate
+
+Adds a migration or a resource to the app. Its commands:
+
+#### generate migration
 
 Adds `src/tiny/migrations/<timestamp>_<description>.ts` (UTC, `YYYYMMDDHHMMSS`), asking for the description if it isn't
 given. The new migration's `up` throws until you write it: a dev server runs new migrations as they appear, and an
 empty one would be recorded as done.
+
+#### generate single
+
+Adds a single resource, one row edited in the admin, named as given or asked for: lower case letters and digits, such
+as `about`. It's made from the playground's `single` resource, loaded from tiny's GitHub repository, with each `single`
+in its files and their names replaced by the name (and `Single` by `About`). It adds:
+
+- `src/tiny/migrations/<timestamp>_create_<name>.ts`, timestamped now: its table, with only an `id`;
+- `src/tiny/resources/<name>/`: `<name>.remote.ts` (its query, which inserts the row the first time, and its save
+  command), `<name>.svelte.ts` (its editor, with no fields yet) and `page.svelte` (its editor's page, a placeholder);
+- its entry in `src/tiny/resources.ts`.
+
+Then it migrates and writes the types, as `types`. It stops before writing anything if the app already registers the
+name, has its folder, or has a migration that creates its table.
 
 ### migrate
 
@@ -91,7 +113,8 @@ Then it runs `migrate` and `types`, which writes `src/tiny/database.ts`.
 ## Adding a command
 
 Commands are in [src/commands](src/commands/index.ts), in menu order. Each has a `hint` (for the menu and `--help`),
-optional `args` and `description`, and `run(args, context)`.
+optional `args` and `description`, and `run(args, context)`. A group has a `hint`, an optional `description` and
+`commands` of its own, such as `generate`'s in [src/commands/generate](src/commands/generate/index.ts).
 
 ## Development
 

@@ -1,5 +1,5 @@
-// `tiny --help` and `tiny <command> --help`: plain text on stdout.
-import type { Command } from './commands/index.js';
+// `tiny --help`, `tiny <command> --help` and `tiny <group> [command] --help`: plain text on stdout.
+import { isGroup, type Command, type Group } from './commands/index.js';
 
 const HELP_FLAGS = ['-h', '--help'];
 
@@ -8,15 +8,27 @@ export const isHelp = (args: string[]) => {
   return args.some((arg) => HELP_FLAGS.includes(arg));
 };
 
-/** Usage of `tiny`: every command, with its arguments and hint. */
-export const help = (commands: Record<string, Command>) => {
-  const rows = Object.entries(commands).map(([name, command]) => [usage(name, command), command.hint]);
+/** `rows`, `[usage, hint]`, as aligned lines. */
+const table = (rows: string[][]) => {
   const width = Math.max(...rows.map(([left]) => left.length));
+  return rows.map(([left, right]) => `  ${left.padEnd(width)}  ${right}`);
+};
+
+const usage = (name: string, entry: Command | Group) => {
+  if (isGroup(entry)) {
+    return `${name} <command>`;
+  }
+  return entry.args ? `${name} ${entry.args}` : name;
+};
+
+/** Usage of `tiny`: every command and group, with its arguments and hint. */
+const help = (commands: Record<string, Command | Group>) => {
+  const rows = Object.entries(commands).map(([name, entry]) => [usage(name, entry), entry.hint]);
   return [
     'Usage: tiny [command] [options]',
     '',
     'Commands:',
-    ...rows.map(([left, right]) => `  ${left.padEnd(width)}  ${right}`),
+    ...table(rows),
     '',
     'Options:',
     '  -h, --help  show help (for a command: tiny <command> --help)',
@@ -26,11 +38,39 @@ export const help = (commands: Record<string, Command>) => {
   ].join('\n');
 };
 
-/** Usage of one command. */
-export const commandHelp = (name: string, command: Command) => {
+/** Usage of a group: its commands, with their arguments and hints. */
+const groupHelp = (name: string, group: Group) => {
+  const rows = Object.entries(group.commands).map(([each, command]) => [usage(each, command), command.hint]);
+  return [
+    `Usage: tiny ${name} <command> [options]`,
+    '',
+    group.description ?? group.hint,
+    '',
+    'Commands:',
+    ...table(rows),
+    '',
+    `For a command: tiny ${name} <command> --help`,
+    '',
+  ].join('\n');
+};
+
+/** Usage of one command; `name` is a group's command's with the group's (`generate migration`). */
+const commandHelp = (name: string, command: Command) => {
   return [`Usage: tiny ${usage(name, command)}`, '', command.description ?? command.hint, ''].join('\n');
 };
 
-const usage = (name: string, command: Command) => {
-  return command.args ? `${name} ${command.args}` : name;
+/** Help about what `names` (`tiny <names…> --help`) name: a command, a group, or else `tiny` itself. */
+export const helpFor = (commands: Record<string, Command | Group>, names: string[]) => {
+  const [name, sub] = names;
+  if (name === undefined || !Object.hasOwn(commands, name)) {
+    return help(commands);
+  }
+  const entry = commands[name];
+  if (!isGroup(entry)) {
+    return commandHelp(name, entry);
+  }
+  if (sub !== undefined && Object.hasOwn(entry.commands, sub)) {
+    return commandHelp(`${name} ${sub}`, entry.commands[sub]);
+  }
+  return groupHelp(name, entry);
 };

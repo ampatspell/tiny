@@ -1,18 +1,15 @@
 // Applying a scaffold to the app: its files, migrations, registration and thumbnails; its generator; or those it's
 // made of.
 import { confirm, log } from '@clack/prompts';
-import fs from 'node:fs';
 import path from 'node:path';
 import { keptAppFile, hasAppFile, readAppFile, writeAppFile } from '../../files.js';
+import { findMigration, migrationDescription, migrationFile } from '../../migrations.js';
 import { RESOURCES_FILE, THUMBNAILS_FILE } from '../../paths.js';
 import { orExit } from '../../prompts.js';
 import { generate } from './generators/index.js';
 import { loadFile } from './github.js';
 import { addRegistration, createResources, extractRegistration, isRegistered } from './register.js';
 import { fileEntry, isMigration, type FileEntry, type Files, type ResourceScaffold, type Scaffold } from './schema.js';
-
-/** `<timestamp>_<description>.ts`, as `tiny migration` names them. */
-const MIGRATION = /^(\d{14})_(.+\.ts)$/;
 
 /** Whether to overwrite the app's `file`: asked, or not without a terminal to ask in. */
 const shouldOverwrite = async (file: string) => {
@@ -32,11 +29,6 @@ const copyFile = async (root: string, entry: FileEntry) => {
   writeAppFile(root, to, await loadFile(from), { updated: 'Replaced' });
 };
 
-/** A migration timestamp, as `tiny migration`'s: `date` in UTC, to the second. */
-const timestamp = (date: Date) => {
-  return date.toISOString().replace(/\D/g, '').slice(0, 14);
-};
-
 /**
  * Writes the playground's migrations into the app, timestamped now (in order, a second apart) so they run after the
  * app's own. One the app already has (by description) is kept.
@@ -46,21 +38,13 @@ const copyMigrations = async (root: string, entries: FileEntry[]) => {
   for (const [index, entry] of entries.entries()) {
     const { from, to } = fileEntry(entry);
     const directory = path.dirname(to);
-    const match = MIGRATION.exec(path.basename(from));
-    if (!match) {
-      throw new Error(`${from} isn't named as a migration: <timestamp>_<description>.ts`);
-    }
-    const [, , description] = match;
-    const existing = fs.existsSync(path.join(root, directory))
-      ? fs.readdirSync(path.join(root, directory)).find((each) => {
-          return MIGRATION.exec(each)?.[2] === description;
-        })
-      : undefined;
+    const description = migrationDescription(from);
+    const existing = findMigration(root, description, directory);
     if (existing) {
-      keptAppFile(path.join(directory, existing));
+      keptAppFile(existing);
       continue;
     }
-    const name = path.join(directory, `${timestamp(new Date(now + index * 1000))}_${description}`);
+    const name = migrationFile(description, new Date(now + index * 1000), directory);
     writeAppFile(root, name, await loadFile(from));
   }
 };

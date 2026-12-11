@@ -7,7 +7,7 @@ This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database
 
 - `resources.ts`: what the admin edits (`defineResources()`), each resource with its icon, loads and editors
 - `resources/`: those resources' components and remote functions (`getDatabase()` from `@ampatspell/tiny/server`)
-- `migrations/`: the app's database migrations, run as it starts (`npx tiny migration <description>` adds one)
+- `migrations/`: the app's database migrations, run as it starts (`npx tiny generate migration <description>` adds one)
 - `database.ts`: the app's tables' types, written by `npx tiny types`
 - `thumbnails.ts`: the thumbnails made of each image uploaded
 - `roles.ts`: users' roles besides the default ones (`visitor` and `admin`)
@@ -20,7 +20,7 @@ The database and files are in `.tiny`, kept out of git: `npx tiny scaffolds boot
 
 `npx tiny` picks one from a menu; `npx tiny <command>` runs one, and `npx tiny <command> --help` tells about it.
 
-- `migration <description>`: add a migration
+- `generate migration <description>`: add a migration
 - `migrate`: run pending migrations
 - `types`: generate the app's tables' types into `src/tiny/database.ts`
 - `db`: open the database in litecli (uvx) or sqlite3

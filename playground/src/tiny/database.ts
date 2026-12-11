@@ -25,8 +25,13 @@ export interface Message {
   label: string;
 }
 
+export interface Single {
+  id: string;
+}
+
 export interface DB extends Base {
   galleries: Galleries;
   galleryFiles: GalleryFiles;
   message: Message;
+  single: Single;
 }

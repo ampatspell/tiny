@@ -56,7 +56,7 @@
   `npm run dev:backend` runs the backend alone at :5174. The first user to sign up becomes an admin.
 - Database types are generated, never edited by hand: the server's (`server/src/database/schema.ts`) with
   `npm run types -w @ampatspell/tiny-server`, an app's (`src/tiny/database.ts`) with `tiny types`, which migrates
-  first. In the playground: `npm run tiny -w playground -- migration <description>`, then `-- migrate` or `-- types`.
+  first. In the playground: `npm run tiny -w playground -- generate migration <description>`, then `-- migrate` or `-- types`.
 
 ## Writing
 

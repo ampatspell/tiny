@@ -1,51 +1,74 @@
-// `tiny <command> <args…>` runs a command; plain `tiny` asks which; `--help` tells.
+// `tiny <command> <args…>` runs a command, `tiny <group> <command> <args…>` one of a group's; plain `tiny` (or
+// `tiny <group>`) asks which; `--help` tells.
 import { cancel, intro, log, select } from '@clack/prompts';
-import { commands } from './commands/index.js';
-import { commandHelp, help, isHelp } from './help.js';
+import { commands, isGroup, type Command, type Group } from './commands/index.js';
+import { helpFor, isHelp } from './help.js';
 import { orExit } from './prompts.js';
 
-let [name, ...args] = process.argv.slice(2);
+const argv = process.argv.slice(2);
 
-// `tiny --help`, `tiny help`, `tiny <command> --help`
-if (name === 'help' || (name !== undefined && isHelp([name]))) {
-  const about = args[0];
-  process.stdout.write(
-    about !== undefined && Object.hasOwn(commands, about) ? commandHelp(about, commands[about]) : help(commands),
+// `tiny --help`, `tiny help [command]`, `tiny <command> --help`, `tiny <group> [command] --help`
+if (argv[0] === 'help' || isHelp(argv)) {
+  const names = argv[0] === 'help' ? argv.slice(1) : argv.filter((arg) => !isHelp([arg]));
+  process.stdout.write(helpFor(commands, names));
+  process.exit(0);
+}
+
+/** Asks which of `entries` to run. */
+const pick = async <T extends Command | Group>(message: string, entries: Record<string, T>) => {
+  return orExit(
+    await select({
+      message,
+      options: Object.entries(entries).map(([value, { hint }]) => ({ value, label: value, hint })),
+      showInstructions: false,
+    }),
   );
-  process.exit(0);
-}
-if (name !== undefined && Object.hasOwn(commands, name) && isHelp(args)) {
-  process.stdout.write(commandHelp(name, commands[name]));
-  process.exit(0);
-}
+};
+
+/** Ends `tiny` with `usage`, saying `name` (if given) is unknown. */
+const unknown = (name: string | undefined, usage: string): never => {
+  if (name !== undefined) {
+    log.error(`Unknown command: ${name}`);
+  }
+  cancel(`${usage} (tiny --help for more)`);
+  process.exit(1);
+};
 
 intro('Tiny');
+
+let [name, ...args] = argv;
 
 const fromMenu = name === undefined && process.stdin.isTTY;
 
 if (fromMenu) {
-  name = orExit(
-    await select({
-      message: 'Pick a task',
-      options: Object.entries(commands).map(([value, { hint }]) => ({ value, label: value, hint })),
-      showInstructions: false,
-    }),
-  );
+  name = await pick('Pick a task', commands);
   args = [];
 }
 
-const command = name !== undefined && Object.hasOwn(commands, name) ? commands[name] : undefined;
-
-if (!command) {
-  if (name !== undefined) {
-    log.error(`Unknown command: ${name}`);
+/** The command `name` and `args` run, asking for a group's command if they don't name one; and its arguments. */
+const resolve = async (name: string | undefined, args: string[]) => {
+  const entry = name !== undefined && Object.hasOwn(commands, name) ? commands[name] : undefined;
+  if (!entry) {
+    return unknown(name, `Usage: tiny <${Object.keys(commands).join('|')}>`);
   }
-  cancel(`Usage: tiny <${Object.keys(commands).join('|')}> (tiny --help for more)`);
-  process.exit(1);
-}
+  if (!isGroup(entry)) {
+    return { command: entry, args };
+  }
+  let [sub, ...rest] = args;
+  if (sub === undefined && process.stdin.isTTY) {
+    sub = await pick(`Pick what to ${name}`, entry.commands);
+    rest = [];
+  }
+  if (sub === undefined || !Object.hasOwn(entry.commands, sub)) {
+    return unknown(sub, `Usage: tiny ${name} <${Object.keys(entry.commands).join('|')}>`);
+  }
+  return { command: entry.commands[sub], args: rest };
+};
+
+const resolved = await resolve(name, args);
 
 try {
-  await command.run(args, { fromMenu });
+  await resolved.command.run(resolved.args, { fromMenu });
 } catch (error) {
   log.error(error instanceof Error ? error.message : String(error));
   if (error instanceof Error && error.cause) {

@@ -1,6 +1,6 @@
 import { db } from './db.js';
+import { generate } from './generate/index.js';
 import { migrate } from './migrate.js';
-import { migration } from './migration.js';
 import { purge } from './purge.js';
 import { scaffolds } from './scaffolds/index.js';
 import { types } from './types.js';
@@ -11,6 +11,7 @@ export type CommandContext = {
   fromMenu: boolean;
 };
 
+/** A command: `tiny <command> <args…>`. */
 export type Command = {
   /** Shown next to the command in the menu and in `--help`. */
   hint: string;
@@ -22,16 +23,24 @@ export type Command = {
   run(args: string[], context: CommandContext): Promise<void>;
 };
 
+/** Commands under one name: `tiny <group> <command> <args…>`. */
+export type Group = {
+  /** Shown next to the group in the menu and in `--help`. */
+  hint: string;
+  /** More about the group, for `tiny <group> --help`. */
+  description?: string;
+  /** Its commands, in menu order. */
+  commands: Record<string, Command>;
+};
+
+/** Whether `entry` is a group of commands. */
+export const isGroup = (entry: Command | Group) => {
+  return 'commands' in entry;
+};
+
 /** The `tiny` commands, in menu order. */
-export const commands: Record<string, Command> = {
-  migration: {
-    hint: 'add a migration',
-    args: '[description]',
-    description:
-      'Adds src/tiny/migrations/<timestamp>_<description>.ts. Asks for the description if not given.\n' +
-      'Its `up` throws until written, so an empty migration is never recorded as run.',
-    run: migration,
-  },
+export const commands: Record<string, Command | Group> = {
+  generate,
   migrate: {
     hint: 'run pending migrations',
     description:
