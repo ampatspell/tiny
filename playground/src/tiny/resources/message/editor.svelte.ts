@@ -3,18 +3,18 @@ import type { ResourceEditorData } from '@ampatspell/tiny/resources/define';
 import { files } from '@ampatspell/tiny/files.svelte';
 import { images, run } from '@ampatspell/tiny/utils/utils';
 import Page from './page.svelte';
-import { saveMessage, type Messages } from './messages.remote';
+import { saveMessage, type Message } from './message.remote';
 import { useAction } from '@ampatspell/tiny/utils/action.svelte';
 import { resolve } from '$app/paths';
 
-const transform = (data: ResourceEditorData<Messages>) => {
+const transform = (data: ResourceEditorData<Message>) => {
   return {
     ...data,
     background: files.asUniversal(data.background),
   };
 };
 
-type MessagesValues = ReturnType<typeof transform>;
+type MessageValues = ReturnType<typeof transform>;
 
 const upload = async (file: globalThis.File | undefined) => {
   if (!file) {
@@ -24,7 +24,7 @@ const upload = async (file: globalThis.File | undefined) => {
   return stored.id;
 };
 
-export class MessagesEdit extends ResourceEditor<Messages, MessagesValues> {
+export class MessageEdit extends ResourceEditor<Message, MessageValues> {
   protected readonly transform = transform;
   readonly component = Page;
   readonly title = $derived(this.resource.label);

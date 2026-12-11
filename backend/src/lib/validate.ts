@@ -24,7 +24,7 @@ export type ValidatePathOptions = {
 
 /** A path in the tree, as `path()` adds it. */
 export type ValidatePath = {
-  /** Its parent's path and this: one or more segments (`messages`, `galleries/new`); a leading `/` at the top. */
+  /** Its parent's path and this: one or more segments (`message`, `galleries/new`); a leading `/` at the top. */
   path: string;
   roles: ValidateRoles | undefined;
   children: ValidatePath[];
@@ -110,13 +110,13 @@ const resolve = (roles: ValidateRoles, user: User | undefined): ValidateResoluti
  *
  *   export default defineValidate(({ path }) => {
  *     path('/_admin', { roles: ['admin'] }, () => {
- *       path('messages', { roles: ['editor'] });
+ *       path('message', { roles: ['editor'] });
  *     });
  *     path('/foobar', { roles: ['foobar'] });
  *   });
  *
- * A page is for the roles of the deepest path it is under (`/_admin/messages/1` → `messages`'), whole segments only
- * (`/_admin` isn't `/_admins`): its own and its parent's, so `messages` is for admins and editors. Pages under none, or
+ * A page is for the roles of the deepest path it is under (`/_admin/message/1` → `message`'), whole segments only
+ * (`/_admin` isn't `/_admins`): its own and its parent's, so `message` is for admins and editors. Pages under none, or
  * under paths without roles, are for anyone.
  * `tiny scaffolds bootstrap` copies the playground's. Without it, `defaultValidate`.
  */

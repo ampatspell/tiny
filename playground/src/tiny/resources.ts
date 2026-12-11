@@ -5,18 +5,18 @@ import TablerUser from '@ampatspell/tiny/icons/tabler--user.svelte';
 import { GalleryEdit } from './resources/galleries/editor.svelte';
 import { getGalleriesList, getGallery } from './resources/galleries/galleries.remote';
 import GalleryItem from './resources/galleries/item.svelte';
-import { MessagesEdit } from './resources/messages/editor.svelte';
-import { getMessage } from './resources/messages/messages.remote';
+import { MessageEdit } from './resources/message/editor.svelte';
+import { getMessage } from './resources/message/message.remote';
 import { UserEdit } from './resources/users/editor.svelte';
 import { getUser, getUserList } from './resources/users/users.remote';
 import UserItem from './resources/users/item.svelte';
 
 export default defineResources(({ list, single }) => [
-  single('messages', {
+  single('message', {
     icon: TablerBalloon,
     edit: {
       load: getMessage,
-      editor: MessagesEdit,
+      editor: MessageEdit,
     },
   }),
   list('galleries', {

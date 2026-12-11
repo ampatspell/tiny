@@ -19,7 +19,7 @@ export interface GalleryFiles {
   position: number;
 }
 
-export interface Messages {
+export interface Message {
   backgroundId: string | null;
   id: string;
   label: string;
@@ -28,5 +28,5 @@ export interface Messages {
 export interface DB extends Base {
   galleries: Galleries;
   galleryFiles: GalleryFiles;
-  messages: Messages;
+  message: Message;
 }

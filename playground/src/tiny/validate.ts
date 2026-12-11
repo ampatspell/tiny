@@ -4,7 +4,7 @@ import { defineValidate } from '@ampatspell/tiny/validate';
 // under `/_admin`, are for admins; the app's own are for anyone
 export default defineValidate(({ path }) => {
   path('/_admin', { roles: ['admin'] }, () => {
-    // Its messages for editors too
-    path('messages', { roles: ['editor'] });
+    // Its message for editors too
+    path('message', { roles: ['editor'] });
   });
 });

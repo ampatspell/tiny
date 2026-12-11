@@ -73,7 +73,7 @@ export type ResourceEditOptions<
 > = {
   /** Its data, for its editor. */
   load: L;
-  /** Edits the data on its screen: a `ResourceEditor` subclass, such as `MessagesEdit`. */
+  /** Edits the data on its screen: a `ResourceEditor` subclass, such as `MessageEdit`. */
   editor: ResourceOptionsEditor<D, E>;
 };
 

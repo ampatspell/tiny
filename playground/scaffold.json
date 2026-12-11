@@ -70,14 +70,14 @@
       }
     }
   },
-  "messages": {
+  "message": {
     "label": "An index page that renders a message over a background photo",
     "kind": "single",
     "files": [
-      "src/tiny/migrations/20261209155018_create_messages.ts",
-      "src/tiny/resources/messages/editor.svelte.ts",
-      "src/tiny/resources/messages/messages.remote.ts",
-      "src/tiny/resources/messages/page.svelte",
+      "src/tiny/migrations/20261209155018_create_message.ts",
+      "src/tiny/resources/message/editor.svelte.ts",
+      "src/tiny/resources/message/message.remote.ts",
+      "src/tiny/resources/message/page.svelte",
       "src/routes/+page.svelte"
     ],
     "register": {

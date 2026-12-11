@@ -1,7 +1,7 @@
 <script lang="ts">
   import { files } from '@ampatspell/tiny/files.svelte';
   import { url } from '@ampatspell/tiny/utils/style';
-  import { getMessage } from '#tiny/resources/messages/messages.remote.js';
+  import { getMessage } from '#tiny/resources/message/message.remote.js';
 
   let message = $derived(await getMessage());
   let label = $derived(message.label);

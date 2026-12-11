@@ -96,9 +96,9 @@ defines its fields and how it saves.
 ```ts
 // src/tiny/resources.ts
 export default defineResources(({ list, single }) => [
-  single('messages', {
+  single('message', {
     icon: TablerBalloon,
-    edit: { load: getMessage, editor: MessagesEdit },
+    edit: { load: getMessage, editor: MessageEdit },
   }),
   list('galleries', {
     icon: TablerPhoto,
@@ -108,7 +108,7 @@ export default defineResources(({ list, single }) => [
 ]);
 ```
 
-See [messages](../playground/src/tiny/resources/messages) in the playground for a whole resource.
+See [message](../playground/src/tiny/resources/message) in the playground for a whole resource.
 
 ### Types
 

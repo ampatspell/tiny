@@ -61,10 +61,10 @@ export const commands: Record<string, Command> = {
     run: purge,
   },
   scaffolds: {
-    hint: "add tiny's defaults (bootstrap) or a section (messages, galleries, …) from GitHub",
+    hint: "add tiny's defaults (bootstrap) or a section (message, galleries, …) from GitHub",
     args: '[name]',
     description:
-      'Adds a section to the app: lists those it can scaffold (bootstrap, messages, galleries, …) to pick one from, or\n' +
+      'Adds a section to the app: lists those it can scaffold (bootstrap, message, galleries, …) to pick one from, or\n' +
       "takes its name. Copies its files from the playground in tiny's repository on GitHub (asks before overwriting\n" +
       'one), its migrations timestamped now, and registers it in src/tiny/resources.ts as the playground does. Then\n' +
       "migrates and writes the app's tables' types (as `tiny types`). Warns of thumbnails it uses that the app lacks.\n" +

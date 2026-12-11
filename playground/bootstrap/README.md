@@ -25,7 +25,7 @@ The database and files are in `.tiny`, kept out of git: `npx tiny scaffolds boot
 - `types`: generate the app's tables' types into `src/tiny/database.ts`
 - `db`: open the database in litecli (uvx) or sqlite3
 - `purge`: delete the app's data (`.tiny`)
-- `scaffolds [name]`: add a section (messages, galleries, users, …) from GitHub; `scaffolds bootstrap` adds tiny's
+- `scaffolds [name]`: add a section (message, galleries, users, …) from GitHub; `scaffolds bootstrap` adds tiny's
   defaults (safe to rerun)
 
 ## DevTools

@@ -10,6 +10,58 @@ A small, PocketBase-style backend that lives inside a SvelteKit app. Add one Vit
 
 Nothing is copied into the app: the admin's routes are served to SvelteKit as virtual files.
 
+## Getting started
+
+Create a SvelteKit app (the minimal template, with TypeScript, ESLint and Prettier), then add tiny to it:
+
+```sh
+npx sv@latest create my-app --template minimal --types ts --add eslint prettier --install npm
+cd my-app
+npm install @ampatspell/tiny
+npx tiny scaffolds bootstrap
+npx tiny scaffolds message
+npm run dev
+```
+
+Open http://localhost:5173/_admin and sign up: the first user becomes an admin. Write a message there, and the index
+page at http://localhost:5173 shows it.
+
+`npx tiny scaffolds bootstrap` adds `tiny()` to `vite.config.ts`, with the options the backend needs and adapter-node,
+and adds tiny's files to `src/tiny/`. It installs adapter-node and sass-embedded with npm, and uninstalls adapter-auto.
+It denies the install scripts of better-sqlite3, @parcel/watcher and fsevents in `allowScripts`, as each ships its
+binary prebuilt, so npm doesn't warn of them. Then it runs the migrations and writes the database's types.
+
+`npx tiny scaffolds message` adds a resource for the index page: a message over a background photo. It copies its
+files from the playground, `src/routes/+page.svelte` among them (say yes to replacing `sv create`'s), adds its
+migration, registers it in `src/tiny/resources.ts`, then migrates and writes the types.
+
+From there, add more with `npx tiny scaffolds`, or write your own resources (see [backend](backend/README.md)), and
+add tables with `npx tiny migration` (see [cli](cli/README.md)).
+
+`vite.config.ts` then looks like this:
+
+```ts
+import adapter from '@sveltejs/adapter-node';
+import { sveltekit } from '@sveltejs/kit/vite';
+import { tiny } from '@ampatspell/tiny/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [
+    tiny(),
+    sveltekit({
+      adapter: adapter(),
+      experimental: { remoteFunctions: true },
+      compilerOptions: { experimental: { async: true } },
+    }),
+  ],
+});
+```
+
+What the app keeps in `src/tiny/` is described in the [playground's README](playground/README.md).
+
+In production with adapter-node, set `ORIGIN`, or SvelteKit rejects remote function calls as cross-site.
+
 ## Workspaces
 
 | Folder                              | Package                   | What it is                                                                            |
@@ -28,7 +80,7 @@ playground ──► @ampatspell/tiny ──► @ampatspell/tiny-vite    (re-exp
                                 ──► @ampatspell/tiny-server
 ```
 
-## Getting started
+## Development
 
 ```sh
 npm install
@@ -71,36 +123,3 @@ Notes:
 - For now, mark every changeset minor, fixes included, not patch. Major would jump to 1.0.0.
 - For a pre-release on the `next` dist-tag, run `npx changeset pre enter next` before step 2. Versions then come out
   as `0.23.0-next.0`. Run `npx changeset pre exit` before the final release.
-
-## Using tiny in an app
-
-1. In a SvelteKit app, install `@ampatspell/tiny`.
-2. Run `npx tiny scaffolds bootstrap`. It adds `tiny()` to `vite.config.ts`, with the options the backend needs and
-   adapter-node, and adds tiny's files to `src/tiny/`. It installs adapter-node and sass-embedded with npm, and
-   uninstalls adapter-auto. It denies the install scripts of better-sqlite3, @parcel/watcher and fsevents in
-   `allowScripts`, as each ships its binary prebuilt, so npm doesn't warn of them.
-3. Add content with `npx tiny scaffolds`, or write your own resources (see [backend](backend/README.md)).
-
-`vite.config.ts` then looks like this:
-
-```ts
-import adapter from '@sveltejs/adapter-node';
-import { sveltekit } from '@sveltejs/kit/vite';
-import { tiny } from '@ampatspell/tiny/vite';
-import { defineConfig } from 'vite';
-
-export default defineConfig({
-  plugins: [
-    tiny(),
-    sveltekit({
-      adapter: adapter(),
-      experimental: { remoteFunctions: true },
-      compilerOptions: { experimental: { async: true } },
-    }),
-  ],
-});
-```
-
-What the app keeps in `src/tiny/` is described in the [playground's README](playground/README.md).
-
-In production with adapter-node, set `ORIGIN`, or SvelteKit rejects remote function calls as cross-site.
