@@ -26,6 +26,9 @@
 - Svelte classes: toggle a class with `class:foo={isFoo}`, not a class array like `class={['a', isFoo && 'foo']}`.
 - Svelte is runes only (`$props`, `$state`, `$derived`), never `export let`. Data goes through SvelteKit remote
   functions (`*.remote.ts`, with `experimental.async`), not `+page.server.ts` or `+layout.server.ts` loads.
+- A `$derived(await query())` is `undefined` until the query's first result, even when the query always yields a value:
+  `hello.svelte` renders the guard inside `{#if current}` for that. What renders inside such a gate needs no `undefined`
+  checks of its own.
 - Braces around every `if`, `else` and loop body, even a single statement (ESLint `curly: all`).
 - Reactive state lives in classes with `$state` fields, in `*.svelte.ts` files (`busy.svelte.ts`,
   `auth/guard/model.svelte.ts`). A context is made with Svelte's `createContext`, not `setContext`/`getContext` with a
