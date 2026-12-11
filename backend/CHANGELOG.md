@@ -1,5 +1,34 @@
 # @ampatspell/tiny
 
+## 0.29.0
+
+### Minor Changes
+
+- 6fc9b20: `useCurrentUser()`, from `@ampatspell/tiny/auth/utils.svelte`, gives a component inside the guard the signed-in user
+  (`current`), and `signIn` and `signOut` that keep its busy context busy (`isBusy`). `hello.svelte` sets it, with
+  `setCurrentUser()`, and the guard reads the user from it: `Guard`'s options no longer take `current`. `guard.svelte` no
+  longer takes a `validate` prop: it reads the app's `src/tiny/validate.ts` itself, or the backend's default.
+- ec72181: The backend's navigation has a Dashboard item, after Public, that opens `/_admin`. Its icon is exported from
+  `@ampatspell/tiny/icons/tabler--layout-dashboard.svelte`.
+- 6fc9b20: The admin's Dashboard is a page, with the signed-in user's email and role at its header's top right, beside a power
+  button that signs out. The button is exported from `@ampatspell/tiny/auth/button/sign-out.svelte`, its icon from
+  `@ampatspell/tiny/icons/tabler--power.svelte`.
+- 96eda8f: A list resource's `list.component` is now `list.item`, either `{ component }` or `{ fn }`: `fn` takes the item and
+  returns the `label` and optional `description` its sidebar row shows, with no component of its own. An app that sets
+  `list: { component: Item }` now sets `list: { item: { component: Item } }`.
+
+### Patch Changes
+
+- Updated dependencies [84e32f3]
+- Updated dependencies [84e32f3]
+- Updated dependencies [d2691f8]
+- Updated dependencies [d2691f8]
+- Updated dependencies [615c235]
+- Updated dependencies [26bc762]
+  - @ampatspell/tiny-cli@0.29.0
+  - @ampatspell/tiny-server@0.29.0
+  - @ampatspell/tiny-vite@0.29.0
+
 ## 0.28.0
 
 ### Minor Changes

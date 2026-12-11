@@ -1,5 +1,28 @@
 # @ampatspell/tiny-cli
 
+## 0.29.0
+
+### Minor Changes
+
+- 84e32f3: `tiny` runs only in a tiny app's folder, one whose `package.json` depends on `@ampatspell/tiny`: anywhere else it stops
+  before doing anything, so it no longer writes a migration or a resource into a folder that isn't an app's.
+- 84e32f3: `tiny generate list [name]` adds a list resource, as `tiny generate single` adds a single one: the playground's new
+  `list`, each `list` replaced by the name, with its migration, its queries, commands, editor and page in
+  `src/tiny/resources/<name>/`, and its entry in `src/tiny/resources.ts`. Then it migrates and writes the types.
+- d2691f8: `tiny generate single [name]` adds a single resource: the playground's `single`, each `single` replaced by the name,
+  with its migration, its query, command, editor and page in `src/tiny/resources/<name>/`, and its entry in
+  `src/tiny/resources.ts`. Then it migrates and writes the types.
+- d2691f8: `tiny migration` is now `tiny generate migration`: `tiny generate` is a group of commands that add files to the app,
+  picked from a menu of their own, with `tiny generate --help` listing them.
+- 615c235: The index page's scaffold is `message`, not `messages`: `tiny scaffolds message` adds a `message` resource, with its
+  `message` table, in `src/tiny/resources/message/`.
+- 26bc762: A resource scaffold's editor is named after its resource, not `editor.svelte.ts`: `tiny scaffolds galleries` adds
+  `src/tiny/resources/galleries/galleries.svelte.ts`, and likewise `message` and `users`.
+
+### Patch Changes
+
+- @ampatspell/tiny-server@0.29.0
+
 ## 0.28.0
 
 ### Patch Changes
