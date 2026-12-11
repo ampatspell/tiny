@@ -4,3 +4,11 @@
 - [x] Preview & backend page sync
 - [ ] dockerfile for playground
 - [ ] dockerfile in scaffold
+- [ ] Update scaffolds. Models
+- [ ] Compare with blank svelte project
+- [ ] Item as optional title, description object
+- [ ] Background jobs
+- [ ] Sending emails
+- [ ] Generate resource
+- [ ] Lazy thumbnails
+- [ ] Daily scaffold
