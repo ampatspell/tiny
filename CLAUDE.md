@@ -24,3 +24,43 @@
 - Types are `type X = { … }`, not `interface X { … }`, unless merging needs an interface (`App.Locals`, `Tiny.Register`).
   kysely-codegen's generated `DB` types stay as it writes them.
 - Svelte classes: toggle a class with `class:foo={isFoo}`, not a class array like `class={['a', isFoo && 'foo']}`.
+- Svelte is runes only (`$props`, `$state`, `$derived`), never `export let`. Data goes through SvelteKit remote
+  functions (`*.remote.ts`, with `experimental.async`), not `+page.server.ts` or `+layout.server.ts` loads.
+- Braces around every `if`, `else` and loop body, even a single statement (ESLint `curly: all`).
+- Reactive state lives in classes with `$state` fields, in `*.svelte.ts` files (`busy.svelte.ts`,
+  `auth/guard/model.svelte.ts`). A context is made with Svelte's `createContext`, not `setContext`/`getContext` with a
+  key: `const [get, set] = createContext<Busy>()`.
+- Component styles are `<style lang="scss">`. Validation uses valibot, not zod.
+- Breakpoints live in `backend/src/lib/media-queries.ts` as Svelte `MediaQuery`s. A component follows one with
+  `class:compact={compact.current}`, never an `@media` query of its own (CSS `@media` can't read a variable).
+- File and folder names are kebab-case, components included (`sign-in.svelte`).
+- Exported functions, types and their fields carry a `/** … */` doc saying what they are or do, in a plain sentence.
+- There are no tests: a change is checked with `npm run flc` and, when it shows in the UI, by running it.
+
+## Repo mechanics
+
+- `backend/package.json`'s `exports` is generated from `backend/src/lib` by `backend/scripts/exports.ts` (run by
+  `build` and `watch`); don't edit it by hand. Every file in `src/lib` is a public export unless it or a folder above
+  it starts with `_`, so renaming or moving one breaks apps that import it.
+- In `backend`, routes import the lib with `#lib/…`, and `src/lib` uses both `#lib/…` and relative paths. Installed
+  from npm, the Vite plugin (`resolveId` in `vite/src/index.ts`) gives `#lib/…` the same `?v=…` query relative
+  imports carry: without it a module, and its contexts, would load twice.
+- Packages use each other through their built `dist/`. After changing `server`, `vite` or `cli`, run
+  `npm run build:libs` (or keep `npm run dev` running) before `backend` or `playground` sees it. `npm run check` builds
+  them first.
+- To see a change running: `npm run dev` serves the playground at http://localhost:5173 and its admin at `/_admin`;
+  `npm run dev:backend` runs the backend alone at :5174. The first user to sign up becomes an admin.
+- Database types are generated, never edited by hand: the server's (`server/src/database/schema.ts`) with
+  `npm run types -w @ampatspell/tiny-server`, an app's (`src/tiny/database.ts`) with `tiny types`, which migrates
+  first. In the playground: `npm run tiny -w playground -- migration <description>`, then `-- migrate` or `-- types`.
+
+## Writing
+
+- Commit subjects start with a Conventional Commits prefix when one fits: `feat:` (new behavior), `fix:` (a bug),
+  `refactor:` (same behavior, different code), `docs:` (READMEs, CLAUDE.md, comments), `style:` (formatting only),
+  `test:`, `perf:`, `build:` (packaging, dependencies, scripts), `chore:` (changesets, TODO.md, upkeep). After the
+  prefix, the subject is imperative and sentence case: `fix: Load scaffolds from main's latest commit`. Version
+  commits stay `Version packages <version>`. A body, wrapped at 120 columns and in bullets when there are several
+  points, only when the change needs explaining.
+- Each package's README documents its behavior: when a change alters it, update that README in the same commit.
+- When work finishes a `TODO.md` item, tick it off.
