@@ -637,6 +637,10 @@
     "./reset.scss": {
       "default": "./dist/reset.scss"
     },
+    "./resources/context.svelte": {
+      "types": "./dist/resources/context.svelte.d.ts",
+      "default": "./dist/resources/context.svelte.js"
+    },
     "./resources/define": {
       "types": "./dist/resources/define.d.ts",
       "default": "./dist/resources/define.js"
@@ -704,6 +708,10 @@
     "./resources/page.svelte": {
       "types": "./dist/resources/page.svelte.d.ts",
       "svelte": "./dist/resources/page.svelte"
+    },
+    "./resources/register.svelte": {
+      "types": "./dist/resources/register.svelte.d.ts",
+      "svelte": "./dist/resources/register.svelte"
     },
     "./resources/registry": {
       "types": "./dist/resources/registry.d.ts",

@@ -5,6 +5,7 @@
   import { equals } from '#lib/backend/navigation/model.svelte.js';
   import { resources } from '#lib/resources/registry.js';
   import { routeFor } from '#lib/resources/routes.js';
+  import { setResources } from '#lib/resources/context.svelte.js';
   import Floaters from '#lib/floating/floaters/floaters.svelte';
   import { setFloaters } from '#lib/floating/floaters/model.svelte.js';
   import TablerCloud from '#lib/icons/tabler--cloud.svelte';
@@ -33,6 +34,8 @@
 
   // Only those the signed-in user may see
   let items = $derived(all.filter((item) => guard.canAccess(item.route)));
+
+  setResources();
 
   setBackend({
     items: getter(() => items),

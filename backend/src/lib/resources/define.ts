@@ -77,7 +77,7 @@ export type ResourceEditOptions<
   editor: ResourceOptionsEditor<D, E>;
 };
 
-type BaseResourceOptions = {
+export type BaseResourceOptions = {
   /** Shown in the sidebar's tooltip and the screens' headers; its name in sentence case if left out. */
   label?: string;
   /** Sidebar icon. */

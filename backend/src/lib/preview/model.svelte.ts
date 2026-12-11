@@ -1,3 +1,4 @@
+import { useResources } from '#lib/resources/context.svelte.js';
 import { useLocalStorage } from '#lib/utils/local-storage.svelte.js';
 import type { ResolvedPathname } from '$app/types';
 import * as v from 'valibot';
@@ -103,11 +104,16 @@ export class PreviewFrame {
   canGoBack = $state(false);
   canGoForward = $state(false);
 
-  private isLoaded = false;
+  private readonly resources = useResources();
 
   constructor(preview: Preview) {
     this.preview = preview;
     this.src = '/';
+
+    $effect(() => {
+      console.log(this.resources.current);
+      console.log(this.resources.stack);
+    });
   }
 
   // The site is on the backend's origin, so its window can be read and driven
@@ -133,7 +139,6 @@ export class PreviewFrame {
     if (!win) {
       return;
     }
-    this.isLoaded = true;
     this.sync();
     win.navigation?.addEventListener('currententrychange', this.sync);
     win.addEventListener('popstate', this.sync);
