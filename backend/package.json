@@ -705,13 +705,13 @@
       "types": "./dist/resources/list/page.svelte.d.ts",
       "svelte": "./dist/resources/list/page.svelte"
     },
+    "./resources/list/split-view.svelte": {
+      "types": "./dist/resources/list/split-view.svelte.d.ts",
+      "svelte": "./dist/resources/list/split-view.svelte"
+    },
     "./resources/page.svelte": {
       "types": "./dist/resources/page.svelte.d.ts",
       "svelte": "./dist/resources/page.svelte"
-    },
-    "./resources/register.svelte": {
-      "types": "./dist/resources/register.svelte.d.ts",
-      "svelte": "./dist/resources/register.svelte"
     },
     "./resources/registry": {
       "types": "./dist/resources/registry.d.ts",

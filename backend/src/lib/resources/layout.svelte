@@ -1,9 +1,7 @@
 <script lang="ts">
-  import SplitView from '#lib/split-view.svelte';
   import type { Snippet } from 'svelte';
   import { resourceFor } from './registry';
-  import List from './list/layout.svelte';
-  import Register from './register.svelte';
+  import SplitView from './list/split-view.svelte';
 
   let {
     resource: name,
@@ -16,14 +14,8 @@
   let resource = $derived(resourceFor(name));
 </script>
 
-<Register model={resource} />
-
 {#if resource.kind === 'list'}
-  {@const listResource = resource}
-  <SplitView>
-    {#snippet sidebar()}
-      <List resource={listResource} />
-    {/snippet}
+  <SplitView {resource}>
     {@render children()}
   </SplitView>
 {:else}

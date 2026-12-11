@@ -5,7 +5,6 @@
   import { getter } from '#lib/utils/options.svelte.js';
   import type { RemoteQuery } from '$app/server';
   import type { Resource, ResourceData } from '../define';
-  import Register from '../register.svelte';
   import Delete from './button/delete.svelte';
   import Discard from './button/discard.svelte';
   import Public from './button/public.svelte';
@@ -39,8 +38,6 @@
     isDestroyed: getter(() => editor.isDestroyed),
   });
 </script>
-
-<Register model={editor} />
 
 <Page label={title} {isBusy}>
   {#snippet navigation()}
