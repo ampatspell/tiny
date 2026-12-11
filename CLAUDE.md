@@ -15,7 +15,8 @@
   type for what a function returns is `ReturnType<typeof fn>`, not an interface written out beside it.
 - A value that needs a condition spanning lines (a multi-line ternary) is set with `run`:
   `const x = run(() => { if (…) { return …; } return …; })`. `run` is in `backend`'s `#lib/utils/utils.js` and
-  `server`'s and `cli`'s `src/utils.ts`.
+  `server`'s and `cli`'s `src/utils.ts`. A `$derived` that needs one is `$derived.by(() => { … })`, not
+  `$derived(run(…))`.
 - A call that would run past 120 columns, such as a long template literal Prettier can't wrap, is split: name its parts
   with `const`s first, or with `run(() => { … })` when a part takes a condition.
 - An object a function returns (such as a service from `createFiles()`) doesn't hold function bodies: define each one
