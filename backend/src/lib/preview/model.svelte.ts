@@ -109,11 +109,6 @@ export class PreviewFrame {
   constructor(preview: Preview) {
     this.preview = preview;
     this.src = '/';
-
-    $effect(() => {
-      console.log(this.resources.current);
-      console.log(this.resources.stack);
-    });
   }
 
   // The site is on the backend's origin, so its window can be read and driven
