@@ -11,7 +11,8 @@
     "format": "prettier --write . --ignore-path ../.gitignore --ignore-path ../.prettierignore",
     "check": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
-    "flc": "npm run format && npm run check && npm run lint"
+    "flc": "npm run format && npm run check && npm run lint",
+    "cloc": "cloc --vcs=git --not-match-f='package-lock\\.json' ."
   },
   "dependencies": {
     "@clack/prompts": "^1.9.0",

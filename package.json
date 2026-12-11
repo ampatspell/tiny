@@ -21,7 +21,8 @@
     "flc": "npm run format && npm run check && npm run lint",
     "changeset": "changeset",
     "release": "npm run build:libs && changeset publish",
-    "version": "changeset version && npm install --package-lock-only"
+    "version": "changeset version && npm install --package-lock-only",
+    "cloc": "cloc --vcs=git --not-match-f='package-lock\\.json' ."
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
