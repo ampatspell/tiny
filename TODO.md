@@ -1,4 +1,4 @@
 - [ ] Log out
 - [ ] Current user info somewhere near logout
 - [x] Preview navigation
-- [ ] Preview & backend page sync
+- [x] Preview & backend page sync
