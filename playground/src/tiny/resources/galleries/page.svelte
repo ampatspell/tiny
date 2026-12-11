@@ -2,7 +2,7 @@
   import Fields from '@ampatspell/tiny/form/content/fields.svelte';
   import File from '@ampatspell/tiny/grid/file.svelte';
   import FilesGrid from '@ampatspell/tiny/files-grid/files-grid.svelte';
-  import type { GalleryEdit } from './editor.svelte';
+  import type { GalleryEdit } from './galleries.svelte';
 
   let { editor }: { editor: GalleryEdit } = $props();
   let name = $derived(editor.fields.record.name);

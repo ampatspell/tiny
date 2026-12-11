@@ -2,7 +2,7 @@
   import Form from '@ampatspell/tiny/form/form.svelte';
   import Content from '@ampatspell/tiny/form/content/content.svelte';
   import Fields from '@ampatspell/tiny/form/content/fields.svelte';
-  import type { UserEdit } from './editor.svelte';
+  import type { UserEdit } from './users.svelte';
 
   let { editor }: { editor: UserEdit } = $props();
   let email = $derived(editor.fields.record.email);

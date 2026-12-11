@@ -75,8 +75,8 @@
     "kind": "single",
     "files": [
       "src/tiny/migrations/20261209155018_create_message.ts",
-      "src/tiny/resources/message/editor.svelte.ts",
       "src/tiny/resources/message/message.remote.ts",
+      "src/tiny/resources/message/message.svelte.ts",
       "src/tiny/resources/message/page.svelte",
       "src/routes/+page.svelte"
     ],
@@ -90,8 +90,8 @@
     "kind": "list",
     "files": [
       "src/tiny/migrations/20261209155019_create_galleries.ts",
-      "src/tiny/resources/galleries/editor.svelte.ts",
       "src/tiny/resources/galleries/galleries.remote.ts",
+      "src/tiny/resources/galleries/galleries.svelte.ts",
       "src/tiny/resources/galleries/page.svelte",
       "src/routes/galleries/[permalink]/+page.svelte"
     ],
@@ -104,9 +104,9 @@
     "label": "User accounts and their roles",
     "kind": "list",
     "files": [
-      "src/tiny/resources/users/editor.svelte.ts",
       "src/tiny/resources/users/page.svelte",
-      "src/tiny/resources/users/users.remote.ts"
+      "src/tiny/resources/users/users.remote.ts",
+      "src/tiny/resources/users/users.svelte.ts"
     ],
     "register": {
       "icon": "@ampatspell/tiny/icons/tabler--user.svelte"

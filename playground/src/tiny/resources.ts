@@ -2,11 +2,11 @@ import { defineResources } from '@ampatspell/tiny/resources/define';
 import TablerBalloon from '@ampatspell/tiny/icons/tabler--balloon.svelte';
 import TablerPhoto from '@ampatspell/tiny/icons/tabler--photo.svelte';
 import TablerUser from '@ampatspell/tiny/icons/tabler--user.svelte';
-import { GalleryEdit } from './resources/galleries/editor.svelte';
+import { GalleryEdit } from './resources/galleries/galleries.svelte';
 import { getGalleriesList, getGallery } from './resources/galleries/galleries.remote';
-import { MessageEdit } from './resources/message/editor.svelte';
+import { MessageEdit } from './resources/message/message.svelte';
 import { getMessage } from './resources/message/message.remote';
-import { UserEdit } from './resources/users/editor.svelte';
+import { UserEdit } from './resources/users/users.svelte';
 import { getUser, getUserList } from './resources/users/users.remote';
 
 export default defineResources(({ list, single }) => [
