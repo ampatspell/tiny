@@ -30,6 +30,10 @@
       "types": "./dist/auth/auth.remote.d.ts",
       "default": "./dist/auth/auth.remote.js"
     },
+    "./auth/button/sign-out.svelte": {
+      "types": "./dist/auth/button/sign-out.svelte.d.ts",
+      "svelte": "./dist/auth/button/sign-out.svelte"
+    },
     "./auth/guard/denied.svelte": {
       "types": "./dist/auth/guard/denied.svelte.d.ts",
       "svelte": "./dist/auth/guard/denied.svelte"
@@ -561,6 +565,10 @@
     "./icons/tabler--plus-filled.svelte": {
       "types": "./dist/icons/tabler--plus-filled.svelte.d.ts",
       "svelte": "./dist/icons/tabler--plus-filled.svelte"
+    },
+    "./icons/tabler--power.svelte": {
+      "types": "./dist/icons/tabler--power.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--power.svelte"
     },
     "./icons/tabler--refresh.svelte": {
       "types": "./dist/icons/tabler--refresh.svelte.d.ts",

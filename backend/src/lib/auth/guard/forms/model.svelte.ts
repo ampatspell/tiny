@@ -1,7 +1,7 @@
 import { withDataFields } from '#lib/fields/index.svelte.js';
 import { requiredEmail, requiredPassword } from '#lib/fields/models/validator.svelte.js';
 import type { InputAutocomplete } from '#lib/input.svelte';
-import { signIn, signUp, type Credentials } from '../../utils.svelte';
+import { signUp, useCurrentUser, type Credentials } from '../../utils.svelte';
 
 /** A sign-in or sign-up form's email and password, and what it does with them. */
 export const useForm = (opts: {
@@ -50,8 +50,9 @@ export const useForm = (opts: {
 export type UseForm = ReturnType<typeof useForm>;
 
 export const useSignIn = () => {
+  const account = useCurrentUser();
   return useForm({
-    perform: (data) => signIn(data),
+    perform: (data) => account.signIn(data),
     error: 'Incorrect email or password.',
     autocomplete: {
       email: 'email',

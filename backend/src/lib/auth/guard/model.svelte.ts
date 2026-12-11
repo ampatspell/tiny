@@ -4,31 +4,32 @@ import { Model, type OptionsInput } from '#lib/utils/options.svelte.js';
 import type { ValidateFunction, ValidateResolution } from '#lib/validate.js';
 import { createContext, untrack } from 'svelte';
 import { SvelteURL } from 'svelte/reactivity';
-import type { CurrentUser } from '../auth.remote';
 import { isRoleChangedBody } from '../index';
 import { renewToken } from '../renewal';
+import { useCurrentUser } from '../utils.svelte';
 
 /** What the guard shows: the page, or what it shows instead of it. */
 export type GuardResolution = ValidateResolution | 'role-changed';
 
 export type GuardOptions = {
-  /** Who is signed in: `await getCurrentUser()`, which only a component can await. */
-  current: CurrentUser;
   /** Who may see which pages; anyone, if left out. */
   validate: ValidateFunction | undefined;
 };
 
 /**
  * Who may see the page, for the signed-in user, and whether their token is out of step with their role: then the guard
- * renews it once, with `renew`. Created by the guard's component, during its initialisation: it
- * runs effects. For what the guard renders, with `useGuard()`.
+ * renews it once, with `renew`. Created by the guard's component, during its initialisation, inside `hello.svelte`, which
+ * sets the user with `setCurrentUser()`: it runs effects. For what the guard renders, with `useGuard()`.
  */
 export class Guard extends Model<GuardOptions> {
+  /** Who is signed in, from `useCurrentUser()`. */
+  private readonly account = useCurrentUser();
+
   /** The signed-in user, as they are now; `undefined` if no one is signed in. */
-  readonly user = $derived(this.opts.current.user);
+  readonly user = $derived(this.account.current);
 
   /** Whether the token was made with another role than the user's now. */
-  readonly isRoleChanged = $derived(this.opts.current.isRoleChanged);
+  readonly isRoleChanged = $derived(this.account.isRoleChanged);
 
   /**
    * The page's error that was rejected for the old role, once the token is renewed: it stays the page's until the page

@@ -1,5 +1,6 @@
-- [ ] Log out
-- [ ] Current user info somewhere near logout
+- [x] `useCurrentUser()` in admin
+- [x] Log out
+- [x] Current user info somewhere near logout
 - [x] Preview navigation
 - [x] Preview & backend page sync
 - [ ] dockerfile for playground
@@ -12,3 +13,4 @@
 - [ ] Generate resource
 - [ ] Lazy thumbnails
 - [ ] Daily scaffold
+- [ ] clean up useSidebars and pins

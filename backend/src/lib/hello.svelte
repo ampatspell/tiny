@@ -1,18 +1,25 @@
 <script lang="ts">
   import Guard from './auth/guard/guard.svelte';
-  import { defaultValidate, type ValidateFunction } from './validate';
-  import { validate as appValidate } from 'virtual:tiny/validate';
   import Fonts from './fonts.svelte';
   import type { Snippet } from 'svelte';
   import { useBroadcastChannel } from './broadcast.svelte';
+  import { setCurrentUser } from './auth/utils.svelte';
+  import { getter } from './utils/options.svelte';
+  import { getCurrentUser } from './auth/auth.remote';
+  import { useBusy } from './busy.svelte';
 
   let { children }: { children: Snippet } = $props();
 
-  // Who may see which pages: the app's `src/tiny/validate.ts`, or the backend's for admins and the app's for anyone
-  let validate = (appValidate ?? defaultValidate) as ValidateFunction;
+  let busy = useBusy();
 
-  // Refreshes when the backend saves, in another tab
   useBroadcastChannel();
+
+  setCurrentUser({
+    busy,
+    current: getter(() => current),
+  });
+
+  let current = $derived(await getCurrentUser());
 </script>
 
 <Fonts
@@ -24,6 +31,8 @@
   }}
 />
 
-<Guard {validate}>
-  {@render children()}
-</Guard>
+{#if current}
+  <Guard>
+    {@render children()}
+  </Guard>
+{/if}
