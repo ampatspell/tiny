@@ -34,8 +34,9 @@ Run the `tiny` command here with `npm run tiny` (or `npm run tiny -w playground`
 - `bootstrap`: tiny's defaults for a new app. It copies `src/tiny/thumbnails.ts`, `roles.ts`, `validate.ts` and
   `tiny.d.ts`, the root layout and `src/lib/global.scss`, and [bootstrap/README.md](bootstrap/README.md) as the app's
   README (with its name in place of `{name}`); the CLI generates the rest.
-- `docker`: the [Dockerfile](Dockerfile), [.dockerignore](.dockerignore) and [docker-compose.yml](docker-compose.yml)
-  above, with the service named after the app.
+- `docker`: [templates/Dockerfile](templates/Dockerfile) and [templates/docker-compose.yml](templates/docker-compose.yml),
+  copies of the playground's own that apps get, so the playground's can change for its deployment; and the
+  [.dockerignore](.dockerignore) above. It names the service after the app.
 
 When you change a file a scaffold copies, or add one, update [scaffold.json](scaffold.json) too: what's in it is what
 apps get once it's on `main`.

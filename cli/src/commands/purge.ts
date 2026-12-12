@@ -9,7 +9,7 @@ import { exitCancelled, orExit } from '../prompts.js';
  * with `--yes`. The app's migrations rerun from the start when it starts again.
  */
 export const purge = async (args: string[]) => {
-  const directory = await withApp(async (vite) => databaseDirectory(vite));
+  const directory = await withApp(async (vite) => databaseDirectory(vite.config.root));
   const relative = path.relative(process.cwd(), directory) || '.';
   if (!fs.existsSync(directory)) {
     outro(`No ${relative} to delete`);

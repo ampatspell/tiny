@@ -19,6 +19,8 @@ export type Command = {
   args?: string;
   /** More about the command, for `tiny <command> --help`. */
   description?: string;
+  /** Whether it runs in a production build (`build` and `.tiny`, no source), where the others aren't offered. */
+  build?: boolean;
   /** Runs the command with the arguments after its name (`tiny <command> <args…>`). */
   run(args: string[], context: CommandContext): Promise<void>;
 };
@@ -36,6 +38,11 @@ export type Group = {
 /** Whether `entry` is a group of commands. */
 export const isGroup = (entry: Command | Group) => {
   return 'commands' in entry;
+};
+
+/** Those of `commands` a production build runs (`isBuild`): the commands marked `build`. */
+export const buildCommands = (commands: Record<string, Command | Group>) => {
+  return Object.fromEntries(Object.entries(commands).filter(([, entry]) => !isGroup(entry) && entry.build));
 };
 
 /** The `tiny` commands, in menu order. */
@@ -57,8 +64,11 @@ export const commands: Record<string, Command | Group> = {
     run: types,
   },
   db: {
-    hint: 'open the database in litecli (uvx) or sqlite3',
-    description: 'Opens .tiny/database.sqlite in litecli through uvx, or in sqlite3 without uv.',
+    hint: 'open the database in litecli (or through uvx) or sqlite3',
+    description:
+      'Opens .tiny/database.sqlite in litecli if it is installed, else through uvx, or in sqlite3 without uv.\n' +
+      'Also runs in a production build (build and .tiny, no src), such as the Docker image.',
+    build: true,
     run: db,
   },
   purge: {

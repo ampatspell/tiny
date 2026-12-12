@@ -2,9 +2,9 @@
 import { log } from '@clack/prompts';
 import { openDatabase, type DatabaseService, type Migration } from '@ampatspell/tiny-server';
 import path from 'node:path';
-import { createServer, type ViteDevServer } from 'vite';
+import type { ViteDevServer } from 'vite';
 import { dependsOn, hasAppFile, readPackage } from './files.js';
-import { DATA_DIR, PACKAGE_FILE } from './paths.js';
+import { BUILD_DIR, DATA_DIR, PACKAGE_FILE, SRC_DIR, VITE_CONFIG_FILES } from './paths.js';
 import { run } from './utils.js';
 
 /** The package a tiny app depends on, whose bin `tiny` is. */
@@ -28,9 +28,18 @@ export const assertApp = (root: string) => {
   }
 };
 
-/** The app's database directory; the same as `createTiny()` in `@ampatspell/tiny/server` uses. */
-export const databaseDirectory = (vite: ViteDevServer) => {
-  return path.resolve(vite.config.root, DATA_DIR);
+/**
+ * Whether the app at `root` is a production build: its `build` and `.tiny`, without the source (`src` and a Vite
+ * config) the other commands load the app from, as in the Docker image.
+ */
+export const isBuild = (root: string) => {
+  const isSource = hasAppFile(root, SRC_DIR) && VITE_CONFIG_FILES.some((file) => hasAppFile(root, file));
+  return !isSource && hasAppFile(root, BUILD_DIR);
+};
+
+/** The database directory of the app at `root`; the same as `createTiny()` in `@ampatspell/tiny/server` uses. */
+export const databaseDirectory = (root: string) => {
+  return path.resolve(root, DATA_DIR);
 };
 
 /**
@@ -38,6 +47,8 @@ export const databaseDirectory = (vite: ViteDevServer) => {
  * checking that it is a tiny app: one that uses the `tiny()` plugin from `@ampatspell/tiny/vite`.
  */
 export const withApp = async <T>(fn: (vite: ViteDevServer) => Promise<T>): Promise<T> => {
+  // Imported here, not above: a production build has no Vite, and its commands don't load the app
+  const { createServer } = await import('vite');
   const vite = await createServer({
     server: { middlewareMode: true, hmr: false, ws: false },
     appType: 'custom',
@@ -68,5 +79,5 @@ export const openAppDatabase = async (vite: ViteDevServer): Promise<DatabaseServ
   const { migrations } = (await vite.ssrLoadModule('virtual:tiny/server')) as {
     migrations: Record<string, Migration>;
   };
-  return openDatabase({ directory: databaseDirectory(vite), migrations, log: log.step });
+  return openDatabase({ directory: databaseDirectory(vite.config.root), migrations, log: log.step });
 };

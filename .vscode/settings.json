@@ -15,5 +15,12 @@
   "explorer.fileNesting.patterns": {
     "package.json": "package-lock.json, tsconfig.json, tsconfig.*.json, vite.config.*, svelte.config.*, eslint.config.*, prettier.config.*, .prettierrc*, .prettierignore, .gitignore, .npmrc, .nvmrc, .editorconfig, client.d.ts"
   },
-  "cSpell.words": ["Codegen", "gesturechange", "gestureend", "gesturestart", "wght"]
+  "cSpell.words": [
+    "Codegen",
+    "gesturechange",
+    "gestureend",
+    "gesturestart",
+    "litecli",
+    "wght"
+  ]
 }

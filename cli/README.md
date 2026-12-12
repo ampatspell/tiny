@@ -75,8 +75,15 @@ server's, so `getDatabase()` knows both. Rerun after adding migrations.
 
 ### db
 
-Opens `.tiny/database.sqlite` in [litecli](https://litecli.com) with `uvx litecli`; litecli is downloaded on first use,
-not installed. Without `uvx` it uses `sqlite3`; with neither, it asks you to install [uv](https://docs.astral.sh/uv/).
+Opens `.tiny/database.sqlite` in [litecli](https://litecli.com), if it's installed. Else it runs `uvx litecli`, which
+downloads litecli on first use rather than installing it; without `uvx` it uses `sqlite3`; with none, it asks you to
+install litecli or [uv](https://docs.astral.sh/uv/).
+
+### In a production build
+
+Where the app has its `build` and `.tiny` but not its source (`src` and a Vite config), as in the Docker image, `tiny`
+offers only the commands that don't load the app through Vite: `db`, which opens `.tiny/database.sqlite` in the
+working directory.
 
 ### purge
 
@@ -126,10 +133,10 @@ Then it runs `migrate` and `types`, which writes `src/tiny/database.ts`.
 
 `tiny scaffolds docker` adds what builds the app into a Docker image and runs it:
 
-- `Dockerfile`, `.dockerignore` and `docker-compose.yml`, copied from the playground. The image installs the app's
-  dependencies (with `npm ci` if it has a `package-lock.json`; again whenever tiny is released), builds it, and serves
-  `build` with node on port 3000. `.tiny` (the database, the signing secret and files) is a volume. `db` in the
-  container's terminal opens the database in litecli;
+- `Dockerfile` and `docker-compose.yml`, copied from the playground's `templates`, and its `.dockerignore`. The image
+  installs the app's dependencies with `npm ci`, so the app needs a `package-lock.json`, builds it, and serves `build`
+  with node on port 3000. `.tiny` (the database, the signing secret and files) is a volume. `npx tiny db`
+  in the container's terminal opens the database in litecli;
 - in `docker-compose.yml`, the service named after the app, from its `package.json` name (without its scope), in place
   of `playground`.
 
@@ -139,8 +146,9 @@ behind a proxy.
 ## Adding a command
 
 Commands are in [src/commands](src/commands/index.ts), in menu order. Each has a `hint` (for the menu and `--help`),
-optional `args` and `description`, and `run(args, context)`. A group has a `hint`, an optional `description` and
-`commands` of its own, such as `generate`'s in [src/commands/generate](src/commands/generate/index.ts).
+optional `args` and `description`, `build: true` if it runs in a production build, and `run(args, context)`. A group
+has a `hint`, an optional `description` and `commands` of its own, such as `generate`'s in
+[src/commands/generate](src/commands/generate/index.ts).
 
 ## Development
 

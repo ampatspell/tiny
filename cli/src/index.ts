@@ -1,12 +1,16 @@
 // `tiny <command> <args…>` runs a command, `tiny <group> <command> <args…>` one of a group's; plain `tiny` (or
 // `tiny <group>`) asks which; `--help` tells.
 import { cancel, intro, log, select } from '@clack/prompts';
-import { commands, isGroup, type Command, type Group } from './commands/index.js';
-import { assertApp } from './app.js';
+import { buildCommands, commands as all, isGroup, type Command, type Group } from './commands/index.js';
+import { assertApp, isBuild } from './app.js';
 import { helpFor, isHelp } from './help.js';
 import { orExit } from './prompts.js';
 
 const argv = process.argv.slice(2);
+
+// A production build has no source to load the app from: only the commands that don't need it
+const build = isBuild(process.cwd());
+const commands = build ? buildCommands(all) : all;
 
 // `tiny --help`, `tiny help [command]`, `tiny <command> --help`, `tiny <group> [command] --help`
 if (argv[0] === 'help' || isHelp(argv)) {
@@ -57,6 +61,9 @@ if (fromMenu) {
 /** The command `name` and `args` run, asking for a group's command if they don't name one; and its arguments. */
 const resolve = async (name: string | undefined, args: string[]) => {
   const entry = name !== undefined && Object.hasOwn(commands, name) ? commands[name] : undefined;
+  if (!entry && build && name !== undefined && Object.hasOwn(all, name)) {
+    return unknown(undefined, `tiny ${name} needs the app's source (src and its Vite config), not its build`);
+  }
   if (!entry) {
     return unknown(name, `Usage: tiny <${Object.keys(commands).join('|')}>`);
   }

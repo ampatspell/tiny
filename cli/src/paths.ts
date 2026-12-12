@@ -14,6 +14,15 @@ export const RESOURCES_FILE = `${TINY_DIR}/resources.ts`;
 /** The thumbnails made of each image uploaded. */
 export const THUMBNAILS_FILE = `${TINY_DIR}/thumbnails.ts`;
 
+/** The app's source, which a production build doesn't have. */
+export const SRC_DIR = 'src';
+/** adapter-node's build of the app, which a production build serves. */
+export const BUILD_DIR = 'build';
+/** The Vite configs an app's source may have, by Vite's names for them. */
+export const VITE_CONFIG_FILES = ['ts', 'mts', 'cts', 'js', 'mjs', 'cjs'].map(
+  (extension) => `vite.config.${extension}`,
+);
+
 export const PACKAGE_FILE = 'package.json';
 export const GITIGNORE_FILE = '.gitignore';
 /** The app's Compose file, which the `docker` scaffold copies. */

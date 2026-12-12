@@ -3,21 +3,32 @@ import { databaseFile } from '@ampatspell/tiny-server';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { databaseDirectory, withApp } from '../app.js';
+import { databaseDirectory, isBuild, withApp } from '../app.js';
+import { run } from '../utils.js';
 
 /**
- * Opens the app's database in litecli, run through `uvx` (no install needed), or in `sqlite3`
- * where there is no `uvx`.
+ * Opens the app's database in litecli, if it's installed, else run through `uvx` (no install needed), or in `sqlite3`
+ * where there is no `uvx`. In a production build, the database in `.tiny` in the working directory.
  */
 export const db = async () => {
-  const file = await withApp(async (vite) => databaseFile(databaseDirectory(vite)));
+  const root = process.cwd();
+  const build = isBuild(root);
+  const directory = await run(async () => {
+    if (build) {
+      return databaseDirectory(root);
+    }
+    return withApp(async (vite) => databaseDirectory(vite.config.root));
+  });
+  const file = databaseFile(directory);
   if (!fs.existsSync(file)) {
-    throw new Error(`No database at ${file} yet: run \`tiny migrate\` or start the app`);
+    const fix = build ? 'start the app' : 'run `tiny migrate` or start the app';
+    throw new Error(`No database at ${file} yet: ${fix}`);
   }
 
   // Relative, so the shells' prompts show `.tiny/database.sqlite`, not the whole path
   const relative = path.relative(process.cwd(), file);
   const shells: [command: string, args: string[]][] = [
+    ['litecli', [relative]],
     ['uvx', ['litecli', relative]],
     ['sqlite3', [relative]],
   ];
@@ -33,7 +44,7 @@ export const db = async () => {
     outro('Closed');
     return;
   }
-  throw new Error('Install uv to open the database in litecli: https://docs.astral.sh/uv/');
+  throw new Error('Install litecli, or uv to run it: https://docs.astral.sh/uv/');
 };
 
 /**

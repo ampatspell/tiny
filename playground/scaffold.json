@@ -75,9 +75,19 @@
     "kind": "compound",
     "scaffolds": {
       "files": {
-        "label": "Dockerfile, .dockerignore and docker-compose.yml, copied from the playground",
+        "label": "Dockerfile and docker-compose.yml, from the playground's templates, and its .dockerignore",
         "kind": "files",
-        "files": ["Dockerfile", ".dockerignore", "docker-compose.yml"]
+        "files": [
+          {
+            "from": "templates/Dockerfile",
+            "to": "Dockerfile"
+          },
+          ".dockerignore",
+          {
+            "from": "templates/docker-compose.yml",
+            "to": "docker-compose.yml"
+          }
+        ]
       },
       "service": {
         "label": "The app's name, from package.json, as the service's in docker-compose.yml",
