@@ -1,3 +1,11 @@
+- [x] Drop query.live for `getCurrentUser`
+- [ ] Figure out what claude did with sidebars, pins
+- [ ] Lazy thumbnails
+- [ ] Daily scaffold
+- [ ] Background jobs
+- [ ] Sending emails
+- [ ] Direct backup support to s3-compat targets
+- [ ] Compare with blank svelte project
 - [x] `useCurrentUser()` in admin
 - [x] Log out
 - [x] Current user info somewhere near logout
@@ -8,10 +16,3 @@
 - [x] dockerfile in scaffold
 - [x] Update scaffolds. Models
 - [x] Item as optional title, description object
-- [ ] Background jobs
-- [ ] Sending emails
-- [ ] Lazy thumbnails
-- [ ] Daily scaffold
-- [ ] Figure out what claude did with sidebars, pins
-- [ ] Compare with blank svelte project
-- [ ] Direct backup support to s3-compat targets
