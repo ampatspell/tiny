@@ -1,0 +1,13 @@
+import type { Kysely } from 'kysely';
+
+/** The daily: a photo a day, each numbered, dated and captioned. */
+export const up = async (db: Kysely<unknown>) => {
+  await db.schema
+    .createTable('daily')
+    .addColumn('id', 'text', (column) => column.primaryKey().notNull())
+    .addColumn('number', 'integer', (column) => column.notNull())
+    .addColumn('date', 'text', (column) => column.notNull())
+    .addColumn('caption', 'text', (column) => column.notNull())
+    .addColumn('file_id', 'text', (column) => column.references('files.id').onDelete('set null'))
+    .execute();
+};

@@ -1,8 +1,11 @@
 import { defineResources } from '@ampatspell/tiny/resources/define';
+import { asAction } from '@ampatspell/tiny/utils/action.svelte';
+import { resolve } from '$app/paths';
 import TablerBalloon from '@ampatspell/tiny/icons/tabler--balloon.svelte';
 import LucideCat from '@ampatspell/tiny/icons/lucide--cat.svelte';
 import TablerPhoto from '@ampatspell/tiny/icons/tabler--photo.svelte';
 import TablerUser from '@ampatspell/tiny/icons/tabler--user.svelte';
+import TablerSun from '@ampatspell/tiny/icons/tabler--sun.svelte';
 import { GalleryEdit } from './resources/galleries/galleries.svelte';
 import { getGalleriesList, getGallery } from './resources/galleries/galleries.remote';
 import { SingleEdit } from './resources/single/single.svelte';
@@ -13,6 +16,9 @@ import { MessageEdit } from './resources/message/message.svelte';
 import { getMessage } from './resources/message/message.remote';
 import { UserEdit } from './resources/users/users.svelte';
 import { getUser, getUserList } from './resources/users/users.remote';
+import { DailyItemEdit } from './resources/daily/daily.svelte';
+import { getDaily, getDailyItem } from './resources/daily/daily.remote';
+import Item from './resources/daily/item.svelte';
 
 export default defineResources(({ list, single }) => [
   single('single', {
@@ -22,13 +28,6 @@ export default defineResources(({ list, single }) => [
       editor: SingleEdit,
     },
     isHidden: true,
-  }),
-  single('message', {
-    icon: TablerBalloon,
-    edit: {
-      load: getMessage,
-      editor: MessageEdit,
-    },
   }),
   list('list', {
     icon: LucideCat,
@@ -41,6 +40,13 @@ export default defineResources(({ list, single }) => [
       defaults: {},
     },
     isHidden: true,
+  }),
+  single('message', {
+    icon: TablerBalloon,
+    edit: {
+      load: getMessage,
+      editor: MessageEdit,
+    },
   }),
   list('galleries', {
     icon: TablerPhoto,
@@ -74,6 +80,27 @@ export default defineResources(({ list, single }) => [
       defaults: {
         email: '',
         role: 'visitor',
+      },
+    },
+  }),
+  list('daily', {
+    icon: TablerSun,
+    frontend: asAction(resolve('/daily')),
+    list: {
+      load: getDaily,
+      item: {
+        component: Item,
+      },
+    },
+    edit: {
+      load: getDailyItem,
+      editor: DailyItemEdit,
+      defaults: {
+        number: 0,
+        date: '',
+        caption: '',
+        fileId: null,
+        file: undefined,
       },
     },
   }),

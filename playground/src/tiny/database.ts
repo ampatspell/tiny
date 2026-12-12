@@ -5,6 +5,14 @@
 
 import type { DB as Base } from '@ampatspell/tiny/database';
 
+export interface Daily {
+  caption: string;
+  date: string;
+  fileId: string | null;
+  id: string;
+  number: number;
+}
+
 export interface Galleries {
   id: string;
   name: string;
@@ -34,6 +42,7 @@ export interface Single {
 }
 
 export interface DB extends Base {
+  daily: Daily;
   galleries: Galleries;
   galleryFiles: GalleryFiles;
   list: List;
