@@ -804,9 +804,6 @@
       "types": "./dist/tiny.svelte.d.ts",
       "svelte": "./dist/tiny.svelte"
     },
-    "./tokens.scss": {
-      "default": "./dist/tokens.scss"
-    },
     "./utils/action.svelte": {
       "types": "./dist/utils/action.svelte.d.ts",
       "default": "./dist/utils/action.svelte.js"

@@ -28,7 +28,7 @@
 </Layout>
 
 <style lang="scss">
-  @use '@ampatspell/tiny/tokens.scss' as tiny;
+  @use '../theme.scss' as theme;
 
   .title {
     margin: 0 0 15px;
@@ -46,15 +46,15 @@
   .button {
     display: inline-block;
     padding: 10px 18px;
-    background: tiny.$accent-color-2;
+    background: theme.$accent-color;
     border-radius: 4px;
-    color: tiny.$white-color;
+    color: theme.$button-color;
     text-decoration: none;
   }
 
   .footer {
     margin: 0;
-    font-size: tiny.$font-size-small;
-    color: tiny.$faded-color-1;
+    font-size: theme.$font-size-small;
+    color: theme.$faded-color;
   }
 </style>

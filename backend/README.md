@@ -129,8 +129,9 @@ reset. `tiny scaffolds bootstrap` copies the playground's, with the layout they 
 | ----------------- | -------------- | ---------------- |
 | `forgot-password` | Password reset | `{ email, url }` |
 
-The body takes the props, and the subject the same ones, or none. Style them with `<style lang="scss">` and the
-backend's tokens (see [Exports](#exports)):
+The body takes the props, and the subject the same ones, or none. Style them with `<style lang="scss">`; the
+scaffolded `theme.scss` has the emails' colors and fonts as Sass variables, compiled in, as email clients don't support
+custom properties. An email's HTML has only its own components' styles: none of tiny's or the app's global CSS.
 
 ```svelte
 <!-- src/tiny/emails/welcome/body.svelte -->
@@ -151,10 +152,10 @@ backend's tokens (see [Exports](#exports)):
 </Layout>
 
 <style lang="scss">
-  @use '@ampatspell/tiny/tokens.scss' as tiny;
+  @use '../theme.scss' as theme;
 
   .title {
-    color: tiny.$color;
+    color: theme.$color;
   }
 </style>
 ```
@@ -192,10 +193,6 @@ The server's tables' types are re-exported as `@ampatspell/tiny/database`.
 Every file in `src/lib` is exported, by its path: `src/lib/card.svelte` is `@ampatspell/tiny/card.svelte`,
 `src/lib/utils/array.ts` is `@ampatspell/tiny/utils/array`. [scripts/exports.ts](scripts/exports.ts) writes them into
 `package.json` on each build; files and folders starting with `_` are left out.
-
-The backend's design tokens (font, colors, borders) are Sass variables in `@ampatspell/tiny/tokens.scss`, which
-`tiny.scss` publishes as `--tiny-…` custom properties. Where custom properties don't work, such as in emails, `@use` it
-to compile the values in: `@use '@ampatspell/tiny/tokens.scss' as tiny;`, then `color: tiny.$color`.
 
 ## Development
 

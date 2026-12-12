@@ -1,0 +1,14 @@
+// The emails' look, as Sass variables: an email's `<style lang="scss">` uses them with `@use '../theme.scss' as theme;`,
+// then `color: theme.$color`. Their values are compiled in, as email clients don't support custom properties.
+
+$font-family: 'Ubuntu Mono', monospace;
+$font-size: 15px;
+$font-size-small: 13px;
+$font-weight: 400;
+$color: rgb(0 0 0 / 0.8);
+$faded-color: rgb(0 0 0 / 0.5);
+$background-color: rgb(0 0 0 / 0.04);
+$card-color: #fff;
+$border-color: rgb(0 0 0 / 0.1);
+$accent-color: #ff6660;
+$button-color: #fff;

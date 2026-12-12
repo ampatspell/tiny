@@ -24,23 +24,23 @@
 </table>
 
 <style lang="scss">
-  @use '@ampatspell/tiny/tokens.scss' as tiny;
+  @use './theme.scss' as theme;
 
   .layout {
-    background: tiny.$selected-background-color-1;
+    background: theme.$background-color;
     padding: 30px 15px;
-    font-family: tiny.$font-family;
-    font-size: tiny.$font-size;
-    font-weight: tiny.$font-weight;
+    font-family: theme.$font-family;
+    font-size: theme.$font-size;
+    font-weight: theme.$font-weight;
     line-height: 1.4;
-    color: tiny.$color;
+    color: theme.$color;
   }
 
   .content {
     max-width: 560px;
     padding: 30px;
-    background: tiny.$white-color;
-    border: 1px solid tiny.$border-color-1;
+    background: theme.$card-color;
+    border: 1px solid theme.$border-color;
     border-radius: 6px;
   }
 </style>

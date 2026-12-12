@@ -47,6 +47,7 @@
         "label": "src/tiny/emails: the emails tiny's features send, such as forgot-password, to edit; without one, its feature is off",
         "kind": "files",
         "files": [
+          "src/tiny/emails/theme.scss",
           "src/tiny/emails/layout.svelte",
           "src/tiny/emails/forgot-password/subject.svelte",
           "src/tiny/emails/forgot-password/body.svelte"
