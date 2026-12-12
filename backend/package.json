@@ -856,6 +856,10 @@
       "types": "./dist/utils/style.d.ts",
       "default": "./dist/utils/style.js"
     },
+    "./utils/time": {
+      "types": "./dist/utils/time.d.ts",
+      "default": "./dist/utils/time.js"
+    },
     "./utils/utils": {
       "types": "./dist/utils/utils.d.ts",
       "default": "./dist/utils/utils.js"
