@@ -1,9 +1,9 @@
-- [ ] Daily scaffold
 - [ ] Background jobs
 - [ ] Sending emails
 - [ ] Direct backup support to s3-compat targets
 - [ ] Compare with blank svelte project
 - [ ] Figure out what claude did with sidebars, pins
+- [x] Daily generator
 - [x] Lazy thumbnails
 - [x] Drop query.live for `getCurrentUser`
 - [x] `useCurrentUser()` in admin
