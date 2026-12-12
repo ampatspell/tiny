@@ -1,5 +1,3 @@
-<svelte:options css="injected" />
-
 <script lang="ts">
   import Layout from './layout.svelte';
 

@@ -6,6 +6,7 @@ import { BACKEND_CLIENT_DEPS, BACKEND_PACKAGE, SERVER_PACKAGE } from './constant
 import { resolveOptions, type TinyOptions } from './options.js';
 import { LAYOUT_WRAPPER, wrapRootLayout } from './mounts/root-layout.js';
 import { assertSvelteOptions } from './asserts.js';
+import { injectEmailCss } from './emails.js';
 import { loadVirtualModule, resolveVirtualModule } from './modules/index.js';
 import { getVirtualFile, resolveVirtualFile } from './routes.js';
 import { watchFiles } from './watch.js';
@@ -67,7 +68,7 @@ export const tiny = (userOptions: TinyOptions = {}): PluginOption[] => {
     },
 
     transform(code, id) {
-      return wrapRootLayout(code, id, root, options);
+      return injectEmailCss(code, id, root) ?? wrapRootLayout(code, id, root, options);
     },
 
     configResolved(config) {

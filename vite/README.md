@@ -49,6 +49,8 @@ For the virtual modules' types, add to `src/app.d.ts`:
 - **Error page.** An app without a root `+error.svelte` gets the backend's.
 - **Server hooks.** An app without `src/hooks.server.{ts,js}` gets one that calls `createTiny()`. An app with its own
   hooks calls it itself (see [backend](../backend/README.md#server)).
+- **Email components.** Every `.svelte` file in `src/tiny/emails` is compiled with `css="injected"`, so the server's
+  `render()` gives its styles in `head`, for `renderEmail` to inline.
 - **Vite config.** `@ampatspell/tiny` is compiled by the app's Vite (`ssr.noExternal`, excluded from `optimizeDeps`), as
   it ships uncompiled `.svelte`. `@ampatspell/tiny-server` stays external in SSR, as better-sqlite3's native binding can't be
   bundled. The backend's real directory is added to `server.fs.allow`, for when it is linked from a workspace.

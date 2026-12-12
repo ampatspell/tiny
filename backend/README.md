@@ -142,10 +142,11 @@ export default defineThumbnails(
 ### Emails
 
 An email is a Svelte component in `src/tiny/emails`, such as `welcome.svelte`, with its props. It renders its subject
-as a `<title>` in `<svelte:head>`, and styles itself with `<style lang="scss">`. Compile it, and each component it
-renders, with `<svelte:options css="injected" />`: `render()` then gives its styles, for them to be inlined. Its SCSS
-is compiled before that by `vitePreprocess()` in the Vite config's `sveltekit({ preprocess })`, which bootstrap adds.
-An email's HTML has only its components' styles: none of tiny's or the app's global CSS.
+as a `<title>` in `<svelte:head>`, and styles itself with `<style lang="scss">`. Tiny's Vite plugin compiles each
+component in `src/tiny/emails` with `css="injected"`, so `render()` gives its styles, for them to be inlined; one an
+email imports from elsewhere renders without its styles. Their SCSS is compiled by `vitePreprocess()` in the Vite
+config's `sveltekit({ preprocess })`, which bootstrap adds. An email's HTML has only its components' styles: none of
+tiny's or the app's global CSS.
 
 Email clients don't support custom properties, but `renderEmail` resolves them as it inlines the styles: one declared
 on an element is used by it and those inside it, and left out of the HTML. `tiny scaffolds bootstrap` copies the
@@ -154,8 +155,6 @@ playground's `layout.svelte`, which takes the `subject`, frames the content, and
 
 ```svelte
 <!-- src/tiny/emails/welcome.svelte -->
-<svelte:options css="injected" />
-
 <script lang="ts">
   import Layout from './layout.svelte';
 
