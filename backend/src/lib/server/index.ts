@@ -55,8 +55,8 @@ export {
 /** An array field's changes: their schema for a remote function, and a handler for each. */
 export { arrayChanges, handleArrayChanges, type ArrayChange, type ArrayChangesHandler } from './array';
 
-/** Renders an email component to a subject, an HTML body with its CSS inlined, and a plain-text body. */
-export { renderEmail, type RenderedEmail } from './emails';
+/** The app's emails, and how to render one to a subject, an HTML body with its CSS inlined, and a plain-text body. */
+export { emails, renderEmail, type RenderedEmail } from './emails';
 
 /** Kysely's types for an app's queries, e.g. a `where` callback: `(eb: ExpressionBuilder<DB, 'table'>) => OperandExpression<SqlBool>`. */
 export type { ExpressionBuilder, OperandExpression, SqlBool } from '@ampatspell/tiny-server';

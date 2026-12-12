@@ -6,10 +6,12 @@
  * - `virtual:tiny/resources`, the app's resources: a module of its own, as they extend the backend's modules;
  * - `virtual:tiny/validate`, who may see which pages: a module of its own, as it imports the backend's;
  * - `virtual:tiny/migrations`, the app's migrations;
+ * - `virtual:tiny/emails`, the app's emails;
  * - `virtual:tiny/logging`, what the server logs.
  */
 import { backendModule } from './backend.js';
 import type { VirtualModule } from './define.js';
+import { emailsModule } from './emails.js';
 import { loggingModule } from './logging.js';
 import { migrationsModule } from './migrations.js';
 import { resourcesModule } from './resources.js';
@@ -25,6 +27,7 @@ const modules = [
   resourcesModule,
   validateModule,
   migrationsModule,
+  emailsModule,
   loggingModule,
 ];
 

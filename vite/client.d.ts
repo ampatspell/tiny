@@ -67,6 +67,14 @@ declare module 'virtual:tiny/migrations' {
   export const migrations: Record<string, Migration>;
 }
 
+declare module 'virtual:tiny/emails' {
+  /**
+   * The app's emails from `<dir>/emails/*.svelte`, keyed by file name without extension: their components. Those
+   * starting with `_`, such as a layout, are left out. Typed by the backend.
+   */
+  export const emails: Record<string, unknown>;
+}
+
 declare module 'virtual:tiny/logging' {
   /** What the server logs as it happens: `tiny({ logging })`. */
   export const logging: boolean | { database?: boolean; files?: boolean };

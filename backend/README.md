@@ -141,7 +141,8 @@ export default defineThumbnails(
 
 ### Emails
 
-An email is a Svelte component in `src/tiny/emails`, such as `welcome.svelte`, with its props. It renders its subject
+An email is a Svelte component in `src/tiny/emails`, such as `welcome.svelte`, with its props; one whose name starts
+with `_`, such as `_layout.svelte`, is a part the emails render, not an email. It renders its subject
 as a `<title>` in `<svelte:head>`, and styles itself with `<style lang="scss">`. Tiny's Vite plugin compiles each
 component in `src/tiny/emails` with `css="injected"`, so `render()` gives its styles, for them to be inlined; one an
 email imports from elsewhere renders without its styles. Their SCSS is compiled by `vitePreprocess()` in the Vite
@@ -150,13 +151,13 @@ tiny's or the app's global CSS.
 
 Email clients don't support custom properties, but `renderEmail` resolves them as it inlines the styles: one declared
 on an element is used by it and those inside it, and left out of the HTML. `tiny scaffolds bootstrap` copies the
-playground's `layout.svelte`, which takes the `subject`, frames the content, and declares the emails' colors and fonts
+playground's `_layout.svelte`, which takes the `subject`, frames the content, and declares the emails' colors and fonts
 (`--color`, `--accent-color`, …) on its outermost element.
 
 ```svelte
 <!-- src/tiny/emails/welcome.svelte -->
 <script lang="ts">
-  import Layout from './layout.svelte';
+  import Layout from './_layout.svelte';
 
   let { name, url }: { name: string; url: string } = $props();
 </script>
@@ -174,8 +175,11 @@ playground's `layout.svelte`, which takes the `subject`, frames the content, and
 ```
 
 `renderEmail(component, props)` from `@ampatspell/tiny/server` resolves to `{ subject, html, text }`: the `<title>`'s
-text, the HTML with its CSS inlined and its custom properties resolved (by [juice](https://github.com/Automattic/juice)), and the body as plain text (by
-[html-to-text](https://github.com/html-to-text/node-html-to-text)). Nothing sends them yet.
+text, the HTML with its CSS inlined and its custom properties resolved (by
+[juice](https://github.com/Automattic/juice)), and the body as plain text (by
+[html-to-text](https://github.com/html-to-text/node-html-to-text)). Nothing sends them yet. `emails` has the app's
+emails' components by file name (`emails.welcome`), for one picked by name; for props checked against the component,
+import it:
 
 ```ts
 import { renderEmail } from '@ampatspell/tiny/server';
@@ -183,6 +187,8 @@ import welcome from '#tiny/emails/welcome.svelte';
 
 const { subject, html, text } = await renderEmail(welcome, { name, url });
 ```
+
+In dev, adding or deleting an email reloads the app, as the Vite plugin finds them once.
 
 ### Types
 

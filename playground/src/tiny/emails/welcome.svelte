@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Layout from './layout.svelte';
+  import Layout from './_layout.svelte';
 
   /** A welcome for a new user: their name, and where they sign in. */
   let { name, url }: { name: string; url: string } = $props();

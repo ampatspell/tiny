@@ -2,8 +2,12 @@ import type { Component } from 'svelte';
 import { render } from 'svelte/server';
 import juice from 'juice';
 import { convert } from 'html-to-text';
+import { emails as modules } from 'virtual:tiny/emails';
 import type { Any } from '../utils/utils';
 import { text } from './_text';
+
+/** The app's emails, by file name in `src/tiny/emails`: `welcome` for `welcome.svelte`. */
+export const emails = modules as Record<string, Component<Any>>;
 
 // Svelte's hydration markers (`<!--[-->`, `<!---->`): nothing hydrates an email
 const stripComments = (html: string) => html.replace(/<!--[\s\S]*?-->/g, '');
