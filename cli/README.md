@@ -15,6 +15,10 @@ A group, such as `generate`, holds commands of its own: `npx tiny generate <comm
 It runs only in a tiny app's folder: one whose `package.json` depends on `@ampatspell/tiny`. Anywhere else, such as a
 parent folder, it stops before doing anything.
 
+A `tiny` installed elsewhere, such as globally, hands over to the app's own: the `@ampatspell/tiny-cli` that the app's
+`@ampatspell/tiny` installs, so the CLI matches the tiny the app depends on. Only when the app has none installed does
+it run itself.
+
 In this repository, run it in the playground with `npm run tiny -w playground`.
 
 ## Commands
