@@ -530,6 +530,10 @@
       "types": "./dist/icons/tabler--cloud.svelte.d.ts",
       "svelte": "./dist/icons/tabler--cloud.svelte"
     },
+    "./icons/tabler--code.svelte": {
+      "types": "./dist/icons/tabler--code.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--code.svelte"
+    },
     "./icons/tabler--dots-vertical.svelte": {
       "types": "./dist/icons/tabler--dots-vertical.svelte.d.ts",
       "svelte": "./dist/icons/tabler--dots-vertical.svelte"
