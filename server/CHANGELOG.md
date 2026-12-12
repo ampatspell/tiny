@@ -1,5 +1,14 @@
 # @ampatspell/tiny-server
 
+## 0.31.0
+
+### Minor Changes
+
+- ea1cb8b: `files.attach(rows, 'fileId', variants)` gives each file only `variants` (`Tiny.Thumbnail`s), so a page needn't give out originals or large thumbnails.
+- e07d308: Lazy thumbnails: a thumbnail with `lazy: true` and a `plan` is made when it's first read instead of when an image is
+  saved. Its variant has its planned content type and dimensions from the start, and a `size` of `null` until it's made.
+  `inside()` plans what it makes, and `lazy(inside(2048, 2048))` makes it lazy. `file_variants.size` is now nullable.
+
 ## 0.30.0
 
 No changes in this release.

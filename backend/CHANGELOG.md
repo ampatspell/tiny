@@ -1,5 +1,37 @@
 # @ampatspell/tiny
 
+## 0.31.0
+
+### Minor Changes
+
+- ea1cb8b: `files.attach(rows, 'fileId', variants)` gives each file only `variants` (`Tiny.Thumbnail`s), so a page needn't give out originals or large thumbnails.
+- 1f63409: Add the `tabler--code` icon
+- e4b701a: `createClock()` in `@ampatspell/tiny/utils/time`: a clock that reruns what reads it every second, or every `interval`
+  milliseconds, from the next whole second on
+- d5b835c: `getCurrentUser` is a plain query, not a live one: a user changed or deleted elsewhere shows once it is refreshed or the page is loaded again
+- cf42226: A resource's `isHidden: true` leaves it out of the sidebar; its screens still open by URL. `resources/registry` exports
+  `visibleResources`, the resources the sidebar shows.
+- e07d308: Lazy thumbnails: a thumbnail with `lazy: true` and a `plan` is made when it's first read instead of when an image is
+  saved. Its variant has its planned content type and dimensions from the start, and a `size` of `null` until it's made.
+  `inside()` plans what it makes, and `lazy(inside(2048, 2048))` makes it lazy. `file_variants.size` is now nullable.
+- 7ceed05: A resource editor's optional `add`, an `Action` whose `action` adds a new item and returns its id, adds it at once from
+  the "Add new" button, without the floater, and opens its screen; the button follows its `isDisabled` and `isHidden`
+- cc6b630: Split `virtual:tiny/server` into `virtual:tiny/migrations` and `virtual:tiny/logging`, with the server's thumbnails in
+  `virtual:tiny/thumbnails`; release the CLI and the Vite plugin together
+
+### Patch Changes
+
+- Updated dependencies [ea1cb8b]
+- Updated dependencies [0b393f7]
+- Updated dependencies [fd4bbf9]
+- Updated dependencies [5ea3f52]
+- Updated dependencies [e07d308]
+- Updated dependencies [ebfc702]
+- Updated dependencies [cc6b630]
+  - @ampatspell/tiny-server@0.31.0
+  - @ampatspell/tiny-cli@0.31.0
+  - @ampatspell/tiny-vite@0.31.0
+
 ## 0.30.0
 
 ### Patch Changes

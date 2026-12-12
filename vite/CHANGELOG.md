@@ -1,5 +1,12 @@
 # @ampatspell/tiny-vite
 
+## 0.31.0
+
+### Minor Changes
+
+- cc6b630: Split `virtual:tiny/server` into `virtual:tiny/migrations` and `virtual:tiny/logging`, with the server's thumbnails in
+  `virtual:tiny/thumbnails`; release the CLI and the Vite plugin together
+
 ## 0.30.0
 
 No changes in this release.

@@ -1,5 +1,28 @@
 # @ampatspell/tiny-cli
 
+## 0.31.0
+
+### Minor Changes
+
+- 0b393f7: `tiny generate daily [name]` adds a daily resource, a photo a day, made from the playground's `daily`: its migration,
+  queries, commands, editor and sidebar item, its public page in `src/routes/<name>/+page.svelte`, and its entry in
+  `resources.ts`. A resource the CLI registers brings along the imports its entry uses, and the thumbnails check no
+  longer misses a quoted name, such as `'400x400':`
+- fd4bbf9: `tiny generate`'s resources (`single`, `list` and `daily`) are listed in the playground's `generate.json`, loaded from
+  GitHub when they're asked for, so a new one reaches the CLI without a release. `migration` stays the CLI's own, first,
+  and runs without loading it; offline, it's the only one offered. A group's `load` adds commands after its own
+- 5ea3f52: A resource the CLI adds from the playground, by `tiny generate single`, `tiny generate list` or a scaffold, is registered
+  without the playground's `isHidden`, so it shows in the sidebar
+- ebfc702: A `tiny` installed elsewhere, such as globally, runs the app's own CLI: the one its `@ampatspell/tiny` installs
+- cc6b630: Split `virtual:tiny/server` into `virtual:tiny/migrations` and `virtual:tiny/logging`, with the server's thumbnails in
+  `virtual:tiny/thumbnails`; release the CLI and the Vite plugin together
+
+### Patch Changes
+
+- Updated dependencies [ea1cb8b]
+- Updated dependencies [e07d308]
+  - @ampatspell/tiny-server@0.31.0
+
 ## 0.30.0
 
 ### Minor Changes
