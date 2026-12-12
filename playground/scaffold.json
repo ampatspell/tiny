@@ -53,7 +53,7 @@
         "kind": "files",
         "files": [
           {
-            "from": "bootstrap/README.md",
+            "from": "templates/README.md",
             "to": "README.md"
           }
         ]

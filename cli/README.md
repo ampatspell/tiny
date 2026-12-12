@@ -124,7 +124,7 @@ and rewrites the generated files:
   copied from the playground;
 - `src/lib/global.scss` and `src/routes/+layout.svelte` (the reset, those styles and fonts), copied from the
   playground;
-- `README.md`: about tiny in the app, copied from the playground's `bootstrap/README.md`, then titled with the app's
+- `README.md`: about tiny in the app, copied from the playground's `templates/README.md`, then titled with the app's
   name from `package.json` (in place of `{name}`).
 
 Then it runs `migrate` and `types`, which writes `src/tiny/database.ts`.

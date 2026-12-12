@@ -32,7 +32,7 @@ Run the `tiny` command here with `npm run tiny` (or `npm run tiny -w playground`
 - `message`, `galleries` and `users`: the sections above, each with its files, the icon it is registered with and the
   thumbnails it uses;
 - `bootstrap`: tiny's defaults for a new app. It copies `src/tiny/thumbnails.ts`, `roles.ts`, `validate.ts` and
-  `tiny.d.ts`, the root layout and `src/lib/global.scss`, and [bootstrap/README.md](bootstrap/README.md) as the app's
+  `tiny.d.ts`, the root layout and `src/lib/global.scss`, and [templates/README.md](templates/README.md) as the app's
   README (with its name in place of `{name}`); the CLI generates the rest.
 - `docker`: [templates/Dockerfile](templates/Dockerfile) and [templates/docker-compose.yml](templates/docker-compose.yml),
   copies of the playground's own that apps get, so the playground's can change for its deployment; and the
