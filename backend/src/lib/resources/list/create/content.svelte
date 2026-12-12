@@ -6,6 +6,7 @@
   import Form from '#lib/form/form.svelte';
   import Header from '#lib/form/header.svelte';
   import type { ListResource } from '../../define';
+  import { createEditor } from './editor';
 
   let {
     resource,
@@ -21,20 +22,7 @@
   // Its own, so that the page's editor isn't busy while it creates
   let busy = useBusy().nest();
 
-  let editor = $derived.by(() => {
-    const defaults = resource.edit.defaults;
-    if (!defaults) {
-      throw new Error(`[tiny] Resource '${resource.name}' has no edit.defaults: its items can't be added`);
-    }
-    return new resource.edit.editor({
-      resource,
-      data: {
-        ...defaults,
-        id: undefined,
-      },
-      busy,
-    });
-  });
+  let editor = $derived(createEditor(resource, busy));
 
   let Editor = $derived(editor.component);
   let title = $derived(editor.title || 'Add new');

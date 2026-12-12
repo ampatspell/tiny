@@ -112,6 +112,11 @@ A list resource's `list.item` sets how each sidebar row shows its item: `{ fn }`
 `description` of the default row, `{ component }` renders the row itself, given `{ item }`. Left out, a row shows the
 item's `id`.
 
+A list resource's "Add new" button opens its editor in a floater, filled with `edit.defaults`, and creates the item
+with the editor's `create`. An editor with an `add`, an `Action` whose `action` adds the item and returns its id, adds it
+at once instead, its fields only the defaults, then opens its screen; the button follows the action's `isDisabled` and
+`isHidden`. Without `defaults`, items can't be added.
+
 `isHidden: true` leaves a resource out of the sidebar; its screens still open by URL.
 
 See [message](../playground/src/tiny/resources/message) in the playground for a whole resource.

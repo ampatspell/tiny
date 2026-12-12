@@ -2,7 +2,7 @@ import { getter, Model } from '#lib/utils/options.svelte.js';
 import { tick, type Component } from 'svelte';
 import type { ResourceData, ResourceEditorData, ResourceEditorOptions } from './define';
 import type { ResolvedPathname } from '$app/types';
-import type { Action } from '#lib/utils/action.svelte.js';
+import { useAction, type Action } from '#lib/utils/action.svelte.js';
 import { withDataFields } from '#lib/fields/index.svelte.js';
 import type { Factory, FactoryCallback } from '#lib/fields/models/factory.svelte.js';
 import type { Fields } from '#lib/fields/models/fields.svelte.js';
@@ -108,6 +108,20 @@ export abstract class ResourceEditor<
   protected abstract readonly create: (() => Promise<string>) | undefined;
 
   /**
+   * Adds a new item at once from the "Add new" button, without the floater: its `action` returns the new item's id,
+   * whose screen opens next, or `undefined` if it added none. The button follows its `isDisabled` and `isHidden`. Its
+   * fields hold the resource's `defaults`, and aren't validated. Left out, the floater edits the new item first, and
+   * `create` creates it:
+   *
+   *   protected readonly add = useAction({
+   *     action: async () => {
+   *       return await createMessage({ message: '' });
+   *     },
+   *   });
+   */
+  declare protected readonly add?: Action<() => Promise<string | undefined>>;
+
+  /**
    * Saves the fields' values (`this.fields.serialized`) to the item `id`, typically with the app's own remote
    * `command`, which refreshes the queries it changes. Only called when every field is valid:
    *
@@ -151,9 +165,29 @@ export abstract class ResourceEditor<
     }
   };
 
-  /** Its `create`, `save` and `destroy`, busy; each `undefined` where it doesn't apply. */
+  /** Its `add`, `create`, `save` and `destroy`, busy; each `undefined` where it doesn't apply. */
   readonly withBusy = $derived.by(() => {
     const { id } = this;
+
+    let add;
+    const _add = this.add;
+    if (id === undefined && _add) {
+      // The new item's id, if it added one; not through `saving`, as its fields are only the defaults
+      const action = () => {
+        return this.busy.with(async () => {
+          const added = await _add.action();
+          if (added) {
+            useBroadcastChannel().notifyDidSave();
+          }
+          return added;
+        });
+      };
+      add = useAction({
+        isDisabled: getter(() => _add.isDisabled),
+        isHidden: getter(() => _add.isHidden),
+        action,
+      });
+    }
 
     let create;
     const _create = this.create;
@@ -183,6 +217,7 @@ export abstract class ResourceEditor<
     }
 
     return {
+      add,
       create,
       save,
       destroy,
