@@ -72,7 +72,8 @@ const createRemoteFile = (data: StoredFile) => {
   };
 
   const contentType = $derived(original.contentType);
-  const size = $derived(original.size);
+  // Only a lazy thumbnail has no size yet, never an original
+  const size = $derived(original.size!);
   const isImage = $derived(createIsImage(contentType));
 
   // The app's preview variant (`thumbnails.ts`), or the original where there is none (e.g. not an image)

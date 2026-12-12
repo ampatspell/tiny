@@ -26,8 +26,8 @@ export const up = async (db: Kysely<unknown>) => {
     .addColumn('filename', 'text', (column) => column.notNull())
     // Its MIME type (e.g. `image/jpeg`)
     .addColumn('content_type', 'text', (column) => column.notNull())
-    // In bytes
-    .addColumn('size', 'integer', (column) => column.notNull())
+    // In bytes; `null` for a lazy thumbnail not made yet
+    .addColumn('size', 'integer')
     // In pixels, for images; `null` for other files
     .addColumn('width', 'integer')
     .addColumn('height', 'integer')

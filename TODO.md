@@ -1,5 +1,5 @@
 - [ ] Figure out what claude did with sidebars, pins
-- [ ] Lazy thumbnails
+- [x] Lazy thumbnails
 - [ ] Daily scaffold
 - [ ] Background jobs
 - [ ] Sending emails

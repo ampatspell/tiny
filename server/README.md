@@ -77,6 +77,13 @@ So code only deletes or changes its own rows, never files, and uploads whose sav
 
 `files.attach(rows, 'fileId')` gives each row its `file` (`StoredFile`), in one query.
 
+Each thumbnail (`FileThumbnail`) is made when an image is saved, or, with `lazy: true`, when it's first read by
+`files.variant()`. A lazy thumbnail needs a `plan`, which gives its content type and dimensions from the original's,
+so its variant has them from the start; its `size` is `null` until it's made. Where the thumbnail made differs, such
+as a pixel off from how sharp rounds, its variant takes the made one's. A variant read many times at once is
+made once. On start, `files.thumbnails()` makes the missing thumbnails and plans the missing lazy ones, and makes the
+planned ones that are no longer lazy.
+
 ## Users and auth
 
 - [src/users](src/users/index.ts): add, find, change and delete users; passwords are hashed. The default roles are

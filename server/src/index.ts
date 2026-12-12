@@ -34,6 +34,7 @@ export {
   filesDirectory,
   ORIGINAL,
   type FileThumbnail,
+  type ThumbnailPlan,
   type FileKey,
   type FileThumbnails,
   type FileVariant,
@@ -107,12 +108,15 @@ const tidyFiles = async (files: FilesService) => {
   }
 };
 
-/** Makes the images' missing thumbnails and deletes the ones no longer defined; logs what it did, or that it failed. */
+/** Makes (or plans) the images' missing thumbnails and deletes the ones no longer defined; logs what it did, or that it failed. */
 const updateThumbnails = async (files: FilesService) => {
   try {
-    const { made, deleted } = await files.thumbnails();
+    const { made, planned, deleted } = await files.thumbnails();
     if (made.length > 0) {
       console.log(`[tiny] Made ${made.length} missing thumbnail(s)`);
+    }
+    if (planned.length > 0) {
+      console.log(`[tiny] Planned ${planned.length} missing lazy thumbnail(s), made when first read`);
     }
     if (deleted.length > 0) {
       console.log(`[tiny] Deleted ${deleted.length} thumbnail(s) no longer defined`);

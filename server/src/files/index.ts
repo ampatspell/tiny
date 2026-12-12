@@ -5,6 +5,7 @@ import path from 'node:path';
 import sharp, { type Sharp } from 'sharp';
 import type { DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
+import { currentTimestamp } from '../database/sql.js';
 import { createLog, formatDuration, formatSize, paint } from '../log.js';
 import { createId, run } from '../utils.js';
 
@@ -19,7 +20,16 @@ export const ORIGINAL = 'original';
 /** Variant names: also their files' names in a file's directory. */
 const VARIANT_NAME = /^[a-z0-9_-]+$/i;
 
-/** A thumbnail made of each image saved. */
+/** What a thumbnail of an image will be, worked out without making it. */
+export type ThumbnailPlan = {
+  /** Its MIME type (e.g. `image/webp`). */
+  contentType: string;
+  /** In pixels. */
+  width: number;
+  height: number;
+};
+
+/** A thumbnail made of each image saved: when it's saved, or, if `lazy`, when the thumbnail is first read. */
 export type FileThumbnail = {
   /**
    * Makes the thumbnail from the original image, already upright (its EXIF orientation applied): resizes it and picks
@@ -27,6 +37,14 @@ export type FileThumbnail = {
    * size are read from the result.
    */
   process(image: Sharp): Sharp | Promise<Sharp>;
+  /**
+   * What `process` makes of an upright image `width` × `height`, without making it: a lazy thumbnail's content type
+   * and dimensions until it's made. Where the thumbnail made differs (sharp can round a pixel differently), the variant
+   * takes the made one's.
+   */
+  plan?(width: number, height: number): ThumbnailPlan;
+  /** Made when first read instead of when the image is saved, as `plan` says until then. Needs `plan`. @default false */
+  lazy?: boolean;
 };
 
 /** Thumbnails made of each image saved, keyed by variant name (letters, digits, `-` and `_`; not `original`). */
@@ -48,9 +66,9 @@ export type FileVariant = {
   variant: string;
   filename: string;
   contentType: string;
-  /** In bytes. */
-  size: number;
-  /** In pixels, for images; `null` for other files. */
+  /** In bytes; `null` for a lazy thumbnail not made yet. */
+  size: number | null;
+  /** In pixels, for images; `null` for other files. A lazy thumbnail not made yet has its planned ones. */
   width: number | null;
   height: number | null;
 };
@@ -68,7 +86,8 @@ export type StoredVariant = FileVariant & {
 
 /** A variant and its contents, to serve. */
 export type OpenedVariant = {
-  variant: StoredVariant;
+  /** Made: a lazy thumbnail is made when it's first opened, so its `size` is known. */
+  variant: StoredVariant & { size: number };
   /** Its contents: the file is opened when first read, so a body that's never read holds nothing open. */
   body: ReadableStream<Uint8Array>;
 };
@@ -88,6 +107,8 @@ export type WithFile<R, K extends string> = R & {
 export type ThumbnailsResult = {
   /** The variants made. */
   made: StoredVariant[];
+  /** The lazy thumbnails' variants added, to be made when first read. */
+  planned: StoredVariant[];
   /** The variants deleted. */
   deleted: StoredVariant[];
 };
@@ -122,10 +143,11 @@ const compareVariants = (a: FileVariant, b: FileVariant) => {
   return a.variant.localeCompare(b.variant);
 };
 
-/** A variant for a log: `400x400 image/webp 400×300 34.2 KB`. */
+/** A variant for a log: `400x400 image/webp 400×300 34.2 KB`, or `… lazy` for a lazy thumbnail not made yet. */
 const describeVariant = (variant: FileVariant) => {
   const dimensions = variant.width !== null && variant.height !== null ? ` ${variant.width}×${variant.height}` : '';
-  return `${paint('bold', variant.variant)} ${variant.contentType}${dimensions} ${formatSize(variant.size)}`;
+  const size = variant.size === null ? 'lazy' : formatSize(variant.size);
+  return `${paint('bold', variant.variant)} ${variant.contentType}${dimensions} ${size}`;
 };
 
 /**
@@ -201,6 +223,9 @@ const checkThumbnails = (thumbnails: FileThumbnails) => {
     if (name === ORIGINAL || !VARIANT_NAME.test(name)) {
       throw new Error(`[tiny] "${name}" can't be a thumbnail's name: use letters, digits, - and _, but not "original"`);
     }
+    if (thumbnails[name]?.lazy && !thumbnails[name].plan) {
+      throw new Error(`[tiny] Thumbnail "${name}" is lazy, so it needs a plan`);
+    }
   }
   return thumbnails;
 };
@@ -231,6 +256,84 @@ export const createFiles = <T extends DB>(database: DatabaseService<T>, options:
       height: image.height,
     };
     return { variant, contents };
+  };
+
+  /** The variant of lazy thumbnail `name` of an upright image `width` × `height`, from its plan: not made yet. */
+  const planThumbnail = (dimensions: { width: number; height: number }, filename: string, name: string) => {
+    const plan = definitions[name]?.plan;
+    if (!plan) {
+      throw new Error(`[tiny] Thumbnail "${name}" has no plan`);
+    }
+    const { contentType, width, height } = plan(dimensions.width, dimensions.height);
+    const variant: FileVariant = {
+      id: createId(),
+      variant: name,
+      filename: withExtension(filename, contentType),
+      contentType,
+      size: null,
+      width,
+      height,
+    };
+    return variant;
+  };
+
+  /** Lazy thumbnails being made, by variant id: one read many times at once is made once. */
+  const making = new Map<string, Promise<(StoredVariant & { size: number }) | undefined>>();
+
+  /** For `makePlanned()`: makes `planned` and updates its row. */
+  const makePlannedNow = async (planned: StoredVariant) => {
+    const started = performance.now();
+    const fileDirectory = path.join(directory, planned.fileId);
+    // Renamed into place once written: a read at the same time never sees part of it
+    const temporary = path.join(fileDirectory, `${planned.variant}.${createId()}.tmp`);
+    try {
+      const thumbnail = definitions[planned.variant];
+      if (!thumbnail) {
+        throw new Error(`[tiny] Thumbnail "${planned.variant}" isn't defined any more`);
+      }
+      const buffer = await fs.readFile(path.join(fileDirectory, ORIGINAL));
+      const { variant, contents } = await makeThumbnail(buffer, planned.filename, planned.variant, thumbnail);
+      await fs.writeFile(temporary, contents);
+      await fs.rename(temporary, path.join(fileDirectory, planned.variant));
+      const { filename, contentType, size, width, height } = variant;
+      // Its contents first: if this fails, the next read makes it again
+      await db
+        .updateTable('fileVariants')
+        .set({ filename, contentType, size, width, height, updatedAt: currentTimestamp() })
+        .where('id', '=', planned.id)
+        .execute();
+      const made = { ...planned, filename, contentType, size: contents.byteLength, width, height };
+      const unplanned = width !== planned.width || height !== planned.height || contentType !== planned.contentType;
+      // E.g. a pixel off: sharp can round a JPEG it shrinks as it loads differently. The row now has the made one's
+      const replanned = unplanned ? ` (planned ${planned.width}×${planned.height} ${planned.contentType})` : '';
+      log(
+        `${formatDuration(performance.now() - started)}   made ${planned.fileId}/${describeVariant(made)}${replanned}`,
+      );
+      return made;
+    } catch (error) {
+      await fs.rm(temporary, { force: true });
+      const duration = formatDuration(performance.now() - started);
+      const message = error instanceof Error ? error.message : String(error);
+      log(`${duration} ${paint('red', '✗')} make ${planned.fileId}/${planned.variant} ${paint('red', `— ${message}`)}`);
+      console.error(`[tiny] Making thumbnail "${planned.variant}" of file ${planned.fileId} failed`, error);
+      return undefined;
+    }
+  };
+
+  /**
+   * Makes the lazy thumbnail `planned`, not made yet, and updates its row: resolves to it made, or `undefined` if it
+   * can't be (logged). Made once, however many ask for it at the same time.
+   */
+  const makePlanned = (planned: StoredVariant) => {
+    const pending = making.get(planned.id);
+    if (pending) {
+      return pending;
+    }
+    const promise = makePlannedNow(planned).finally(() => {
+      making.delete(planned.id);
+    });
+    making.set(planned.id, promise);
+    return promise;
   };
 
   /** See `FilesService.byIds()`. */
@@ -327,18 +430,25 @@ export const createFiles = <T extends DB>(database: DatabaseService<T>, options:
       width: image?.width ?? null,
       height: image?.height ?? null,
     };
-    const variants = [{ variant: original, contents: buffer }];
+    // A lazy thumbnail has no contents until it's first read
+    const variants: { variant: FileVariant; contents?: Buffer }[] = [{ variant: original, contents: buffer }];
 
     const fileDirectory = path.join(directory, id);
     try {
       if (image) {
         for (const [name, thumbnail] of Object.entries(definitions)) {
-          variants.push(await makeThumbnail(buffer, file.name, name, thumbnail));
+          if (thumbnail.lazy) {
+            variants.push({ variant: planThumbnail(image, file.name, name) });
+          } else {
+            variants.push(await makeThumbnail(buffer, file.name, name, thumbnail));
+          }
         }
       }
       await fs.mkdir(fileDirectory, { recursive: true });
       for (const { variant, contents } of variants) {
-        await fs.writeFile(path.join(fileDirectory, variant.variant), contents);
+        if (contents) {
+          await fs.writeFile(path.join(fileDirectory, variant.variant), contents);
+        }
       }
       await db.transaction().execute(async (trx) => {
         await trx.insertInto('files').values({ id }).execute();
@@ -372,7 +482,10 @@ export const createFiles = <T extends DB>(database: DatabaseService<T>, options:
     };
   };
 
-  /** For `thumbnails()`: makes `file`'s missing thumbnails and deletes its unneeded variants. */
+  /**
+   * For `thumbnails()`: makes `file`'s missing thumbnails (plans the lazy ones), makes those planned that are no longer
+   * lazy, and deletes its unneeded variants.
+   */
   const updateThumbnails = async (fileId: string, variants: StoredVariant[], result: ThumbnailsResult) => {
     const original = variants.find((variant) => {
       return variant.variant === ORIGINAL;
@@ -386,36 +499,57 @@ export const createFiles = <T extends DB>(database: DatabaseService<T>, options:
       }),
     );
     // Only images have thumbnails: their originals have dimensions
-    const missing = run(() => {
-      if (original.width === null) {
-        return [];
+    const dimensions = run(() => {
+      if (original.width === null || original.height === null) {
+        return undefined;
       }
-      return Object.entries(definitions).filter(([name]) => {
-        return !names.has(name);
-      });
+      return { width: original.width, height: original.height };
+    });
+    const missing = Object.entries(definitions).filter(([name]) => {
+      return dimensions && !names.has(name);
+    });
+    // Planned while they were lazy
+    const unmade = variants.filter((variant) => {
+      return (
+        variant.size === null && Object.hasOwn(definitions, variant.variant) && !definitions[variant.variant]?.lazy
+      );
     });
     const unneeded = variants.filter((variant) => {
       return variant.variant !== ORIGINAL && !Object.hasOwn(definitions, variant.variant);
     });
-    if (missing.length === 0 && unneeded.length === 0) {
+    if (missing.length === 0 && unmade.length === 0 && unneeded.length === 0) {
       return;
     }
 
     const started = performance.now();
     const fileDirectory = path.join(directory, fileId);
     const made: StoredVariant[] = [];
+    const planned: StoredVariant[] = [];
     try {
-      if (missing.length > 0) {
+      const eager = missing.filter(([, thumbnail]) => {
+        return !thumbnail.lazy;
+      });
+      if (eager.length > 0) {
         const buffer = await fs.readFile(path.join(fileDirectory, ORIGINAL));
-        for (const [name, thumbnail] of missing) {
+        for (const [name, thumbnail] of eager) {
           const { variant, contents } = await makeThumbnail(buffer, original.filename, name, thumbnail);
           await fs.writeFile(path.join(fileDirectory, name), contents);
           made.push({ ...variant, fileId });
         }
       }
+      if (dimensions) {
+        for (const [name, thumbnail] of missing) {
+          if (thumbnail.lazy) {
+            planned.push({ ...planThumbnail(dimensions, original.filename, name), fileId });
+          }
+        }
+      }
       await db.transaction().execute(async (trx) => {
-        if (made.length > 0) {
-          await trx.insertInto('fileVariants').values(made).execute();
+        if (made.length > 0 || planned.length > 0) {
+          await trx
+            .insertInto('fileVariants')
+            .values([...made, ...planned])
+            .execute();
         }
         if (unneeded.length > 0) {
           await trx
@@ -444,12 +578,23 @@ export const createFiles = <T extends DB>(database: DatabaseService<T>, options:
     for (const variant of unneeded) {
       await fs.rm(path.join(fileDirectory, variant.variant), { force: true });
     }
+    // Each logs its own failure, and the rest go on
+    for (const variant of unmade) {
+      const done = await makePlanned(variant);
+      if (done) {
+        made.push(done);
+      }
+    }
     result.made.push(...made);
+    result.planned.push(...planned);
     result.deleted.push(...unneeded);
 
     const changes = [
       ...made.map((variant) => {
         return `made ${describeVariant(variant)}`;
+      }),
+      ...planned.map((variant) => {
+        return `planned ${describeVariant(variant)}`;
       }),
       ...unneeded.map((variant) => {
         return `deleted ${paint('bold', variant.variant)}`;
@@ -474,14 +619,15 @@ export const createFiles = <T extends DB>(database: DatabaseService<T>, options:
         files.set(row.fileId, [row]);
       }
     }
-    const result: ThumbnailsResult = { made: [], deleted: [] };
+    const result: ThumbnailsResult = { made: [], planned: [], deleted: [] };
     // One at a time: each holds an original image in memory
     for (const [fileId, variants] of files) {
       await updateThumbnails(fileId, variants, result);
     }
     const duration = formatDuration(performance.now() - started);
-    const { made, deleted } = result;
-    log(`${duration}   thumbnails of ${files.size} file(s): made ${made.length}, deleted ${deleted.length}`);
+    const { made, planned, deleted } = result;
+    const counts = `made ${made.length}, planned ${planned.length}, deleted ${deleted.length}`;
+    log(`${duration}   thumbnails of ${files.size} file(s): ${counts}`);
     return result;
   };
 
@@ -496,13 +642,23 @@ export const createFiles = <T extends DB>(database: DatabaseService<T>, options:
 
   const variant = async (id: string) => {
     const started = performance.now();
-    const variant = await db
+    const found = await db
       .selectFrom('fileVariants')
       .select(['id', 'fileId', 'variant', 'filename', 'contentType', 'size', 'width', 'height'])
       .where('id', '=', id)
       .executeTakeFirst();
-    if (!variant) {
+    if (!found) {
       log(`${formatDuration(performance.now() - started)}   read variant ${id}: ${paint('yellow', 'none')}`);
+      return undefined;
+    }
+    // A lazy thumbnail is made on its first read
+    const variant = await run(async () => {
+      if (found.size === null) {
+        return await makePlanned(found);
+      }
+      return { ...found, size: found.size };
+    });
+    if (!variant) {
       return undefined;
     }
     const filename = path.join(directory, variant.fileId, variant.variant);
@@ -609,8 +765,9 @@ export const createFiles = <T extends DB>(database: DatabaseService<T>, options:
 
   return {
     /**
-     * Stores `file` as a new file: its `original` variant and, for an image, a variant per thumbnail. An image's
-     * content type and dimensions are read from the image itself. Leaves nothing behind if it fails.
+     * Stores `file` as a new file: its `original` variant and, for an image, a variant per thumbnail, a lazy one
+     * planned but not made. An image's content type and dimensions are read from the image itself. Leaves nothing
+     * behind if it fails.
      */
     saveFile,
     /**
@@ -635,6 +792,7 @@ export const createFiles = <T extends DB>(database: DatabaseService<T>, options:
 
     /**
      * The variant with `id` and its contents, or `undefined` if there is none or its contents can't be read (logged).
+     * A lazy thumbnail not made yet is made first, once however many read it at the same time.
      */
     variant,
 
@@ -657,8 +815,8 @@ export const createFiles = <T extends DB>(database: DatabaseService<T>, options:
     sweep,
 
     /**
-     * Brings images' thumbnails in line with `thumbnails`: makes those an image is missing (from its `original`), and
-     * deletes the variants no thumbnail names any more. A thumbnail whose `process` changed under the same name is
+     * Brings images' thumbnails in line with `thumbnails`: makes those an image is missing (from its `original`), plans
+     * the lazy ones, makes those planned that are no longer lazy, and deletes the variants no thumbnail names any more. A thumbnail whose `process` changed under the same name is
      * kept: rename it to remake it. One file failing is logged, and the rest go on. Resolves to the variants made and
      * deleted.
      */

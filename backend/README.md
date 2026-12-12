@@ -116,6 +116,24 @@ item's `id`.
 
 See [message](../playground/src/tiny/resources/message) in the playground for a whole resource.
 
+### Thumbnails
+
+`inside(width, height)` fits an image inside `width` × `height` as WebP, never enlarged. A thumbnail is made when an
+image is uploaded, or, wrapped in `lazy()`, when it's first read: its variant has its planned content type and
+dimensions from the upload on (a pixel off, at times, until it's made), and a `size` of `null` until it's made. Keep `preview`'s thumbnail eager, and make the
+large ones few pages show lazy:
+
+```ts
+// src/tiny/thumbnails.ts
+export default defineThumbnails(
+  {
+    '400x400': inside(400, 400),
+    '2048x2048': lazy(inside(2048, 2048)),
+  },
+  { preview: '400x400' },
+);
+```
+
 ### Types
 
 `tiny scaffolds bootstrap` copies the app's `src/tiny/tiny.d.ts`, which fills in `Tiny.Register` with the app's tables, roles and

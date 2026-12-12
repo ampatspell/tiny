@@ -21,7 +21,7 @@ export interface FileVariants {
   filename: string;
   height: number | null;
   id: string;
-  size: number;
+  size: number | null;
   updatedAt: Generated<string>;
   variant: string;
   width: number | null;
