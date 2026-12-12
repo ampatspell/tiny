@@ -1,11 +1,10 @@
+import { MIGRATIONS_DIR, RESOURCES_FILE, TINY_DIR } from '../../paths.js';
 import type { Command, Group } from '../index.js';
 import { migration } from './migration.js';
 import { generateResource } from './resource.js';
+import { loadGenerators, type Generator } from './schema.js';
 
-/** The icon `single` and `list` are registered with. */
-const CAT = '@ampatspell/tiny/icons/lucide--cat.svelte';
-
-/** What `tiny generate` adds to the app, in menu order. */
+/** What `tiny generate` adds without loading `generate.json`: first in the menu. */
 const commands: Record<string, Command> = {
   migration: {
     hint: 'add a migration',
@@ -15,61 +14,57 @@ const commands: Record<string, Command> = {
       'Its `up` throws until written, so an empty migration is never recorded as run.',
     run: migration,
   },
-  single: {
-    hint: 'add a single resource: one row, edited in the admin',
-    args: '[name]',
-    description:
-      "Adds a single resource named <name> (a-z, 0-9; asked for if not given), made from the playground's `single`:\n" +
-      'its migration, timestamped now, src/tiny/resources/<name>/ (its query and command, editor and page), and its\n' +
-      "entry in src/tiny/resources.ts. Then migrates and writes the app's tables' types (as `tiny types`).",
-    run: generateResource({
-      name: 'single',
-      kind: 'single',
-      migration: '20261211211701',
-      placeholder: 'about',
-      icon: CAT,
+};
+
+/** The help of the generator `name`: what it is, from `generate.json`, then the files it writes and what it runs. */
+const describe = (name: string, { description = [], files = [], routes = [], thumbnails = [] }: Generator) => {
+  const own = [`${name}.remote.ts`, `${name}.svelte.ts`, 'page.svelte', ...files].map((file) => {
+    return file.replaceAll(name, '<name>');
+  });
+  const written = [
+    `${MIGRATIONS_DIR}/<timestamp>_create_<name>.ts, timestamped now`,
+    `${TINY_DIR}/resources/<name>/: ${own.join(', ')}`,
+    ...routes.map((route) => route.replaceAll(name, '<name>')),
+  ];
+  const lines = [
+    `Adds a resource named <name> (a-z, 0-9; asked for if not given), made from the playground's \`${name}\`,`,
+    `each \`${name}\` in its files replaced by <name>.`,
+    ...(description.length > 0 ? ['', ...description] : []),
+    '',
+    ...written.map((each) => `  ${each}`),
+    '',
+    `Registers it in ${RESOURCES_FILE}, then migrates and writes the app's tables' types (as \`tiny types\`).`,
+  ];
+  if (thumbnails.length > 0) {
+    lines.push(`Warns if the app lacks the thumbnails it uses: ${thumbnails.join(', ')}.`);
+  }
+  return lines.join('\n');
+};
+
+/** The generators in `generate.json` on GitHub, as commands, in its order. */
+const load = async () => {
+  const generators = await loadGenerators();
+  return Object.fromEntries(
+    Object.entries(generators).map(([name, generator]): [string, Command] => {
+      return [
+        name,
+        {
+          hint: generator.hint,
+          args: '[name]',
+          description: describe(name, generator),
+          run: generateResource({ ...generator, name }),
+        },
+      ];
     }),
-  },
-  list: {
-    hint: 'add a list resource: rows added, edited and deleted in the admin',
-    args: '[name]',
-    description:
-      "Adds a list resource named <name> (a-z, 0-9; asked for if not given), made from the playground's `list`:\n" +
-      'its migration, timestamped now, src/tiny/resources/<name>/ (its queries and commands, editor and page), and its\n' +
-      "entry in src/tiny/resources.ts. Then migrates and writes the app's tables' types (as `tiny types`).",
-    run: generateResource({
-      name: 'list',
-      kind: 'list',
-      migration: '20261211213305',
-      placeholder: 'posts',
-      icon: CAT,
-    }),
-  },
-  daily: {
-    hint: 'add a daily resource: a photo a day, with its public page',
-    args: '[name]',
-    description:
-      "Adds a daily resource named <name> (a-z, 0-9; asked for if not given), made from the playground's `daily`:\n" +
-      'a list of photos, one a day, each numbered, dated and captioned. Its migration, timestamped now,\n' +
-      'src/tiny/resources/<name>/ (its queries and commands, editor, page and sidebar item), its public page\n' +
-      "src/routes/<name>/+page.svelte, and its entry in src/tiny/resources.ts. Then migrates and writes the app's\n" +
-      "tables' types (as `tiny types`), and warns of the thumbnails it uses that the app lacks.",
-    run: generateResource({
-      name: 'daily',
-      kind: 'list',
-      migration: '20261212195319',
-      placeholder: 'journal',
-      icon: '@ampatspell/tiny/icons/tabler--sun.svelte',
-      files: ['item.svelte'],
-      routes: ['src/routes/daily/+page.svelte'],
-      thumbnails: ['400x400', '2048x2048'],
-    }),
-  },
+  );
 };
 
 /** `tiny generate <command>`: adds a migration or a resource to the app. */
 export const generate: Group = {
   hint: 'add a migration or a resource',
-  description: 'Adds a migration or a resource to the app. Without a command, pick one from a menu.',
+  description:
+    'Adds a migration or a resource to the app. Without a command, pick one from a menu.\n' +
+    `The resources are listed in the playground's generate.json, loaded from GitHub.`,
   commands,
+  load,
 };

@@ -40,3 +40,7 @@ Run the `tiny` command here with `npm run tiny` (or `npm run tiny -w playground`
 
 When you change a file a scaffold copies, or add one, update [scaffold.json](scaffold.json) too: what's in it is what
 apps get once it's on `main`.
+
+`npx tiny generate <name>` makes a resource from one of the playground's, renamed: `single`, `list` and `daily`, listed
+in [generate.json](generate.json) (see [the CLI](../cli/README.md#generate) for its fields). When you change one of
+their files, add one, or change a migration's timestamp, update [generate.json](generate.json) too.

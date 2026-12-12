@@ -37,7 +37,21 @@ In this repository, run it in the playground with `npm run tiny -w playground`.
 
 ### generate
 
-Adds a migration or a resource to the app. Its commands:
+Adds a migration or a resource to the app. `migration` is the CLI's own; the resources are listed in
+[playground/generate.json](../playground/generate.json), loaded from tiny's GitHub repository when they're asked for
+(the menu, `--help`, or one named), so a new one reaches every CLI that can read it once it's on `main`. Each, by the
+name of the playground's resource it's made from, has:
+
+- `hint`, shown in the menu and `--help`, and `description`, lines for its `--help`, before the files it writes;
+- `kind`: `single` or `list`, what `defineResources` hands it;
+- `migration`: the timestamp of the playground's `<timestamp>_create_<name>.ts`;
+- `placeholder`: the name suggested when asking for one;
+- `icon`: the icon it's registered with, as `resources.ts` imports it;
+- `files`, `routes` and `thumbnails` (optional): its files besides `<name>.remote.ts`, `<name>.svelte.ts` and
+  `page.svelte`, in `src/tiny/resources/<name>/`; its frontend's files, renamed as its own; and the thumbnails it uses.
+
+One this CLI can't read, such as one of a kind a later CLI added, is skipped with a warning. Offline, only
+`migration` is offered. Its commands:
 
 #### generate migration
 
@@ -163,8 +177,9 @@ behind a proxy.
 
 Commands are in [src/commands](src/commands/index.ts), in menu order. Each has a `hint` (for the menu and `--help`),
 optional `args` and `description`, `build: true` if it runs in a production build, and `run(args, context)`. A group
-has a `hint`, an optional `description` and `commands` of its own, such as `generate`'s in
-[src/commands/generate](src/commands/generate/index.ts).
+has a `hint`, an optional `description`, `commands` of its own, such as `generate`'s in
+[src/commands/generate](src/commands/generate/index.ts), and an optional `load` for the rest, listed after them
+(`generate`'s from `generate.json`). Its own run without loading the rest.
 
 ## Development
 

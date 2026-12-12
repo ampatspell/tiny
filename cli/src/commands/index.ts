@@ -1,3 +1,4 @@
+import { log } from '@clack/prompts';
 import { db } from './db.js';
 import { generate } from './generate/index.js';
 import { migrate } from './migrate.js';
@@ -31,13 +32,34 @@ export type Group = {
   hint: string;
   /** More about the group, for `tiny <group> --help`. */
   description?: string;
-  /** Its commands, in menu order. */
+  /** Its commands, in menu order: those it has without loading anything. */
   commands: Record<string, Command>;
+  /** Loads the rest of its commands, such as `generate`'s from GitHub, listed after `commands`. */
+  load?: () => Promise<Record<string, Command>>;
 };
 
 /** Whether `entry` is a group of commands. */
 export const isGroup = (entry: Command | Group) => {
   return 'commands' in entry;
+};
+
+/**
+ * All of `group`'s commands, in menu order: its own, then those it loads (less any named as one of its own). If
+ * loading fails, it warns and has only its own.
+ */
+export const groupCommands = async (group: Group) => {
+  if (!group.load) {
+    return group.commands;
+  }
+  try {
+    const loaded = Object.entries(await group.load()).filter(([name]) => {
+      return !Object.hasOwn(group.commands, name);
+    });
+    return { ...group.commands, ...Object.fromEntries(loaded) };
+  } catch (error) {
+    log.warn(error instanceof Error ? error.message : String(error));
+    return group.commands;
+  }
 };
 
 /** Those of `commands` a production build runs (`isBuild`): the commands marked `build`. */

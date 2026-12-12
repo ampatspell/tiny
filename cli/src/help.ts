@@ -1,5 +1,5 @@
 // `tiny --help`, `tiny <command> --help` and `tiny <group> [command] --help`: plain text on stdout.
-import { isGroup, type Command, type Group } from './commands/index.js';
+import { groupCommands, isGroup, type Command, type Group } from './commands/index.js';
 
 const HELP_FLAGS = ['-h', '--help'];
 
@@ -39,8 +39,8 @@ const help = (commands: Record<string, Command | Group>) => {
 };
 
 /** Usage of a group: its commands, with their arguments and hints. */
-const groupHelp = (name: string, group: Group) => {
-  const rows = Object.entries(group.commands).map(([each, command]) => [usage(each, command), command.hint]);
+const groupHelp = (name: string, group: Group, commands: Record<string, Command>) => {
+  const rows = Object.entries(commands).map(([each, command]) => [usage(each, command), command.hint]);
   return [
     `Usage: tiny ${name} <command> [options]`,
     '',
@@ -59,8 +59,11 @@ const commandHelp = (name: string, command: Command) => {
   return [`Usage: tiny ${usage(name, command)}`, '', command.description ?? command.hint, ''].join('\n');
 };
 
-/** Help about what `names` (`tiny <names…> --help`) name: a command, a group, or else `tiny` itself. */
-export const helpFor = (commands: Record<string, Command | Group>, names: string[]) => {
+/**
+ * Help about what `names` (`tiny <names…> --help`) name: a command, a group, or else `tiny` itself. A group's help,
+ * or its command's, loads the commands it loads.
+ */
+export const helpFor = async (commands: Record<string, Command | Group>, names: string[]) => {
   const [name, sub] = names;
   if (name === undefined || !Object.hasOwn(commands, name)) {
     return help(commands);
@@ -72,5 +75,9 @@ export const helpFor = (commands: Record<string, Command | Group>, names: string
   if (sub !== undefined && Object.hasOwn(entry.commands, sub)) {
     return commandHelp(`${name} ${sub}`, entry.commands[sub]);
   }
-  return groupHelp(name, entry);
+  const subcommands = await groupCommands(entry);
+  if (sub !== undefined && Object.hasOwn(subcommands, sub)) {
+    return commandHelp(`${name} ${sub}`, subcommands[sub]);
+  }
+  return groupHelp(name, entry, subcommands);
 };

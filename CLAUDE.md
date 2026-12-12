@@ -8,6 +8,8 @@
 - A published CLI only knows its own generators, and reads whatever `scaffold.json` is on `main`. Renaming or removing
   a generator breaks older CLIs, and a scaffold naming a new generator breaks them too. Release the CLI before pushing
   a `scaffold.json` that needs it.
+- `tiny generate`'s resources (`single`, `list`, `daily`) are listed in `playground/generate.json`, read from `main`
+  too. A CLI skips an entry it can't read, but an entry renamed or removed is gone from every CLI.
 - Svelte styles: don't reach into a child component with `:global(...)`. Pass a prop (such as `isResizing`) and let the
   child style itself.
 - TypeScript: don't add return type annotations or helper types where inference already does the job. Keep them where
