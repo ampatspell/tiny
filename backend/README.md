@@ -130,6 +130,10 @@ Every file in `src/lib` is exported, by its path: `src/lib/card.svelte` is `@amp
 `src/lib/utils/array.ts` is `@ampatspell/tiny/utils/array`. [scripts/exports.ts](scripts/exports.ts) writes them into
 `package.json` on each build; files and folders starting with `_` are left out.
 
+The backend's design tokens (font, colors, borders) are Sass variables in `@ampatspell/tiny/tokens.scss`, which
+`tiny.scss` publishes as `--tiny-…` custom properties. Where custom properties don't work, such as in emails, `@use` it
+to compile the values in: `@use '@ampatspell/tiny/tokens.scss' as tiny;`, then `color: tiny.$color`.
+
 ## Development
 
 ```sh

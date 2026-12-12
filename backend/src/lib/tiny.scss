@@ -1,3 +1,6 @@
+@use 'sass:meta';
+@use './tokens.scss';
+
 // The backend's boundary. Everything here is scoped to `.tiny-backend`, so none of it reaches the host
 // app's pages, and the host's styles reach the backend as little as plain CSS allows:
 // - `all: initial` stops whatever the host sets on its own elements (color, line-height, …) being inherited;
@@ -7,22 +10,22 @@
 .tiny-backend {
   all: initial;
 
-  --tiny-font-family: 'Ubuntu Mono', monospace;
-  --tiny-font-size: 15px;
-  --tiny-font-size-medium: 14px;
-  --tiny-font-size-small: 13px;
-  --tiny-font-weight: 400;
-  --tiny-color: rgb(0 0 0 / 0.8);
-  --tiny-faded-color-1: rgb(0 0 0 / 0.5);
-  --tiny-white-color: #fff;
-  --tiny-border-color-1: rgb(0 0 0 / 0.1);
-  --tiny-border-color-2: rgb(0 0 0 / 0.06);
-  --tiny-selected-background-color-1: rgb(0 0 0 / 0.04);
-  --tiny-selected-background-color-2: rgb(0 0 0 / 0.08);
-  --tiny-accent-color-1: #ffd2d0;
-  --tiny-accent-color-2: #ff6660;
-  --tiny-critical-color: #d92d20;
-  --tiny-z-index: 1000000;
+  --tiny-font-family: #{meta.inspect(tokens.$font-family)};
+  --tiny-font-size: #{tokens.$font-size};
+  --tiny-font-size-medium: #{tokens.$font-size-medium};
+  --tiny-font-size-small: #{tokens.$font-size-small};
+  --tiny-font-weight: #{tokens.$font-weight};
+  --tiny-color: #{tokens.$color};
+  --tiny-faded-color-1: #{tokens.$faded-color-1};
+  --tiny-white-color: #{tokens.$white-color};
+  --tiny-border-color-1: #{tokens.$border-color-1};
+  --tiny-border-color-2: #{tokens.$border-color-2};
+  --tiny-selected-background-color-1: #{tokens.$selected-background-color-1};
+  --tiny-selected-background-color-2: #{tokens.$selected-background-color-2};
+  --tiny-accent-color-1: #{tokens.$accent-color-1};
+  --tiny-accent-color-2: #{tokens.$accent-color-2};
+  --tiny-critical-color: #{tokens.$critical-color};
+  --tiny-z-index: #{tokens.$z-index};
 
   position: fixed;
   inset: 0;
