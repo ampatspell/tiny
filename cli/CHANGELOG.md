@@ -1,5 +1,16 @@
 # @ampatspell/tiny-cli
 
+## 0.30.0
+
+### Minor Changes
+
+- 81ebeb1: `tiny db` opens litecli itself when it's installed, before `uvx litecli`, and runs in a production build (`build` and `.tiny`, no source), where `tiny` offers only it
+- 11562f5: `tiny scaffolds docker`: the `docker` generator names the service in `docker-compose.yml`, copied from the playground, after the app
+
+### Patch Changes
+
+- @ampatspell/tiny-server@0.30.0
+
 ## 0.29.0
 
 ### Minor Changes
