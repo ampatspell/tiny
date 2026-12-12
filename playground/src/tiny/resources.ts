@@ -21,6 +21,7 @@ export default defineResources(({ list, single }) => [
       load: getSingle,
       editor: SingleEdit,
     },
+    isHidden: true,
   }),
   single('message', {
     icon: TablerBalloon,
@@ -39,6 +40,7 @@ export default defineResources(({ list, single }) => [
       editor: ListItemEdit,
       defaults: {},
     },
+    isHidden: true,
   }),
   list('galleries', {
     icon: TablerPhoto,

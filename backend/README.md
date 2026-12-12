@@ -112,6 +112,8 @@ A list resource's `list.item` sets how each sidebar row shows its item: `{ fn }`
 `description` of the default row, `{ component }` renders the row itself, given `{ item }`. Left out, a row shows the
 item's `id`.
 
+`isHidden: true` leaves a resource out of the sidebar; its screens still open by URL.
+
 See [message](../playground/src/tiny/resources/message) in the playground for a whole resource.
 
 ### Types

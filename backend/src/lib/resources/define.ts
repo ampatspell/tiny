@@ -108,6 +108,8 @@ export type BaseResourceOptions = {
   icon: Component;
   /** Its public page, if it has one: `asAction(resolve('/galleries'))`. */
   frontend?: Action<ResolvedPathname>;
+  /** Left out of the sidebar, though its screens can still be opened by URL. */
+  isHidden?: boolean;
 };
 
 export type ListResourceOptions<

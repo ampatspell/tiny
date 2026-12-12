@@ -3,7 +3,7 @@
   import Backend from '#lib/backend/backend.svelte';
   import { setBackend } from '#lib/backend/context.svelte.js';
   import { equals } from '#lib/backend/navigation/model.svelte.js';
-  import { resources } from '#lib/resources/registry.js';
+  import { visibleResources } from '#lib/resources/registry.js';
   import { routeFor } from '#lib/resources/routes.js';
   import { setResources } from '#lib/resources/context.svelte.js';
   import Floaters from '#lib/floating/floaters/floaters.svelte';
@@ -32,7 +32,7 @@
       route: resolve('/_admin/(nav)'),
       cmp: equals,
     },
-    ...resources.map((resource) => ({
+    ...visibleResources.map((resource) => ({
       name: resource.label,
       icon: resource.icon,
       route: routeFor(resource),
