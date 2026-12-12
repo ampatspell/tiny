@@ -56,7 +56,7 @@ export class Sidebars {
 
 const [get, set, has] = createContext<Sidebars>();
 
-/** The nearest sidebars above; throws if none were set (`backend.svelte` sets the outermost). */
+/** The nearest sidebars above. */
 export const useSidebars = () => {
   if (!has()) {
     return setSidebars();
