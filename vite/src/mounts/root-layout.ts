@@ -1,4 +1,5 @@
 import path from 'node:path';
+import dedent from 'dedent';
 import { BACKEND_PACKAGE } from '../constants.js';
 import { routesDir, type TinyOptions } from '../options.js';
 import { isVirtualFile, realExists } from '../routes.js';
@@ -19,17 +20,16 @@ export const rootLayoutFile = (root: string, options: TinyOptions): Record<strin
     return {};
   }
   return {
-    [layout]: [
-      '<script>',
-      `  import Wrapper from ${JSON.stringify(LAYOUT_WRAPPER)};`,
-      '  let { children } = $props();',
-      '</script>',
-      '',
-      '<Wrapper>',
-      '  {@render children()}',
-      '</Wrapper>',
-      '',
-    ].join('\n'),
+    [layout]: dedent`
+      <script>
+        import Wrapper from ${JSON.stringify(LAYOUT_WRAPPER)};
+        let { children } = $props();
+      </script>
+
+      <Wrapper>
+        {@render children()}
+      </Wrapper>
+    `,
   };
 };
 

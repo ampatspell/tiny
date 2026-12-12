@@ -1,6 +1,7 @@
 // The database: Kysely over better-sqlite3, its migrations (the server's own and the app's),
 // scaffolding new migrations, and generating Kysely types from the migrated schema.
 import SQLite from 'better-sqlite3';
+import dedent from 'dedent';
 import {
   CamelCasePlugin,
   Kysely,
@@ -252,20 +253,16 @@ export const addMigration = (directory: string, description: string) => {
   const name = `${timestamp}_${slug}`;
   const file = path.join(directory, `${name}.ts`);
   fs.mkdirSync(directory, { recursive: true });
-  fs.writeFileSync(
-    file,
-    [
-      "import type { Kysely } from 'kysely';",
-      '',
-      'export const up = async (db: Kysely<unknown>) => {',
-      '  // Write the migration, then remove the two lines below, e.g.',
-      "  // await db.schema.createTable('posts').addColumn('id', 'text', (column) => column.primaryKey().notNull()).execute();",
-      '  void db;',
-      `  throw new Error('Migration "${name}" is not written yet');`,
-      '};',
-      '',
-    ].join('\n'),
-    { flag: 'wx' },
-  );
+  const code = dedent`
+    import type { Kysely } from 'kysely';
+
+    export const up = async (db: Kysely<unknown>) => {
+      // Write the migration, then remove the two lines below, e.g.
+      // await db.schema.createTable('posts').addColumn('id', 'text', (column) => column.primaryKey().notNull()).execute();
+      void db;
+      throw new Error('Migration "${name}" is not written yet');
+    };
+  `;
+  fs.writeFileSync(file, `${code}\n`, { flag: 'wx' });
   return file;
 };

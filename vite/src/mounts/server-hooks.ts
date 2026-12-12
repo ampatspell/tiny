@@ -1,4 +1,5 @@
 import path from 'node:path';
+import dedent from 'dedent';
 import { BACKEND_PACKAGE } from '../constants.js';
 import { realExists } from '../routes.js';
 
@@ -23,14 +24,13 @@ export const serverHooksFile = (root: string): Record<string, string> => {
     return {};
   }
   return {
-    [entry + '.ts']: [
-      `import { createTiny } from ${JSON.stringify(SERVER_MODULE)};`,
-      '',
-      'const tiny = await createTiny();',
-      '',
-      'export const handle = tiny.handle;',
-      'export const handleError = tiny.handleError;',
-      '',
-    ].join('\n'),
+    [entry + '.ts']: dedent`
+      import { createTiny } from ${JSON.stringify(SERVER_MODULE)};
+
+      const tiny = await createTiny();
+
+      export const handle = tiny.handle;
+      export const handleError = tiny.handleError;
+    `,
   };
 };

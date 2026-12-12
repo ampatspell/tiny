@@ -1,4 +1,5 @@
 import path from 'node:path';
+import dedent from 'dedent';
 import { BACKEND_PACKAGE } from '../constants.js';
 import { routesDir, type TinyOptions } from '../options.js';
 import { realExists } from '../routes.js';
@@ -20,16 +21,15 @@ export const rootErrorFile = (root: string, options: TinyOptions): Record<string
     return {};
   }
   return {
-    [page]: [
-      '<script>',
-      `  import Tiny from ${JSON.stringify(BOUNDARY)};`,
-      `  import Error from ${JSON.stringify(ERROR_PAGE)};`,
-      '</script>',
-      '',
-      '<Tiny>',
-      '  <Error />',
-      '</Tiny>',
-      '',
-    ].join('\n'),
+    [page]: dedent`
+      <script>
+        import Tiny from ${JSON.stringify(BOUNDARY)};
+        import Error from ${JSON.stringify(ERROR_PAGE)};
+      </script>
+
+      <Tiny>
+        <Error />
+      </Tiny>
+    `,
   };
 };

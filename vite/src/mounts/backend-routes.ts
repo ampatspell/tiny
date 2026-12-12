@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import dedent from 'dedent';
 import { BACKEND_ROUTES } from '../constants.js';
 import type { Mount } from './index.js';
 
@@ -9,6 +10,24 @@ const ROUTE_FILE = /^\+(page|layout|error|server)(@[^.]*)?(\.server)?\.(svelte|t
 export const isMirroredRouteFile = (source: string, file: string) => {
   const [dir] = path.relative(source, file).split(path.sep);
   return (BACKEND_ROUTES as readonly string[]).includes(dir) && ROUTE_FILE.test(path.basename(file));
+};
+
+/** A module that wraps the route file `file`: re-exports it, or for a component, renders it. */
+const wrapper = (file: string) => {
+  const real = JSON.stringify(file);
+  if (!file.endsWith('.svelte')) {
+    return `export * from ${real};`;
+  }
+  // `children` is forwarded explicitly (not only via the spread): SvelteKit warns
+  // `layout_children_missing` unless a layout's source visibly renders/passes it.
+  return dedent`
+    <script>
+      import Component from ${real};
+      let { children, ...props } = $props();
+    </script>
+
+    <Component {...props} {children} />
+  `;
 };
 
 /**
@@ -25,12 +44,7 @@ export const backendRouteFiles = ({ source, target }: Mount) => {
     if (!isMirroredRouteFile(source, file)) {
       continue;
     }
-    const real = JSON.stringify(file);
-    // `children` is forwarded explicitly (not only via the spread): SvelteKit warns
-    // `layout_children_missing` unless a layout's source visibly renders/passes it.
-    files[path.join(target, path.relative(source, file))] = file.endsWith('.svelte')
-      ? `<script>\n  import Component from ${real};\n  let { children, ...props } = $props();\n</script>\n\n<Component {...props} {children} />\n`
-      : `export * from ${real};\n`;
+    files[path.join(target, path.relative(source, file))] = wrapper(file);
   }
   return files;
 };

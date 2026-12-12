@@ -10,6 +10,7 @@
  * `<svelte:window>` and the like, and `{#snippet}`s (the script may reference them).
  * Those are moved out in front of the wrapper.
  */
+import dedent from 'dedent';
 import MagicString from 'magic-string';
 import { parse } from 'svelte/compiler';
 
@@ -81,6 +82,11 @@ const addImport = (s: MagicString, code: string, instance: { start: number } | n
     const afterOpeningTag = code.indexOf('>', instance.start) + 1;
     s.appendLeft(afterOpeningTag, `\n  ${line}`);
   } else {
-    s.prepend(`<script>\n  ${line}\n</script>\n\n`);
+    const script = dedent`
+      <script>
+        ${line}
+      </script>
+    `;
+    s.prepend(`${script}\n\n`);
   }
 };
