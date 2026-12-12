@@ -75,8 +75,8 @@ export const withApp = async <T>(fn: (vite: ViteDevServer) => Promise<T>): Promi
 
 /** Opens the app's database (`.tiny`) with its migrations, and runs those pending. */
 export const openAppDatabase = async (vite: ViteDevServer): Promise<DatabaseService> => {
-  // The app's migrations are bundled by `@ampatspell/tiny/vite` (`virtual:tiny/server`)
-  const { migrations } = (await vite.ssrLoadModule('virtual:tiny/server')) as {
+  // The app's migrations are bundled by `@ampatspell/tiny/vite` (`virtual:tiny/migrations`)
+  const { migrations } = (await vite.ssrLoadModule('virtual:tiny/migrations')) as {
     migrations: Record<string, Migration>;
   };
   return openDatabase({ directory: databaseDirectory(vite.config.root), migrations, log: log.step });

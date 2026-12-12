@@ -1,23 +1,16 @@
-/** `virtual:tiny/thumbnails`: the variant files are previewed as, from the app's `thumbnails.ts`. */
-import { EXTENSIONS_DIR } from '../constants.js';
+/**
+ * `virtual:tiny/thumbnails`: the app's thumbnails, from its `thumbnails.ts`: those the server makes, and the variant
+ * files are previewed as.
+ */
+import dedent from 'dedent';
+import { appDefault, defineVirtualModule } from './define.js';
 
-const ID = 'virtual:tiny/thumbnails';
-const RESOLVED_ID = '\0' + ID;
-
-export const resolveThumbnailsModule = (id: string) => {
-  return id === ID ? RESOLVED_ID : undefined;
-};
-
-export const loadThumbnailsModule = (id: string) => {
-  if (id !== RESOLVED_ID) {
-    return undefined;
-  }
-  return [
-    // Only its `preview`: the thumbnails themselves are made on the server (`virtual:tiny/server`). Optional: a glob,
-    // so an app without the file still builds; import.meta.glob inside a virtual module must use root-relative ("/…")
-    // patterns.
-    `const modules = import.meta.glob(${JSON.stringify(`${EXTENSIONS_DIR}/thumbnails.ts`)}, { eager: true, import: 'default' });`,
-    "export const preview = Object.values(modules)[0]?.preview ?? 'original';",
-    '',
-  ].join('\n');
-};
+export const thumbnailsModule = defineVirtualModule('virtual:tiny/thumbnails', () => {
+  return dedent`
+    const definition = ${appDefault('thumbnails.ts')};
+    /** The app's thumbnails: from the default export of \`thumbnails.ts\`, or none. */
+    export const thumbnails = definition?.thumbnails ?? {};
+    /** The variant a file's \`url\` is of. */
+    export const preview = definition?.preview ?? 'original';
+  `;
+});

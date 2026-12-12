@@ -1,40 +1,50 @@
 /**
  * The plugin's virtual modules, each in `modules/`:
  * - `virtual:tiny/backend`, whether the backend is embedded;
- * - `virtual:tiny/thumbnails`, the variant files are previewed as;
+ * - `virtual:tiny/thumbnails`, the thumbnails made of images, and the variant files are previewed as;
  * - `virtual:tiny/roles`, users' roles;
  * - `virtual:tiny/resources`, the app's resources: a module of its own, as they extend the backend's modules;
  * - `virtual:tiny/validate`, who may see which pages: a module of its own, as it imports the backend's;
- * - `virtual:tiny/server`, what the backend needs on the server.
+ * - `virtual:tiny/migrations`, the app's migrations;
+ * - `virtual:tiny/logging`, what the server logs.
  */
-import { loadBackendModule, resolveBackendModule } from './backend.js';
-import { loadResourcesModule, resolveResourcesModule } from './resources.js';
-import { loadRolesModule, resolveRolesModule } from './roles.js';
-import { loadServerModule, resolveServerModule } from './server.js';
-import { loadThumbnailsModule, resolveThumbnailsModule } from './thumbnails.js';
-import { loadValidateModule, resolveValidateModule } from './validate.js';
+import { backendModule } from './backend.js';
+import type { VirtualModule } from './define.js';
+import { loggingModule } from './logging.js';
+import { migrationsModule } from './migrations.js';
+import { resourcesModule } from './resources.js';
+import { rolesModule } from './roles.js';
+import { thumbnailsModule } from './thumbnails.js';
+import { validateModule } from './validate.js';
 import type { ResolvedOptions } from '../options.js';
+
+const modules = [
+  backendModule,
+  thumbnailsModule,
+  rolesModule,
+  resourcesModule,
+  validateModule,
+  migrationsModule,
+  loggingModule,
+];
+
+/** The first module's answer that isn't `undefined`. */
+const first = <T>(fn: (module: VirtualModule) => T | undefined) => {
+  for (const module of modules) {
+    const value = fn(module);
+    if (value !== undefined) {
+      return value;
+    }
+  }
+  return undefined;
+};
 
 /** The id of one of the virtual modules, if `id` imports one. */
 export const resolveVirtualModule = (id: string) => {
-  return (
-    resolveBackendModule(id) ??
-    resolveThumbnailsModule(id) ??
-    resolveRolesModule(id) ??
-    resolveResourcesModule(id) ??
-    resolveValidateModule(id) ??
-    resolveServerModule(id)
-  );
+  return first((module) => module.resolve(id));
 };
 
 /** The code of one of the virtual modules, if `id` is one. */
 export const loadVirtualModule = (id: string, options: ResolvedOptions) => {
-  return (
-    loadBackendModule(id, options) ??
-    loadThumbnailsModule(id) ??
-    loadRolesModule(id) ??
-    loadResourcesModule(id) ??
-    loadValidateModule(id) ??
-    loadServerModule(id, options)
-  );
+  return first((module) => module.load(id, options));
 };

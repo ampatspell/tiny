@@ -8,6 +8,19 @@ declare module 'virtual:tiny/backend' {
 }
 
 declare module 'virtual:tiny/thumbnails' {
+  // `@ampatspell/tiny-server`'s `FileThumbnail`, without depending on sharp here
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  interface Thumbnail {
+    process(image: any): any;
+  }
+  /* eslint-enable @typescript-eslint/no-explicit-any */
+
+  /**
+   * The app's thumbnails: `thumbnails` of `<dir>/thumbnails.ts`'s default export (`defineThumbnails()` from
+   * `@ampatspell/tiny/thumbnails`), keyed by variant name, or none.
+   */
+  export const thumbnails: Record<string, Thumbnail>;
+
   /**
    * The variant a file's `url` is of: `preview` of `<dir>/thumbnails.ts`'s default export (`defineThumbnails()` from
    * `@ampatspell/tiny/thumbnails`), or `original`.
@@ -41,7 +54,7 @@ declare module 'virtual:tiny/validate' {
   export const validate: unknown;
 }
 
-declare module 'virtual:tiny/server' {
+declare module 'virtual:tiny/migrations' {
   // Kysely's `Migration`, without depending on kysely here
   /* eslint-disable @typescript-eslint/no-explicit-any */
   interface Migration {
@@ -52,20 +65,9 @@ declare module 'virtual:tiny/server' {
 
   /** The app's migrations from `<dir>/migrations/*.ts`, keyed by file name without extension. */
   export const migrations: Record<string, Migration>;
+}
 
-  // `@ampatspell/tiny-server`'s `FileThumbnail`, without depending on sharp here
-  /* eslint-disable @typescript-eslint/no-explicit-any */
-  interface Thumbnail {
-    process(image: any): any;
-  }
-  /* eslint-enable @typescript-eslint/no-explicit-any */
-
-  /**
-   * The app's thumbnails: `thumbnails` of `<dir>/thumbnails.ts`'s default export (`defineThumbnails()` from
-   * `@ampatspell/tiny/thumbnails`), keyed by variant name, or none.
-   */
-  export const thumbnails: Record<string, Thumbnail>;
-
+declare module 'virtual:tiny/logging' {
   /** What the server logs as it happens: `tiny({ logging })`. */
   export const logging: boolean | { database?: boolean; files?: boolean };
 }

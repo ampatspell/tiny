@@ -24,7 +24,7 @@ export type TinyOptions = {
   /**
    * Log the server's operations to the console as they happen, for development: `true` for the database's queries
    * and the files' operations, or `{ database, files }` for some. Passed to `createTiny()` through
-   * `virtual:tiny/server`.
+   * `virtual:tiny/logging`.
    * @default false
    */
   logging?: boolean | { database?: boolean; files?: boolean };
