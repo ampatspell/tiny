@@ -20,12 +20,15 @@
   },
   "dependencies": {
     "@ampatspell/tiny": "*",
+    "html-to-text": "^10.0.1",
+    "juice": "^12.2.8",
     "valibot": "^1.6.0"
   },
   "devDependencies": {
     "@sveltejs/adapter-node": "^6.0.6",
     "@sveltejs/kit": "^3.5.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@types/html-to-text": "^9.0.4",
     "sass-embedded": "^1.109.0",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
