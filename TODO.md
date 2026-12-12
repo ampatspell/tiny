@@ -1,4 +1,3 @@
-- [x] Drop query.live for `getCurrentUser`
 - [ ] Figure out what claude did with sidebars, pins
 - [ ] Lazy thumbnails
 - [ ] Daily scaffold
@@ -6,6 +5,7 @@
 - [ ] Sending emails
 - [ ] Direct backup support to s3-compat targets
 - [ ] Compare with blank svelte project
+- [x] Drop query.live for `getCurrentUser`
 - [x] `useCurrentUser()` in admin
 - [x] Log out
 - [x] Current user info somewhere near logout
