@@ -1,7 +1,7 @@
 // A scaffold's entry in `src/tiny/resources.ts`: taken from the playground's, added to the app's. Both are parsed
 // with ts-morph to find what to take and where to add it; the app's is edited at those places, so it keeps its
 // formatting.
-import { Node, SyntaxKind, type SourceFile } from 'ts-morph';
+import { Node, SyntaxKind, type CallExpression, type SourceFile } from 'ts-morph';
 import { RESOURCES_FILE } from '../../paths.js';
 import {
   addBindingElement,
@@ -56,9 +56,18 @@ const findDefine = (file: SourceFile) => {
   return { fn, pattern, array: body };
 };
 
+/** `entry`'s text without its `isHidden`, which keeps it out of the playground's sidebar. */
+const visible = (entry: CallExpression) => {
+  const options = entry.getArguments()[1];
+  if (Node.isObjectLiteralExpression(options)) {
+    options.getProperty('isHidden')?.remove();
+  }
+  return entry.getText();
+};
+
 /**
- * The scaffold `name`'s registration in the playground's `resources.ts`: its entry, and the imports of its own files
- * (`./resources/<name>/…`) and its icon.
+ * The scaffold `name`'s registration in the playground's `resources.ts`: its entry, without the `isHidden` that keeps
+ * it out of the playground's sidebar, and the imports of its own files (`./resources/<name>/…`) and its icon.
  */
 export const extractRegistration = (
   source: string,
@@ -82,8 +91,8 @@ export const extractRegistration = (
     kind,
     /** Its import declarations, as written in the playground's. */
     imports,
-    /** Its entry, as written in the playground's. */
-    entry: entry.getText(),
+    /** Its entry, as written in the playground's, less its `isHidden`. */
+    entry: visible(entry),
   };
 };
 

@@ -53,7 +53,8 @@ in its files and their names replaced by the name (and `Single` by `About`). It 
 - `src/tiny/migrations/<timestamp>_create_<name>.ts`, timestamped now: its table, with only an `id`;
 - `src/tiny/resources/<name>/`: `<name>.remote.ts` (its query, which inserts the row the first time, and its save
   command), `<name>.svelte.ts` (its editor, with no fields yet) and `page.svelte` (its editor's page, a placeholder);
-- its entry in `src/tiny/resources.ts`.
+- its entry in `src/tiny/resources.ts`, without the `isHidden: true` that keeps the template out of the playground's
+  sidebar.
 
 Then it migrates and writes the types, as `types`. It stops before writing anything if the app already registers the
 name, has its folder, or has a migration that creates its table.
@@ -100,7 +101,7 @@ Adds a ready-made section to the app from the playground in tiny's GitHub reposi
 name. The scaffolds are listed in [playground/scaffold.json](../playground/scaffold.json), each of a kind:
 
 - `single` or `list`: a resource. Copies its files (asking before overwriting one), timestamps those in
-  `src/tiny/migrations` now, and registers it in `src/tiny/resources.ts`;
+  `src/tiny/migrations` now, and registers it in `src/tiny/resources.ts` (without the playground's `isHidden`);
 - `files`: only copies its files, as a resource's. A file is a path, the same in the playground and the app, or
   `{ "from": …, "to": … }` for one the playground keeps elsewhere;
 - `generate`: runs the CLI's `generator` named, which writes or edits a file that isn't copied (`dependencies`,
