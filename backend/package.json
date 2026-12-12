@@ -222,6 +222,14 @@
       "types": "./dist/dropdown/content/label.svelte.d.ts",
       "svelte": "./dist/dropdown/content/label.svelte"
     },
+    "./email-preview/email-preview.remote": {
+      "types": "./dist/email-preview/email-preview.remote.d.ts",
+      "default": "./dist/email-preview/email-preview.remote.js"
+    },
+    "./email-preview/preview.svelte": {
+      "types": "./dist/email-preview/preview.svelte.d.ts",
+      "svelte": "./dist/email-preview/preview.svelte"
+    },
     "./env": {
       "types": "./dist/env.d.ts",
       "default": "./dist/env.js"
@@ -561,6 +569,10 @@
     "./icons/tabler--link.svelte": {
       "types": "./dist/icons/tabler--link.svelte.d.ts",
       "svelte": "./dist/icons/tabler--link.svelte"
+    },
+    "./icons/tabler--mail.svelte": {
+      "types": "./dist/icons/tabler--mail.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--mail.svelte"
     },
     "./icons/tabler--photo.svelte": {
       "types": "./dist/icons/tabler--photo.svelte.d.ts",
@@ -919,6 +931,7 @@
     "@dnd-kit/dom": "^0.5.3",
     "@dnd-kit/helpers": "^0.5.3",
     "@floating-ui/dom": "^1.8.0",
+    "dedent": "^1.7.2",
     "google-fonts-helper": "^3.7.4",
     "html-to-text": "^10.0.1",
     "juice": "^12.2.8",

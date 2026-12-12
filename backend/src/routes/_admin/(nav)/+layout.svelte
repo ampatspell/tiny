@@ -10,6 +10,7 @@
   import { setFloaters } from '#lib/floating/floaters/model.svelte.js';
   import TablerCloud from '#lib/icons/tabler--cloud.svelte';
   import TablerLayoutDashboard from '#lib/icons/tabler--layout-dashboard.svelte';
+  import TablerMail from '#lib/icons/tabler--mail.svelte';
   import type { NavigationItemOptions } from '#lib/backend/navigation/model.svelte.js';
   import { resolve } from '$app/paths';
   import { getter } from '#lib/utils/options.svelte.js';
@@ -37,6 +38,11 @@
       icon: resource.icon,
       route: routeFor(resource),
     })),
+    {
+      name: 'Emails',
+      icon: TablerMail,
+      route: resolve('/_admin/(nav)/emails'),
+    },
   ];
 
   // Only those the signed-in user may see

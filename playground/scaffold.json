@@ -43,6 +43,15 @@
         "kind": "files",
         "files": ["src/tiny/tiny.d.ts"]
       },
+      "emails": {
+        "label": "src/tiny/emails: the emails tiny's features send, such as forgot-password, to edit; without one, its feature is off",
+        "kind": "files",
+        "files": [
+          "src/tiny/emails/layout.svelte",
+          "src/tiny/emails/forgot-password/subject.svelte",
+          "src/tiny/emails/forgot-password/body.svelte"
+        ]
+      },
       "layout": {
         "label": "The root layout: the reset, global styles and fonts",
         "kind": "files",

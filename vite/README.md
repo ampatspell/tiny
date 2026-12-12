@@ -52,6 +52,7 @@ For the virtual modules' types, add to `src/app.d.ts`:
 - **Email components.** Every `.svelte` file in `src/tiny/emails` is compiled with `css="injected"`, so the server's
   `render()` gives its styles in `head`, for `renderEmail` to inline. Its `<style lang="scss">` is compiled by the
   plugin with Vite's `preprocessCSS`: injected styles skip Vite's CSS pipeline, which would compile it otherwise.
+  In dev, adding or deleting one reloads the app, as `virtual:tiny/emails` finds them once.
 - **Vite config.** `@ampatspell/tiny` is compiled by the app's Vite (`ssr.noExternal`, excluded from `optimizeDeps`), as
   it ships uncompiled `.svelte`. `@ampatspell/tiny-server` stays external in SSR, as better-sqlite3's native binding can't be
   bundled. The backend's real directory is added to `server.fs.allow`, for when it is linked from a workspace.

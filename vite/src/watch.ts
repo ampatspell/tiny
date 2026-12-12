@@ -2,6 +2,7 @@ import path from 'node:path';
 import type { ViteDevServer } from 'vite';
 import type { Mount } from './mounts/index.js';
 import { type TinyOptions } from './options.js';
+import { EMAILS_DIR } from './constants.js';
 import { isMirroredRouteFile } from './mounts/backend-routes.js';
 import { rootError } from './mounts/root-error.js';
 import { rootLayout } from './mounts/root-layout.js';
@@ -34,6 +35,17 @@ export const watchFiles = (
   };
   server.watcher.on('add', onFile);
   server.watcher.on('unlink', onFile);
+
+  // An email's component added or deleted: `virtual:tiny/emails` imports them with an eager glob, which Vite doesn't
+  // run again for a virtual module, so start over with it loaded anew
+  const emails = path.join(root, EMAILS_DIR) + path.sep;
+  const onEmailFile = (file: string) => {
+    if (file.startsWith(emails) && file.endsWith('.svelte')) {
+      reload(server);
+    }
+  };
+  server.watcher.on('add', onEmailFile);
+  server.watcher.on('unlink', onEmailFile);
 
   // Backend route files added/removed: update the virtual mirror, then replay the
   // event for its virtual path so SvelteKit rescans its routes.

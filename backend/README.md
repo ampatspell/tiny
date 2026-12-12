@@ -118,22 +118,37 @@ See [message](../playground/src/tiny/resources/message) in the playground for a 
 
 ### Emails
 
-An email is a folder in `src/tiny/emails`: `welcome/subject.svelte` and `welcome/body.svelte`, which take the same
-props. Style them with `<style lang="scss">`, and the backend's tokens (see [Exports](#exports)):
+Every email is the app's: a folder each in `src/tiny/emails`, such as `welcome/subject.svelte` and
+`welcome/body.svelte`. Nothing sends them yet.
+
+Some are sent by tiny's own features, under names it knows (`TinyEmails` from `@ampatspell/tiny/server`, which gives
+each one's props). A feature whose email the app doesn't have is off: without `forgot-password`, there is no password
+reset. `tiny scaffolds bootstrap` copies the playground's, with the layout they share, for the app to edit.
+
+| Email             | Feature        | Props            |
+| ----------------- | -------------- | ---------------- |
+| `forgot-password` | Password reset | `{ email, url }` |
+
+The body takes the props, and the subject the same ones, or none. Style them with `<style lang="scss">` and the
+backend's tokens (see [Exports](#exports)):
 
 ```svelte
 <!-- src/tiny/emails/welcome/body.svelte -->
 <script lang="ts" module>
   export type Props = { name: string; url: string };
-  // Sample props, for showing the email without sending it
+  // Sample props, for the admin's preview
   export const preview: Props = { name: 'Zeeba', url: 'http://localhost:5173/_admin' };
 </script>
 
 <script lang="ts">
+  import Layout from '../layout.svelte';
+
   let { name, url }: Props = $props();
 </script>
 
-<h1 class="title">Hi {name}</h1>
+<Layout>
+  <h1 class="title">Hi {name}</h1>
+</Layout>
 
 <style lang="scss">
   @use '@ampatspell/tiny/tokens.scss' as tiny;
@@ -146,8 +161,9 @@ props. Style them with `<style lang="scss">`, and the backend's tokens (see [Exp
 
 `renderEmail(email, props)` from `@ampatspell/tiny/server` resolves to `{ subject, html, text }`: the subject's text,
 the body's HTML with its CSS inlined (by [juice](https://github.com/Automattic/juice)), and the body as plain text (by
-[html-to-text](https://github.com/html-to-text/node-html-to-text)). `emails` has the app's emails by folder name, each
-with its body's `preview`; for props checked against the components, import them:
+[html-to-text](https://github.com/html-to-text/node-html-to-text)). `emails` has the app's emails by name, each with its
+body's `preview`, and `hasEmail(name)` tells whether the app has one of tiny's. For props checked against the
+components, import them:
 
 ```ts
 import { renderEmail } from '@ampatspell/tiny/server';
@@ -157,8 +173,11 @@ import body from '#tiny/emails/welcome/body.svelte';
 const { subject: line, html, text } = await renderEmail({ subject, body }, { name, url });
 ```
 
-Every component in `src/tiny/emails` (a shared layout too) is compiled for this by the Vite plugin; one an email
-imports from elsewhere renders without its styles.
+The admin's **Emails** (`/_admin/emails`, for admins) lists the app's emails and tiny's, the missing ones as off, and
+shows each with its `preview` props: its subject, its HTML and its text. It shadows a resource named `emails`.
+
+The Vite plugin compiles every component in `src/tiny/emails` (the layout too) for this; a component an email imports
+from elsewhere renders without its styles.
 
 ### Types
 

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
+  /** An email's frame: its content in a white card, centered, at most 560px wide. */
   let { children }: { children: Snippet } = $props();
 </script>
 
