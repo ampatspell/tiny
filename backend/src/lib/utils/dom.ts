@@ -1,4 +1,5 @@
-export const elementContainsEventTarget = (el: HTMLElement | undefined, e: Event) => {
+/** Whether `el`, an element, contains `e`'s target; `false` for anything else, such as a virtual element (a rect). */
+export const elementContainsEventTarget = (el: object | undefined, e: Event) => {
   if (el instanceof HTMLElement) {
     const target = e.target as Node;
     return el.contains(target);

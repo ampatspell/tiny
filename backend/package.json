@@ -226,6 +226,10 @@
       "types": "./dist/email-preview/email-preview.remote.d.ts",
       "default": "./dist/email-preview/email-preview.remote.js"
     },
+    "./email-preview/link.svelte": {
+      "types": "./dist/email-preview/link.svelte.d.ts",
+      "svelte": "./dist/email-preview/link.svelte"
+    },
     "./email-preview/preview.svelte": {
       "types": "./dist/email-preview/preview.svelte.d.ts",
       "svelte": "./dist/email-preview/preview.svelte"

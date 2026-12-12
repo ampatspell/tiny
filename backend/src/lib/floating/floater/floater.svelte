@@ -18,13 +18,15 @@
 
   let element = $state<HTMLDivElement>();
 
+  // A click outside closes it. On its reference, such as the button that opened it, that is all the click does, so it
+  // doesn't open it again; any other click goes on to what it is on
   let onWindowClick = (e: MouseEvent) => {
-    if (element && isTopmost) {
-      if (!elementContainsEventTarget(element, e)) {
+    if (element && isTopmost && !elementContainsEventTarget(element, e)) {
+      if (elementContainsEventTarget(reference, e)) {
         e.preventDefault();
         e.stopPropagation();
-        floater.close();
       }
+      floater.close();
     }
   };
 

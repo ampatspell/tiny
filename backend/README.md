@@ -175,7 +175,8 @@ const { subject: line, html, text } = await renderEmail({ subject, body }, { nam
 ```
 
 The admin's **Emails** (`/_admin/emails`, for admins) lists the app's emails and tiny's, the missing ones as off, and
-shows each with its `preview` props: its subject, its HTML and its text. It shadows a resource named `emails`.
+shows each with its `preview` props: its subject, its HTML and its text. A link clicked in the HTML opens a floater with
+its URL, to open in a new tab or copy, in place of navigating the preview. It shadows a resource named `emails`.
 
 The Vite plugin compiles every component in `src/tiny/emails` (the layout too) for this; a component an email imports
 from elsewhere renders without its styles.

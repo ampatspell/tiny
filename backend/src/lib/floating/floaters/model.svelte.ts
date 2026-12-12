@@ -1,11 +1,12 @@
 import { addObject, lastObject, removeObject } from '#lib/utils/array.js';
 import { getter, options, type OptionsInput } from '#lib/utils/options.svelte.js';
-import type { ComputePositionConfig } from '@floating-ui/dom';
+import type { ComputePositionConfig, ReferenceElement } from '@floating-ui/dom';
 import { createContext, tick, type Snippet } from 'svelte';
 import { Floater } from '../floater/model.svelte.ts';
 
 export type FloaterOpenOptions<Req, Res> = {
-  reference: HTMLElement | undefined;
+  /** What it is placed by: an element, or a virtual one (a rect), such as for an element in an iframe. */
+  reference: ReferenceElement | undefined;
   position: ComputePositionConfig;
   snippet: Snippet<
     [
