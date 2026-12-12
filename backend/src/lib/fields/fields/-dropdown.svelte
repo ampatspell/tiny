@@ -1,6 +1,6 @@
 <script lang="ts" generics="I extends ItemData">
   import Container from '../container.svelte';
-  import BasicDropdown from '../../dropdown/basic/dropdown.svelte';
+  import Dropdown from '../../dropdown/basic/dropdown.svelte';
   import type { DropdownField } from './dropdown.svelte.ts';
   import type { ItemData } from '#lib/dropdown/basic/items.svelte';
 
@@ -12,5 +12,5 @@
 </script>
 
 <Container {field}>
-  <BasicDropdown {items} {selected} {onSelect} {isRequired} />
+  <Dropdown {items} {selected} {onSelect} {isRequired} />
 </Container>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import TinyColor from '#lib/color.svelte';
+  import Color from '#lib/color.svelte';
   import Container from '../container.svelte';
   import type { ColorField } from './color.svelte.ts';
 
@@ -10,5 +10,5 @@
 </script>
 
 <Container {field}>
-  <TinyColor {value} {onInput} />
+  <Color {value} {onInput} />
 </Container>

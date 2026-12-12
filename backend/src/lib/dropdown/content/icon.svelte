@@ -1,10 +1,10 @@
 <script lang="ts">
-  import TinyIcon from '#lib/icon.svelte';
+  import Icon from '#lib/icon.svelte';
   import type { Component } from 'svelte';
 
   let { icon }: { icon?: Component } = $props();
 </script>
 
 {#if icon}
-  <TinyIcon {icon} size="small" />
+  <Icon {icon} size="small" />
 {/if}

@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { ResourceEditor } from '#lib/resources/editor.svelte.js';
-  import PublicButton from '#lib/button/specific/public.svelte';
+  import Button from '#lib/button/specific/public.svelte';
 
   let {
     editor,
@@ -11,4 +11,4 @@
   let route = $derived(editor.frontend);
 </script>
 
-<PublicButton {route} />
+<Button {route} />

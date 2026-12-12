@@ -1,5 +1,5 @@
 <script lang="ts">
-  import AuthForm from './form.svelte';
+  import Form from './form.svelte';
   import { useSignUp } from './model.svelte';
 
   let { onSignIn }: { onSignIn: () => void } = $props();
@@ -12,4 +12,4 @@
   };
 </script>
 
-<AuthForm {model} title="Sign up" {secondary} />
+<Form {model} title="Sign up" {secondary} />

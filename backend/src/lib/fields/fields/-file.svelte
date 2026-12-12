@@ -1,5 +1,5 @@
 <script lang="ts">
-  import TinyFile from '#lib/file/file.svelte';
+  import File from '#lib/file/file.svelte';
   import Container from '../container.svelte';
   import type { FileField } from './file.svelte.ts';
 
@@ -12,5 +12,5 @@
 </script>
 
 <Container {field}>
-  <TinyFile {file} {variant} {onSelected} {accept} {isRequired} />
+  <File {file} {variant} {onSelected} {accept} {isRequired} />
 </Container>

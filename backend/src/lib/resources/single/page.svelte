@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Content from '../editor/page.svelte';
+  import Page from '../editor/page.svelte';
   import type { SingleResource } from '../define';
   import { resourceFor } from '../registry';
 
@@ -10,4 +10,4 @@
   let query = $derived(resource.edit.load());
 </script>
 
-<Content {resource} {query} />
+<Page {resource} {query} />
