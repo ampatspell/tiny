@@ -44,9 +44,9 @@
         "files": ["src/tiny/tiny.d.ts"]
       },
       "emails": {
-        "label": "src/tiny/emails/_layout.svelte: the emails' layout, with their colors and fonts",
+        "label": "src/tiny/emails.ts: the app's emails, a welcome email, and their layout, with their colors and fonts",
         "kind": "files",
-        "files": ["src/tiny/emails/_layout.svelte"]
+        "files": ["src/tiny/emails.ts", "src/tiny/emails/layout.svelte", "src/tiny/emails/welcome.svelte"]
       },
       "layout": {
         "label": "The root layout: the reset, global styles and fonts",

@@ -50,8 +50,7 @@ For the virtual modules' types, add to `src/app.d.ts`:
 - **Server hooks.** An app without `src/hooks.server.{ts,js}` gets one that calls `createTiny()`. An app with its own
   hooks calls it itself (see [backend](../backend/README.md#server)).
 - **Email components.** Every `.svelte` file in `src/tiny/emails` is compiled with `css="injected"`, so the server's
-  `render()` gives its styles in `head`, for `renderEmail` to inline. In dev, adding or deleting one reloads the app,
-  as `virtual:tiny/emails` finds them once.
+  `render()` gives its styles in `head`, for `renderEmail` to inline.
 - **Vite config.** `@ampatspell/tiny` is compiled by the app's Vite (`ssr.noExternal`, excluded from `optimizeDeps`), as
   it ships uncompiled `.svelte`. `@ampatspell/tiny-server` stays external in SSR, as better-sqlite3's native binding can't be
   bundled. The backend's real directory is added to `server.fs.allow`, for when it is linked from a workspace.
@@ -68,16 +67,16 @@ This relies on SvelteKit's internals: test again after upgrading SvelteKit.
 
 The backend imports these. Most are generated from the app's `src/tiny/` directory:
 
-| Module                    | From                       | What it is                                        |
-| ------------------------- | -------------------------- | ------------------------------------------------- |
-| `virtual:tiny/backend`    |                            | Whether the backend is embedded                   |
-| `virtual:tiny/resources`  | `src/tiny/resources.ts`    | What the admin edits                              |
-| `virtual:tiny/roles`      | `src/tiny/roles.ts`        | Users' roles                                      |
-| `virtual:tiny/validate`   | `src/tiny/validate.ts`     | Who may see which pages                           |
-| `virtual:tiny/thumbnails` | `src/tiny/thumbnails.ts`   | The thumbnails made, and which previews a file    |
-| `virtual:tiny/migrations` | `src/tiny/migrations/*.ts` | The app's migrations                              |
-| `virtual:tiny/emails`     | `src/tiny/emails/*.svelte` | The app's emails, but for those starting with `_` |
-| `virtual:tiny/logging`    | `tiny({ logging })`        | What the server logs                              |
+| Module                    | From                       | What it is                                     |
+| ------------------------- | -------------------------- | ---------------------------------------------- |
+| `virtual:tiny/backend`    |                            | Whether the backend is embedded                |
+| `virtual:tiny/resources`  | `src/tiny/resources.ts`    | What the admin edits                           |
+| `virtual:tiny/roles`      | `src/tiny/roles.ts`        | Users' roles                                   |
+| `virtual:tiny/validate`   | `src/tiny/validate.ts`     | Who may see which pages                        |
+| `virtual:tiny/thumbnails` | `src/tiny/thumbnails.ts`   | The thumbnails made, and which previews a file |
+| `virtual:tiny/migrations` | `src/tiny/migrations/*.ts` | The app's migrations                           |
+| `virtual:tiny/emails`     | `src/tiny/emails.ts`       | The app's emails, by name                      |
+| `virtual:tiny/logging`    | `tiny({ logging })`        | What the server logs                           |
 
 Each is a module of its own: the app's resources and `validate.ts` import the backend's modules, so a module those
 import can't also import them without a cycle. They are compiled in the app's build, so they can import the app's

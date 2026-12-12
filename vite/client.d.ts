@@ -68,10 +68,7 @@ declare module 'virtual:tiny/migrations' {
 }
 
 declare module 'virtual:tiny/emails' {
-  /**
-   * The app's emails from `<dir>/emails/*.svelte`, keyed by file name without extension: their components. Those
-   * starting with `_`, such as a layout, are left out. Typed by the backend.
-   */
+  /** The app's emails, by name: the default export of `<dir>/emails.ts` (`defineEmails()`), or none. Typed by the backend. */
   export const emails: Record<string, unknown>;
 }
 

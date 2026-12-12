@@ -222,6 +222,10 @@
       "types": "./dist/dropdown/content/label.svelte.d.ts",
       "svelte": "./dist/dropdown/content/label.svelte"
     },
+    "./emails": {
+      "types": "./dist/emails.d.ts",
+      "default": "./dist/emails.js"
+    },
     "./env": {
       "types": "./dist/env.d.ts",
       "default": "./dist/env.js"

@@ -13,6 +13,8 @@ declare global {
      *     thumbnails: typeof import('./thumbnails').default;
      *     // `Role`: the default roles and these
      *     roles: typeof import('./roles').default;
+     *     // `Emails`: these emails, with their props
+     *     emails: typeof import('./emails').default;
      *   }
      */
     // eslint-disable-next-line @typescript-eslint/no-empty-object-type
@@ -22,6 +24,9 @@ declare global {
     export type Thumbnail = Register extends { thumbnails: { thumbnails: infer T } }
       ? 'original' | (keyof T & string)
       : Any;
+
+    /** The app's emails by name, each a component and sample props for it; any until they are registered. */
+    export type Emails = Register extends { emails: infer E } ? E : Record<string, import('./emails').EmailDefinition>;
 
     /** A user's role: the default ones (`visitor`, `admin`) and the app's. */
     export type Role = Register extends { roles: { roles: readonly (infer R extends string)[] } }

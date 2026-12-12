@@ -141,8 +141,7 @@ export default defineThumbnails(
 
 ### Emails
 
-An email is a Svelte component in `src/tiny/emails`, such as `welcome.svelte`, with its props; one whose name starts
-with `_`, such as `_layout.svelte`, is a part the emails render, not an email. It renders its subject
+An email is a Svelte component in `src/tiny/emails`, such as `welcome.svelte`, with its props. It renders its subject
 as a `<title>` in `<svelte:head>`, and styles itself with `<style lang="scss">`. Tiny's Vite plugin compiles each
 component in `src/tiny/emails` with `css="injected"`, so `render()` gives its styles, for them to be inlined; one an
 email imports from elsewhere renders without its styles. Their SCSS is compiled by `vitePreprocess()` in the Vite
@@ -151,13 +150,13 @@ tiny's or the app's global CSS.
 
 Email clients don't support custom properties, but `renderEmail` resolves them as it inlines the styles: one declared
 on an element is used by it and those inside it, and left out of the HTML. `tiny scaffolds bootstrap` copies the
-playground's `_layout.svelte`, which takes the `subject`, frames the content, and declares the emails' colors and fonts
+playground's `layout.svelte`, which takes the `subject`, frames the content, and declares the emails' colors and fonts
 (`--color`, `--accent-color`, …) on its outermost element.
 
 ```svelte
 <!-- src/tiny/emails/welcome.svelte -->
 <script lang="ts">
-  import Layout from './_layout.svelte';
+  import Layout from './layout.svelte';
 
   let { name, url }: { name: string; url: string } = $props();
 </script>
@@ -174,27 +173,40 @@ playground's `_layout.svelte`, which takes the `subject`, frames the content, an
 </style>
 ```
 
+The app's emails are the default export of `src/tiny/emails.ts`: each defined with `email()`, by its name, with its
+`component` and a `sample`, demo props checked against the component's, for showing the email without sending it. A
+name defined twice throws.
+
+```ts
+// src/tiny/emails.ts
+import { defineEmails } from '@ampatspell/tiny/emails';
+import welcome from './emails/welcome.svelte';
+
+export default defineEmails(({ email }) => [
+  email('welcome', {
+    component: welcome,
+    sample: { name: 'Zeeba', url: 'https://example.com' },
+  }),
+]);
+```
+
 `renderEmail(component, props)` from `@ampatspell/tiny/server` resolves to `{ subject, html, text }`: the `<title>`'s
 text, the HTML with its CSS inlined and its custom properties resolved (by
 [juice](https://github.com/Automattic/juice)), and the body as plain text (by
-[html-to-text](https://github.com/html-to-text/node-html-to-text)). Nothing sends them yet. `emails` has the app's
-emails' components by file name (`emails.welcome`), for one picked by name; for props checked against the component,
-import it:
+[html-to-text](https://github.com/html-to-text/node-html-to-text)). Nothing sends them yet. `emails` from
+`@ampatspell/tiny/server` has the app's, typed with their props once `src/tiny/tiny.d.ts` registers them:
 
 ```ts
-import { renderEmail } from '@ampatspell/tiny/server';
-import welcome from '#tiny/emails/welcome.svelte';
+import { emails, renderEmail } from '@ampatspell/tiny/server';
 
-const { subject, html, text } = await renderEmail(welcome, { name, url });
+const { subject, html, text } = await renderEmail(emails.welcome.component, { name, url });
 ```
-
-In dev, adding or deleting an email reloads the app, as the Vite plugin finds them once.
 
 ### Types
 
-`tiny scaffolds bootstrap` copies the app's `src/tiny/tiny.d.ts`, which fills in `Tiny.Register` with the app's tables, roles and
-thumbnails. From it, `getDatabase()` is typed with the app's tables, `Tiny.Role` lists its roles and `Tiny.Thumbnail`
-its thumbnails.
+`tiny scaffolds bootstrap` copies the app's `src/tiny/tiny.d.ts`, which fills in `Tiny.Register` with the app's tables, roles,
+thumbnails and emails. From it, `getDatabase()` is typed with the app's tables, `Tiny.Role` lists its roles,
+`Tiny.Thumbnail` its thumbnails and `Tiny.Emails` its emails, with their props.
 
 The server's tables' types are re-exported as `@ampatspell/tiny/database`.
 

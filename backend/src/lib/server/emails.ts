@@ -5,9 +5,11 @@ import { convert } from 'html-to-text';
 import { emails as modules } from 'virtual:tiny/emails';
 import type { Any } from '../utils/utils';
 import { text } from './_text';
+// `Tiny.Emails`, which the app's `src/tiny/tiny.d.ts` fills in
+import type {} from '../index';
 
-/** The app's emails, by file name in `src/tiny/emails`: `welcome` for `welcome.svelte`. */
-export const emails = modules as Record<string, Component<Any>>;
+/** The app's emails, by name: the default export of `src/tiny/emails.ts` (`defineEmails()`), or none. */
+export const emails = modules as Tiny.Emails;
 
 // Svelte's hydration markers (`<!--[-->`, `<!---->`): nothing hydrates an email
 const stripComments = (html: string) => html.replace(/<!--[\s\S]*?-->/g, '');
