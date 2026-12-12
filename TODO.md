@@ -12,6 +12,6 @@
 - [ ] Sending emails
 - [ ] Lazy thumbnails
 - [ ] Daily scaffold
-- [ ] clean up useSidebars and pins
+- [ ] Figure out what claude did with sidebars, pins
 - [ ] Compare with blank svelte project
 - [ ] Direct backup support to s3-compat targets
