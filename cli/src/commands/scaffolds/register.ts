@@ -3,6 +3,7 @@
 // formatting.
 import { Node, SyntaxKind, type SourceFile } from 'ts-morph';
 import { RESOURCES_FILE } from '../../paths.js';
+import { text } from '../../utils.js';
 import {
   addBindingElement,
   addElement,
@@ -94,15 +95,17 @@ export const isRegistered = (source: string, name: string) => {
 
 /** A new `resources.ts` with only `registration`. */
 export const createResources = ({ kind, imports, entry }: Registration) => {
-  return [
-    "import { defineResources } from '@ampatspell/tiny/resources/define';",
-    ...imports,
-    '',
-    `export default defineResources(({ ${kind} }) => [`,
-    `  ${entry},`,
-    ']);',
-    '',
-  ].join('\n');
+  // At the template's own indentation, so `text` leaves the entry's lines as they are
+  const item = `  ${entry},`;
+  const resources = text`
+    import { defineResources } from '@ampatspell/tiny/resources/define';
+    ${imports.join('\n')}
+
+    export default defineResources(({ ${kind} }) => [
+    ${item}
+    ]);
+  `;
+  return `${resources}\n`;
 };
 
 /** Takes `kind` from what `defineResources` hands it, if it doesn't yet. */
