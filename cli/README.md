@@ -28,6 +28,7 @@ In this repository, run it in the playground with `npm run tiny -w playground`.
 | `generate migration [description]` | Add a migration                                              |
 | `generate single [name]`           | Add a single resource                                        |
 | `generate list [name]`             | Add a list resource                                          |
+| `generate daily [name]`            | Add a daily resource: a photo a day, with its public page    |
 | `migrate`                          | Run pending migrations                                       |
 | `types`                            | Generate the app's tables' types into `src/tiny/database.ts` |
 | `db`                               | Open the database in litecli, or sqlite3                     |
@@ -66,6 +67,16 @@ playground's `list` resource, with each `list` in its files and their names repl
 `List` by `Posts`: `getPosts`, `getPostsItem`, `PostsItemEdit`). Its `<name>.remote.ts` has its items' query (for the
 sidebar, which shows each item's `id`), an item's query, and its create, save and delete commands. In `resources.ts`
 only its name and what it imports are renamed: `list(…)` and its `list` option stay.
+
+#### generate daily
+
+Adds a list of photos, one a day, each numbered, dated and captioned, as `generate list` adds a list: made from the
+playground's `daily` resource, with each `daily` replaced by the name, such as `journal` (and `Daily` by `Journal`). On top
+of a list's files it adds `item.svelte`, its items in the sidebar, and its public page, `src/routes/<name>/+page.svelte`,
+registered as the resource's `frontend`. Its editor's "Add new" adds the oldest of the last 7 days that has no item yet,
+at once; `START` and `TIME_ZONE` in `<name>.svelte.ts` say from which day and in whose today. It uses the `400x400` and
+`2048x2048` thumbnails, and warns if the app's `src/tiny/thumbnails.ts` doesn't define them. It stops before writing
+anything if the app already has its route, as for the resource's own files.
 
 ### migrate
 

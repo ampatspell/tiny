@@ -18,7 +18,7 @@ import { UserEdit } from './resources/users/users.svelte';
 import { getUser, getUserList } from './resources/users/users.remote';
 import { DailyItemEdit } from './resources/daily/daily.svelte';
 import { getDaily, getDailyItem } from './resources/daily/daily.remote';
-import Item from './resources/daily/item.svelte';
+import DailyListItem from './resources/daily/item.svelte';
 
 export default defineResources(({ list, single }) => [
   single('single', {
@@ -89,7 +89,7 @@ export default defineResources(({ list, single }) => [
     list: {
       load: getDaily,
       item: {
-        component: Item,
+        component: DailyListItem,
       },
     },
     edit: {

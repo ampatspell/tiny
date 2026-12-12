@@ -9,6 +9,7 @@ import {
   addMissingImports,
   importsOf,
   isCallTo,
+  namesOf,
   parse as parseSource,
 } from '../../source.js';
 import type { ResourceScaffold } from './schema.js';
@@ -67,7 +68,8 @@ const visible = (entry: CallExpression) => {
 
 /**
  * The scaffold `name`'s registration in the playground's `resources.ts`: its entry, without the `isHidden` that keeps
- * it out of the playground's sidebar, and the imports of its own files (`./resources/<name>/…`) and its icon.
+ * it out of the playground's sidebar, and the imports of its own files (`./resources/<name>/…`), its icon and what
+ * else its entry uses (such as `asAction` and `resolve` for its `frontend`).
  */
 export const extractRegistration = (
   source: string,
@@ -79,9 +81,20 @@ export const extractRegistration = (
   if (!entry) {
     throw new Error(`The playground's ${RESOURCES_FILE} doesn't register ${name}`);
   }
+  const used = new Set(
+    entry.getDescendantsOfKind(SyntaxKind.Identifier).map((identifier) => {
+      return identifier.getText();
+    }),
+  );
   const imports = importsOf(file)
-    .filter(({ from }) => {
-      return from.startsWith(`./resources/${name}/`) || from === register.icon;
+    .filter(({ node, from }) => {
+      return (
+        from.startsWith(`./resources/${name}/`) ||
+        from === register.icon ||
+        namesOf(node).some((each) => {
+          return used.has(each);
+        })
+      );
     })
     .map(({ node }) => {
       return node.getText();
@@ -89,7 +102,7 @@ export const extractRegistration = (
   return {
     /** `single` or `list`: what `defineResources` hands it. */
     kind,
-    /** Its import declarations, as written in the playground's. */
+    /** Its import declarations, as written in the playground's: its own files', its icon's and its entry's others. */
     imports,
     /** Its entry, as written in the playground's, less its `isHidden`. */
     entry: visible(entry),

@@ -52,7 +52,7 @@ export const importsOf = (file: SourceFile) => {
 };
 
 /** The names an import declaration brings in: its default, its namespace and its named imports (as aliased). */
-const namesOf = (node: ImportDeclaration) => {
+export const namesOf = (node: ImportDeclaration) => {
   return [
     node.getDefaultImport()?.getText(),
     node.getNamespaceImport()?.getText(),

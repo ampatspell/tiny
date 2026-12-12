@@ -4,10 +4,10 @@
   import { isTruthy, sortedBy } from '@ampatspell/tiny/utils/array';
   import { getDailyPhotos } from '#tiny/resources/daily/daily.remote.js';
 
-  let daily = $derived(await getDailyPhotos());
+  let rows = $derived(await getDailyPhotos());
 
-  let photos = $derived.by(() => {
-    return daily.map(({ id, date, caption, file }) => {
+  let items = $derived.by(() => {
+    return rows.map(({ id, date, caption, file }) => {
       let url = files.asRemote(file)?.variant.named('2048x2048')?.url;
       let formatted = Temporal.PlainDate.from(date).toLocaleString();
       return { id, url, caption, date: formatted };
@@ -84,7 +84,7 @@
 <div class="page" class:landscape={landscape.current} class:portrait={!landscape.current}>
   {@render main()}
   <div class="blocks">
-    {#each photos as photo, i (photo.id)}
+    {#each items as item, i (item.id)}
       <div class="block" bind:this={blocks[i]}>
         <div class="content">
           <div class="description">
@@ -92,13 +92,13 @@
               {@render main()}
             {/if}
             <div class="footer">
-              {photo.date}
-              {photo.caption}
+              {item.date}
+              {item.caption}
             </div>
           </div>
           <div class="details">
-            {#if photo.url}
-              <img loading="lazy" draggable="false" alt={photo.caption || photo.date} src={photo.url} />
+            {#if item.url}
+              <img loading="lazy" draggable="false" alt={item.caption || item.date} src={item.url} />
             {/if}
           </div>
         </div>

@@ -61,14 +61,14 @@ const register = async (root: string, name: string, scaffold: ResourceScaffold) 
   writeAppFile(root, RESOURCES_FILE, content, { note: `: registers ${name}` });
 };
 
-/** Warns of the thumbnails the scaffold uses that the app's `thumbnails.ts` doesn't seem to define. */
-const checkThumbnails = (root: string, thumbnails: string[] = []) => {
+/** Warns of the thumbnails a scaffold or resource uses that the app's `thumbnails.ts` doesn't seem to define. */
+export const checkThumbnails = (root: string, thumbnails: string[] = []) => {
   if (thumbnails.length === 0) {
     return;
   }
   const source = readAppFile(root, THUMBNAILS_FILE) ?? '';
   const missing = thumbnails.filter((name) => {
-    return !new RegExp(`\\b${name}\\s*:`).test(source);
+    return !new RegExp(`\\b${name}['"]?\\s*:`).test(source);
   });
   if (missing.length > 0) {
     log.warn(`Define the thumbnails it uses in ${THUMBNAILS_FILE}: ${missing.join(', ')}`);
