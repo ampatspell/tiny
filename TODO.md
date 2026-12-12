@@ -14,3 +14,4 @@
 - [ ] Daily scaffold
 - [ ] clean up useSidebars and pins
 - [ ] Compare with blank svelte project
+- [ ] Direct backup support to s3-compat targets
