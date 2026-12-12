@@ -4,7 +4,7 @@
 - [x] Preview navigation
 - [x] Preview & backend page sync
 - [x] Generate resource
-- [ ] dockerfile for playground
+- [x] dockerfile for playground
 - [x] dockerfile in scaffold
 - [x] Update scaffolds. Models
 - [x] Item as optional title, description object

@@ -1,3 +1,5 @@
+# The playground, built with adapter-node and served by node. Apps get templates/Dockerfile instead.
+
 ARG NODE_VERSION=26
 
 FROM node:${NODE_VERSION}-slim AS build
@@ -5,6 +7,8 @@ WORKDIR /app
 
 COPY package*.json ./
 
+# The playground has no lockfile of its own (it's the repo's) and takes @ampatspell/tiny at "*": fetching npm's
+# latest release busts this layer's cache whenever a new one is out, so npm install picks it up.
 ADD https://registry.npmjs.org/@ampatspell/tiny/latest /tmp/tiny-latest.json
 RUN npm install
 
@@ -15,6 +19,7 @@ FROM node:${NODE_VERSION}-slim
 WORKDIR /app
 ENV NODE_ENV=production
 
+# litecli, to look into the database: `npx tiny db` in the container's terminal opens it on the app's database
 RUN apt-get update \
   && apt-get install -y --no-install-recommends litecli \
   && rm -rf /var/lib/apt/lists/*

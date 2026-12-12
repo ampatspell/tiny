@@ -1,3 +1,5 @@
+# The playground's service, its data in the tiny volume. Apps get templates/docker-compose.yml instead.
+
 services:
   playground:
     build: .
