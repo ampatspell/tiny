@@ -1,11 +1,12 @@
 import path from 'node:path';
-import type { Plugin, PluginOption } from 'vite';
+import type { Plugin, PluginOption, ResolvedConfig } from 'vite';
 import { devtools } from './devtools.js';
 import { backendPackageDir, registerVirtualFiles, resolveBackendLib, versionQuery } from './mounts/index.js';
 import { BACKEND_CLIENT_DEPS, BACKEND_PACKAGE, SERVER_PACKAGE } from './constants.js';
 import { resolveOptions, type TinyOptions } from './options.js';
 import { LAYOUT_WRAPPER, wrapRootLayout } from './mounts/root-layout.js';
 import { assertSvelteOptions } from './asserts.js';
+import { transformEmail } from './emails.js';
 import { loadVirtualModule, resolveVirtualModule } from './modules/index.js';
 import { getVirtualFile, resolveVirtualFile } from './routes.js';
 import { watchFiles } from './watch.js';
@@ -15,6 +16,7 @@ export type { TinyOptions } from './options.js';
 export const tiny = (userOptions: TinyOptions = {}): PluginOption[] => {
   const options = resolveOptions(userOptions);
   let root = process.cwd();
+  let resolvedConfig: ResolvedConfig | undefined;
 
   // Register virtual routes right away: SvelteKit may scan routes before any
   // plugin hook of ours runs (e.g. `svelte-kit sync`).
@@ -66,11 +68,19 @@ export const tiny = (userOptions: TinyOptions = {}): PluginOption[] => {
       return loadVirtualModule(id, options) ?? getVirtualFile(id);
     },
 
-    transform(code, id) {
+    async transform(code, id) {
+      const email = resolvedConfig && (await transformEmail(code, id, root, resolvedConfig));
+      if (email) {
+        for (const dependency of email.dependencies) {
+          this.addWatchFile(dependency);
+        }
+        return { code: email.code, map: email.map };
+      }
       return wrapRootLayout(code, id, root, options);
     },
 
     configResolved(config) {
+      resolvedConfig = config;
       if (mount) {
         assertSvelteOptions(config);
       }

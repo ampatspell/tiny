@@ -116,6 +116,50 @@ item's `id`.
 
 See [message](../playground/src/tiny/resources/message) in the playground for a whole resource.
 
+### Emails
+
+An email is a folder in `src/tiny/emails`: `welcome/subject.svelte` and `welcome/body.svelte`, which take the same
+props. Style them with `<style lang="scss">`, and the backend's tokens (see [Exports](#exports)):
+
+```svelte
+<!-- src/tiny/emails/welcome/body.svelte -->
+<script lang="ts" module>
+  export type Props = { name: string; url: string };
+  // Sample props, for showing the email without sending it
+  export const preview: Props = { name: 'Zeeba', url: 'http://localhost:5173/_admin' };
+</script>
+
+<script lang="ts">
+  let { name, url }: Props = $props();
+</script>
+
+<h1 class="title">Hi {name}</h1>
+
+<style lang="scss">
+  @use '@ampatspell/tiny/tokens.scss' as tiny;
+
+  .title {
+    color: tiny.$color;
+  }
+</style>
+```
+
+`renderEmail(email, props)` from `@ampatspell/tiny/server` resolves to `{ subject, html, text }`: the subject's text,
+the body's HTML with its CSS inlined (by [juice](https://github.com/Automattic/juice)), and the body as plain text (by
+[html-to-text](https://github.com/html-to-text/node-html-to-text)). `emails` has the app's emails by folder name, each
+with its body's `preview`; for props checked against the components, import them:
+
+```ts
+import { renderEmail } from '@ampatspell/tiny/server';
+import subject from '#tiny/emails/welcome/subject.svelte';
+import body from '#tiny/emails/welcome/body.svelte';
+
+const { subject: line, html, text } = await renderEmail({ subject, body }, { name, url });
+```
+
+Every component in `src/tiny/emails` (a shared layout too) is compiled for this by the Vite plugin; one an email
+imports from elsewhere renders without its styles.
+
 ### Types
 
 `tiny scaffolds bootstrap` copies the app's `src/tiny/tiny.d.ts`, which fills in `Tiny.Register` with the app's tables, roles and

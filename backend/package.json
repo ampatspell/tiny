@@ -765,6 +765,10 @@
       "types": "./dist/server/auth.d.ts",
       "default": "./dist/server/auth.js"
     },
+    "./server/emails": {
+      "types": "./dist/server/emails.d.ts",
+      "default": "./dist/server/emails.js"
+    },
     "./sidebar/context.svelte": {
       "types": "./dist/sidebar/context.svelte.d.ts",
       "default": "./dist/sidebar/context.svelte.js"
@@ -899,6 +903,7 @@
     "@sveltejs/kit": "^3.5.0",
     "@sveltejs/package": "^3.0.3",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@types/html-to-text": "^9.0.4",
     "@types/node": "^24.19.4",
     "@types/slug": "^5.0.9",
     "publint": "^0.3.25",
@@ -915,6 +920,8 @@
     "@dnd-kit/helpers": "^0.5.3",
     "@floating-ui/dom": "^1.8.0",
     "google-fonts-helper": "^3.7.4",
+    "html-to-text": "^10.0.1",
+    "juice": "^12.2.8",
     "kysely": "^0.29.9",
     "slug": "^12.0.1",
     "text-sentence-case": "^1.2.11",

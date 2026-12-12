@@ -2,42 +2,29 @@ import type { Component, ComponentProps } from 'svelte';
 import { render } from 'svelte/server';
 import juice from 'juice';
 import { convert } from 'html-to-text';
+import { emails as modules } from 'virtual:tiny/emails';
+import type { Any } from '../utils/utils';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type AnyComponent = Component<any>;
+type AnyComponent = Component<Any>;
 
 /** An email: its subject and body components, which take the same props. */
 export type Email<C extends AnyComponent = AnyComponent> = {
-  /** Renders the subject: its text, without markup, becomes the subject line. */
+  /** Renders the subject: its text, without markup, is the subject line. */
   subject: C;
-  /** Renders the body, styled with `<style lang="scss">` and compiled with `css="injected"`. */
+  /** Renders the body: its styles are inlined. */
   body: C;
 };
 
-type Module = { default: AnyComponent; preview?: Record<string, unknown> };
-
-const modules = import.meta.glob<Module>('/src/emails/*/{subject,body}.svelte', { eager: true });
-
-const parse = (key: string) => {
-  const [, name, file] = key.match(/^\/src\/emails\/([^/]+)\/(subject|body)\.svelte$/) ?? [];
-  return { name, file };
+/** An app's email, as found in `src/tiny/emails/<name>/`: with the sample props its body exports as `preview`. */
+export type AppEmail = Email & {
+  /** The sample props the body exports as `preview`, for showing the email. */
+  preview?: Record<string, unknown>;
 };
 
-/** The app's emails, by folder name in `src/emails`, each with the sample props its body exports as `preview`. */
-export const emails = Object.entries(modules).reduce<Record<string, Partial<Email> & { preview?: object }>>(
-  (emails, [key, module]) => {
-    const { name, file } = parse(key);
-    const email = (emails[name] ??= {});
-    if (file === 'subject') {
-      email.subject = module.default;
-    } else {
-      email.body = module.default;
-      email.preview = module.preview;
-    }
-    return emails;
-  },
-  {},
-);
+/** The app's emails, keyed by folder name in `src/tiny/emails`: those with both a `subject.svelte` and a `body.svelte`. */
+export const emails = Object.fromEntries(
+  Object.entries(modules).filter(([, email]) => email.subject && email.body),
+) as Record<string, AppEmail>;
 
 // Svelte's hydration markers (`<!--[-->`, `<!---->`): nothing hydrates an email.
 const stripComments = (html: string) => html.replace(/<!--[\s\S]*?-->/g, '');
@@ -52,7 +39,11 @@ const toText = (html: string) => {
   });
 };
 
-/** Renders an email to a plain-text subject, an HTML body with its CSS inlined, and a plain-text body. */
+/**
+ * Renders an email to a plain-text subject, an HTML body with its CSS inlined, and a plain-text body. Its components
+ * are the app's (`emails.welcome`, or imported from `src/tiny/emails/welcome/`), whose styles tiny's Vite plugin
+ * injects for inlining.
+ */
 export const renderEmail = async <C extends AnyComponent>(email: Email<C>, props: ComponentProps<C>) => {
   // `render`'s overloads, conditional on the props, don't resolve for a generic component
   const subject = await render(email.subject as AnyComponent, { props });
@@ -74,3 +65,6 @@ export const renderEmail = async <C extends AnyComponent>(email: Email<C>, props
     text: toText(stripComments(body.body)),
   };
 };
+
+/** An email rendered by `renderEmail`: its plain-text subject, its HTML body with the CSS inlined, its plain-text body. */
+export type RenderedEmail = Awaited<ReturnType<typeof renderEmail>>;

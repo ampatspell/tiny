@@ -5,6 +5,8 @@ export const SERVER_PACKAGE = '@ampatspell/tiny-server';
 export const BACKEND_ROUTES = ['_admin', '_public'] as const;
 /** Root-relative directory with app-provided extensions (`resources.ts` → the backend's resources). */
 export const EXTENSIONS_DIR = '/src/tiny';
+/** Root-relative directory with the app's emails, a folder each: `welcome/subject.svelte`, `welcome/body.svelte`. */
+export const EMAILS_DIR = `${EXTENSIONS_DIR}/emails`;
 /** The backend's subpath import for its own lib (`imports` in its package.json). */
 export const LIB_PREFIX = '#lib/';
 /**

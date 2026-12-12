@@ -67,6 +67,14 @@ declare module 'virtual:tiny/migrations' {
   export const migrations: Record<string, Migration>;
 }
 
+declare module 'virtual:tiny/emails' {
+  /**
+   * The app's emails from `<dir>/emails/<name>/subject.svelte` and `body.svelte`, keyed by folder name: their
+   * components, and the sample props the body exports as `preview`. Typed by the backend.
+   */
+  export const emails: Record<string, { subject?: unknown; body?: unknown; preview?: unknown }>;
+}
+
 declare module 'virtual:tiny/logging' {
   /** What the server logs as it happens: `tiny({ logging })`. */
   export const logging: boolean | { database?: boolean; files?: boolean };
