@@ -59,11 +59,11 @@ export type FilesOptions = {
   logging?: boolean;
 };
 
-/** A variant of a file: the file as uploaded (`original`), or one made from it. */
-export type FileVariant = {
+/** A variant of a file: the file as uploaded (`original`), or one made from it, named by `V`. */
+export type FileVariant<V extends string = string> = {
   /** From `createId()`: what the variant is served by. */
   id: string;
-  variant: string;
+  variant: V;
   filename: string;
   contentType: string;
   /** In bytes; `null` for a lazy thumbnail not made yet. */
@@ -73,10 +73,10 @@ export type FileVariant = {
   height: number | null;
 };
 
-/** A file, with its variants. */
-export type StoredFile = {
+/** A file, with its variants, named by `V`. */
+export type StoredFile<V extends string = string> = {
   id: string;
-  variants: FileVariant[];
+  variants: FileVariant<V>[];
 };
 
 /** A stored variant, with its file's id. */
@@ -98,9 +98,12 @@ export type FileKey<R> = {
 }[keyof R] &
   string;
 
-/** `R` with the file its `K` names as `K` without `Id` (`fileId` → `file`): `undefined` where there is none. */
-export type WithFile<R, K extends string> = R & {
-  [N in K extends `${infer Name}Id` ? Name : never]: StoredFile | undefined;
+/**
+ * `R` with the file its `K` names as `K` without `Id` (`fileId` → `file`), its variants named by `V`: `undefined` where
+ * there is none.
+ */
+export type WithFile<R, K extends string, V extends string = string> = R & {
+  [N in K extends `${infer Name}Id` ? Name : never]: StoredFile<V> | undefined;
 };
 
 /** What `FilesService.thumbnails()` did. */
@@ -230,8 +233,14 @@ const checkThumbnails = (thumbnails: FileThumbnails) => {
   return thumbnails;
 };
 
-/** The files service, over the database service (migrated: the server's `files` and `file_variants` tables). */
-export const createFiles = <T extends DB>(database: DatabaseService<T>, options: FilesOptions) => {
+/**
+ * The files service, over the database service (migrated: the server's `files` and `file_variants` tables). `V` names
+ * the variants: `original` and the thumbnails'.
+ */
+export const createFiles = <T extends DB, V extends string = string>(
+  database: DatabaseService<T>,
+  options: FilesOptions,
+) => {
   // Only the server's tables are used, which `T` extends: see `createUsers()`
   const db = database.db as unknown as Kysely<DB>;
   const directory = filesDirectory(options.directory);
@@ -743,7 +752,11 @@ export const createFiles = <T extends DB>(database: DatabaseService<T>, options:
     return await database.quietly(updateAllThumbnails);
   };
 
-  const attach = async <R extends object, K extends FileKey<R>>(rows: R[], key: K) => {
+  const attach = async <R extends object, K extends FileKey<R>, S extends V = V>(
+    rows: R[],
+    key: K,
+    variants?: readonly S[],
+  ) => {
     const ids = rows
       .map((row) => {
         return row[key] as string | null | undefined;
@@ -753,13 +766,19 @@ export const createFiles = <T extends DB>(database: DatabaseService<T>, options:
       });
     const found = new Map(
       (await byIds(ids)).map((file) => {
+        if (variants) {
+          const only = file.variants.filter((variant) => {
+            return (variants as readonly string[]).includes(variant.variant);
+          });
+          return [file.id, { ...file, variants: only }];
+        }
         return [file.id, file];
       }),
     );
     const name = key.slice(0, -'Id'.length);
     return rows.map((row) => {
       const id = row[key] as string | null | undefined;
-      return { ...row, [name]: id ? found.get(id) : undefined } as WithFile<R, K>;
+      return { ...row, [name]: id ? found.get(id) : undefined } as WithFile<R, K, S>;
     });
   };
 
@@ -787,6 +806,9 @@ export const createFiles = <T extends DB>(database: DatabaseService<T>, options:
      * `file`, `undefined` where there is none. In one query, for a query's rows:
      *
      *   const items = await files.attach(await db.selectFrom('galleryFiles').selectAll().execute(), 'fileId');
+     *
+     * With `variants`, each file has only those of its variants, and its type names only those (e.g. `['400x400']`, to
+     * not give out its `original`).
      */
     attach,
 
@@ -824,5 +846,5 @@ export const createFiles = <T extends DB>(database: DatabaseService<T>, options:
   };
 };
 
-/** Files. */
-export type FilesService = ReturnType<typeof createFiles>;
+/** Files, their variants named by `V`. */
+export type FilesService<V extends string = string> = ReturnType<typeof createFiles<DB, V>>;

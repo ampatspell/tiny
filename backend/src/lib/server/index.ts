@@ -6,7 +6,7 @@ import {
   type AuthService as ServerAuthService,
   type DatabaseService,
   type DB as ServerDB,
-  type FilesService,
+  type FilesService as ServerFilesService,
   type Session as ServerSession,
   type User as ServerUser,
   type UsersService as ServerUsersService,
@@ -34,6 +34,8 @@ export type User = ServerUser<Tiny.Role>;
 export type UsersService = ServerUsersService<Tiny.Role>;
 /** The auth service, with the app's roles (`Tiny.Role`). */
 export type AuthService = ServerAuthService<Tiny.Role>;
+/** The files service, with the app's variants (`Tiny.Thumbnail`). */
+export type FilesService = ServerFilesService<Tiny.Thumbnail>;
 
 /** A signed-in user with their token, and how to sign in. */
 export type Session = ServerSession<Tiny.Role>;

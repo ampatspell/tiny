@@ -75,7 +75,8 @@ A table keeps a file by its id, in a column that references `files.id`. Files th
 
 So code only deletes or changes its own rows, never files, and uploads whose save failed are cleaned up too.
 
-`files.attach(rows, 'fileId')` gives each row its `file` (`StoredFile`), in one query.
+`files.attach(rows, 'fileId')` gives each row its `file` (`StoredFile`), in one query. `files.attach(rows, 'fileId',
+['400x400'])` gives each file only those variants, so a public page needn't give out its originals.
 
 Each thumbnail (`FileThumbnail`) is made when an image is saved, or, with `lazy: true`, when it's first read by
 `files.variant()`. A lazy thumbnail needs a `plan`, which gives its content type and dimensions from the original's,
