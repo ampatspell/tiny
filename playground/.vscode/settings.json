@@ -1,0 +1,12 @@
+{
+  "editor.formatOnSave": true,
+  "search.exclude": {
+    "**/node_modules": true
+  },
+  "files.exclude": {
+    "**/.svelte-kit": true,
+    "**/build": true,
+    "**/node_modules": true
+  },
+  "cSpell.words": ["Codegen", "litecli"]
+}

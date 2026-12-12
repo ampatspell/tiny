@@ -1,0 +1,14 @@
+{
+  "editor.formatOnSave": true,
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true
+  },
+  "files.exclude": {
+    "**/.svelte-kit": true,
+    "**/build": true,
+    "**/dist": true,
+    "**/node_modules": true
+  },
+  "cSpell.words": ["gesturechange", "gestureend", "gesturestart", "wght"]
+}
