@@ -18,8 +18,6 @@
 </Layout>
 
 <style lang="scss">
-  @use './theme.scss' as theme;
-
   .title {
     margin: 0 0 15px;
     font-size: 20px;
@@ -36,15 +34,15 @@
   .button {
     display: inline-block;
     padding: 10px 18px;
-    background: theme.$accent-color;
+    background: var(--accent-color);
     border-radius: 4px;
-    color: theme.$button-color;
+    color: var(--button-color);
     text-decoration: none;
   }
 
   .footer {
     margin: 0;
-    font-size: theme.$font-size-small;
-    color: theme.$faded-color;
+    font-size: var(--font-size-small);
+    color: var(--faded-color);
   }
 </style>

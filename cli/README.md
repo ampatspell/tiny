@@ -153,7 +153,7 @@ and rewrites the generated files:
 - `.gitignore`: `.tiny`, if the app has a `.gitignore`;
 - `src/tiny/thumbnails.ts`, `roles.ts` and `validate.ts`, and `tiny.d.ts`, which registers them with the backend;
   copied from the playground;
-- `src/tiny/emails`: the emails' `layout.svelte` and `theme.scss`, copied from the playground;
+- `src/tiny/emails/layout.svelte`: the emails' layout and look, copied from the playground;
 - `src/lib/global.scss` and `src/routes/+layout.svelte` (the reset, those styles and fonts), copied from the
   playground;
 - `README.md`: about tiny in the app, copied from the playground's `templates/README.md`, then titled with the app's

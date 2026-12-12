@@ -147,9 +147,10 @@ renders, with `<svelte:options css="injected" />`: `render()` then gives its sty
 is compiled before that by `vitePreprocess()` in the Vite config's `sveltekit({ preprocess })`, which bootstrap adds.
 An email's HTML has only its components' styles: none of tiny's or the app's global CSS.
 
-`tiny scaffolds bootstrap` copies the playground's: `layout.svelte`, which takes the `subject` and frames the content,
-and `theme.scss`, the emails' colors and fonts as Sass variables (compiled in, as email clients don't support custom
-properties).
+Email clients don't support custom properties, but `renderEmail` resolves them as it inlines the styles: one declared
+on an element is used by it and those inside it, and left out of the HTML. `tiny scaffolds bootstrap` copies the
+playground's `layout.svelte`, which takes the `subject`, frames the content, and declares the emails' colors and fonts
+(`--color`, `--accent-color`, …) on its outermost element.
 
 ```svelte
 <!-- src/tiny/emails/welcome.svelte -->
@@ -167,16 +168,14 @@ properties).
 </Layout>
 
 <style lang="scss">
-  @use './theme.scss' as theme;
-
   .title {
-    color: theme.$color;
+    color: var(--accent-color);
   }
 </style>
 ```
 
 `renderEmail(component, props)` from `@ampatspell/tiny/server` resolves to `{ subject, html, text }`: the `<title>`'s
-text, the HTML with its CSS inlined (by [juice](https://github.com/Automattic/juice)), and the body as plain text (by
+text, the HTML with its CSS inlined and its custom properties resolved (by [juice](https://github.com/Automattic/juice)), and the body as plain text (by
 [html-to-text](https://github.com/html-to-text/node-html-to-text)). Nothing sends them yet.
 
 ```ts

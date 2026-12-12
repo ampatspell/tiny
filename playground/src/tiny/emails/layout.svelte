@@ -30,22 +30,33 @@
 </table>
 
 <style lang="scss">
-  @use './theme.scss' as theme;
-
+  // The emails' look: `renderEmail` resolves these into each style as it inlines it, as email clients don't support
+  // custom properties
   .layout {
+    --font-family: 'Ubuntu Mono', monospace;
+    --font-size: 15px;
+    --font-size-small: 13px;
+    --color: rgba(0, 0, 0, 0.8);
+    --faded-color: rgba(0, 0, 0, 0.5);
+    --background-color: #f5f5f5;
+    --card-color: #fff;
+    --border-color: rgba(0, 0, 0, 0.1);
+    --accent-color: #ff6660;
+    --button-color: #fff;
+
     padding: 30px 15px;
-    background: theme.$background-color;
-    font-family: theme.$font-family;
-    font-size: theme.$font-size;
+    background: var(--background-color);
+    font-family: var(--font-family);
+    font-size: var(--font-size);
     line-height: 1.4;
-    color: theme.$color;
+    color: var(--color);
   }
 
   .content {
     max-width: 560px;
     padding: 30px;
-    background: theme.$card-color;
-    border: 1px solid theme.$border-color;
+    background: var(--card-color);
+    border: 1px solid var(--border-color);
     border-radius: 6px;
   }
 </style>

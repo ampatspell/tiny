@@ -25,9 +25,10 @@ const toText = (html: string) => {
 };
 
 /**
- * Renders an email component with its props to a subject, an HTML body with its CSS inlined, and a plain-text body. The
- * subject is the `<title>` it sets in `<svelte:head>`. Its styles are inlined only if it, and each component it renders,
- * is compiled with `<svelte:options css="injected" />`.
+ * Renders an email component with its props to a subject, an HTML body with its CSS inlined and custom properties
+ * resolved (email clients support neither `<style>` well nor `var()`), and a plain-text body. The subject is the
+ * `<title>` it sets in `<svelte:head>`. Its styles are inlined only if it, and each component it renders, is compiled
+ * with `<svelte:options css="injected" />`.
  */
 export const renderEmail = async <Props extends Record<string, Any>>(component: Component<Props>, props: Props) => {
   // `render`'s overloads, conditional on the props, don't resolve for a generic component
