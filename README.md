@@ -75,9 +75,9 @@ In production with adapter-node, set `ORIGIN`, or SvelteKit rejects remote funct
 How they depend on each other:
 
 ```
-playground ──► @ampatspell/tiny ──► @ampatspell/tiny-vite    (re-exported as @ampatspell/tiny/vite)
-                                ──► @ampatspell/tiny-cli     (the `tiny` bin) ──► @ampatspell/tiny-server
-                                ──► @ampatspell/tiny-server
+playground → @ampatspell/tiny → @ampatspell/tiny-vite    (re-exported as @ampatspell/tiny/vite)
+                              → @ampatspell/tiny-cli     (the `tiny` bin) → @ampatspell/tiny-server
+                              → @ampatspell/tiny-server
 ```
 
 ## Development

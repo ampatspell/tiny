@@ -60,6 +60,7 @@
 
 ## Writing
 
+- Arrows are `→` and `←`, not drawn ones like `──►` or `◄──`, in diagrams too.
 - Commit subjects start with a Conventional Commits prefix when one fits: `feat:` (new behavior), `fix:` (a bug),
   `refactor:` (same behavior, different code), `docs:` (READMEs, CLAUDE.md, comments), `style:` (formatting only),
   `test:`, `perf:`, `build:` (packaging, dependencies, scripts), `chore:` (changesets, TODO.md, upkeep). After the
