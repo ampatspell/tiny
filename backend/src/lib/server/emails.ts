@@ -3,6 +3,7 @@ import { render } from 'svelte/server';
 import juice from 'juice';
 import { convert } from 'html-to-text';
 import type { Any } from '../utils/utils';
+import { text } from './_text';
 
 // Svelte's hydration markers (`<!--[-->`, `<!---->`): nothing hydrates an email
 const stripComments = (html: string) => html.replace(/<!--[\s\S]*?-->/g, '');
@@ -35,19 +36,20 @@ export const renderEmail = async <Props extends Record<string, Any>>(component: 
   const { head, body } = await render(component as Component<Any>, { props });
   const html = stripComments(body);
 
-  const document = [
-    '<!doctype html>',
-    '<html>',
-    '<head>',
-    '<meta charset="utf-8">',
-    '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    stripComments(head),
-    '</head>',
-    '<body style="margin: 0; padding: 0;">',
-    html,
-    '</body>',
-    '</html>',
-  ].join('\n');
+  // `text` indents the head's and body's lines to their place: whitespace HTML ignores, but for a `<pre>`'s
+  const document = text`
+    <!doctype html>
+    <html>
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        ${stripComments(head)}
+      </head>
+      <body style="margin: 0; padding: 0;">
+        ${html}
+      </body>
+    </html>
+  `;
 
   return {
     subject: toSubject(head),

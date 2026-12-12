@@ -1,4 +1,5 @@
 import { MIGRATIONS_DIR, RESOURCES_FILE, TINY_DIR } from '../../paths.js';
+import { run, text } from '../../utils.js';
 import type { Command, Group } from '../index.js';
 import { migration } from './migration.js';
 import { generateResource } from './resource.js';
@@ -26,19 +27,27 @@ const describe = (name: string, { description = [], files = [], routes = [], thu
     `${TINY_DIR}/resources/<name>/: ${own.join(', ')}`,
     ...routes.map((route) => route.replaceAll(name, '<name>')),
   ];
-  const lines = [
-    `Adds a resource named <name> (a-z, 0-9; asked for if not given), made from the playground's \`${name}\`,`,
-    `each \`${name}\` in its files replaced by <name>.`,
-    ...(description.length > 0 ? ['', ...description] : []),
-    '',
-    ...written.map((each) => `  ${each}`),
-    '',
-    `Registers it in ${RESOURCES_FILE}, then migrates and writes the app's tables' types (as \`tiny types\`).`,
-  ];
-  if (thumbnails.length > 0) {
-    lines.push(`Warns if the app lacks the thumbnails it uses: ${thumbnails.join(', ')}.`);
-  }
-  return lines.join('\n');
+  // Each on a line of its own, or nothing
+  const about = description.length > 0 ? `\n\n${description.join('\n')}` : '';
+  const warning = run(() => {
+    if (thumbnails.length > 0) {
+      return `\nWarns if the app lacks the thumbnails it uses: ${thumbnails.join(', ')}.`;
+    }
+    return '';
+  });
+  // At the template's own indentation, so `text` leaves the lines' indentation as it is
+  const list = written.map((each) => `  ${each}`).join('\n');
+  // `text` keeps a template's escapes as written: its backticks are values
+  const source = `\`${name}\``;
+  const types = '`tiny types`';
+  return text`
+    Adds a resource named <name> (a-z, 0-9; asked for if not given), made from the playground's ${source},
+    each ${source} in its files replaced by <name>.${about}
+
+    ${list}
+
+    Registers it in ${RESOURCES_FILE}, then migrates and writes the app's tables' types (as ${types}).${warning}
+  `;
 };
 
 /** The generators in `generate.json` on GitHub, as commands, in its order. */
