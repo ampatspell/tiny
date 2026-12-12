@@ -12,6 +12,7 @@ This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database
 - `thumbnails.ts`: the thumbnails made of each image uploaded
 - `roles.ts`: users' roles besides the default ones (`visitor` and `admin`)
 - `validate.ts`: who may see which pages (`defineValidate()`, a tree of paths and their roles); by default, `/_admin` is for admins
+- `emails/`: emails, a Svelte component each, rendered with `renderEmail()` from `@ampatspell/tiny/server`
 - `tiny.d.ts`: registers these with the backend (copied by bootstrap; don't edit)
 
 The database and files are in `.tiny`, kept out of git: `npx tiny scaffolds bootstrap` adds it to `.gitignore`.

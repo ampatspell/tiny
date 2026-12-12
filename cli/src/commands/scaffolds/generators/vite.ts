@@ -1,5 +1,5 @@
-// The app's `vite.config`: `tiny()` added to its plugins, the SvelteKit options the backend needs if not set, and
-// adapter-node if no adapter is (or adapter-auto, `sv create`'s). Parsed with ts-morph to find where; edited at those
+// The app's `vite.config`: `tiny()` added to its plugins, the SvelteKit options the backend needs if not set,
+// `vitePreprocess()` if nothing preprocesses, and adapter-node if no adapter is (or adapter-auto, `sv create`'s). Parsed with ts-morph to find where; edited at those
 // places only, so the config keeps its formatting.
 import { log } from '@clack/prompts';
 import { Node, type CallExpression, type ObjectLiteralElementLike, type SourceFile } from 'ts-morph';
@@ -19,6 +19,11 @@ const ADAPTER_PACKAGE = '@sveltejs/adapter-node';
 /** `sv create`'s adapter: as good as none, so it is replaced. */
 const AUTO_ADAPTER_PACKAGE = '@sveltejs/adapter-auto';
 const ADAPTER = 'adapter';
+
+/** What compiles components' `<style lang="scss">` before Svelte does, which an email's injected styles need. */
+const PREPROCESS_PACKAGE = '@sveltejs/vite-plugin-svelte';
+const PREPROCESS = 'vitePreprocess';
+const PREPROCESS_OPTION = 'preprocess';
 
 /** An option of `sveltekit({ … })` the backend needs `true`, by its path. */
 type RequiredOption = {
@@ -151,6 +156,39 @@ const addAdapterImport: Edit = (file) => {
   return { message: `Imported \`${ADAPTER}\` from ${ADAPTER_PACKAGE} in ${file.getBaseName()}` };
 };
 
+/** `preprocess: vitePreprocess()` in `sveltekit({ … })`, if nothing preprocesses. */
+const addPreprocess: Edit = (file) => {
+  const kit = findCall(file, SVELTEKIT);
+  if (!kit) {
+    return missingKit(file);
+  }
+  const text = `${PREPROCESS_OPTION}: ${PREPROCESS}()`;
+  const [options] = kit.getArguments();
+  if (!options) {
+    addOptions(kit, text);
+  } else if (!Node.isObjectLiteralExpression(options)) {
+    return {
+      warning: `Couldn't check \`${PREPROCESS_OPTION}\` in ${file.getBaseName()}: set it to \`${PREPROCESS}()\``,
+    };
+  } else if (options.getProperty(PREPROCESS_OPTION)) {
+    return undefined;
+  } else {
+    addProperty(options, text);
+  }
+  return { message: `Added \`${PREPROCESS}()\` to ${file.getBaseName()}` };
+};
+
+/** `import { vitePreprocess } from '@sveltejs/vite-plugin-svelte'`, if it is called and not imported. */
+const addPreprocessImport: Edit = (file) => {
+  if (
+    !findCall(file, PREPROCESS) ||
+    addMissingImports(file, [`import { ${PREPROCESS} } from '${PREPROCESS_PACKAGE}';`]).length === 0
+  ) {
+    return undefined;
+  }
+  return { message: `Imported \`${PREPROCESS}\` from ${PREPROCESS_PACKAGE} in ${file.getBaseName()}` };
+};
+
 /** `a: { b: true }`, for the path `['a', 'b']`. */
 const nested = ([key, ...rest]: string[]): string => {
   return rest.length === 0 ? `${key}: true` : `${key}: { ${nested(rest)} }`;
@@ -198,6 +236,8 @@ const EDITS: Edit[] = [
   replaceAutoAdapter,
   addAdapter,
   addAdapterImport,
+  addPreprocess,
+  addPreprocessImport,
   ...REQUIRED_OPTIONS.map(requireOption),
 ];
 
@@ -230,8 +270,8 @@ export const configureVite = (fileName: string, source: string) => {
 export type ViteConfigResult = ReturnType<typeof configureVite>;
 
 /**
- * Adds `tiny()` to the app's Vite config, enables remote functions and `await` in components if they aren't, and
- * sets adapter-node if no adapter is, or adapter-auto. Runs before the app is loaded: without them, loading it fails.
+ * Adds `tiny()` to the app's Vite config, enables remote functions and `await` in components if they aren't, adds
+ * `vitePreprocess()` if nothing preprocesses, and sets adapter-node if no adapter is, or adapter-auto. Runs before the app is loaded: without them, loading it fails.
  */
 export const vite: Generator = (root) => {
   const name = CONFIG_FILES.find((each) => {
@@ -255,7 +295,10 @@ export const vite: Generator = (root) => {
   for (const message of messages) {
     log.step(message);
   }
-  if (source.includes(ADAPTER_PACKAGE) && !dependsOn(readPackage(root), ADAPTER_PACKAGE)) {
-    log.warn(`${name} uses ${ADAPTER_PACKAGE}, which the app doesn't depend on: npm install -D ${ADAPTER_PACKAGE}`);
+  const dependencies = readPackage(root);
+  for (const dependency of [ADAPTER_PACKAGE, PREPROCESS_PACKAGE]) {
+    if (source.includes(dependency) && !dependsOn(dependencies, dependency)) {
+      log.warn(`${name} uses ${dependency}, which the app doesn't depend on: npm install -D ${dependency}`);
+    }
   }
 };

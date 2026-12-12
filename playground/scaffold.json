@@ -43,6 +43,11 @@
         "kind": "files",
         "files": ["src/tiny/tiny.d.ts"]
       },
+      "emails": {
+        "label": "src/tiny/emails: the emails' layout and theme",
+        "kind": "files",
+        "files": ["src/tiny/emails/layout.svelte", "src/tiny/emails/theme.scss"]
+      },
       "layout": {
         "label": "The root layout: the reset, global styles and fonts",
         "kind": "files",

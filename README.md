@@ -26,7 +26,8 @@ npm run dev
 Open http://localhost:5173/_admin and sign up: the first user becomes an admin. Write a message there, and the index
 page at http://localhost:5173 shows it.
 
-`npx tiny scaffolds bootstrap` adds `tiny()` to `vite.config.ts`, with the options the backend needs and adapter-node,
+`npx tiny scaffolds bootstrap` adds `tiny()` to `vite.config.ts`, with the options the backend needs, `vitePreprocess()`
+and adapter-node,
 and adds tiny's files to `src/tiny/`. It installs adapter-node and sass-embedded with npm, and uninstalls adapter-auto.
 It denies the install scripts of better-sqlite3, @parcel/watcher and fsevents in `allowScripts`, as each ships its
 binary prebuilt, so npm doesn't warn of them. Then it runs the migrations and writes the database's types.
@@ -43,6 +44,7 @@ add tables with `npx tiny generate migration` (see [cli](cli/README.md)).
 ```ts
 import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { tiny } from '@ampatspell/tiny/vite';
 import { defineConfig } from 'vite';
 
@@ -51,6 +53,7 @@ export default defineConfig({
     tiny(),
     sveltekit({
       adapter: adapter(),
+      preprocess: vitePreprocess(),
       experimental: { remoteFunctions: true },
       compilerOptions: { experimental: { async: true } },
     }),

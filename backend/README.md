@@ -139,6 +139,53 @@ export default defineThumbnails(
 );
 ```
 
+### Emails
+
+An email is a Svelte component in `src/tiny/emails`, such as `welcome.svelte`, with its props. It renders its subject
+as a `<title>` in `<svelte:head>`, and styles itself with `<style lang="scss">`. Compile it, and each component it
+renders, with `<svelte:options css="injected" />`: `render()` then gives its styles, for them to be inlined. Its SCSS
+is compiled before that by `vitePreprocess()` in the Vite config's `sveltekit({ preprocess })`, which bootstrap adds.
+An email's HTML has only its components' styles: none of tiny's or the app's global CSS.
+
+`tiny scaffolds bootstrap` copies the playground's: `layout.svelte`, which takes the `subject` and frames the content,
+and `theme.scss`, the emails' colors and fonts as Sass variables (compiled in, as email clients don't support custom
+properties).
+
+```svelte
+<!-- src/tiny/emails/welcome.svelte -->
+<svelte:options css="injected" />
+
+<script lang="ts">
+  import Layout from './layout.svelte';
+
+  let { name, url }: { name: string; url: string } = $props();
+</script>
+
+<Layout subject="Welcome, {name}">
+  <h1 class="title">Hi {name}</h1>
+  <a href={url}>Sign in</a>
+</Layout>
+
+<style lang="scss">
+  @use './theme.scss' as theme;
+
+  .title {
+    color: theme.$color;
+  }
+</style>
+```
+
+`renderEmail(component, props)` from `@ampatspell/tiny/server` resolves to `{ subject, html, text }`: the `<title>`'s
+text, the HTML with its CSS inlined (by [juice](https://github.com/Automattic/juice)), and the body as plain text (by
+[html-to-text](https://github.com/html-to-text/node-html-to-text)). Nothing sends them yet.
+
+```ts
+import { renderEmail } from '@ampatspell/tiny/server';
+import welcome from '#tiny/emails/welcome.svelte';
+
+const { subject, html, text } = await renderEmail(welcome, { name, url });
+```
+
 ### Types
 
 `tiny scaffolds bootstrap` copies the app's `src/tiny/tiny.d.ts`, which fills in `Tiny.Register` with the app's tables, roles and

@@ -146,12 +146,14 @@ and rewrites the generated files:
   install scripts of `better-sqlite3`, `@parcel/watcher` and `fsevents` denied, those it has no entry for, as each
   ships its binary prebuilt;
 - `vite.config`: `tiny()` in its plugins, and in `sveltekit({ … })` remote functions and `await` in components, if
-  they aren't set; and `@sveltejs/adapter-node` if no adapter is, or `@sveltejs/adapter-auto` (`sv create`'s). It warns
-  of what it can't check, such as an option set to `false`;
+  they aren't set; `vitePreprocess()` if nothing preprocesses, which emails' SCSS needs; and `@sveltejs/adapter-node`
+  if no adapter is, or `@sveltejs/adapter-auto` (`sv create`'s). It warns of what it can't check, such as an option set
+  to `false`;
 - `package.json`: the `#tiny/*` import of `src/tiny`;
 - `.gitignore`: `.tiny`, if the app has a `.gitignore`;
 - `src/tiny/thumbnails.ts`, `roles.ts` and `validate.ts`, and `tiny.d.ts`, which registers them with the backend;
   copied from the playground;
+- `src/tiny/emails`: the emails' `layout.svelte` and `theme.scss`, copied from the playground;
 - `src/lib/global.scss` and `src/routes/+layout.svelte` (the reset, those styles and fonts), copied from the
   playground;
 - `README.md`: about tiny in the app, copied from the playground's `templates/README.md`, then titled with the app's

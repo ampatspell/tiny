@@ -1,0 +1,59 @@
+import type { Component } from 'svelte';
+import { render } from 'svelte/server';
+import juice from 'juice';
+import { convert } from 'html-to-text';
+import type { Any } from '../utils/utils';
+
+// Svelte's hydration markers (`<!--[-->`, `<!---->`): nothing hydrates an email
+const stripComments = (html: string) => html.replace(/<!--[\s\S]*?-->/g, '');
+
+// The `<title>`'s text, unescaped: the email's subject
+const toSubject = (head: string) => {
+  const title = /<title>([\s\S]*?)<\/title>/.exec(head)?.[1] ?? '';
+  return convert(title, { wordwrap: false }).trim();
+};
+
+const toText = (html: string) => {
+  return convert(html, {
+    wordwrap: 80,
+    selectors: [
+      { selector: 'a', options: { hideLinkHrefIfSameAsText: true } },
+      { selector: 'h1', options: { uppercase: false } },
+      { selector: 'h2', options: { uppercase: false } },
+    ],
+  });
+};
+
+/**
+ * Renders an email component with its props to a subject, an HTML body with its CSS inlined, and a plain-text body. The
+ * subject is the `<title>` it sets in `<svelte:head>`. Its styles are inlined only if it, and each component it renders,
+ * is compiled with `<svelte:options css="injected" />`.
+ */
+export const renderEmail = async <Props extends Record<string, Any>>(component: Component<Props>, props: Props) => {
+  // `render`'s overloads, conditional on the props, don't resolve for a generic component
+  const { head, body } = await render(component as Component<Any>, { props });
+  const html = stripComments(body);
+
+  const document = [
+    '<!doctype html>',
+    '<html>',
+    '<head>',
+    '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    stripComments(head),
+    '</head>',
+    '<body style="margin: 0; padding: 0;">',
+    html,
+    '</body>',
+    '</html>',
+  ].join('\n');
+
+  return {
+    subject: toSubject(head),
+    html: juice(document),
+    text: toText(html),
+  };
+};
+
+/** An email rendered by `renderEmail`: its subject, its HTML with the CSS inlined, and its plain text. */
+export type RenderedEmail = Awaited<ReturnType<typeof renderEmail>>;
