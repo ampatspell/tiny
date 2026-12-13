@@ -126,7 +126,9 @@ Adds a ready-made section to the app from the playground in tiny's GitHub reposi
 name. The scaffolds are listed in [playground/src/scaffold.json](../playground/src/scaffold.json), each of a kind:
 
 - `single` or `list`: a resource. Copies its files (asking before overwriting one), timestamps those in
-  `src/tiny/migrations` now, and registers it in `src/tiny/resources.ts` (without the playground's `isHidden`);
+  `src/tiny/migrations` now, and registers it in `src/tiny/resources.ts` (without the playground's `isHidden`): the
+  playground's `list('name', …)` or `single('name', …)`, or its call to a resource the backend defines, by the
+  scaffold's name, such as `emails({ list })`;
 - `files`: only copies its files, as a resource's. A file is a path, the same in the playground and the app, or
   `{ "from": …, "to": … }` for one the playground keeps elsewhere;
 - `generate`: runs the CLI's `generator` named, which writes or edits a file that isn't copied (`dependencies`,

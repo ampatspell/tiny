@@ -15,22 +15,23 @@ import {
 } from '../../source.js';
 import type { ResourceScaffold } from './schema.js';
 
-/** What a scaffold adds to `resources.ts`: the imports it needs and its entry, `list('name', { … })`. */
+/** What a scaffold adds to `resources.ts`: the imports it needs and its entry, `list('name', { … })` or `emails({ list })`. */
 export type Registration = ReturnType<typeof extractRegistration>;
 
 const parse = (source: string) => {
   return parseSource(RESOURCES_FILE, source);
 };
 
-/** The resource `name`'s entry: `single('name', …)` or `list('name', …)`. */
+/**
+ * The resource `name`'s entry: `single('name', …)` or `list('name', …)`; or, for one the backend defines, a call to
+ * its function of that name in `defineResources`' array, such as `emails({ list })`.
+ */
 const findEntry = (file: SourceFile, name: string) => {
   return file.getDescendantsOfKind(SyntaxKind.CallExpression).find((call) => {
     const [first] = call.getArguments();
-    return (
-      (isCallTo(call, 'single') || isCallTo(call, 'list')) &&
-      Node.isStringLiteral(first) &&
-      first.getLiteralValue() === name
-    );
+    const isInArray = Node.isArrayLiteralExpression(call.getParent());
+    const isNamed = Node.isStringLiteral(first) && first.getLiteralValue() === name;
+    return ((isCallTo(call, 'single') || isCallTo(call, 'list')) && isNamed) || (isCallTo(call, name) && isInArray);
   });
 };
 
@@ -70,7 +71,7 @@ const visible = (entry: CallExpression) => {
 /**
  * The scaffold `name`'s registration in the playground's `resources.ts`: its entry, without the `isHidden` that keeps
  * it out of the playground's sidebar, and the imports of its own files (`./resources/<name>/…`), its icon and what
- * else its entry uses (such as `asAction` and `resolve` for its `frontend`).
+ * else its entry uses (such as `asAction` and `resolve` for its `frontend`, or `emails` for `emails({ list })`).
  */
 export const extractRegistration = (
   source: string,

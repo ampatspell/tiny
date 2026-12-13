@@ -143,5 +143,14 @@
       "icon": "@ampatspell/tiny/icons/tabler--user.svelte"
     },
     "thumbnails": []
+  },
+  "emails": {
+    "label": "The app's emails in the admin, each rendered with its sample: the backend's emails resource",
+    "kind": "list",
+    "files": [],
+    "register": {
+      "icon": "@ampatspell/tiny/icons/tabler--mail.svelte"
+    },
+    "thumbnails": []
   }
 }

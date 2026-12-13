@@ -31,6 +31,8 @@ Run the `tiny` command here with `npm run tiny` (or `npm run tiny -w playground`
 
 - `message`, `galleries` and `users`: the sections above, each with its files, the icon it is registered with and the
   thumbnails it uses;
+- `emails`: the backend's emails resource, `emails({ list })` in `resources.ts`; no files, as `bootstrap` copies the
+  emails;
 - `bootstrap`: tiny's defaults for a new app. It copies `src/tiny/thumbnails.ts`, `roles.ts`, `validate.ts` and
   `tiny.d.ts`, `emails.ts` with its welcome email and layout, the root layout and `src/lib/global.scss`, and [templates/README.md](templates/README.md) as the app's
   README (with its name in place of `{name}`); the CLI generates the rest.
