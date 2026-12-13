@@ -14,15 +14,13 @@ export const LIB_PREFIX = '#lib/';
 /**
  * Bare imports the backend's browser code makes. The backend itself is excluded from
  * pre-bundling, so Vite never crawls into it and would serve these (and their nested
- * CommonJS deps, e.g. deepmerge via google-fonts-helper) unbundled. Keep in sync with
- * the backend's client-side imports.
+ * CommonJS deps) unbundled. Keep in sync with the backend's client-side imports.
  */
 export const BACKEND_CLIENT_DEPS = [
   '@dnd-kit/dom',
   '@dnd-kit/dom/sortable',
   '@dnd-kit/helpers',
   '@floating-ui/dom',
-  'google-fonts-helper',
   'slug',
   'text-sentence-case',
   'valibot',
