@@ -1,3 +1,4 @@
+- [ ] Review send-test, sent, header code
 - [ ] Hooks for emails
 - [x] Sending emails (https://resend.com/)
 - [ ] Background jobs
