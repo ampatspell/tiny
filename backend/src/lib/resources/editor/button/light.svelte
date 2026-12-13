@@ -7,10 +7,12 @@
   let {
     label,
     icon,
+    isDisabled,
     onClick: _onClick,
   }: {
     label: string;
     icon: Component;
+    isDisabled?: boolean;
     onClick: (reference: HTMLElement) => void;
   } = $props();
 
@@ -25,7 +27,7 @@
 </script>
 
 <Tooltip {label} placement="bottom-end">
-  <Button bind:this={button} variant="light" {onClick}>
+  <Button bind:this={button} variant="light" {onClick} {isDisabled}>
     <Icon {icon} />
   </Button>
 </Tooltip>

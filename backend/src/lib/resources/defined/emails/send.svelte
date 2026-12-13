@@ -19,9 +19,9 @@
   let label = $derived.by(() => {
     let email = user.current?.email;
     if (email) {
-      return `Send a test to ${email}`;
+      return `Send a test email to ${email}`;
     }
-    return 'Send a test to yourself';
+    return 'Send a test email';
   });
 
   /** Sends the email to the signed-in admin: what came of it, where it went or why it didn't. */
@@ -59,4 +59,4 @@
   };
 </script>
 
-<Light {label} icon={TablerMail} {onClick} />
+<Light {label} icon={TablerMail} {onClick} isDisabled={busy.isBusy} />
