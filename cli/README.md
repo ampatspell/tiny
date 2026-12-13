@@ -61,8 +61,8 @@ inserted as the template writes it, and the rest of the file stays as it is.
 
 Adds tiny's defaults, in order. It adds what the app doesn't have yet, so it's safe to rerun:
 
-- `package.json`: `@sveltejs/adapter-node` and `sass-embedded` installed with npm as dev dependencies, those the app
-  doesn't depend on, and `@sveltejs/adapter-auto` (`sv create`'s) uninstalled if it does; and in `allowScripts`, the
+- `package.json`: `@sveltejs/adapter-node`, `sass-embedded` and `resend` installed with npm as dev dependencies, those
+  the app doesn't depend on, and `@sveltejs/adapter-auto` (`sv create`'s) uninstalled if it does; and in `allowScripts`, the
   install scripts of `better-sqlite3`, `@parcel/watcher` and `fsevents` denied, those it has no entry for, as each
   ships its binary prebuilt;
 - `vite.config`: `tiny()` in its plugins, and in `sveltekit({ … })` remote functions and `await` in components, if
@@ -72,7 +72,9 @@ Adds tiny's defaults, in order. It adds what the app doesn't have yet, so it's s
 - `package.json`: the `#tiny/*` import of `src/tiny`;
 - `.gitignore`: `.tiny`, if the app has a `.gitignore`;
 - `src/tiny/thumbnails.ts`, `roles.ts` and `validate.ts`, and `tiny.d.ts`, which registers them with the backend;
-- `src/tiny/server.ts`, empty: what the app's server code shares, which the browser can't load;
+- `src/tiny/server.ts`: what the app's server code shares, which the browser can't load, with `deliverEmail`, which
+  sends emails with Resend, or logs them in dev without its keys, and `onSignedUp`, which sends the welcome email;
+- `src/env.ts`: the app's environment variables, `RESEND_API_KEY` and `EMAIL_FROM`, both optional;
 - `src/tiny/emails.ts`, with a welcome email, and the emails' `layout.svelte`;
 - `src/lib/global.scss` and `src/routes/+layout.svelte`: the reset, those styles and fonts;
 - `README.md`: about tiny in the app, titled with the app's name from `package.json`.

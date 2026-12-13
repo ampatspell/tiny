@@ -205,13 +205,26 @@ export default defineEmails(() => ({
 `renderEmail(component, props)` from `@ampatspell/tiny/server` resolves to `{ subject, html, text }`: the `<title>`'s
 text, the HTML with its CSS inlined and its custom properties resolved (by
 [juice](https://github.com/Automattic/juice)), and the body as plain text (by
-[html-to-text](https://github.com/html-to-text/node-html-to-text)). Nothing sends them yet. `emails` from
-`@ampatspell/tiny/server` has the app's, typed with their props once `src/tiny/tiny.d.ts` registers them:
+[html-to-text](https://github.com/html-to-text/node-html-to-text)). `emails` from `@ampatspell/tiny/server` has the
+app's, typed with their props once `src/tiny/tiny.d.ts` registers them:
 
 ```ts
 import { emails, renderEmail } from '@ampatspell/tiny/server';
 
 const { subject, html, text } = await renderEmail(emails.welcome.component, { name, url });
+```
+
+`sendEmail({ name, props, to })` renders the app's email by its name, its props checked against its component's, and
+hands `{ to, subject, html, text }` to `deliverEmail`, exported from `src/tiny/server.ts` (see
+[Hooks](#hooks)), and rejects if that throws. Without a `deliverEmail`, it logs the email in dev, and rejects in
+production. The backend sends nothing itself: `tiny generate bootstrap`'s `server.ts` delivers with
+[Resend](https://resend.com), from `EMAIL_FROM` (such as `App <hello@example.com>`) with `RESEND_API_KEY`, environment
+variables its `src/env.ts` declares, and logs each email in dev until they're set.
+
+```ts
+import { sendEmail } from '@ampatspell/tiny/server';
+
+await sendEmail({ name: 'welcome', props: { name, url }, to: user.email });
 ```
 
 To see them in the admin, add the emails resource to `src/tiny/resources.ts`: a list of the app's emails, each shown
@@ -237,41 +250,40 @@ does, so it may hold secrets.
 ```ts
 // src/tiny/server.ts
 import { env } from '$env/dynamic/private';
-import { Resend } from 'resend';
+import { createClient } from 'some-api';
 
-export const resend = new Resend(env.RESEND_API_KEY);
+export const api = createClient(env.API_KEY);
 ```
 
 ```ts
 import { server } from '@ampatspell/tiny/server';
 
-await server.resend.emails.send({ … });
+await server.api.fetch(…);
 ```
 
 #### Hooks
 
 The backend calls the hooks `src/tiny/server.ts` exports, by name, as SvelteKit calls `hooks.server.ts`'s:
 
-| Export       | Type         | When                                                                       |
-| ------------ | ------------ | -------------------------------------------------------------------------- |
-| `onSignedUp` | `OnSignedUp` | A user has signed up themselves, and is signed in; given `{ user, event }` |
+| Export         | Type           | When                                                                       |
+| -------------- | -------------- | -------------------------------------------------------------------------- |
+| `onSignedUp`   | `OnSignedUp`   | A user has signed up themselves, and is signed in; given `{ user, event }` |
+| `deliverEmail` | `DeliverEmail` | `sendEmail()` has rendered an email; given `{ to, subject, html, text }`   |
 
 Signing up waits for `onSignedUp`. If it throws, the error is logged and the user is signed up anyway. Users an admin
 adds don't call it.
 
-`@ampatspell/tiny/server` loads `server.ts`, so `server.ts` imports what it uses at runtime from a subpath, such as
-`@ampatspell/tiny/server/emails`, and only types from `@ampatspell/tiny/server`: else the two import each other.
+The backend loads `server.ts`, and `server.ts` imports the backend: it uses what it imports from
+`@ampatspell/tiny/server` inside its functions, never at its top level, where it may not be there yet.
 
 ```ts
 // src/tiny/server.ts
 import '$app/server';
-import type { OnSignedUp } from '@ampatspell/tiny/server';
-import { emails, renderEmail } from '@ampatspell/tiny/server/emails';
+import { sendEmail, type OnSignedUp } from '@ampatspell/tiny/server';
 
 export const onSignedUp: OnSignedUp = async ({ user, event }) => {
   const url = new URL('/_admin', event.url).href;
-  const { subject, html, text } = await renderEmail(emails.welcome.component, { name: user.email, url });
-  // send it
+  await sendEmail({ name: 'welcome', props: { name: user.email, url }, to: user.email });
 };
 ```
 

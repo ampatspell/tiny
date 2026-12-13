@@ -1,5 +1,5 @@
 - [ ] Hooks for emails
-- [ ] Sending emails (https://resend.com/)
+- [x] Sending emails (https://resend.com/)
 - [ ] Background jobs
 - [ ] Direct backup support to s3-compat targets
 - [ ] Compare with blank svelte project

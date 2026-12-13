@@ -1,5 +1,6 @@
 // Throws if imported on the client
 import '$app/server';
+import { dev } from '$app/env';
 import type { Component } from 'svelte';
 import { render } from 'svelte/server';
 import juice from 'juice';
@@ -10,6 +11,7 @@ import serialize from 'dom-serializer';
 import { emails as modules } from 'virtual:tiny/emails';
 import type { Any } from '../utils/utils';
 import { text } from './_text';
+import { hooks } from './_server';
 // `Tiny.Emails`, which the app's `src/tiny/tiny.d.ts` fills in
 import type {} from '../index';
 
@@ -79,3 +81,43 @@ export const renderEmail = async <Props extends Record<string, Any>>(component: 
 
 /** An email rendered by `renderEmail`: its subject, its HTML with the CSS inlined, and its plain text. */
 export type RenderedEmail = Awaited<ReturnType<typeof renderEmail>>;
+
+/** An email to deliver: who it's to, and what `renderEmail` made of it. What the app's `deliverEmail` is given. */
+export type OutgoingEmail = RenderedEmail & {
+  /** The address, or addresses, it's to. */
+  to: string | string[];
+};
+
+/** The props of the app's email `name`, as its `sample`'s. */
+type EmailProps<N extends keyof Tiny.Emails> = Tiny.Emails[N] extends { sample: infer P } ? P : never;
+
+/** What `sendEmail()` sends: which of the app's emails, with what props, and who to. */
+export type SendEmailOptions<N extends keyof Tiny.Emails & string = keyof Tiny.Emails & string> = {
+  /** The email's name, its key in `src/tiny/emails.ts`. */
+  name: N;
+  /** The props it's rendered with, checked against its component's. */
+  props: EmailProps<N>;
+  /** The address, or addresses, it's to. */
+  to: string | string[];
+};
+
+/**
+ * Renders the app's email `name` with `props`, and delivers it to `to` with the app's `deliverEmail`, exported from its
+ * `src/tiny/server.ts`. Rejects if that throws. Without one, logs the email in dev, and rejects in production.
+ */
+export const sendEmail = async <N extends keyof Tiny.Emails & string>({ name, props, to }: SendEmailOptions<N>) => {
+  const definition = (emails as Record<string, { component: Component<Any> } | undefined>)[name];
+  if (!definition) {
+    throw new Error(`[tiny] There's no email named ${name} in src/tiny/emails.ts`);
+  }
+  const email = { to, ...(await renderEmail(definition.component, props as Record<string, Any>)) };
+  const deliver = hooks.deliverEmail;
+  if (deliver) {
+    await deliver(email);
+  } else if (dev) {
+    console.log(`[tiny] ${name} to ${[to].flat().join(', ')}, not sent: src/tiny/server.ts has no deliverEmail\n`);
+    console.log(`${email.subject}\n\n${email.text}\n`);
+  } else {
+    throw new Error(`[tiny] Can't send ${name}: src/tiny/server.ts has no deliverEmail`);
+  }
+};

@@ -55,11 +55,21 @@ export {
 /** An array field's changes: their schema for a remote function, and a handler for each. */
 export { arrayChanges, handleArrayChanges, type ArrayChange, type ArrayChangesHandler } from './array';
 
-/** The app's emails, and how to render one to a subject, an HTML body with its CSS inlined, and a plain-text body. */
-export { emails, renderEmail, type RenderedEmail } from './emails';
+/**
+ * The app's emails, how to render one to a subject, an HTML body with its CSS inlined, and a plain-text body, and how
+ * to send one, through the app's `deliverEmail`.
+ */
+export {
+  emails,
+  renderEmail,
+  sendEmail,
+  type OutgoingEmail,
+  type RenderedEmail,
+  type SendEmailOptions,
+} from './emails';
 
 /** The app's `src/tiny/server.ts`, all its exports: what its server code shares, such as clients with secrets. */
-export { server, type OnSignedUp, type SignedUp } from './_server';
+export { server, type DeliverEmail, type OnSignedUp, type SignedUp } from './_server';
 
 /** Kysely's types for an app's queries, e.g. a `where` callback: `(eb: ExpressionBuilder<DB, 'table'>) => OperandExpression<SqlBool>`. */
 export type { ExpressionBuilder, OperandExpression, SqlBool } from '@ampatspell/tiny-server';

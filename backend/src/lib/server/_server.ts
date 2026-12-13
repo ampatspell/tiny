@@ -2,6 +2,7 @@
 import '$app/server';
 import type { RequestEvent } from '@sveltejs/kit';
 import { server as module } from 'virtual:tiny/server';
+import type { OutgoingEmail } from './emails';
 import type { User } from './index';
 // `Tiny.Server`, which the app's `src/tiny/tiny.d.ts` fills in
 import type {} from '../index';
@@ -23,14 +24,17 @@ export type SignedUp = {
  */
 export type OnSignedUp = (signedUp: SignedUp) => void | Promise<void>;
 
+/**
+ * Delivers an email `sendEmail()` rendered, such as with Resend: export it as `deliverEmail` from the app's
+ * `src/tiny/server.ts`. `sendEmail()` waits for it, and rejects if it throws.
+ */
+export type DeliverEmail = (email: OutgoingEmail) => void | Promise<void>;
+
 /** The hooks the backend calls, those `src/tiny/server.ts` exports. */
 type Hooks = {
   onSignedUp?: OnSignedUp;
+  deliverEmail?: DeliverEmail;
 };
 
-const hooks = module as Hooks;
-
-/** Calls the app's `onSignedUp`, if it has one. */
-export const signedUp = async (signedUp: SignedUp) => {
-  await hooks.onSignedUp?.(signedUp);
-};
+/** The hooks the app's `src/tiny/server.ts` exports: read when called, as that file imports the backend too. */
+export const hooks = module as Hooks;

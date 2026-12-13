@@ -16,7 +16,10 @@ This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database
   `@ampatspell/tiny/server`
 - `emails/`: those emails, a Svelte component each, and the layout they share
 - `server.ts`: what the app's server code shares, such as an API client with its key, as `server` from
-  `@ampatspell/tiny/server`; the browser can't load it
+  `@ampatspell/tiny/server`; the browser can't load it. Its `deliverEmail` sends the emails `sendEmail()` renders with
+  [Resend](https://resend.com): set `RESEND_API_KEY` and `EMAIL_FROM` (such as `App <hello@example.com>`), declared in
+  `src/env.ts`, in `.env` and where the app runs. Until then, in dev, it logs them. Its `onSignedUp` sends the welcome
+  email to whoever signs up
 - `tiny.d.ts`: registers these with the backend (copied by bootstrap; don't edit)
 
 The database and files are in `.tiny`, kept out of git: `npx tiny generate bootstrap` adds it to `.gitignore`.

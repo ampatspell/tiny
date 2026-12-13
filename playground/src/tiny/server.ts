@@ -4,21 +4,40 @@
 //
 //   import { server } from '@ampatspell/tiny/server';
 //
-// The backend calls the hooks it exports, by name:
+// The backend calls the hooks it exports, by name: `deliverEmail` and `onSignedUp`, below.
 //
-//   export const onSignedUp: OnSignedUp = async ({ user, event }) => { … };
-//
-// `@ampatspell/tiny/server` loads this file, so import what it uses at runtime from a subpath, such as
-// `@ampatspell/tiny/server/emails`; types (`import type { OnSignedUp }`) from `@ampatspell/tiny/server`.
+// The backend loads this file, and it imports the backend: use what it imports from `@ampatspell/tiny/server` inside
+// its functions, never at its top level.
 
 // Throws if imported on the client
 import '$app/server';
-import { type OnSignedUp } from '@ampatspell/tiny/server';
-import { emails, renderEmail } from '@ampatspell/tiny/server/emails';
+import { dev } from '$app/env';
+import { EMAIL_FROM, RESEND_API_KEY } from '$app/env/private';
+import { sendEmail, type DeliverEmail, type OnSignedUp } from '@ampatspell/tiny/server';
+import { Resend } from 'resend';
 
-/** Renders the welcome email for whoever signs up, and logs it: nothing sends emails yet. */
+/**
+ * Delivers the emails `sendEmail()` from `@ampatspell/tiny/server` sends, with Resend: from `EMAIL_FROM`, such as
+ * `App <hello@example.com>`, with `RESEND_API_KEY`, both declared in `src/env.ts`. Without them, in dev, logs each
+ * instead.
+ */
+export const deliverEmail: DeliverEmail = async ({ to, subject, html, text }) => {
+  if (!RESEND_API_KEY || !EMAIL_FROM) {
+    if (dev) {
+      console.log(`[email] To ${[to].flat().join(', ')}, not sent: set RESEND_API_KEY and EMAIL_FROM\n`);
+      console.log(`${subject}\n\n${text}\n`);
+      return;
+    }
+    throw new Error('Set RESEND_API_KEY and EMAIL_FROM to send emails');
+  }
+  const { error } = await new Resend(RESEND_API_KEY).emails.send({ from: EMAIL_FROM, to, subject, html, text });
+  if (error) {
+    throw new Error(`Resend didn't send "${subject}": ${error.message}`);
+  }
+};
+
+/** Sends the welcome email to whoever signs up: rendered, and in dev logged, until Resend is set up. */
 export const onSignedUp: OnSignedUp = async ({ user, event }) => {
   const url = new URL('/_admin', event.url).href;
-  const { subject } = await renderEmail(emails.welcome.component, { name: user.email, url });
-  console.log(`[playground] ${user.email} signed up: welcome email "${subject}"`);
+  await sendEmail({ name: 'welcome', props: { name: user.email, url }, to: user.email });
 };

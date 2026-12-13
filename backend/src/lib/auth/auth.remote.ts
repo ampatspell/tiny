@@ -3,7 +3,7 @@ import { command, getRequestEvent, query } from '$app/server';
 import * as v from 'valibot';
 import { AUTH_COOKIE as COOKIE, EmailTakenError, getAuth, type Session, type User } from '../server';
 import { ErrorCode } from '#lib/errors.js';
-import { signedUp } from '../server/_server';
+import { hooks } from '../server/_server';
 
 /** An email and password to sign in or up with: neither empty, else a 400. */
 const CredentialsSchema = v.object({
@@ -77,7 +77,7 @@ export const signUp = command(CredentialsSchema, async ({ email, password }): Pr
   }
   setCookie(session);
   try {
-    await signedUp({ user: session.user, event: getRequestEvent() });
+    await hooks.onSignedUp?.({ user: session.user, event: getRequestEvent() });
   } catch (err) {
     // The user has signed up anyway: the app's hook failing doesn't undo that
     console.error(`[tiny] onSignedUp failed for ${session.user.email}:`, err);
