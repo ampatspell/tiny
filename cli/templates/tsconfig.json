@@ -1,0 +1,10 @@
+// Only for the editor: the templates are an app's files, whose imports don't resolve here, so they aren't type checked.
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noCheck": true
+  },
+  "include": ["**/*"]
+}
