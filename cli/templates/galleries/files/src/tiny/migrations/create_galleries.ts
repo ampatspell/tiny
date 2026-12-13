@@ -1,0 +1,19 @@
+import type { Kysely } from 'kysely';
+
+export const up = async (db: Kysely<unknown>) => {
+  await db.schema
+    .createTable('galleries')
+    .addColumn('id', 'text', (column) => column.primaryKey().notNull())
+    .addColumn('name', 'text', (column) => column.notNull())
+    .addColumn('permalink', 'text', (column) => column.notNull())
+    .execute();
+
+  await db.schema
+    .createTable('gallery_files')
+    .addColumn('id', 'text', (column) => column.primaryKey().notNull())
+    .addColumn('gallery_id', 'text', (column) => column.notNull().references('galleries.id').onDelete('cascade'))
+    .addColumn('name', 'text', (column) => column.notNull())
+    .addColumn('position', 'integer', (column) => column.notNull())
+    .addColumn('file_id', 'text', (column) => column.notNull().references('files.id').onDelete('cascade'))
+    .execute();
+};

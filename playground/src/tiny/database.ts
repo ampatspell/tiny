@@ -27,25 +27,15 @@ export interface GalleryFiles {
   position: number;
 }
 
-export interface List {
-  id: string;
-}
-
 export interface Message {
   backgroundId: string | null;
   id: string;
   label: string;
 }
 
-export interface Single {
-  id: string;
-}
-
 export interface DB extends Base {
   daily: Daily;
   galleries: Galleries;
   galleryFiles: GalleryFiles;
-  list: List;
   message: Message;
-  single: Single;
 }

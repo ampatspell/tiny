@@ -10,5 +10,5 @@ key, in place of builders handed to it and an array. `list` and `single` are imp
 - `defineResources(({ list }) => [list('galleries', { … })])` becomes `defineResources(() => ({ galleries: list({ … }) }))`;
 - `defineEmails(({ email }) => [email('welcome', { … })])` becomes `defineEmails(() => ({ welcome: email({ … }) }))`.
 
-`tiny scaffolds` and `tiny generate` add their entries to the object, importing `list`, `single` or `email` beside
+`tiny generate` adds its entries to the object, importing `list`, `single` or `email` beside
 `defineResources` or `defineEmails`.

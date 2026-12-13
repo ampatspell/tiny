@@ -1,0 +1,21 @@
+// Registers what the app defines in `src/tiny` with tiny's backend. Copied by `tiny generate bootstrap`: don't edit,
+// rerunning it replaces this. It follows changes to those files by itself.
+
+// The backend's own declarations (`Tiny`, `locals.database`, …), which these fill in
+import type {} from '@ampatspell/tiny';
+import type {} from '@ampatspell/tiny/server';
+
+declare global {
+  namespace Tiny {
+    interface Register {
+      /** `createTiny()`'s `database.db`: the app's tables and the server's. */
+      db: import('./database').DB;
+      /** `Tiny.Thumbnail`: `original` and these thumbnails' names. */
+      thumbnails: typeof import('./thumbnails').default;
+      /** `Tiny.Role`: the default roles and these. */
+      roles: typeof import('./roles').default;
+      /** `emails` from `@ampatspell/tiny/server`: these emails, with their props. */
+      emails: typeof import('./emails').default;
+    }
+  }
+}

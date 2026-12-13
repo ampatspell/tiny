@@ -16,7 +16,7 @@ export type ThumbnailsOptions<T extends FileThumbnails> = {
  *     { preview: '400x400' },
  *   );
  *
- * `tiny scaffolds bootstrap` sets it up: adds the file if there is none, and registers its thumbnails, so `Tiny.Thumbnail` has
+ * `tiny generate bootstrap` sets it up: adds the file if there is none, and registers its thumbnails, so `Tiny.Thumbnail` has
  * their names.
  */
 export const defineThumbnails = <const T extends FileThumbnails>(

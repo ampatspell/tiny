@@ -1,4 +1,4 @@
-// Registers what the app defines in `src/tiny` with tiny's backend. Copied by `tiny scaffolds bootstrap`: don't edit,
+// Registers what the app defines in `src/tiny` with tiny's backend. Copied by `tiny generate bootstrap`: don't edit,
 // rerunning it replaces this. It follows changes to those files by itself.
 
 // The backend's own declarations (`Tiny`, `locals.database`, …), which these fill in

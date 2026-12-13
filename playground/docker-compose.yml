@@ -1,4 +1,4 @@
-# The playground's service, its data in the tiny volume. Apps get templates/docker-compose.yml instead.
+# The playground's service, its data in the tiny volume. Apps get the CLI's (`tiny generate docker`).
 
 services:
   playground:

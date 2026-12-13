@@ -18,26 +18,27 @@ Create a SvelteKit app (the minimal template, with TypeScript, ESLint and Pretti
 npx sv@latest create my-app --template minimal --types ts --add eslint prettier --install npm
 cd my-app
 npm install @ampatspell/tiny
-npx tiny scaffolds bootstrap
-npx tiny scaffolds message
+npx tiny generate bootstrap
+npx tiny generate message
 npm run dev
 ```
 
 Open http://localhost:5173/_admin and sign up: the first user becomes an admin. Write a message there, and the index
 page at http://localhost:5173 shows it.
 
-`npx tiny scaffolds bootstrap` adds `tiny()` to `vite.config.ts`, with the options the backend needs, `vitePreprocess()`
+`npx tiny generate bootstrap` adds `tiny()` to `vite.config.ts`, with the options the backend needs, `vitePreprocess()`
 and adapter-node,
 and adds tiny's files to `src/tiny/`. It installs adapter-node and sass-embedded with npm, and uninstalls adapter-auto.
 It denies the install scripts of better-sqlite3, @parcel/watcher and fsevents in `allowScripts`, as each ships its
 binary prebuilt, so npm doesn't warn of them. Then it runs the migrations and writes the database's types.
 
-`npx tiny scaffolds message` adds a resource for the index page: a message over a background photo. It copies its
-files from the playground, `src/routes/+page.svelte` among them (say yes to replacing `sv create`'s), adds its
+`npx tiny generate message` adds a resource for the index page: a message over a background photo. It copies its
+files from the CLI's templates, `src/routes/+page.svelte` among them (say yes to replacing `sv create`'s), adds its
 migration, registers it in `src/tiny/resources.ts`, then migrates and writes the types.
 
-From there, add more with `npx tiny scaffolds`, or write your own resources (see [backend](backend/README.md)), and
-add tables with `npx tiny generate migration` (see [cli](cli/README.md)).
+From there, add more with `npx tiny generate` (galleries, users, a list or single resource of your own, …), or write
+your own resources (see [backend](backend/README.md)), and add tables with `npx tiny generate migration` (see
+[cli](cli/README.md)).
 
 `vite.config.ts` then looks like this:
 
@@ -73,7 +74,7 @@ In production with adapter-node, set `ORIGIN`, or SvelteKit rejects remote funct
 | [vite/](vite/README.md)             | `@ampatspell/tiny-vite`   | The Vite plugin that embeds the backend into an app (`@ampatspell/tiny/vite`)         |
 | [cli/](cli/README.md)               | `@ampatspell/tiny-cli`    | The `tiny` command (the `tiny` bin of `@ampatspell/tiny`)                             |
 | [server/](server/README.md)         | `@ampatspell/tiny-server` | Server-side core: database, migrations, users, auth, files                            |
-| [playground/](playground/README.md) | `playground`              | A sample app with the backend embedded; also the source of scaffolds                  |
+| [playground/](playground/README.md) | `playground`              | A sample app with the backend embedded, for working on tiny                           |
 
 How they depend on each other:
 

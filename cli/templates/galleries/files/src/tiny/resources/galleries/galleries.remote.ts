@@ -1,0 +1,116 @@
+import { error } from '@sveltejs/kit';
+import { command, query } from '$app/server';
+import * as v from 'valibot';
+import { hasKeys } from '@ampatspell/tiny/utils/object';
+import { arrayChanges, assertRole, createId, getDatabase, getFiles, handleArrayChanges } from '@ampatspell/tiny/server';
+import { ErrorCode } from '@ampatspell/tiny/errors';
+
+export const getGalleriesList = query(async () => {
+  await assertRole('admin');
+  return await getDatabase().selectFrom('galleries').select(['id', 'name', 'permalink']).orderBy('name').execute();
+});
+
+export type GallerySummary = Awaited<ReturnType<typeof getGalleriesList>>[number];
+
+const getGalleryBy = async (column: 'id' | 'permalink', value: string) => {
+  const db = getDatabase();
+  const gallery = await db.selectFrom('galleries').where(column, '=', value).selectAll().executeTakeFirst();
+  if (!gallery) {
+    error(404, 'Not found', { code: ErrorCode.notFound });
+  }
+  const galleryFiles = await db
+    .selectFrom('galleryFiles')
+    .where('galleryId', '=', gallery.id)
+    .selectAll()
+    .orderBy('position')
+    .execute();
+  return { ...gallery, files: await getFiles().attach(galleryFiles, 'fileId') };
+};
+
+export type Gallery = Awaited<ReturnType<typeof getGalleryBy>>;
+
+export const getGallery = query(v.string(), async (id) => {
+  await assertRole('admin');
+  return await getGalleryBy('id', id);
+});
+
+export const getGalleryByPermalink = query(v.string(), async (permalink) => {
+  return await getGalleryBy('permalink', permalink);
+});
+
+export const createGallery = command(
+  v.object({
+    name: v.string(),
+    permalink: v.string(),
+  }),
+  async (values) => {
+    await assertRole('admin');
+    const id = createId();
+    await getDatabase()
+      .insertInto('galleries')
+      .values({ ...values, id })
+      .execute();
+    getGalleriesList().refresh();
+    return id;
+  },
+);
+
+export const saveGallery = command(
+  v.object({
+    id: v.string(),
+    name: v.optional(v.string()),
+    permalink: v.optional(v.string()),
+    files: v.optional(
+      arrayChanges({
+        name: v.string(),
+        position: v.number(),
+        fileId: v.string(),
+      }),
+    ),
+  }),
+  async ({ id, files, ...changes }) => {
+    await assertRole('admin');
+    if (!hasKeys(changes) && !files?.length) {
+      return;
+    }
+    await getDatabase()
+      .transaction()
+      .execute(async (db) => {
+        if (hasKeys(changes)) {
+          await db.updateTable('galleries').set(changes).where('id', '=', id).execute();
+        }
+        await handleArrayChanges(files, {
+          added: async (file) => {
+            await db
+              .insertInto('galleryFiles')
+              .values({ ...file, id: createId(), galleryId: id })
+              .execute();
+          },
+          updated: async (itemId, updates) => {
+            await db
+              .updateTable('galleryFiles')
+              .set(updates)
+              .where('id', '=', itemId)
+              .where('galleryId', '=', id)
+              .execute();
+          },
+          deleted: async (itemId) => {
+            await db.deleteFrom('galleryFiles').where('id', '=', itemId).where('galleryId', '=', id).execute();
+          },
+        });
+      });
+    getGallery(id).refresh();
+    getGalleriesList().refresh();
+  },
+);
+
+export const deleteGallery = command(
+  v.object({
+    id: v.string(),
+  }),
+  async ({ id }) => {
+    await assertRole('admin');
+    await getDatabase().deleteFrom('galleries').where('id', '=', id).execute();
+    getGalleriesList().refresh();
+  },
+);

@@ -1,4 +1,4 @@
-# The playground, built with adapter-node and served by node. Apps get templates/Dockerfile instead.
+# The playground, built with adapter-node and served by node. Apps get the CLI's (`tiny generate docker`) instead.
 
 ARG NODE_VERSION=26
 

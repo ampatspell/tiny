@@ -1,5 +1,5 @@
 // `tiny --help`, `tiny <command> --help` and `tiny <group> [command] --help`: plain text on stdout.
-import { groupCommands, isGroup, type Command, type Group } from './commands/index.js';
+import { isGroup, type Command, type Group } from './commands/index.js';
 import { text } from './utils.js';
 
 const HELP_FLAGS = ['-h', '--help'];
@@ -65,11 +65,8 @@ const commandHelp = (name: string, command: Command) => {
   return `${output}\n`;
 };
 
-/**
- * Help about what `names` (`tiny <names…> --help`) name: a command, a group, or else `tiny` itself. A group's help,
- * or its command's, loads the commands it loads.
- */
-export const helpFor = async (commands: Record<string, Command | Group>, names: string[]) => {
+/** Help about what `names` (`tiny <names…> --help`) name: a command, a group, or else `tiny` itself. */
+export const helpFor = (commands: Record<string, Command | Group>, names: string[]) => {
   const [name, sub] = names;
   if (name === undefined || !Object.hasOwn(commands, name)) {
     return help(commands);
@@ -81,9 +78,5 @@ export const helpFor = async (commands: Record<string, Command | Group>, names: 
   if (sub !== undefined && Object.hasOwn(entry.commands, sub)) {
     return commandHelp(`${name} ${sub}`, entry.commands[sub]);
   }
-  const subcommands = await groupCommands(entry);
-  if (sub !== undefined && Object.hasOwn(subcommands, sub)) {
-    return commandHelp(`${name} ${sub}`, subcommands[sub]);
-  }
-  return groupHelp(name, entry, subcommands);
+  return groupHelp(name, entry, entry.commands);
 };

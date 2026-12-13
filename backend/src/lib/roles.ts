@@ -12,7 +12,7 @@ export const defaultRoles: readonly DefaultRole[] = ['visitor', 'admin'];
  *
  *   export default defineRoles(['editor']);
  *
- * `tiny scaffolds bootstrap` sets it up: copies the playground's, and registers its roles, so `Tiny.Role` has them.
+ * `tiny generate bootstrap` sets it up: copies the CLI's template, and registers its roles, so `Tiny.Role` has them.
  * Without it, users have the default ones.
  */
 export const defineRoles = <const R extends string>(roles: readonly R[]) => {

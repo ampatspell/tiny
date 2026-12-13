@@ -28,7 +28,7 @@ export type EmailDefinition = ReturnType<typeof email>;
  *     welcome: email({ component: welcome, sample: { name: 'Zeeba', url: 'https://example.com' } }),
  *   }));
  *
- * `tiny scaffolds bootstrap` sets it up: copies the playground's, and registers it, so `emails` from
+ * `tiny generate bootstrap` sets it up: copies the CLI's template, and registers it, so `emails` from
  * `@ampatspell/tiny/server` is typed with each email's props. Without it, the app has none.
  */
 export const defineEmails = <E extends Record<string, EmailDefinition>>(cb: () => E) => {

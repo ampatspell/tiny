@@ -161,8 +161,8 @@ config's `sveltekit({ preprocess })`, which bootstrap adds. An email's HTML has 
 tiny's or the app's global CSS.
 
 Email clients don't support custom properties, but `renderEmail` resolves them as it inlines the styles: one declared
-on an element is used by it and those inside it, and left out of the HTML. `tiny scaffolds bootstrap` copies the
-playground's `layout.svelte`, which takes the `subject`, frames the content, and declares the emails' colors and fonts
+on an element is used by it and those inside it, and left out of the HTML. `tiny generate bootstrap` copies the
+CLI's `layout.svelte`, which takes the `subject`, frames the content, and declares the emails' colors and fonts
 (`--color`, `--accent-color`, …) on its outermost element.
 
 ```svelte
@@ -228,7 +228,7 @@ export default defineResources(() => ({
 
 ### Types
 
-`tiny scaffolds bootstrap` copies the app's `src/tiny/tiny.d.ts`, which fills in `Tiny.Register` with the app's tables, roles,
+`tiny generate bootstrap` copies the app's `src/tiny/tiny.d.ts`, which fills in `Tiny.Register` with the app's tables, roles,
 thumbnails and emails. From it, `getDatabase()` is typed with the app's tables, `Tiny.Role` lists its roles,
 `Tiny.Thumbnail` its thumbnails and `Tiny.Emails` its emails, with their props.
 

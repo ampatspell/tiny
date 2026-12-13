@@ -3,7 +3,8 @@
   "version": "0.31.0",
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "templates"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -17,11 +18,12 @@
   "dependencies": {
     "@ampatspell/tiny-server": "^0.31.0",
     "@clack/prompts": "^1.9.0",
+    "@sveltejs/sv-utils": "^1.2.1",
     "dedent": "^1.7.2",
-    "ts-morph": "^28.0.0",
     "valibot": "^1.6.0"
   },
   "devDependencies": {
+    "@types/estree": "^1.0.11",
     "@types/node": "^24.0.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.1"

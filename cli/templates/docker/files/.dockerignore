@@ -1,0 +1,8 @@
+node_modules
+build
+.svelte-kit
+.tiny
+.DS_Store
+*.log
+Dockerfile
+docker-compose.yml

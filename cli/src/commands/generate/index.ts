@@ -1,88 +1,76 @@
-import { MIGRATIONS_DIR, RESOURCES_FILE, TINY_DIR } from '../../paths.js';
-import { run, text } from '../../utils.js';
+// `tiny generate <name>`: everything the CLI adds to an app, from its templates in `cli/templates`. One that needs a
+// name asks for it, if it isn't given; the others run at once.
 import type { Command, Group } from '../index.js';
-import { email } from './email.js';
-import { migration } from './migration.js';
-import { generateResource } from './resource.js';
-import { loadGenerators, type Generator } from './schema.js';
+import { generatorCommand, type Generator } from './generator.js';
+import { bootstrap } from './generators/bootstrap.js';
+import { docker } from './generators/docker.js';
+import { email } from './generators/email.js';
+import { migration } from './generators/migration.js';
+import { resource } from './generators/resource.js';
 
-/** What `tiny generate` adds without loading `generate.json`: first in the menu. */
-const commands: Record<string, Command> = {
-  migration: {
-    hint: 'add a migration',
-    args: '[description]',
-    description:
-      'Adds src/tiny/migrations/<timestamp>_<description>.ts. Asks for the description if not given.\n' +
-      'Its `up` throws until written, so an empty migration is never recorded as run.',
-    run: migration,
-  },
-  email: {
-    hint: 'add an email',
-    args: '[name]',
-    description:
-      "Adds src/tiny/emails/<name>.svelte, in the emails' layout, and defines it in src/tiny/emails.ts, with a\n" +
-      'sample. Asks for the name (a-z, 0-9) if not given.',
-    run: email,
-  },
+/** The generators, by name, in menu order. */
+const GENERATORS: Record<string, Generator> = {
+  bootstrap,
+  docker,
+  migration,
+  email,
+  message: resource('message', {
+    hint: 'an index page that renders a message over a background photo',
+    about: ['A single resource, the message, and the index page that renders it over a background photo.'],
+    thumbnails: ['400x400'],
+  }),
+  galleries: resource('galleries', {
+    hint: 'photo galleries, each with a public page',
+    about: ['A list of photo galleries, each named, with a permalink and its public page.'],
+    thumbnails: ['400x400'],
+  }),
+  users: resource('users', {
+    hint: 'user accounts and their roles',
+    about: ["The app's users in the admin: their emails and roles."],
+  }),
+  emails: resource('emails', {
+    hint: "the app's emails in the admin, each rendered with its sample",
+    about: ["The backend's emails resource: the app's emails in the admin, each rendered with its sample."],
+  }),
+  single: resource('single', {
+    hint: 'a single resource: one row, edited in the admin',
+    about: [
+      'A single resource: one row, edited in the admin. Its query, which inserts the row the first time, its',
+      'save command, its editor, with no fields yet, and its page, a placeholder.',
+    ],
+    placeholder: 'about',
+  }),
+  list: resource('list', {
+    hint: 'a list resource: rows added, edited and deleted in the admin',
+    about: [
+      "A list resource: rows added, edited and deleted in the admin. Its items' query, for the sidebar, an",
+      "item's query, its create, save and delete commands, its editor and its page.",
+    ],
+    placeholder: 'posts',
+  }),
+  daily: resource('daily', {
+    hint: 'a daily resource: a photo a day, with its public page',
+    about: [
+      'A list of photos, one a day, each numbered, dated and captioned, with its sidebar item and its public',
+      'page, registered as its frontend. Its "Add new" adds the oldest of the last 7 days that has none, at once.',
+    ],
+    placeholder: 'journal',
+    thumbnails: ['400x400', '2048x2048'],
+  }),
 };
 
-/** The help of the generator `name`: what it is, from `generate.json`, then the files it writes and what it runs. */
-const describe = (name: string, { description = [], files = [], routes = [], thumbnails = [] }: Generator) => {
-  const own = [`${name}.remote.ts`, `${name}.svelte.ts`, 'page.svelte', ...files].map((file) => {
-    return file.replaceAll(name, '<name>');
-  });
-  const written = [
-    `${MIGRATIONS_DIR}/<timestamp>_create_<name>.ts, timestamped now`,
-    `${TINY_DIR}/resources/<name>/: ${own.join(', ')}`,
-    ...routes.map((route) => route.replaceAll(name, '<name>')),
-  ];
-  // Each on a line of its own, or nothing
-  const about = description.length > 0 ? `\n\n${description.join('\n')}` : '';
-  const warning = run(() => {
-    if (thumbnails.length > 0) {
-      return `\nWarns if the app lacks the thumbnails it uses: ${thumbnails.join(', ')}.`;
-    }
-    return '';
-  });
-  // At the template's own indentation, so `text` leaves the lines' indentation as it is
-  const list = written.map((each) => `  ${each}`).join('\n');
-  // `text` keeps a template's escapes as written: its backticks are values
-  const source = `\`${name}\``;
-  const types = '`tiny types`';
-  return text`
-    Adds a resource named <name> (a-z, 0-9; asked for if not given), made from the playground's ${source},
-    each ${source} in its files replaced by <name>.${about}
-
-    ${list}
-
-    Registers it in ${RESOURCES_FILE}, then migrates and writes the app's tables' types (as ${types}).${warning}
-  `;
-};
-
-/** The generators in `generate.json` on GitHub, as commands, in its order. */
-const load = async () => {
-  const generators = await loadGenerators();
-  return Object.fromEntries(
-    Object.entries(generators).map(([name, generator]): [string, Command] => {
-      return [
-        name,
-        {
-          hint: generator.hint,
-          args: '[name]',
-          description: describe(name, generator),
-          run: generateResource({ ...generator, name }),
-        },
-      ];
-    }),
-  );
-};
-
-/** `tiny generate <command>`: adds a migration, an email or a resource to the app. */
+/** `tiny generate <name>`: adds tiny's defaults, a section, a resource, an email or a migration to the app. */
 export const generate: Group = {
-  hint: 'add a migration, an email or a resource',
-  description:
-    'Adds a migration, an email or a resource to the app. Without a command, pick one from a menu.\n' +
-    `The resources are listed in the playground's generate.json, loaded from GitHub.`,
-  commands,
-  load,
+  hint: "add tiny's defaults (bootstrap), a section, a resource, an email or a migration",
+  description: [
+    "Adds to the app from the CLI's templates: tiny's defaults (bootstrap), Docker, a section (message, galleries,",
+    'users, emails), a resource made from a template and named (single, list, daily), an email or a migration.',
+    'One that needs a name asks for it if not given; the others ask nothing, but before overwriting a file.',
+    "After one that adds migrations, migrates and writes the app's tables' types (as `tiny types`).",
+  ].join('\n'),
+  commands: Object.fromEntries(
+    Object.entries(GENERATORS).map(([name, generator]): [string, Command] => {
+      return [name, generatorCommand(name, generator)];
+    }),
+  ),
 };

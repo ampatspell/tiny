@@ -1,7 +1,7 @@
 // `tiny <command> <args…>` runs a command, `tiny <group> <command> <args…>` one of a group's; plain `tiny` (or
 // `tiny <group>`) asks which; `--help` tells.
 import { cancel, intro, log, select } from '@clack/prompts';
-import { buildCommands, commands as all, groupCommands, isGroup, type Command, type Group } from './commands/index.js';
+import { buildCommands, commands as all, isGroup, type Command, type Group } from './commands/index.js';
 import { assertApp, isBuild } from './app.js';
 import { helpFor, isHelp } from './help.js';
 import { orExit } from './prompts.js';
@@ -15,7 +15,7 @@ const commands = build ? buildCommands(all) : all;
 // `tiny --help`, `tiny help [command]`, `tiny <command> --help`, `tiny <group> [command] --help`
 if (argv[0] === 'help' || isHelp(argv)) {
   const names = argv[0] === 'help' ? argv.slice(1) : argv.filter((arg) => !isHelp([arg]));
-  process.stdout.write(await helpFor(commands, names));
+  process.stdout.write(helpFor(commands, names));
   process.exit(0);
 }
 
@@ -71,11 +71,7 @@ const resolve = async (name: string | undefined, args: string[]) => {
     return { command: entry, args };
   }
   let [sub, ...rest] = args;
-  // One of its own runs without loading the rest
-  if (sub !== undefined && Object.hasOwn(entry.commands, sub)) {
-    return { command: entry.commands[sub], args: rest };
-  }
-  const subcommands = await groupCommands(entry);
+  const subcommands = entry.commands;
   if (sub === undefined && process.stdin.isTTY) {
     sub = await pick(`Pick what to ${name}`, subcommands);
     rest = [];
