@@ -76,6 +76,7 @@ Adds tiny's defaults, in order. It adds what the app doesn't have yet, so it's s
   sends emails with Resend, or logs them in dev without its keys, and `onSignedUp`, which sends the welcome email;
 - `src/env.ts`: the app's environment variables, `RESEND_API_KEY` and `EMAIL_FROM`, both optional;
 - `src/tiny/emails.ts`, with a welcome email, and the emails' `layout.svelte`;
+- `src/tiny/markdown.ts`, the components markdown can use, with a `Note`, `markdown/note.svelte`;
 - `src/lib/global.scss` and `src/routes/+layout.svelte`: the reset, those styles and fonts;
 - `README.md`: about tiny in the app, titled with the app's name from `package.json`.
 

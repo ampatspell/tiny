@@ -15,6 +15,9 @@ This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database
 - `emails.ts`: the app's emails by name (`defineEmails()`), each with demo props, for `emails` and `renderEmail()` from
   `@ampatspell/tiny/server`
 - `emails/`: those emails, a Svelte component each, and the layout they share
+- `markdown.ts`: the components markdown can use by name (`defineMarkdown()`), such as `<Note kind="warning">`, for
+  `@ampatspell/tiny/markdown/markdown.svelte`
+- `markdown/`: those components, a Svelte component each
 - `server.ts`: what the app's server code shares, such as an API client with its key, as `server` from
   `@ampatspell/tiny/server`; the browser can't load it. Its `deliverEmail` sends the emails `sendEmail()` renders with
   [Resend](https://resend.com): set `RESEND_API_KEY` and `EMAIL_FROM` (such as `App <hello@example.com>`), declared in
