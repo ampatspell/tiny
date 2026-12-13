@@ -72,6 +72,14 @@ declare module 'virtual:tiny/emails' {
   export const emails: Record<string, unknown>;
 }
 
+declare module 'virtual:tiny/markdown' {
+  /**
+   * The components markdown can use, by name: the default export of `<dir>/markdown.ts` (`defineMarkdown()` from
+   * `@ampatspell/tiny/markdown/define`), or none. Typed by the backend.
+   */
+  export const components: Record<string, unknown>;
+}
+
 declare module 'virtual:tiny/server' {
   /** The app's `<dir>/server.ts`, all its exports, or none. For the server only. Typed by the backend. */
   export const server: Record<string, unknown>;

@@ -84,6 +84,7 @@ An app describes itself to the backend in `src/tiny/`, through these helpers:
 | `roles.ts`      | `defineRoles()` from `@ampatspell/tiny/roles`                | Roles besides `visitor` and `admin`    |
 | `validate.ts`   | `defineValidate()` from `@ampatspell/tiny/validate`          | Who may see which pages                |
 | `thumbnails.ts` | `defineThumbnails()` from `@ampatspell/tiny/thumbnails`      | Thumbnails made of each uploaded image |
+| `markdown.ts`   | `defineMarkdown()` from `@ampatspell/tiny/markdown/define`   | Components markdown can use            |
 | `server.ts`     | None: a plain module                                         | What the app's server code shares      |
 
 The [playground](../playground/src/tiny) has an example of each.
@@ -242,6 +243,62 @@ export default defineResources(() => ({
   // …
   emails: emails(),
 }));
+```
+
+### Markdown
+
+`markdown/markdown.svelte` renders markdown, `<Markdown {source} />`, in which a tag renders one of the app's
+components: `<Duck name="Zeeba" />`, or with content, `<Duck>a *quack*</Duck>`, which the component gets as its
+`children`, rendered markdown. A component alone on its line renders as a block; with markdown around it in a line, in
+its paragraph, as written, with no whitespace of its own. Content between blank lines is markdown's blocks:
+
+```md
+Inline: <Duck name="Zeeba" />, then a comma.
+
+<Note kind="warning">
+
+A block, with _markdown_ and a list:
+
+- one
+
+</Note>
+```
+
+Besides CommonMark, it has GitHub's `~~strikethrough~~`, with two tildes only, so `~5 to ~10` stays as written.
+Tags are parsed as MDX's JSX ([micromark-extension-mdx-jsx](https://github.com/micromark/micromark-extension-mdx-jsx)),
+without its expressions or imports: attributes are text, `name="value"`, or `true` without one (`<Duck loud />`). There's no
+HTML: `<div>` is a tag like any other, and a `<` followed by a letter that isn't one is escaped, `\<`. A tag the app
+doesn't define,
+or attributes its schema won't take, render as an error in their place; markdown that doesn't parse, such as a tag
+left open, renders its error instead.
+
+The components are the default export of `src/tiny/markdown.ts`: each defined with `component()`, named by its key,
+with a valibot `schema` that checks its attributes and gives its props, checked against the component's. Without a
+schema, the attributes are its props as they are.
+
+```ts
+// src/tiny/markdown.ts
+import { component, defineMarkdown } from '@ampatspell/tiny/markdown/define';
+import * as v from 'valibot';
+import Duck from './markdown/duck.svelte';
+
+export default defineMarkdown(() => ({
+  Duck: component({
+    component: Duck,
+    schema: v.object({ name: v.optional(v.string()), loud: v.optional(v.literal(true)) }),
+  }),
+}));
+```
+
+The parser loads on first use (`loadMarkdown()` from `@ampatspell/tiny/markdown/parse`), in the browser in a chunk of
+its own; then `markdown.svelte` parses as `source` changes, as typed. To keep the parser out of a page's browser code,
+parse on the server, in a remote function, and render the tree with `markdown/tree.svelte`:
+
+```ts
+import { loadMarkdown } from '@ampatspell/tiny/markdown/parse';
+
+const { parse } = await loadMarkdown();
+const { tree, error } = parse(source); // <Tree {tree} />
 ```
 
 ### Server module

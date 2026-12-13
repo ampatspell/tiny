@@ -626,6 +626,22 @@
       "types": "./dist/list/list.svelte.d.ts",
       "svelte": "./dist/list/list.svelte"
     },
+    "./markdown/define": {
+      "types": "./dist/markdown/define.d.ts",
+      "default": "./dist/markdown/define.js"
+    },
+    "./markdown/markdown.svelte": {
+      "types": "./dist/markdown/markdown.svelte.d.ts",
+      "svelte": "./dist/markdown/markdown.svelte"
+    },
+    "./markdown/parse": {
+      "types": "./dist/markdown/parse.d.ts",
+      "default": "./dist/markdown/parse.js"
+    },
+    "./markdown/tree.svelte": {
+      "types": "./dist/markdown/tree.svelte.d.ts",
+      "svelte": "./dist/markdown/tree.svelte"
+    },
     "./media-queries": {
       "types": "./dist/media-queries.d.ts",
       "default": "./dist/media-queries.js"
@@ -956,6 +972,7 @@
     "@dnd-kit/dom": "^0.5.3",
     "@dnd-kit/helpers": "^0.5.3",
     "@floating-ui/dom": "^1.8.0",
+    "@types/hast": "^3.0.5",
     "dedent": "^1.7.2",
     "dom-serializer": "^2.0.0",
     "domutils": "^3.2.2",
@@ -963,6 +980,12 @@
     "htmlparser2": "^10.1.0",
     "juice": "^12.2.8",
     "kysely": "^0.29.9",
+    "mdast-util-from-markdown": "^2.1.0",
+    "mdast-util-gfm-strikethrough": "^2.0.1",
+    "mdast-util-mdx-jsx": "^3.2.2",
+    "mdast-util-to-hast": "^13.2.2",
+    "micromark-extension-gfm-strikethrough": "^2.1.0",
+    "micromark-extension-mdx-jsx": "^3.0.2",
     "slug": "^12.0.1",
     "text-sentence-case": "^1.2.11",
     "valibot": "^1.6.0"
