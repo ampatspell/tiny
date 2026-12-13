@@ -81,13 +81,13 @@ export abstract class ResourceEditor<
   abstract readonly component: Component<ResourceEditorProps<this>, {}, ''>;
 
   /**
-   * More buttons for its screen's header, before Save, given the editor as `component` is. Left out, it has only the
-   * resource's own:
+   * More buttons for its screen's header, in order before Save, each given the editor as `component` is. Left out, it
+   * has only the resource's own:
    *
-   *   readonly accessories = Accessories;
+   *   readonly accessories = [Preview, SendTest];
    */
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-  declare readonly accessories?: Component<ResourceEditorProps<this>, {}, ''>;
+  declare readonly accessories?: Component<ResourceEditorProps<this>, {}, ''>[];
 
   /** Creates fields that edit `values`, keyed by name, for a subclass's `fields`. */
   protected define<R extends Data>(cb: FactoryCallback<V, R>): Fields<V, Factory<V, R>> {

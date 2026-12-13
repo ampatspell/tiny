@@ -34,7 +34,7 @@
   resources.editor(() => editor);
 
   let Editor = $derived(editor.component);
-  let Accessories = $derived(editor.accessories);
+  let extras = $derived(editor.accessories ?? []);
   let isBusy = $derived(editor.isSaving);
   let title = $derived(editor.title);
 
@@ -49,9 +49,9 @@
     <Public {editor} />
   {/snippet}
   {#snippet accessories()}
-    {#if Accessories}
-      <Accessories {editor} />
-    {/if}
+    {#each extras as Accessory, index (index)}
+      <Accessory {editor} />
+    {/each}
     <Save {editor} />
     <Discard {editor} />
     <Delete {editor} />

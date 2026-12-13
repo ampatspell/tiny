@@ -121,8 +121,8 @@ with the editor's `create`. An editor with an `add`, an `Action` whose `action` 
 at once instead, its fields only the defaults, then opens its screen; the button follows the action's `isDisabled` and
 `isHidden`. Without `defaults`, items can't be added.
 
-An editor's `accessories`, a component given `{ editor }` as its `component` is, adds buttons to its screen's
-header, before Save.
+An editor's `accessories`, an array of components each given `{ editor }` as its `component` is, adds buttons to its
+screen's header, in order, before Save.
 
 `isHidden: true` leaves a resource out of the sidebar; its screens still open by URL.
 

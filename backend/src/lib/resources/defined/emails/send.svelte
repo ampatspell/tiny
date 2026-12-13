@@ -1,5 +1,6 @@
 <script lang="ts">
   import { isHttpError } from '@sveltejs/kit';
+  import { useCurrentUser } from '#lib/auth/utils.svelte.js';
   import { useBusy } from '#lib/busy.svelte.js';
   import { ErrorCode, hasErrorCode } from '#lib/errors.js';
   import { useFloaters } from '#lib/floating/floaters/model.svelte.js';
@@ -13,6 +14,15 @@
 
   let busy = useBusy();
   let floaters = useFloaters();
+  let user = useCurrentUser();
+
+  let label = $derived.by(() => {
+    let email = user.current?.email;
+    if (email) {
+      return `Send a test to ${email}`;
+    }
+    return 'Send a test to yourself';
+  });
 
   /** Sends the email to the signed-in admin: what came of it, where it went or why it didn't. */
   let send = async (id: string) => {
@@ -49,4 +59,4 @@
   };
 </script>
 
-<Light label="Send a test to yourself" icon={TablerMail} {onClick} />
+<Light {label} icon={TablerMail} {onClick} />

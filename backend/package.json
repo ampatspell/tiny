@@ -693,9 +693,9 @@
       "types": "./dist/resources/defined/emails/page.svelte.d.ts",
       "svelte": "./dist/resources/defined/emails/page.svelte"
     },
-    "./resources/defined/emails/send-test.svelte": {
-      "types": "./dist/resources/defined/emails/send-test.svelte.d.ts",
-      "svelte": "./dist/resources/defined/emails/send-test.svelte"
+    "./resources/defined/emails/send.svelte": {
+      "types": "./dist/resources/defined/emails/send.svelte.d.ts",
+      "svelte": "./dist/resources/defined/emails/send.svelte"
     },
     "./resources/editor.svelte": {
       "types": "./dist/resources/editor.svelte.d.ts",
