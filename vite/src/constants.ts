@@ -7,6 +7,8 @@ export const BACKEND_ROUTES = ['_admin', '_public'] as const;
 export const EXTENSIONS_DIR = '/src/tiny';
 /** Root-relative directory with the app's emails, a Svelte component each: `welcome.svelte`. */
 export const EMAILS_DIR = `${EXTENSIONS_DIR}/emails`;
+/** The HMR event sent to the browser when the app's emails change: they are only loaded on the server. */
+export const EMAILS_EVENT = 'tiny:emails';
 /** The backend's subpath import for its own lib (`imports` in its package.json). */
 export const LIB_PREFIX = '#lib/';
 /**

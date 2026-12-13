@@ -7,12 +7,14 @@
   import { getter } from './utils/options.svelte';
   import { getCurrentUser } from './auth/auth.remote';
   import { useBusy } from './busy.svelte';
+  import { useHotReload } from './resources/defined/emails/hot-reload.svelte';
 
   let { children }: { children: Snippet } = $props();
 
   let busy = useBusy();
 
   useBroadcastChannel();
+  useHotReload();
 
   setCurrentUser({
     busy,

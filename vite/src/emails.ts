@@ -1,6 +1,7 @@
 import path from 'node:path';
 import MagicString from 'magic-string';
-import { EMAILS_DIR } from './constants.js';
+import type { HotUpdateOptions } from 'vite';
+import { EMAILS_DIR, EMAILS_EVENT, EXTENSIONS_DIR } from './constants.js';
 
 const OPTIONS = /<svelte:options\b/;
 
@@ -25,4 +26,20 @@ export const injectEmailCss = (code: string, id: string, root: string) => {
     source.prepend('<svelte:options css="injected" />\n');
   }
   return { code: source.toString(), map: source.generateMap({ hires: true, source: id }) };
+};
+
+/** Whether `file` is the app's `emails.ts`, or a file in `src/tiny/emails`. */
+const isEmailsFile = (file: string, root: string) => {
+  const definitions = path.join(root, EXTENSIONS_DIR, 'emails.ts');
+  return file === definitions || file.startsWith(path.join(root, EMAILS_DIR) + path.sep);
+};
+
+/**
+ * Tells the browser the app's emails changed, once the server has dropped their old modules: they are only loaded on
+ * the server, so Vite's own update never reaches the browser, which would keep the queries rendered from them.
+ */
+export const notifyEmailsChanged = ({ file, server }: HotUpdateOptions, root: string) => {
+  if (isEmailsFile(file, root)) {
+    server.environments.client.hot.send({ type: 'custom', event: EMAILS_EVENT });
+  }
 };

@@ -566,6 +566,10 @@
       "types": "./dist/icons/tabler--link.svelte.d.ts",
       "svelte": "./dist/icons/tabler--link.svelte"
     },
+    "./icons/tabler--mail.svelte": {
+      "types": "./dist/icons/tabler--mail.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--mail.svelte"
+    },
     "./icons/tabler--photo.svelte": {
       "types": "./dist/icons/tabler--photo.svelte.d.ts",
       "svelte": "./dist/icons/tabler--photo.svelte"
@@ -668,6 +672,26 @@
     "./resources/define": {
       "types": "./dist/resources/define.d.ts",
       "default": "./dist/resources/define.js"
+    },
+    "./resources/defined/emails/emails": {
+      "types": "./dist/resources/defined/emails/emails.d.ts",
+      "default": "./dist/resources/defined/emails/emails.js"
+    },
+    "./resources/defined/emails/emails.remote": {
+      "types": "./dist/resources/defined/emails/emails.remote.d.ts",
+      "default": "./dist/resources/defined/emails/emails.remote.js"
+    },
+    "./resources/defined/emails/emails.svelte": {
+      "types": "./dist/resources/defined/emails/emails.svelte.d.ts",
+      "default": "./dist/resources/defined/emails/emails.svelte.js"
+    },
+    "./resources/defined/emails/hot-reload.svelte": {
+      "types": "./dist/resources/defined/emails/hot-reload.svelte.d.ts",
+      "default": "./dist/resources/defined/emails/hot-reload.svelte.js"
+    },
+    "./resources/defined/emails/page.svelte": {
+      "types": "./dist/resources/defined/emails/page.svelte.d.ts",
+      "svelte": "./dist/resources/defined/emails/page.svelte"
     },
     "./resources/editor.svelte": {
       "types": "./dist/resources/editor.svelte.d.ts",

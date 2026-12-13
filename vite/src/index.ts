@@ -6,7 +6,7 @@ import { BACKEND_CLIENT_DEPS, BACKEND_PACKAGE, SERVER_PACKAGE } from './constant
 import { resolveOptions, type TinyOptions } from './options.js';
 import { LAYOUT_WRAPPER, wrapRootLayout } from './mounts/root-layout.js';
 import { assertSvelteOptions } from './asserts.js';
-import { injectEmailCss } from './emails.js';
+import { injectEmailCss, notifyEmailsChanged } from './emails.js';
 import { loadVirtualModule, resolveVirtualModule } from './modules/index.js';
 import { getVirtualFile, resolveVirtualFile } from './routes.js';
 import { watchFiles } from './watch.js';
@@ -69,6 +69,13 @@ export const tiny = (userOptions: TinyOptions = {}): PluginOption[] => {
 
     transform(code, id) {
       return injectEmailCss(code, id, root) ?? wrapRootLayout(code, id, root, options);
+    },
+
+    hotUpdate(options) {
+      // Once per environment: the server's, where the emails are loaded
+      if (this.environment.config.consumer === 'server') {
+        notifyEmailsChanged(options, root);
+      }
     },
 
     configResolved(config) {

@@ -19,6 +19,7 @@ import { getUser, getUserList } from './resources/users/users.remote';
 import { DailyItemEdit } from './resources/daily/daily.svelte';
 import { getDaily, getDailyItem } from './resources/daily/daily.remote';
 import DailyListItem from './resources/daily/item.svelte';
+import { emails } from '@ampatspell/tiny/resources/defined/emails/emails';
 
 export default defineResources(({ list, single }) => [
   single('single', {
@@ -104,4 +105,5 @@ export default defineResources(({ list, single }) => [
       },
     },
   }),
+  emails({ list }),
 ]);

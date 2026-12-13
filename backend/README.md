@@ -202,6 +202,19 @@ import { emails, renderEmail } from '@ampatspell/tiny/server';
 const { subject, html, text } = await renderEmail(emails.welcome.component, { name, url });
 ```
 
+To see them in the admin, add the emails resource to `src/tiny/resources.ts`: a list of the app's emails, each shown
+rendered with its `sample`. It takes the resource's options (`label`, `icon`, `isHidden`, `frontend`) too. In dev, an
+edited email shows at once.
+
+```ts
+import { emails } from '@ampatspell/tiny/resources/defined/emails/emails';
+
+export default defineResources(({ list, single }) => [
+  // …
+  emails({ list }),
+]);
+```
+
 ### Types
 
 `tiny scaffolds bootstrap` copies the app's `src/tiny/tiny.d.ts`, which fills in `Tiny.Register` with the app's tables, roles,
