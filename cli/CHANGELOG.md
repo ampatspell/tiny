@@ -1,5 +1,29 @@
 # @ampatspell/tiny-cli
 
+## 0.33.0
+
+### Minor Changes
+
+- 3732ce6: `tiny generate docker`'s `docker-compose.yml` passes on `RESEND_API_KEY` and `EMAIL_FROM`, from the shell or the `.env`
+  beside it, and its `.dockerignore` keeps `.env` out of the image.
+- 34640ff: `onSignedUp` exported from an app's `src/tiny/server.ts` is called once a user has signed up themselves, with
+  `{ user, event }`: typed `OnSignedUp`, from `@ampatspell/tiny/server`. Signing up waits for it, and if it throws, logs
+  the error and signs the user up anyway. `tiny generate bootstrap`'s `server.ts` tells how to export it.
+- 8a91442: `sendEmail({ name, props, to })` from `@ampatspell/tiny/server` renders one of the app's emails, its props typed, and
+  delivers it with `deliverEmail`, exported from the app's `src/tiny/server.ts` and typed `DeliverEmail`. Without one,
+  it logs the email in dev, and rejects in production. `tiny generate bootstrap` installs `resend`, and its `server.ts`
+  delivers with Resend, from `EMAIL_FROM` with `RESEND_API_KEY`, which its `src/env.ts` declares, logging each email in
+  dev until those are set; its `onSignedUp` sends the welcome email.
+- 6f340e2: An app's `src/tiny/server.ts` is a plain module for what its server code shares: `server` from
+  `@ampatspell/tiny/server` is all its exports, typed as `Tiny.Server` once `tiny.d.ts` registers it. The Vite plugin
+  serves it as `virtual:tiny/server`, and fails the load when the browser's code imports either. `tiny generate bootstrap`
+  adds one, which imports `$app/server` so that it throws on the client, and its `tiny.d.ts` registers it: rerun it to
+  update an app.
+
+### Patch Changes
+
+- @ampatspell/tiny-server@0.33.0
+
 ## 0.32.0
 
 ### Minor Changes

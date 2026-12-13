@@ -1,5 +1,18 @@
 # @ampatspell/tiny-vite
 
+## 0.33.0
+
+### Minor Changes
+
+- fb1ef10: `fonts.svelte` builds the Google Fonts URL itself, without `google-fonts-helper`, whose `node:fs` import made app builds
+  warn about modules externalized for the browser. Its `fonts` prop is now `Fonts`, exported from the component: each
+  family maps axis tags to the values to load (`{ wght: [400, 700] }`, or `{}` for the default), plus an optional `display`.
+- 6f340e2: An app's `src/tiny/server.ts` is a plain module for what its server code shares: `server` from
+  `@ampatspell/tiny/server` is all its exports, typed as `Tiny.Server` once `tiny.d.ts` registers it. The Vite plugin
+  serves it as `virtual:tiny/server`, and fails the load when the browser's code imports either. `tiny generate bootstrap`
+  adds one, which imports `$app/server` so that it throws on the client, and its `tiny.d.ts` registers it: rerun it to
+  update an app.
+
 ## 0.32.0
 
 ### Minor Changes

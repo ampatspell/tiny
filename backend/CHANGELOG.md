@@ -1,5 +1,40 @@
 # @ampatspell/tiny
 
+## 0.33.0
+
+### Minor Changes
+
+- fb1ef10: `fonts.svelte` builds the Google Fonts URL itself, without `google-fonts-helper`, whose `node:fs` import made app builds
+  warn about modules externalized for the browser. Its `fonts` prop is now `Fonts`, exported from the component: each
+  family maps axis tags to the values to load (`{ wght: [400, 700] }`, or `{}` for the default), plus an optional `display`.
+- 34640ff: `onSignedUp` exported from an app's `src/tiny/server.ts` is called once a user has signed up themselves, with
+  `{ user, event }`: typed `OnSignedUp`, from `@ampatspell/tiny/server`. Signing up waits for it, and if it throws, logs
+  the error and signs the user up anyway. `tiny generate bootstrap`'s `server.ts` tells how to export it.
+- 8a91442: `sendEmail({ name, props, to })` from `@ampatspell/tiny/server` renders one of the app's emails, its props typed, and
+  delivers it with `deliverEmail`, exported from the app's `src/tiny/server.ts` and typed `DeliverEmail`. Without one,
+  it logs the email in dev, and rejects in production. `tiny generate bootstrap` installs `resend`, and its `server.ts`
+  delivers with Resend, from `EMAIL_FROM` with `RESEND_API_KEY`, which its `src/env.ts` declares, logging each email in
+  dev until those are set; its `onSignedUp` sends the welcome email.
+- 4336337: The emails resource's screen has a button that sends the email, with its sample props, to the signed-in admin, through
+  `sendEmail()`, and says where it went or why it didn't. An editor's `accessories`, a component given `{ editor }`, adds
+  buttons to its screen's header, and `confirm()` takes `cancel: false`, for a message with only its confirm button.
+- 6f340e2: An app's `src/tiny/server.ts` is a plain module for what its server code shares: `server` from
+  `@ampatspell/tiny/server` is all its exports, typed as `Tiny.Server` once `tiny.d.ts` registers it. The Vite plugin
+  serves it as `virtual:tiny/server`, and fails the load when the browser's code imports either. `tiny generate bootstrap`
+  adds one, which imports `$app/server` so that it throws on the client, and its `tiny.d.ts` registers it: rerun it to
+  update an app.
+
+### Patch Changes
+
+- Updated dependencies [3732ce6]
+- Updated dependencies [fb1ef10]
+- Updated dependencies [34640ff]
+- Updated dependencies [8a91442]
+- Updated dependencies [6f340e2]
+  - @ampatspell/tiny-cli@0.33.0
+  - @ampatspell/tiny-vite@0.33.0
+  - @ampatspell/tiny-server@0.33.0
+
 ## 0.32.0
 
 ### Minor Changes
