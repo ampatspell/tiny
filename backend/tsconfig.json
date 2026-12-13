@@ -6,6 +6,9 @@
     "strict": true,
     "skipLibCheck": true,
     // svelte-package rewrites `.ts` import extensions to `.js` in dist only with this on
-    "rewriteRelativeImportExtensions": true
+    "rewriteRelativeImportExtensions": true,
+    // dist's .d.ts.map files send an app's go-to-definition to src/lib (shipped in the package) instead of dist's .d.ts
+    "declaration": true,
+    "declarationMap": true
   }
 }

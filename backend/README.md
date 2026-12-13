@@ -368,6 +368,9 @@ Every file in `src/lib` is exported, by its path: `src/lib/card.svelte` is `@amp
 `src/lib/utils/array.ts` is `@ampatspell/tiny/utils/array`. [scripts/exports.ts](scripts/exports.ts) writes them into
 `package.json` on each build; files and folders starting with `_` are left out.
 
+Each `.d.ts` in `dist` has a declaration map pointing to its file in `src/lib`, which the package ships, so an editor's
+go-to-definition on an import from `@ampatspell/tiny` opens the source instead.
+
 ## Development
 
 ```sh
