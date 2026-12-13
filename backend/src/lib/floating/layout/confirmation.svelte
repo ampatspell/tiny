@@ -3,7 +3,8 @@
     floaters: Floaters;
     title: string;
     description?: string;
-    cancel?: string;
+    /** The cancel button's label, or `false` for none, as for a message: then it only resolves to `true`. */
+    cancel?: string | false;
     confirm: string;
   } & (
     | {
@@ -60,7 +61,9 @@
         </Content>
       {/if}
       <Actions>
-        <Button label={request.cancel ?? 'Cancel'} onClick={() => resolve(false)} />
+        {#if request.cancel !== false}
+          <Button label={request.cancel ?? 'Cancel'} onClick={() => resolve(false)} />
+        {/if}
         <Button label={request.confirm} onClick={() => resolve(true)} />
       </Actions>
     </Form>

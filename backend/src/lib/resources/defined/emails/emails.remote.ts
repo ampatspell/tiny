@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
-import { query } from '$app/server';
+import { command, query } from '$app/server';
 import * as v from 'valibot';
-import { assertRole, emails, renderEmail } from '#lib/server/index.js';
+import { assertRole, emails, renderEmail, sendEmail } from '#lib/server/index.js';
 import { ErrorCode } from '#lib/errors.js';
 import type { EmailDefinition } from '#lib/emails.js';
 
@@ -36,4 +36,25 @@ export const getEmailList = query(async () => {
 export const getEmail = query(v.string(), async (id) => {
   await assertRole('admin');
   return await renderSample(id);
+});
+
+/**
+ * Sends one of the app's emails by its name, with its sample props, to the signed-in admin, with the app's
+ * `deliverEmail`: resolves to the address it went to. Rejects with a 502 and why, if it couldn't be delivered.
+ */
+export const sendTestEmail = command(v.string(), async (id) => {
+  const user = await assertRole('admin');
+  const definition = all[id];
+  if (!definition) {
+    error(404, 'Not found', { code: ErrorCode.notFound });
+  }
+  try {
+    await sendEmail({ name: id, props: definition.sample, to: user.email });
+  } catch (err) {
+    console.error(`[tiny] ${id} to ${user.email} failed:`, err);
+    // An admin's: they see why, as the app's own errors only reach the client as "Internal Error"
+    const message = err instanceof Error ? err.message : String(err);
+    error(502, message, { code: ErrorCode.emailNotSent });
+  }
+  return user.email;
 });

@@ -121,6 +121,9 @@ with the editor's `create`. An editor with an `add`, an `Action` whose `action` 
 at once instead, its fields only the defaults, then opens its screen; the button follows the action's `isDisabled` and
 `isHidden`. Without `defaults`, items can't be added.
 
+An editor's `accessories`, a component given `{ editor }` as its `component` is, adds buttons to its screen's
+header, before Save.
+
 `isHidden: true` leaves a resource out of the sidebar; its screens still open by URL.
 
 A resource can be defined in a file of its own and added to the object by its name, `galleries,`:
@@ -229,7 +232,8 @@ await sendEmail({ name: 'welcome', props: { name, url }, to: user.email });
 
 To see them in the admin, add the emails resource to `src/tiny/resources.ts`: a list of the app's emails, each shown
 rendered with its `sample`. It takes the resource's options (`label`, `icon`, `isHidden`, `frontend`) too, and its
-name in the admin's URLs is its key. In dev, an edited email shows at once.
+name in the admin's URLs is its key. In dev, an edited email shows at once. Its mail button sends the email, with its
+sample, to the signed-in admin with `sendEmail()`, and tells where it went, or why it didn't.
 
 ```ts
 import { emails } from '@ampatspell/tiny/resources/defined/emails/emails';

@@ -23,6 +23,8 @@ export const ErrorCode = {
   notFound: 'not-found',
   /** 409: the email is already used by another user. */
   emailTaken: 'email-taken',
+  /** 502: an email couldn't be delivered: the app's `deliverEmail` threw, or it has none in production. */
+  emailNotSent: 'email-not-sent',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
