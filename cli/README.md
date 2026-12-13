@@ -38,7 +38,7 @@ In this repository, run it in the playground with `npm run tiny -w playground`.
 ### generate
 
 Adds a migration or a resource to the app. `migration` is the CLI's own; the resources are listed in
-[playground/generate.json](../playground/generate.json), loaded from tiny's GitHub repository when they're asked for
+[playground/src/generate.json](../playground/src/generate.json), loaded from tiny's GitHub repository when they're asked for
 (the menu, `--help`, or one named), so a new one reaches every CLI that can read it once it's on `main`. Each, by the
 name of the playground's resource it's made from, has:
 
@@ -123,7 +123,7 @@ app starts again.
 ### scaffolds
 
 Adds a ready-made section to the app from the playground in tiny's GitHub repository. Lists those it can add, or takes a
-name. The scaffolds are listed in [playground/scaffold.json](../playground/scaffold.json), each of a kind:
+name. The scaffolds are listed in [playground/src/scaffold.json](../playground/src/scaffold.json), each of a kind:
 
 - `single` or `list`: a resource. Copies its files (asking before overwriting one), timestamps those in
   `src/tiny/migrations` now, and registers it in `src/tiny/resources.ts` (without the playground's `isHidden`);

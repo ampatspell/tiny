@@ -5,7 +5,7 @@ import { loadFile, REPOSITORY } from '../scaffolds/github.js';
 import type { Template } from './resource.js';
 
 /** Where the generators are listed, in the playground. */
-export const GENERATORS_FILE = 'generate.json';
+export const GENERATORS_FILE = 'src/generate.json';
 
 /** A generator, as `generate.json` lists it: its template, by the name it's listed under, and its command's help. */
 export type Generator = Omit<Template, 'name'> & {

@@ -5,7 +5,7 @@ import { MIGRATIONS_DIR } from '../../paths.js';
 import { loadFile, REPOSITORY } from './github.js';
 
 /** Where the scaffolds are listed, in the playground. */
-export const SCAFFOLDS_FILE = 'scaffold.json';
+export const SCAFFOLDS_FILE = 'src/scaffold.json';
 
 /**
  * A file to copy: its path, the same in the playground and the app; or `from` the playground's `to` the app's, for one
