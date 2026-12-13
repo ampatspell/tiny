@@ -248,6 +248,33 @@ import { server } from '@ampatspell/tiny/server';
 await server.resend.emails.send({ … });
 ```
 
+#### Hooks
+
+The backend calls the hooks `src/tiny/server.ts` exports, by name, as SvelteKit calls `hooks.server.ts`'s:
+
+| Export       | Type         | When                                                                       |
+| ------------ | ------------ | -------------------------------------------------------------------------- |
+| `onSignedUp` | `OnSignedUp` | A user has signed up themselves, and is signed in; given `{ user, event }` |
+
+Signing up waits for `onSignedUp`. If it throws, the error is logged and the user is signed up anyway. Users an admin
+adds don't call it.
+
+`@ampatspell/tiny/server` loads `server.ts`, so `server.ts` imports what it uses at runtime from a subpath, such as
+`@ampatspell/tiny/server/emails`, and only types from `@ampatspell/tiny/server`: else the two import each other.
+
+```ts
+// src/tiny/server.ts
+import '$app/server';
+import type { OnSignedUp } from '@ampatspell/tiny/server';
+import { emails, renderEmail } from '@ampatspell/tiny/server/emails';
+
+export const onSignedUp: OnSignedUp = async ({ user, event }) => {
+  const url = new URL('/_admin', event.url).href;
+  const { subject, html, text } = await renderEmail(emails.welcome.component, { name: user.email, url });
+  // send it
+};
+```
+
 ### Types
 
 `tiny generate bootstrap` copies the app's `src/tiny/tiny.d.ts`, which fills in `Tiny.Register` with the app's tables, roles,
