@@ -29,6 +29,8 @@ export const BACKEND_CLIENT_DEPS = [
   'mdast-util-to-hast',
   'micromark-extension-gfm-strikethrough',
   'micromark-extension-mdx-jsx',
+  'prettier/plugins/markdown',
+  'prettier/standalone',
   'slug',
   'text-sentence-case',
   'valibot',

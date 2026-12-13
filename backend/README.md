@@ -301,6 +301,11 @@ const { parse } = await loadMarkdown();
 const { tree, error } = parse(source); // <Tree {tree} />
 ```
 
+`formatMarkdown(source)` from `@ampatspell/tiny/markdown/format` resolves to the markdown formatted by
+[Prettier](https://prettier.io): its headings, lists, emphasis and spacing, as Prettier writes them, such as for a
+Format button by an editor. Prettier reads tags as raw HTML, so it leaves them as written, and the text in a component
+without blank lines inside it too. It loads on first use, in the browser in a chunk of its own.
+
 ### Server module
 
 `src/tiny/server.ts` is a plain module, for what the app's server code shares, such as an API client with its key.

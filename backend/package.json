@@ -630,6 +630,10 @@
       "types": "./dist/markdown/define.d.ts",
       "default": "./dist/markdown/define.js"
     },
+    "./markdown/format": {
+      "types": "./dist/markdown/format.d.ts",
+      "default": "./dist/markdown/format.js"
+    },
     "./markdown/markdown.svelte": {
       "types": "./dist/markdown/markdown.svelte.d.ts",
       "svelte": "./dist/markdown/markdown.svelte"
@@ -986,6 +990,7 @@
     "mdast-util-to-hast": "^13.2.2",
     "micromark-extension-gfm-strikethrough": "^2.1.0",
     "micromark-extension-mdx-jsx": "^3.0.2",
+    "prettier": "^3.10.2",
     "slug": "^12.0.1",
     "text-sentence-case": "^1.2.11",
     "valibot": "^1.6.0"
