@@ -373,6 +373,12 @@ Every file in `src/lib` is exported, by its path: `src/lib/card.svelte` is `@amp
 ```sh
 npm run dev       # the standalone app
 npm run build     # svelte-package, then package.json exports, then publint
+npm run build:dev # the same, without publint, and keeping dist: what the root's `npm run dev` builds first
 npm run watch
 npm run check
 ```
+
+`build` empties `dist` first; `build:dev` and `watch` write over it instead. An editor's Svelte language server that
+looks up `@ampatspell/tiny` while `dist` is empty doesn't look again, and shows "Cannot find module" until it restarts.
+A new file in `src/lib` is a new export, which it doesn't see either: restart it then (Svelte: Restart Language
+Server).
