@@ -12,7 +12,7 @@ import { addRegistration, createResources, extractRegistration, isRegistered } f
 export type Template = {
   /** Its name in the playground, as it is in its files: `single`, `list` or `daily`. */
   name: string;
-  /** What `defineResources` hands it: `single` or `list`. */
+  /** What makes its entry: `single` or `list`. */
   kind: 'single' | 'list';
   /** Its migration's timestamp: the migration that creates its table, `<timestamp>_create_<name>.ts`. */
   migration: string;
@@ -102,20 +102,18 @@ const checkFree = (root: string, name: string, template: Template) => {
 
 /**
  * Registers the resource `name` in the app's `resources.ts`, as the playground registers the template. Its entry is
- * renamed only in its name (`'template'`), its route (`'/template'`) and in what it imports (`Template…`):
+ * renamed only in its key (`template:`), its route (`'/template'`) and in what it imports (`Template…`):
  * `single(…)` and `list(…)`, and the `list` option, stay.
  */
 const register = (root: string, source: string, template: Template, name: string) => {
   const { kind, icon } = template;
   const from = template.name;
-  const { imports, entry } = extractRegistration(source, from, { kind, register: { icon } });
+  const { imports, value } = extractRegistration(source, from, { kind, register: { icon } });
   const registration = {
+    name,
     kind,
     imports: imports.map((each) => rename(each, from, name)),
-    entry: entry
-      .replaceAll(`'${from}'`, `'${name}'`)
-      .replaceAll(`'/${from}'`, `'/${name}'`)
-      .replaceAll(capitalize(from), capitalize(name)),
+    value: value.replaceAll(`'/${from}'`, `'/${name}'`).replaceAll(capitalize(from), capitalize(name)),
   };
   const current = readAppFile(root, RESOURCES_FILE);
   const content = current === undefined ? createResources(registration) : addRegistration(current, registration);

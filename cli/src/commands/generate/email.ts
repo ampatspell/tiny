@@ -3,7 +3,7 @@ import { Node, type SourceFile } from 'ts-morph';
 import { hasAppFile, readAppFile, writeAppFile } from '../../files.js';
 import { EMAILS_DIR, EMAILS_FILE } from '../../paths.js';
 import { orExit } from '../../prompts.js';
-import { addBindingElement, addElement, addMissingImports, findCall, isCallTo, parse } from '../../source.js';
+import { addMissingImports, addProperty, findCall, keyOf, namesOf, parse } from '../../source.js';
 import { text } from '../../utils.js';
 
 /** The layout the app's emails render in, which `tiny scaffolds bootstrap` copies. */
@@ -39,9 +39,12 @@ const component = (name: string) => {
   );
 };
 
+/** Where `defineEmails` and `email` are imported from. */
+const DEFINE = '@ampatspell/tiny/emails';
+
 /** The email `name`'s entry in `defineEmails`: its component, and a sample to show it with. */
 const entry = (name: string) => {
-  return `email('${name}', { component: ${name}, sample: { name: 'Zeeba' } })`;
+  return `${name}: email({ component: ${name}, sample: { name: 'Zeeba' } })`;
 };
 
 /** A new `emails.ts` with only the email `name`. */
@@ -50,60 +53,62 @@ const createEmails = (name: string) => {
   const item = `  ${entry(name)},`;
   return (
     text`
-    import { defineEmails } from '@ampatspell/tiny/emails';
+    import { defineEmails, email } from '${DEFINE}';
     import ${name} from './emails/${name}.svelte';
 
-    export default defineEmails(({ email }) => [
+    export default defineEmails(() => ({
     ${item}
-    ]);
+    }));
   ` + '\n'
   );
 };
 
-/** `defineEmails(({ email }) => [ … ])`: what it takes, and its array of emails. */
+/** `defineEmails(() => ({ … }))`'s object of emails, by their names. */
 const findDefine = (file: SourceFile) => {
   const [fn] = findCall(file, 'defineEmails')?.getArguments() ?? [];
   if (!Node.isArrowFunction(fn)) {
-    throw new Error(`Couldn't find \`defineEmails(({ email }) => [ … ])\` in ${EMAILS_FILE}`);
+    throw new Error(`Couldn't find \`defineEmails(() => ({ … }))\` in ${EMAILS_FILE}`);
   }
   let body: Node = fn.getBody();
   while (Node.isParenthesizedExpression(body)) {
     body = body.getExpression();
   }
-  if (!Node.isArrayLiteralExpression(body)) {
-    throw new Error(`${EMAILS_FILE}'s \`defineEmails\` doesn't return its emails as an array: \`=> [ … ]\``);
+  if (!Node.isObjectLiteralExpression(body)) {
+    throw new Error(`${EMAILS_FILE}'s \`defineEmails\` doesn't return its emails as an object: \`=> ({ … })\``);
   }
-  const pattern = fn.getParameters()[0]?.getNameNode();
-  if (pattern !== undefined && !Node.isObjectBindingPattern(pattern)) {
-    throw new Error(`${EMAILS_FILE}'s \`defineEmails\` doesn't destructure what it's handed: \`({ email }) =>\``);
-  }
-  return { fn, pattern, array: body };
+  return body;
 };
 
-/** Whether `emails.ts` already defines the email `name`: `email('name', …)`. */
+/** Whether `emails.ts` already defines the email `name`: `name: email(…)`. */
 const isDefined = (file: SourceFile, name: string) => {
   return findDefine(file)
-    .array.getElements()
-    .some((element) => {
-      const [first] = isCallTo(element, 'email') ? element.getArguments() : [];
-      return Node.isStringLiteral(first) && first.getLiteralValue() === name;
+    .getProperties()
+    .some((property) => {
+      return Node.isPropertyAssignment(property) && keyOf(property) === name;
     });
 };
 
-/** The app's `emails.ts` with the email `name` added: its import, its entry last, and `email` taken if it isn't. */
+/** Imports `email` with `defineEmails`, if the app doesn't yet. */
+const addEmailImport = (file: SourceFile) => {
+  const declaration = file.getImportDeclaration(DEFINE);
+  if (!declaration) {
+    addMissingImports(file, [`import { email } from '${DEFINE}';`]);
+    return;
+  }
+  if (!namesOf(declaration).includes('email')) {
+    declaration.addNamedImport('email');
+  }
+};
+
+/** The app's `emails.ts` with the email `name` added: its import, its entry last, and `email` imported if it isn't. */
 const addEmail = (source: string, name: string) => {
   const file = parse('emails.ts', source);
   if (isDefined(file, name)) {
     throw new Error(`${EMAILS_FILE} already defines ${name}`);
   }
   // Each edit finds its nodes again: an edit forgets those found before it
-  addElement(findDefine(file).array, entry(name));
-  const { fn, pattern } = findDefine(file);
-  if (!pattern) {
-    fn.addParameter({ name: '{ email }' });
-  } else if (!pattern.getElements().some((element) => element.getName() === 'email')) {
-    addBindingElement(pattern, 'email');
-  }
+  addProperty(findDefine(file), entry(name), true);
+  addEmailImport(file);
   const imported = addMissingImports(file, [`import ${name} from './emails/${name}.svelte';`]);
   if (imported.length === 0) {
     throw new Error(`${EMAILS_FILE} already imports ${name}`);

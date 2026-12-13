@@ -44,7 +44,7 @@ Adds a migration, an email or a resource to the app. `migration` and `email` are
 name of the playground's resource it's made from, has:
 
 - `hint`, shown in the menu and `--help`, and `description`, lines for its `--help`, before the files it writes;
-- `kind`: `single` or `list`, what `defineResources` hands it;
+- `kind`: `single` or `list`, what makes its entry;
 - `migration`: the timestamp of the playground's `<timestamp>_create_<name>.ts`;
 - `placeholder`: the name suggested when asking for one;
 - `icon`: the icon it's registered with, as `resources.ts` imports it;
@@ -64,7 +64,7 @@ empty one would be recorded as done.
 
 Adds an email, named as given or asked for: lower case letters and digits, such as `invite`. Writes
 `src/tiny/emails/<name>.svelte`, a greeting in the emails' `layout.svelte` with a `name` prop, and defines it in
-`src/tiny/emails.ts`, `email('<name>', { component, sample: { name: 'Zeeba' } })`, creating it if the app has none.
+`src/tiny/emails.ts`, `<name>: email({ component, sample: { name: 'Zeeba' } })`, creating it if the app has none.
 Write its subject, content and props from there. It warns if the app has no `layout.svelte`, which
 `tiny scaffolds bootstrap` copies.
 
@@ -135,9 +135,10 @@ Adds a ready-made section to the app from the playground in tiny's GitHub reposi
 name. The scaffolds are listed in [playground/src/scaffold.json](../playground/src/scaffold.json), each of a kind:
 
 - `single` or `list`: a resource. Copies its files (asking before overwriting one), timestamps those in
-  `src/tiny/migrations` now, and registers it in `src/tiny/resources.ts` (without the playground's `isHidden`): the
-  playground's `list('name', …)` or `single('name', …)`, or its call to a resource the backend defines, by the
-  scaffold's name, such as `emails({ list })`;
+  `src/tiny/migrations` now, and registers it in `src/tiny/resources.ts` (without the playground's `isHidden`): its
+  entry in the playground's `defineResources` object, by the scaffold's name: `name: list({ … })`, `name: single({ … })`
+  or a resource the backend defines, such as `emails: emails()`. `list` or `single` is imported with `defineResources`
+  if the entry uses it;
 - `files`: only copies its files, as a resource's. A file is a path, the same in the playground and the app, or
   `{ "from": …, "to": … }` for one the playground keeps elsewhere;
 - `generate`: runs the CLI's `generator` named, which writes or edits a file that isn't copied (`dependencies`,

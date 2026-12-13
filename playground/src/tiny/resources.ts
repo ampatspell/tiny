@@ -1,4 +1,4 @@
-import { defineResources } from '@ampatspell/tiny/resources/define';
+import { defineResources, list, single } from '@ampatspell/tiny/resources/define';
 import { asAction } from '@ampatspell/tiny/utils/action.svelte';
 import { resolve } from '$app/paths';
 import TablerBalloon from '@ampatspell/tiny/icons/tabler--balloon.svelte';
@@ -21,8 +21,8 @@ import { getDaily, getDailyItem } from './resources/daily/daily.remote';
 import DailyListItem from './resources/daily/item.svelte';
 import { emails } from '@ampatspell/tiny/resources/defined/emails/emails';
 
-export default defineResources(({ list, single }) => [
-  single('single', {
+export default defineResources(() => ({
+  single: single({
     icon: LucideCat,
     edit: {
       load: getSingle,
@@ -30,7 +30,7 @@ export default defineResources(({ list, single }) => [
     },
     isHidden: true,
   }),
-  list('list', {
+  list: list({
     icon: LucideCat,
     list: {
       load: getList,
@@ -42,14 +42,14 @@ export default defineResources(({ list, single }) => [
     },
     isHidden: true,
   }),
-  single('message', {
+  message: single({
     icon: TablerBalloon,
     edit: {
       load: getMessage,
       editor: MessageEdit,
     },
   }),
-  list('galleries', {
+  galleries: list({
     icon: TablerPhoto,
     list: {
       load: getGalleriesList,
@@ -67,7 +67,7 @@ export default defineResources(({ list, single }) => [
       },
     },
   }),
-  list('users', {
+  users: list({
     icon: TablerUser,
     list: {
       load: getUserList,
@@ -84,7 +84,7 @@ export default defineResources(({ list, single }) => [
       },
     },
   }),
-  list('daily', {
+  daily: list({
     icon: TablerSun,
     frontend: asAction(resolve('/daily')),
     list: {
@@ -105,5 +105,5 @@ export default defineResources(({ list, single }) => [
       },
     },
   }),
-  emails({ list }),
-]);
+  emails: emails({ isHidden: true }),
+}));

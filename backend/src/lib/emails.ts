@@ -9,34 +9,28 @@ export type Email<C extends Component<Any> = Component<Any>> = {
   sample: ComponentProps<C>;
 };
 
-/** Defines an email: its name, and its component with sample props checked against the component's. */
-const email = <const N extends string, C extends Component<Any>>(name: N, options: Email<C>) => {
-  return { name, ...options };
+/** Defines an email: its component, with sample props checked against the component's. */
+export const email = <C extends Component<Any>>(options: Email<C>) => {
+  return options;
 };
 
-/** An email as `email()` defines it: its name, component and sample props. */
+/** An email as `email()` defines it: its component and sample props. */
 export type EmailDefinition = ReturnType<typeof email>;
 
 /**
- * The app's emails, by name: each a Svelte component, and sample props it is shown with. The default export of
- * `src/tiny/emails.ts`:
+ * The app's emails, by name: each a Svelte component, and sample props it is shown with, by its key. The default
+ * export of `src/tiny/emails.ts`:
  *
+ *   import { defineEmails, email } from '@ampatspell/tiny/emails';
  *   import welcome from './emails/welcome.svelte';
  *
- *   export default defineEmails(({ email }) => [
- *     email('welcome', { component: welcome, sample: { name: 'Zeeba', url: 'https://example.com' } }),
- *   ]);
+ *   export default defineEmails(() => ({
+ *     welcome: email({ component: welcome, sample: { name: 'Zeeba', url: 'https://example.com' } }),
+ *   }));
  *
  * `tiny scaffolds bootstrap` sets it up: copies the playground's, and registers it, so `emails` from
  * `@ampatspell/tiny/server` is typed with each email's props. Without it, the app has none.
  */
-export const defineEmails = <const E extends EmailDefinition>(cb: (builders: { email: typeof email }) => E[]) => {
-  const emails: Record<string, EmailDefinition> = {};
-  for (const definition of cb({ email })) {
-    if (definition.name in emails) {
-      throw new Error(`[tiny] Email '${definition.name}' is defined more than once`);
-    }
-    emails[definition.name] = definition;
-  }
-  return emails as { [D in E as D['name']]: D };
+export const defineEmails = <E extends Record<string, EmailDefinition>>(cb: () => E) => {
+  return cb();
 };

@@ -90,22 +90,25 @@ The [playground](../playground/src/tiny) has an example of each.
 ### Resources
 
 A resource is a section of the admin: `single` (one record, such as a site's settings) or `list` (many, such as
-galleries). Each has an icon, remote `query` functions that load it, and an editor: a `ResourceEditor` subclass that
-defines its fields and how it saves.
+galleries), made with `list` or `single` from `@ampatspell/tiny/resources/define` and named by its key in
+`defineResources`' object, in sidebar order. Each has an icon, remote `query` functions that load it, and an editor: a
+`ResourceEditor` subclass that defines its fields and how it saves.
 
 ```ts
 // src/tiny/resources.ts
-export default defineResources(({ list, single }) => [
-  single('message', {
+import { defineResources, list, single } from '@ampatspell/tiny/resources/define';
+
+export default defineResources(() => ({
+  message: single({
     icon: TablerBalloon,
     edit: { load: getMessage, editor: MessageEdit },
   }),
-  list('galleries', {
+  galleries: list({
     icon: TablerPhoto,
     list: { load: getGalleriesList, item: { fn: (item) => ({ label: item.name, description: item.permalink }) } },
     edit: { load: getGallery, editor: GalleryEdit, defaults: { name: '', permalink: '', files: [] } },
   }),
-]);
+}));
 ```
 
 A list resource's `list.item` sets how each sidebar row shows its item: `{ fn }` returns the `label` and optional
@@ -118,6 +121,15 @@ at once instead, its fields only the defaults, then opens its screen; the button
 `isHidden`. Without `defaults`, items can't be added.
 
 `isHidden: true` leaves a resource out of the sidebar; its screens still open by URL.
+
+A resource can be defined in a file of its own and added to the object by its name, `galleries,`:
+
+```ts
+// src/tiny/resources/galleries.ts
+import { list } from '@ampatspell/tiny/resources/define';
+
+export const galleries = list({ … });
+```
 
 See [message](../playground/src/tiny/resources/message) in the playground for a whole resource.
 
@@ -173,21 +185,20 @@ playground's `layout.svelte`, which takes the `subject`, frames the content, and
 </style>
 ```
 
-The app's emails are the default export of `src/tiny/emails.ts`: each defined with `email()`, by its name, with its
-`component` and a `sample`, demo props checked against the component's, for showing the email without sending it. A
-name defined twice throws.
+The app's emails are the default export of `src/tiny/emails.ts`: each defined with `email()`, named by its key, with
+its `component` and a `sample`, demo props checked against the component's, for showing the email without sending it.
 
 ```ts
 // src/tiny/emails.ts
-import { defineEmails } from '@ampatspell/tiny/emails';
+import { defineEmails, email } from '@ampatspell/tiny/emails';
 import welcome from './emails/welcome.svelte';
 
-export default defineEmails(({ email }) => [
-  email('welcome', {
+export default defineEmails(() => ({
+  welcome: email({
     component: welcome,
     sample: { name: 'Zeeba', url: 'https://example.com' },
   }),
-]);
+}));
 ```
 
 `renderEmail(component, props)` from `@ampatspell/tiny/server` resolves to `{ subject, html, text }`: the `<title>`'s
@@ -203,16 +214,16 @@ const { subject, html, text } = await renderEmail(emails.welcome.component, { na
 ```
 
 To see them in the admin, add the emails resource to `src/tiny/resources.ts`: a list of the app's emails, each shown
-rendered with its `sample`. It takes the resource's options (`label`, `icon`, `isHidden`, `frontend`) too. In dev, an
-edited email shows at once.
+rendered with its `sample`. It takes the resource's options (`label`, `icon`, `isHidden`, `frontend`) too, and its
+name in the admin's URLs is its key. In dev, an edited email shows at once.
 
 ```ts
 import { emails } from '@ampatspell/tiny/resources/defined/emails/emails';
 
-export default defineResources(({ list, single }) => [
+export default defineResources(() => ({
   // …
-  emails({ list }),
-]);
+  emails: emails(),
+}));
 ```
 
 ### Types

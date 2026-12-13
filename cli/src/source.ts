@@ -7,11 +7,10 @@ import {
   Project,
   QuoteKind,
   SyntaxKind,
-  type ArrayLiteralExpression,
   type CallExpression,
   type ImportDeclaration,
-  type ObjectBindingPattern,
   type ObjectLiteralExpression,
+  type PropertyAssignment,
   type SourceFile,
 } from 'ts-morph';
 
@@ -42,6 +41,12 @@ export const isCallTo = (node: Node | undefined, name: string): node is CallExpr
   return (
     Node.isCallExpression(node) && Node.isIdentifier(node.getExpression()) && node.getExpression().getText() === name
   );
+};
+
+/** A property's key: `name` in `name: …` or `'name': …`. */
+export const keyOf = (property: PropertyAssignment) => {
+  const node = property.getNameNode();
+  return Node.isStringLiteral(node) ? node.getLiteralValue() : node.getText();
 };
 
 /** The module each of `file`'s imports is from. */
@@ -115,17 +120,10 @@ const appendItem = (parent: Node, items: Node[], text: string, multiline: boolea
   file.insertText(at, after ? ` ${text},` : `, ${text}`);
 };
 
-/** Adds the property `text` (`key: value`) last in `object`, laid out as its others. */
-export const addProperty = (object: ObjectLiteralExpression, text: string) => {
-  appendItem(object, object.getProperties(), text, false);
-};
-
-/** Adds the element `text` last in `array`, laid out as its others; on its own line if it is the first. */
-export const addElement = (array: ArrayLiteralExpression, text: string) => {
-  appendItem(array, array.getElements(), text, true);
-};
-
-/** Adds `name` last in the destructuring `pattern` (`{ list }` → `{ list, single }`), laid out as its others. */
-export const addBindingElement = (pattern: ObjectBindingPattern, name: string) => {
-  appendItem(pattern, pattern.getElements(), name, false);
+/**
+ * Adds the property `text` (`key: value`) last in `object`, laid out as its others; on its own line, if it is the first,
+ * when `isMultiline`.
+ */
+export const addProperty = (object: ObjectLiteralExpression, text: string, isMultiline = false) => {
+  appendItem(object, object.getProperties(), text, isMultiline);
 };

@@ -144,7 +144,7 @@ export type ListResource<
   E extends AnyResourceEditor<D> = AnyResourceEditor<D>,
 > = {
   kind: 'list';
-  /** Its name in the backend's URLs. */
+  /** Its name in the backend's URLs: its key in `defineResources`' object. */
   name: string;
   /** Its `label`, or its name in sentence case. */
   label: string;
@@ -156,7 +156,7 @@ export type SingleResource<
   E extends AnyResourceEditor<D> = AnyResourceEditor<D>,
 > = {
   kind: 'single';
-  /** Its name in the backend's URLs. */
+  /** Its name in the backend's URLs: its key in `defineResources`' object. */
   name: string;
   /** Its `label`, or its name in sentence case. */
   label: string;
@@ -164,58 +164,55 @@ export type SingleResource<
 
 export type Resource = ListResource | SingleResource;
 
+/** A resource as `list` or `single` makes it: named, and labelled, by its key in `defineResources`' object. */
+export type ResourceDefinition =
+  ({ kind: 'list' } & ListResourceOptions) | ({ kind: 'single' } & SingleResourceOptions);
+
 /** A resource's `label`, or its name in sentence case (`site_settings` → `Site settings`). */
 const labelFor = (name: string, label: string | undefined) => {
   return label ?? sentenceCase(name);
 };
 
-const builders = {
-  // Typed by their own loaders and editor; only ever used with those loaders' data and that editor's component.
-  // The editor is a type parameter so that its `component`, typed by `this`, is checked against the subclass:
-  // against `AnyResourceEditor<D>` itself it would have to take any editor, not just its own.
-  list: <I extends ResourceItem, D extends ResourceData, E extends AnyResourceEditor<D>>(
-    name: string,
-    opts: ListResourceOptions<I, D, E>,
-  ): Resource => {
-    const resource: ListResource<I, D, E> = { kind: 'list', name, ...opts, label: labelFor(name, opts.label) };
-    return resource as unknown as ListResource;
-  },
-  single: <D extends ResourceData, E extends AnyResourceEditor<D>>(
-    name: string,
-    opts: SingleResourceOptions<D, E>,
-  ): Resource => {
-    const resource: SingleResource<D, E> = { kind: 'single', name, ...opts, label: labelFor(name, opts.label) };
-    return resource as unknown as SingleResource;
-  },
+// Typed by their own loaders and editor; only ever used with those loaders' data and that editor's component.
+// The editor is a type parameter so that its `component`, typed by `this`, is checked against the subclass:
+// against `AnyResourceEditor<D>` itself it would have to take any editor, not just its own.
+
+/** A list resource: its items in the sidebar and a screen for each. */
+export const list = <I extends ResourceItem, D extends ResourceData, E extends AnyResourceEditor<D>>(
+  opts: ListResourceOptions<I, D, E>,
+): ResourceDefinition => {
+  return { kind: 'list', ...(opts as unknown as ListResourceOptions) };
 };
 
-export type ResourceBuilders = typeof builders;
+/** A single resource: one screen. */
+export const single = <D extends ResourceData, E extends AnyResourceEditor<D>>(
+  opts: SingleResourceOptions<D, E>,
+): ResourceDefinition => {
+  return { kind: 'single', ...(opts as unknown as SingleResourceOptions) };
+};
 
 /**
- * The backend's resources, in sidebar order. Default-export them from the app's `src/tiny/resources.ts`.
- * Their data comes from the app's own remote queries:
+ * The backend's resources, in sidebar order, each by its name: its key. Default-export them from the app's
+ * `src/tiny/resources.ts`. Each is made with `list` or `single`, imported from here; their data comes from the app's
+ * own remote queries:
  *
- *   export default defineResources(({ list, single }) => [
- *     list('messages', {
+ *   import { defineResources, list, single } from '@ampatspell/tiny/resources/define';
+ *
+ *   export default defineResources(() => ({
+ *     messages: list({
  *       label: 'Messages',
  *       icon,
  *       list: { load: getMessages, item: { fn: (item) => ({ label: item.message }) } },
  *       edit: { load: getMessage, editor: MessagesEdit, defaults: { message: '' } },
  *     }),
- *     single('settings', {
+ *     settings: single({
  *       icon, // labelled 'Settings'
  *       edit: { load: getSettings, editor: SettingsEdit },
  *     }),
- *   ]);
+ *   }));
  */
-export const defineResources = (cb: (builders: ResourceBuilders) => Resource[]): Resource[] => {
-  const resources = cb(builders);
-  const seen = new Set<string>();
-  for (const resource of resources) {
-    if (seen.has(resource.name)) {
-      throw new Error(`[tiny] Resource '${resource.name}' is defined more than once`);
-    }
-    seen.add(resource.name);
-  }
-  return resources;
+export const defineResources = (cb: () => Record<string, ResourceDefinition>) => {
+  return Object.entries(cb()).map(([name, definition]): Resource => {
+    return { ...definition, name, label: labelFor(name, definition.label) };
+  });
 };
