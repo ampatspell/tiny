@@ -1,3 +1,5 @@
+- [ ] Public routes for galleries
+- [ ] SSE for broadcast, users, roles
 - [ ] Background jobs
 - [ ] Direct backup support to s3-compat targets
 - [ ] Compare with blank svelte project
