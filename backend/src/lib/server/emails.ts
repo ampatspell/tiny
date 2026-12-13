@@ -1,3 +1,5 @@
+// Throws if imported on the client
+import '$app/server';
 import type { Component } from 'svelte';
 import { render } from 'svelte/server';
 import juice from 'juice';

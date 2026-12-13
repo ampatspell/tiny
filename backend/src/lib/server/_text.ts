@@ -1,3 +1,5 @@
+// Throws if imported on the client
+import '$app/server';
 import dedent from 'dedent';
 
 /**

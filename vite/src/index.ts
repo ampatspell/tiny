@@ -9,6 +9,7 @@ import { assertSvelteOptions } from './asserts.js';
 import { injectEmailCss, notifyEmailsChanged } from './emails.js';
 import { loadVirtualModule, resolveVirtualModule } from './modules/index.js';
 import { getVirtualFile, resolveVirtualFile } from './routes.js';
+import { isServerOnly, SERVER_ONLY_MESSAGE } from './server-only.js';
 import { watchFiles } from './watch.js';
 
 export type { TinyOptions } from './options.js';
@@ -63,6 +64,9 @@ export const tiny = (userOptions: TinyOptions = {}): PluginOption[] => {
     },
 
     load(id) {
+      if (this.environment.config.consumer === 'client' && isServerOnly(id, root)) {
+        this.error(SERVER_ONLY_MESSAGE);
+      }
       // Only the bare file; `?svelte&type=style` etc. are handled by vite-plugin-svelte.
       return loadVirtualModule(id, options) ?? getVirtualFile(id);
     },

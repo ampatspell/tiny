@@ -7,6 +7,7 @@
  * - `virtual:tiny/validate`, who may see which pages: a module of its own, as it imports the backend's;
  * - `virtual:tiny/migrations`, the app's migrations;
  * - `virtual:tiny/emails`, the app's emails;
+ * - `virtual:tiny/server`, the app's server-only module;
  * - `virtual:tiny/logging`, what the server logs.
  */
 import { backendModule } from './backend.js';
@@ -16,6 +17,7 @@ import { loggingModule } from './logging.js';
 import { migrationsModule } from './migrations.js';
 import { resourcesModule } from './resources.js';
 import { rolesModule } from './roles.js';
+import { serverModule } from './server.js';
 import { thumbnailsModule } from './thumbnails.js';
 import { validateModule } from './validate.js';
 import type { ResolvedOptions } from '../options.js';
@@ -28,6 +30,7 @@ const modules = [
   validateModule,
   migrationsModule,
   emailsModule,
+  serverModule,
   loggingModule,
 ];
 

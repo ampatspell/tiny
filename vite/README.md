@@ -52,6 +52,8 @@ For the virtual modules' types, add to `src/app.d.ts`:
 - **Email components.** Every `.svelte` file in `src/tiny/emails` is compiled with `css="injected"`, so the server's
   `render()` gives its styles in `head`, for `renderEmail` to inline. They are only loaded on the server, so in dev an
   edit to them, or to `src/tiny/emails.ts`, sends the browser `tiny:emails`, and the backend refreshes its queries.
+- **Server-only module.** `src/tiny/server.ts`, and `virtual:tiny/server`, which exports it, fail to load in the
+  browser, in dev and in the build: they are for server code, and may hold secrets.
 - **Vite config.** `@ampatspell/tiny` is compiled by the app's Vite (`ssr.noExternal`, excluded from `optimizeDeps`), as
   it ships uncompiled `.svelte`. `@ampatspell/tiny-server` stays external in SSR, as better-sqlite3's native binding can't be
   bundled. The backend's real directory is added to `server.fs.allow`, for when it is linked from a workspace.
@@ -77,6 +79,7 @@ The backend imports these. Most are generated from the app's `src/tiny/` directo
 | `virtual:tiny/thumbnails` | `src/tiny/thumbnails.ts`   | The thumbnails made, and which previews a file |
 | `virtual:tiny/migrations` | `src/tiny/migrations/*.ts` | The app's migrations                           |
 | `virtual:tiny/emails`     | `src/tiny/emails.ts`       | The app's emails, by name                      |
+| `virtual:tiny/server`     | `src/tiny/server.ts`       | The app's server-only module, all its exports  |
 | `virtual:tiny/logging`    | `tiny({ logging })`        | What the server logs                           |
 
 Each is a module of its own: the app's resources and `validate.ts` import the backend's modules, so a module those

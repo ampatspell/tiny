@@ -15,6 +15,8 @@ declare global {
      *     roles: typeof import('./roles').default;
      *     // `Emails`: these emails, with their props
      *     emails: typeof import('./emails').default;
+     *     // `Server`: this module's exports
+     *     server: typeof import('./server');
      *   }
      */
     // eslint-disable-next-line @typescript-eslint/no-empty-object-type
@@ -27,6 +29,9 @@ declare global {
 
     /** The app's emails by name, each a component and sample props for it; any until they are registered. */
     export type Emails = Register extends { emails: infer E } ? E : Record<string, import('./emails').EmailDefinition>;
+
+    /** The app's `src/tiny/server.ts`, all its exports; any until it is registered. */
+    export type Server = Register extends { server: infer S } ? S : Record<string, Any>;
 
     /** A user's role: the default ones (`visitor`, `admin`) and the app's. */
     export type Role = Register extends { roles: { roles: readonly (infer R extends string)[] } }

@@ -58,6 +58,9 @@ export { arrayChanges, handleArrayChanges, type ArrayChange, type ArrayChangesHa
 /** The app's emails, and how to render one to a subject, an HTML body with its CSS inlined, and a plain-text body. */
 export { emails, renderEmail, type RenderedEmail } from './emails';
 
+/** The app's `src/tiny/server.ts`, all its exports: what its server code shares, such as clients with secrets. */
+export { server } from './_server';
+
 /** Kysely's types for an app's queries, e.g. a `where` callback: `(eb: ExpressionBuilder<DB, 'table'>) => OperandExpression<SqlBool>`. */
 export type { ExpressionBuilder, OperandExpression, SqlBool } from '@ampatspell/tiny-server';
 

@@ -84,6 +84,7 @@ An app describes itself to the backend in `src/tiny/`, through these helpers:
 | `roles.ts`      | `defineRoles()` from `@ampatspell/tiny/roles`                | Roles besides `visitor` and `admin`    |
 | `validate.ts`   | `defineValidate()` from `@ampatspell/tiny/validate`          | Who may see which pages                |
 | `thumbnails.ts` | `defineThumbnails()` from `@ampatspell/tiny/thumbnails`      | Thumbnails made of each uploaded image |
+| `server.ts`     | None: a plain module                                         | What the app's server code shares      |
 
 The [playground](../playground/src/tiny) has an example of each.
 
@@ -226,11 +227,33 @@ export default defineResources(() => ({
 }));
 ```
 
+### Server module
+
+`src/tiny/server.ts` is a plain module, for what the app's server code shares, such as an API client with its key.
+`server` from `@ampatspell/tiny/server` is all its exports, typed with them once `src/tiny/tiny.d.ts` registers it,
+or `{}` if the app has none. Only server code may import it: the Vite plugin fails the load if the browser's code
+does, so it may hold secrets.
+
+```ts
+// src/tiny/server.ts
+import { env } from '$env/dynamic/private';
+import { Resend } from 'resend';
+
+export const resend = new Resend(env.RESEND_API_KEY);
+```
+
+```ts
+import { server } from '@ampatspell/tiny/server';
+
+await server.resend.emails.send({ … });
+```
+
 ### Types
 
 `tiny generate bootstrap` copies the app's `src/tiny/tiny.d.ts`, which fills in `Tiny.Register` with the app's tables, roles,
-thumbnails and emails. From it, `getDatabase()` is typed with the app's tables, `Tiny.Role` lists its roles,
-`Tiny.Thumbnail` its thumbnails and `Tiny.Emails` its emails, with their props.
+thumbnails, emails and server module. From it, `getDatabase()` is typed with the app's tables, `Tiny.Role` lists its
+roles, `Tiny.Thumbnail` its thumbnails, `Tiny.Emails` its emails, with their props, and `Tiny.Server` its server
+module's exports.
 
 The server's tables' types are re-exported as `@ampatspell/tiny/database`.
 

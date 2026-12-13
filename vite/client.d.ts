@@ -72,6 +72,11 @@ declare module 'virtual:tiny/emails' {
   export const emails: Record<string, unknown>;
 }
 
+declare module 'virtual:tiny/server' {
+  /** The app's `<dir>/server.ts`, all its exports, or none. For the server only. Typed by the backend. */
+  export const server: Record<string, unknown>;
+}
+
 declare module 'virtual:tiny/logging' {
   /** What the server logs as it happens: `tiny({ logging })`. */
   export const logging: boolean | { database?: boolean; files?: boolean };

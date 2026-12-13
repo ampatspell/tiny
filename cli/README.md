@@ -72,6 +72,7 @@ Adds tiny's defaults, in order. It adds what the app doesn't have yet, so it's s
 - `package.json`: the `#tiny/*` import of `src/tiny`;
 - `.gitignore`: `.tiny`, if the app has a `.gitignore`;
 - `src/tiny/thumbnails.ts`, `roles.ts` and `validate.ts`, and `tiny.d.ts`, which registers them with the backend;
+- `src/tiny/server.ts`, empty: what the app's server code shares, which the browser can't load;
 - `src/tiny/emails.ts`, with a welcome email, and the emails' `layout.svelte`;
 - `src/lib/global.scss` and `src/routes/+layout.svelte`: the reset, those styles and fonts;
 - `README.md`: about tiny in the app, titled with the app's name from `package.json`.

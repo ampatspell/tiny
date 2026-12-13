@@ -15,6 +15,8 @@ This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database
 - `emails.ts`: the app's emails by name (`defineEmails()`), each with demo props, for `emails` and `renderEmail()` from
   `@ampatspell/tiny/server`
 - `emails/`: those emails, a Svelte component each, and the layout they share
+- `server.ts`: what the app's server code shares, such as an API client with its key, as `server` from
+  `@ampatspell/tiny/server`; the browser can't load it
 - `tiny.d.ts`: registers these with the backend (copied by bootstrap; don't edit)
 
 The database and files are in `.tiny`, kept out of git: `npx tiny generate bootstrap` adds it to `.gitignore`.
