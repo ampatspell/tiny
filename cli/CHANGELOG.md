@@ -1,5 +1,43 @@
 # @ampatspell/tiny-cli
 
+## 0.32.0
+
+### Minor Changes
+
+- 5d8d36e: `tiny generate emails` registers the backend's emails resource, `emails: emails()`, in `src/tiny/resources.ts`.
+- 4d5c0de: Emails from Svelte components: `renderEmail(component, props)` from `@ampatspell/tiny/server` renders one to its subject
+  (its `<title>`), its HTML with the CSS inlined and its custom properties resolved, and its plain text; `emails` has the
+  app's, by name, from `defineEmails()` in `src/tiny/emails.ts`: each its component and `sample`, demo props checked
+  against its own, typed once registered (`Tiny.Emails`). Tiny's Vite plugin compiles the components in `src/tiny/emails`
+  with `css="injected"`, for their styles to be inlined. `tiny generate bootstrap` adds `vitePreprocess()` to the Vite
+  config, which compiles their SCSS, and adds `src/tiny/emails.ts`, a welcome email and their layout, which declares the
+  emails' colors and fonts.
+- e3d7b45: `tiny generate email <name>` adds an email: `src/tiny/emails/<name>.svelte`, in the emails' layout, defined in
+  `src/tiny/emails.ts` with a sample.
+- 962e5b2: `tiny generate` adds everything `tiny scaffolds` did, and `tiny scaffolds` is gone: `tiny generate bootstrap`,
+  `docker`, `message`, `galleries`, `users` and `emails`, beside `migration`, `email`, `single`, `list` and `daily`. One
+  that takes a name asks for it if it isn't given; the others ask nothing but before overwriting a file.
+
+  Its templates ship with the CLI, in `cli/templates`, in place of the playground's files loaded from GitHub: it works
+  offline, and adds what its version knows. The app's files are parsed with `@sveltejs/sv-utils` (in place of ts-morph)
+  and edited as text where it says, so they keep their formatting. The playground's `src/scaffold.json` and
+  `src/generate.json` are gone, with its `single` and `list` resources and
+  `templates`: a CLI from before this release can't scaffold or generate from GitHub any more.
+
+- b81eb97: `defineResources` and `defineEmails` take a callback that returns an object of resources or emails, each named by its
+  key, in place of builders handed to it and an array. `list` and `single` are imported from
+  `@ampatspell/tiny/resources/define`, `email` from `@ampatspell/tiny/emails`, and take no name:
+
+  - `defineResources(({ list }) => [list('galleries', { … })])` becomes `defineResources(() => ({ galleries: list({ … }) }))`;
+  - `defineEmails(({ email }) => [email('welcome', { … })])` becomes `defineEmails(() => ({ welcome: email({ … }) }))`.
+
+  `tiny generate` adds its entries to the object, importing `list`, `single` or `email` beside
+  `defineResources` or `defineEmails`.
+
+### Patch Changes
+
+- @ampatspell/tiny-server@0.32.0
+
 ## 0.31.0
 
 ### Minor Changes

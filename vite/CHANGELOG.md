@@ -1,5 +1,22 @@
 # @ampatspell/tiny-vite
 
+## 0.32.0
+
+### Minor Changes
+
+- 1a978af: An emails resource: `emails()` from `@ampatspell/tiny/resources/defined/emails/emails`, added to the app's
+  `defineResources` (`emails: emails()`), lists the app's emails in the admin, each rendered with its `sample`. It takes a
+  resource's options. In dev, an edit to an email or
+  to `src/tiny/emails.ts` refreshes the browser's queries: tiny's Vite plugin sends `tiny:emails`, as the emails are only
+  loaded on the server.
+- 4d5c0de: Emails from Svelte components: `renderEmail(component, props)` from `@ampatspell/tiny/server` renders one to its subject
+  (its `<title>`), its HTML with the CSS inlined and its custom properties resolved, and its plain text; `emails` has the
+  app's, by name, from `defineEmails()` in `src/tiny/emails.ts`: each its component and `sample`, demo props checked
+  against its own, typed once registered (`Tiny.Emails`). Tiny's Vite plugin compiles the components in `src/tiny/emails`
+  with `css="injected"`, for their styles to be inlined. `tiny generate bootstrap` adds `vitePreprocess()` to the Vite
+  config, which compiles their SCSS, and adds `src/tiny/emails.ts`, a welcome email and their layout, which declares the
+  emails' colors and fonts.
+
 ## 0.31.0
 
 ### Minor Changes

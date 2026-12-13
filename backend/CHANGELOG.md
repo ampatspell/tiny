@@ -1,5 +1,53 @@
 # @ampatspell/tiny
 
+## 0.32.0
+
+### Minor Changes
+
+- 1a978af: An emails resource: `emails()` from `@ampatspell/tiny/resources/defined/emails/emails`, added to the app's
+  `defineResources` (`emails: emails()`), lists the app's emails in the admin, each rendered with its `sample`. It takes a
+  resource's options. In dev, an edit to an email or
+  to `src/tiny/emails.ts` refreshes the browser's queries: tiny's Vite plugin sends `tiny:emails`, as the emails are only
+  loaded on the server.
+- 4d5c0de: Emails from Svelte components: `renderEmail(component, props)` from `@ampatspell/tiny/server` renders one to its subject
+  (its `<title>`), its HTML with the CSS inlined and its custom properties resolved, and its plain text; `emails` has the
+  app's, by name, from `defineEmails()` in `src/tiny/emails.ts`: each its component and `sample`, demo props checked
+  against its own, typed once registered (`Tiny.Emails`). Tiny's Vite plugin compiles the components in `src/tiny/emails`
+  with `css="injected"`, for their styles to be inlined. `tiny generate bootstrap` adds `vitePreprocess()` to the Vite
+  config, which compiles their SCSS, and adds `src/tiny/emails.ts`, a welcome email and their layout, which declares the
+  emails' colors and fonts.
+- 962e5b2: `tiny generate` adds everything `tiny scaffolds` did, and `tiny scaffolds` is gone: `tiny generate bootstrap`,
+  `docker`, `message`, `galleries`, `users` and `emails`, beside `migration`, `email`, `single`, `list` and `daily`. One
+  that takes a name asks for it if it isn't given; the others ask nothing but before overwriting a file.
+
+  Its templates ship with the CLI, in `cli/templates`, in place of the playground's files loaded from GitHub: it works
+  offline, and adds what its version knows. The app's files are parsed with `@sveltejs/sv-utils` (in place of ts-morph)
+  and edited as text where it says, so they keep their formatting. The playground's `src/scaffold.json` and
+  `src/generate.json` are gone, with its `single` and `list` resources and
+  `templates`: a CLI from before this release can't scaffold or generate from GitHub any more.
+
+- b81eb97: `defineResources` and `defineEmails` take a callback that returns an object of resources or emails, each named by its
+  key, in place of builders handed to it and an array. `list` and `single` are imported from
+  `@ampatspell/tiny/resources/define`, `email` from `@ampatspell/tiny/emails`, and take no name:
+
+  - `defineResources(({ list }) => [list('galleries', { … })])` becomes `defineResources(() => ({ galleries: list({ … }) }))`;
+  - `defineEmails(({ email }) => [email('welcome', { … })])` becomes `defineEmails(() => ({ welcome: email({ … }) }))`.
+
+  `tiny generate` adds its entries to the object, importing `list`, `single` or `email` beside
+  `defineResources` or `defineEmails`.
+
+### Patch Changes
+
+- Updated dependencies [1a978af]
+- Updated dependencies [5d8d36e]
+- Updated dependencies [4d5c0de]
+- Updated dependencies [e3d7b45]
+- Updated dependencies [962e5b2]
+- Updated dependencies [b81eb97]
+  - @ampatspell/tiny-vite@0.32.0
+  - @ampatspell/tiny-cli@0.32.0
+  - @ampatspell/tiny-server@0.32.0
+
 ## 0.31.0
 
 ### Minor Changes
