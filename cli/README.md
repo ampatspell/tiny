@@ -26,6 +26,7 @@ In this repository, run it in the playground with `npm run tiny -w playground`.
 | Command                            | What it does                                                 |
 | ---------------------------------- | ------------------------------------------------------------ |
 | `generate migration [description]` | Add a migration                                              |
+| `generate email [name]`            | Add an email                                                 |
 | `generate single [name]`           | Add a single resource                                        |
 | `generate list [name]`             | Add a list resource                                          |
 | `generate daily [name]`            | Add a daily resource: a photo a day, with its public page    |
@@ -37,7 +38,7 @@ In this repository, run it in the playground with `npm run tiny -w playground`.
 
 ### generate
 
-Adds a migration or a resource to the app. `migration` is the CLI's own; the resources are listed in
+Adds a migration, an email or a resource to the app. `migration` and `email` are the CLI's own; the resources are listed in
 [playground/src/generate.json](../playground/src/generate.json), loaded from tiny's GitHub repository when they're asked for
 (the menu, `--help`, or one named), so a new one reaches every CLI that can read it once it's on `main`. Each, by the
 name of the playground's resource it's made from, has:
@@ -51,13 +52,21 @@ name of the playground's resource it's made from, has:
   `page.svelte`, in `src/tiny/resources/<name>/`; its frontend's files, renamed as its own; and the thumbnails it uses.
 
 One this CLI can't read, such as one of a kind a later CLI added, is skipped with a warning. Offline, only
-`migration` is offered. Its commands:
+`migration` and `email` are offered. Its commands:
 
 #### generate migration
 
 Adds `src/tiny/migrations/<timestamp>_<description>.ts` (UTC, `YYYYMMDDHHMMSS`), asking for the description if it isn't
 given. The new migration's `up` throws until you write it: a dev server runs new migrations as they appear, and an
 empty one would be recorded as done.
+
+#### generate email
+
+Adds an email, named as given or asked for: lower case letters and digits, such as `invite`. Writes
+`src/tiny/emails/<name>.svelte`, a greeting in the emails' `layout.svelte` with a `name` prop, and defines it in
+`src/tiny/emails.ts`, `email('<name>', { component, sample: { name: 'Zeeba' } })`, creating it if the app has none.
+Write its subject, content and props from there. It warns if the app has no `layout.svelte`, which
+`tiny scaffolds bootstrap` copies.
 
 #### generate single
 

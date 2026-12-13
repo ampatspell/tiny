@@ -1,6 +1,7 @@
 import { MIGRATIONS_DIR, RESOURCES_FILE, TINY_DIR } from '../../paths.js';
 import { run, text } from '../../utils.js';
 import type { Command, Group } from '../index.js';
+import { email } from './email.js';
 import { migration } from './migration.js';
 import { generateResource } from './resource.js';
 import { loadGenerators, type Generator } from './schema.js';
@@ -14,6 +15,14 @@ const commands: Record<string, Command> = {
       'Adds src/tiny/migrations/<timestamp>_<description>.ts. Asks for the description if not given.\n' +
       'Its `up` throws until written, so an empty migration is never recorded as run.',
     run: migration,
+  },
+  email: {
+    hint: 'add an email',
+    args: '[name]',
+    description:
+      "Adds src/tiny/emails/<name>.svelte, in the emails' layout, and defines it in src/tiny/emails.ts, with a\n" +
+      'sample. Asks for the name (a-z, 0-9) if not given.',
+    run: email,
   },
 };
 
@@ -68,11 +77,11 @@ const load = async () => {
   );
 };
 
-/** `tiny generate <command>`: adds a migration or a resource to the app. */
+/** `tiny generate <command>`: adds a migration, an email or a resource to the app. */
 export const generate: Group = {
-  hint: 'add a migration or a resource',
+  hint: 'add a migration, an email or a resource',
   description:
-    'Adds a migration or a resource to the app. Without a command, pick one from a menu.\n' +
+    'Adds a migration, an email or a resource to the app. Without a command, pick one from a menu.\n' +
     `The resources are listed in the playground's generate.json, loaded from GitHub.`,
   commands,
   load,
