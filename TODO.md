@@ -1,6 +1,3 @@
-- [ ] Review send-test, sent, header code
-- [ ] Hooks for emails
-- [x] Sending emails (https://resend.com/)
 - [ ] Background jobs
 - [ ] Direct backup support to s3-compat targets
 - [ ] Compare with blank svelte project
@@ -18,3 +15,6 @@
 - [x] dockerfile in scaffold
 - [x] Update scaffolds. Models
 - [x] Item as optional title, description object
+- [x] Review send-test, sent, header code
+- [x] Hooks for emails
+- [x] Sending emails (https://resend.com/)
