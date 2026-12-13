@@ -1,5 +1,18 @@
 # @ampatspell/tiny
 
+## 0.34.0
+
+### Minor Changes
+
+- 2fd3661: An editor's `accessories` is an array of components, rendered in order before Save: `readonly accessories = [SendTest]`.
+- 35227a0: The emails screen's send-test button is disabled while a test is sending, and reads "Send a test email to …".
+
+### Patch Changes
+
+- @ampatspell/tiny-cli@0.34.0
+  - @ampatspell/tiny-server@0.34.0
+  - @ampatspell/tiny-vite@0.34.0
+
 ## 0.33.0
 
 ### Minor Changes
