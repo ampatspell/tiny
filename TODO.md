@@ -1,5 +1,5 @@
+- [ ] Sending emails (https://resend.com/)
 - [ ] Background jobs
-- [ ] Sending emails
 - [ ] Direct backup support to s3-compat targets
 - [ ] Compare with blank svelte project
 - [ ] Figure out what claude did with sidebars, pins
