@@ -4,6 +4,9 @@ services:
     pull_policy: build
     environment:
       BODY_SIZE_LIMIT: 100M
+      # What src/tiny/server.ts sends emails with: from the shell, or the .env beside this file
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
     volumes:
       - tiny:/app/.tiny
     restart: unless-stopped
