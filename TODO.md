@@ -1,12 +1,13 @@
-- [x] Fix `useEvents().on('user-did-sign-up', …`
-- [ ] useBusy use
+- [ ] Markdown preview in frontend
 - [ ] Markdown css in backend
 - [ ] Public routes for galleries
 - [ ] Preview as tabs. If resource has markdown or whatnot, have an option to render that
 - [ ] Background jobs
 - [ ] Direct backup support to s3-compat targets
+- [ ] useBusy use
 - [ ] Compare with blank svelte project
 - [ ] Figure out what claude did with sidebars, pins
+- [x] Fix `useEvents().on('user-did-sign-up', …`
 - [x] SSE for broadcast, users, roles
 - [x] Markdown with inlined components
 - [x] Daily generator
