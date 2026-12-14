@@ -6,7 +6,7 @@ import { ValueField, ValueFieldDefinition, type ValueFieldDefinitionOptions } fr
 
 type T = string;
 
-/** How a textarea's text is written: `plain`, shown as it is, or `markdown`, which its editor can preview and format. */
+/** How a string field's text is written: `plain`, as it is, or `markdown`, which its editor previews and formats. */
 export type StringFormat = 'plain' | 'markdown';
 
 export class StringField extends ValueField<T, T, StringFieldDefinition> {
@@ -48,21 +48,21 @@ export type StringFieldDefinitionOptions = ValueFieldDefinitionOptions<T, String
   autofocus?: boolean;
 } & (
     | {
-        /** The input: a line of `text` (the default) or a `password`. */
-        type?: 'text' | 'password';
-        format?: never;
-      }
-    | {
-        /** A `textarea`, for text of more than one line. */
-        type: 'textarea';
+        /** The input: a line of `text` (the default), or a `textarea`, for text of more than one line. */
+        type?: 'text' | 'textarea';
         /** How its text is written: `plain`, the default, or `markdown`. */
         format?: StringFormat;
+      }
+    | {
+        /** A `password`, which takes no `format`. */
+        type: 'password';
+        format?: never;
       }
   );
 
 export class StringFieldDefinition extends ValueFieldDefinition<T, StringField, StringFieldDefinitionOptions> {
   readonly type = $derived(this.opts.type);
-  readonly format = $derived(this.opts.type === 'textarea' ? (this.opts.format ?? 'plain') : 'plain');
+  readonly format = $derived(this.opts.type === 'password' ? 'plain' : (this.opts.format ?? 'plain'));
   readonly rows = $derived(this.opts.rows ?? 6);
   readonly autofocus = $derived(this.opts.autofocus ?? false);
   readonly autocomplete = $derived(this.opts.autocomplete);

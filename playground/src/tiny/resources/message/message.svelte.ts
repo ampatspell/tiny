@@ -32,6 +32,7 @@ export class MessageEdit extends ResourceEditor<Message, MessageValues> {
 
   readonly fields = this.define(({ string, file }) => ({
     label: string('label', {
+      format: 'markdown',
       didUpdate: ({ after }) => {
         useEvents().emit('did-update-field', { key: 'message:label', value: after });
       },

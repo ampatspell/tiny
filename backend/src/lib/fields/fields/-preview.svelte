@@ -5,7 +5,8 @@
   let { field }: { field: StringField } = $props();
 
   let source = $derived(field.value);
-  let rows = $derived(field.rows);
+  // A line of text previews as one line; a textarea as tall as its rows
+  let rows = $derived(field.type === 'textarea' ? field.rows : 1);
 </script>
 
 <div class="preview" style:--rows={rows}>

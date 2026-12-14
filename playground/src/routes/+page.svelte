@@ -3,6 +3,7 @@
   import { url } from '@ampatspell/tiny/utils/style';
   import { getMessage } from '#tiny/resources/message/message.remote.js';
   import { useEvent } from '@ampatspell/tiny/events/events.svelte';
+  import Markdown from '@ampatspell/tiny/markdown/markdown.svelte';
 
   let message = $derived(await getMessage());
   let label = $derived(message.label);
@@ -21,7 +22,9 @@
 </svelte:head>
 
 <div class="page" style:--background={background}>
-  <div class="label">{label}</div>
+  <div class="label">
+    <Markdown source={label} />
+  </div>
 </div>
 
 <style lang="scss">

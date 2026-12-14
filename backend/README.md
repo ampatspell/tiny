@@ -159,10 +159,10 @@ protected readonly effect = () => {
 An editor's `accessories`, an array of components each given `{ editor }` as its `component` is, adds buttons to its
 screen's header, in order, before Save.
 
-A `string` field is a line of text, or with `type: 'textarea'`, text of more than one line. A textarea's `format` is
-how its text is written: `plain`, the default, or `markdown`, whose header has a Format button, which formats it as
+A `string` field is a line of text, or with `type: 'textarea'`, text of more than one line. Its `format` is how its
+text is written: `plain`, the default, or `markdown`, whose header has a Format button, which formats it as
 `formatMarkdown` does, and a Preview, which renders it with the app's [markdown](#markdown) components in place of the
-textarea until Edit. Only a textarea takes a `format`.
+input until Edit. A `password` takes no `format`.
 
 ```ts
 readonly fields = this.define(({ string }) => ({
