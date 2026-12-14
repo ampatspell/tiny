@@ -7,7 +7,7 @@
 
 Server-pushed events over SSE. The server's `events` sends to a user (`send`), a role (`sendToRole`) or everyone
 (`broadcast`); the backend serves them at `/_public/events`, as `getEvents()` from `@ampatspell/tiny/server`, and
-`onEvent()` from `@ampatspell/tiny/events/events.svelte` listens. One tab per browser connects and passes events on to
+`useEvent()` from `@ampatspell/tiny/events/events.svelte` listens. One tab per browser connects and passes events on to
 the others. A user changed or deleted gets `user-did-change` and refreshes who is signed in; an editor's save
 broadcasts `did-save`, so other devices refresh too; admins get `user-did-sign-up`, for the app to listen for: the `users`
 template refreshes its list on it. The app's `src/tiny/events.ts`

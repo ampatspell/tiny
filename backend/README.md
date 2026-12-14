@@ -143,13 +143,16 @@ adds it at once instead, without `defaults`, then opens its screen; the button f
 `isHidden`. Without `defaults` or `add`, items can't be added.
 
 An editor's or a list's `effect`, if it has one, runs in an `$effect` for as long as the editor or list lives: again
-when what it reads changes, its returned function, if any, cleaning up. Such as a list listening for an event:
+when what it reads changes, its returned function, if any, cleaning up. Such as a list refreshing its items each minute:
 
 ```ts
 protected readonly effect = () => {
-  return useEvent('user-did-sign-up', () => {
+  const interval = setInterval(() => {
     void getUserList().refresh();
-  });
+  }, 60_000);
+  return () => {
+    clearInterval(interval);
+  };
 };
 ```
 
@@ -421,15 +424,15 @@ getEvents().sendToRole('admin', 'order-paid', { id }); // to everyone with that 
 getEvents().broadcast('order-paid', { id }); // to everyone connected
 ```
 
-Outside a request, such as in a background job, `(await createTiny()).events`. A component listens with `onEvent()`
-from `@ampatspell/tiny/events/events.svelte`, until it is destroyed; `useEvent(type, listener)`, from the same module,
-listens anywhere, such as at a module's top level, and returns a function that stops listening:
+Outside a request, such as in a background job, `(await createTiny()).events`. A component listens with `useEvent()`
+from `@ampatspell/tiny/events/events.svelte`, in an `$effect` of its own, until it is destroyed; so does a resource
+list's or editor's `effect`, until the list or editor is gone:
 
 ```svelte
 <script lang="ts">
-  import { onEvent } from '@ampatspell/tiny/events/events.svelte';
+  import { useEvent } from '@ampatspell/tiny/events/events.svelte';
 
-  onEvent('order-paid', ({ id }) => {
+  useEvent('order-paid', ({ id }) => {
     // …
   });
 </script>

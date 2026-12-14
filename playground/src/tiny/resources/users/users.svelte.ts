@@ -36,7 +36,7 @@ export class UsersList extends ResourceList<User, User> {
 
   // Someone signed up themselves: the list shows them (only admins are sent it)
   protected readonly effect = () => {
-    return useEvent('user-did-sign-up', () => {
+    useEvent('user-did-sign-up', () => {
       void getUserList().refresh();
     });
   };

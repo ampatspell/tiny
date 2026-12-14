@@ -102,8 +102,8 @@ export class Events {
   };
 
   /**
-   * Calls `listener` with each event of `type`'s data, in every tab. Returns a function that stops calling it. In a
-   * component, `onEvent` stops when it is destroyed.
+   * Calls `listener` with each event of `type`'s data, in every tab. Returns a function that stops calling it.
+   * `useEvent` stops by itself, with the component or effect it is called in.
    */
   readonly on = <K extends EventType>(type: K, listener: (data: Tiny.Events[K]) => void) => {
     if (!browser) {
@@ -228,17 +228,12 @@ export const setEvents = (_opts: OptionsInput<SetEventsOptions>) => {
 };
 
 /**
- * Calls `listener` with each event of `type`'s data, anywhere, such as at a module's top level: `useEvents().on()`.
- * Returns a function that stops calling it. In a component, `onEvent` stops when it is destroyed.
+ * Calls `listener` with each event of `type`'s data, in an `$effect`: until the component it is called in is destroyed,
+ * or the effect, such as a resource list's `effect`, it is called in. Anywhere else, `useEvents().on()`.
  */
 export const useEvent = <K extends EventType>(type: K, listener: (data: Tiny.Events[K]) => void) => {
-  return useEvents().on(type, listener);
-};
-
-/** Calls `listener` with each event of `type`'s data, until the component is destroyed. */
-export const onEvent = <K extends EventType>(type: K, listener: (data: Tiny.Events[K]) => void) => {
   $effect(() => {
-    return useEvent(type, listener);
+    return useEvents().on(type, listener);
   });
 };
 

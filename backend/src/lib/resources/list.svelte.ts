@@ -46,12 +46,15 @@ export abstract class ResourceList<
 
   /**
    * Runs while the list is in the sidebar, in an `$effect`: again when what it reads changes, and what it returns, if
-   * anything, cleans up before it runs again and once the list is gone. Such as listening for an event:
+   * anything, cleans up before it runs again and once the list is gone. Such as refreshing its items each minute:
    *
    *   protected readonly effect = () => {
-   *     return useEvent('user-did-sign-up', () => {
+   *     const interval = setInterval(() => {
    *       void getUserList().refresh();
-   *     });
+   *     }, 60_000);
+   *     return () => {
+   *       clearInterval(interval);
+   *     };
    *   };
    */
   declare protected readonly effect?: () => void | (() => void);
