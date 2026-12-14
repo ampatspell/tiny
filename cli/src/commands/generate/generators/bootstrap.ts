@@ -21,9 +21,10 @@ export const bootstrap: Generator = {
     '  imports       the #tiny/* import of src/tiny in package.json',
     "  gitignore     the app's data (.tiny) in .gitignore",
     '  files         src/tiny: thumbnails.ts, roles.ts, events.ts, validate.ts, server.ts, tiny.d.ts, emails.ts and',
-    '                the emails, markdown.ts and its Note;',
+    '                the emails, markdown.ts and its Goose;',
     '                src/env.ts, the environment variables server.ts sends emails with;',
-    '                the root layout and global.scss; README.md, named after the app (asks before overwriting one)',
+    '                the root layout, global.scss and markdown.scss; README.md, named after the app (asks before',
+    '                overwriting one)',
     "  types         runs the migrations, and writes the app's tables' types",
   ].join('\n'),
   run: async ({ workspace }) => {

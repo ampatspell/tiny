@@ -1,6 +1,7 @@
 <script lang="ts">
   import '@ampatspell/tiny/reset.scss';
   import '#lib/global.scss';
+  import '#lib/markdown.scss';
   import Fonts from '@ampatspell/tiny/fonts.svelte';
   import type { Snippet } from 'svelte';
 
