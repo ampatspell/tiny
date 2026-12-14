@@ -79,15 +79,16 @@ export const getGalleries = query(async () => {
 
 An app describes itself to the backend in `src/tiny/`, through these helpers:
 
-| File            | Helper                                                       | What it defines                        |
-| --------------- | ------------------------------------------------------------ | -------------------------------------- |
-| `resources.ts`  | `defineResources()` from `@ampatspell/tiny/resources/define` | What the admin edits                   |
-| `roles.ts`      | `defineRoles()` from `@ampatspell/tiny/roles`                | Roles besides `visitor` and `admin`    |
-| `events.ts`     | `defineEvents()` from `@ampatspell/tiny/events/define`       | Events the server pushes, and to whom  |
-| `validate.ts`   | `defineValidate()` from `@ampatspell/tiny/validate`          | Who may see which pages                |
-| `thumbnails.ts` | `defineThumbnails()` from `@ampatspell/tiny/thumbnails`      | Thumbnails made of each uploaded image |
-| `markdown.ts`   | `defineMarkdown()` from `@ampatspell/tiny/markdown/define`   | Components markdown can use            |
-| `server.ts`     | None: a plain module                                         | What the app's server code shares      |
+| File               | Helper                                                       | What it defines                                    |
+| ------------------ | ------------------------------------------------------------ | -------------------------------------------------- |
+| `resources.ts`     | `defineResources()` from `@ampatspell/tiny/resources/define` | What the admin edits                               |
+| `roles.ts`         | `defineRoles()` from `@ampatspell/tiny/roles`                | Roles besides `visitor` and `admin`                |
+| `events.ts`        | `defineEvents()` from `@ampatspell/tiny/events/define`       | Events the server pushes, and to whom              |
+| `validate.ts`      | `defineValidate()` from `@ampatspell/tiny/validate`          | Who may see which pages                            |
+| `thumbnails.ts`    | `defineThumbnails()` from `@ampatspell/tiny/thumbnails`      | Thumbnails made of each uploaded image             |
+| `markdown.ts`      | `defineMarkdown()` from `@ampatspell/tiny/markdown/define`   | Components markdown can use                        |
+| `server.ts`        | None: a plain module                                         | What the app's server code shares                  |
+| `dashboard.svelte` | None: a component                                            | The admin's dashboard, in place of its placeholder |
 
 The [playground](../playground/src/tiny) has an example of each.
 

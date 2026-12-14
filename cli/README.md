@@ -116,8 +116,8 @@ entry in `src/tiny/resources.ts`, `<name>: single({ â€¦ })` or `<name>: list({ â
 beside `defineResources`. `emails` is the backend's own resource, `emails: emails()`, with no files. Each warns of the
 thumbnails it uses that `src/tiny/thumbnails.ts` doesn't define:
 
-- `message`: a single resource, the message, and the index page (`src/routes/+page.svelte`) that renders it over a
-  background photo;
+- `message`: a single resource, the message, the index page (`src/routes/+page.svelte`) that renders it over a
+  background photo, and the admin's dashboard (`src/tiny/dashboard.svelte`) that shows it;
 - `galleries`: a list of photo galleries, each named, with a permalink and its public page,
   `src/routes/galleries/[permalink]/+page.svelte`;
 - `users`: the app's users, their emails and roles;

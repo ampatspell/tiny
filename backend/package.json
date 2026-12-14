@@ -170,6 +170,18 @@
       "types": "./dist/color.svelte.d.ts",
       "svelte": "./dist/color.svelte"
     },
+    "./dashboard/content.svelte": {
+      "types": "./dist/dashboard/content.svelte.d.ts",
+      "svelte": "./dist/dashboard/content.svelte"
+    },
+    "./dashboard/dashboard.svelte": {
+      "types": "./dist/dashboard/dashboard.svelte.d.ts",
+      "svelte": "./dist/dashboard/dashboard.svelte"
+    },
+    "./dashboard/placeholder.svelte": {
+      "types": "./dist/dashboard/placeholder.svelte.d.ts",
+      "svelte": "./dist/dashboard/placeholder.svelte"
+    },
     "./database": {
       "types": "./dist/database.d.ts",
       "default": "./dist/database.js"

@@ -16,7 +16,10 @@ const GENERATORS: Record<string, Generator> = {
   email,
   message: resource('message', {
     hint: 'an index page that renders a message over a background photo',
-    about: ['A single resource, the message, and the index page that renders it over a background photo.'],
+    about: [
+      'A single resource, the message, the index page that renders it over a background photo, and the admin dashboard',
+      'that shows it.',
+    ],
     thumbnails: ['400x400'],
   }),
   galleries: resource('galleries', {

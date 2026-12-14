@@ -33,7 +33,8 @@ It denies the install scripts of better-sqlite3, @parcel/watcher and fsevents in
 binary prebuilt, so npm doesn't warn of them. Then it runs the migrations and writes the database's types.
 
 `npx tiny generate message` adds a resource for the index page: a message over a background photo. It copies its
-files from the CLI's templates, `src/routes/+page.svelte` among them (say yes to replacing `sv create`'s), adds its
+files from the CLI's templates, `src/routes/+page.svelte` among them (say yes to replacing `sv create`'s), and
+`src/tiny/dashboard.svelte`, which shows the message on the admin's dashboard; adds its
 migration, registers it in `src/tiny/resources.ts`, then migrates and writes the types.
 
 From there, add more with `npx tiny generate` (galleries, users, a list or single resource of your own, …), or write

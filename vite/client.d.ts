@@ -88,6 +88,14 @@ declare module 'virtual:tiny/markdown' {
   export const components: Record<string, unknown>;
 }
 
+declare module 'virtual:tiny/dashboard' {
+  /**
+   * The admin's dashboard: the component `<dir>/dashboard.svelte` exports, or `undefined` for the backend's placeholder.
+   * Typed by the backend.
+   */
+  export const dashboard: unknown;
+}
+
 declare module 'virtual:tiny/server' {
   /** The app's `<dir>/server.ts`, all its exports, or none. For the server only. Typed by the backend. */
   export const server: Record<string, unknown>;

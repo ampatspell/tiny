@@ -9,10 +9,12 @@
  * - `virtual:tiny/migrations`, the app's migrations;
  * - `virtual:tiny/emails`, the app's emails;
  * - `virtual:tiny/markdown`, the components markdown can use;
+ * - `virtual:tiny/dashboard`, the admin's dashboard;
  * - `virtual:tiny/server`, the app's server-only module;
  * - `virtual:tiny/logging`, what the server logs.
  */
 import { backendModule } from './backend.js';
+import { dashboardModule } from './dashboard.js';
 import type { VirtualModule } from './define.js';
 import { emailsModule } from './emails.js';
 import { eventsModule } from './events.js';
@@ -36,6 +38,7 @@ const modules = [
   migrationsModule,
   emailsModule,
   markdownModule,
+  dashboardModule,
   serverModule,
   loggingModule,
 ];
