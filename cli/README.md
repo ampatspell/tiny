@@ -71,7 +71,8 @@ Adds tiny's defaults, in order. It adds what the app doesn't have yet, so it's s
   to `false`;
 - `package.json`: the `#tiny/*` import of `src/tiny`;
 - `.gitignore`: `.tiny`, if the app has a `.gitignore`;
-- `src/tiny/thumbnails.ts`, `roles.ts` and `validate.ts`, and `tiny.d.ts`, which registers them with the backend;
+- `src/tiny/thumbnails.ts`, `roles.ts`, `events.ts` and `validate.ts`, and `tiny.d.ts`, which registers them with the
+  backend;
 - `src/tiny/server.ts`: what the app's server code shares, which the browser can't load, with `deliverEmail`, which
   sends emails with Resend (`deliverWithResend()`), or logs them in dev without its keys, and `onSignedUp`, which sends the welcome email;
 - `src/env.ts`: the app's environment variables, `RESEND_API_KEY` and `EMAIL_FROM`, both optional;

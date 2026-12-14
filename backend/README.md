@@ -12,10 +12,10 @@ npm run dev:backend   # from the repository root: standalone, at http://localhos
 
 ## Routes
 
-| Folder                | Served at  | What it is                                                   |
-| --------------------- | ---------- | ------------------------------------------------------------ |
-| `src/routes/_admin/`  | `/_admin`  | The admin UI (`ssr = false`)                                 |
-| `src/routes/_public/` | `/_public` | What anyone may load: uploads (`files`) and their thumbnails |
+| Folder                | Served at  | What it is                                                                         |
+| --------------------- | ---------- | ---------------------------------------------------------------------------------- |
+| `src/routes/_admin/`  | `/_admin`  | The admin UI (`ssr = false`)                                                       |
+| `src/routes/_public/` | `/_public` | What anyone may load: uploads (`files`) and their thumbnails, and `events` (below) |
 
 The root `+layout.svelte`, `+error.svelte` and `+page.ts` (a redirect to `/_admin`) belong to the standalone app only.
 
@@ -29,7 +29,7 @@ Route ids are the same standalone and embedded, so the backend links with plain
 ### Hooks
 
 `createTiny()` opens the database once, runs pending migrations, and resolves to
-`{ handle, handleError, database, files, users, auth }`. An app without its own `src/hooks.server.ts` gets one from the
+`{ handle, handleError, database, files, users, auth, events }`. An app without its own `src/hooks.server.ts` gets one from the
 plugin. An app with its own calls it there:
 
 ```ts
@@ -43,7 +43,7 @@ export const handle = sequence(tiny.handle, myHandle);
 export const handleError = tiny.handleError;
 ```
 
-- `handle` puts the `database`, `files`, `users` and `auth` services on `event.locals`.
+- `handle` puts the `database`, `files`, `users`, `auth` and `events` services on `event.locals`.
 - `handleError` logs unknown errors, and remote functions' invalid arguments, with the request that failed. It doesn't
   log `error()`s or 404s, and leaves the client SvelteKit's defaults.
 
@@ -57,13 +57,14 @@ runs in production.
 
 In a remote function, a `load` or a `+server.ts` handler:
 
-| Function                                           | What it gives                                        |
-| -------------------------------------------------- | ---------------------------------------------------- |
-| `getDatabase()`                                    | The database (Kysely), typed with the app's tables   |
-| `getFiles()`                                       | The files service: `files.attach(rows, 'fileId')`, … |
-| `getUsers()`                                       | The users service                                    |
-| `getAuth()`                                        | The auth service                                     |
-| `assertUser()`, `assertRole(role)`, `assertId(id)` | The signed-in user, or an error                      |
+| Function                                           | What it gives                                         |
+| -------------------------------------------------- | ----------------------------------------------------- |
+| `getDatabase()`                                    | The database (Kysely), typed with the app's tables    |
+| `getFiles()`                                       | The files service: `files.attach(rows, 'fileId')`, …  |
+| `getUsers()`                                       | The users service                                     |
+| `getAuth()`                                        | The auth service                                      |
+| `getEvents()`                                      | The events service: `events.send(userId, type, data)` |
+| `assertUser()`, `assertRole(role)`, `assertId(id)` | The signed-in user, or an error                       |
 
 ```ts
 import { query } from '$app/server';
@@ -82,6 +83,7 @@ An app describes itself to the backend in `src/tiny/`, through these helpers:
 | --------------- | ------------------------------------------------------------ | -------------------------------------- |
 | `resources.ts`  | `defineResources()` from `@ampatspell/tiny/resources/define` | What the admin edits                   |
 | `roles.ts`      | `defineRoles()` from `@ampatspell/tiny/roles`                | Roles besides `visitor` and `admin`    |
+| `events.ts`     | `defineEvents()` from `@ampatspell/tiny/events/define`       | Events the server pushes, and to whom  |
 | `validate.ts`   | `defineValidate()` from `@ampatspell/tiny/validate`          | Who may see which pages                |
 | `thumbnails.ts` | `defineThumbnails()` from `@ampatspell/tiny/thumbnails`      | Thumbnails made of each uploaded image |
 | `markdown.ts`   | `defineMarkdown()` from `@ampatspell/tiny/markdown/define`   | Components markdown can use            |
@@ -377,12 +379,71 @@ export const onSignedUp: OnSignedUp = async ({ user, event }) => {
 };
 ```
 
+### Events
+
+The server pushes events to the app's browsers as Server-Sent Events, from `/_public/events`. `getEvents()` sends
+them:
+
+```ts
+import { getEvents } from '@ampatspell/tiny/server';
+
+getEvents().send(user.id, 'order-paid', { id }); // to each tab of that user
+getEvents().sendToRole('admin', 'order-paid', { id }); // to everyone with that role
+getEvents().broadcast('order-paid', { id }); // to everyone connected
+```
+
+Outside a request, such as in a background job, `(await createTiny()).events`. A component listens with `onEvent()`
+from `@ampatspell/tiny/events/events.svelte`, until it is destroyed; `useEvents().on(type, listener)` returns a
+function that stops listening:
+
+```svelte
+<script lang="ts">
+  import { onEvent } from '@ampatspell/tiny/events/events.svelte';
+
+  onEvent('order-paid', ({ id }) => {
+    // …
+  });
+</script>
+```
+
+The app's events are typed in `src/tiny/events.ts`, which also says who connects: signed-in users only, or anonymous
+visitors too, who get `broadcast` events only:
+
+```ts
+// src/tiny/events.ts
+import { defineEvents } from '@ampatspell/tiny/events/define';
+
+export default defineEvents<{ 'order-paid': { id: string } }>({ anonymous: true });
+```
+
+One tab connects for all of the browser's tabs: the tabs take turns holding the `tiny-events` lock
+(`navigator.locks`), and the one holding it passes each event on to the others over the `tiny` `BroadcastChannel`. So
+many tabs don't use up HTTP/1.1's six connections to a host. When it closes, another tab takes over. Without
+`navigator.locks`, on plain HTTP but `localhost`, each tab connects on its own.
+
+The connection is made for whoever is signed in when it opens. When that changes (signing in or out, renewing the
+token) the tab connects again; when a user is changed or deleted, the server sends them `user-did-change` and closes
+their connections, so they connect again as they are now.
+
+tiny's own events:
+
+| Event              | Sent to                     | What the browser does                                                    |
+| ------------------ | --------------------------- | ------------------------------------------------------------------------ |
+| `user-did-change`  | The user changed or deleted | Refreshes who is signed in                                               |
+| `did-save`         | Everyone                    | Refreshes the page (`refreshAll()`), but in the saver's tab              |
+| `user-did-sign-up` | Admins                      | Nothing: for the app to listen for, such as to refresh its list of users |
+
+An editor's save sends `did-save` through the `didSave` command, so other devices refresh too, not only other tabs.
+
+The connections are kept in one Node process (see the [server](../server/README.md#events)); behind nginx, the route
+sets `x-accel-buffering: no` so events aren't held back.
+
 ### Types
 
 `tiny generate bootstrap` copies the app's `src/tiny/tiny.d.ts`, which fills in `Tiny.Register` with the app's tables, roles,
-thumbnails, emails and server module. From it, `getDatabase()` is typed with the app's tables, `Tiny.Role` lists its
-roles, `Tiny.Thumbnail` its thumbnails, `Tiny.Emails` its emails, with their props, and `Tiny.Server` its server
-module's exports.
+thumbnails, emails, server module and events. From it, `getDatabase()` is typed with the app's tables, `Tiny.Role` lists its
+roles, `Tiny.Thumbnail` its thumbnails, `Tiny.Emails` its emails, with their props, `Tiny.Server` its server
+module's exports, and `Tiny.Events` its events, with their data, and tiny's.
 
 The server's tables' types are re-exported as `@ampatspell/tiny/database`.
 

@@ -18,6 +18,8 @@ declare global {
       emails: typeof import('./emails').default;
       /** `server` from `@ampatspell/tiny/server`: this module's exports. */
       server: typeof import('./server');
+      /** `Tiny.Events`: tiny's events and these. */
+      events: typeof import('./events').default;
     }
   }
 }

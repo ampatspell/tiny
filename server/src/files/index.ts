@@ -7,7 +7,8 @@ import type { DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
 import { currentTimestamp } from '../database/sql.js';
 import { createLog, formatDuration, formatSize, paint } from '../log.js';
-import { createId, run } from '../utils.js';
+import { createId } from '../id.js';
+import { run } from '../utils.js';
 
 /** The files directory in `directory`. */
 export const filesDirectory = (directory: string) => {

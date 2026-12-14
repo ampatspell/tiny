@@ -3,6 +3,7 @@
  * - `virtual:tiny/backend`, whether the backend is embedded;
  * - `virtual:tiny/thumbnails`, the thumbnails made of images, and the variant files are previewed as;
  * - `virtual:tiny/roles`, users' roles;
+ * - `virtual:tiny/events`, whether visitors who aren't signed in get events;
  * - `virtual:tiny/resources`, the app's resources: a module of its own, as they extend the backend's modules;
  * - `virtual:tiny/validate`, who may see which pages: a module of its own, as it imports the backend's;
  * - `virtual:tiny/migrations`, the app's migrations;
@@ -14,6 +15,7 @@
 import { backendModule } from './backend.js';
 import type { VirtualModule } from './define.js';
 import { emailsModule } from './emails.js';
+import { eventsModule } from './events.js';
 import { loggingModule } from './logging.js';
 import { markdownModule } from './markdown.js';
 import { migrationsModule } from './migrations.js';
@@ -28,6 +30,7 @@ const modules = [
   backendModule,
   thumbnailsModule,
   rolesModule,
+  eventsModule,
   resourcesModule,
   validateModule,
   migrationsModule,

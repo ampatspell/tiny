@@ -4,7 +4,6 @@
   import Navigation from './navigation/navigation.svelte';
   import Preview from '#lib/preview/preview.svelte';
   import { setSidebars } from '../sidebar/context.svelte.ts';
-  import { useBroadcastChannel } from '../broadcast.svelte.ts';
   import { setPreview } from '#lib/preview/model.svelte.js';
   import { getter } from '#lib/utils/options.svelte.js';
 
@@ -13,10 +12,7 @@
   let width = $state<number>();
 
   setSidebars();
-  useBroadcastChannel();
-  setPreview({
-    backendWidth: getter(() => width),
-  });
+  setPreview({ backendWidth: getter(() => width) });
 </script>
 
 <div class="backend" bind:clientWidth={width}>

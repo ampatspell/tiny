@@ -11,6 +11,8 @@ This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database
 - `database.ts`: the app's tables' types, written by `npx tiny types`
 - `thumbnails.ts`: the thumbnails made of each image uploaded
 - `roles.ts`: users' roles besides the default ones (`visitor` and `admin`)
+- `events.ts`: the events the server pushes to the app's browsers (`defineEvents()`), and whether visitors who aren't
+  signed in get them too
 - `validate.ts`: who may see which pages (`defineValidate()`, a tree of paths and their roles); by default, `/_admin` is for admins
 - `emails.ts`: the app's emails by name (`defineEmails()`), each with demo props, for `emails` and `renderEmail()` from
   `@ampatspell/tiny/server`

@@ -19,6 +19,7 @@ export const LIB_PREFIX = '#lib/';
  * CommonJS deps) unbundled. Keep in sync with the backend's client-side imports.
  */
 export const BACKEND_CLIENT_DEPS = [
+  '@ampatspell/tiny-server/id',
   '@dnd-kit/dom',
   '@dnd-kit/dom/sortable',
   '@dnd-kit/helpers',

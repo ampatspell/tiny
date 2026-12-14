@@ -1,0 +1,173 @@
+import { createId } from '../id.js';
+import type { UsersService } from '../users/index.js';
+
+/** An event's data, by its type: an app's events, each with the data sent with it. */
+export type EventsMap = Record<string, unknown>;
+
+/** The events the server sends by itself. */
+export type ServerEvents = {
+  /**
+   * Sent to a user once they are changed (`updateUser`) or deleted (`deleteUser`), then their connections are closed:
+   * they connect again as they are now.
+   */
+  'user-did-change': { id: string };
+};
+
+/** Who a stream is for: a signed-in user, or no one (an anonymous visitor, who only gets `broadcast`s). */
+export type ConnectOptions<R extends string = string> = {
+  /** The signed-in user's id. */
+  userId?: string;
+  /** The signed-in user's role, as it is now. */
+  role?: R;
+  /** Closes the stream when it aborts, such as the request's `signal`. */
+  signal?: AbortSignal;
+};
+
+/** How often a connection is sent a comment, so proxies don't close it as idle. */
+const PING_SECONDS = 25;
+
+/** How long a browser waits before connecting again, once a stream ends. */
+const RETRY_MILLISECONDS = 3000;
+
+type Connection = {
+  id: string;
+  userId: string | undefined;
+  role: string | undefined;
+  send: (text: string) => void;
+  close: () => void;
+};
+
+/**
+ * An event as Server-Sent Events: one message, its type in its data, so a browser gets every type with one listener.
+ * JSON has no line breaks of its own, so it is one `data:` line.
+ */
+const format = (type: string, data: unknown) => {
+  return `data: ${JSON.stringify({ type, data })}\n\n`;
+};
+
+/**
+ * The events service: pushes events to the browsers connected to it, as Server-Sent Events. Its connections are kept
+ * in this process, so it only reaches the browsers connected to it. `E`: the app's events, by type; `R`: its roles.
+ */
+export const createEvents = <E extends object = EventsMap, R extends string = string>(
+  users: Pick<UsersService, 'onDidChange'>,
+) => {
+  const connections = new Set<Connection>();
+
+  const sendTo = (filter: (connection: Connection) => boolean, type: string, data: unknown) => {
+    const text = format(type, data);
+    for (const connection of connections) {
+      if (filter(connection)) {
+        connection.send(text);
+      }
+    }
+  };
+
+  const connect = (options: ConnectOptions<R> = {}) => {
+    const { userId, role, signal } = options;
+    const encoder = new TextEncoder();
+    let connection: Connection | undefined;
+    let ping: ReturnType<typeof setInterval> | undefined;
+
+    const abort = () => {
+      connection?.close();
+    };
+
+    const remove = () => {
+      if (connection && connections.delete(connection)) {
+        clearInterval(ping);
+        signal?.removeEventListener('abort', abort);
+      }
+    };
+
+    return new ReadableStream<Uint8Array>({
+      start: (controller) => {
+        if (signal?.aborted) {
+          controller.close();
+          return;
+        }
+
+        const send = (text: string) => {
+          try {
+            controller.enqueue(encoder.encode(text));
+          } catch {
+            // Closed, or cancelled by the browser: `cancel` removes it
+          }
+        };
+
+        const close = () => {
+          remove();
+          try {
+            controller.close();
+          } catch {
+            // Already closed
+          }
+        };
+
+        connection = { id: createId(), userId, role, send, close };
+        connections.add(connection);
+        signal?.addEventListener('abort', abort);
+        ping = setInterval(() => send(': ping\n\n'), PING_SECONDS * 1000);
+        ping.unref();
+        // Sent at once, so the browser sees the stream open
+        send(`retry: ${RETRY_MILLISECONDS}\n\n`);
+      },
+      cancel: () => {
+        remove();
+      },
+    });
+  };
+
+  const send = <K extends keyof E & string>(userId: string, type: K, data: E[K]) => {
+    sendTo((connection) => connection.userId === userId, type, data);
+  };
+
+  const sendToRole = <K extends keyof E & string>(role: R, type: K, data: E[K]) => {
+    sendTo((connection) => connection.role === role, type, data);
+  };
+
+  const broadcast = <K extends keyof E & string>(type: K, data: E[K]) => {
+    sendTo(() => true, type, data);
+  };
+
+  const disconnect = (userId: string) => {
+    for (const connection of [...connections]) {
+      if (connection.userId === userId) {
+        connection.close();
+      }
+    }
+  };
+
+  // Their id or role may have changed: they connect again, as they are now
+  users.onDidChange((id) => {
+    const data: ServerEvents['user-did-change'] = { id };
+    sendTo((connection) => connection.userId === id, 'user-did-change', data);
+    disconnect(id);
+  });
+
+  return {
+    /**
+     * A new connection, for `options.userId` if given: a Server-Sent Events stream to respond with
+     * (`content-type: text/event-stream`). It ends when it is cancelled, `options.signal` aborts, or its user is
+     * changed or deleted.
+     */
+    connect,
+
+    /** Sends an event to each connection of the user `userId`. */
+    send,
+
+    /** Sends an event to each connection of a user whose role is `role`, such as all admins. */
+    sendToRole,
+
+    /** Sends an event to each connection, anonymous ones included. */
+    broadcast,
+
+    /** Closes each connection of the user `userId`: their browser connects again, as they are now. */
+    disconnect,
+  };
+};
+
+/** The events service. `E`: the app's events, by type; `R`: its roles. */
+export type EventsService<E extends object = EventsMap, R extends string = string> = ReturnType<
+  typeof createEvents<E, R>
+>;

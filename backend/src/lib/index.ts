@@ -17,6 +17,8 @@ declare global {
      *     emails: typeof import('./emails').default;
      *     // `Server`: this module's exports
      *     server: typeof import('./server');
+     *     // `Events`: tiny's events and these
+     *     events: typeof import('./events').default;
      *   }
      */
     // eslint-disable-next-line @typescript-eslint/no-empty-object-type
@@ -37,5 +39,12 @@ declare global {
     export type Role = Register extends { roles: { roles: readonly (infer R extends string)[] } }
       ? R
       : import('@ampatspell/tiny-server').DefaultRole;
+
+    /**
+     * The events the server pushes, by type, each with its data: tiny's own and the app's (`src/tiny/events.ts`), or
+     * any type besides tiny's until they are registered.
+     */
+    export type Events = import('./events/define').TinyEvents &
+      (Register extends { events: { types: infer E } } ? NonNullable<E> : Record<string, unknown>);
   }
 }

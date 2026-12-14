@@ -1,5 +1,7 @@
+import { browser } from '$app/env';
+
 export const setGlobal = (hash: { [key: string]: unknown }, silent = false) => {
-  if (typeof window === 'undefined') {
+  if (!browser) {
     return;
   }
   for (const key in hash) {

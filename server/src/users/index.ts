@@ -1,7 +1,7 @@
 import { sql, type Kysely, type Selectable, type Updateable } from 'kysely';
 import { currentTimestamp, type DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
-import { createId } from '../utils.js';
+import { createId } from '../id.js';
 import { hashPassword, verifyPassword } from './password.js';
 
 export { hashPassword, verifyPassword };

@@ -9,7 +9,7 @@ import type { Fields } from '#lib/fields/models/fields.svelte.js';
 import type { Data } from '#lib/fields/models/types.svelte.js';
 import { asMutable } from '#lib/utils/utils.js';
 import { routeFor } from './routes';
-import { useBroadcastChannel } from '#lib/broadcast.svelte.js';
+import { notifyDidSave } from '#lib/events/events.svelte.js';
 
 /** The props of a resource's edit component. */
 export type ResourceEditorProps<E> = {
@@ -166,7 +166,7 @@ export abstract class ResourceEditor<
           return;
         }
         const result = await cb();
-        useBroadcastChannel().notifyDidSave();
+        notifyDidSave();
         return result;
       });
     } finally {
@@ -186,7 +186,7 @@ export abstract class ResourceEditor<
         return this.busy.with(async () => {
           const added = await _add.action();
           if (added) {
-            useBroadcastChannel().notifyDidSave();
+            notifyDidSave();
           }
           return added;
         });
@@ -219,7 +219,7 @@ export abstract class ResourceEditor<
           return this.busy.with(async () => {
             await _destroy(id);
             asMutable(this).isDestroyed = true;
-            useBroadcastChannel().notifyDidSave();
+            notifyDidSave();
           });
         };
       }

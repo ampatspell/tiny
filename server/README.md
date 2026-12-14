@@ -1,6 +1,6 @@
 # @ampatspell/tiny-server
 
-tiny's server-side core, with no SvelteKit in it: the database, migrations, users, sign-in and files. Apps don't use
+tiny's server-side core, with no SvelteKit in it: the database, migrations, users, sign-in, files and events. Apps don't use
 it directly; [`@ampatspell/tiny/server`](../backend/README.md#server) wraps it for SvelteKit, and the
 [`tiny` command](../cli/README.md) uses it too.
 
@@ -9,7 +9,7 @@ it directly; [`@ampatspell/tiny/server`](../backend/README.md#server) wraps it f
 ```ts
 import { createTinyServer } from '@ampatspell/tiny-server';
 
-const { database, files, users, auth } = await createTinyServer({
+const { database, files, users, auth, events } = await createTinyServer({
   directory: '/path/to/app/.tiny', // database, files and the signing secret
   migrations, // the app's, keyed by file name
   thumbnails, // optional: made of each image saved
@@ -23,13 +23,14 @@ It also deletes unused files, at once and every hour after (see [Files](#files))
 
 ## Exports
 
-| Import                             | What it is                                                      |
-| ---------------------------------- | --------------------------------------------------------------- |
-| `@ampatspell/tiny-server`          | `createTinyServer()` and everything below                       |
-| `@ampatspell/tiny-server/database` | The database service, migrations and type generation            |
-| `@ampatspell/tiny-server/files`    | Stored files and their thumbnails                               |
-| `@ampatspell/tiny-server/users`    | Users, their roles and passwords                                |
-| `@ampatspell/tiny-server/id`       | `createId()`: a new Firestore-style id (`GZzHgqNYEZMNPaZq8xi1`) |
+| Import                             | What it is                                                                           |
+| ---------------------------------- | ------------------------------------------------------------------------------------ |
+| `@ampatspell/tiny-server`          | `createTinyServer()` and everything below                                            |
+| `@ampatspell/tiny-server/database` | The database service, migrations and type generation                                 |
+| `@ampatspell/tiny-server/events`   | Events pushed to browsers, as Server-Sent Events                                     |
+| `@ampatspell/tiny-server/files`    | Stored files and their thumbnails                                                    |
+| `@ampatspell/tiny-server/users`    | Users, their roles and passwords                                                     |
+| `@ampatspell/tiny-server/id`       | `createId()`: a new Firestore-style id (`GZzHgqNYEZMNPaZq8xi1`), for the browser too |
 
 ## Database
 
@@ -92,6 +93,25 @@ planned ones that are no longer lazy.
 - [src/auth](src/auth/index.ts): sign up, in and out with email and password, as JWTs. The signing secret is in
   `<directory>/secret`, created on first use. Where a token is kept is up to the caller; the backend keeps it in a
   cookie.
+
+## Events
+
+[src/events](src/events/index.ts) pushes events to browsers as Server-Sent Events. `events.connect({ userId, role })`
+makes a stream for a route to respond with (`content-type: text/event-stream`); without a `userId` it is anonymous.
+Then:
+
+- `events.send(userId, type, data)` sends to each connection of that user;
+- `events.sendToRole(role, type, data)` to each connection of a user with that role, such as all admins;
+- `events.broadcast(type, data)` to every connection, anonymous ones included.
+
+Each event is one message, `data: {"type":"…","data":…}`, so a browser gets every type with one listener. Every 25
+seconds a connection is sent a `: ping` comment, so proxies don't close it as idle.
+
+When a user is changed or deleted, their connections are sent `user-did-change` (`{ id }`) and closed: the browser
+connects again, as the user is now. `E`, the app's events by type, types `type` and `data`.
+
+Connections are kept in memory, in one process: an event reaches only the browsers connected to the process that sends
+it. That fits one SQLite database behind one Node server; behind several, they would need a shared bus.
 
 ## Logging
 

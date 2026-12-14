@@ -36,6 +36,14 @@ declare module 'virtual:tiny/roles' {
   export const roles: readonly string[] | undefined;
 }
 
+declare module 'virtual:tiny/events' {
+  /**
+   * The app's events: `<dir>/events.ts`'s default export (`defineEvents()` from `@ampatspell/tiny/events/define`), or
+   * `undefined` without one.
+   */
+  export const events: { anonymous: boolean } | undefined;
+}
+
 declare module 'virtual:tiny/resources' {
   /**
    * The backend's resources: the default export of `<dir>/resources.ts` (`defineResources()` from

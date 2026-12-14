@@ -6,6 +6,7 @@ import {
   type AuthService as ServerAuthService,
   type DatabaseService,
   type DB as ServerDB,
+  type EventsService as ServerEventsService,
   type FilesService as ServerFilesService,
   type Session as ServerSession,
   type User as ServerUser,
@@ -36,6 +37,8 @@ export type UsersService = ServerUsersService<Tiny.Role>;
 export type AuthService = ServerAuthService<Tiny.Role>;
 /** The files service, with the app's variants (`Tiny.Thumbnail`). */
 export type FilesService = ServerFilesService<Tiny.Thumbnail>;
+/** The events service, with tiny's events and the app's (`Tiny.Events`), and its roles (`Tiny.Role`). */
+export type EventsService = ServerEventsService<Tiny.Events, Tiny.Role>;
 
 /** A signed-in user with their token, and how to sign in. */
 export type Session = ServerSession<Tiny.Role>;
@@ -93,14 +96,16 @@ declare global {
       users: UsersService;
       /** The auth service, from `createTiny()`'s `handle`. */
       auth: AuthService;
+      /** The events service, from `createTiny()`'s `handle`. */
+      events: EventsService;
     }
   }
 }
 
 export type Tiny = {
   /**
-   * The backend's server hook: puts the database, files, users and auth services on `event.locals.database`,
-   * `event.locals.files`, `event.locals.users` and `event.locals.auth`. Compose
+   * The backend's server hook: puts the database, files, users, auth and events services on `event.locals.database`,
+   * `event.locals.files`, `event.locals.users`, `event.locals.auth` and `event.locals.events`. Compose
    * with your own hooks using `sequence()`, before those that use it.
    */
   handle: Handle;
@@ -117,6 +122,11 @@ export type Tiny = {
   users: UsersService;
   /** Signs users up, in and out, as JWTs: a remote `command` keeps the token, in a cookie. */
   auth: AuthService;
+  /**
+   * Pushes events to the browsers connected to this process: to a user, to everyone with a role, or to everyone. Each
+   * browser connects to `/_public/events`.
+   */
+  events: EventsService;
 };
 
 /**
@@ -144,6 +154,16 @@ export const getUsers = (): UsersService => {
  */
 export const getAuth = (): AuthService => {
   return getRequestEvent().locals.auth;
+};
+
+/**
+ * The events service, for the request being handled: as `getDatabase()`. Elsewhere on the server, such as in a
+ * background job, `(await createTiny()).events`:
+ *
+ *   getEvents().sendToRole('admin', 'order-paid', { id });
+ */
+export const getEvents = (): EventsService => {
+  return getRequestEvent().locals.events;
 };
 
 let tiny: Promise<Tiny> | undefined;
@@ -209,7 +229,7 @@ const open = async (): Promise<Tiny> => {
   // The app's root in dev (Vite's root), wherever `node build` runs in production
   const directory = path.resolve('.tiny');
   // The app's tables are registered from its own migrations' types (`tiny types`)
-  const server = await createTinyServer<TinyDB, Tiny.Role>({
+  const server = await createTinyServer<TinyDB, Tiny.Role, Tiny.Events>({
     directory,
     migrations,
     // From `src/tiny/thumbnails.ts`
@@ -222,13 +242,14 @@ const open = async (): Promise<Tiny> => {
 
   logIntro(performance.now() - started, directory);
 
-  const { database, files, users, auth } = server;
+  const { database, files, users, auth, events } = server;
 
   const handle: Handle = ({ event, resolve }) => {
     event.locals.database = database;
     event.locals.files = files;
     event.locals.users = users;
     event.locals.auth = auth;
+    event.locals.events = events;
     return resolve(event);
   };
 
@@ -245,5 +266,5 @@ const open = async (): Promise<Tiny> => {
     // gets SvelteKit's defaults, `'Internal Error'` for an unknown error.
   };
 
-  return { handle, handleError, database, files, users, auth };
+  return { handle, handleError, database, files, users, auth, events };
 };

@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { command, getRequestEvent, query } from '$app/server';
 import * as v from 'valibot';
-import { AUTH_COOKIE as COOKIE, EmailTakenError, getAuth, type Session, type User } from '../server';
+import { AUTH_COOKIE as COOKIE, EmailTakenError, getAuth, getEvents, type Session, type User } from '../server';
 import { ErrorCode } from '#lib/errors.js';
 import { hooks } from '../server/_server';
 
@@ -63,7 +63,8 @@ export const signIn = command(CredentialsSchema, async (credentials): Promise<Us
 
 /**
  * Adds a user, a `visitor` (an `admin` if they are the first), signs them in and keeps their token in the `tiny`
- * cookie, until it expires, then calls the app's `onSignedUp`. Rejects with a 409 if the email is used.
+ * cookie, until it expires, then tells the admins (`user-did-sign-up`) and calls the app's `onSignedUp`. Rejects with a
+ * 409 if the email is used.
  */
 export const signUp = command(CredentialsSchema, async ({ email, password }): Promise<User> => {
   let session;
@@ -76,6 +77,7 @@ export const signUp = command(CredentialsSchema, async ({ email, password }): Pr
     throw err;
   }
   setCookie(session);
+  getEvents().sendToRole('admin', 'user-did-sign-up', { id: session.user.id, email: session.user.email });
   try {
     await hooks.onSignedUp?.({ user: session.user, event: getRequestEvent() });
   } catch (err) {

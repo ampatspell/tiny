@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { createAuth } from './auth/index.js';
 import { openDatabase, type DB, type Migration } from './database/index.js';
+import { createEvents, type EventsMap } from './events/index.js';
 import { createFiles, type FileThumbnails, type FilesService } from './files/index.js';
 import { resolveLogging, type LoggingOption } from './log.js';
 import { repeat } from './utils.js';
@@ -30,6 +31,13 @@ export {
   type Migration,
 } from './database/index.js';
 export {
+  createEvents,
+  type ConnectOptions,
+  type EventsMap,
+  type EventsService,
+  type ServerEvents,
+} from './events/index.js';
+export {
   createFiles,
   filesDirectory,
   ORIGINAL,
@@ -46,7 +54,7 @@ export {
   type ThumbnailsResult,
   type WithFile,
 } from './files/index.js';
-export { createId } from './utils.js';
+export { createId } from './id.js';
 
 /** This package's version, from its `package.json` (next to `dist`). */
 export const version = (
@@ -130,7 +138,9 @@ const updateThumbnails = async (files: FilesService) => {
  * Opens the database in `directory` (creating it if needed) and runs all pending migrations.
  * Rejects if a migration fails.
  */
-export const createTinyServer = async <T extends DB = DB, R extends string = string>(options: TinyServerOptions) => {
+export const createTinyServer = async <T extends DB = DB, R extends string = string, E extends object = EventsMap>(
+  options: TinyServerOptions,
+) => {
   const logging = resolveLogging(options.logging);
   const database = await openDatabase<T>({ ...options, logging: logging.database });
   const files = createFiles(database, { ...options, logging: logging.files });
@@ -149,13 +159,15 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
     users,
     /** Signs users up, in and out, as JWTs. */
     auth: createAuth(users, options),
+    /** Pushes events to the browsers connected to this process, as Server-Sent Events. */
+    events: createEvents<E, R>(users),
   };
 };
 
 /**
  * `T`: the database's tables' types, the server's (`DB`) or an app's that extend them. `R`: the app's roles,
- * `options.roles`.
+ * `options.roles`. `E`: the app's events, by type.
  */
-export type TinyServer<T extends DB = DB, R extends string = string> = Awaited<
-  ReturnType<typeof createTinyServer<T, R>>
+export type TinyServer<T extends DB = DB, R extends string = string, E extends object = EventsMap> = Awaited<
+  ReturnType<typeof createTinyServer<T, R, E>>
 >;

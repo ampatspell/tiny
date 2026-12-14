@@ -1,4 +1,4 @@
-import { useBroadcastChannel } from '#lib/broadcast.svelte.js';
+import { useBroadcastChannel } from '#lib/events/broadcast.svelte.js';
 import { renew } from './auth.remote';
 
 /** The renewal in progress, if any. */

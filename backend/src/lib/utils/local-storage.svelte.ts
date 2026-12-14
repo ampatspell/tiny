@@ -1,10 +1,7 @@
+import { browser } from '$app/env';
 import { on } from 'svelte/events';
 import { createSubscriber } from 'svelte/reactivity';
 import * as v from 'valibot';
-
-const isBrowser = () => {
-  return typeof window !== 'undefined';
-};
 
 /**
  * A JSON value in localStorage under `key`, validated with `schema`,
@@ -40,7 +37,7 @@ export class LocalStorage<T> {
   }
 
   get current(): T {
-    if (!isBrowser()) {
+    if (!browser) {
       return this.fallback;
     }
     this.subscribe();
@@ -54,7 +51,7 @@ export class LocalStorage<T> {
   }
 
   set current(value: T) {
-    if (!isBrowser()) {
+    if (!browser) {
       return;
     }
     localStorage.setItem(this.key, JSON.stringify(value));
@@ -62,7 +59,7 @@ export class LocalStorage<T> {
   }
 
   readonly remove = () => {
-    if (!isBrowser()) {
+    if (!browser) {
       return;
     }
     localStorage.removeItem(this.key);

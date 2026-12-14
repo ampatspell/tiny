@@ -1,0 +1,242 @@
+import { createId } from '@ampatspell/tiny-server/id';
+import { browser } from '$app/env';
+import { refreshAll } from '$app/navigation';
+import { resolve } from '$app/paths';
+import { getCurrentUser, type CurrentUser } from '#lib/auth/auth.remote.js';
+import { options, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { useBroadcastChannel } from './broadcast.svelte';
+import { createListeners } from '#lib/utils/listeners.js';
+import { isAnonymousAllowed } from './_options';
+import { didSave } from './events.remote';
+// `Tiny.Events`, which the app's `src/tiny/tiny.d.ts` fills in
+import type {} from '../index';
+
+/** An event's type, one of `Tiny.Events`. */
+export type EventType = keyof Tiny.Events & string;
+
+/** An event, as the server sends it. */
+type Message = { type: string; data: unknown };
+
+/** The lock the app's tabs queue for: the tab that holds it connects, for all of them. */
+const LOCK = 'tiny-events';
+
+/** How long the leader first waits to connect again, once the browser gave up (a 204, a 5xx), doubling to `MAX`. */
+const RETRY_SECONDS = 5;
+/** The longest the leader waits to connect again. */
+const MAX_RETRY_SECONDS = 60;
+
+/** Who the connection is for: a signed-in user's id and role, or `undefined` for no one. */
+type Identity = { id: string; role: string } | undefined;
+
+/** What `setEvents` follows. */
+export type SetEventsOptions = {
+  /** Who is signed in: `await getCurrentUser()`, `undefined` until it resolves. */
+  current: CurrentUser | undefined;
+};
+
+/**
+ * The events the server pushes to this browser. One tab connects, for all of the app's tabs: the one that holds the
+ * `tiny-events` lock, the leader, which passes each event on to the others over the broadcast channel. When it closes,
+ * another tab takes the lock and connects.
+ */
+export class Events {
+  /** This tab's id: `did-save`'s `tab`, so the tab that saved doesn't refresh again. */
+  readonly tab = createId();
+
+  /** Whether this tab is the one connected, for all of the app's tabs. */
+  isLeader = $state(false);
+
+  /** Whether the browser is connected: this tab, or the leader for it. */
+  isConnected = $state(false);
+
+  /** Who the connection is for, once `identify` told it; `false` until then. */
+  private identity: Identity | false = false;
+  private source: EventSource | undefined;
+  private retry: ReturnType<typeof setTimeout> | undefined;
+  private retrySeconds = RETRY_SECONDS;
+  private readonly listeners = createListeners<unknown>();
+  private readonly channel = useBroadcastChannel();
+
+  constructor() {
+    if (!browser) {
+      return;
+    }
+    // From the leader: an event, and whether it is connected; from another tab: whether it is
+    this.channel.on('events:event', (message) => {
+      this.dispatch(message.event as Message);
+    });
+    this.channel.on('events:status', (message) => {
+      this.isConnected = message.isConnected === true;
+    });
+    this.channel.on('events:ask', () => {
+      if (this.isLeader) {
+        this.setConnected(this.isConnected);
+      }
+    });
+    // The leader, if there is one yet, says whether it is connected
+    this.channel.post({ type: 'events:ask' });
+    if (navigator.locks) {
+      // Held until the tab closes: the callback's promise never settles
+      void navigator.locks.request(LOCK, () => {
+        this.lead();
+        return new Promise(() => {});
+      });
+    } else {
+      // Not on plain HTTP, but `localhost`: each tab connects on its own
+      this.lead();
+    }
+  }
+
+  /**
+   * Who is signed in now: the leader connects again if it changed (signed in, out, or their role). The app's tabs share
+   * the cookie, so each tells it, and the leader's counts. `setEvents` calls it.
+   */
+  readonly identify = (user: Identity) => {
+    const identity = user && { id: user.id, role: user.role };
+    const current = this.identity;
+    if (current !== false && current?.id === identity?.id && current?.role === identity?.role) {
+      return;
+    }
+    this.identity = identity;
+    this.reconnect();
+  };
+
+  /**
+   * Calls `listener` with each event of `type`'s data, in every tab. Returns a function that stops calling it. In a
+   * component, `onEvent` stops when it is destroyed.
+   */
+  readonly on = <K extends EventType>(type: K, listener: (data: Tiny.Events[K]) => void) => {
+    if (!browser) {
+      return () => {};
+    }
+    // Each type's listeners are only given its data
+    return this.listeners.on(type, listener as (data: unknown) => void);
+  };
+
+  private readonly lead = () => {
+    this.isLeader = true;
+    this.reconnect();
+  };
+
+  /** Whether this tab should be connected: it leads, knows who is signed in, and they may connect. */
+  private get shouldConnect() {
+    return this.isLeader && this.identity !== false && (this.identity !== undefined || isAnonymousAllowed);
+  }
+
+  private readonly reconnect = () => {
+    if (!this.isLeader) {
+      return;
+    }
+    this.disconnect();
+    if (this.shouldConnect) {
+      this.connect();
+    }
+  };
+
+  private readonly connect = () => {
+    const source = new EventSource(resolve('/_public/events'));
+    this.source = source;
+    source.addEventListener('open', () => {
+      this.retrySeconds = RETRY_SECONDS;
+      this.setConnected(true);
+    });
+    source.addEventListener('message', (e: MessageEvent<string>) => {
+      try {
+        const message = JSON.parse(e.data) as Message;
+        this.dispatch(message);
+        this.channel.post({ type: 'events:event', event: message });
+      } catch (err) {
+        console.error(err);
+      }
+    });
+    source.addEventListener('error', () => {
+      this.setConnected(false);
+      // The browser connects again by itself, but not after a 204, a 5xx or a response that isn't an event stream
+      if (source.readyState === EventSource.CLOSED && this.source === source) {
+        this.source = undefined;
+        this.retryLater();
+      }
+    });
+  };
+
+  private readonly retryLater = () => {
+    this.retry = setTimeout(() => {
+      this.retry = undefined;
+      if (!this.source && this.shouldConnect) {
+        this.connect();
+      }
+    }, this.retrySeconds * 1000);
+    this.retrySeconds = Math.min(this.retrySeconds * 2, MAX_RETRY_SECONDS);
+  };
+
+  private readonly disconnect = () => {
+    clearTimeout(this.retry);
+    this.retry = undefined;
+    this.retrySeconds = RETRY_SECONDS;
+    if (this.source) {
+      this.source.close();
+      this.source = undefined;
+      this.setConnected(false);
+    }
+  };
+
+  private readonly setConnected = (isConnected: boolean) => {
+    this.isConnected = isConnected;
+    this.channel.post({ type: 'events:status', isConnected });
+  };
+
+  private readonly dispatch = (message: Message) => {
+    this.listeners.emit(message.type, message.data);
+  };
+}
+
+let events: Events | undefined;
+
+/** The events the server pushes, for the app's every tab: one for the whole app, frontend and backend, kept open. */
+export const useEvents = () => {
+  if (!events) {
+    events = new Events();
+    const { tab } = events;
+    // Their role may have changed, or they were deleted
+    events.on('user-did-change', () => {
+      void getCurrentUser().refresh();
+    });
+    // The tab that saved has refreshed already
+    events.on('did-save', (data) => {
+      if (data.tab !== tab) {
+        void refreshAll();
+      }
+    });
+  }
+  return events;
+};
+
+/**
+ * Keeps the events in step with the component's options, for as long as it lives: the leader connects again when who is
+ * signed in changes. `hello.svelte` calls it.
+ */
+export const setEvents = (_opts: OptionsInput<SetEventsOptions>) => {
+  const opts = options(_opts, { name: 'SetEventsOptions' });
+  const events = useEvents();
+  $effect(() => {
+    const { current } = opts;
+    if (current) {
+      events.identify(current.user);
+    }
+  });
+  return events;
+};
+
+/** Calls `listener` with each event of `type`'s data, until the component is destroyed. */
+export const onEvent = <K extends EventType>(type: K, listener: (data: Tiny.Events[K]) => void) => {
+  $effect(() => {
+    return useEvents().on(type, listener);
+  });
+};
+
+/** Tells the app's other tabs, and other browsers, that an editor saved, so they refresh. */
+export const notifyDidSave = () => {
+  didSave({ tab: useEvents().tab }).catch((err: unknown) => {
+    console.error('[tiny] Telling other browsers of a save failed', err);
+  });
+};

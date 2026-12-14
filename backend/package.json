@@ -102,10 +102,6 @@
       "types": "./dist/backend/navigation/navigation.svelte.d.ts",
       "svelte": "./dist/backend/navigation/navigation.svelte"
     },
-    "./broadcast.svelte": {
-      "types": "./dist/broadcast.svelte.d.ts",
-      "default": "./dist/broadcast.svelte.js"
-    },
     "./busy.svelte": {
       "types": "./dist/busy.svelte.d.ts",
       "default": "./dist/busy.svelte.js"
@@ -237,6 +233,22 @@
     "./errors": {
       "types": "./dist/errors.d.ts",
       "default": "./dist/errors.js"
+    },
+    "./events/broadcast.svelte": {
+      "types": "./dist/events/broadcast.svelte.d.ts",
+      "default": "./dist/events/broadcast.svelte.js"
+    },
+    "./events/define": {
+      "types": "./dist/events/define.d.ts",
+      "default": "./dist/events/define.js"
+    },
+    "./events/events.remote": {
+      "types": "./dist/events/events.remote.d.ts",
+      "default": "./dist/events/events.remote.js"
+    },
+    "./events/events.svelte": {
+      "types": "./dist/events/events.svelte.d.ts",
+      "default": "./dist/events/events.svelte.js"
     },
     "./fields/accessory.svelte": {
       "types": "./dist/fields/accessory.svelte.d.ts",
@@ -899,6 +911,10 @@
     "./utils/equals": {
       "types": "./dist/utils/equals.d.ts",
       "default": "./dist/utils/equals.js"
+    },
+    "./utils/listeners": {
+      "types": "./dist/utils/listeners.d.ts",
+      "default": "./dist/utils/listeners.js"
     },
     "./utils/local-storage.svelte": {
       "types": "./dist/utils/local-storage.svelte.d.ts",
