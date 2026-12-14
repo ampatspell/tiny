@@ -8,11 +8,6 @@ import { createUser, deleteUser, getUserList, saveUser, type User } from './user
 import { sentenceCase } from '@ampatspell/tiny/utils/string';
 import { roles } from '@ampatspell/tiny/auth/roles';
 
-// Someone signed up themselves: the admins' list of users shows them (only admins are sent it)
-useEvent('user-did-sign-up', () => {
-  void getUserList().refresh();
-});
-
 /** The role dropdown's items: the app's roles. */
 const roleItems = roles.map((value) => {
   return { value, label: sentenceCase(value) };
@@ -37,6 +32,13 @@ export class UsersList extends ResourceList<User, User> {
 
   readonly label = (item: User) => {
     return { label: item.email, description: item.role };
+  };
+
+  // Someone signed up themselves: the list shows them (only admins are sent it)
+  protected readonly effect = () => {
+    return useEvent('user-did-sign-up', () => {
+      void getUserList().refresh();
+    });
   };
 }
 
