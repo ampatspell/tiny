@@ -6,6 +6,7 @@ import Page from './page.svelte';
 import { saveMessage, type Message } from './message.remote';
 import { useAction } from '@ampatspell/tiny/utils/action.svelte';
 import { resolve } from '$app/paths';
+import { useEvents } from '@ampatspell/tiny/events/events.svelte';
 
 const transform = (data: ResourceEditorData<Message>) => {
   return {
@@ -30,7 +31,11 @@ export class MessageEdit extends ResourceEditor<Message, MessageValues> {
   readonly title = $derived(this.resource.label);
 
   readonly fields = this.define(({ string, file }) => ({
-    label: string('label'),
+    label: string('label', {
+      didUpdate: ({ after }) => {
+        useEvents().emit('did-update-field', { key: 'message:label', value: after });
+      },
+    }),
     background: file('background', {
       accept: images,
       variant: '400x400',

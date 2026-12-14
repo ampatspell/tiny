@@ -113,6 +113,19 @@ export class Events {
     return this.listeners.on(type, listener as (data: unknown) => void);
   };
 
+  /**
+   * Sends an event to this browser's tabs, this one included, over the broadcast channel: not to the server, so no
+   * other browser or device gets it. Listeners get it as they would one the server sent, connected or not.
+   */
+  readonly emit = <K extends EventType>(type: K, data: Tiny.Events[K]) => {
+    if (!browser) {
+      return;
+    }
+    const message: Message = { type, data };
+    this.dispatch(message);
+    this.channel.post({ type: 'events:event', event: message });
+  };
+
   private readonly lead = () => {
     this.isLeader = true;
     this.reconnect();

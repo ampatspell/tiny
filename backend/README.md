@@ -438,6 +438,49 @@ list's or editor's `effect`, until the list or editor is gone:
 </script>
 ```
 
+To reach only this browser's tabs, such as the app's pages open beside `/_admin`, `useEvents().emit()` sends an event
+over the `tiny` `BroadcastChannel` instead of the server: no other browser or device gets it. The tab that emits gets it
+too, and listeners can't tell it from one the server sent. It needs no connection, so it reaches anonymous visitors
+even without `anonymous: true`:
+
+```ts
+import { useEvents } from '@ampatspell/tiny/events/events.svelte';
+
+useEvents().emit('order-paid', { id }); // to this browser's tabs only
+```
+
+Such as a live preview: a field's `didUpdate`, called with `{ field, before, after }` each time its value changes, emits
+it, and the app's page open in another tab shows it before it is saved. A rollback changes the value too, so the page
+follows it back; once saved, `did-save` refreshes it.
+
+```ts
+// src/tiny/events.ts
+export default defineEvents<{ 'did-update-field': { key: 'message:label'; value: string } }>();
+
+// The editor
+readonly fields = this.define(({ string }) => ({
+  label: string('label', {
+    didUpdate: ({ after }) => {
+      useEvents().emit('did-update-field', { key: 'message:label', value: after });
+    },
+  }),
+}));
+```
+
+```svelte
+<!-- The app's page -->
+<script lang="ts">
+  let message = $derived(await getMessage());
+  let label = $derived(message.label);
+
+  useEvent('did-update-field', ({ key, value }) => {
+    if (key === 'message:label') {
+      label = value;
+    }
+  });
+</script>
+```
+
 The app's events are typed in `src/tiny/events.ts`, which also says who connects: signed-in users only, or anonymous
 visitors too, who get `broadcast` events only:
 

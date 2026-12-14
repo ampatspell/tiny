@@ -2,11 +2,18 @@
   import { files } from '@ampatspell/tiny/files.svelte';
   import { url } from '@ampatspell/tiny/utils/style';
   import { getMessage } from '#tiny/resources/message/message.remote.js';
+  import { useEvent } from '@ampatspell/tiny/events/events.svelte';
 
   let message = $derived(await getMessage());
   let label = $derived(message.label);
   let variant = $derived(files.asRemote(message.background)?.variant.named('2048x2048'));
   let background = $derived(url(variant?.url));
+
+  useEvent('did-update-field', (opts) => {
+    if (opts.key === 'message:label') {
+      label = opts.value;
+    }
+  });
 </script>
 
 <svelte:head>
