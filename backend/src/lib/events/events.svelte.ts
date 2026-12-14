@@ -227,10 +227,18 @@ export const setEvents = (_opts: OptionsInput<SetEventsOptions>) => {
   return events;
 };
 
+/**
+ * Calls `listener` with each event of `type`'s data, anywhere, such as at a module's top level: `useEvents().on()`.
+ * Returns a function that stops calling it. In a component, `onEvent` stops when it is destroyed.
+ */
+export const useEvent = <K extends EventType>(type: K, listener: (data: Tiny.Events[K]) => void) => {
+  return useEvents().on(type, listener);
+};
+
 /** Calls `listener` with each event of `type`'s data, until the component is destroyed. */
 export const onEvent = <K extends EventType>(type: K, listener: (data: Tiny.Events[K]) => void) => {
   $effect(() => {
-    return useEvents().on(type, listener);
+    return useEvent(type, listener);
   });
 };
 

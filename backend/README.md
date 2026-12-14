@@ -393,8 +393,8 @@ getEvents().broadcast('order-paid', { id }); // to everyone connected
 ```
 
 Outside a request, such as in a background job, `(await createTiny()).events`. A component listens with `onEvent()`
-from `@ampatspell/tiny/events/events.svelte`, until it is destroyed; `useEvents().on(type, listener)` returns a
-function that stops listening:
+from `@ampatspell/tiny/events/events.svelte`, until it is destroyed; `useEvent(type, listener)`, from the same module,
+listens anywhere, such as at a module's top level, and returns a function that stops listening:
 
 ```svelte
 <script lang="ts">

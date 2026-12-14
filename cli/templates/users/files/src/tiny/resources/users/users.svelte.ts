@@ -2,13 +2,13 @@ import { ResourceEditor } from '@ampatspell/tiny/resources/editor.svelte';
 import type { ResourceEditorData } from '@ampatspell/tiny/resources/define';
 import { optionalPassword, requiredEmail, requiredPassword } from '@ampatspell/tiny/fields/models/validator.svelte';
 import Page from './page.svelte';
-import { useEvents } from '@ampatspell/tiny/events/events.svelte';
+import { useEvent } from '@ampatspell/tiny/events/events.svelte';
 import { createUser, deleteUser, getUserList, saveUser, type User } from './users.remote';
 import { sentenceCase } from '@ampatspell/tiny/utils/string';
 import { roles } from '@ampatspell/tiny/auth/roles';
 
 // Someone signed up themselves: the admins' list of users shows them (only admins are sent it)
-useEvents().on('user-did-sign-up', () => {
+useEvent('user-did-sign-up', () => {
   void getUserList().refresh();
 });
 
