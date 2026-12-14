@@ -1,4 +1,4 @@
-import { getter, Model } from '#lib/utils/options.svelte.js';
+import { getter, Model, type OptionsInput } from '#lib/utils/options.svelte.js';
 import { tick, type Component } from 'svelte';
 import type { ResourceData, ResourceEditorData, ResourceEditorOptions } from './define';
 import type { ResolvedPathname } from '$app/types';
@@ -75,6 +75,23 @@ export abstract class ResourceEditor<
   /** Whether it edits a new item's `defaults`, yet to be created. */
   readonly isNew = $derived(this.id === undefined);
   protected readonly busy = $derived(this.opts.busy);
+
+  /**
+   * Runs while the editor is on its screen or in the "Add new" floater, in an `$effect`: again when what it reads
+   * changes, and what it returns, if anything, cleans up before it runs again and once the editor is gone:
+   *
+   *   protected readonly effect = () => {
+   *     console.log('Editing', this.title);
+   *   };
+   */
+  declare protected readonly effect?: () => void | (() => void);
+
+  constructor(opts: OptionsInput<ResourceEditorOptions<D>>) {
+    super(opts);
+    $effect(() => {
+      return this.effect?.();
+    });
+  }
 
   // No exports and no bindable props: what Svelte types an edit component as
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type

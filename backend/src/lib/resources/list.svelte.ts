@@ -1,4 +1,4 @@
-import { Model } from '#lib/utils/options.svelte.js';
+import { Model, type OptionsInput } from '#lib/utils/options.svelte.js';
 import type { Component } from 'svelte';
 import type { ResolvedPathname } from '$app/types';
 import type { Action } from '#lib/utils/action.svelte.js';
@@ -43,6 +43,25 @@ export abstract class ResourceList<
   readonly resource = $derived(this.opts.resource);
   /** The resource's items, from its `list.load`. */
   readonly items = $derived(this.opts.items);
+
+  /**
+   * Runs while the list is in the sidebar, in an `$effect`: again when what it reads changes, and what it returns, if
+   * anything, cleans up before it runs again and once the list is gone. Such as listening for an event:
+   *
+   *   protected readonly effect = () => {
+   *     return useEvent('user-did-sign-up', () => {
+   *       void getUserList().refresh();
+   *     });
+   *   };
+   */
+  declare protected readonly effect?: () => void | (() => void);
+
+  constructor(opts: OptionsInput<ResourceListModelOptions<I>>) {
+    super(opts);
+    $effect(() => {
+      return this.effect?.();
+    });
+  }
 
   /**
    * A new item's data, for its editor in the "Add new" floater, which creates it with the editor's `create`. Items

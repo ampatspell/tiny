@@ -142,6 +142,17 @@ item with the editor's `create`. A list with an `add`, an `Action` whose `action
 adds it at once instead, without `defaults`, then opens its screen; the button follows the action's `isDisabled` and
 `isHidden`. Without `defaults` or `add`, items can't be added.
 
+An editor's or a list's `effect`, if it has one, runs in an `$effect` for as long as the editor or list lives: again
+when what it reads changes, its returned function, if any, cleaning up. Such as a list listening for an event:
+
+```ts
+protected readonly effect = () => {
+  return useEvent('user-did-sign-up', () => {
+    void getUserList().refresh();
+  });
+};
+```
+
 An editor's `accessories`, an array of components each given `{ editor }` as its `component` is, adds buttons to its
 screen's header, in order, before Save.
 
