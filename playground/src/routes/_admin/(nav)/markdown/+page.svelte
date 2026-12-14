@@ -1,9 +1,10 @@
 <script lang="ts">
-  import Markdown from '#lib/markdown/markdown.svelte';
-  import Page from '#lib/page/page.svelte';
+  import Markdown from '@ampatspell/tiny/markdown/markdown.svelte';
+  import Page from '@ampatspell/tiny/page/page.svelte';
 
-  // Everything markdown renders, to see `markdown/markdown.scss` style it: CommonMark, and `~~strikethrough~~`. No
-  // components, as an app may define none. In this template literal a backtick is \`, and markdown's backslash \\.
+  // Everything markdown renders, to see `@ampatspell/tiny/markdown/markdown.scss` style it in the admin: CommonMark,
+  // and `~~strikethrough~~`, with no components. In this template literal a backtick is \`, and markdown's
+  // backslash \\.
   const source = `
 # Heading 1
 
@@ -16,6 +17,9 @@ another line at most widths, so the line height shows.
 Another paragraph, with a [reference link][ref] and an [inline one to an anchor](#heading-3). A hard line break\\
 follows a backslash, and this line starts after it.\\
 And one more.
+
+Relative links, within the app: [the site's root](/), [the daily photos](/daily), [the admin's dashboard](/_admin),
+[this page's parent](..), [this very page](./markdown), and [one with a query and an anchor](?view=all#lists).
 
 [ref]: https://example.com/reference
 
