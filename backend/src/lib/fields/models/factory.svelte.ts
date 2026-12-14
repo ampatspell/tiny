@@ -19,7 +19,8 @@ export type FactoryOptions<D extends Data = Data, R extends Data = Data> = {
   cb: FactoryCallback<D, R>;
 };
 
-type Opts<O> = OptionsInput<Omit<O, 'context' | 'key'>>;
+// Distributes over a union of options, such as a string field's, which `Omit` would narrow to the keys all share
+type Opts<O> = O extends unknown ? OptionsInput<Omit<O, 'context' | 'key'>> : never;
 
 export class Factory<D extends Data = Data, R extends Data = Data> {
   private readonly opts: FactoryOptions<D, R>;

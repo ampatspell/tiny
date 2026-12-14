@@ -70,7 +70,7 @@ const load = async () => {
   };
 
   /**
-   * Parses markdown into a tree for `tree.svelte`, its components (`<Duck />`) kept as they are. Gives `error` instead
+   * Parses markdown into a tree for `tree.svelte`, its components (`<Goose />`) kept as they are. Gives `error` instead
    * when it can't, such as for a tag that isn't closed or a bare `<` before a letter.
    */
   const parse = (source: string) => {

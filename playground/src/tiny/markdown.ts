@@ -1,14 +1,11 @@
 import { component, defineMarkdown } from '@ampatspell/tiny/markdown/define';
 import * as v from 'valibot';
-import Duck from './markdown/duck.svelte';
+import Goose from './markdown/goose.svelte';
 import Note from './markdown/note.svelte';
 
-// The components markdown can use, by name: `<Duck name="Zeeba" />` in markdown renders `duck.svelte`
+// The components markdown can use, by name: `<Goose />` in markdown renders `goose.svelte`
 export default defineMarkdown(() => ({
-  Duck: component({
-    component: Duck,
-    schema: v.object({ name: v.optional(v.string()), loud: v.optional(v.literal(true)) }),
-  }),
+  Goose: component({ component: Goose }),
   Note: component({
     component: Note,
     schema: v.object({ kind: v.optional(v.picklist(['info', 'warning'])) }),

@@ -1,15 +1,18 @@
 <script lang="ts">
   import Tooltip from '#lib/floating/tooltip.svelte';
-  import Icon from '#lib/icon.svelte';
   import TablerInfoCircle from '#lib/icons/tabler--info-circle.svelte';
   import type { Snippet } from 'svelte';
+  import Accessory from './accessory.svelte';
   import type { Field } from './models/field.svelte.ts';
 
   let {
     field,
+    accessories,
     children,
   }: {
     field: Field;
+    // Controls of the field's own, such as a markdown field's Preview, at the end of its header
+    accessories?: Snippet;
     children?: Snippet;
   } = $props();
 
@@ -20,10 +23,12 @@
 </script>
 
 <div class="field">
-  {#if label}
+  {#if label || accessories}
     <div class="header">
       <div class="content">
-        <div class="label">{label}</div>
+        {#if label}
+          <div class="label">{label}</div>
+        {/if}
         {#if isRequired}
           <Tooltip label="Required">
             <div class="required">*</div>
@@ -34,9 +39,10 @@
         <div class="error">{error}</div>
       {/if}
       {#if description}
-        <Tooltip label={description}>
-          <Icon icon={TablerInfoCircle} size="tiny" />
-        </Tooltip>
+        <Accessory label={description} icon={TablerInfoCircle} />
+      {/if}
+      {#if accessories}
+        <div class="accessories">{@render accessories()}</div>
       {/if}
     </div>
   {/if}
@@ -74,6 +80,16 @@
         white-space: nowrap;
         color: var(--tiny-critical-color);
       }
+      > .accessories {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 2px;
+      }
+    }
+    > .content {
+      display: flex;
+      flex-direction: column;
     }
   }
 </style>

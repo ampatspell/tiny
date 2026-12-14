@@ -12,7 +12,7 @@ let loading: ReturnType<typeof load> | undefined;
 
 /**
  * Formats markdown with Prettier: headings, lists, emphasis and spacing, as Prettier writes them. Tags such as
- * `<Duck name="Zeeba" />` are Prettier's raw HTML, so they stay as written. Prettier loads on first use: in the browser,
+ * `<Goose name="Zeeba" />` are Prettier's raw HTML, so they stay as written. Prettier loads on first use: in the browser,
  * in a chunk of its own.
  */
 export const formatMarkdown = async (source: string) => {

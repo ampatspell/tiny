@@ -238,6 +238,10 @@
       "types": "./dist/errors.d.ts",
       "default": "./dist/errors.js"
     },
+    "./fields/accessory.svelte": {
+      "types": "./dist/fields/accessory.svelte.d.ts",
+      "svelte": "./dist/fields/accessory.svelte"
+    },
     "./fields/container.svelte": {
       "types": "./dist/fields/container.svelte.d.ts",
       "svelte": "./dist/fields/container.svelte"
@@ -265,6 +269,10 @@
     "./fields/fields/-number.svelte": {
       "types": "./dist/fields/fields/-number.svelte.d.ts",
       "svelte": "./dist/fields/fields/-number.svelte"
+    },
+    "./fields/fields/-preview.svelte": {
+      "types": "./dist/fields/fields/-preview.svelte.d.ts",
+      "svelte": "./dist/fields/fields/-preview.svelte"
     },
     "./fields/fields/-string.svelte": {
       "types": "./dist/fields/fields/-string.svelte.d.ts",
@@ -490,9 +498,17 @@
       "types": "./dist/icon.svelte.d.ts",
       "svelte": "./dist/icon.svelte"
     },
+    "./icons/iconoven--goose.svelte": {
+      "types": "./dist/icons/iconoven--goose.svelte.d.ts",
+      "svelte": "./dist/icons/iconoven--goose.svelte"
+    },
     "./icons/lucide--cat.svelte": {
       "types": "./dist/icons/lucide--cat.svelte.d.ts",
       "svelte": "./dist/icons/lucide--cat.svelte"
+    },
+    "./icons/tabler--align-left.svelte": {
+      "types": "./dist/icons/tabler--align-left.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--align-left.svelte"
     },
     "./icons/tabler--arrow-left.svelte": {
       "types": "./dist/icons/tabler--arrow-left.svelte.d.ts",
@@ -542,6 +558,10 @@
       "types": "./dist/icons/tabler--dots-vertical.svelte.d.ts",
       "svelte": "./dist/icons/tabler--dots-vertical.svelte"
     },
+    "./icons/tabler--eye.svelte": {
+      "types": "./dist/icons/tabler--eye.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--eye.svelte"
+    },
     "./icons/tabler--info-circle.svelte": {
       "types": "./dist/icons/tabler--info-circle.svelte.d.ts",
       "svelte": "./dist/icons/tabler--info-circle.svelte"
@@ -569,6 +589,10 @@
     "./icons/tabler--mail.svelte": {
       "types": "./dist/icons/tabler--mail.svelte.d.ts",
       "svelte": "./dist/icons/tabler--mail.svelte"
+    },
+    "./icons/tabler--pencil.svelte": {
+      "types": "./dist/icons/tabler--pencil.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--pencil.svelte"
     },
     "./icons/tabler--photo.svelte": {
       "types": "./dist/icons/tabler--photo.svelte.d.ts",

@@ -125,6 +125,17 @@ at once instead, its fields only the defaults, then opens its screen; the button
 An editor's `accessories`, an array of components each given `{ editor }` as its `component` is, adds buttons to its
 screen's header, in order, before Save.
 
+A `string` field is a line of text, or with `type: 'textarea'`, text of more than one line. A textarea's `format` is
+how its text is written: `plain`, the default, or `markdown`, whose header has a Format button, which formats it as
+`formatMarkdown` does, and a Preview, which renders it with the app's [markdown](#markdown) components in place of the
+textarea until Edit. Only a textarea takes a `format`.
+
+```ts
+readonly fields = this.define(({ string }) => ({
+  body: string('body', { type: 'textarea', format: 'markdown' }),
+}));
+```
+
 `isHidden: true` leaves a resource out of the sidebar; its screens still open by URL.
 
 A resource can be defined in a file of its own and added to the object by its name, `galleries,`:
@@ -248,12 +259,12 @@ export default defineResources(() => ({
 ### Markdown
 
 `markdown/markdown.svelte` renders markdown, `<Markdown {source} />`, in which a tag renders one of the app's
-components: `<Duck name="Zeeba" />`, or with content, `<Duck>a *quack*</Duck>`, which the component gets as its
+components: `<Goose name="Zeeba" />`, or with content, `<Goose>a *honk*</Goose>`, which the component gets as its
 `children`, rendered markdown. A component alone on its line renders as a block; with markdown around it in a line, in
 its paragraph, as written, with no whitespace of its own. Content between blank lines is markdown's blocks:
 
 ```md
-Inline: <Duck name="Zeeba" />, then a comma.
+Inline: <Goose name="Zeeba" />, then a comma.
 
 <Note kind="warning">
 
@@ -266,7 +277,7 @@ A block, with _markdown_ and a list:
 
 Besides CommonMark, it has GitHub's `~~strikethrough~~`, with two tildes only, so `~5 to ~10` stays as written.
 Tags are parsed as MDX's JSX ([micromark-extension-mdx-jsx](https://github.com/micromark/micromark-extension-mdx-jsx)),
-without its expressions or imports: attributes are text, `name="value"`, or `true` without one (`<Duck loud />`). There's no
+without its expressions or imports: attributes are text, `name="value"`, or `true` without one (`<Goose loud />`). There's no
 HTML: `<div>` is a tag like any other, and a `<` followed by a letter that isn't one is escaped, `\<`. A tag the app
 doesn't define,
 or attributes its schema won't take, render as an error in their place; markdown that doesn't parse, such as a tag
@@ -280,11 +291,11 @@ schema, the attributes are its props as they are.
 // src/tiny/markdown.ts
 import { component, defineMarkdown } from '@ampatspell/tiny/markdown/define';
 import * as v from 'valibot';
-import Duck from './markdown/duck.svelte';
+import Goose from './markdown/goose.svelte';
 
 export default defineMarkdown(() => ({
-  Duck: component({
-    component: Duck,
+  Goose: component({
+    component: Goose,
     schema: v.object({ name: v.optional(v.string()), loud: v.optional(v.literal(true)) }),
   }),
 }));

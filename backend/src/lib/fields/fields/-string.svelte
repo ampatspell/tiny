@@ -1,7 +1,12 @@
 <script lang="ts">
   import { useBusy } from '#lib/busy.svelte.js';
+  import TablerEye from '#lib/icons/tabler--eye.svelte';
+  import TablerPencil from '#lib/icons/tabler--pencil.svelte';
+  import TablerAlignLeft from '#lib/icons/tabler--align-left.svelte';
   import Input from '#lib/input.svelte';
+  import Accessory from '../accessory.svelte';
   import Container from '../container.svelte';
+  import Preview from './-preview.svelte';
   import type { StringField } from './string.svelte.ts';
 
   let { field }: { field: StringField } = $props();
@@ -15,8 +20,27 @@
   let autocomplete = $derived(field.autocomplete);
   let onInput = $derived(field.onInput);
   let isBusy = $derived(busy.isBusy);
+  let isMarkdown = $derived(field.format === 'markdown');
+  let isPreviewing = $derived(isMarkdown && field.isPreviewing);
+  let isFormatting = $derived(field.isFormatting);
 </script>
 
-<Container {field}>
-  <Input {type} {rows} {value} {onInput} {autofocus} {autocomplete} {isBusy} />
+{#snippet accessories()}
+  {#if !isPreviewing}
+    <Accessory label="Format" icon={TablerAlignLeft} isDisabled={isFormatting} onClick={field.formatValue} />
+  {/if}
+  <Accessory
+    label={isPreviewing ? 'Edit' : 'Preview'}
+    icon={isPreviewing ? TablerPencil : TablerEye}
+    isDisabled={isFormatting}
+    onClick={field.togglePreview}
+  />
+{/snippet}
+
+<Container {field} accessories={isMarkdown ? accessories : undefined}>
+  {#if isPreviewing}
+    <Preview {field} />
+  {:else}
+    <Input {type} {rows} {value} {onInput} {autofocus} {autocomplete} isBusy={isBusy || isFormatting} />
+  {/if}
 </Container>

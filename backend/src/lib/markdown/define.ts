@@ -22,15 +22,15 @@ export const component = <C extends Component<Any>>(options: MarkdownComponent<C
 export type MarkdownComponentDefinition = ReturnType<typeof component>;
 
 /**
- * The components markdown can use, by name: what a tag such as `<Duck name="Zeeba" />` renders. The default export of
+ * The components markdown can use, by name: what a tag such as `<Goose name="Zeeba" />` renders. The default export of
  * `src/tiny/markdown.ts`:
  *
  *   import { component, defineMarkdown } from '@ampatspell/tiny/markdown/define';
  *   import * as v from 'valibot';
- *   import Duck from './markdown/duck.svelte';
+ *   import Goose from './markdown/goose.svelte';
  *
  *   export default defineMarkdown(() => ({
- *     Duck: component({ component: Duck, schema: v.object({ name: v.string() }) }),
+ *     Goose: component({ component: Goose, schema: v.object({ name: v.string() }) }),
  *   }));
  *
  * Without it, markdown has no components.
