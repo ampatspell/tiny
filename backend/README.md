@@ -232,9 +232,21 @@ const { subject, html, text } = await renderEmail(emails.welcome.component, { na
 `sendEmail({ name, props, to })` renders the app's email by its name, its props checked against its component's, and
 hands `{ to, subject, html, text }` to `deliverEmail`, exported from `src/tiny/server.ts` (see
 [Hooks](#hooks)), and rejects if that throws. Without a `deliverEmail`, it logs the email in dev, and rejects in
-production. The backend sends nothing itself: `tiny generate bootstrap`'s `server.ts` delivers with
-[Resend](https://resend.com), from `EMAIL_FROM` (such as `App <hello@example.com>`) with `RESEND_API_KEY`, environment
-variables its `src/env.ts` declares, and logs each email in dev until they're set.
+production.
+
+`deliverWithResend({ apiKey, from })` from `@ampatspell/tiny/server/resend` is a `deliverEmail` that sends with
+[Resend](https://resend.com). Without an `apiKey` or a `from`, it logs each email in dev, and rejects in production.
+`tiny generate bootstrap`'s `server.ts` exports it, with `RESEND_API_KEY` and `EMAIL_FROM` (such as
+`App <hello@example.com>`), environment variables its `src/env.ts` declares. It doesn't import `server.ts`, so unlike
+`@ampatspell/tiny/server` it can be called at `server.ts`'s top level:
+
+```ts
+// src/tiny/server.ts
+import { EMAIL_FROM, RESEND_API_KEY } from '$app/env/private';
+import { deliverWithResend } from '@ampatspell/tiny/server/resend';
+
+export const deliverEmail = deliverWithResend({ apiKey: RESEND_API_KEY, from: EMAIL_FROM });
+```
 
 ```ts
 import { sendEmail } from '@ampatspell/tiny/server';
@@ -352,6 +364,7 @@ adds don't call it.
 
 The backend loads `server.ts`, and `server.ts` imports the backend: it uses what it imports from
 `@ampatspell/tiny/server` inside its functions, never at its top level, where it may not be there yet.
+`@ampatspell/tiny/server/resend` is the exception: it doesn't import `server.ts`.
 
 ```ts
 // src/tiny/server.ts

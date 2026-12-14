@@ -849,6 +849,10 @@
       "types": "./dist/server/emails.d.ts",
       "default": "./dist/server/emails.js"
     },
+    "./server/resend": {
+      "types": "./dist/server/resend.d.ts",
+      "default": "./dist/server/resend.js"
+    },
     "./sidebar/context.svelte": {
       "types": "./dist/sidebar/context.svelte.d.ts",
       "default": "./dist/sidebar/context.svelte.js"
@@ -1016,6 +1020,7 @@
     "micromark-extension-gfm-strikethrough": "^2.1.0",
     "micromark-extension-mdx-jsx": "^3.0.2",
     "prettier": "^3.10.2",
+    "resend": "^6.44.0",
     "slug": "^12.0.1",
     "text-sentence-case": "^1.2.11",
     "valibot": "^1.6.0"

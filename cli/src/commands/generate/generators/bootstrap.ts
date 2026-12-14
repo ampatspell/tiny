@@ -14,8 +14,8 @@ export const bootstrap: Generator = {
   description: [
     "Adds tiny's defaults to the app, those it doesn't have yet, in order:",
     '',
-    '  dependencies  @sveltejs/adapter-node (in place of @sveltejs/adapter-auto), sass-embedded and resend, installed',
-    '                with npm;',
+    '  dependencies  @sveltejs/adapter-node (in place of @sveltejs/adapter-auto) and sass-embedded, installed with',
+    '                npm;',
     "                the install scripts npm would warn of, denied in package.json's allowScripts",
     '  vite          tiny() in the Vite config, with the SvelteKit options and adapter the backend needs',
     '  imports       the #tiny/* import of src/tiny in package.json',

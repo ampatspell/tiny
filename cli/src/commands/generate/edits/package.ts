@@ -1,5 +1,5 @@
 // The app's `package.json`: the `#tiny/*` import, the install scripts tiny's dependencies don't need denied, and its
-// dev dependencies (adapter-node, sass-embedded and resend, adapter-node in place of adapter-auto), installed with npm.
+// dev dependencies (adapter-node and sass-embedded, adapter-node in place of adapter-auto), installed with npm.
 import { log } from '@clack/prompts';
 import { transforms } from '@sveltejs/sv-utils';
 import { spawn } from 'node:child_process';
@@ -12,9 +12,9 @@ const IMPORT = { key: '#tiny/*', value: `./${TINY_DIR}/*` };
 
 /**
  * The packages installed as dev dependencies: adapter-node, as tiny runs on a Node server, keeping its database and
- * files on disk; sass-embedded, for the layout's `global.scss`; resend, which `src/tiny/server.ts` delivers emails with.
+ * files on disk; sass-embedded, for the layout's `global.scss`.
  */
-const PACKAGES = ['@sveltejs/adapter-node', 'sass-embedded', 'resend'];
+const PACKAGES = ['@sveltejs/adapter-node', 'sass-embedded'];
 /** `sv create`'s adapter: replaced by adapter-node. */
 const AUTO_ADAPTER_PACKAGE = '@sveltejs/adapter-auto';
 
