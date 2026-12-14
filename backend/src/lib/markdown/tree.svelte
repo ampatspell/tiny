@@ -2,8 +2,11 @@
   import Node from './_node.svelte';
   import type { MarkdownTree } from './parse';
 
-  // A tree `parse` gave, such as on the server: rendered with the components of `src/tiny/markdown.ts`
+  // A tree `parse` gave, such as on the server: rendered with the components of `src/tiny/markdown.ts`, in `.markdown`
+  // for its styles
   let { tree }: { tree: MarkdownTree } = $props();
 </script>
 
-<Node node={tree} />
+<div class="markdown">
+  <Node node={tree} />
+</div>

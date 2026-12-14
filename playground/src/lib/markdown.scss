@@ -1,0 +1,13 @@
+// Markdown's styles in the app's pages: the backend's defaults, which only the admin's previews have of their own, with
+// the app's changes
+@use '@ampatspell/tiny/markdown/markdown.scss';
+
+.markdown {
+  --markdown-spacing: 1em;
+  --markdown-border-color: #8ab4f8;
+
+  :is(h1, h2, h3) {
+    font-family: 'Raleway', sans-serif;
+    font-weight: 700;
+  }
+}

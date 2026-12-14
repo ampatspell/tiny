@@ -1,3 +1,5 @@
+@use 'sass:meta';
+
 // The backend's boundary. Everything here is scoped to `.tiny-backend`, so none of it reaches the host
 // app's pages, and the host's styles reach the backend as little as plain CSS allows:
 // - `all: initial` stops whatever the host sets on its own elements (color, line-height, …) being inherited;
@@ -103,6 +105,11 @@
 .tiny-backend :where(a, a:visited) {
   color: inherit;
   outline: none;
+}
+
+// Markdown's default styles, for the admin's previews: under `.tiny-backend`, so none reach the app's pages
+.tiny-backend {
+  @include meta.load-css('./markdown/markdown.scss');
 }
 
 #svelte-inspector-host {

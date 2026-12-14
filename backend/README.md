@@ -347,6 +347,27 @@ export default defineMarkdown(() => ({
 }));
 ```
 
+It renders in a `.markdown` element. The admin's previews style it with `@ampatspell/tiny/markdown/markdown.scss`:
+spacing between blocks, headings, lists, quotes, code and rules, none above the first block or below the last. The
+admin loads it under `.tiny-backend`, so the app's pages get none of it. An app's own styles can use it, and change its
+custom properties or its rules after it:
+
+```scss
+// src/lib/markdown.scss
+@use '@ampatspell/tiny/markdown/markdown.scss';
+
+.markdown {
+  // Also --markdown-line-height, -list-line-height, -faded-color, -border-color, -code-background, -code-font-family
+  --markdown-spacing: 1em;
+  h1 {
+    font-family: 'Raleway', sans-serif;
+  }
+}
+```
+
+Its rules are `.markdown <element>`, so an app's rule with the same selector wins as it comes later; one written
+`.markdown :where(…)` loses.
+
 The parser loads on first use (`loadMarkdown()` from `@ampatspell/tiny/markdown/parse`), in the browser in a chunk of
 its own; then `markdown.svelte` parses as `source` changes, as typed. To keep the parser out of a page's browser code,
 parse on the server, in a remote function, and render the tree with `markdown/tree.svelte`:

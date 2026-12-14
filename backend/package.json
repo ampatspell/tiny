@@ -670,6 +670,9 @@
       "types": "./dist/markdown/format.d.ts",
       "default": "./dist/markdown/format.js"
     },
+    "./markdown/markdown.scss": {
+      "default": "./dist/markdown/markdown.scss"
+    },
     "./markdown/markdown.svelte": {
       "types": "./dist/markdown/markdown.svelte.d.ts",
       "svelte": "./dist/markdown/markdown.svelte"
