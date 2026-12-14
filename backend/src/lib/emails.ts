@@ -22,10 +22,10 @@ export type EmailDefinition = ReturnType<typeof email>;
  * export of `src/tiny/emails.ts`:
  *
  *   import { defineEmails, email } from '@ampatspell/tiny/emails';
- *   import welcome from './emails/welcome.svelte';
+ *   import Welcome from './emails/welcome.svelte';
  *
  *   export default defineEmails(() => ({
- *     welcome: email({ component: welcome, sample: { name: 'Zeeba', url: 'https://example.com' } }),
+ *     welcome: email({ component: Welcome, sample: { name: 'Zeeba', url: 'https://example.com' } }),
  *   }));
  *
  * `tiny generate bootstrap` sets it up: copies the CLI's template, and registers it, so `emails` from

@@ -207,11 +207,11 @@ its `component` and a `sample`, demo props checked against the component's, for 
 ```ts
 // src/tiny/emails.ts
 import { defineEmails, email } from '@ampatspell/tiny/emails';
-import welcome from './emails/welcome.svelte';
+import Welcome from './emails/welcome.svelte';
 
 export default defineEmails(() => ({
   welcome: email({
-    component: welcome,
+    component: Welcome,
     sample: { name: 'Zeeba', url: 'https://example.com' },
   }),
 }));
