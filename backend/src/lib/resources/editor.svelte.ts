@@ -240,6 +240,7 @@ export abstract class ResourceEditor<
    */
   abstract readonly title: string;
 
+  /** Its public page, if it has one. Left out, the preview shows its resource's. */
   declare readonly frontend?: Action<ResolvedPathname | undefined>;
 
   readonly backend = $derived.by(() => {

@@ -15,7 +15,6 @@
 
   const preview = usePreview();
   const frame = usePreviewFrame(preview);
-  const src = frame.src;
 
   let path = $derived(frame.path);
   let canGoBack = $derived(frame.canGoBack);
@@ -54,7 +53,7 @@
       <Input value={path} onEnter={frame.navigate} variant="borderless" />
     </div>
   </div>
-  <iframe bind:this={frame.iframe} {src} title="Public" onload={frame.onLoad}></iframe>
+  <iframe bind:this={frame.iframe} src={frame.src} title="Public" onload={frame.onLoad}></iframe>
 </div>
 
 <style lang="scss">

@@ -6,8 +6,9 @@ export class Resources {
   private _resource = $state.raw<BaseResourceOptions>();
   private _editor = $state.raw<AnyResourceEditor>();
 
-  private readonly item = $derived(this._editor ?? this._resource);
-  private readonly frontend = $derived(this.item?.frontend);
+  // An editor without a public page of its own, such as a daily photo's, has its resource's
+  private readonly frontend = $derived(this._editor?.frontend ?? this._resource?.frontend);
+
   readonly path = $derived(asEnabled(this.frontend)?.action);
 
   resource(fn: () => BaseResourceOptions) {

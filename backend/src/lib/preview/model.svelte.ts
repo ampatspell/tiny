@@ -148,25 +148,36 @@ export class PreviewFrame {
 
   iframe = $state<HTMLIFrameElement>();
 
-  /** Where the iframe starts, as it is when it is created: changing it would load the site again. */
-  readonly src: ResolvedPathname;
+  /** Where the iframe starts. It follows the backend only until the iframe's first load: later, it would reload it. */
+  src = $state<ResolvedPathname>('/');
 
   path = $state<string>();
   canGoBack = $state(false);
   canGoForward = $state(false);
 
+  // Until then, following sets src: the follow effect can run before bind:this gives the iframe
+  private isLoaded = false;
+
   private readonly resources = useResources();
+
+  private unlisten?: () => void;
 
   constructor(preview: Preview) {
     this.preview = preview;
     this.src = untrack(() => this.followed) ?? '/';
 
-    // Opened later, the iframe starts at the followed page through src
+    // The page names its resource in an effect of its own, which can run after the iframe was created
     $effect(() => {
       const followed = this.followed;
       if (followed) {
         untrack(() => this.follow(followed));
       }
+    });
+
+    $effect(() => {
+      return () => {
+        this.unlisten?.();
+      };
     });
   }
 
@@ -179,8 +190,12 @@ export class PreviewFrame {
 
   // Already there, such as after following it from the site, it isn't loaded again
   private follow(path: ResolvedPathname) {
-    if (this.path !== path) {
-      this.load(path, 'replace');
+    if (this.isLoaded) {
+      if (this.path !== path) {
+        this.load(path, 'replace');
+      }
+    } else {
+      this.src = path;
     }
   }
 
@@ -208,11 +223,23 @@ export class PreviewFrame {
     if (!win) {
       return;
     }
+    this.isLoaded = true;
     this.sync();
+    this.unlisten?.();
+    this.unlisten = this.listen(win);
+  };
+
+  // Until the next load, or until the frame is gone
+  private listen(win: Window) {
     win.navigation?.addEventListener('currententrychange', this.sync);
     win.addEventListener('popstate', this.sync);
     win.addEventListener('hashchange', this.sync);
-  };
+    return () => {
+      win.navigation?.removeEventListener('currententrychange', this.sync);
+      win.removeEventListener('popstate', this.sync);
+      win.removeEventListener('hashchange', this.sync);
+    };
+  }
 
   // The iframe shares the tab's history with the backend, so history.back() can move the backend instead.
   // The Navigation API stays within the iframe's own entries.
