@@ -1,5 +1,20 @@
 # @ampatspell/tiny
 
+## 0.36.0
+
+### Minor Changes
+
+- cea167d: The admin's dashboard renders the app's `src/tiny/dashboard.svelte`, when it has one, in place of its placeholder.
+
+  `tiny generate message` adds one, `src/tiny/dashboard.svelte`, that shows the message.
+
+### Patch Changes
+
+- Updated dependencies [cea167d]
+  - @ampatspell/tiny-vite@0.36.0
+  - @ampatspell/tiny-cli@0.36.0
+  - @ampatspell/tiny-server@0.36.0
+
 ## 0.35.0
 
 ### Minor Changes
