@@ -1,7 +1,15 @@
 import { ResourceEditor } from '../../editor.svelte';
-import type { EmailSample } from './emails.remote';
+import { ResourceList } from '../../list.svelte';
+import type { EmailSample, EmailSummary } from './emails.remote';
 import Page from './page.svelte';
 import Send from './send.svelte';
+
+/** The app's emails in the sidebar: each by its name and subject. */
+export class EmailsList extends ResourceList<EmailSummary, EmailSample> {
+  readonly label = (item: EmailSummary) => {
+    return { label: item.id, description: item.subject };
+  };
+}
 
 /**
  * Shows one of the app's emails, rendered with its sample props: read only, with nothing to save or delete, and a

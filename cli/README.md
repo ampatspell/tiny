@@ -138,14 +138,14 @@ name, has one of its files, or has a migration that creates its table.
 #### generate list
 
 Adds a list resource, rows added, edited and deleted in the admin, as `generate single` adds a single one, named such as
-`posts` (`getPosts`, `getPostsItem`, `PostsItemEdit`). Its `<name>.remote.ts` has its items' query (for the sidebar,
-which shows each item's `id`), an item's query, and its create, save and delete commands.
+`posts` (`getPosts`, `getPostsItem`, `PostsList`, `PostsItemEdit`). Its `<name>.remote.ts` has its items' query (for the
+sidebar, which shows each item's `id`), an item's query, and its create, save and delete commands.
 
 #### generate daily
 
 Adds a list of photos, one a day, each numbered, dated and captioned, as `generate list` adds a list, named such as
 `journal`. On top of a list's files it adds `item.svelte`, its items in the sidebar, and its public page,
-`src/routes/<name>/+page.svelte`, registered as the resource's `frontend`. Its editor's "Add new" adds the oldest of the
+`src/routes/<name>/+page.svelte`, its list's `frontend`. Its list's "Add new" adds the oldest of the
 last 7 days that has no item yet, at once; `START` and `TIME_ZONE` in `<name>.svelte.ts` say from which day and in whose
 today. It uses the `400x400` and `2048x2048` thumbnails, and warns if the app's `src/tiny/thumbnails.ts` doesn't define
 them.

@@ -1,13 +1,16 @@
 import { ResourceEditor } from '@ampatspell/tiny/resources/editor.svelte';
+import { ResourceList } from '@ampatspell/tiny/resources/list.svelte';
 import type { ResourceEditorData } from '@ampatspell/tiny/resources/define';
 import { files } from '@ampatspell/tiny/files.svelte';
 import { notBlank } from '@ampatspell/tiny/fields/models/validator.svelte';
 import { images } from '@ampatspell/tiny/utils/utils';
 import { createClock } from '@ampatspell/tiny/utils/time';
-import { useAction } from '@ampatspell/tiny/utils/action.svelte';
+import { asAction, useAction } from '@ampatspell/tiny/utils/action.svelte';
+import { resolve } from '$app/paths';
 import { getter } from '@ampatspell/tiny/utils/options.svelte';
 import Page from './page.svelte';
-import { createDailyItem, deleteDailyItem, getDaily, saveDailyItem, type DailyItem } from './daily.remote';
+import Item from './item.svelte';
+import { createDailyItem, deleteDailyItem, saveDailyItem, type DailyItem, type DailySummary } from './daily.remote';
 
 /** How many days back, today included, a new daily item may be for. */
 const DAYS = 7;
@@ -51,30 +54,32 @@ const oldestMissing = (dates: string[], today: string) => {
   return oldest;
 };
 
-/** The editor's `add`: a daily item for the oldest of the last 7 days that has none, disabled while none is missing. */
-const useAddDailyItem = () => {
-  // `undefined` until the items load
-  const date = $derived.by(() => {
-    const items = getDaily().current;
-    if (items) {
-      return oldestMissing(
-        items.map((item) => item.date),
-        getToday(),
-      );
-    }
+/**
+ * The daily items in the sidebar, each by its number, caption and date, and their public page. "Add new" adds an
+ * item at once, for the oldest of the last 7 days that has none, and is disabled while none is missing.
+ */
+export class DailyList extends ResourceList<DailySummary, DailyItem> {
+  readonly component = Item;
+  readonly frontend = asAction(resolve('/daily'));
+
+  /** The oldest of the last 7 days with no daily item, if any. */
+  private readonly missing = $derived.by(() => {
+    const dates = this.items.map((item) => item.date);
+    return oldestMissing(dates, getToday());
   });
 
-  const action = async () => {
+  private readonly addMissing = async () => {
+    const date = this.missing;
     if (date) {
       return await createDailyItem({ date });
     }
   };
 
-  return useAction({
-    isDisabled: getter(() => date === undefined),
-    action,
+  readonly add = useAction({
+    isDisabled: getter(() => this.missing === undefined),
+    action: this.addMissing,
   });
-};
+}
 
 const upload = async (file: globalThis.File | undefined) => {
   if (!file) {
@@ -101,8 +106,7 @@ export class DailyItemEdit extends ResourceEditor<DailyItem, DailyItemValues> {
     }),
   }));
 
-  // Added at once, not edited in the "Add new" floater first
-  protected readonly add = useAddDailyItem();
+  // Added at once by its list's `add`, not edited in the "Add new" floater first
   protected readonly create = undefined;
 
   protected readonly save = async (id: string) => {

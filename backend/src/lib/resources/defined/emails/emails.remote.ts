@@ -32,6 +32,9 @@ export const getEmailList = query(async () => {
   );
 });
 
+/** One of the app's emails in the emails resource's list: its name as `id`, and its subject. */
+export type EmailSummary = Awaited<ReturnType<typeof getEmailList>>[number];
+
 /** One of the app's emails by its name, rendered with its sample props, for the emails resource's screen. */
 export const getEmail = query(v.string(), async (id) => {
   await assertRole('admin');

@@ -1,6 +1,6 @@
 import { defineResources, list } from '@ampatspell/tiny/resources/define';
 import TablerPhoto from '@ampatspell/tiny/icons/tabler--photo.svelte';
-import { GalleryEdit } from './resources/galleries/galleries.svelte';
+import { GalleriesList, GalleryEdit } from './resources/galleries/galleries.svelte';
 import { getGalleriesList, getGallery } from './resources/galleries/galleries.remote';
 
 export default defineResources(() => ({
@@ -8,18 +8,11 @@ export default defineResources(() => ({
     icon: TablerPhoto,
     list: {
       load: getGalleriesList,
-      item: {
-        fn: (item) => ({ label: item.name, description: item.permalink }),
-      },
+      model: GalleriesList,
     },
     edit: {
       load: getGallery,
-      editor: GalleryEdit,
-      defaults: {
-        name: '',
-        permalink: '',
-        files: [],
-      },
+      model: GalleryEdit,
     },
   }),
 }));

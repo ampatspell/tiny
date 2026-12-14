@@ -1,5 +1,6 @@
 <script lang="ts">
   import List from '#lib/list/list.svelte';
+  import { getter } from '#lib/utils/options.svelte.js';
   import { useResources } from '../context.svelte';
   import type { ListResource } from '../define';
   import { routeFor } from '../routes';
@@ -9,14 +10,23 @@
   let { resource }: { resource: ListResource } = $props();
   let route = $derived(routeFor(resource));
 
-  useResources().resource(() => resource);
+  let items = $derived(await resource.list.load());
+
+  let list = $derived.by(() => {
+    return new resource.list.model({
+      resource,
+      items: getter(() => items),
+    });
+  });
+
+  useResources().list(() => list);
 </script>
 
 <List {route}>
   {#snippet header()}
-    <Header {resource} />
+    <Header {list} />
   {/snippet}
-  {#each await resource.list.load() as item (item.id)}
-    <Item {resource} {item} />
+  {#each list.items as item (item.id)}
+    <Item {list} {item} />
   {/each}
 </List>

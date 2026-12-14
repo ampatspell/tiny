@@ -24,7 +24,7 @@
   let data = $derived(await query);
 
   let editor = $derived.by(() => {
-    return new resource.edit.editor({
+    return new resource.edit.model({
       resource,
       data: getter(() => data),
       busy,

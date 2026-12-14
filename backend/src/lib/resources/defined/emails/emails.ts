@@ -1,7 +1,7 @@
 import TablerMail from '#lib/icons/tabler--mail.svelte';
 import { list, type BaseResourceOptions } from '../../define';
 import { getEmail, getEmailList } from './emails.remote';
-import { EmailEdit } from './emails.svelte';
+import { EmailEdit, EmailsList } from './emails.svelte';
 
 /**
  * A list resource of the app's emails (`src/tiny/emails.ts`), each shown rendered with its sample props. Add it to
@@ -18,13 +18,11 @@ export const emails = (options: Partial<BaseResourceOptions> = {}) => {
     ...options,
     list: {
       load: getEmailList,
-      item: {
-        fn: (item) => ({ label: item.id, description: item.subject }),
-      },
+      model: EmailsList,
     },
     edit: {
       load: getEmail,
-      editor: EmailEdit,
+      model: EmailEdit,
     },
   });
 };

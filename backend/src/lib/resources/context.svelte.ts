@@ -1,21 +1,21 @@
 import { createContext } from 'svelte';
-import type { AnyResourceEditor, BaseResourceOptions } from './define';
+import type { AnyResourceEditor, AnyResourceList } from './define';
 import { asEnabled } from '#lib/utils/action.svelte.js';
 
 export class Resources {
-  private _resource = $state.raw<BaseResourceOptions>();
+  private _list = $state.raw<AnyResourceList>();
   private _editor = $state.raw<AnyResourceEditor>();
 
-  // An editor without a public page of its own, such as a daily photo's, has its resource's
-  private readonly frontend = $derived(this._editor?.frontend ?? this._resource?.frontend);
+  // An editor without a public page of its own, such as a daily photo's, has its list's
+  private readonly frontend = $derived(this._editor?.frontend ?? this._list?.frontend);
 
   readonly path = $derived(asEnabled(this.frontend)?.action);
 
-  resource(fn: () => BaseResourceOptions) {
+  list(fn: () => AnyResourceList) {
     $effect(() => {
-      this._resource = fn();
+      this._list = fn();
       return () => {
-        this._resource = undefined;
+        this._list = undefined;
       };
     });
   }

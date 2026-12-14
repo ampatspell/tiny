@@ -8,7 +8,7 @@ export default defineResources(() => ({
     icon: TablerBalloon,
     edit: {
       load: getMessage,
-      editor: MessageEdit,
+      model: MessageEdit,
     },
   }),
 }));

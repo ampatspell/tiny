@@ -3,13 +3,14 @@
   import Header from '#lib/header/header.svelte';
   import Title from '#lib/header/title.svelte';
   import { fromOptional } from '#lib/utils/action.svelte.js';
-  import type { ListResource } from '../define';
+  import type { AnyResourceList } from '../define';
   import Add from './add.svelte';
 
-  let { resource }: { resource: ListResource } = $props();
+  let { list }: { list: AnyResourceList } = $props();
+  let resource = $derived(list.resource);
   let label = $derived(resource.label);
-  let route = $derived(fromOptional(resource.frontend, 'hides', 'hides'));
-  let canAdd = $derived(!!resource.edit.defaults);
+  let route = $derived(fromOptional(list.frontend, 'hides', 'hides'));
+  let canAdd = $derived(!!list.add || !!list.defaults);
 </script>
 
 <Header>
@@ -17,7 +18,7 @@
   {#snippet accessories()}
     <Public {route} />
     {#if canAdd}
-      <Add {resource} />
+      <Add {list} />
     {/if}
   {/snippet}
 </Header>

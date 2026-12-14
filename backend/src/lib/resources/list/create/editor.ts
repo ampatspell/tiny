@@ -1,13 +1,13 @@
 import type { Busy } from '#lib/busy.svelte.js';
-import type { ListResource } from '../../define';
+import type { AnyResourceList } from '../../define';
 
-/** An editor for a new item of `resource`, from its `edit.defaults`: the "Add new" button's and floater's. */
-export const createEditor = (resource: ListResource, busy: Busy) => {
-  const defaults = resource.edit.defaults;
+/** An editor for a new item of `list`'s resource, from the list's `defaults`: the "Add new" button's and floater's. */
+export const createEditor = (list: AnyResourceList, busy: Busy) => {
+  const { resource, defaults } = list;
   if (!defaults) {
-    throw new Error(`[tiny] Resource '${resource.name}' has no edit.defaults: its items can't be added`);
+    throw new Error(`[tiny] Resource '${resource.name}' has no defaults: its items can't be added`);
   }
-  return new resource.edit.editor({
+  return new resource.edit.model({
     resource,
     data: {
       ...defaults,

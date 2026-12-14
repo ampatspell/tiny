@@ -8,7 +8,7 @@ export default defineResources(() => ({
     icon: LucideCat,
     edit: {
       load: get__Name__,
-      editor: __Name__Edit,
+      model: __Name__Edit,
     },
   }),
 }));

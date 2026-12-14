@@ -5,15 +5,15 @@
   import Actions from '#lib/form/actions.svelte';
   import Form from '#lib/form/form.svelte';
   import Header from '#lib/form/header.svelte';
-  import type { ListResource } from '../../define';
+  import type { AnyResourceList } from '../../define';
   import { createEditor } from './editor';
 
   let {
-    resource,
+    list,
     onCreated,
     onCancel,
   }: {
-    resource: ListResource;
+    list: AnyResourceList;
     /** Called with the new item's id once it is created. */
     onCreated: (id: string) => void;
     onCancel: () => void;
@@ -22,7 +22,7 @@
   // Its own, so that the page's editor isn't busy while it creates
   let busy = useBusy().nest();
 
-  let editor = $derived(createEditor(resource, busy));
+  let editor = $derived(createEditor(list, busy));
 
   let Editor = $derived(editor.component);
   let title = $derived(editor.title || 'Add new');

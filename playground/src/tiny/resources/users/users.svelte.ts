@@ -1,5 +1,6 @@
 import { ResourceEditor } from '@ampatspell/tiny/resources/editor.svelte';
-import type { ResourceEditorData } from '@ampatspell/tiny/resources/define';
+import { ResourceList } from '@ampatspell/tiny/resources/list.svelte';
+import type { ResourceDefaults, ResourceEditorData } from '@ampatspell/tiny/resources/define';
 import { optionalPassword, requiredEmail, requiredPassword } from '@ampatspell/tiny/fields/models/validator.svelte';
 import Page from './page.svelte';
 import { useEvent } from '@ampatspell/tiny/events/events.svelte';
@@ -26,6 +27,18 @@ const transform = (data: ResourceEditorData<User>) => {
 };
 
 type UserValues = ReturnType<typeof transform>;
+
+/** The users in the sidebar, each by its email and role, and a new one's data. */
+export class UsersList extends ResourceList<User, User> {
+  readonly defaults: ResourceDefaults<User> = {
+    email: '',
+    role: 'visitor',
+  };
+
+  readonly label = (item: User) => {
+    return { label: item.email, description: item.role };
+  };
+}
 
 export class UserEdit extends ResourceEditor<User, UserValues> {
   protected readonly transform = transform;

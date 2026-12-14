@@ -6,28 +6,39 @@
   import Tooltip from '#lib/floating/tooltip.svelte';
   import TablerSquareRoundedPlus from '#lib/icons/tabler--square-rounded-plus.svelte';
   import { goto } from '$app/navigation';
-  import type { ListResource } from '../define';
+  import { notifyDidSave } from '#lib/events/events.svelte.js';
+  import type { AnyResourceList } from '../define';
   import { itemRouteFor } from '../routes';
-  import { createEditor } from './create/editor';
   import { create } from './create/floater.svelte';
 
-  let { resource }: { resource: ListResource } = $props();
+  let { list }: { list: AnyResourceList } = $props();
+  let resource = $derived(list.resource);
 
   let floaters = useFloaters();
   // Its own, so that the page's editor isn't busy while it adds
   let busy = useBusy().nest();
-  let editor = $derived(createEditor(resource, busy));
-  let add = $derived(editor.withBusy.add);
+  let add = $derived(list.add);
   let button = $state<Button>();
 
-  // The editor's `add` adds it at once; else it's edited in the floater first
+  // The new item's id, if it added one
+  let addAtOnce = (action: () => Promise<string | undefined>) => {
+    return busy.with(async () => {
+      const added = await action();
+      if (added) {
+        notifyDidSave();
+      }
+      return added;
+    });
+  };
+
+  // The list's `add` adds it at once; else it's edited in the floater first
   let addItem = async () => {
     if (add) {
-      return await add.action();
+      return await addAtOnce(add.action);
     }
     let reference = button?.element;
     if (reference) {
-      return await create({ floaters, reference, resource });
+      return await create({ floaters, reference, list });
     }
   };
 

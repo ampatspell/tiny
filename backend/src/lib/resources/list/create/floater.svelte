@@ -1,15 +1,15 @@
 <script module lang="ts">
   import type { Floaters } from '#lib/floating/floaters/model.svelte.js';
   import { basic } from '#lib/floating/position.js';
-  import type { ListResource } from '../../define';
+  import type { AnyResourceList } from '../../define';
   import Content from './content.svelte';
 
   export type CreateOptions = {
     floaters: Floaters;
     /** Where the floater opens: the "Add new" button. */
     reference: HTMLElement;
-    /** The resource whose new item it creates, from its `edit.defaults`. */
-    resource: ListResource;
+    /** The list whose resource's new item it creates, from the list's `defaults`. */
+    list: AnyResourceList;
   };
 
   /** Edits a new item in a floater and creates it: its id, or `undefined` if the floater was closed. */
@@ -37,5 +37,5 @@
   resolve: (id: string) => void;
   close: () => void;
 })}
-  <Content resource={request.resource} onCreated={resolve} onCancel={close} />
+  <Content list={request.list} onCreated={resolve} onCancel={close} />
 {/snippet}

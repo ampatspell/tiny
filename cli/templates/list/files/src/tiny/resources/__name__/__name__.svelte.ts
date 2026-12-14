@@ -1,6 +1,13 @@
 import { ResourceEditor } from '@ampatspell/tiny/resources/editor.svelte';
+import { ResourceList } from '@ampatspell/tiny/resources/list.svelte';
+import type { ResourceDefaults, ResourceItem } from '@ampatspell/tiny/resources/define';
 import Page from './page.svelte';
 import { create__Name__Item, delete__Name__Item, save__Name__Item, type __Name__Item } from './__name__.remote';
+
+/** The __name__ items in the sidebar, each by its id, and a new one's data. */
+export class __Name__List extends ResourceList<ResourceItem, __Name__Item> {
+  readonly defaults: ResourceDefaults<__Name__Item> = {};
+}
 
 export class __Name__ItemEdit extends ResourceEditor<__Name__Item> {
   readonly component = Page;

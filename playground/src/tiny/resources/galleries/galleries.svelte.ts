@@ -1,10 +1,11 @@
 import { ResourceEditor } from '@ampatspell/tiny/resources/editor.svelte';
-import type { ResourceEditorData } from '@ampatspell/tiny/resources/define';
+import { ResourceList } from '@ampatspell/tiny/resources/list.svelte';
+import type { ResourceDefaults, ResourceEditorData } from '@ampatspell/tiny/resources/define';
 import { files } from '@ampatspell/tiny/files.svelte';
 import { getter } from '@ampatspell/tiny/utils/options.svelte';
 import Page from './page.svelte';
 import { FilesGridLayout } from '@ampatspell/tiny/files-grid/layout.svelte';
-import { createGallery, deleteGallery, saveGallery, type Gallery } from './galleries.remote';
+import { createGallery, deleteGallery, saveGallery, type Gallery, type GallerySummary } from './galleries.remote';
 import { notBlank, optionalPermalink } from '@ampatspell/tiny/fields/models/validator.svelte';
 import { slug } from '@ampatspell/tiny/utils/string';
 import { images, run } from '@ampatspell/tiny/utils/utils';
@@ -22,6 +23,19 @@ const transform = (data: ResourceEditorData<Gallery>) => {
 };
 
 type GalleryValues = ReturnType<typeof transform>;
+
+/** The galleries in the sidebar, each by its name and permalink, and a new one's data. */
+export class GalleriesList extends ResourceList<GallerySummary, Gallery> {
+  readonly defaults: ResourceDefaults<Gallery> = {
+    name: '',
+    permalink: '',
+    files: [],
+  };
+
+  readonly label = (item: GallerySummary) => {
+    return { label: item.name, description: item.permalink };
+  };
+}
 
 export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
   protected readonly transform = transform;
