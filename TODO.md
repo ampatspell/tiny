@@ -1,3 +1,4 @@
+- [ ] Fix `useEvents().on('user-did-sign-up', …`
 - [ ] useBusy use
 - [ ] Markdown css in backend
 - [ ] Public routes for galleries
