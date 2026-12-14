@@ -1,5 +1,65 @@
 # @ampatspell/tiny
 
+## 0.35.0
+
+### Minor Changes
+
+- 7f6bd6f: Markdown in the admin renders in `.tiny-markdown`, not `.markdown`, so an app's `.markdown` styles, loaded by its root
+  layout, don't reach the admin's previews.
+- 0ecc2dd: `dist` ships declaration maps (`.d.ts.map`) pointing to the package's `src/lib`, so an editor's go-to-definition on an
+  import from `@ampatspell/tiny` opens its source, `.ts` or `.svelte`, instead of a `.d.ts`.
+- 9e035d9: `useEvents().emit()` sends an event to this browser's tabs only, the one that emits included, over the broadcast
+  channel rather than the server: such as from `/_admin` to the app's pages open beside it. `useEvent()` listeners get it
+  as they would one the server sent.
+- acb23a1: Markdown with components: `markdown/markdown.svelte` renders markdown in which a tag such as `<Goose name="Zeeba" />`
+  renders a component the app defines in `src/tiny/markdown.ts` (`defineMarkdown()` from
+  `@ampatspell/tiny/markdown/define`), its attributes checked by a valibot schema. Besides CommonMark, it has `~~strikethrough~~`. Its parser loads on first use, in a
+  chunk of its own; `loadMarkdown()` from `@ampatspell/tiny/markdown/parse` parses on the server, for `tree.svelte`. `formatMarkdown()` from
+  `@ampatspell/tiny/markdown/format` formats markdown with Prettier, loaded on first use.
+- 1b8c476: Markdown renders in a `.markdown` element. The admin's previews style it with `@ampatspell/tiny/markdown/markdown.scss`,
+  under `.tiny-backend`, so the app's pages get none of it; an app's own styles can `@use` it and change what they want
+  after it.
+- 411b38f: The preview shows a resource's public page from its editors that have none of their own, such as a daily photo's, and
+  stops listening to a page in it once it loads another or closes.
+- 5a340d5: `deliverWithResend({ apiKey, from })` from `@ampatspell/tiny/server/resend` delivers emails with Resend, logging them in
+  dev without a key: `src/tiny/server.ts` exports it as `deliverEmail`. The backend depends on `resend`, so
+  `tiny generate bootstrap` no longer installs it in the app.
+- de0e8d7: A `ResourceEditor` or `ResourceList` subclass's `effect` runs in an `$effect` for as long as the editor or list lives,
+  such as to listen for an event; what it returns cleans up.
+- 1a47ef0: A list resource's sidebar is a `ResourceList` subclass, from `@ampatspell/tiny/resources/list.svelte`, given as its
+  `list.model`; a resource's editor is now its `edit.model`, not `edit.editor`. The list holds the resource's `items` and
+  says how each row shows its item, by a `label` function or a row `component` given `{ list, item }`, in place of
+  `list.item`'s `{ fn }` and `{ component }`. A list's `defaults`, a new item's data, replace `edit.defaults`, its
+  `frontend` the resource's `frontend` option, and its `add` the editor's `add`. `ResourceList<I, D>` takes `D`, what
+  the resource's editor edits, for its `defaults`. `ResourceListItemProps<I, L>` is exported from `list.svelte` now.
+  `tiny generate list`, `daily`, `galleries` and `users` add a list class, such as `GalleriesList`.
+- 14433b9: Server-pushed events over SSE. The server's `events` sends to a user (`send`), a role (`sendToRole`) or everyone
+  (`broadcast`); the backend serves them at `/_public/events`, as `getEvents()` from `@ampatspell/tiny/server`, and
+  `useEvent()` from `@ampatspell/tiny/events/events.svelte` listens. One tab per browser connects and passes events on to
+  the others. A user changed or deleted gets `user-did-change` and refreshes who is signed in; an editor's save
+  broadcasts `did-save`, so other devices refresh too; admins get `user-did-sign-up`, for the app to listen for: the `users`
+  template refreshes its list on it. The app's `src/tiny/events.ts`
+  (`defineEvents()`, copied by `tiny generate bootstrap`, and registered in `tiny.d.ts`) types its events and says
+  whether visitors who aren't signed in connect too. `createId()` from `@ampatspell/tiny-server/id` no longer imports
+  `node:crypto`, so the browser can load it too.
+  `@ampatspell/tiny/broadcast.svelte` moves to `@ampatspell/tiny/events/broadcast.svelte`.
+- cb0f699: A `string` field, a line of `text` or a `textarea`, takes a `format`: `plain`, the default, or `markdown`, whose editor
+  has Format and Preview buttons, the preview rendered with the app's markdown components. A `password` takes none.
+
+### Patch Changes
+
+- Updated dependencies [9d6edc6]
+- Updated dependencies [b8d28de]
+- Updated dependencies [741b0cd]
+- Updated dependencies [acb23a1]
+- Updated dependencies [5a340d5]
+- Updated dependencies [1a47ef0]
+- Updated dependencies [14433b9]
+- Updated dependencies [7b84ccb]
+  - @ampatspell/tiny-cli@0.35.0
+  - @ampatspell/tiny-vite@0.35.0
+  - @ampatspell/tiny-server@0.35.0
+
 ## 0.34.0
 
 ### Minor Changes

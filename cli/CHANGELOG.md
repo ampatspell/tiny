@@ -1,5 +1,43 @@
 # @ampatspell/tiny-cli
 
+## 0.35.0
+
+### Minor Changes
+
+- 9d6edc6: `tiny generate bootstrap` adds `src/lib/markdown.scss`, imported by the root layout: the backend's markdown styles,
+  `@ampatspell/tiny/markdown/markdown.scss`, for the app to change.
+- b8d28de: `tiny generate bootstrap` adds `src/tiny/markdown.ts`, the components markdown can use, with a `Goose` in
+  `src/tiny/markdown/goose.svelte`.
+- 741b0cd: `src/tiny/emails.ts` imports each email's component capitalized, as `Welcome`: in `tiny generate bootstrap`'s template
+  and in what `tiny generate email` adds.
+- 5a340d5: `deliverWithResend({ apiKey, from })` from `@ampatspell/tiny/server/resend` delivers emails with Resend, logging them in
+  dev without a key: `src/tiny/server.ts` exports it as `deliverEmail`. The backend depends on `resend`, so
+  `tiny generate bootstrap` no longer installs it in the app.
+- 1a47ef0: A list resource's sidebar is a `ResourceList` subclass, from `@ampatspell/tiny/resources/list.svelte`, given as its
+  `list.model`; a resource's editor is now its `edit.model`, not `edit.editor`. The list holds the resource's `items` and
+  says how each row shows its item, by a `label` function or a row `component` given `{ list, item }`, in place of
+  `list.item`'s `{ fn }` and `{ component }`. A list's `defaults`, a new item's data, replace `edit.defaults`, its
+  `frontend` the resource's `frontend` option, and its `add` the editor's `add`. `ResourceList<I, D>` takes `D`, what
+  the resource's editor edits, for its `defaults`. `ResourceListItemProps<I, L>` is exported from `list.svelte` now.
+  `tiny generate list`, `daily`, `galleries` and `users` add a list class, such as `GalleriesList`.
+- 14433b9: Server-pushed events over SSE. The server's `events` sends to a user (`send`), a role (`sendToRole`) or everyone
+  (`broadcast`); the backend serves them at `/_public/events`, as `getEvents()` from `@ampatspell/tiny/server`, and
+  `useEvent()` from `@ampatspell/tiny/events/events.svelte` listens. One tab per browser connects and passes events on to
+  the others. A user changed or deleted gets `user-did-change` and refreshes who is signed in; an editor's save
+  broadcasts `did-save`, so other devices refresh too; admins get `user-did-sign-up`, for the app to listen for: the `users`
+  template refreshes its list on it. The app's `src/tiny/events.ts`
+  (`defineEvents()`, copied by `tiny generate bootstrap`, and registered in `tiny.d.ts`) types its events and says
+  whether visitors who aren't signed in connect too. `createId()` from `@ampatspell/tiny-server/id` no longer imports
+  `node:crypto`, so the browser can load it too.
+  `@ampatspell/tiny/broadcast.svelte` moves to `@ampatspell/tiny/events/broadcast.svelte`.
+- 7b84ccb: `tiny generate users`' `UsersList` listens for sign-ups in its `effect`, only while the list of users is shown, not
+  for as long as the app is open.
+
+### Patch Changes
+
+- Updated dependencies [14433b9]
+  - @ampatspell/tiny-server@0.35.0
+
 ## 0.34.0
 
 ### Patch Changes
