@@ -1,5 +1,5 @@
 // Markdown's styles in the app's pages: the backend's defaults, which only the admin's previews have of their own, with
-// the app's changes
+// the app's changes. The admin's markdown renders in `.tiny-markdown`, so none of this reaches it
 @use '@ampatspell/tiny/markdown/markdown.scss';
 
 .markdown {

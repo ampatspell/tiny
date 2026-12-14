@@ -347,10 +347,11 @@ export default defineMarkdown(() => ({
 }));
 ```
 
-It renders in a `.markdown` element. The admin's previews style it with `@ampatspell/tiny/markdown/markdown.scss`:
-spacing between blocks, headings, lists, quotes, code and rules, none above the first block or below the last. The
-admin loads it under `.tiny-backend`, so the app's pages get none of it. An app's own styles can use it, and change its
-custom properties or its rules after it:
+It renders in a `.markdown` element. The admin's previews style it with `@ampatspell/tiny/markdown/markdown.scss`'s
+rules: spacing between blocks, headings, lists, quotes, code and rules, none above the first block or below the last.
+In the admin it renders in `.tiny-markdown` instead, so the app's pages get none of the admin's styles, and the admin
+none of the app's `.markdown` rules, even with them loaded by the root layout, which wraps the admin too. An app's own
+styles can use the file, and change its custom properties or its rules after it:
 
 ```scss
 // src/lib/markdown.scss

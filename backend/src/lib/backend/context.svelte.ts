@@ -1,24 +1,39 @@
+import { resolve } from '$app/paths';
+import { useGuard } from '#lib/auth/guard/model.svelte.js';
+import TablerCloud from '#lib/icons/tabler--cloud.svelte';
+import TablerLayoutDashboard from '#lib/icons/tabler--layout-dashboard.svelte';
+import { visibleResources } from '#lib/resources/registry.js';
+import { routeFor } from '#lib/resources/routes.js';
+import { createItem, equals, type NavigationItemOptions } from './navigation/model.svelte';
+import { getter, options } from '#lib/utils/options.svelte.js';
 import { createContext } from 'svelte';
-import { createItem, type NavigationItemOptions } from './navigation/model.svelte';
-import { getter, options, type OptionsInput } from '#lib/utils/options.svelte.js';
 
-const [get, set] = createContext<Backend>();
+/** Creates the admin's backend: its navigation, with the items the signed-in user may see. */
+const createBackend = () => {
+  const guard = useGuard();
 
-export const setBackend = (opts: OptionsInput<BackendOptions>) => {
-  return set(createBackend(opts));
-};
-export const useBackend = () => {
-  return get();
-};
+  const all: NavigationItemOptions[] = [
+    {
+      name: 'Public',
+      icon: TablerCloud,
+      route: resolve('/'),
+      cmp: equals,
+    },
+    {
+      name: 'Dashboard',
+      icon: TablerLayoutDashboard,
+      route: resolve('/_admin/(nav)'),
+      cmp: equals,
+    },
+    ...visibleResources.map((resource) => ({
+      name: resource.label,
+      icon: resource.icon,
+      route: routeFor(resource),
+    })),
+  ];
 
-export type BackendOptions = {
-  items: OptionsInput<NavigationItemOptions>[];
-};
-
-const createBackend = (_opts: OptionsInput<BackendOptions>) => {
-  const opts = options(_opts);
-
-  const items = $derived(opts.items.map((section) => createItem(section)));
+  // Only those the signed-in user may see
+  const items = $derived(all.filter((item) => guard.canAccess(item.route)).map((item) => createItem(item)));
 
   const item = $derived.by(() => {
     const section = items.find((section) => section.isCurrent);
@@ -39,4 +54,22 @@ const createBackend = (_opts: OptionsInput<BackendOptions>) => {
   );
 };
 
+/** The admin's backend: its navigation's items, and the current one. */
 export type Backend = ReturnType<typeof createBackend>;
+
+const [get, set, has] = createContext<Backend>();
+
+/** Sets the admin's backend for everything below. */
+export const setBackend = () => {
+  return set(createBackend());
+};
+
+/** The admin's backend. */
+export const useBackend = () => {
+  return get();
+};
+
+/** Whether this is in the admin, whose `_admin/+layout.svelte` sets the backend. */
+export const isBackend = () => {
+  return has();
+};

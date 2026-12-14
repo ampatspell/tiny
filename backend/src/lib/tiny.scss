@@ -1,4 +1,4 @@
-@use 'sass:meta';
+@use './markdown/styles' as markdown;
 
 // The backend's boundary. Everything here is scoped to `.tiny-backend`, so none of it reaches the host
 // app's pages, and the host's styles reach the backend as little as plain CSS allows:
@@ -107,9 +107,10 @@
   outline: none;
 }
 
-// Markdown's default styles, for the admin's previews: under `.tiny-backend`, so none reach the app's pages
-.tiny-backend {
-  @include meta.load-css('./markdown/markdown.scss');
+// Markdown's default styles, for the admin's previews: in `.tiny-markdown`, not `.markdown`, so none reach the app's
+// pages, and none of the app's `.markdown` rules reach the admin
+.tiny-backend .tiny-markdown {
+  @include markdown.styles;
 }
 
 #svelte-inspector-host {
