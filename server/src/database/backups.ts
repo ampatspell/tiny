@@ -1,13 +1,17 @@
 // Copies of the database, made before it's migrated.
 import type { Database } from 'better-sqlite3';
+import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
 /** How many backups are kept: the latest. */
 const KEEP = 5;
 
-/** `<timestamp>.sqlite` (UTC, `YYYYMMDDHHMMSSmmm`), or a copy that was interrupted: no other file is ever deleted. */
-const BACKUP = /^\d{17}\.sqlite(\.partial)?$/;
+/**
+ * `<timestamp>-<random>.sqlite` (UTC, `YYYYMMDDHHMMSSmmm`), or a copy that was interrupted: no other file is ever
+ * deleted.
+ */
+const BACKUP = /^\d{17}-[0-9a-f]{6}\.sqlite(\.partial)?$/;
 
 /** The directory with the backups of the database in `directory`. */
 const backupsDirectory = (directory: string) => {
@@ -25,7 +29,8 @@ export const deleteBackup = (file: string) => {
 export const createBackup = async (sqlite: Database, directory: string) => {
   const backups = backupsDirectory(directory);
   const timestamp = new Date().toISOString().replace(/\D/g, '');
-  const file = path.join(backups, `${timestamp}.sqlite`);
+  // Random too, as another process may make one in the same millisecond
+  const file = path.join(backups, `${timestamp}-${randomBytes(3).toString('hex')}.sqlite`);
   // Named as a backup only once it's whole
   const partial = `${file}.partial`;
   try {

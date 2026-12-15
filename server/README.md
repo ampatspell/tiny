@@ -61,15 +61,19 @@ migration can't open a transaction of its own, nor run what SQLite doesn't allow
 aren't enforced while they run, so a table can be dropped and rebuilt without deleting the rows that reference it; nor
 does deleting a row delete those. Migrations that leave rows referencing missing ones fail.
 
+Processes that migrate at the same time, such as a dev server and `tiny migrate`, take turns: the second waits for the
+first, then runs what's still pending, if anything. It waits up to 5 seconds, then fails with `database is locked`.
+
 A migration that has run but that the build doesn't have is logged and left alone, so the previous build starts on a
 database a newer one has migrated. Whether it then works depends on the migration: adding a table or a nullable column
 is safe, dropping or renaming one the previous build uses isn't. Do that in a later release, once nothing uses it.
 
 ### Backups
 
-Before pending migrations run, or one is rolled back, the database is copied to `<directory>/backups/<timestamp>.sqlite` (UTC,
-`YYYYMMDDHHMMSSmmm`), unless it's new. If it can't be, such as on a full disk, nothing is migrated and the app doesn't
-start. The latest 5 are kept; one made for migrations that then fail is deleted, as they left the database as it was.
+Before pending migrations run, or one is rolled back, the database is copied to
+`<directory>/backups/<timestamp>-<random>.sqlite` (UTC, `YYYYMMDDHHMMSSmmm`), unless it's new. If it can't be, such as
+on a full disk, nothing is migrated and the app doesn't start. The latest 5 are kept; one made for migrations that then
+fail, or that another process runs first, is deleted.
 
 They're for undoing a migration, not for losing the disk: they're on the same one, and are only of the database, not
 of `files`. To go back to one, losing what was written since:

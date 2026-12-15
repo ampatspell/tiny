@@ -130,7 +130,7 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
 
   /**
    * Runs `fn` in a transaction, with foreign keys not enforced: it's rolled back if `fn` rejects, or leaves rows that
-   * reference missing ones.
+   * reference missing ones. Another process's has finished by then, so what has run is to be read in `fn`.
    */
   const inTransaction = <R>(fn: (transaction: Kysely<T>) => Promise<R>) => {
     const checked = async (transaction: Kysely<T>) => {
@@ -152,7 +152,7 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
         // ignores it in a transaction
         sqlite.pragma('foreign_keys = OFF');
         try {
-          return await connection.transaction().execute(checked);
+          return await connection.transaction().setAccessMode('read write').execute(checked);
         } finally {
           sqlite.pragma('foreign_keys = ON');
         }
@@ -185,8 +185,7 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
 
   // Not the migrator's `migrateDown()`: it undoes the latest of all, which may be the server's, and passes over one
   // without a `down` in silence
-  const rollback = async () => {
-    const name = latestMigration();
+  const rollback = async (name = latestMigration()) => {
     if (name === undefined) {
       return;
     }
@@ -198,6 +197,9 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
       throw new Error(`[tiny] Can't roll back "${name}": it has no \`down\``);
     }
     await inTransaction(async (transaction) => {
+      if (latestMigration() !== name) {
+        throw new Error(`[tiny] Can't roll back "${name}": it's no longer the latest, as others were run or undone`);
+      }
       try {
         await down(transaction);
       } catch (error) {
@@ -295,11 +297,11 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
     /**
      * Undoes `latestMigration()` with its `down`, as `migrate()` runs migrations: in a transaction, with foreign keys
      * not enforced. It's then pending again. Resolves to its name, or `undefined` if there's none; rejects, with
-     * nothing undone, if it isn't in `migrations`, has no `down` or fails.
+     * nothing undone, if it isn't in `migrations`, has no `down` or fails, or if it isn't `name`, when given.
      */
     rollback,
 
-    /** Copies the database, as it is now, to `backups/<timestamp>.sqlite` in `directory`. Resolves to its path. */
+    /** Copies the database, as it is now, to `backups/<timestamp>-<random>.sqlite` in `directory`. Resolves to its path. */
     backup,
 
     /** Names of the tables, without Kysely's own. */
@@ -336,12 +338,14 @@ export type MigrateOptions = DatabaseOptions & {
 
 /**
  * Backs the database up, then runs `fn`, which changes its tables: if the backup fails, `fn` isn't run. An in-memory
- * database, without a `directory`, isn't backed up.
+ * database, without a `directory`, isn't backed up. The backup is kept if `fn` changed anything: if `isChanged`, given
+ * what it resolved to, says so.
  */
 const withBackup = async <R>(
   database: Pick<DatabaseService, 'backup'>,
   { directory, log = console.log }: MigrateOptions,
   fn: () => Promise<R>,
+  isChanged: (result: R) => boolean = () => true,
 ) => {
   if (directory === undefined) {
     return await fn();
@@ -353,6 +357,11 @@ const withBackup = async <R>(
     deleteBackup(backup);
     throw error;
   });
+  if (!isChanged(result)) {
+    // Another process has run the migrations meanwhile, with a backup of its own
+    deleteBackup(backup);
+    return result;
+  }
   log(`[tiny] backed up the database to ${backup} first`);
   pruneBackups(directory);
   return result;
@@ -372,7 +381,7 @@ export const openDatabase = async <T extends DB = DB>(options: MigrateOptions = 
     if (isNew || database.pendingMigrations().length === 0) {
       return await database.migrate();
     }
-    return await withBackup(database, options, database.migrate);
+    return await withBackup(database, options, database.migrate, (migrated) => migrated.length > 0);
   };
 
   try {
@@ -412,7 +421,7 @@ export const rollbackDatabase = async (options: RollbackOptions) => {
       return;
     }
     await options.confirm?.(name);
-    return await withBackup(database, options, database.rollback);
+    return await withBackup(database, options, () => database.rollback(name));
   } finally {
     await database.close();
   }
