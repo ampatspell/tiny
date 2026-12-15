@@ -45,11 +45,8 @@ export type TemplateFile = {
   /** Its path in the app. */
   path: string;
   content: string;
-};
-
-/** Whether the template's `file` is a migration: one in `src/tiny/migrations`, named `<description>.ts`. */
-export const isMigration = (file: TemplateFile) => {
-  return path.posix.dirname(file.path) === MIGRATIONS_DIR;
+  /** Its description, if it's a migration: one in `src/tiny/migrations`, named `<description>.ts`. */
+  migration: string | undefined;
 };
 
 /**
@@ -64,9 +61,9 @@ export const templateFiles = (template: string, name?: string) => {
   return walk(directory)
     .sort()
     .map((file): TemplateFile => {
-      return {
-        path: render(file, name),
-        content: render(fs.readFileSync(path.join(directory, file), 'utf8'), name),
-      };
+      const target = render(file, name);
+      const content = render(fs.readFileSync(path.join(directory, file), 'utf8'), name);
+      const isMigration = path.posix.dirname(target) === MIGRATIONS_DIR;
+      return { path: target, content, migration: isMigration ? path.posix.basename(target, '.ts') : undefined };
     });
 };

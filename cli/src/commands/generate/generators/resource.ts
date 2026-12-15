@@ -8,7 +8,7 @@ import { run, text } from '../../../utils.js';
 import { addDefined, isDefined, type Define } from '../edits/define.js';
 import { checkThumbnails } from '../edits/thumbnails.js';
 import { isIdentifier, type Generator } from '../generator.js';
-import { isMigration, readTemplate, templateFiles } from '../templates.js';
+import { readTemplate, templateFiles, type TemplateFile } from '../templates.js';
 
 /** What the app's `resources.ts` defines. */
 const RESOURCES: Define = { name: 'defineResources', file: RESOURCES_FILE };
@@ -28,26 +28,21 @@ export type ResourceOptions = {
   thumbnails?: string[];
 };
 
-/** The template's files as its `--help` lists them: a renamed one's `<name>`, a migration's `<timestamp>`. */
-const listFiles = (template: string, renamed: boolean) => {
-  return templateFiles(template, renamed ? '<name>' : undefined).map((file) => {
-    if (isMigration(file)) {
-      return `${MIGRATIONS_DIR}/<timestamp>_${file.path.slice(MIGRATIONS_DIR.length + 1)}, timestamped now`;
-    }
-    return file.path;
-  });
+/** A template's file as its `--help` lists it: a migration with its `<timestamp>`. */
+const listFile = ({ path, migration }: TemplateFile) => {
+  return migration === undefined ? path : `${MIGRATIONS_DIR}/<timestamp>_${migration}.ts, timestamped now`;
 };
 
 /** A resource generator's `--help`. */
 const describe = (template: string, { about, placeholder, thumbnails = [] }: ResourceOptions) => {
   const renamed = placeholder !== undefined;
-  const files = listFiles(template, renamed);
+  const files = templateFiles(template, renamed ? '<name>' : undefined);
   const named = renamed ? [`Named as given or asked for: lower case letters and digits, such as ${placeholder}.`] : [];
   // At the template's own indentation, so `text` leaves the lines' indentation as they are
-  const list = files.map((file) => `  ${file}`).join('\n');
+  const list = files.map((file) => `  ${listFile(file)}`).join('\n');
   const writes = files.length > 0 ? `\n\n${list}` : '';
   const migrates = run(() => {
-    if (files.some((file) => file.startsWith(MIGRATIONS_DIR))) {
+    if (files.some(({ migration }) => migration !== undefined)) {
       return ", then migrates and writes the app's tables' types (as `tiny types`)";
     }
     return '';
@@ -72,8 +67,8 @@ const checkFree = (root: string, template: string, name: string) => {
     throw new Error(`${RESOURCES_FILE} already registers ${name}`);
   }
   for (const file of templateFiles(template, name)) {
-    if (isMigration(file)) {
-      const existing = findMigration(root, file.path.slice(MIGRATIONS_DIR.length + 1, -'.ts'.length));
+    if (file.migration !== undefined) {
+      const existing = findMigration(root, file.migration);
       if (existing) {
         throw new Error(`${existing} already creates the ${name} table`);
       }

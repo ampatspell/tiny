@@ -128,7 +128,8 @@ Reports the app's errors to [Sentry](https://sentry.io), or a server that takes 
 
 Adds `src/tiny/migrations/<timestamp>_<description>.ts` (UTC, `YYYYMMDDHHMMSS`), asking for the description if it isn't
 given. The new migration's `up` throws until you write it: a dev server runs new migrations as they appear, and an
-empty one would be recorded as done.
+empty one would be recorded as done. It doesn't load the app, so it also works while the app's Vite config
+doesn't.
 
 #### generate email
 

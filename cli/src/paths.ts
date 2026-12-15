@@ -33,5 +33,3 @@ export const VITE_CONFIG_FILES = ['ts', 'mts', 'cts', 'js', 'mjs', 'cjs'].map(
 
 export const PACKAGE_FILE = 'package.json';
 export const GITIGNORE_FILE = '.gitignore';
-/** The app's Compose file, which the `docker` scaffold copies. */
-export const COMPOSE_FILE = 'docker-compose.yml';

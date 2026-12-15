@@ -20,8 +20,6 @@ export type WriteOptions = {
   updated?: string;
   /** Said after the file's name in the log, e.g. `: registers galleries`. */
   note?: string;
-  /** Log it. @default true */
-  log?: boolean;
 };
 
 /** Writes the app's `file`, with its folders, and logs it as created or `updated`. */
@@ -29,15 +27,13 @@ export const writeAppFile = (
   root: string,
   file: string,
   content: string,
-  { updated = 'Updated', note = '', log: logged = true }: WriteOptions = {},
+  { updated = 'Updated', note = '' }: WriteOptions = {},
 ) => {
   const target = path.join(root, file);
   const existed = fs.existsSync(target);
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, content);
-  if (logged) {
-    log.step(`${existed ? updated : 'Created'} ${file}${note}`);
-  }
+  log.step(`${existed ? updated : 'Created'} ${file}${note}`);
 };
 
 /** Logs that the app's `file` was kept as it is. */
@@ -56,11 +52,6 @@ export type PackageJson = {
 /** The app's `package.json`. */
 export const readPackage = (root: string) => {
   return JSON.parse(fs.readFileSync(path.join(root, PACKAGE_FILE), 'utf8')) as PackageJson;
-};
-
-/** Writes the app's `package.json`, as npm does: two spaces, a trailing newline. */
-export const writePackage = (root: string, pkg: PackageJson) => {
-  fs.writeFileSync(path.join(root, PACKAGE_FILE), `${JSON.stringify(pkg, null, 2)}\n`);
 };
 
 /** Whether `pkg` depends on `name`, in its dependencies or devDependencies. */

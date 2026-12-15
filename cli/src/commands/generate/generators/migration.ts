@@ -1,7 +1,6 @@
 import { log } from '@clack/prompts';
 import { addMigration } from '@ampatspell/tiny-server';
 import path from 'node:path';
-import { withApp } from '../../../app.js';
 import { MIGRATIONS_DIR } from '../../../paths.js';
 import type { Generator } from '../generator.js';
 
@@ -16,8 +15,8 @@ export const migration: Generator = {
     'Its `up` throws until written, so an empty migration is never recorded as run.',
   ].join('\n'),
   name: { label: 'description', placeholder: 'create posts' },
-  run: async ({ workspace, name = '' }) => {
-    const file = await withApp(async (vite) => addMigration(path.join(vite.config.root, MIGRATIONS_DIR), name));
-    log.step(`Created ${path.relative(workspace.root, file)}`);
+  run: ({ workspace: { root }, name = '' }) => {
+    const file = addMigration(path.join(root, MIGRATIONS_DIR), name);
+    log.step(`Created ${path.relative(root, file)}`);
   },
 };

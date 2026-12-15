@@ -20,8 +20,7 @@
     "@ampatspell/tiny-server": "^0.39.0",
     "@clack/prompts": "^1.9.0",
     "@sveltejs/sv-utils": "^1.2.1",
-    "dedent": "^1.7.2",
-    "valibot": "^1.6.0"
+    "dedent": "^1.7.2"
   },
   "devDependencies": {
     "@types/estree": "^1.0.11",
