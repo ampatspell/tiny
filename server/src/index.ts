@@ -103,7 +103,15 @@ export const version = (
   JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }
 ).version;
 
-export { createLog, formatDuration, paint, resolveLogging, type Logging, type LoggingOption } from './log.js';
+export {
+  createLog,
+  formatDuration,
+  logBackup,
+  paint,
+  resolveLogging,
+  type Logging,
+  type LoggingOption,
+} from './log.js';
 // Kysely's types for an app's queries, e.g. a `where` callback: `(eb: ExpressionBuilder<DB, 'table'>) => OperandExpression<SqlBool>`
 export type { ExpressionBuilder, OperandExpression, SqlBool } from 'kysely';
 export {
@@ -168,7 +176,7 @@ const tidyFiles = async (files: FilesService, log: Log, report: Report) => {
       log(`deleted ${collected.length} unused file(s)`);
     }
     if (swept.length > 0) {
-      log(`swept ${swept.length} unused file folder(s)`);
+      log(`deleted ${swept.length} leftover folder(s)`);
     }
   } catch (error) {
     report({ message: 'Deleting unused files failed', error });

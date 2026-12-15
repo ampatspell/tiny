@@ -257,7 +257,8 @@ With `logging: true`, each query is logged with its SQL, parameters, how long it
 100ms) and any error, each file saved, read, deleted and swept, and each event sent: its type, who it's for and how
 many connections got it, not its data. `{ database: true }`, `{ files: true }` or `{ events: true }` logs only one of
 them. A fourth scope, `http`, is each request, which [`@ampatspell/tiny`](../backend/README.md#request-logging) logs.
-Migrations' queries aren't logged; each migration that runs is reported by name. Colors follow the console: none with
+What backups to S3 and restores do is logged without `logging` too, in a scope of its own, `backup`. Migrations' queries
+aren't logged; each migration that runs is reported by name. Colors follow the console: none with
 `NO_COLOR`, or when piped.
 
 ## Errors

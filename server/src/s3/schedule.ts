@@ -1,6 +1,6 @@
 // Backups to S3 as the app runs: one when the latest in the bucket is old enough.
 import type { createReport } from '../errors.js';
-import { formatSize } from '../log.js';
+import { formatSize, logBackup } from '../log.js';
 import { backUp, type BackUpOptions, type BackUpResult } from './backup.js';
 import { belongsTo } from './folder.js';
 import { LockedError } from './lock.js';
@@ -57,12 +57,12 @@ export const scheduleBackups = (options: ScheduleOptions) => {
       return wait;
     }
     const result = await backUp({ directory, folder, keepDays, copyDatabase, signal });
-    console.log(`[tiny] Backed up to S3: ${describeBackup(result)}`);
+    logBackup(`backed up to S3: ${describeBackup(result)}`);
     if (result.pruneError !== undefined && !signal.aborted) {
       report({ message: 'Deleting old backups from S3 failed', error: result.pruneError });
     }
     if (problem === 'failed') {
-      console.log('[tiny] Backups to S3 work again');
+      logBackup('backups to S3 work again');
     }
     problem = undefined;
     return everyHours * HOUR_MS;

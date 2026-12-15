@@ -433,8 +433,8 @@ export const createFiles = <T extends DB, V extends string = string>(
     for (const id of ids) {
       await fs.rm(path.join(directory, id), { recursive: true, force: true });
     }
-    const result = ids.length > 0 ? `${ids.length} unused` : 'nothing';
-    log(`${formatDuration(performance.now() - started)}   collected ${result}`);
+    const result = ids.length > 0 ? `deleted ${ids.length} unused file(s)` : 'no unused files to delete';
+    log(`${formatDuration(performance.now() - started)}   ${result}`);
     return ids;
   };
 
@@ -601,16 +601,6 @@ export const createFiles = <T extends DB, V extends string = string>(
     for (const variant of unneeded) {
       await fs.rm(path.join(fileDirectory, variant.variant), { force: true });
     }
-    // Each logs its own failure, and the rest go on
-    for (const variant of unmade) {
-      const done = await makePlanned(variant);
-      if (done) {
-        made.push(done);
-      }
-    }
-    result.made.push(...made);
-    result.planned.push(...planned);
-    result.deleted.push(...unneeded);
 
     const changes = [
       ...made.map((variant) => {
@@ -623,7 +613,20 @@ export const createFiles = <T extends DB, V extends string = string>(
         return `deleted ${paint('bold', variant.variant)}`;
       }),
     ];
-    log(`${formatDuration(performance.now() - started)}   thumbnails of ${fileId}: ${changes.join(', ')}`);
+    if (changes.length > 0) {
+      log(`${formatDuration(performance.now() - started)}   thumbnails of ${fileId}: ${changes.join(', ')}`);
+    }
+
+    // Each logs that it's made, or its own failure, and the rest go on
+    for (const variant of unmade) {
+      const done = await makePlanned(variant);
+      if (done) {
+        made.push(done);
+      }
+    }
+    result.made.push(...made);
+    result.planned.push(...planned);
+    result.deleted.push(...unneeded);
   };
 
   /** See `FilesService.thumbnails()`. */
@@ -730,7 +733,7 @@ export const createFiles = <T extends DB, V extends string = string>(
     } catch (error) {
       // No file saved yet
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-        log(`${formatDuration(performance.now() - started)}   swept nothing: no files yet`);
+        log(`${formatDuration(performance.now() - started)}   no leftover folders to delete: no files yet`);
         return [];
       }
       throw error;
@@ -760,11 +763,11 @@ export const createFiles = <T extends DB, V extends string = string>(
     }
     const result = run(() => {
       if (swept.length > 0) {
-        return `${swept.length} unused of ${entries.length} folder(s)`;
+        return `deleted ${swept.length} leftover folder(s) of ${entries.length}`;
       }
-      return `nothing: ${entries.length} folder(s), none unused`;
+      return `no leftover folders to delete, of ${entries.length}`;
     });
-    log(`${formatDuration(performance.now() - started)}   swept ${result}`);
+    log(`${formatDuration(performance.now() - started)}   ${result}`);
     return swept;
   };
 

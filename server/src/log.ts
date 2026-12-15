@@ -53,6 +53,9 @@ export const createLog = (scope: string, color: Color, enabled: boolean): Log =>
   };
 };
 
+/** Logs what backups to S3 and restores do, whatever `logging` is: they're rare, and worth knowing of. */
+export const logBackup = createLog('backup', 'green', true);
+
 /** `bytes` for people: `512 B`, `34.2 KB`, `2.4 MB`. */
 export const formatSize = (bytes: number) => {
   const units = ['B', 'KB', 'MB', 'GB'];

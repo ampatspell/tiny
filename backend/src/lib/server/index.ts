@@ -4,6 +4,7 @@ import { getRequestEvent } from '$app/server';
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import {
   createTinyServer,
+  logBackup,
   onRestartRequest,
   paint,
   readEnvironment,
@@ -234,9 +235,9 @@ const logIntro = (milliseconds: number, directory: string) => {
 /** Whether the app is backed up to S3, and where to. */
 const logBackups = ({ s3, everyHours }: Settings) => {
   if (s3) {
-    console.log(`[tiny] Backing up to S3 every ${everyHours} hour(s): ${s3.endpoint}/${s3.bucket}/${s3.prefix}`);
+    logBackup(`backing up to S3 every ${everyHours} hour(s): ${s3.endpoint}/${s3.bucket}/${s3.prefix}`);
   } else {
-    console.log("[tiny] Not backing up to S3: S3_ENDPOINT and the bucket's other variables aren't set");
+    logBackup("not backing up to S3: S3_ENDPOINT and the bucket's other variables aren't set");
   }
 };
 
@@ -281,7 +282,7 @@ const closeOnShutdown = (directory: string, server: Pick<TinyServer, 'stop' | 'c
   });
   // `tiny restore` has a backup ready, which is swapped in as the app starts: what runs the app starts it again
   onRestartRequest(directory, () => {
-    console.log('[tiny] Shutting down, for `tiny restore` to swap its data in at the next start');
+    logBackup('shutting down, for `tiny restore` to swap its data in at the next start');
     isRestarting = true;
     process.kill(process.pid, 'SIGTERM');
   });

@@ -1,8 +1,12 @@
 import * as Sentry from '@sentry/node';
-import { getTarget, logDelivery } from './log.js';
+import { styleText } from 'node:util';
+import { getTarget, logDelivery, PREFIX } from './log.js';
 import type { SentryCaughtError, SentryOptions } from './options.js';
 
 export type { SentryCaughtError, SentryOptions } from './options.js';
+
+/** `PREFIX`, in color as tiny's own scopes are, if the console shows colors. */
+const prefix = [styleText('dim', PREFIX[0]), styleText('magentaBright', PREFIX[1])].join(' ');
 
 /** Whether the server has logged that errors aren't reported: in dev, `errors.ts` runs again as modules reload. */
 let isOffLogged = false;
@@ -29,7 +33,7 @@ export const reportToSentry = ({ dsn, environment, release }: SentryOptions) => 
   if (!dsn) {
     if (!isOffLogged && !isBuilding) {
       isOffLogged = true;
-      console.log('[tiny] Errors are only logged, not reported: no Sentry DSN');
+      console.log(`${prefix} errors are only logged, not reported: no Sentry DSN`);
     }
     return undefined;
   }
@@ -52,12 +56,12 @@ export const reportToSentry = ({ dsn, environment, release }: SentryOptions) => 
     if (!isBuilding) {
       const target = getTarget(client);
       if (target) {
-        console.log(`[tiny] Errors are reported to ${target}`);
+        console.log(`${prefix} errors are reported to ${target}`);
       } else {
-        console.error("[tiny] Errors are only logged, not reported: the Sentry DSN isn't valid");
+        console.error(`${prefix} errors are only logged, not reported: the Sentry DSN isn't valid`);
       }
     }
-    logDelivery(client, { isVerbose: true });
+    logDelivery(client, { isVerbose: true, prefix });
   }
   return ({ message, error, context }: SentryCaughtError) => {
     // What isn't an `Error`, such as a remote function's invalid arguments, is reported by its message

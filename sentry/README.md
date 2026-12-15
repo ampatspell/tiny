@@ -19,15 +19,15 @@ first call only: in dev, `errors.ts` runs again as modules reload, so a changed 
 only: no traces, sessions or client reports, which rustrak doesn't take. Errors nothing catches, such as an unhandled
 rejection on the server or an uncaught error in the browser, are reported by the SDK itself.
 
-What it does is logged, after `[tiny]`:
+What it does is logged, after `[tiny] sentry`:
 
 | Log                                                                | When                                                                              |
 | ------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| `Errors are reported to <host>/<project>`                          | The server starts                                                                 |
-| `Errors are only logged, not reported: no Sentry DSN`              | The server starts without a `dsn`                                                 |
-| `Errors are only logged, not reported: the Sentry DSN isn't valid` | The server starts with one Sentry can't read                                      |
-| `Reported error <id> to <host>/<project>`                          | The server's event was taken                                                      |
-| `Couldn't report error <id> to <host>/<project>: …`                | It wasn't: its status, or no response. The browser logs these too, in its console |
+| `errors are reported to <host>/<project>`                          | The server starts                                                                 |
+| `errors are only logged, not reported: no Sentry DSN`              | The server starts without a `dsn`                                                 |
+| `errors are only logged, not reported: the Sentry DSN isn't valid` | The server starts with one Sentry can't read                                      |
+| `reported error <id> to <host>/<project>`                          | The server's event was taken                                                      |
+| `couldn't report error <id> to <host>/<project>: …`                | It wasn't: its status, or no response. The browser logs these too, in its console |
 
 The first three aren't logged as the app builds, when SvelteKit runs `errors.ts` too, often without the `dsn` it runs
 with.

@@ -13,7 +13,7 @@ import path from 'node:path';
 import { databaseFile, serverMigrations, type Migration } from '../database/index.js';
 import type { createReport } from '../errors.js';
 import { filesDirectory, ORIGINAL } from '../files/index.js';
-import { formatSize } from '../log.js';
+import { formatSize, logBackup } from '../log.js';
 import { forEachOf, run } from '../utils.js';
 import { CONCURRENCY, removeUpload } from './backup.js';
 import { countUsers, fileIds, hasTable } from './contents.js';
@@ -374,7 +374,7 @@ const isExpired = (request: RestoreRequest) => {
 /** Drops `request`, which has waited for too long, and logs it. */
 const expire = (directory: string, request: RestoreRequest) => {
   discard(directory, request);
-  console.log("[tiny] Dropped what `tiny restore` had ready: the app didn't start within a day of it");
+  logBackup("dropped what `tiny restore` had ready: the app didn't start within a day of it");
 };
 
 /**
@@ -392,11 +392,11 @@ export const swapRestored = async ({ directory, migrations, isOpen, report }: Sw
   // Not locked: nothing else begins while this one is there
   if (request.phase !== undefined) {
     swap(directory, request);
-    console.log('[tiny] Finished a restore that was cut short');
+    logBackup('finished a restore that was cut short');
     return;
   }
   if (isOpen) {
-    console.log('[tiny] `tiny restore` has data ready: stop the dev server and start it again to swap it in');
+    logBackup('`tiny restore` has data ready: stop the dev server and start it again to swap it in');
     return;
   }
 
@@ -420,9 +420,9 @@ export const swapRestored = async ({ directory, migrations, isOpen, report }: Sw
     }
     swap(directory, request);
     if (request.source === DOWNLOAD) {
-      console.log('[tiny] Restored the backup. What it replaced is kept for a week: `tiny restore --undo`');
+      logBackup('restored the backup; what it replaced is kept for a week: `tiny restore --undo`');
     } else {
-      console.log('[tiny] Undid the restore. What it had is kept for a week: `tiny restore --undo`');
+      logBackup('undid the restore; what it had is kept for a week: `tiny restore --undo`');
     }
   };
   try {
@@ -459,7 +459,7 @@ export const tidyRestores = async (directory: string, report: Report) => {
     const replaced = readReplaced(directory);
     if (replaced && replaced.expiresAt.getTime() < Date.now()) {
       remove(path.join(directory, REPLACED));
-      console.log('[tiny] Deleted what the last restore replaced, a week ago');
+      logBackup('deleted what the last restore replaced, a week ago');
     }
   };
   try {
