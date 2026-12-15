@@ -1,7 +1,7 @@
 import { command, query } from '$app/server';
 import * as v from 'valibot';
 import { hasKeys } from '@ampatspell/tiny/utils/object';
-import { getDatabase, getFiles } from '@ampatspell/tiny/server';
+import { captureError, getDatabase, getFiles } from '@ampatspell/tiny/server';
 
 const ID = 'message';
 
@@ -11,7 +11,7 @@ const LABEL = 'To whom it may concern: It is springtime. It is late afternoon.';
 /** The photo the site starts with as its background: the sample photo in tiny's repository on GitHub. */
 const BACKGROUND = 'https://raw.githubusercontent.com/ampatspell/tiny/main/assets/film-0677-011.jpg';
 
-/** Stores the sample photo as a file, resolving to its id; `null` if it can't be loaded (logged). */
+/** Stores the sample photo as a file, resolving to its id; `null` if it can't be loaded (reported). */
 const saveBackground = async () => {
   try {
     const response = await fetch(BACKGROUND);
@@ -21,7 +21,7 @@ const saveBackground = async () => {
     const stored = await getFiles().saveBlob(await response.blob(), 'film-0677-011.jpg');
     return stored.id;
   } catch (error) {
-    console.error(`Couldn't load the message's background from ${BACKGROUND}`, error);
+    captureError({ message: "Couldn't load the message's background", error, context: { url: BACKGROUND } });
     return null;
   }
 };

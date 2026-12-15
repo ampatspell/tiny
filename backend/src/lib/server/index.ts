@@ -76,6 +76,12 @@ export {
 export { server, type DeliverEmail, type OnSignedUp, type SignedUp } from './_server';
 
 /**
+ * Logs an error the app's server code caught and carries on from, then gives it to the app's `onError`, from
+ * `src/tiny/server.ts`: `captureError({ message, error, context })`.
+ */
+export { report as captureError } from './_server';
+
+/**
  * An error tiny caught and logged, and the app's `onError`, exported from `src/tiny/server.ts`, which is given each one:
  * to report it, such as to Sentry.
  */
@@ -118,8 +124,8 @@ export type Tiny = {
   handle: Handle;
   /**
    * The backend's server error hook: logs unknown errors and remote functions' invalid arguments with the request
-   * they failed, gives the unknown ones to the app's `onError`, and leaves the client SvelteKit's defaults. Export it
-   * as `handleError`, or call it from your own.
+   * they failed, gives them to the app's `onError`, and leaves the client SvelteKit's defaults. Export it as
+   * `handleError`, or call it from your own.
    */
   handleError: HandleServerError;
   /** The database service (`.tiny/database.sqlite`), migrated; typed with the app's tables. */
@@ -270,7 +276,11 @@ const open = async (): Promise<Tiny> => {
       report({ message: `${request} failed`, error: caught.error, context: { request } });
     } else if (caught.kind === 'validation') {
       const remote = caught.remote?.name ?? 'Remote function';
-      console.error(`[tiny] ${request}: ${remote} was given invalid arguments:`, caught.issues);
+      report({
+        message: `${request}: ${remote} was given invalid arguments`,
+        error: caught.issues,
+        context: { request, remote },
+      });
     }
     // App errors (`error()`) and the framework's (404s, …) are expected: not logged. Nothing returned: the client
     // gets SvelteKit's defaults, `'Internal Error'` for an unknown error.

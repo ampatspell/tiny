@@ -45,7 +45,7 @@ export const handleError = tiny.handleError;
 
 - `handle` puts the `database`, `files`, `users`, `auth` and `events` services on `event.locals`.
 - `handleError` logs unknown errors, and remote functions' invalid arguments, with the request that failed, and gives
-  the unknown ones to the app's [`onError`](#hooks-1). It doesn't log `error()`s or 404s, and leaves the client
+  them to the app's [`onError`](#hooks-1). It doesn't log `error()`s or 404s, and leaves the client
   SvelteKit's defaults.
 
 Every call to `createTiny()` resolves to the same services, so server code outside a request can use
@@ -421,10 +421,22 @@ Signing up waits for `onSignedUp`. If it throws, the error is logged and the use
 adds don't call it.
 
 `onError` is given the errors the server catches and carries on from, once they're logged, to report them, such as to
-Sentry: a request's unknown error (`handleError`), an `onSignedUp` that threw, a test email that couldn't be sent, and
-the files and users services' own, such as a thumbnail that couldn't be made, or deleting unused files failing in the
-background. `message` is what failed, as logged; `context` what it failed for, such as `{ request }` or `{ fileId }`.
-Nothing waits for it, and if it throws or rejects, that is only logged.
+Sentry: a request's unknown error, or a remote function's invalid arguments (`handleError`), an `onSignedUp` that
+threw, a test email that couldn't be sent, and the files and users services' own, such as a thumbnail that couldn't be
+made, or deleting unused files failing in the background. `message` is what failed, as logged; `context` what it failed
+for, such as `{ request }` or `{ fileId }`. Nothing waits for it, and if it throws or rejects, that is only logged.
+
+The app's server code reports the errors it catches the same way, with `captureError` from `@ampatspell/tiny/server`:
+
+```ts
+import { captureError } from '@ampatspell/tiny/server';
+
+try {
+  await fetchBackground();
+} catch (error) {
+  captureError({ message: "Couldn't load the background", error, context: { url } });
+}
+```
 
 The backend loads `server.ts`, and `server.ts` imports the backend: it uses what it imports from
 `@ampatspell/tiny/server` inside its functions, never at its top level, where it may not be there yet.
@@ -452,7 +464,9 @@ server-side rendering, so it can set up a browser SDK at its top level. It expor
 
 It is given the errors caught in the browser: a page's unknown error, from `handleError` in `@ampatspell/tiny/client`,
 and the events' own, such as a listener that threw. It is the same `OnError` as `server.ts`'s, from
-`@ampatspell/tiny/client`; nothing waits for it, and if it throws or rejects, that is only logged.
+`@ampatspell/tiny/client`; nothing waits for it, and if it throws or rejects, that is only logged. The app's browser
+code reports the errors it catches to it with `captureError` from `@ampatspell/tiny/client`, as server code does with
+`@ampatspell/tiny/server`'s.
 
 ```ts
 // src/tiny/client.ts

@@ -8,6 +8,12 @@ import { report } from './_client';
 export type { CaughtError, OnError } from '@ampatspell/tiny-server/errors';
 
 /**
+ * Logs an error the app's browser code caught and carries on from, then gives it to the app's `onError`, from
+ * `src/tiny/client.ts`: `captureError({ message, error, context })`.
+ */
+export { report as captureError } from './_client';
+
+/**
  * The backend's client error hook: logs unknown errors with the page they failed to load, and gives them to the app's
  * `onError`. It doesn't log `error()`s or 404s, and leaves the page SvelteKit's defaults. An app without its own
  * `src/hooks.client.ts` gets one that exports it; one with its own exports it as `handleError`, or calls it from its own.
