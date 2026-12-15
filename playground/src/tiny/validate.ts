@@ -6,5 +6,7 @@ export default defineValidate(({ path }) => {
   path('/_admin', { roles: ['admin'] }, () => {
     // Its message for editors too
     path('message', { roles: ['editor'] });
+    // Throws for `foobar` only: an admin sees the page's 403
+    path('blow-up', { roles: ['foobar'] });
   });
 });
