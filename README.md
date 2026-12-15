@@ -116,8 +116,8 @@ Run from the repository root:
 
 ## Releases
 
-Releases use [Changesets](https://github.com/changesets/changesets). The five packages (`@ampatspell/tiny` and `@ampatspell/tiny-*`)
-always share one version; the playground is never published.
+Releases use [Changesets](https://github.com/changesets/changesets). All the packages (`@ampatspell/tiny` and
+`@ampatspell/tiny-*`) always share one version; the playground is never published.
 
 1. With a change, run `npm run changeset`, pick patch, minor or major and write a line for the changelog. Commit the
    file it adds to `.changeset/` along with the change.
@@ -128,8 +128,11 @@ always share one version; the playground is never published.
 
 Notes:
 
-- A changeset for any one package bumps all five, because they're in a `fixed` group. A minor bump takes 0.22.0 to
+- A changeset for any one package bumps them all, because they're in a `fixed` group. A minor bump takes 0.22.0 to
   0.23.0.
+- A new package named `@ampatspell/tiny-*` joins the group once its folder is in the root `package.json`'s
+  `workspaces`. Start it at `0.0.0`: the next `npm run version` brings it to the shared version. Add it to the
+  `build:libs` and `dev` scripts too, so it's built before it's published.
 - For now, mark every changeset minor, fixes included, not patch. Major would jump to 1.0.0.
 - For a pre-release on the `next` dist-tag, run `npx changeset pre enter next` before step 2. Versions then come out
   as `0.23.0-next.0`. Run `npx changeset pre exit` before the final release.

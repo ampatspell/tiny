@@ -1,5 +1,26 @@
 # @ampatspell/tiny
 
+## 0.38.0
+
+### Minor Changes
+
+- e17b3ba: Add `onError`, to report the errors tiny catches and carries on from, such as to Sentry, from the app's new `src/tiny/errors.ts`, which the backend loads on the server and in the browser (`virtual:tiny/errors`). Each error is logged first, as before, then given to it:
+
+  - on the server, `handleError`'s unknown errors and remote functions' invalid arguments, an `onSignedUp` that threw, a test email that couldn't be sent, and the server's own, such as a thumbnail that couldn't be made: `createTinyServer()`, `createFiles()` and `createUsers()` take an `onError`;
+  - in the browser, a page's unknown errors, from `handleError` in the new `@ampatspell/tiny/client`, and the events' own. The plugin gives an app without `src/hooks.client.ts` one that exports that `handleError`.
+
+  The app's own code reports the errors it catches with `captureError()`, from `@ampatspell/tiny/server` on the server and `@ampatspell/tiny/client` in the browser, as the `message` template now does.
+
+- ed8aa98: `defineThumbnails()` takes one object, `{ types, preview }`: the thumbnails by variant name as `types`, in place of its first argument, and `preview` beside them, in place of its second. `tiny generate bootstrap`'s `thumbnails.ts` uses it.
+
+### Patch Changes
+
+- Updated dependencies [e17b3ba]
+- Updated dependencies [ed8aa98]
+  - @ampatspell/tiny-cli@0.38.0
+  - @ampatspell/tiny-server@0.38.0
+  - @ampatspell/tiny-vite@0.38.0
+
 ## 0.37.0
 
 ### Minor Changes
