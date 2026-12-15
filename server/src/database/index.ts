@@ -8,6 +8,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createLog, createQueryLogger } from '../log.js';
+import { createBackup, deleteBackup, pruneBackups } from './backups.js';
 import { TransactionalSqliteDialect } from './dialect.js';
 import { migrations as serverMigrations } from './migrations/index.js';
 import type { DB } from './schema.js';
@@ -84,13 +85,24 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
     plugins: [new CamelCasePlugin(), new ParseJSONResultsPlugin(), new SafeNullComparisonPlugin()],
     ...(options.logging && { log: logQueries }),
   });
-  const unknownMigrations = () => {
+
+  const executedMigrations = () => {
     const hasTable = sqlite.prepare(`select 1 from sqlite_master where name = 'kysely_migration'`).get();
     if (!hasTable) {
       return [];
     }
-    const names = sqlite.prepare('select name from kysely_migration order by name').pluck().all() as string[];
-    return names.filter((name) => !Object.hasOwn(migrations, name));
+    return sqlite.prepare('select name from kysely_migration order by name').pluck().all() as string[];
+  };
+
+  const unknownMigrations = () => {
+    return executedMigrations().filter((name) => !Object.hasOwn(migrations, name));
+  };
+
+  const pendingMigrations = () => {
+    const executed = executedMigrations();
+    return Object.keys(migrations)
+      .filter((name) => !executed.includes(name))
+      .sort();
   };
 
   // Kysely refuses to migrate if one that has run is missing: those unknown are added, for it to leave alone
@@ -117,14 +129,12 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
   };
 
   const migratePending = async (transaction: Kysely<T>) => {
-    const migrator = createMigrator(transaction);
-    const all = await migrator.getMigrations();
-    if (all.every((migration) => migration.executedAt)) {
+    if (pendingMigrations().length === 0) {
       return [];
     }
     // Some may be broken already, e.g. by editing the database in a client that doesn't enforce foreign keys
     const broken = brokenReferences();
-    const { error, results = [] } = await migrator.migrateToLatest();
+    const { error, results = [] } = await createMigrator(transaction).migrateToLatest();
     if (error) {
       const failed = results.find((result) => result.status === 'Error');
       throw new Error(`[tiny] Migration ${failed ? `"${failed.migrationName}" ` : ''}failed`, { cause: error });
@@ -152,6 +162,13 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
         }
       });
     });
+  };
+
+  const backup = async () => {
+    if (options.directory === undefined) {
+      throw new Error('[tiny] An in-memory database has no directory to back up to');
+    }
+    return await createBackup(sqlite, options.directory);
   };
 
   const tables = async () => {
@@ -216,11 +233,20 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
      */
     migrate,
 
+    /** Names of the migrations that have run, in name order: none if the database is new. */
+    executedMigrations,
+
+    /** Names of the migrations `migrate()` would run, in name order. */
+    pendingMigrations,
+
     /**
      * Names of the migrations that have run but aren't in `migrations`: a newer build's, if this one was deployed
      * again after it, or those of files since renamed or deleted. `migrate()` leaves them alone.
      */
     unknownMigrations,
+
+    /** Copies the database, as it is now, to `backups/<timestamp>.sqlite` in `directory`. Resolves to its path. */
+    backup,
 
     /** Names of the tables, without Kysely's own. */
     tables,
@@ -250,19 +276,38 @@ export type DatabaseService<T extends DB = DB> = ReturnType<typeof createDatabas
 
 /**
  * Opens the database and runs pending migrations; closes it again if one fails. Logs the migrations run, and those
- * that have run but aren't in `migrations`.
+ * that have run but aren't in `migrations`. A database in a `directory` is backed up before it's migrated, unless it's
+ * new: if the backup fails, it isn't migrated.
  */
 export const openDatabase = async <T extends DB = DB>(
   options: DatabaseOptions & { log?: (message: string) => void } = {},
 ) => {
+  const { directory, log = console.log } = options;
   const database = createDatabase<T>(options);
+
+  const migrate = async () => {
+    const isNew = database.executedMigrations().length === 0;
+    if (directory === undefined || isNew || database.pendingMigrations().length === 0) {
+      return await database.migrate();
+    }
+    const backup = await database.backup();
+    const migrated = await database.migrate().catch((error: unknown) => {
+      // Nothing was applied, so it's a copy of the database as it still is. Kept, those of an app that restarts until
+      // its migration is fixed would push out the older ones
+      deleteBackup(backup);
+      throw error;
+    });
+    log(`[tiny] backed up the database to ${backup} before migrating it`);
+    pruneBackups(directory);
+    return migrated;
+  };
+
   try {
-    const log = options.log ?? console.log;
     for (const name of database.unknownMigrations()) {
       const reason = 'it is from a newer build, or its file was renamed or deleted';
       log(`[tiny] migration ${name} has run, but isn't in this build: ${reason}`);
     }
-    for (const name of await database.migrate()) {
+    for (const name of await migrate()) {
       log(`[tiny] migrated ${name}`);
     }
   } catch (error) {

@@ -19,8 +19,8 @@ const { database, files, users, auth, events } = await createTinyServer({
 });
 ```
 
-It opens `<directory>/database.sqlite` and runs pending migrations; if one fails, it rejects and the app doesn't start.
-It also deletes unused files, at once and every hour after (see [Files](#files)).
+It opens `<directory>/database.sqlite`, backs it up if there are migrations to run, and runs them; if one fails, it
+rejects and the app doesn't start. It also deletes unused files, at once and every hour after (see [Files](#files)).
 
 ## Exports
 
@@ -39,9 +39,10 @@ It also deletes unused files, at once and every hour after (see [Files](#files))
 [src/database](src/database/index.ts): Kysely over better-sqlite3.
 
 - `createDatabase<T>()` makes a `DatabaseService<T>`, in memory without a `directory`. Its `db` is a `Kysely<T>`; `T` is
-  the server's `DB` by default, or an app's that extends it. It has `migrate()`, `unknownMigrations()`,
-  `tables()`, `generateTypes()` (with kysely-codegen) and `close()`.
-- `openDatabase()` creates one and migrates it.
+  the server's `DB` by default, or an app's that extends it. It has `migrate()`, `executedMigrations()`,
+  `pendingMigrations()`, `unknownMigrations()`, `backup()`, `tables()`, `generateTypes()` (with kysely-codegen) and
+  `close()`.
+- `openDatabase()` creates one and migrates it, backing it up first (see [Backups](#backups)).
 - `addMigration(directory, description)` adds a migration file.
 - `serverTables()` and `generateServerTypes()` work on an in-memory database with only the server's migrations.
 
@@ -62,6 +63,23 @@ does deleting a row delete those. Migrations that leave rows referencing missing
 A migration that has run but that the build doesn't have is logged and left alone, so the previous build starts on a
 database a newer one has migrated. Whether it then works depends on the migration: adding a table or a nullable column
 is safe, dropping or renaming one the previous build uses isn't. Do that in a later release, once nothing uses it.
+
+### Backups
+
+Before pending migrations run, the database is copied to `<directory>/backups/<timestamp>.sqlite` (UTC,
+`YYYYMMDDHHMMSSmmm`), unless it's new. If it can't be, such as on a full disk, nothing is migrated and the app doesn't
+start. The latest 5 are kept; one made for migrations that then fail is deleted, as they left the database as it was.
+
+They're for undoing a migration, not for losing the disk: they're on the same one, and are only of the database, not
+of `files`. To go back to one, losing what was written since:
+
+1. deploy the build from before the migration: a newer one would run it again;
+2. stop the app;
+3. in `<directory>`, delete `database.sqlite-wal` and `database.sqlite-shm`, if they're there, and copy the backup over
+   `database.sqlite`;
+4. start the app.
+
+Files deleted since the backup was made are in it, but their contents are gone.
 
 ### Types
 

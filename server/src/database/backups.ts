@@ -1,0 +1,49 @@
+// Copies of the database, made before it's migrated.
+import type { Database } from 'better-sqlite3';
+import fs from 'node:fs';
+import path from 'node:path';
+
+/** How many backups are kept: the latest. */
+const KEEP = 5;
+
+/** `<timestamp>.sqlite` (UTC, `YYYYMMDDHHMMSSmmm`), or a copy that was interrupted: no other file is ever deleted. */
+const BACKUP = /^\d{17}\.sqlite(\.partial)?$/;
+
+/** The directory with the backups of the database in `directory`. */
+const backupsDirectory = (directory: string) => {
+  return path.join(directory, 'backups');
+};
+
+/** Deletes the backup `file`, and what a client that opened it may have left beside it. */
+export const deleteBackup = (file: string) => {
+  for (const suffix of ['', '-wal', '-shm']) {
+    fs.rmSync(`${file}${suffix}`, { force: true });
+  }
+};
+
+/** Copies `sqlite`, as it is now, into the backups in `directory`. Resolves to the copy's path. */
+export const createBackup = async (sqlite: Database, directory: string) => {
+  const backups = backupsDirectory(directory);
+  const timestamp = new Date().toISOString().replace(/\D/g, '');
+  const file = path.join(backups, `${timestamp}.sqlite`);
+  // Named as a backup only once it's whole
+  const partial = `${file}.partial`;
+  try {
+    fs.mkdirSync(backups, { recursive: true });
+    await sqlite.backup(partial);
+    fs.renameSync(partial, file);
+  } catch (error) {
+    fs.rmSync(partial, { force: true });
+    throw new Error(`[tiny] Backing up the database to ${file} failed`, { cause: error });
+  }
+  return file;
+};
+
+/** Deletes all but the latest backups in `directory`. */
+export const pruneBackups = (directory: string) => {
+  const backups = backupsDirectory(directory);
+  const names = fs.readdirSync(backups).filter((name) => BACKUP.test(name));
+  for (const name of names.sort().slice(0, -KEEP)) {
+    deleteBackup(path.join(backups, name));
+  }
+};

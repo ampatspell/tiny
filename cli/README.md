@@ -184,8 +184,10 @@ them.
 ### migrate
 
 Runs the server's and the app's pending migrations, without starting the app. It loads the migrations through the
-app's own Vite config (nothing listens) and opens the same `.tiny/database.sqlite`. They run in one transaction: if one
-fails, none is applied (see [server](../server/README.md#migrations)). Picked from the menu, it also runs `types`.
+app's own Vite config (nothing listens) and opens the same `.tiny/database.sqlite`. The database is first
+backed up to `.tiny/backups`, which keeps the latest 5, as when the app starts (see
+[Backups](../server/README.md#backups)). They run in one transaction: if one fails, none is applied (see
+[Migrations](../server/README.md#migrations)). Picked from the menu, it also runs `types`.
 
 ### types
 
@@ -206,8 +208,8 @@ working directory.
 
 ### purge
 
-Deletes `.tiny/`, the database included, once you confirm (or with `--yes`). The migrations run from the start when the
-app starts again.
+Deletes `.tiny/`, the database and its backups included, once you confirm (or with `--yes`). The migrations run from the
+start when the app starts again.
 
 ## Adding a command
 
