@@ -1,11 +1,12 @@
 # Plan: backup and restore to S3
 
-Back an app's data up to an S3-compatible bucket, and restore it, onto a new server too. Today's backups
+Back an app's data up to an S3-compatible bucket, and restore it: onto the same server, a new one, or between
+development and production (see [Moving data between instances](#moving-data-between-instances)). Today's backups
 ([Backups](../server/README.md#backups)) are for undoing a migration: they're on the same disk, and only of the
 database.
 
-It's an optional package, set up like Resend: `tiny generate s3`, plus a few environment variables. None of this exists
-yet, and the names are suggestions.
+It's built into `@ampatspell/tiny-server` and set up with environment variables alone: no package to add, and nothing in
+`src/tiny`. None of this exists yet, and the names are suggestions.
 
 ## What gets backed up
 
@@ -17,60 +18,378 @@ yet, and the names are suggestions.
 | `backups`      | No                                    | Copies made before migrations, only useful on the same server    |
 | `secret`       | No                                    | Safer out of the bucket: without it everyone just signs in again |
 
-In the bucket:
+In the bucket, where `<app>` is `S3_PREFIX`:
 
 ```
 <app>/files/<id>/original
 <app>/database/<timestamp>.sqlite.gz
-<app>/database/<timestamp>.json      the files this copy needs
+<app>/database/<timestamp>.json      the files this copy needs, and its number of users
 ```
+
+## Settings
+
+All are environment variables. Setting the bucket's turns backups to it on:
+
+| Variable                 | Default     | What it is                                                                             |
+| ------------------------ | ----------- | -------------------------------------------------------------------------------------- |
+| `S3_ENDPOINT`            |             | The S3-compatible service's URL                                                        |
+| `S3_REGION`              | `us-east-1` | The bucket's region                                                                    |
+| `S3_BUCKET`              |             | The bucket                                                                             |
+| `S3_PREFIX`              |             | The app's folder in the bucket                                                         |
+| `S3_ACCESS_KEY_ID`       |             | The key that can read, write, list and delete in it                                    |
+| `S3_SECRET_ACCESS_KEY`   |             | Its secret                                                                             |
+| `BACKUP_EVERY_HOURS`     | 24          | Hours between backups to the bucket                                                    |
+| `BACKUP_KEEP_DAYS`       | 30          | How long a copy of the database is kept there, with the files it needs                 |
+| `BACKUP_KEEP_MIGRATIONS` | 5           | How many copies made before migrations are kept in `.tiny/backups`, with or without S3 |
+
+Why not in `src/tiny/server.ts`: the bucket's keys have to be variables anyway, and a production build, such as the
+Docker image, doesn't have that file's source for `tiny backup` and `tiny restore` to read. This way there's one place
+for all of it, the app and the CLI read the same, and changing a setting takes a restart, not a build.
+
+- The app and the CLI read them from `process.env`, so they aren't declared in `src/env.ts`. In dev, both read `.env`
+  too, which Vite doesn't put there by itself.
+- In Docker, the app gets them from the `.env` beside `docker-compose.yml` (see [The compose file](#the-compose-file)).
+  An empty one counts as not set.
+- With none of the bucket's set, there are no backups to it, and the app says so as it starts in production. With only
+  some set, or a value that makes no sense, such as `BACKUP_KEEP_MIGRATIONS=0`, it doesn't start, and the error names
+  the variable.
+- `S3_PREFIX` has no default: two apps, or an app's development and production, in one folder would delete each other's
+  files. So each instance has its own, such as `portfolio` and `portfolio-dev`.
+- `BACKUP_EVERY_HOURS` counts from the latest backup in the bucket, not from when the app started: otherwise each deploy
+  would restart the wait.
+- Old copies are only deleted after a new one is uploaded, so the latest is never deleted, however old it is.
+- Scheduled backups only run in production. In dev, `tiny backup` makes one. Nor do they, or a restore's swap, run
+  during `vite build`: an app with prerendered pages starts there too.
 
 ## Backup
 
-Runs inside the app, daily by default, and on demand with `tiny backup`:
+Runs inside the app, as often as the [settings](#settings) say, and on demand with `tiny backup`:
 
 1. Copy the database locally with `database.backup()`.
-2. Upload the originals that the copy lists and the bucket doesn't have. One deleted since the copy was made is skipped.
+2. Upload the originals that the copy lists and the bucket doesn't have. One deleted since the copy was made is skipped,
+   and left off the list.
 3. Upload the database and its list of files **last**, so that any database in the bucket already has its files there.
-4. Delete the local copy: left in `.tiny/backups`, it would count towards the 5 kept and push out those made before
-   migrations.
-5. Delete the database copies older than 30 days (the default), then the files no remaining copy needs.
+4. Delete the local copy: left in `.tiny/backups`, it would count towards `BACKUP_KEEP_MIGRATIONS` and push out those
+   made before migrations.
+5. Delete the database copies older than `BACKUP_KEEP_DAYS`, then the files no remaining copy needs.
 
-Only one backup may run at a time, `tiny backup` included: step 5 of one could delete files another has just uploaded.
+Only one backup may run at a time, `tiny backup` included: step 5 of one could delete files another has just uploaded. A
+lock in `.tiny` sees to that, renewed while a backup runs, so one left by a crash is soon ignored. What else a crash
+leaves, such as the local copy, is deleted as the app starts.
 
-Failures go to `onError`, so Sentry hears about them.
+Each backup is logged, and failures go to `onError`, so Sentry hears about them.
+
+### Whose folder it is
+
+A new server starts with an empty database. If its `S3_PREFIX` has the old server's backups, the schedule would back the
+empty one up as the latest, and then delete the old ones past `BACKUP_KEEP_DAYS`, which is all of them if the old server
+has been gone for that long. Two instances given the same `S3_PREFIX` by mistake would delete each other's files.
+
+So `.tiny` remembers the folder it belongs to, from its first backup or restore there. If it doesn't belong to
+`S3_PREFIX`, and that has backups already, then scheduled backups don't run, and the app reports that to `onError`.
+Either `tiny restore` or `tiny backup`, which asks first, makes it the folder's. With `--from`, the folder restored from
+stays the other instance's.
 
 ## Restore
 
-The running app has the database open, and in Docker stopping the app also closes the terminal `tiny restore` runs in.
-So it takes two steps:
+The running app has the database open, so the data is swapped while it's down, as it starts:
 
-1. `tiny restore` lists the backups, asks for confirmation, and downloads the chosen one to a holding folder in `.tiny`.
-2. The app is restarted. Before opening the database, it moves the current database (with its `-wal` and `-shm`) and
-   files aside and swaps in the download. `secret` stays.
+1. `tiny restore` lists the backups, asks for confirmation, and downloads the chosen one to a holding folder in `.tiny`,
+   if the disk has room for it beside the current data. They're those in `S3_PREFIX`, or in another instance's folder
+   with `--from <prefix>`.
+2. It checks the download before anything is replaced: that the database passes `pragma integrity_check`, and that each
+   file on its list is there.
+3. It asks whether to restart the app now, and if so leaves a file in `.tiny` that the running app looks for. Otherwise
+   the restore waits for the next restart, whatever it's for.
+4. The app sees the file, deletes it, and shuts down: it ends its event streams, finishes the requests it's handling,
+   closes the database and exits.
+5. Whatever runs the app starts it again. In Docker the app is the container's main process, so the container stops with
+   it, and `restart: unless-stopped`, which `tiny generate docker`'s `docker-compose.yml` has, starts the same container
+   again. That also closes a terminal open in it, such as the one `tiny restore` ran in, which is done by then.
+6. Before opening the database, the app moves the current database (with its `-wal` and `-shm`) and files aside and
+   swaps in the download. `secret` stays. What was moved aside is kept until the next restore: `tiny restore --undo`
+   swaps it back, also at a restart.
 
-Migrations then run as usual, so an older backup is brought up to date. A new server is the same: deploy, restore,
-restart.
+- Why not close the database, swap and open it again in the same process: the services, and whatever app code keeps of
+  them, hold on to the open database, and requests and background jobs may be using it. A new process has none of that.
+- The swap can be cut short, such as by a crash or a power cut. It's made of renames within `.tiny`, so it's quick, and
+  a start that finds one half done finishes it before opening the database.
+- Run by hand (`node build`), nothing starts the app again, and it can't tell: the question in step 3 says so.
+- Event streams have to be ended, as open ones hold up the shutdown until `SHUTDOWN_TIMEOUT`, 30 seconds. Browsers
+  connect again by themselves.
+- In dev, the dev server is restarted by hand.
+- The file that asks for a restart may be there when no app is running: one found as the app starts is deleted, as it
+  has just restarted.
+
+### When the app can't start
+
+With a damaged database, say, or a migration that fails, the app exits as soon as it starts, and Docker starts it again,
+over and over. Its container then has no terminal to run `tiny restore` in. So in Docker it waits instead:
+
+1. `createTiny()` can't open the database: it logs why, gives that to `onError`, once, and waits. The container stays
+   up, and the site is down, as the app isn't listening yet.
+2. `npx tiny restore` is run in the container's terminal, such as Dokploy's, as it is when the app runs.
+3. The app sees the file that asks for a restart, swaps the data in and starts, in the same process: nothing has the
+   database open yet.
+
+- It also tries again each minute, as Docker's restarts did, for what passes by itself, such as a locked database or a
+  full disk.
+- It's on with `TINY_WAIT_ON_ERROR=true`, which the template's `Dockerfile` sets with `ENV`. Elsewhere, such as
+  `node build` by hand, the app exits with the error, as now.
+- While it waits, it exits on SIGTERM itself: the server's own handler isn't there until it listens, and without one
+  Docker would wait out `stop_grace_period` at the next deploy.
+- It's done in tiny, not in `CMD`: in `node build || sleep infinity`, a shell is the main process, which doesn't pass
+  SIGTERM on to the app, and the app never learns that the data was restored.
+- A waiting container looks like a running one, in Dokploy too. So the [healthcheck](#the-healthcheck) is required: it
+  fails while the app waits. The log and `onError` say why.
+- `tiny restore` can't count the users in a damaged database: it says so, and goes on.
+
+It's only for what `createTiny()` does. An app that fails before that, such as by an error in its own code or
+`src/env.ts`, still exits, but there it's the code that needs fixing, not the data. If a restore is needed all the same,
+it's run from a shell on the server, in a temporary container, in the folder with `docker-compose.yml`:
+
+```sh
+docker compose stop                                  # the app, which keeps restarting
+docker compose run --rm <service> npx tiny restore   # only this command, not the app
+docker compose up -d                                 # the app, which swaps the data in
+```
+
+The download is in the `.tiny` volume, so it outlives that container.
+
+### What the app does next
+
+Migrations then run as usual, so an older backup is brought up to date. One with migrations the build doesn't have isn't
+swapped in: the app starts with the data it had, and reports it to `onError`. A new server is the same: deploy, then
+restore.
 
 The restored database says its thumbnails are made, but their contents aren't there, and the app only makes those whose
 `size` is `null`. So the swap also sets `size` to `null` for every variant but `original`: the app then remakes them,
 lazy ones when first read and the rest as it starts.
 
+## The compose file
+
+`docker-compose.yml` names each variable it passes on, so each new one means changing the file in every app. Instead, it
+passes on all those in the `.env` beside it, and is changed once:
+
+```yaml
+services:
+  <service>:
+    build:
+      context: .
+      # Their values are in the .env too
+      args: [SENTRY_URL, SENTRY_PROJECT, SENTRY_AUTH_TOKEN]
+    pull_policy: build
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      BODY_SIZE_LIMIT: 100M
+    volumes:
+      - tiny:/app/.tiny
+    restart: unless-stopped
+    stop_grace_period: 35s
+    healthcheck:
+      test: curl -f localhost:3000/_public/health
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5m
+      start_interval: 1s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+```
+
+With Dokploy, which clones the app's repository for each deploy and writes the variables set in its web interface to
+that `.env`:
+
+1. Once, in the app: update tiny to a release with `/_public/health`, then `npx tiny generate docker`, letting it
+   replace `docker-compose.yml` and the `Dockerfile`. `git diff` shows what of the app's own went with it, such as
+   `ports`, to put back. Commit and push.
+2. Dokploy deploys it. Nothing is pasted there: the file comes from the repository.
+3. From then on, a setting is changed in Dokploy's Environment, then Deploy: the bucket's, `BACKUP_…`, `ORIGIN`, or any
+   the app adds.
+
+- It needs Docker Engine 25 or later, for `start_interval`, and Docker Compose 2.24 or later, for `env_file` with
+  `required: false`. Without a `.env`, the app starts with none of them.
+- What only the build needs is in the same `.env`, the values at least. Its names stay in `args`, and in the
+  `Dockerfile`'s `ARG`s, as `env_file` is only for the container that runs. That's a change of the file only when the
+  build needs a new one, which is rare.
+- The `.env` itself isn't given to the build: `.dockerignore` keeps it out. Else all of it, such as the bucket's keys,
+  would be in the build's cache, and changing any setting would build the app again.
+- The app that runs gets the build's variables too, `SENTRY_AUTH_TOKEN` included, and doesn't use them. Keeping that one
+  from it would mean naming it twice, and the app has keys that matter more, such as the bucket's.
+- What's set under `environment` wins over the `.env`, so it only has what isn't to be changed there.
+- The playground's files are its own, not the template's, and are changed by hand. They're in `playground/`, so check at
+  the first deploy that Dokploy writes the `.env` there, beside them.
+
+### The healthcheck
+
+It's required, not an extra. An app that [waits for a restore](#when-the-app-cant-start) is in a container that's up, so
+without a healthcheck nothing outside the app tells it from one that works. With one, Docker marks the container
+`unhealthy`, and Traefik, which Dokploy uses, doesn't route to it.
+
+It's for showing and routing, not for restarting: Docker's `restart` acts on the app exiting, not on its health. Nothing
+should restart an unhealthy container either, such as autoheal: that would close the terminal `tiny restore` runs in, or
+cut a long migration short. What to mind:
+
+- **The route comes first.** With the healthcheck but a tiny that doesn't have `/_public/health` yet, a site that works
+  is `unhealthy`, and Traefik stops routing to it. So the compose file goes out with the tiny release that has the
+  route, or after it, never before.
+- **An app that waits is `starting` at first,** and `unhealthy` only once `start_period` and then 3 checks have passed,
+  after some 6 minutes. Traefik routes to neither, and `onError` is told at once.
+- **It can keep the site down longer.** Traefik doesn't route to a container until it's healthy, and the first check is
+  only made after `interval`, 30 seconds by default. `start_interval: 1s` with a `start_period` checks each second while
+  the app starts (Docker Engine 25 or later).
+- **Starting can take a while.** The app only listens once it has swapped the data, copied the database and migrated it.
+  `start_period` has to cover that: failed checks don't count during it, and a long one costs little, as it ends with
+  the first check that passes.
+- **It mustn't check too much.** A check that needs the bucket would take the site down with the bucket. One of `/`
+  depends on the app's own pages. So tiny needs a route for it, such as `/_public/health`, which only reads the
+  database: `select 1 from sqlite_master limit 1`, as a plain `select 1` passes on an open database even when its file
+  is damaged. It responds with 200, or 503 if that fails.
+- **It mustn't fill the log.** [Request logging](#request-logging) leaves the route out. Where queries are logged too,
+  the route runs its own in `database.quietly()`. That hides its errors as well, so the route reports them itself, with
+  `captureError`: once when the check starts failing, not each time, which would flood Sentry. It logs once more when
+  the check passes again. An app that logs requests in its own hooks has to leave the route out itself.
+- **It doesn't say whether a restore worked.** If the copy isn't swapped in, the app is healthy with the data it had:
+  that goes to `onError` and the log.
+- **The image has no `curl`,** as it's a `slim` one: the template's `Dockerfile` installs it along with `litecli`.
+  Without it every check fails, so the two files change together.
+
+Two more about the container:
+
+- **Only one container may use `.tiny` at a time,** deploys included. Compose stops the old one before it starts the new
+  one, so that's already so. A host that overlaps them for deploys without downtime (Swarm's `order: start-first`)
+  doesn't suit a tiny app.
+- **Docker kills the app 10 seconds after asking it to stop,** as on a deploy, though it allows itself 30
+  (`SHUTDOWN_TIMEOUT`). Ending the event streams makes that rare; `stop_grace_period: 35s` covers the rest. The restart
+  after `tiny restore` has no such limit, as the app exits by itself.
+
+## Moving data between instances
+
+A small site, such as a portfolio or a landing page, can be filled in locally and then published with its content, or
+its production data copied to work on locally. Both are a backup on one side and a restore on the other:
+
+| Direction                | Where it's from                      | Where it's going                                        |
+| ------------------------ | ------------------------------------ | ------------------------------------------------------- |
+| Development → production | `tiny backup`                        | Deploy, then `tiny restore --from portfolio-dev`        |
+| Production → development | A scheduled backup, or `tiny backup` | `tiny restore --from portfolio`, restart the dev server |
+
+It replaces everything, and merges nothing:
+
+- **Towards production, what changed there is lost,** such as new users or orders. It's for sites only edited in
+  development, or for a site's first release. `tiny restore` says how many users and files each side has before it asks.
+- **Users come along, with their passwords:** a development admin with a weak password becomes production's. Towards
+  development, so do real people's emails, so nothing there should email them.
+- **Code goes first:** development's database usually has newer migrations, so production needs the build with them
+  before the restore.
+- **Each side needs access to the other's folder,** so development's key can read production's backups. Where the
+  service can limit a key to a folder, development's needs only to read production's, and the other way round.
+
+Moving only the content, without users, would need to know which tables are content: not at first.
+
+## Request logging
+
+Not part of backups, and can be built on its own. In production nothing logs requests; in dev SvelteKit does, in its own
+format. A third scope of `tiny({ logging })`, `http`, next to `database` and `files`, logs each one in both, once it's
+responded to:
+
+```
+[tiny] http    12.3ms   GET /about 200
+[tiny] http     1.8ms   query getCurrentUser 200
+[tiny] http     4.1ms   command updateUser 200
+[tiny] http     8.7ms ✗ command updateUser 500
+```
+
+Each scope is switched on its own in `vite.config.ts`, as `database` and `files` are already:
+
+| `tiny({ logging })`               | Queries (`db`) | Files (`files`) | Requests (`http`) | SvelteKit's requests, in dev |
+| --------------------------------- | -------------- | --------------- | ----------------- | ---------------------------- |
+| not set, or `false`               | no             | no              | no                | yes                          |
+| `true`                            | yes            | yes             | yes               | no                           |
+| `{ http: true }`                  | no             | no              | yes               | no                           |
+| `{ database: true, files: true }` | yes            | yes             | no                | yes                          |
+| `{ database: true, http: false }` | yes            | no              | no                | no                           |
+
+- `http: false` hides SvelteKit's lines too: otherwise switching requests off would only change who logs them.
+- It's the same in dev and production, and part of the build. `vite.config.ts` can tell them apart by its `command`,
+  such as to log only `http` in production, where logging each query is too much.
+- The playground has `logging: true`, so it gets all three.
+- Docker keeps a container's whole log by default, and a line for each request adds up. So [the compose
+  file](#the-compose-file) limits it.
+
+It's in the `handle` of `createTiny()`, with `createLog()` and `formatDuration()` as the other two:
+
+- **Remote functions by kind and name:** they're most of the requests. The name is in `event.request.url`,
+  `/_app/remote/<hash>/<name>`, as `event.url` may be the page it was called from. SvelteKit doesn't give the kind, but
+  the request tells it:
+
+| Request                                        | Kind          |
+| ---------------------------------------------- | ------------- |
+| `GET`                                          | `query`       |
+| `GET` that accepts `text/event-stream`         | `query.live`  |
+| `POST` of `application/x-sveltekit-formdata`   | `form`        |
+| `POST` of JSON, with an `x-sveltekit-pathname` | `command`     |
+| `POST` of JSON, without one                    | `query.batch` |
+
+- **Their failures:** a remote function that fails still responds with 200, with the error in the body. `handleError` is
+  told of it, so it notes it for the request, and the line has that instead of 200.
+- **No query string,** only the path: a query's arguments are in it. Nor bodies, IP addresses or users.
+- **Event streams** are logged when they open, as that's when they're responded to: how long they stay open isn't.
+- **Left out:** `/_public/health`, always, as it reports its own failures.
+- **Never seen:** static files, which are served before `handle`, queries run while a page renders, which aren't
+  requests, and what SvelteKit turns down before `handle`, such as a cross-site remote call.
+- **200, not 304,** for a page the browser has already: SvelteKit only finds that out after `handle`.
+
+An app with its own hooks gets it through `tiny.handle`: what it puts before that in `sequence()` isn't timed.
+
+### SvelteKit's lines in dev
+
+SvelteKit has no option to turn off its own, such as `304 GET /_admin` and `200 ƒ query getCurrentUser()`, but it writes
+them with Vite's logger. So where `http` is set, on or off, the `tiny()` plugin wraps the dev server's `logger.info` and
+`logger.error`, and drops the lines that look like those: a status, then `ƒ` or a method and a path. All else, such as
+errors and reloads, is let through.
+
+- It goes by how the lines look: if SvelteKit changes that, they show again beside tiny's, and nothing else breaks.
+- What never gets to `handle` is then logged by neither.
+- SvelteKit's link a function's name to its file, in terminals that can. Tiny's don't.
+
 ## Limits
 
-- **Changes since the last backup are lost,** up to a day's by default. Running it hourly costs little more, as only the
-  database is sent again. [Litestream](https://litestream.io) streams changes within seconds, but it's a separate
-  process and doesn't cover uploaded files.
+- **Changes since the last backup are lost,** up to a day's by default. A lower `BACKUP_EVERY_HOURS` costs little
+  traffic, as only the database is sent again, but every copy is kept for `BACKUP_KEEP_DAYS`: hourly for 30 days is 720
+  of them. [Litestream](https://litestream.io) streams changes within seconds, but it's a separate process and doesn't
+  cover uploaded files.
 - **The bucket must be private:** the database has emails and password hashes.
+- **Whoever gets into the server can delete the backups too,** with the key it has. Versioning or object lock on the
+  bucket, where the service has it, guards against that.
 
 ## Until then
 
-Dokploy may be able to back up volumes to S3 on a schedule: check that the installed version does. It would copy
-everything each time, and the app should be stopped meanwhile so the database is consistent.
+Dokploy can back up a named volume to S3 on a schedule: in its Volume Backups, the one named `<app>_tiny`. It copies
+everything each time, and has to stop the container meanwhile, an option there, so the database is consistent. Its
+restore needs the volume not to be in use, nor to exist.
 
 ## Order of work
 
-1. Backup: the package, `tiny generate s3` and `tiny backup`, with the schedule and how long copies are kept as options.
-2. Restore: `tiny restore` and the swap at startup.
-3. Try it: restore onto an empty server, thumbnails included. It isn't done until that has worked.
-4. Document it in the READMEs, and tick off "Direct backup support to s3-compat targets" in `TODO.md`.
+Each is a release of its own, with its changeset and its part of the READMEs:
+
+1. What the rest relies on: the app ends its event streams and closes the database as it shuts down, `/_public/health`,
+   and [the compose file](#the-compose-file), whole, with `curl` in the `Dockerfile`. Deploys are better for it already,
+   and the file doesn't change again.
+2. Request logging. Nothing else needs it.
+3. `BACKUP_KEEP_MIGRATIONS`, in place of `KEEP` in `server/src/database/backups.ts`: it needs no S3.
+4. Backup: a small S3 client in `server` (not the AWS SDK, as every app would install it), the schedule, and
+   `tiny backup`.
+5. Restore: `tiny restore`, the app restarting itself, the swap at startup, waiting when it can't start (with
+   `TINY_WAIT_ON_ERROR` in the template's `Dockerfile`), and `--undo`.
+6. Moving between instances: `--from`, and the counts before confirming.
+
+Backups aren't done until these have worked, thumbnails included: restoring onto an empty server, restoring when the app
+can't start, and moving a site from development to production. Then tick off "Direct backup support to s3-compat
+targets" in `TODO.md`.
+
+`cli/templates/docker` only reaches apps that run `tiny generate docker` after the release, and never the playground.
