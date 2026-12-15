@@ -18,7 +18,7 @@ import { styleText } from 'node:util';
 import { version as backendVersion } from '@ampatspell/tiny/package.json';
 import { logging } from 'virtual:tiny/logging';
 import { migrations } from 'virtual:tiny/migrations';
-import { thumbnails } from 'virtual:tiny/thumbnails';
+import { thumbnails } from 'virtual:tiny/config';
 import { roles } from '../auth/roles';
 import { onError, report } from '../_report';
 // `Tiny.Register`, which the app's `src/tiny/tiny.d.ts` fills in
@@ -77,12 +77,12 @@ export { server, type DeliverEmail, type OnSignedUp, type SignedUp } from './_se
 
 /**
  * Logs an error the app's server code caught and carries on from, then gives it to the app's `onError`, from
- * `src/tiny/errors.ts`: `captureError({ message, error, context })`.
+ * `src/tiny/config.ts`: `captureError({ message, error, context })`.
  */
 export { report as captureError } from '../_report';
 
 /**
- * An error tiny caught and logged, and the app's `onError`, exported from `src/tiny/errors.ts`, which is given each one:
+ * An error tiny caught and logged, and the app's `onError`, from `src/tiny/config.ts`, which is given each one:
  * to report it, such as to Sentry.
  */
 export type { CaughtError, OnError } from '@ampatspell/tiny-server';
@@ -246,13 +246,13 @@ const open = async (): Promise<Tiny> => {
   const server = await createTinyServer<TinyDB, Tiny.Role, Tiny.Events>({
     directory,
     migrations,
-    // From `src/tiny/thumbnails.ts`
+    // From `src/tiny/config.ts`
     thumbnails,
-    // From `src/tiny/roles.ts`, the default ones included
+    // From `src/tiny/config.ts`, the default ones included
     roles,
     // From `tiny({ logging })` in the app's Vite config
     logging,
-    // From `src/tiny/errors.ts`
+    // From `src/tiny/config.ts`
     onError,
   });
 

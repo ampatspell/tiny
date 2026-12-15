@@ -16,7 +16,7 @@ export const variables = defineEnvVars({
   },
   SENTRY_DSN: {
     description:
-      "The DSN `src/tiny/errors.ts` reports errors to, Sentry's or rustrak's: they're only logged without it. Public, " +
+      "The DSN `src/tiny/config.ts` reports errors to, Sentry's or rustrak's: they're only logged without it. Public, " +
       'as the browser reports with it too',
     public: true,
     schema: optional,

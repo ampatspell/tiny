@@ -7,17 +7,11 @@ export type ThumbnailsOptions<T extends FileThumbnails> = {
 
 /**
  * The app's thumbnails, made of each image uploaded, keyed by variant name (letters, digits, `-` and `_`; not
- * `original`). The default export of `src/tiny/thumbnails.ts`:
+ * `original`): `thumbnails` of `defineTiny()` in `src/tiny/config.ts`:
  *
- *   export default defineThumbnails(
- *     {
- *       '400x400': inside(400, 400),
- *     },
- *     { preview: '400x400' },
- *   );
+ *   thumbnails: defineThumbnails({ '400x400': inside(400, 400) }, { preview: '400x400' }),
  *
- * `tiny generate bootstrap` sets it up: adds the file if there is none, and registers its thumbnails, so `Tiny.Thumbnail` has
- * their names.
+ * `Tiny.Thumbnail` has their names, once `src/tiny/tiny.d.ts` registers the config.
  */
 export const defineThumbnails = <const T extends FileThumbnails>(
   thumbnails: T,

@@ -28,9 +28,20 @@ export const injectEmailCss = (code: string, id: string, root: string) => {
   return { code: source.toString(), map: source.generateMap({ hires: true, source: id }) };
 };
 
-/** Whether `file` is the app's `emails.ts`, or a file in `src/tiny/emails`. */
+/**
+ * A component of the app's emails, loaded in the browser: an empty one. `config.ts` imports them, and the browser loads
+ * it too, but only the server renders emails. Anything else is left alone.
+ */
+export const emptyEmailFile = (id: string, root: string) => {
+  if (!isEmailFile(id, root)) {
+    return undefined;
+  }
+  return '<!-- An email: rendered on the server only -->';
+};
+
+/** Whether `file` is the app's `config.ts`, which defines its emails, or a file in `src/tiny/emails`. */
 const isEmailsFile = (file: string, root: string) => {
-  const definitions = path.join(root, EXTENSIONS_DIR, 'emails.ts');
+  const definitions = path.join(root, EXTENSIONS_DIR, 'config.ts');
   return file === definitions || file.startsWith(path.join(root, EMAILS_DIR) + path.sep);
 };
 

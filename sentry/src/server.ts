@@ -4,20 +4,20 @@ import type { SentryCaughtError, SentryOptions } from './options.js';
 export type { SentryCaughtError, SentryOptions } from './options.js';
 
 /**
- * An `onError` for the app's `src/tiny/errors.ts` that reports each error to Sentry, or a server that takes its events,
+ * An `onError` for the app's `src/tiny/config.ts` that reports each error to Sentry, or a server that takes its events,
  * such as rustrak: on the server, with `@sentry/node`. `undefined` without a `dsn`, so that errors are only logged. Sets
- * Sentry up when first called, for errors only: no traces, sessions or client reports. Export it from `errors.ts`:
+ * Sentry up when first called, for errors only: no traces, sessions or client reports. Give it to `defineTiny()`:
  *
  *   import { SENTRY_DSN } from '$app/env/public';
  *   import { reportToSentry } from '@ampatspell/tiny-sentry';
  *
- *   export const onError = reportToSentry({ dsn: SENTRY_DSN });
+ *   export default defineTiny({ onError: reportToSentry({ dsn: SENTRY_DSN }) });
  */
 export const reportToSentry = ({ dsn, environment, release }: SentryOptions) => {
   if (!dsn) {
     return undefined;
   }
-  // Once: in dev, `errors.ts` runs again as modules reload, and Sentry warns of a second `init()`. A changed `dsn` takes
+  // Once: in dev, `config.ts` runs again as modules reload, and Sentry warns of a second `init()`. A changed `dsn` takes
   // a restart
   if (!Sentry.isInitialized()) {
     Sentry.init({

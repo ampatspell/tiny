@@ -1,5 +1,5 @@
-// What a template registers in the app's `resources.ts` or `emails.ts`: a file of its own, `defineX(() => ({ … }))` with
-// one entry, whose entry and imports are added to the app's as they are written in it. Parsed with sv-utils; edited as
+// What a template registers in the app's `resources.ts` or `config.ts`: a file of its own, `defineX(() => ({ … }))` with
+// one entry, found wherever it is in the file, whose entry and imports are added to the app's as they are written in it. Parsed with sv-utils; edited as
 // text, so the app's file keeps its formatting.
 import type { AstTypes } from '@sveltejs/sv-utils';
 import { findCall, keyOf } from './ast.js';

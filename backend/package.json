@@ -174,6 +174,10 @@
       "types": "./dist/color.svelte.d.ts",
       "svelte": "./dist/color.svelte"
     },
+    "./config": {
+      "types": "./dist/config.d.ts",
+      "default": "./dist/config.js"
+    },
     "./dashboard/content.svelte": {
       "types": "./dist/dashboard/content.svelte.d.ts",
       "svelte": "./dist/dashboard/content.svelte"

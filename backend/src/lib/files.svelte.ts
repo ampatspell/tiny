@@ -5,7 +5,7 @@ import { defer } from './utils/promise';
 import { basename as _basename } from './utils/string';
 import type { Size } from './utils/utils';
 import type { ResolvedPathname } from '$app/types';
-import { preview } from 'virtual:tiny/thumbnails';
+import { preview } from 'virtual:tiny/config';
 import { resolve } from '$app/paths';
 import type { FileVariant, StoredFile } from '@ampatspell/tiny-server';
 
@@ -76,7 +76,7 @@ const createRemoteFile = (data: StoredFile) => {
   const size = $derived(original.size!);
   const isImage = $derived(createIsImage(contentType));
 
-  // The app's preview variant (`thumbnails.ts`), or the original where there is none (e.g. not an image)
+  // The app's preview variant (`config.ts`), or the original where there is none (e.g. not an image)
   const url = $derived.by(() => {
     const variant = named(preview, true) ?? named(ORIGINAL, true);
     return variant?.url;

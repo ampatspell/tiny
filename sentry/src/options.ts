@@ -8,7 +8,7 @@ export type SentryOptions = {
   release?: string;
 };
 
-/** An error tiny caught and logged: what `onError` in the app's `src/tiny/errors.ts` is given. */
+/** An error tiny caught and logged: what `onError` in the app's `src/tiny/config.ts` is given. */
 export type SentryCaughtError = {
   /** What failed, as logged: `Deleting unused files failed`. */
   message: string;

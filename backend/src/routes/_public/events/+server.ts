@@ -5,7 +5,7 @@ import { isAnonymousAllowed } from '#lib/events/_options.js';
 /**
  * The events the server pushes to this browser, as Server-Sent Events: those for the signed-in user, as they are when
  * it connects, for their role, and for everyone. No one signed in gets those for everyone only if the app's
- * `src/tiny/events.ts` allows it (`anonymous`); else a 204, which tells the browser not to connect again.
+ * `src/tiny/config.ts` allows it (`anonymous`); else a 204, which tells the browser not to connect again.
  */
 export const GET: RequestHandler = async ({ request, locals }) => {
   const user = (await getVerifiedToken())?.user;

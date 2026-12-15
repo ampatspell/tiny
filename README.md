@@ -86,7 +86,7 @@ playground → @ampatspell/tiny → @ampatspell/tiny-vite    (re-exported as @am
                               → @ampatspell/tiny-cli     (the `tiny` bin) → @ampatspell/tiny-server
                               → @ampatspell/tiny-server
            → @ampatspell/tiny-resend                       (imported by src/tiny/server.ts)
-           → @ampatspell/tiny-sentry                       (imported by src/tiny/errors.ts)
+           → @ampatspell/tiny-sentry                       (imported by src/tiny/config.ts)
 ```
 
 ## Development

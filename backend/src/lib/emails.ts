@@ -18,18 +18,19 @@ export const email = <C extends Component<Any>>(options: Email<C>) => {
 export type EmailDefinition = ReturnType<typeof email>;
 
 /**
- * The app's emails, by name: each a Svelte component, and sample props it is shown with, by its key. The default
- * export of `src/tiny/emails.ts`:
+ * The app's emails, by name: each a Svelte component, and sample props it is shown with, by its key. `emails` of
+ * `defineTiny()` in `src/tiny/config.ts`:
  *
  *   import { defineEmails, email } from '@ampatspell/tiny/emails';
  *   import Welcome from './emails/welcome.svelte';
  *
- *   export default defineEmails(() => ({
+ *   emails: defineEmails(() => ({
  *     welcome: email({ component: Welcome, sample: { name: 'Zeeba', url: 'https://example.com' } }),
- *   }));
+ *   })),
  *
- * `tiny generate bootstrap` sets it up: copies the CLI's template, and registers it, so `emails` from
- * `@ampatspell/tiny/server` is typed with each email's props. Without it, the app has none.
+ * `emails` from `@ampatspell/tiny/server` is typed with each email's props, once `src/tiny/tiny.d.ts` registers the
+ * config. Without it, the app has none. They're rendered on the server only: in the browser, the plugin loads their
+ * components, those in `src/tiny/emails`, as empty ones.
  */
 export const defineEmails = <E extends Record<string, EmailDefinition>>(cb: () => E) => {
   return cb();

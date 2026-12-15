@@ -11,7 +11,7 @@ export const reportToSentry = ({ dsn, environment, release }: SentryOptions) => 
   if (!dsn) {
     return undefined;
   }
-  // Once: in dev, `errors.ts` runs again as modules reload, and Sentry warns of a second `init()`. A changed `dsn` takes
+  // Once: in dev, `config.ts` runs again as modules reload, and Sentry warns of a second `init()`. A changed `dsn` takes
   // a reload
   if (!Sentry.isInitialized()) {
     Sentry.init({

@@ -11,12 +11,10 @@ export const MIGRATIONS_DIR = `${TINY_DIR}/migrations`;
 export const DATABASE_FILE = `${TINY_DIR}/database.ts`;
 /** What the admin edits. */
 export const RESOURCES_FILE = `${TINY_DIR}/resources.ts`;
-/** The app's emails, by name: `defineEmails()`. */
-export const EMAILS_FILE = `${TINY_DIR}/emails.ts`;
 /** The app's email components, and their `layout.svelte`. */
 export const EMAILS_DIR = `${TINY_DIR}/emails`;
-/** The thumbnails made of each image uploaded. */
-export const THUMBNAILS_FILE = `${TINY_DIR}/thumbnails.ts`;
+/** The app's config, `defineTiny()`: its roles, events, thumbnails, who may see which pages, emails and `onError`. */
+export const CONFIG_FILE = `${TINY_DIR}/config.ts`;
 
 /** The app's source, which a production build doesn't have. */
 export const SRC_DIR = 'src';

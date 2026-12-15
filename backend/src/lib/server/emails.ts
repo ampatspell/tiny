@@ -8,14 +8,14 @@ import { convert } from 'html-to-text';
 import { parseDocument } from 'htmlparser2';
 import { filter, findOne, isComment, removeElement, textContent } from 'domutils';
 import serialize from 'dom-serializer';
-import { emails as modules } from 'virtual:tiny/emails';
+import { emails as modules } from 'virtual:tiny/config';
 import type { Any } from '../utils/utils';
 import { text } from './_text';
 import { hooks } from './_server';
 // `Tiny.Emails`, which the app's `src/tiny/tiny.d.ts` fills in
 import type {} from '../index';
 
-/** The app's emails, by name: the default export of `src/tiny/emails.ts` (`defineEmails()`), or none. */
+/** The app's emails, by name: `emails` in `src/tiny/config.ts` (`defineEmails()`), or none. */
 export const emails = modules as Tiny.Emails;
 
 // Parses Svelte's output without its comments, the hydration markers (`<!--[-->`, `<!---->`): nothing hydrates an email
@@ -93,7 +93,7 @@ type EmailProps<N extends keyof Tiny.Emails> = Tiny.Emails[N] extends { sample: 
 
 /** What `sendEmail()` sends: which of the app's emails, with what props, and who to. */
 export type SendEmailOptions<N extends keyof Tiny.Emails & string = keyof Tiny.Emails & string> = {
-  /** The email's name, its key in `src/tiny/emails.ts`. */
+  /** The email's name, its key in `emails` in `src/tiny/config.ts`. */
   name: N;
   /** The props it's rendered with, checked against its component's. */
   props: EmailProps<N>;
@@ -108,7 +108,7 @@ export type SendEmailOptions<N extends keyof Tiny.Emails & string = keyof Tiny.E
 export const sendEmail = async <N extends keyof Tiny.Emails & string>({ name, props, to }: SendEmailOptions<N>) => {
   const definition = (emails as Record<string, { component: Component<Any> } | undefined>)[name];
   if (!definition) {
-    throw new Error(`[tiny] There's no email named ${name} in src/tiny/emails.ts`);
+    throw new Error(`[tiny] There's no email named ${name} in src/tiny/config.ts`);
   }
   const email = { to, ...(await renderEmail(definition.component, props as Record<string, Any>)) };
   const deliver = hooks.deliverEmail;

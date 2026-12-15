@@ -7,13 +7,12 @@ import type { DefaultRole } from '@ampatspell/tiny-server';
 export const defaultRoles: readonly DefaultRole[] = ['visitor', 'admin'];
 
 /**
- * The roles the app adds to the default ones (`visitor`, a new user's, and `admin`). The default export of
- * `src/tiny/roles.ts`:
+ * The roles the app adds to the default ones (`visitor`, a new user's, and `admin`): `roles` of `defineTiny()` in
+ * `src/tiny/config.ts`:
  *
- *   export default defineRoles(['editor']);
+ *   roles: defineRoles(['editor']),
  *
- * `tiny generate bootstrap` sets it up: copies the CLI's template, and registers its roles, so `Tiny.Role` has them.
- * Without it, users have the default ones.
+ * `Tiny.Role` has them, once `src/tiny/tiny.d.ts` registers the config. Without it, users have the default ones.
  */
 export const defineRoles = <const R extends string>(roles: readonly R[]) => {
   const all = [...defaultRoles, ...roles];

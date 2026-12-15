@@ -45,7 +45,7 @@ export const handleError = tiny.handleError;
 
 - `handle` puts the `database`, `files`, `users`, `auth` and `events` services on `event.locals`.
 - `handleError` logs unknown errors, and remote functions' invalid arguments, with the request that failed, and gives
-  them to the app's [`onError`](#errors-module). It doesn't log `error()`s or 404s, and leaves the client
+  them to the app's [`onError`](#errors). It doesn't log `error()`s or 404s, and leaves the client
   SvelteKit's defaults.
 
 Every call to `createTiny()` resolves to the same services, so server code outside a request can use
@@ -82,16 +82,58 @@ An app describes itself to the backend in `src/tiny/`, through these helpers:
 
 | File               | Helper                                                       | What it defines                                    |
 | ------------------ | ------------------------------------------------------------ | -------------------------------------------------- |
+| `config.ts`        | `defineTiny()` from `@ampatspell/tiny/config`                | Roles, events, thumbnails, access, emails, errors  |
 | `resources.ts`     | `defineResources()` from `@ampatspell/tiny/resources/define` | What the admin edits                               |
-| `roles.ts`         | `defineRoles()` from `@ampatspell/tiny/roles`                | Roles besides `visitor` and `admin`                |
-| `events.ts`        | `defineEvents()` from `@ampatspell/tiny/events/define`       | Events the server pushes, and to whom              |
-| `validate.ts`      | `defineValidate()` from `@ampatspell/tiny/validate`          | Who may see which pages                            |
-| `thumbnails.ts`    | `defineThumbnails()` from `@ampatspell/tiny/thumbnails`      | Thumbnails made of each uploaded image             |
 | `markdown.ts`      | `defineMarkdown()` from `@ampatspell/tiny/markdown/define`   | Components markdown can use                        |
 | `server.ts`        | None: a plain module                                         | What the app's server code shares                  |
 | `dashboard.svelte` | None: a component                                            | The admin's dashboard, in place of its placeholder |
 
 The [playground](../playground/src/tiny) has an example of each.
+
+### Config
+
+`src/tiny/config.ts` is the app's roles, events, thumbnails, who may see which pages, emails and `onError`, each
+optional, through their own helpers. The backend loads it on the server and in the browser both, so it may not hold
+secrets, and it may not import the backend's modules that load it (`@ampatspell/tiny/server`, …): the helpers below are
+the ones it uses. Nor may what it imports, such as the emails' components. `markdown.ts` and `resources.ts` stay files
+of their own for that reason: their components may import anything.
+
+```ts
+// src/tiny/config.ts
+import { defineTiny } from '@ampatspell/tiny/config';
+import { defineEvents } from '@ampatspell/tiny/events/define';
+import { defineRoles } from '@ampatspell/tiny/roles';
+import { defineThumbnails, inside } from '@ampatspell/tiny/thumbnails';
+import { defineValidate } from '@ampatspell/tiny/validate';
+
+export default defineTiny({
+  roles: defineRoles(['editor']),
+  events: defineEvents<{ 'order-paid': { id: string } }>({ anonymous: true }),
+  thumbnails: defineThumbnails({ '400x400': inside(400, 400) }, { preview: '400x400' }),
+  validate: defineValidate(({ path }) => {
+    path('/_admin', { roles: ['admin'] }, () => {
+      path('message', { roles: ['editor'] });
+    });
+  }),
+  emails: defineEmails(() => ({ welcome: email({ component: Welcome, sample: { name: 'Zeeba' } }) })),
+  onError: reportToSentry({ dsn: SENTRY_DSN }),
+});
+```
+
+| Field        | Helper                                                  | What it defines                                                    |
+| ------------ | ------------------------------------------------------- | ------------------------------------------------------------------ |
+| `roles`      | `defineRoles()` from `@ampatspell/tiny/roles`           | Roles besides `visitor` and `admin`                                |
+| `events`     | `defineEvents()` from `@ampatspell/tiny/events/define`  | Events the server pushes, and to whom ([Events](#events))          |
+| `thumbnails` | `defineThumbnails()` from `@ampatspell/tiny/thumbnails` | Thumbnails made of each uploaded image ([Thumbnails](#thumbnails)) |
+| `validate`   | `defineValidate()` from `@ampatspell/tiny/validate`     | Who may see which pages: each path's roles, the deepest deciding   |
+| `emails`     | `defineEmails()` from `@ampatspell/tiny/emails`         | The app's emails, by name ([Emails](#emails))                      |
+| `onError`    | An `OnError`                                            | What caught errors are reported with ([Errors](#errors))           |
+
+`src/tiny/tiny.d.ts` registers it, so `Tiny.Role`, `Tiny.Events`, `Tiny.Thumbnail` and `Tiny.Emails` have what it
+defines. What it leaves out is the default: users have the default roles, only signed-in users get events, no
+thumbnails are made, `/_admin` is for admins and every other page for anyone, there are no emails, and errors are only
+logged. Emails are rendered on the server only: in the browser, the plugin loads their components as empty ones, so
+they don't ship there.
 
 ### Resources
 
@@ -193,14 +235,14 @@ dimensions from the upload on (a pixel off, at times, until it's made), and a `s
 large ones few pages show lazy:
 
 ```ts
-// src/tiny/thumbnails.ts
-export default defineThumbnails(
+// src/tiny/config.ts
+thumbnails: defineThumbnails(
   {
     '400x400': inside(400, 400),
     '2048x2048': lazy(inside(2048, 2048)),
   },
   { preview: '400x400' },
-);
+),
 ```
 
 ### Emails
@@ -237,20 +279,20 @@ CLI's `layout.svelte`, which takes the `subject`, frames the content, and declar
 </style>
 ```
 
-The app's emails are the default export of `src/tiny/emails.ts`: each defined with `email()`, named by its key, with
-its `component` and a `sample`, demo props checked against the component's, for showing the email without sending it.
+The app's emails are `emails` in `src/tiny/config.ts`: each defined with `email()`, named by its key, with its
+`component` and a `sample`, demo props checked against the component's, for showing the email without sending it.
 
 ```ts
-// src/tiny/emails.ts
+// src/tiny/config.ts
 import { defineEmails, email } from '@ampatspell/tiny/emails';
 import Welcome from './emails/welcome.svelte';
 
-export default defineEmails(() => ({
+emails: defineEmails(() => ({
   welcome: email({
     component: Welcome,
     sample: { name: 'Zeeba', url: 'https://example.com' },
   }),
-}));
+})),
 ```
 
 `renderEmail(component, props)` from `@ampatspell/tiny/server` resolves to `{ subject, html, text }`: the `<title>`'s
@@ -434,16 +476,10 @@ export const onSignedUp: OnSignedUp = async ({ user, event }) => {
 };
 ```
 
-### Errors module
+### Errors
 
-`src/tiny/errors.ts` is what the app reports the errors it catches with. The backend loads it on the server and in the
-browser both, so it may not hold secrets, and calls the hook it exports:
-
-| Export    | Type      | When                                                                     |
-| --------- | --------- | ------------------------------------------------------------------------ |
-| `onError` | `OnError` | An error has been caught and logged; given `{ message, error, context }` |
-
-It is given the errors tiny catches and carries on from, once they're logged, to report them, such as to Sentry:
+`onError`, in `src/tiny/config.ts`, is what the app reports the errors it catches with, on the server and in the
+browser: an `OnError`, given `{ message, error, context }` once each is logged. It is given the errors tiny catches and carries on from, once they're logged, to report them, such as to Sentry:
 
 - on the server, a request's unknown error, or a remote function's invalid arguments (`handleError` from
   `createTiny()`), an `onSignedUp` that threw, a test email that couldn't be sent, and the files and users services'
@@ -456,14 +492,14 @@ for it, and if it throws or rejects, that is only logged.
 
 `reportToSentry({ dsn })`, from its own package, [`@ampatspell/tiny-sentry`](../sentry/README.md), is an `onError`
 that reports to Sentry, or rustrak, with Sentry's Node SDK on the server and its browser SDK in the browser;
-`undefined` without a `dsn`. It doesn't import the backend, so it can be called at `errors.ts`'s top level.
+`undefined` without a `dsn`. It doesn't import the backend, so `config.ts` can call it.
 
 ```ts
-// src/tiny/errors.ts
+// src/tiny/config.ts
 import { SENTRY_DSN } from '$app/env/public';
 import { reportToSentry } from '@ampatspell/tiny-sentry';
 
-export const onError = reportToSentry({ dsn: SENTRY_DSN });
+export default defineTiny({ onError: reportToSentry({ dsn: SENTRY_DSN }) });
 ```
 
 The app's own code reports the errors it catches the same way, with `captureError`, from `@ampatspell/tiny/server` on
@@ -533,8 +569,8 @@ it, and the app's page open in another tab shows it before it is saved. A rollba
 follows it back; once saved, `did-save` refreshes it.
 
 ```ts
-// src/tiny/events.ts
-export default defineEvents<{ 'did-update-field': { key: 'message:label'; value: string } }>();
+// src/tiny/config.ts
+events: defineEvents<{ 'did-update-field': { key: 'message:label'; value: string } }>(),
 
 // The editor
 readonly fields = this.define(({ string }) => ({
@@ -560,14 +596,12 @@ readonly fields = this.define(({ string }) => ({
 </script>
 ```
 
-The app's events are typed in `src/tiny/events.ts`, which also says who connects: signed-in users only, or anonymous
-visitors too, who get `broadcast` events only:
+The app's events are typed in `src/tiny/config.ts`'s `events`, which also says who connects: signed-in users only, or
+anonymous visitors too, who get `broadcast` events only:
 
 ```ts
-// src/tiny/events.ts
-import { defineEvents } from '@ampatspell/tiny/events/define';
-
-export default defineEvents<{ 'order-paid': { id: string } }>({ anonymous: true });
+// src/tiny/config.ts
+events: defineEvents<{ 'order-paid': { id: string } }>({ anonymous: true }),
 ```
 
 One tab connects for all of the browser's tabs: the tabs take turns holding the `tiny-events` lock
