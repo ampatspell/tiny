@@ -44,8 +44,9 @@ export const handleError = tiny.handleError;
 ```
 
 - `handle` puts the `database`, `files`, `users`, `auth` and `events` services on `event.locals`.
-- `handleError` logs unknown errors, and remote functions' invalid arguments, with the request that failed. It doesn't
-  log `error()`s or 404s, and leaves the client SvelteKit's defaults.
+- `handleError` logs unknown errors, and remote functions' invalid arguments, with the request that failed, and gives
+  the unknown ones to the app's [`onError`](#hooks-1). It doesn't log `error()`s or 404s, and leaves the client
+  SvelteKit's defaults.
 
 Every call to `createTiny()` resolves to the same services, so server code outside a request can use
 `const { database } = await createTiny()`.
@@ -410,13 +411,20 @@ await server.api.fetch(…);
 
 The backend calls the hooks `src/tiny/server.ts` exports, by name, as SvelteKit calls `hooks.server.ts`'s:
 
-| Export         | Type           | When                                                                       |
-| -------------- | -------------- | -------------------------------------------------------------------------- |
-| `onSignedUp`   | `OnSignedUp`   | A user has signed up themselves, and is signed in; given `{ user, event }` |
-| `deliverEmail` | `DeliverEmail` | `sendEmail()` has rendered an email; given `{ to, subject, html, text }`   |
+| Export         | Type           | When                                                                              |
+| -------------- | -------------- | --------------------------------------------------------------------------------- |
+| `onSignedUp`   | `OnSignedUp`   | A user has signed up themselves, and is signed in; given `{ user, event }`        |
+| `deliverEmail` | `DeliverEmail` | `sendEmail()` has rendered an email; given `{ to, subject, html, text }`          |
+| `onError`      | `OnError`      | The server has caught an error and logged it; given `{ message, error, context }` |
 
 Signing up waits for `onSignedUp`. If it throws, the error is logged and the user is signed up anyway. Users an admin
 adds don't call it.
+
+`onError` is given the errors the server catches and carries on from, once they're logged, to report them, such as to
+Sentry: a request's unknown error (`handleError`), an `onSignedUp` that threw, a test email that couldn't be sent, and
+the files and users services' own, such as a thumbnail that couldn't be made, or deleting unused files failing in the
+background. `message` is what failed, as logged; `context` what it failed for, such as `{ request }` or `{ fileId }`.
+Nothing waits for it, and if it throws or rejects, that is only logged.
 
 The backend loads `server.ts`, and `server.ts` imports the backend: it uses what it imports from
 `@ampatspell/tiny/server` inside its functions, never at its top level, where it may not be there yet.

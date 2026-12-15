@@ -1,0 +1,33 @@
+// Errors tiny catches and carries on from, such as a background job's: logged, then given to the app's `onError`.
+
+/** An error tiny caught and logged: what `onError` is given. */
+export type CaughtError = {
+  /** What failed, as logged after `[tiny]`: `Deleting unused files failed`. */
+  message: string;
+  /** What was thrown. */
+  error: unknown;
+  /** What it failed for, such as `{ fileId }`: to tell one failure from another. */
+  context?: Record<string, string>;
+};
+
+/**
+ * Called with each error tiny catches and carries on from, once it's logged: to report it, such as to Sentry. Nothing
+ * waits for it, and its own error is only logged.
+ */
+export type OnError = (caught: CaughtError) => void | Promise<void>;
+
+/** A function that logs each error tiny caught with `console.error`, then gives it to `onError`, if there is one. */
+export const createReport = (onError: OnError | undefined) => {
+  return (caught: CaughtError) => {
+    console.error(`[tiny] ${caught.message}`, caught.error);
+    if (!onError) {
+      return;
+    }
+    // Async, so that one that throws rejects instead, and is logged with the ones that reject
+    void (async () => {
+      await onError(caught);
+    })().catch((error: unknown) => {
+      console.error('[tiny] onError failed', error);
+    });
+  };
+};

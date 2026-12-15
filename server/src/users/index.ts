@@ -1,6 +1,7 @@
 import { sql, type Kysely, type Selectable, type Updateable } from 'kysely';
 import { currentTimestamp, type DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
+import { createReport, type OnError } from '../errors.js';
 import { createId } from '../id.js';
 import { hashPassword, verifyPassword } from './password.js';
 
@@ -40,6 +41,8 @@ export type UpdateUserOptions<R extends string = string> = {
 export type UsersOptions<R extends string = string> = {
   /** All roles a user can have: `defaultRoles` and the app's own. @default defaultRoles */
   roles?: readonly R[];
+  /** Called with each error the users service catches and carries on from, such as a change listener's. */
+  onError?: OnError;
 };
 
 /** Thrown when an email is already used by another user (regardless of case). */
@@ -104,6 +107,7 @@ export const createUsers = <T extends DB, R extends string = string>(
   const db = database.db as unknown as Kysely<DB>;
   const dummyHash = hashPassword(createId());
 
+  const report = createReport(options.onError);
   const listeners = new Set<(id: string) => void>();
 
   const didChange = (id: string) => {
@@ -111,7 +115,7 @@ export const createUsers = <T extends DB, R extends string = string>(
       try {
         listener(id);
       } catch (error) {
-        console.error('[tiny] A user change listener failed', error);
+        report({ message: 'A user change listener failed', error, context: { userId: id } });
       }
     }
   };

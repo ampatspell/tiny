@@ -2,6 +2,7 @@ import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
 import { assertRole, emails, renderEmail, sendEmail } from '#lib/server/index.js';
+import { report } from '#lib/server/_server.js';
 import { ErrorCode } from '#lib/errors.js';
 import type { EmailDefinition } from '#lib/emails.js';
 
@@ -54,7 +55,7 @@ export const sendTestEmail = command(v.string(), async (id) => {
   try {
     await sendEmail({ name: id, props: definition.sample, to: user.email });
   } catch (err) {
-    console.error(`[tiny] ${id} to ${user.email} failed:`, err);
+    report({ message: `${id} to ${user.email} failed`, error: err, context: { email: id, userId: user.id } });
     // An admin's: they see why, as the app's own errors only reach the client as "Internal Error"
     const message = err instanceof Error ? err.message : String(err);
     error(502, message, { code: ErrorCode.emailNotSent });

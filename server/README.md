@@ -15,6 +15,7 @@ const { database, files, users, auth, events } = await createTinyServer({
   thumbnails, // optional: made of each image saved
   roles, // optional: all roles, the default ones included
   logging: true, // optional: log queries and file operations
+  onError, // optional: report the errors it catches, such as to Sentry
 });
 ```
 
@@ -119,6 +120,21 @@ With `logging: true`, each query is logged with its SQL, parameters, how long it
 100ms) and any error, and each file saved, read, deleted and swept. `{ database: true }` or `{ files: true }` logs only
 one of them. Migrations' queries aren't logged; each migration that runs is reported by name. Colors follow the
 console: none with `NO_COLOR`, or when piped.
+
+## Errors
+
+Errors the server catches and carries on from, such as a thumbnail it can't make, or deleting unused files failing in
+the background, are logged with `console.error`, then given to `onError`, if there is one: `{ message, error, context }`.
+`message` is what failed, as logged; `context` what it failed for, such as `{ fileId }`. Nothing waits for `onError`,
+and if it throws or rejects, that is only logged. `createFiles()` and `createUsers()` take an `onError` of their own.
+
+```ts
+import { createTinyServer, type OnError } from '@ampatspell/tiny-server';
+
+const onError: OnError = ({ message, error, context }) => {
+  tracker.capture(error, { message, tags: context });
+};
+```
 
 ## Development
 

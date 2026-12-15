@@ -20,6 +20,7 @@ import { logging } from 'virtual:tiny/logging';
 import { migrations } from 'virtual:tiny/migrations';
 import { thumbnails } from 'virtual:tiny/thumbnails';
 import { roles } from '../auth/roles';
+import { onError, report } from './_server';
 // `Tiny.Register`, which the app's `src/tiny/tiny.d.ts` fills in
 import type {} from '../index';
 
@@ -74,6 +75,12 @@ export {
 /** The app's `src/tiny/server.ts`, all its exports: what its server code shares, such as clients with secrets. */
 export { server, type DeliverEmail, type OnSignedUp, type SignedUp } from './_server';
 
+/**
+ * An error tiny caught and logged, and the app's `onError`, exported from `src/tiny/server.ts`, which is given each one:
+ * to report it, such as to Sentry.
+ */
+export type { CaughtError, OnError } from '@ampatspell/tiny-server';
+
 /** Kysely's types for an app's queries, e.g. a `where` callback: `(eb: ExpressionBuilder<DB, 'table'>) => OperandExpression<SqlBool>`. */
 export type { ExpressionBuilder, OperandExpression, SqlBool } from '@ampatspell/tiny-server';
 
@@ -111,7 +118,8 @@ export type Tiny = {
   handle: Handle;
   /**
    * The backend's server error hook: logs unknown errors and remote functions' invalid arguments with the request
-   * they failed, and leaves the client SvelteKit's defaults. Export it as `handleError`, or call it from your own.
+   * they failed, gives the unknown ones to the app's `onError`, and leaves the client SvelteKit's defaults. Export it
+   * as `handleError`, or call it from your own.
    */
   handleError: HandleServerError;
   /** The database service (`.tiny/database.sqlite`), migrated; typed with the app's tables. */
@@ -238,6 +246,8 @@ const open = async (): Promise<Tiny> => {
     roles,
     // From `tiny({ logging })` in the app's Vite config
     logging,
+    // From `src/tiny/server.ts`
+    onError,
   });
 
   logIntro(performance.now() - started, directory);
@@ -257,7 +267,7 @@ const open = async (): Promise<Tiny> => {
     const { event } = caught;
     const request = `${event.request.method} ${event.url.pathname}`;
     if (caught.kind === 'unknown') {
-      console.error(`[tiny] ${request} failed:`, caught.error);
+      report({ message: `${request} failed`, error: caught.error, context: { request } });
     } else if (caught.kind === 'validation') {
       const remote = caught.remote?.name ?? 'Remote function';
       console.error(`[tiny] ${request}: ${remote} was given invalid arguments:`, caught.issues);

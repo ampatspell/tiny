@@ -6,6 +6,7 @@ import sharp, { type Sharp } from 'sharp';
 import type { DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
 import { currentTimestamp } from '../database/sql.js';
+import { createReport, type OnError } from '../errors.js';
 import { createLog, formatDuration, formatSize, paint } from '../log.js';
 import { createId } from '../id.js';
 import { run } from '../utils.js';
@@ -58,6 +59,8 @@ export type FilesOptions = {
   thumbnails?: FileThumbnails;
   /** Logs each file saved, read, deleted and swept. @default false */
   logging?: boolean;
+  /** Called with each error the files service catches and carries on from, such as a thumbnail it couldn't make. */
+  onError?: OnError;
 };
 
 /** A variant of a file: the file as uploaded (`original`), or one made from it, named by `V`. */
@@ -247,6 +250,7 @@ export const createFiles = <T extends DB, V extends string = string>(
   const directory = filesDirectory(options.directory);
   const definitions = checkThumbnails(options.thumbnails ?? {});
   const log = createLog('files', 'magenta', options.logging ?? false);
+  const report = createReport(options.onError);
 
   /** The thumbnail `name` of the image in `buffer`, with its contents. */
   const makeThumbnail = async (buffer: Buffer, filename: string, name: string, thumbnail: FileThumbnail) => {
@@ -325,7 +329,11 @@ export const createFiles = <T extends DB, V extends string = string>(
       const duration = formatDuration(performance.now() - started);
       const message = error instanceof Error ? error.message : String(error);
       log(`${duration} ${paint('red', '✗')} make ${planned.fileId}/${planned.variant} ${paint('red', `— ${message}`)}`);
-      console.error(`[tiny] Making thumbnail "${planned.variant}" of file ${planned.fileId} failed`, error);
+      report({
+        message: `Making thumbnail "${planned.variant}" of file ${planned.fileId} failed`,
+        error,
+        context: { fileId: planned.fileId, variant: planned.variant },
+      });
       return undefined;
     }
   };
@@ -581,7 +589,7 @@ export const createFiles = <T extends DB, V extends string = string>(
       const duration = formatDuration(performance.now() - started);
       const message = error instanceof Error ? error.message : String(error);
       log(`${duration} ${paint('red', '✗')} thumbnails of ${fileId} ${paint('red', `— ${message}`)}`);
-      console.error(`[tiny] Updating the thumbnails of file ${fileId} failed`, error);
+      report({ message: `Updating the thumbnails of file ${fileId} failed`, error, context: { fileId } });
       return;
     }
     // After the rows, as `destroy()`: what's left if this fails is unused contents, not rows without them
@@ -676,7 +684,11 @@ export const createFiles = <T extends DB, V extends string = string>(
     try {
       await fs.stat(filename);
     } catch (error) {
-      console.error(`[tiny] Variant ${id} of file ${variant.fileId} can't be read`, error);
+      report({
+        message: `Variant ${id} of file ${variant.fileId} can't be read`,
+        error,
+        context: { fileId: variant.fileId, variantId: id },
+      });
       return undefined;
     }
     log(`${formatDuration(performance.now() - started)}   read ${variant.fileId}/${describeVariant(variant)}`);

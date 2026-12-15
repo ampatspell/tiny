@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { createAuth } from './auth/index.js';
 import { openDatabase, type DB, type Migration } from './database/index.js';
+import { createReport, type OnError } from './errors.js';
 import { createEvents, type EventsMap } from './events/index.js';
 import { createFiles, type FileThumbnails, type FilesService } from './files/index.js';
 import { resolveLogging, type LoggingOption } from './log.js';
@@ -54,6 +55,7 @@ export {
   type ThumbnailsResult,
   type WithFile,
 } from './files/index.js';
+export { createReport, type CaughtError, type OnError } from './errors.js';
 export { createId } from './id.js';
 
 /** This package's version, from its `package.json` (next to `dist`). */
@@ -95,13 +97,21 @@ export type TinyServerOptions = {
    * `{ database, files }` for some. @default false
    */
   logging?: LoggingOption;
+  /**
+   * Called with each error the server catches and carries on from, once it's logged, such as a background job's: to
+   * report it, such as to Sentry.
+   */
+  onError?: OnError;
 };
 
 /** How often files nothing has, and folders with no file, are deleted. */
 const TIDY_EVERY_MINUTES = 60;
 
-/** Deletes the files nothing has, then the folders with no file; logs what it deleted, or that it failed. */
-const tidyFiles = async (files: FilesService) => {
+/** Logs an error the server caught, then gives it to the app's `onError`. */
+type Report = ReturnType<typeof createReport>;
+
+/** Deletes the files nothing has, then the folders with no file; logs what it deleted, or reports that it failed. */
+const tidyFiles = async (files: FilesService, report: Report) => {
   try {
     const collected = await files.collect();
     const swept = await files.sweep();
@@ -112,12 +122,15 @@ const tidyFiles = async (files: FilesService) => {
       console.log(`[tiny] Swept ${swept.length} unused file folder(s)`);
     }
   } catch (error) {
-    console.error('[tiny] Deleting unused files failed', error);
+    report({ message: 'Deleting unused files failed', error });
   }
 };
 
-/** Makes (or plans) the images' missing thumbnails and deletes the ones no longer defined; logs what it did, or that it failed. */
-const updateThumbnails = async (files: FilesService) => {
+/**
+ * Makes (or plans) the images' missing thumbnails and deletes the ones no longer defined; logs what it did, or reports
+ * that it failed.
+ */
+const updateThumbnails = async (files: FilesService, report: Report) => {
   try {
     const { made, planned, deleted } = await files.thumbnails();
     if (made.length > 0) {
@@ -130,7 +143,7 @@ const updateThumbnails = async (files: FilesService) => {
       console.log(`[tiny] Deleted ${deleted.length} thumbnail(s) no longer defined`);
     }
   } catch (error) {
-    console.error('[tiny] Updating thumbnails failed', error);
+    report({ message: 'Updating thumbnails failed', error });
   }
 };
 
@@ -142,14 +155,18 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
   options: TinyServerOptions,
 ) => {
   const logging = resolveLogging(options.logging);
+  const report = createReport(options.onError);
   const database = await openDatabase<T>({ ...options, logging: logging.database });
   const files = createFiles(database, { ...options, logging: logging.files });
-  // Now and an hour after each run ends: starting up doesn't wait for it, and a failure is only logged
-  repeat(() => tidyFiles(files), TIDY_EVERY_MINUTES);
+  // Now and an hour after each run ends: starting up doesn't wait for it, and a failure is only reported
+  repeat(() => tidyFiles(files, report), TIDY_EVERY_MINUTES);
   // Once, as the thumbnails only change with the app: starting up doesn't wait for it either
-  void updateThumbnails(files);
+  void updateThumbnails(files, report);
   // `R` names `options.roles`
-  const users = createUsers<T, R>(database, { roles: options.roles as readonly R[] | undefined });
+  const users = createUsers<T, R>(database, {
+    roles: options.roles as readonly R[] | undefined,
+    onError: options.onError,
+  });
   return {
     /** The database (`database.db` is Kysely), migrated. */
     database,
