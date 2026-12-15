@@ -14,6 +14,7 @@ import {
   type EventsService as ServerEventsService,
   type FilesService as ServerFilesService,
   type Session as ServerSession,
+  type Settings,
   type TinyServer,
   type User as ServerUser,
   type UsersService as ServerUsersService,
@@ -228,6 +229,15 @@ const logIntro = (milliseconds: number, directory: string) => {
   console.log(lines.join('\n'));
 };
 
+/** Whether the app is backed up to S3, and where to. */
+const logBackups = ({ s3, everyHours }: Settings) => {
+  if (s3) {
+    console.log(`[tiny] Backing up to S3 every ${everyHours} hour(s): ${s3.endpoint}/${s3.bucket}/${s3.prefix}`);
+  } else {
+    console.log("[tiny] Not backing up to S3: S3_ENDPOINT and the bucket's other variables aren't set");
+  }
+};
+
 /** What asks the app to shut down: Docker stopping its container, and Ctrl+C. */
 const SIGNALS = ['SIGTERM', 'SIGINT'] as const;
 
@@ -264,13 +274,17 @@ const open = async (): Promise<Tiny> => {
   const root = path.resolve('.');
   const directory = path.join(root, '.tiny');
   // Where it's built is where it's developed too, unless that's an image, which has no `.env`
-  const { keepMigrations } = readSettings(readEnvironment(root, { dotenv: dev || building }));
+  const settings = readSettings(readEnvironment(root, { dotenv: dev || building }));
+  // In dev, `tiny backup` makes them
+  const hasSchedule = !dev && !building;
   // The app's tables are registered from its own migrations' types (`tiny types`)
   const server = await createTinyServer<TinyDB, Tiny.Role, Tiny.Events>({
     directory,
     migrations,
     // From the environment, `BACKUP_KEEP_MIGRATIONS`
-    keepBackups: keepMigrations,
+    keepBackups: settings.keepMigrations,
+    // `S3_…`, `BACKUP_EVERY_HOURS` and `BACKUP_KEEP_DAYS`
+    backups: hasSchedule ? settings : undefined,
     // From `src/tiny/thumbnails.ts`
     thumbnails,
     // From `src/tiny/roles.ts`, the default ones included
@@ -283,6 +297,9 @@ const open = async (): Promise<Tiny> => {
 
   closeOnShutdown(server);
   logIntro(performance.now() - started, directory);
+  if (hasSchedule) {
+    logBackups(settings);
+  }
 
   const { database, files, users, auth, events } = server;
   const { logRequest, noteFailure } = createRequestLog(resolveLogging(logging).http);

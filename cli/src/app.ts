@@ -7,6 +7,7 @@ import {
   rollbackDatabase,
   type DatabaseService,
   type Migration,
+  type Settings,
 } from '@ampatspell/tiny-server';
 import path from 'node:path';
 import type { ViteDevServer } from 'vite';
@@ -52,6 +53,15 @@ export const databaseDirectory = (root: string) => {
 /** The settings of the app at `root`, as the app reads them: from the environment, and in dev from its `.env` too. */
 export const appSettings = (root: string) => {
   return readSettings(readEnvironment(root, { dotenv: !isBuild(root) }));
+};
+
+/** The bucket in `settings`. Throws, saying what to set, if there's none. */
+export const requireS3 = ({ s3 }: Settings) => {
+  if (!s3) {
+    const variables = 'S3_ENDPOINT, S3_BUCKET, S3_PREFIX, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY';
+    throw new Error(`No bucket to use: set ${variables} in the environment, or in dev in .env`);
+  }
+  return s3;
 };
 
 /**

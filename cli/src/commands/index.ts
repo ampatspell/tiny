@@ -1,3 +1,4 @@
+import { backup } from './backup.js';
 import { db } from './db.js';
 import { generate } from './generate/index.js';
 import { migrate } from './migrate.js';
@@ -79,6 +80,18 @@ export const commands: Record<string, Command | Group> = {
       'Also runs in a production build (build and .tiny, no src), such as the Docker image.',
     build: true,
     run: db,
+  },
+  backup: {
+    hint: "back the app's data up to S3",
+    args: '[--yes]',
+    description:
+      "Uploads a copy of .tiny/database.sqlite, and the files that aren't there yet, to the app's folder in the bucket\n" +
+      'that S3_ENDPOINT, S3_BUCKET, S3_PREFIX, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY name, in the environment or,\n' +
+      'in dev, in .env. Then deletes the backups there older than BACKUP_KEEP_DAYS.\n' +
+      "If the folder has another instance's backups, it's made this app's, once confirmed (or with --yes).\n" +
+      'In production, the app does the same each BACKUP_EVERY_HOURS.',
+    build: true,
+    run: backup,
   },
   purge: {
     hint: "delete the app's data (.tiny)",

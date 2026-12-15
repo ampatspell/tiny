@@ -42,6 +42,7 @@ In this repository, run it in the playground with `npm run tiny -w playground`.
 | `rollback [--yes]`           | Undo the app's latest migration                                  |
 | `types`                      | Generate the app's tables' types into `src/tiny/database.ts`     |
 | `db`                         | Open the database in litecli, or sqlite3                         |
+| `backup [--yes]`             | Back the app's data up to S3                                     |
 | `purge [--yes]`              | Delete the app's data (`.tiny/`)                                 |
 
 ### generate
@@ -95,7 +96,8 @@ the database in litecli.
 
 The app gets every variable in the `.env` beside `docker-compose.yml`, if there is one, so a new one needs no change of
 that file: `ORIGIN`, the app's URL, `RESEND_API_KEY` and `EMAIL_FROM`, which `src/tiny/server.ts` sends emails with,
-`SENTRY_DSN`, for an app that reports its errors with `@ampatspell/tiny-sentry`, or the app's own. Those set in the
+`SENTRY_DSN`, for an app that reports its errors with `@ampatspell/tiny-sentry`, the bucket's that it's
+[backed up to](../server/README.md#backups-to-s3), or the app's own. Those set in the
 shell aren't passed on. What's under the service's `environment` wins over the `.env`. `.dockerignore` keeps `.env` out
 of the image. Publish the app's port (`ports: ['3000:3000']`), or put it behind a proxy.
 
@@ -221,11 +223,20 @@ Opens `.tiny/database.sqlite` in [litecli](https://litecli.com), if it's install
 downloads litecli on first use rather than installing it; without `uvx` it uses `sqlite3`; with none, it asks you to
 install litecli or [uv](https://docs.astral.sh/uv/).
 
+### backup
+
+Backs `.tiny` up to the app's folder in an S3-compatible bucket: a copy of the database, and the files that aren't there
+yet, then deletes the backups that are too old (see [Backups to S3](../server/README.md#backups-to-s3)). The bucket is in
+the environment, `S3_ENDPOINT` and the [others](../server/README.md#settings), or in dev in `.env`. In production, the app
+does the same on a schedule; this is for dev, or for making one now, such as before a risky deploy.
+
+If the folder has another instance's backups, it asks first (or takes `--yes`): this data becomes the latest there.
+
 ### In a production build
 
 Where the app has its `build` and `.tiny` but not its source (`src` and a Vite config), as in the Docker image, `tiny`
-offers only the commands that don't load the app through Vite: `db`, which opens `.tiny/database.sqlite` in the
-working directory.
+offers only the commands that don't load the app through Vite: `db` and `backup`, for the `.tiny` in the working
+directory.
 
 ### purge
 

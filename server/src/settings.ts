@@ -32,9 +32,57 @@ const readCount = (environment: Environment, name: string, fallback: number) => 
   return Number(value);
 };
 
+/** The variables that turn backups to S3 on: all of them, or none. */
+const S3_VARIABLES = ['S3_ENDPOINT', 'S3_BUCKET', 'S3_PREFIX', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'] as const;
+
+/**
+ * `prefix`, a folder in a bucket, without slashes around it. Throws, naming it as `name`, if it has other than letters,
+ * digits, `-`, `_` and `.`, and `/` for a folder in another.
+ */
+export const readPrefix = (name: string, prefix: string) => {
+  const folders = prefix.replace(/^\/+|\/+$/g, '').split('/');
+  if (!folders.every((folder) => /^[\w.-]+$/.test(folder) && !/^\.+$/.test(folder))) {
+    throw new Error(`[tiny] ${name} has to be a folder's name, such as "portfolio", not "${prefix}"`);
+  }
+  return folders.join('/');
+};
+
+/** The bucket backups go to, and the app's folder in it; `undefined` if none is set. Throws if only some of it is. */
+const readS3 = (environment: Environment) => {
+  const values = S3_VARIABLES.map((name) => environment[name]?.trim() ?? '');
+  const missing = S3_VARIABLES.filter((_, index) => values[index] === '');
+  if (missing.length === S3_VARIABLES.length) {
+    return;
+  }
+  if (missing.length > 0) {
+    const set = S3_VARIABLES.filter((name) => !missing.includes(name));
+    const needed = missing.join(' and ');
+    throw new Error(`[tiny] Backups to S3 also need ${needed}: set that too, or don't set ${set.join(' and ')} either`);
+  }
+  const [endpoint, bucket, prefix, accessKeyId, secretAccessKey] = values;
+  if (!URL.canParse(endpoint) || !/^https?:$/.test(new URL(endpoint).protocol)) {
+    throw new Error(`[tiny] S3_ENDPOINT has to be a URL, such as "https://s3.example.com", not "${endpoint}"`);
+  }
+  return {
+    endpoint: endpoint.replace(/\/+$/, ''),
+    region: environment['S3_REGION']?.trim() || 'us-east-1',
+    bucket,
+    /** The app's folder in the bucket. */
+    prefix: readPrefix('S3_PREFIX', prefix),
+    accessKeyId,
+    secretAccessKey,
+  };
+};
+
 /** The settings in `environment`. Throws, naming the variable, if one makes no sense. */
 export const readSettings = (environment: Environment) => {
   return {
+    /** The bucket the app is backed up to, and the app's folder in it: `S3_…`. `undefined` if it isn't. */
+    s3: readS3(environment),
+    /** Hours between backups to S3: `BACKUP_EVERY_HOURS`. */
+    everyHours: readCount(environment, 'BACKUP_EVERY_HOURS', 24),
+    /** Days a backup in S3 is kept: `BACKUP_KEEP_DAYS`. */
+    keepDays: readCount(environment, 'BACKUP_KEEP_DAYS', 30),
     /** How many of the database's copies made before migrations are kept: `BACKUP_KEEP_MIGRATIONS`. */
     keepMigrations: readCount(environment, 'BACKUP_KEEP_MIGRATIONS', 5),
   };
@@ -42,3 +90,6 @@ export const readSettings = (environment: Environment) => {
 
 /** What's set with environment variables. */
 export type Settings = ReturnType<typeof readSettings>;
+
+/** A bucket, the key that can use it, and the app's folder in it. */
+export type S3Settings = NonNullable<Settings['s3']>;

@@ -52,7 +52,9 @@ Every call to `createTiny()` resolves to the same services, so server code outsi
 `const { database } = await createTiny()`.
 
 The database and files are kept in `.tiny/` in the working directory: the app's root in dev, wherever `node build`
-runs in production.
+runs in production. Set the bucket's variables there, `S3_ENDPOINT` and the [others](../server/README.md#settings), and
+the app backs them up to S3 each day (see [Backups to S3](../server/README.md#backups-to-s3)). They're read from the
+environment, so they aren't declared in `src/env.ts`.
 
 ### Request logging
 

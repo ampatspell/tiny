@@ -19,3 +19,26 @@ export const repeat = (cb: () => Promise<void>, minutes: number) => {
   };
   void next();
 };
+
+/** Runs `fn` for each of `items`, `limit` at a time. Once one rejects, no more are started, and it rejects with that. */
+export const forEachOf = async <T>(items: Iterable<T>, limit: number, fn: (item: T) => Promise<void>) => {
+  // Shared by the workers, so each takes the next one
+  const iterator = items[Symbol.iterator]();
+  let isFailed = false;
+  const work = async () => {
+    for (let next = iterator.next(); !next.done && !isFailed; next = iterator.next()) {
+      try {
+        await fn(next.value);
+      } catch (error) {
+        isFailed = true;
+        throw error;
+      }
+    }
+  };
+  const results = await Promise.allSettled(Array.from({ length: limit }, work));
+  for (const result of results) {
+    if (result.status === 'rejected') {
+      throw result.reason;
+    }
+  }
+};

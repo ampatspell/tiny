@@ -217,6 +217,10 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
     return await createBackup(sqlite, options.directory);
   };
 
+  const copy = async (target: string) => {
+    await sqlite.backup(target);
+  };
+
   const tables = async () => {
     const tables = await db.introspection.getTables();
     return tables.map((table) => table.name).filter((name) => !KYSELY_TABLES.includes(name));
@@ -317,6 +321,9 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
 
     /** Copies the database, as it is now, to `backups/<timestamp>-<random>.sqlite` in `directory`. Resolves to its path. */
     backup,
+
+    /** Copies the database, as it is now, to the file `target`, with no requests held up meanwhile. */
+    copy,
 
     /** Names of the tables, without Kysely's own. */
     tables,

@@ -6,6 +6,11 @@ import { createReport, type OnError } from './errors.js';
 import { createEvents, type EventsMap } from './events/index.js';
 import { createFiles, type FileThumbnails, type FilesService } from './files/index.js';
 import { resolveLogging, type LoggingOption } from './log.js';
+import { removeUpload } from './s3/backup.js';
+import { createBackupFolder } from './s3/folder.js';
+import { LockedError, withLock } from './s3/lock.js';
+import { scheduleBackups } from './s3/schedule.js';
+import type { Settings } from './settings.js';
 import { repeat } from './utils.js';
 import { createUsers } from './users/index.js';
 
@@ -62,11 +67,23 @@ export {
 } from './files/index.js';
 export { createReport, type CaughtError, type OnError } from './errors.js';
 export { createId } from './id.js';
+export { backUp, type BackUpOptions, type BackUpResult } from './s3/backup.js';
+export {
+  belongsTo,
+  createBackupFolder,
+  type Backup,
+  type BackupContents,
+  type BackupFile,
+  type BackupFolder,
+} from './s3/folder.js';
+export { LockedError } from './s3/lock.js';
+export { describeBackup } from './s3/schedule.js';
 export {
   readEnvironment,
   readSettings,
   type Environment,
   type ReadEnvironmentOptions,
+  type S3Settings,
   type Settings,
 } from './settings.js';
 
@@ -102,6 +119,8 @@ export type TinyServerOptions = {
   thumbnails?: FileThumbnails;
   /** How many of the database's copies made before migrations are kept: the latest. @default 5 */
   keepBackups?: number;
+  /** Backs the app up to S3 on a schedule, if `s3` is set: what `readSettings()` gives. Not at all without it. */
+  backups?: Pick<Settings, 's3' | 'everyHours' | 'keepDays'>;
   /** Reports each migration run. @default console.log */
   log?: (message: string) => void;
   /** All roles a user can have: `defaultRoles` and the app's own. @default defaultRoles */
@@ -161,6 +180,17 @@ const updateThumbnails = async (files: FilesService, report: Report, signal: Abo
   }
 };
 
+/** Deletes what a backup cut short by a crash left in `directory`, unless one is running. */
+const removeLeftovers = async (directory: string, report: Report) => {
+  try {
+    await withLock(directory, async () => removeUpload(directory));
+  } catch (error) {
+    if (!(error instanceof LockedError)) {
+      report({ message: 'Deleting what a backup left failed', error });
+    }
+  }
+};
+
 /**
  * Opens the database in `directory` (creating it if needed) and runs all pending migrations.
  * Rejects if a migration fails.
@@ -181,8 +211,11 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
     }
     const running = job();
     jobs.add(running);
-    await running;
-    jobs.delete(running);
+    try {
+      await running;
+    } finally {
+      jobs.delete(running);
+    }
   };
   // Now and an hour after each run ends: starting up doesn't wait for it, and a failure is only reported
   repeat(() => runJob(() => tidyFiles(files, report)), TIDY_EVERY_MINUTES);
@@ -194,6 +227,21 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
     onError: options.onError,
   });
   const events = createEvents<E, R>(users, { logging: logging.events });
+
+  await removeLeftovers(options.directory, report);
+  if (options.backups?.s3) {
+    const { s3, everyHours, keepDays } = options.backups;
+    scheduleBackups({
+      directory: options.directory,
+      folder: createBackupFolder(s3),
+      keepDays,
+      everyHours,
+      copyDatabase: database.copy,
+      report,
+      runJob,
+      signal: stopping.signal,
+    });
+  }
 
   const stop = () => {
     stopping.abort();

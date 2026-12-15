@@ -15,6 +15,7 @@ const { database, files, users, auth, events, stop, close } = await createTinySe
   thumbnails, // optional: made of each image saved
   roles, // optional: all roles, the default ones included
   logging: true, // optional: log queries, file operations and events sent
+  backups, // optional: back up to S3 on a schedule, what `readSettings()` gives
   onError, // optional: report the errors it catches, such as to Sentry
 });
 ```
@@ -23,8 +24,8 @@ It opens `<directory>/database.sqlite`, backs it up if there are migrations to r
 rejects and the app doesn't start. It also deletes unused files, at once and every hour after (see [Files](#files)).
 
 To shut down, call `stop()`, then `close()` once no request needs the database. `stop()` ends the event streams, which
-would keep their requests open, and the background jobs: making missing thumbnails stops after the image it's at, and
-the next start goes on from there. `close()` waits for those jobs, then closes the database.
+would keep their requests open, and the background jobs: making missing thumbnails stops after the image it's at, and a
+backup to S3 at once, and the next start goes on from there. `close()` waits for those jobs, then closes the database.
 
 ## Exports
 
@@ -81,7 +82,7 @@ on a full disk, nothing is migrated and the app doesn't start. The latest 5 are 
 is deleted.
 
 They're for undoing a migration, not for losing the disk: they're on the same one, and are only of the database, not
-of `files`. To go back to one, losing what was written since:
+of `files` ([backups to S3](#backups-to-s3) are for that). To go back to one, losing what was written since:
 
 1. deploy the build from before the migration: a newer one would run it again;
 2. stop the app;
@@ -124,6 +125,45 @@ so its variant has them from the start; its `size` is `null` until it's made. Wh
 as a pixel off from how sharp rounds, its variant takes the made one's. A variant read many times at once is
 made once. On start, `files.thumbnails()` makes the missing thumbnails and plans the missing lazy ones, and makes the
 planned ones that are no longer lazy.
+
+## Backups to S3
+
+[src/s3](src/s3/backup.ts) backs the app's data up to an S3-compatible bucket, with a small client of its own. Setting the
+bucket's [variables](#settings) turns it on. In the bucket, where `<app>` is `S3_PREFIX`:
+
+```
+<app>/files/<id>/original
+<app>/database/<timestamp>.sqlite.gz
+<app>/database/<timestamp>.json      the files this copy needs, and its number of users
+```
+
+Each backup is a full copy of the database. Files never change, so each is uploaded once. Thumbnails aren't, as they're
+made from the originals, nor is the signing secret: without it, everyone just signs in again.
+
+- **On a schedule:** in production, the app makes one when the latest in the bucket is `BACKUP_EVERY_HOURS` old, so
+  restarting it doesn't put one off. In dev, and at any time, `tiny backup` makes one.
+- **Old ones** are deleted once a new one is made: those older than `BACKUP_KEEP_DAYS`, then the files that none of
+  those left needs. The latest is never deleted.
+- **One that fails** is tried again an hour later. It goes to `onError` when they start failing, not each time, and the
+  log says when they work again.
+- **Shutting down** stops one that runs: the next start goes on from there.
+- **Only one at a time** runs, `tiny backup` included: `.tiny/backup.lock` sees to that.
+- **Each instance has a folder of its own,** such as `portfolio` and `portfolio-dev`: `.tiny` remembers the one it was
+  last backed up to. If `S3_PREFIX` is another one, with backups in it, such as on a new server, the app doesn't back up
+  to it and reports that to `onError`: an empty database would become the latest, and push the others out. `tiny backup`
+  asks first, and makes it this app's.
+
+What to mind:
+
+- The bucket must be private: the database has emails and password hashes.
+- What changed since the last backup is lost with the server. A lower `BACKUP_EVERY_HOURS` only sends the database more
+  often, but each copy is kept for `BACKUP_KEEP_DAYS`.
+- What's deleted in the app, users included, stays in its backups until they're deleted.
+- Whoever gets into the server can delete the backups too, with its key. Versioning or object lock on the bucket guards
+  against that, with a rule that expires old versions, or it only grows.
+- The database, compressed, and each file are uploaded in one request, which S3 limits to 5 GB.
+
+`createTinyServer({ backups })` takes the settings; `backUp()` makes one, to a folder from `createBackupFolder()`.
 
 ## Users and auth
 
@@ -182,12 +222,20 @@ const onError: OnError = ({ message, error, context }) => {
 [src/settings.ts](src/settings.ts) reads what's set with environment variables alone, which the app and the
 [`tiny` command](../cli/README.md) both read, so that they do the same:
 
-| Variable                 | Default | What it is                                                                                      |
-| ------------------------ | ------- | ----------------------------------------------------------------------------------------------- |
-| `BACKUP_KEEP_MIGRATIONS` | 5       | How many copies of the database, made before migrations, are kept in `.tiny/backups`: 1 or more |
+| Variable                 | Default     | What it is                                                                           |
+| ------------------------ | ----------- | ------------------------------------------------------------------------------------ |
+| `S3_ENDPOINT`            |             | The S3-compatible service's URL, such as `https://s3.eu-central-1.amazonaws.com`     |
+| `S3_REGION`              | `us-east-1` | The bucket's region                                                                  |
+| `S3_BUCKET`              |             | The bucket                                                                           |
+| `S3_PREFIX`              |             | The app's folder in the bucket, such as `portfolio`: each instance needs its own     |
+| `S3_ACCESS_KEY_ID`       |             | The key that can read, write, list and delete in it                                  |
+| `S3_SECRET_ACCESS_KEY`   |             | Its secret                                                                           |
+| `BACKUP_EVERY_HOURS`     | 24          | Hours between [backups to S3](#backups-to-s3)                                        |
+| `BACKUP_KEEP_DAYS`       | 30          | Days a backup in S3 is kept, with the files it needs                                 |
+| `BACKUP_KEEP_MIGRATIONS` | 5           | How many copies of the database, made before migrations, are kept in `.tiny/backups` |
 
-One that's empty counts as not set. With one that makes no sense, such as `BACKUP_KEEP_MIGRATIONS=0`, the app doesn't
-start, and the error names it.
+Numbers are whole, 1 or more. One that's empty counts as not set. With one that makes no sense, such as `BACKUP_KEEP_MIGRATIONS=0`, or only
+some of the bucket's, the app doesn't start, and the error names it.
 
 They're read from `process.env`, and in dev, or as the app is built, from the app's `.env` too, so they aren't declared
 in `src/env.ts`. `readSettings(environment)` gives them, from what `readEnvironment(root, { dotenv })` reads;

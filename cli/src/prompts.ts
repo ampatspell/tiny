@@ -1,5 +1,5 @@
-// Prompts' answers: a cancelled one (Ctrl+C, Escape) ends the command.
-import { cancel, confirm, isCancel } from '@clack/prompts';
+// Prompts' answers: a cancelled one (Ctrl+C, Escape) ends the command. And the progress of what takes a while.
+import { cancel, confirm, isCancel, spinner } from '@clack/prompts';
 
 /** Ends the command as cancelled. */
 export const exitCancelled = (): never => {
@@ -29,5 +29,19 @@ export const confirmOrExit = async (args: string[], message: string, refusal: st
   const answer = orExit(await confirm({ message, initialValue: false }));
   if (!answer) {
     exitCancelled();
+  }
+};
+
+/** Runs `fn` with a spinner, which says `message`, then what `fn` gives its `onProgress`. Resolves to what it did. */
+export const showProgress = async <T>(message: string, fn: (onProgress: (message: string) => void) => Promise<T>) => {
+  const progress = spinner();
+  progress.start(message);
+  try {
+    const result = await fn((message) => progress.message(message));
+    progress.clear();
+    return result;
+  } catch (error) {
+    progress.error(`${message} failed`);
+    throw error;
   }
 };
