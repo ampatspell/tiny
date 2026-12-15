@@ -1,12 +1,17 @@
 import * as Sentry from '@sentry/node';
+import { getTarget, logDelivery } from './log.js';
 import type { SentryCaughtError, SentryOptions } from './options.js';
 
 export type { SentryCaughtError, SentryOptions } from './options.js';
 
+/** Whether the server has logged that errors aren't reported: in dev, `errors.ts` runs again as modules reload. */
+let isOffLogged = false;
+
 /**
  * An `onError` for the app's `src/tiny/errors.ts` that reports each error to Sentry, or a server that takes its events,
  * such as rustrak: on the server, with `@sentry/node`. `undefined` without a `dsn`, so that errors are only logged. Sets
- * Sentry up when first called, for errors only: no traces, sessions or client reports. Export it from `errors.ts`:
+ * Sentry up when first called, for errors only: no traces, sessions or client reports. Logs where errors are reported
+ * to, or that they aren't, then each one reported, or that couldn't be. Export it from `errors.ts`:
  *
  *   import { SENTRY_DSN } from '$app/env/public';
  *   import { reportToSentry } from '@ampatspell/tiny-sentry';
@@ -15,6 +20,10 @@ export type { SentryCaughtError, SentryOptions } from './options.js';
  */
 export const reportToSentry = ({ dsn, environment, release }: SentryOptions) => {
   if (!dsn) {
+    if (!isOffLogged) {
+      isOffLogged = true;
+      console.log('[tiny] Errors are only logged, not reported: no Sentry DSN');
+    }
     return undefined;
   }
   // Once: in dev, `errors.ts` runs again as modules reload, and Sentry warns of a second `init()`. A changed `dsn` takes
@@ -32,6 +41,14 @@ export const reportToSentry = ({ dsn, environment, release }: SentryOptions) => 
         return [...kept, Sentry.httpIntegration({ sessions: false })];
       },
     });
+    const client = Sentry.getClient();
+    const target = getTarget(client);
+    if (target) {
+      console.log(`[tiny] Errors are reported to ${target}`);
+    } else {
+      console.error("[tiny] Errors are only logged, not reported: the Sentry DSN isn't valid");
+    }
+    logDelivery(client, { isVerbose: true });
   }
   return ({ message, error, context }: SentryCaughtError) => {
     // What isn't an `Error`, such as a remote function's invalid arguments, is reported by its message

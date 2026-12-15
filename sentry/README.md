@@ -18,6 +18,18 @@ first call only: in dev, `errors.ts` runs again as modules reload, so a changed 
 only: no traces, sessions or client reports, which rustrak doesn't take. Errors nothing catches, such as an unhandled
 rejection on the server or an uncaught error in the browser, are reported by the SDK itself.
 
+What it does is logged, after `[tiny]`:
+
+| Log                                                                | When                                                                              |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| `Errors are reported to <host>/<project>`                          | The server starts                                                                 |
+| `Errors are only logged, not reported: no Sentry DSN`              | The server starts without a `dsn`                                                 |
+| `Errors are only logged, not reported: the Sentry DSN isn't valid` | The server starts with one Sentry can't read                                      |
+| `Reported error <id> to <host>/<project>`                          | The server's event was taken                                                      |
+| `Couldn't report error <id> to <host>/<project>: …`                | It wasn't: its status, or no response. The browser logs these too, in its console |
+
+`error()`s, such as a 403 for a user without the role, aren't errors tiny reports: they're neither logged nor sent.
+
 The browser posts its events to the DSN's server: the DSN is public, and that server has to take requests from the
 app's origin.
 

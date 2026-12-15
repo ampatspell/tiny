@@ -1,11 +1,12 @@
 import * as Sentry from '@sentry/browser';
+import { logDelivery } from './log.js';
 import type { SentryCaughtError, SentryOptions } from './options.js';
 
 export type { SentryCaughtError, SentryOptions } from './options.js';
 
 /**
  * `reportToSentry()` in the browser, with `@sentry/browser`, where bundlers take it from (the `browser` condition):
- * as `server.ts`'s, with the same options.
+ * as `server.ts`'s, with the same options. Logs only the errors that couldn't be reported.
  */
 export const reportToSentry = ({ dsn, environment, release }: SentryOptions) => {
   if (!dsn) {
@@ -25,6 +26,7 @@ export const reportToSentry = ({ dsn, environment, release }: SentryOptions) => 
         });
       },
     });
+    logDelivery(Sentry.getClient(), { isVerbose: false });
   }
   return ({ message, error, context }: SentryCaughtError) => {
     // What isn't an `Error` is reported by its message
