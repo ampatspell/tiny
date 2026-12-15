@@ -5,6 +5,11 @@ ARG NODE_VERSION=26
 FROM node:${NODE_VERSION}-slim AS build
 WORKDIR /app
 
+ENV SENTRY_DSN
+ENV SENTRY_URL
+ENV SENTRY_AUTH_TOKEN
+ENV SENTRY_PROJECT
+
 COPY package*.json ./
 
 # The playground has no lockfile of its own (it's the repo's): npm installs tiny's packages at the ranges in its
