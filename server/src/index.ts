@@ -24,12 +24,15 @@ export {
   databaseFile,
   generateServerTypes,
   openDatabase,
+  rollbackDatabase,
   serverTables,
   type DatabaseOptions,
   type DatabaseService,
   type DB,
   type GenerateTypesOptions,
+  type MigrateOptions,
   type Migration,
+  type RollbackOptions,
 } from './database/index.js';
 export {
   createEvents,

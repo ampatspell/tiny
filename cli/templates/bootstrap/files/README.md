@@ -37,6 +37,7 @@ The database and files are in `.tiny`, kept out of git: `npx tiny generate boots
 - `generate <name>`: add a resource (`list`, `single`, `daily`, `galleries`, …), an email or a migration; `resend`,
   which sends emails, `sentry`, which reports errors, or `docker`; or `bootstrap`, tiny's defaults (safe to rerun)
 - `migrate`: run pending migrations
+- `rollback`: undo the latest migration
 - `types`: generate the app's tables' types into `src/tiny/database.ts`
 - `db`: open the database in litecli (uvx) or sqlite3
 - `purge`: delete the app's data (`.tiny`)

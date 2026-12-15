@@ -40,9 +40,10 @@ rejects and the app doesn't start. It also deletes unused files, at once and eve
 
 - `createDatabase<T>()` makes a `DatabaseService<T>`, in memory without a `directory`. Its `db` is a `Kysely<T>`; `T` is
   the server's `DB` by default, or an app's that extends it. It has `migrate()`, `executedMigrations()`,
-  `pendingMigrations()`, `unknownMigrations()`, `backup()`, `tables()`, `generateTypes()` (with kysely-codegen) and
-  `close()`.
+  `pendingMigrations()`, `unknownMigrations()`, `latestMigration()`, `rollback()`, `backup()`, `tables()`,
+  `generateTypes()` (with kysely-codegen) and `close()`.
 - `openDatabase()` creates one and migrates it, backing it up first (see [Backups](#backups)).
+- `rollbackDatabase()` undoes the app's latest migration with its `down`, backing it up first (`tiny rollback`).
 - `addMigration(directory, description)` adds a migration file.
 - `serverTables()` and `generateServerTypes()` work on an in-memory database with only the server's migrations.
 
@@ -66,7 +67,7 @@ is safe, dropping or renaming one the previous build uses isn't. Do that in a la
 
 ### Backups
 
-Before pending migrations run, the database is copied to `<directory>/backups/<timestamp>.sqlite` (UTC,
+Before pending migrations run, or one is rolled back, the database is copied to `<directory>/backups/<timestamp>.sqlite` (UTC,
 `YYYYMMDDHHMMSSmmm`), unless it's new. If it can't be, such as on a full disk, nothing is migrated and the app doesn't
 start. The latest 5 are kept; one made for migrations that then fail is deleted, as they left the database as it was.
 

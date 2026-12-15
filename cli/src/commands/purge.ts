@@ -1,8 +1,8 @@
-import { confirm, log, outro } from '@clack/prompts';
+import { log, outro } from '@clack/prompts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { databaseDirectory, withApp } from '../app.js';
-import { exitCancelled, orExit } from '../prompts.js';
+import { confirmOrExit } from '../prompts.js';
 
 /**
  * Deletes the app's data, its `.tiny` directory (the database included), once confirmed: asked for, or
@@ -16,21 +16,11 @@ export const purge = async (args: string[]) => {
     return;
   }
 
-  const yes = args.includes('--yes') || args.includes('-y');
-  if (!yes) {
-    if (!process.stdin.isTTY) {
-      throw new Error(`Not deleting ${relative} without a confirmation: tiny purge --yes`);
-    }
-    const answer = orExit(
-      await confirm({
-        message: `Delete ${relative} and all of the app's data in it?`,
-        initialValue: false,
-      }),
-    );
-    if (!answer) {
-      exitCancelled();
-    }
-  }
+  await confirmOrExit(
+    args,
+    `Delete ${relative} and all of the app's data in it?`,
+    `Not deleting ${relative} without a confirmation: tiny purge --yes`,
+  );
 
   log.warn('A running app keeps the deleted database open: restart it');
   fs.rmSync(directory, { recursive: true, force: true });

@@ -39,6 +39,7 @@ In this repository, run it in the playground with `npm run tiny -w playground`.
 | `generate list [name]`       | Add a list resource                                              |
 | `generate daily [name]`      | Add a daily resource: a photo a day, with its public page        |
 | `migrate`                    | Run pending migrations                                           |
+| `rollback [--yes]`           | Undo the app's latest migration                                  |
 | `types`                      | Generate the app's tables' types into `src/tiny/database.ts`     |
 | `db`                         | Open the database in litecli, or sqlite3                         |
 | `purge [--yes]`              | Delete the app's data (`.tiny/`)                                 |
@@ -128,8 +129,8 @@ Reports the app's errors to [Sentry](https://sentry.io), or a server that takes 
 
 Adds `src/tiny/migrations/<timestamp>_<description>.ts` (UTC, `YYYYMMDDHHMMSS`), asking for the description if it isn't
 given. The new migration's `up` throws until you write it: a dev server runs new migrations as they appear, and an
-empty one would be recorded as done. Its `down`, which undoes `up`, throws until written too; tiny itself never runs
-it. The command doesn't load the app, so it also works while the app's Vite config doesn't.
+empty one would be recorded as done. Its `down`, which `tiny rollback` runs to undo `up`, throws until written too.
+The command doesn't load the app, so it also works while the app's Vite config doesn't.
 
 #### generate email
 
@@ -188,6 +189,18 @@ app's own Vite config (nothing listens) and opens the same `.tiny/database.sqlit
 backed up to `.tiny/backups`, which keeps the latest 5, as when the app starts (see
 [Backups](../server/README.md#backups)). They run in one transaction: if one fails, none is applied (see
 [Migrations](../server/README.md#migrations)). Picked from the menu, it also runs `types`.
+
+### rollback
+
+Undoes the app's latest migration, the one that ran last, once you confirm (or with `--yes`), by running its `down`: in
+a transaction, having backed up the database to `.tiny/backups`, as `migrate`. What `down` drops goes with its data.
+Run it again to undo the one before; the server's own migrations are never undone. It stops, with nothing undone, if the migration has no `down`, or if the
+app no longer has its file.
+
+It's for changing a migration while developing it: roll it back, edit it, then `migrate`. Once rolled back it's pending,
+so it runs again as the app starts or a running dev server reloads, and before `types`; to drop it for good, delete its
+file. `src/tiny/database.ts` keeps its tables' types until `types` is next run. In production, deploy a migration that
+undoes it instead, or go back to a [backup](../server/README.md#backups).
 
 ### types
 

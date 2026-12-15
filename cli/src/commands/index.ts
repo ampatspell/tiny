@@ -2,6 +2,7 @@ import { db } from './db.js';
 import { generate } from './generate/index.js';
 import { migrate } from './migrate.js';
 import { purge } from './purge.js';
+import { rollback } from './rollback.js';
 import { types } from './types.js';
 
 /** How a command was started. */
@@ -53,6 +54,15 @@ export const commands: Record<string, Command | Group> = {
       "Runs the server's and the app's pending migrations on .tiny/database.sqlite.\n" +
       "Picked from the menu (plain `tiny`), then also writes the app's tables' types, as `tiny types`.",
     run: migrate,
+  },
+  rollback: {
+    hint: "undo the app's latest migration",
+    args: '[--yes]',
+    description:
+      "Undoes the app's latest migration on .tiny/database.sqlite with its `down`, once confirmed (or with --yes),\n" +
+      'having backed it up.\n' +
+      'For development: the migration is pending again, so edit or delete it before the app next starts.',
+    run: rollback,
   },
   types: {
     hint: "generate Kysely types for the app's tables",

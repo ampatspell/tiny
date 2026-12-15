@@ -1,6 +1,6 @@
 // The tiny app in the working directory: loading it through its own Vite config, and its database.
 import { log } from '@clack/prompts';
-import { openDatabase, type DatabaseService, type Migration } from '@ampatspell/tiny-server';
+import { openDatabase, rollbackDatabase, type DatabaseService, type Migration } from '@ampatspell/tiny-server';
 import path from 'node:path';
 import type { ViteDevServer } from 'vite';
 import { dependsOn, hasAppFile, readPackage } from './files.js';
@@ -73,11 +73,24 @@ export const withApp = async <T>(fn: (vite: ViteDevServer) => Promise<T>): Promi
   }
 };
 
-/** Opens the app's database (`.tiny`) with its migrations, and runs those pending. */
-export const openAppDatabase = async (vite: ViteDevServer): Promise<DatabaseService> => {
+/** The options to open the app's database (`.tiny`) with: its directory, its migrations and the CLI's log. */
+const databaseOptions = async (vite: ViteDevServer) => {
   // The app's migrations are bundled by `@ampatspell/tiny/vite` (`virtual:tiny/migrations`)
   const { migrations } = (await vite.ssrLoadModule('virtual:tiny/migrations')) as {
     migrations: Record<string, Migration>;
   };
-  return openDatabase({ directory: databaseDirectory(vite.config.root), migrations, log: log.step });
+  return { directory: databaseDirectory(vite.config.root), migrations, log: log.step };
+};
+
+/** Opens the app's database (`.tiny`) with its migrations, and runs those pending. */
+export const openAppDatabase = async (vite: ViteDevServer): Promise<DatabaseService> => {
+  return openDatabase(await databaseOptions(vite));
+};
+
+/**
+ * Undoes the app's latest migration, once `confirm`, given its name, resolves. Resolves to its name; `undefined` if
+ * there's none to undo.
+ */
+export const rollbackAppDatabase = async (vite: ViteDevServer, confirm: (name: string) => Promise<void>) => {
+  return rollbackDatabase({ ...(await databaseOptions(vite)), confirm });
 };
