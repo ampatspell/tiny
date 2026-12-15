@@ -11,3 +11,7 @@ export const up = async (db: Kysely<unknown>) => {
     .addColumn('file_id', 'text', (column) => column.references('files.id').onDelete('set null'))
     .execute();
 };
+
+export const down = async (db: Kysely<unknown>) => {
+  await db.schema.dropTable('daily').execute();
+};

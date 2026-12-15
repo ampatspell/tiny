@@ -52,9 +52,9 @@ files (without a terminal, they keep it). After one that adds migrations, timest
 types, as `types`.
 
 A template is a folder: its `files`, copied into the app as they're laid out, those in `src/tiny/migrations` timestamped
-as they're copied (`create_galleries.ts` becomes `<timestamp>_create_galleries.ts`); and what it merges into the app's
-files, such as a resource's `resources.ts`, `defineResources` with its one entry. `__name__` and `__Name__`, in paths
-and contents, are the name given (`posts` and `Posts`).
+as they're copied (`create_galleries.ts` becomes `<timestamp>_create_galleries.ts`), each with an `up` and a `down`;
+and what it merges into the app's files, such as a resource's `resources.ts`, `defineResources` with its one entry.
+`__name__` and `__Name__`, in paths and contents, are the name given (`posts` and `Posts`).
 
 The app's files are edited where [sv-utils](https://svelte.dev/docs/cli/sv-utils) parses them, as text: what's added is
 inserted as the template writes it, and the rest of the file stays as it is.
@@ -128,8 +128,8 @@ Reports the app's errors to [Sentry](https://sentry.io), or a server that takes 
 
 Adds `src/tiny/migrations/<timestamp>_<description>.ts` (UTC, `YYYYMMDDHHMMSS`), asking for the description if it isn't
 given. The new migration's `up` throws until you write it: a dev server runs new migrations as they appear, and an
-empty one would be recorded as done. It doesn't load the app, so it also works while the app's Vite config
-doesn't.
+empty one would be recorded as done. Its `down`, which undoes `up`, throws until written too; tiny itself never runs
+it. The command doesn't load the app, so it also works while the app's Vite config doesn't.
 
 #### generate email
 

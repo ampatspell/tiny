@@ -17,3 +17,8 @@ export const up = async (db: Kysely<unknown>) => {
     .addColumn('file_id', 'text', (column) => column.notNull().references('files.id').onDelete('cascade'))
     .execute();
 };
+
+export const down = async (db: Kysely<unknown>) => {
+  await db.schema.dropTable('gallery_files').execute();
+  await db.schema.dropTable('galleries').execute();
+};

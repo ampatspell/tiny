@@ -9,3 +9,7 @@ export const up = async (db: Kysely<unknown>) => {
     .addColumn('background_id', 'text', (column) => column.references('files.id').onDelete('set null'))
     .execute();
 };
+
+export const down = async (db: Kysely<unknown>) => {
+  await db.schema.dropTable('message').execute();
+};

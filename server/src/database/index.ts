@@ -238,7 +238,8 @@ export const generateServerTypes = async () => {
  * Adds a migration to `directory`: `<timestamp>_<description>.ts` (UTC `YYYYMMDDHHMMSS`, so
  * it sorts after those before it), with `description` as a slug (`Create posts!` →
  * `create_posts`). Its `up` throws until written: a running dev server runs new migrations as
- * they appear, and an empty one would be recorded as done. Returns the file's path.
+ * they appear, and an empty one would be recorded as done. Its `down`, which undoes `up`, throws
+ * until written too. Returns the file's path.
  */
 export const addMigration = (directory: string, description: string) => {
   const slug = description
@@ -261,6 +262,13 @@ export const addMigration = (directory: string, description: string) => {
       // await db.schema.createTable('posts').addColumn('id', 'text', (column) => column.primaryKey().notNull()).execute();
       void db;
       throw new Error('Migration "${name}" is not written yet');
+    };
+
+    export const down = async (db: Kysely<unknown>) => {
+      // Undo what \`up\` does, then remove the two lines below, e.g.
+      // await db.schema.dropTable('posts').execute();
+      void db;
+      throw new Error('Migration "${name}" has no down yet');
     };
   `;
   fs.writeFileSync(file, `${code}\n`, { flag: 'wx' });

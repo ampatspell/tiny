@@ -7,3 +7,7 @@ export const up = async (db: Kysely<unknown>) => {
     .addColumn('id', 'text', (column) => column.primaryKey().notNull())
     .execute();
 };
+
+export const down = async (db: Kysely<unknown>) => {
+  await db.schema.dropTable('__name__').execute();
+};
