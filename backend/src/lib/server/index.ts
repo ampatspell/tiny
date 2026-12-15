@@ -1,10 +1,12 @@
 // Throws if imported on the client
-import { dev } from '$app/env';
+import { building, dev } from '$app/env';
 import { getRequestEvent } from '$app/server';
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import {
   createTinyServer,
   paint,
+  readEnvironment,
+  readSettings,
   resolveLogging,
   type AuthService as ServerAuthService,
   type DatabaseService,
@@ -259,11 +261,16 @@ const closeOnShutdown = (server: Pick<TinyServer, 'stop' | 'close'>) => {
 const open = async (): Promise<Tiny> => {
   const started = performance.now();
   // The app's root in dev (Vite's root), wherever `node build` runs in production
-  const directory = path.resolve('.tiny');
+  const root = path.resolve('.');
+  const directory = path.join(root, '.tiny');
+  // Where it's built is where it's developed too, unless that's an image, which has no `.env`
+  const { keepMigrations } = readSettings(readEnvironment(root, { dotenv: dev || building }));
   // The app's tables are registered from its own migrations' types (`tiny types`)
   const server = await createTinyServer<TinyDB, Tiny.Role, Tiny.Events>({
     directory,
     migrations,
+    // From the environment, `BACKUP_KEEP_MIGRATIONS`
+    keepBackups: keepMigrations,
     // From `src/tiny/thumbnails.ts`
     thumbnails,
     // From `src/tiny/roles.ts`, the default ones included

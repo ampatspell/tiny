@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-/** How many backups are kept: the latest. */
+/** How many backups are kept, unless told otherwise: the latest. */
 const KEEP = 5;
 
 /**
@@ -44,11 +44,11 @@ export const createBackup = async (sqlite: Database, directory: string) => {
   return file;
 };
 
-/** Deletes all but the latest backups in `directory`. */
-export const pruneBackups = (directory: string) => {
+/** Deletes all but the latest `keep` backups in `directory`. */
+export const pruneBackups = (directory: string, keep = KEEP) => {
   const backups = backupsDirectory(directory);
   const names = fs.readdirSync(backups).filter((name) => BACKUP.test(name));
-  for (const name of names.sort().slice(0, -KEEP)) {
+  for (const name of names.sort().slice(0, -keep)) {
     deleteBackup(path.join(backups, name));
   }
 };

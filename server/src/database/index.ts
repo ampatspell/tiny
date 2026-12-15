@@ -352,6 +352,8 @@ export type DatabaseService<T extends DB = DB> = ReturnType<typeof createDatabas
 
 /** Options of what opens a database and changes its tables: a `DatabaseOptions`, and where it logs what it did. */
 export type MigrateOptions = DatabaseOptions & {
+  /** How many backups are kept: the latest. @default 5 */
+  keepBackups?: number;
   /** Logs a line. @default console.log */
   log?: (message: string) => void;
 };
@@ -363,7 +365,7 @@ export type MigrateOptions = DatabaseOptions & {
  */
 const withBackup = async <R>(
   database: Pick<DatabaseService, 'backup'>,
-  { directory, log = console.log }: MigrateOptions,
+  { directory, keepBackups, log = console.log }: MigrateOptions,
   fn: () => Promise<R>,
   isChanged: (result: R) => boolean = () => true,
 ) => {
@@ -383,7 +385,7 @@ const withBackup = async <R>(
     return result;
   }
   log(`[tiny] backed up the database to ${backup} first`);
-  pruneBackups(directory);
+  pruneBackups(directory, keepBackups);
   return result;
 };
 

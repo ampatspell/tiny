@@ -444,7 +444,18 @@ What reading and trying the code showed, by step:
   `configureServer`.
 - **3, the CLI:** `tiny migrate`, `rollback` and `types` make and prune local copies too, through `databaseOptions()` in
   `cli/src/app.ts`.
+- **4, stopping a backup:** step 1 left what it needs in `createTinyServer()` (`server/src/index.ts`). A job run with
+  `runJob()` isn't started once the app is stopping, and `close()` waits for it before closing the database, so it has to
+  stop soon after `stopping.signal` aborts, as `files.thumbnails({ signal })` does.
+- **5, restarting:** `closeOnShutdown()` (`backend/src/lib/server/index.ts`) already does all of step 4 of the restore
+  on SIGTERM, so the app can send itself one: `process.kill(process.pid, 'SIGTERM')`. It's set up only once
+  `createTiny()` has opened the database, so an app that waits has no listener of tiny's yet, and not in dev.
 - **4 and 5, in a build:** commands that run there are marked `build: true` in `cli/src/commands/index.ts`, as `db` is,
   and can't load the app through Vite.
 - **5, waiting:** the server listens only after `createTiny()` has resolved, as `hooks.server.ts` awaits it, so waiting
   in it is enough. A timer has to keep the process alive meanwhile.
+- **Testing a build without the playground's data:** `.tiny` is in the working directory, so after
+  `npm run build -w playground`, run `node <repo>/playground/build` in an empty folder, with `PORT` and `ORIGIN` set.
+  For dev, copy `playground` without its `.tiny` and link the repo's `node_modules` into the copy.
+- **Not tried yet:** the Docker image and its healthcheck, as Docker wasn't running when step 1 was built: only the
+  compose files were checked, with `docker compose config`.

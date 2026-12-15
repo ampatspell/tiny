@@ -76,8 +76,9 @@ is safe, dropping or renaming one the previous build uses isn't. Do that in a la
 
 Before pending migrations run, or one is rolled back, the database is copied to
 `<directory>/backups/<timestamp>-<random>.sqlite` (UTC, `YYYYMMDDHHMMSSmmm`), unless it's new. If it can't be, such as
-on a full disk, nothing is migrated and the app doesn't start. The latest 5 are kept; one made for migrations that then
-fail, or that another process runs first, is deleted.
+on a full disk, nothing is migrated and the app doesn't start. The latest 5 are kept, or as many as
+[`BACKUP_KEEP_MIGRATIONS`](#settings) says; one made for migrations that then fail, or that another process runs first,
+is deleted.
 
 They're for undoing a migration, not for losing the disk: they're on the same one, and are only of the database, not
 of `files`. To go back to one, losing what was written since:
@@ -175,6 +176,22 @@ const onError: OnError = ({ message, error, context }) => {
   tracker.capture(error, { message, tags: context });
 };
 ```
+
+## Settings
+
+[src/settings.ts](src/settings.ts) reads what's set with environment variables alone, which the app and the
+[`tiny` command](../cli/README.md) both read, so that they do the same:
+
+| Variable                 | Default | What it is                                                                                      |
+| ------------------------ | ------- | ----------------------------------------------------------------------------------------------- |
+| `BACKUP_KEEP_MIGRATIONS` | 5       | How many copies of the database, made before migrations, are kept in `.tiny/backups`: 1 or more |
+
+One that's empty counts as not set. With one that makes no sense, such as `BACKUP_KEEP_MIGRATIONS=0`, the app doesn't
+start, and the error names it.
+
+They're read from `process.env`, and in dev, or as the app is built, from the app's `.env` too, so they aren't declared
+in `src/env.ts`. `readSettings(environment)` gives them, from what `readEnvironment(root, { dotenv })` reads;
+`createTinyServer()` takes them as options.
 
 ## Development
 

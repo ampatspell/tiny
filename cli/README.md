@@ -194,7 +194,7 @@ them.
 
 Runs the server's and the app's pending migrations, without starting the app. It loads the migrations through the
 app's own Vite config (nothing listens) and opens the same `.tiny/database.sqlite`. The database is first
-backed up to `.tiny/backups`, which keeps the latest 5, as when the app starts (see
+backed up to `.tiny/backups`, which keeps the latest 5, or `BACKUP_KEEP_MIGRATIONS`, as when the app starts (see
 [Backups](../server/README.md#backups)). They run in one transaction: if one fails, none is applied (see
 [Migrations](../server/README.md#migrations)). Picked from the menu, it also runs `types`.
 

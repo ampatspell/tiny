@@ -1,6 +1,13 @@
 // The tiny app in the working directory: loading it through its own Vite config, and its database.
 import { log } from '@clack/prompts';
-import { openDatabase, rollbackDatabase, type DatabaseService, type Migration } from '@ampatspell/tiny-server';
+import {
+  openDatabase,
+  readEnvironment,
+  readSettings,
+  rollbackDatabase,
+  type DatabaseService,
+  type Migration,
+} from '@ampatspell/tiny-server';
 import path from 'node:path';
 import type { ViteDevServer } from 'vite';
 import { dependsOn, hasAppFile, readPackage } from './files.js';
@@ -42,6 +49,11 @@ export const databaseDirectory = (root: string) => {
   return path.resolve(root, DATA_DIR);
 };
 
+/** The settings of the app at `root`, as the app reads them: from the environment, and in dev from its `.env` too. */
+export const appSettings = (root: string) => {
+  return readSettings(readEnvironment(root, { dotenv: !isBuild(root) }));
+};
+
 /**
  * Loads the app in the working directory through its own Vite config (nothing listens),
  * checking that it is a tiny app: one that uses the `tiny()` plugin from `@ampatspell/tiny/vite`.
@@ -73,13 +85,18 @@ export const withApp = async <T>(fn: (vite: ViteDevServer) => Promise<T>): Promi
   }
 };
 
-/** The options to open the app's database (`.tiny`) with: its directory, its migrations and the CLI's log. */
+/**
+ * The options to open the app's database (`.tiny`) with: its directory, its migrations, how many backups to keep and the
+ * CLI's log.
+ */
 const databaseOptions = async (vite: ViteDevServer) => {
   // The app's migrations are bundled by `@ampatspell/tiny/vite` (`virtual:tiny/migrations`)
   const { migrations } = (await vite.ssrLoadModule('virtual:tiny/migrations')) as {
     migrations: Record<string, Migration>;
   };
-  return { directory: databaseDirectory(vite.config.root), migrations, log: log.step };
+  const { root } = vite.config;
+  const { keepMigrations } = appSettings(root);
+  return { directory: databaseDirectory(root), migrations, keepBackups: keepMigrations, log: log.step };
 };
 
 /** Opens the app's database (`.tiny`) with its migrations, and runs those pending. */

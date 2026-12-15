@@ -62,6 +62,13 @@ export {
 } from './files/index.js';
 export { createReport, type CaughtError, type OnError } from './errors.js';
 export { createId } from './id.js';
+export {
+  readEnvironment,
+  readSettings,
+  type Environment,
+  type ReadEnvironmentOptions,
+  type Settings,
+} from './settings.js';
 
 /** This package's version, from its `package.json` (next to `dist`). */
 export const version = (
@@ -93,6 +100,8 @@ export type TinyServerOptions = {
   migrations: Record<string, Migration>;
   /** Thumbnails made of each image saved, keyed by variant name. @default {} */
   thumbnails?: FileThumbnails;
+  /** How many of the database's copies made before migrations are kept: the latest. @default 5 */
+  keepBackups?: number;
   /** Reports each migration run. @default console.log */
   log?: (message: string) => void;
   /** All roles a user can have: `defaultRoles` and the app's own. @default defaultRoles */
