@@ -68,16 +68,22 @@ Runs inside the app, as often as the [settings](#settings) say, and on demand wi
 1. Copy the database locally with `database.backup()`.
 2. Upload the originals that the copy lists and the bucket doesn't have. One deleted since the copy was made is skipped,
    and left off the list.
-3. Upload the database and its list of files **last**, so that any database in the bucket already has its files there.
+3. Upload its list of files, then the database, **last**: a database in the bucket has its files and its list there
+   already. A list without its database is a backup that was cut short, and isn't offered.
 4. Delete the local copy: left in `.tiny/backups`, it would count towards `BACKUP_KEEP_MIGRATIONS` and push out those
    made before migrations.
-5. Delete the database copies older than `BACKUP_KEEP_DAYS`, then the files no remaining copy needs.
+5. Delete the database copies older than `BACKUP_KEEP_DAYS`, then the files no remaining copy needs. If any copy's list
+   can't be read, no files are deleted.
 
-Only one backup may run at a time, `tiny backup` included: step 5 of one could delete files another has just uploaded. A
-lock in `.tiny` sees to that, renewed while a backup runs, so one left by a crash is soon ignored. What else a crash
-leaves, such as the local copy, is deleted as the app starts.
+Only one backup or restore may run at a time, `tiny backup` included: step 5 of one could delete files another has just
+uploaded, or is downloading. A lock in `.tiny` sees to that, renewed while a backup runs, so one left by a crash is soon
+ignored. What else a crash leaves, such as the local copy, is deleted as the app starts.
 
-Each backup is logged, and failures go to `onError`, so Sentry hears about them.
+- **One that fails** is tried again an hour later, not at once, though it's still due. It goes to `onError` when backups
+  start failing, not each time, and the log says when they work again.
+- **Shutting down stops one that runs,** without reporting it as failed: a first backup may take longer than a deploy
+  waits. The next start goes on from there, as what's uploaded already isn't sent again.
+- **Each that's made** is logged.
 
 ### Whose folder it is
 
@@ -95,20 +101,22 @@ stays the other instance's.
 The running app has the database open, so the data is swapped while it's down, as it starts:
 
 1. `tiny restore` lists the backups, asks for confirmation, and downloads the chosen one to a holding folder in `.tiny`,
-   if the disk has room for it beside the current data. They're those in `S3_PREFIX`, or in another instance's folder
-   with `--from <prefix>`.
+   if the disk has room for it beside the current data. Files the app has already are linked, not downloaded, as
+   originals never change. The backups are those in `S3_PREFIX`, or in another instance's folder with `--from <prefix>`.
 2. It checks the download before anything is replaced: that the database passes `pragma integrity_check`, and that each
-   file on its list is there.
+   file on its list is there, whole. Only then is the folder marked as ready: one that isn't, such as after a deploy
+   halfway, is never swapped in.
 3. It asks whether to restart the app now, and if so leaves a file in `.tiny` that the running app looks for. Otherwise
-   the restore waits for the next restart, whatever it's for.
+   it waits for the next restart, whatever it's for, but for a day at most: then it's deleted, and that's logged. Else a
+   deploy weeks later would put the old data back.
 4. The app sees the file, deletes it, and shuts down: it ends its event streams, finishes the requests it's handling,
    closes the database and exits.
 5. Whatever runs the app starts it again. In Docker the app is the container's main process, so the container stops with
    it, and `restart: unless-stopped`, which `tiny generate docker`'s `docker-compose.yml` has, starts the same container
    again. That also closes a terminal open in it, such as the one `tiny restore` ran in, which is done by then.
 6. Before opening the database, the app moves the current database (with its `-wal` and `-shm`) and files aside and
-   swaps in the download. `secret` stays. What was moved aside is kept until the next restore: `tiny restore --undo`
-   swaps it back, also at a restart.
+   swaps in the download. `secret` stays. What was moved aside is kept for a week, or until the next restore, as it may
+   take as much disk again: `tiny restore --undo` swaps it back, also at a restart.
 
 - Why not close the database, swap and open it again in the same process: the services, and whatever app code keeps of
   them, hold on to the open database, and requests and background jobs may be using it. A new process has none of that.
@@ -118,6 +126,9 @@ The running app has the database open, so the data is swapped while it's down, a
 - Event streams have to be ended, as open ones hold up the shutdown until `SHUTDOWN_TIMEOUT`, 30 seconds. Browsers
   connect again by themselves.
 - In dev, the dev server is restarted by hand.
+- The swap is only made in a process that hasn't opened the database yet. In dev, `createTiny()` runs again in the same
+  one, such as when tiny's `dist` changes, and what it opened before lives on: its hourly `sweep()` would find none of
+  the restored files in its own database, and delete them all.
 - The file that asks for a restart may be there when no app is running: one found as the app starts is deleted, as it
   has just restarted.
 
@@ -159,8 +170,8 @@ The download is in the `.tiny` volume, so it outlives that container.
 ### What the app does next
 
 Migrations then run as usual, so an older backup is brought up to date. One with migrations the build doesn't have isn't
-swapped in: the app starts with the data it had, and reports it to `onError`. A new server is the same: deploy, then
-restore.
+swapped in but deleted, so that a later build doesn't do it by surprise: the app starts with the data it had, and
+reports it to `onError`. A new server is the same: deploy, then restore.
 
 The restored database says its thumbnails are made, but their contents aren't there, and the app only makes those whose
 `size` is `null`. So the swap also sets `size` to `null` for every variant but `original`: the app then remakes them,
@@ -222,8 +233,8 @@ that `.env`:
 - The app that runs gets the build's variables too, `SENTRY_AUTH_TOKEN` included, and doesn't use them. Keeping that one
   from it would mean naming it twice, and the app has keys that matter more, such as the bucket's.
 - What's set under `environment` wins over the `.env`, so it only has what isn't to be changed there.
-- The playground's files are its own, not the template's, and are changed by hand. They're in `playground/`, so check at
-  the first deploy that Dokploy writes the `.env` there, beside them.
+- The playground's files are its own, not the template's, and are changed by hand. They're in `playground/`, and Dokploy
+  writes the `.env` there, beside them (checked on its server).
 
 ### The healthcheck
 
@@ -364,8 +375,11 @@ errors and reloads, is let through.
   of them. [Litestream](https://litestream.io) streams changes within seconds, but it's a separate process and doesn't
   cover uploaded files.
 - **The bucket must be private:** the database has emails and password hashes.
+- **What's deleted in the app stays in its backups,** users included, until `BACKUP_KEEP_DAYS` have passed, and
+  restoring one brings them back.
 - **Whoever gets into the server can delete the backups too,** with the key it has. Versioning or object lock on the
-  bucket, where the service has it, guards against that.
+  bucket, where the service has it, guards against that. It also keeps what tiny deletes, so it needs a rule that
+  expires old versions, or the bucket only grows.
 
 ## Until then
 
@@ -389,8 +403,8 @@ Each is a release of its own, with its changeset and its part of the READMEs:
 6. Moving between instances: `--from`, and the counts before confirming.
 
 Backups aren't done until these have worked, thumbnails included: restoring onto an empty server, restoring when the app
-can't start, and moving a site from development to production. Then tick off "Direct backup support to s3-compat
-targets" in `TODO.md`.
+can't start, undoing a restore, and moving a site from development to production and back. Then tick off "Direct backup
+support to s3-compat targets" in `TODO.md`.
 
 `cli/templates/docker` only reaches apps that run `tiny generate docker` after the release, and never the playground.
 
