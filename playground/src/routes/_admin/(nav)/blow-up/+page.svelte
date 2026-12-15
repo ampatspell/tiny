@@ -2,7 +2,7 @@
   import Page from '@ampatspell/tiny/page/page.svelte';
   import { blowUp } from './blow-up.remote';
 
-  // Never resolves: the page shows the admin's error page instead, a 403 without the `foobar` role
+  // Never resolves: the page shows the admin's error page instead
   await blowUp();
 </script>
 

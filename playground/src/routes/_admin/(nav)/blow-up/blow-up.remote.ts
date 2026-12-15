@@ -2,10 +2,10 @@ import { query } from '$app/server';
 import { assertRole } from '@ampatspell/tiny/server';
 
 /**
- * Throws an error tiny reports to `onError`, to try `src/tiny/errors.ts` out, for a user with the `foobar` role: anyone
- * else gets a 403, which isn't reported.
+ * Throws an error tiny reports to `onError`, to try `src/tiny/errors.ts` out, for an admin: anyone else gets a 401 or a
+ * 403, which aren't reported.
  */
 export const blowUp = query(async () => {
-  await assertRole('foobar');
+  await assertRole('admin');
   throw new Error('Blew up on purpose');
 });
