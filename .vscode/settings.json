@@ -10,5 +10,13 @@
     "**/dist": true,
     "**/node_modules": true
   },
-  "cSpell.words": ["Codegen", "gesturechange", "gestureend", "gesturestart", "litecli", "wght"]
+  "cSpell.words": [
+    "Codegen",
+    "gesturechange",
+    "gestureend",
+    "gesturestart",
+    "healthcheck",
+    "litecli",
+    "wght"
+  ]
 }
