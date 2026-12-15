@@ -1,4 +1,5 @@
 // Throws if imported on the client
+import { dev } from '$app/env';
 import { getRequestEvent } from '$app/server';
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import {
@@ -9,6 +10,7 @@ import {
   type EventsService as ServerEventsService,
   type FilesService as ServerFilesService,
   type Session as ServerSession,
+  type TinyServer,
   type User as ServerUser,
   type UsersService as ServerUsersService,
   version,
@@ -228,6 +230,36 @@ const logIntro = (milliseconds: number, directory: string) => {
   console.log(lines.join('\n'));
 };
 
+/** What asks the app to shut down: Docker stopping its container, and Ctrl+C. */
+const SIGNALS = ['SIGTERM', 'SIGINT'] as const;
+
+/**
+ * Stops `server` once the app is asked to shut down, and closes it once adapter-node has handled the last request. It
+ * waits for every connection to close first, which open event streams would hold up until its `SHUTDOWN_TIMEOUT`. Not in
+ * dev, where Vite ends the process, and this runs again in the same one as modules reload.
+ */
+const closeOnShutdown = (server: Pick<TinyServer, 'stop' | 'close'>) => {
+  if (dev) {
+    return;
+  }
+  for (const signal of SIGNALS) {
+    process.once(signal, () => {
+      server.stop();
+      // Node doesn't exit by itself on a signal that's listened to. With no listener but this one, removed by now, such
+      // as before adapter-node listens, nothing else would end the process
+      if (process.listenerCount(signal) === 0) {
+        process.kill(process.pid, signal);
+      }
+    });
+  }
+  // adapter-node's own event
+  process.once('sveltekit:shutdown', () => {
+    server.close().catch((error: unknown) => {
+      report({ message: 'Closing the database failed', error });
+    });
+  });
+};
+
 const open = async (): Promise<Tiny> => {
   const started = performance.now();
   // The app's root in dev (Vite's root), wherever `node build` runs in production
@@ -246,6 +278,7 @@ const open = async (): Promise<Tiny> => {
     onError,
   });
 
+  closeOnShutdown(server);
   logIntro(performance.now() - started, directory);
 
   const { database, files, users, auth, events } = server;

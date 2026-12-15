@@ -56,6 +56,7 @@ export {
   type StoredFile,
   type StoredVariant,
   type ThumbnailsResult,
+  type UpdateThumbnailsOptions,
   type WithFile,
 } from './files/index.js';
 export { createReport, type CaughtError, type OnError } from './errors.js';
@@ -131,11 +132,11 @@ const tidyFiles = async (files: FilesService, report: Report) => {
 
 /**
  * Makes (or plans) the images' missing thumbnails and deletes the ones no longer defined; logs what it did, or reports
- * that it failed.
+ * that it failed. Stops after the image it's at once `signal` aborts.
  */
-const updateThumbnails = async (files: FilesService, report: Report) => {
+const updateThumbnails = async (files: FilesService, report: Report, signal: AbortSignal) => {
   try {
-    const { made, planned, deleted } = await files.thumbnails();
+    const { made, planned, deleted } = await files.thumbnails({ signal });
     if (made.length > 0) {
       console.log(`[tiny] Made ${made.length} missing thumbnail(s)`);
     }
@@ -161,15 +162,40 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
   const report = createReport(options.onError);
   const database = await openDatabase<T>({ ...options, logging: logging.database });
   const files = createFiles(database, { ...options, logging: logging.files });
+  const stopping = new AbortController();
+  /** The background jobs running now: the database is closed once they're done. */
+  const jobs = new Set<Promise<void>>();
+  const runJob = async (job: () => Promise<void>) => {
+    if (stopping.signal.aborted) {
+      return;
+    }
+    const running = job();
+    jobs.add(running);
+    await running;
+    jobs.delete(running);
+  };
   // Now and an hour after each run ends: starting up doesn't wait for it, and a failure is only reported
-  repeat(() => tidyFiles(files, report), TIDY_EVERY_MINUTES);
+  repeat(() => runJob(() => tidyFiles(files, report)), TIDY_EVERY_MINUTES);
   // Once, as the thumbnails only change with the app: starting up doesn't wait for it either
-  void updateThumbnails(files, report);
+  void runJob(() => updateThumbnails(files, report, stopping.signal));
   // `R` names `options.roles`
   const users = createUsers<T, R>(database, {
     roles: options.roles as readonly R[] | undefined,
     onError: options.onError,
   });
+  const events = createEvents<E, R>(users);
+
+  const stop = () => {
+    stopping.abort();
+    events.stop();
+  };
+
+  const close = async () => {
+    stop();
+    await Promise.all(jobs);
+    await database.close();
+  };
+
   return {
     /** The database (`database.db` is Kysely), migrated. */
     database,
@@ -180,7 +206,14 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
     /** Signs users up, in and out, as JWTs. */
     auth: createAuth(users, options),
     /** Pushes events to the browsers connected to this process, as Server-Sent Events. */
-    events: createEvents<E, R>(users),
+    events,
+    /**
+     * Ends the event streams and the background jobs, such as making missing thumbnails: for when the app is asked to
+     * shut down. Requests still being handled can go on using the rest.
+     */
+    stop,
+    /** Stops, waits for the background jobs to end, and closes the database: once no request needs it any more. */
+    close,
   };
 };
 

@@ -9,7 +9,7 @@ it directly; [`@ampatspell/tiny/server`](../backend/README.md#server) wraps it f
 ```ts
 import { createTinyServer } from '@ampatspell/tiny-server';
 
-const { database, files, users, auth, events } = await createTinyServer({
+const { database, files, users, auth, events, stop, close } = await createTinyServer({
   directory: '/path/to/app/.tiny', // database, files and the signing secret
   migrations, // the app's, keyed by file name
   thumbnails, // optional: made of each image saved
@@ -21,6 +21,10 @@ const { database, files, users, auth, events } = await createTinyServer({
 
 It opens `<directory>/database.sqlite`, backs it up if there are migrations to run, and runs them; if one fails, it
 rejects and the app doesn't start. It also deletes unused files, at once and every hour after (see [Files](#files)).
+
+To shut down, call `stop()`, then `close()` once no request needs the database. `stop()` ends the event streams, which
+would keep their requests open, and the background jobs: making missing thumbnails stops after the image it's at, and
+the next start goes on from there. `close()` waits for those jobs, then closes the database.
 
 ## Exports
 
@@ -41,7 +45,7 @@ rejects and the app doesn't start. It also deletes unused files, at once and eve
 - `createDatabase<T>()` makes a `DatabaseService<T>`, in memory without a `directory`. Its `db` is a `Kysely<T>`; `T` is
   the server's `DB` by default, or an app's that extends it. It has `migrate()`, `executedMigrations()`,
   `pendingMigrations()`, `unknownMigrations()`, `latestMigration()`, `rollback()`, `backup()`, `tables()`,
-  `generateTypes()` (with kysely-codegen) and `close()`.
+  `generateTypes()` (with kysely-codegen), `check()`, which throws if the database can't be read, and `close()`.
 - `openDatabase()` creates one and migrates it, backing it up first (see [Backups](#backups)).
 - `rollbackDatabase()` undoes the app's latest migration with its `down`, backing it up first (`tiny rollback`).
 - `addMigration(directory, description)` adds a migration file.
@@ -142,7 +146,8 @@ Each event is one message, `data: {"type":"…","data":…}`, so a browser gets 
 seconds a connection is sent a `: ping` comment, so proxies don't close it as idle.
 
 When a user is changed or deleted, their connections are sent `user-did-change` (`{ id }`) and closed: the browser
-connects again, as the user is now. `E`, the app's events by type, types `type` and `data`.
+connects again, as the user is now. `events.stop()` closes every connection, and any made after it, for shutting down.
+`E`, the app's events by type, types `type` and `data`.
 
 Connections are kept in memory, in one process: an event reaches only the browsers connected to the process that sends
 it. That fits one SQLite database behind one Node server; behind several, they would need a shared bus.

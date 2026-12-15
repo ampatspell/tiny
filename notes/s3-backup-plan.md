@@ -6,7 +6,8 @@ development and production (see [Moving data between instances](#moving-data-bet
 database.
 
 It's built into `@ampatspell/tiny-server` and set up with environment variables alone: no package to add, and nothing in
-`src/tiny`. None of this exists yet, and the names are suggestions.
+`src/tiny`. Step 1 of the [order of work](#order-of-work) is built; the rest
+doesn't exist yet, and its names are suggestions.
 
 ## What gets backed up
 
@@ -259,12 +260,13 @@ cut a long migration short. What to mind:
   the first check that passes.
 - **It mustn't check too much.** A check that needs the bucket would take the site down with the bucket. One of `/`
   depends on the app's own pages. So tiny needs a route for it, such as `/_public/health`, which only reads the
-  database: `select 1 from sqlite_master limit 1`, as a plain `select 1` passes on an open database even when its file
-  is damaged. It responds with 200, or 503 if that fails.
-- **It mustn't fill the log.** [Request logging](#request-logging) leaves the route out. Where queries are logged too,
-  the route runs its own in `database.quietly()`. That hides its errors as well, so the route reports them itself, with
-  `captureError`: once when the check starts failing, not each time, which would flood Sentry. It logs once more when
-  the check passes again. An app that logs requests in its own hooks has to leave the route out itself.
+  database: `select 1 from sqlite_master limit 1`, as a plain `select 1` never reads the file. It's run on a new
+  connection each time: the open one answers from its cache, even when the file is damaged. It responds with 200, or
+  503 if that fails.
+- **It mustn't fill the log.** [Request logging](#request-logging) leaves the route out. Its query isn't logged either,
+  as it doesn't go through Kysely. The route reports a failure itself, as `captureError` does: once when the check
+  starts failing, not each time, which would flood Sentry. It logs once more when the check passes again. An app that
+  logs requests in its own hooks has to leave the route out itself.
 - **It doesn't say whether a restore worked.** If the copy isn't swapped in, the app is healthy with the data it had:
   that goes to `onError` and the log.
 - **The image has no `curl`,** as it's a `slim` one: the template's `Dockerfile` installs it along with `litecli`.
@@ -413,9 +415,9 @@ support to s3-compat targets" in `TODO.md`.
 `playground/Dockerfile` and `playground/docker-compose.yml` are its own, so they're changed by hand, keeping their
 comments and the `playground` service's name:
 
-- [ ] With step 1, `docker-compose.yml`: as [the compose file](#the-compose-file), `env_file`, the short `args`,
+- [x] With step 1, `docker-compose.yml`: as [the compose file](#the-compose-file), `env_file`, the short `args`,
       `stop_grace_period`, `healthcheck` and `logging` included.
-- [ ] With step 1, `Dockerfile`: `curl`, installed along with `litecli`.
+- [x] With step 1, `Dockerfile`: `curl`, installed along with `litecli`.
 - [ ] With step 5, `Dockerfile`: `ENV TINY_WAIT_ON_ERROR=true`.
 
 The playground installs tiny from npm, so step 1's are deployed once the release with `/_public/health` is out and its
@@ -430,7 +432,7 @@ What reading and trying the code showed, by step:
   connection has closed, so the event streams have to be ended on SIGTERM itself, with a listener of tiny's own, and the
   database closed on `sveltekit:shutdown`. It never calls `process.exit()`: the process ends when nothing keeps it
   alive.
-- **1, the health route:** next to `backend/src/routes/_public/files` and `events`. `quietly()` is in
+- **1, the health route:** next to `backend/src/routes/_public/files` and `events`. Its query is `check()` in
   `server/src/database/index.ts`.
 - **2, failures:** `handleError` is given a copy of the remote function's event, so what it notes is keyed by
   `event.request`, which is the same object, such as in a `WeakMap`.

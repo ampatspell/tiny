@@ -12,10 +12,10 @@ npm run dev:backend   # from the repository root: standalone, at http://localhos
 
 ## Routes
 
-| Folder                | Served at  | What it is                                                                         |
-| --------------------- | ---------- | ---------------------------------------------------------------------------------- |
-| `src/routes/_admin/`  | `/_admin`  | The admin UI (`ssr = false`)                                                       |
-| `src/routes/_public/` | `/_public` | What anyone may load: uploads (`files`) and their thumbnails, and `events` (below) |
+| Folder                | Served at  | What it is                                                                                  |
+| --------------------- | ---------- | ------------------------------------------------------------------------------------------- |
+| `src/routes/_admin/`  | `/_admin`  | The admin UI (`ssr = false`)                                                                |
+| `src/routes/_public/` | `/_public` | What anyone may load: uploads (`files`) and their thumbnails, `events` and `health` (below) |
 
 The root `+layout.svelte`, `+error.svelte` and `+page.ts` (a redirect to `/_admin`) belong to the standalone app only.
 
@@ -53,6 +53,23 @@ Every call to `createTiny()` resolves to the same services, so server code outsi
 
 The database and files are kept in `.tiny/` in the working directory: the app's root in dev, wherever `node build`
 runs in production.
+
+### Shutting down
+
+In production, when the app is asked to stop (`SIGTERM`, as Docker does, or Ctrl+C), tiny ends its
+[event streams](#events), as adapter-node waits for every connection to close, for up to its `SHUTDOWN_TIMEOUT` of 30
+seconds. The browsers connect again by themselves. Once the last request is done, it closes the database: it's on
+adapter-node's `sveltekit:shutdown`, so an app's own listener for that can't count on the database.
+
+The process then ends by itself, if nothing of the app's keeps it alive, such as a timer that isn't `unref()`ed.
+
+### Health
+
+`/_public/health` responds with 200 if the app can read its database, else 503: for what runs the app, such as the
+healthcheck in the `docker-compose.yml` that [`tiny generate docker`](../cli/README.md#generate-docker) adds. It checks
+nothing else, so the app's own pages or a service it uses can't make it fail. It goes to [`onError`](#errors-module)
+when it starts failing, not at each check, and the log says when it passes again. An app whose own hooks turn requests
+away, such as those of anyone not signed in, has to let it through.
 
 ### In remote functions
 

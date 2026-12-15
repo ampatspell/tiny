@@ -251,6 +251,20 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
     return code;
   };
 
+  const check = () => {
+    if (options.directory === undefined) {
+      return;
+    }
+    // A connection of its own, as the open one answers from its cache, however damaged the file is by now
+    const connection = new SQLite(file, { readonly: true, fileMustExist: true });
+    try {
+      // Not `select 1`, which never reads the file
+      connection.prepare('select 1 from sqlite_master limit 1').get();
+    } finally {
+      connection.close();
+    }
+  };
+
   const isUniqueViolation = (error: unknown) => {
     // better-sqlite3's `SqliteError`
     return (error as { code?: unknown } | undefined)?.code === 'SQLITE_CONSTRAINT_UNIQUE';
@@ -258,7 +272,7 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
 
   const close = async () => {
     // Refreshes query planner statistics where they have gone stale; cheap
-    await sql`PRAGMA optimize`.execute(db);
+    await quietly(() => sql`PRAGMA optimize`.execute(db));
     await db.destroy();
   };
 
@@ -315,6 +329,12 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
      * files. Queries run meanwhile outside `fn` (e.g. other requests') still are.
      */
     quietly,
+
+    /**
+     * Throws if the database's file can't be read, such as when it's damaged or gone. It only reads the start of it, so
+     * it's quick, but damage further in passes. Never logged by `logging`.
+     */
+    check,
 
     /** Whether `error` is a unique constraint failing (e.g. inserting a duplicate). */
     isUniqueViolation,

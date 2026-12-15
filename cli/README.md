@@ -93,12 +93,20 @@ whose service is named after the app, from its `package.json` name (without its 
 dependencies with `npm ci`, so the app needs a `package-lock.json`, builds it, and serves `build` with node on port 3000. `.tiny` (the database, the signing secret and files) is a volume. `npx tiny db` in the container's terminal opens
 the database in litecli.
 
-Set `ORIGIN`, the app's URL, in the service's `environment`, and publish its port (`ports: ['3000:3000']`) or put it
-behind a proxy. The service passes on `RESEND_API_KEY` and `EMAIL_FROM`, which `src/tiny/server.ts` sends emails with,
-and `SENTRY_DSN`, for an app that reports its errors with `@ampatspell/tiny-sentry`, from the shell or the `.env` beside
-`docker-compose.yml`. `.dockerignore` keeps `.env` out of the image.
+The app gets every variable in the `.env` beside `docker-compose.yml`, if there is one, so a new one needs no change of
+that file: `ORIGIN`, the app's URL, `RESEND_API_KEY` and `EMAIL_FROM`, which `src/tiny/server.ts` sends emails with,
+`SENTRY_DSN`, for an app that reports its errors with `@ampatspell/tiny-sentry`, or the app's own. Those set in the
+shell aren't passed on. What's under the service's `environment` wins over the `.env`. `.dockerignore` keeps `.env` out
+of the image. Publish the app's port (`ports: ['3000:3000']`), or put it behind a proxy.
 
-From there too, the build gets `SENTRY_URL`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` as build args: what the
+A healthcheck asks [`/_public/health`](../backend/README.md#health) whether the app works, with the `curl` the
+`Dockerfile` installs, so update the two files together, and tiny to a release that has that route first: without
+either, a proxy that only routes to healthy containers, such as Traefik, doesn't route to the app. While the app starts,
+for up to 5 minutes, it's checked each second. The container's log is kept to 3 files of 10 MB.
+
+It needs Docker Engine 25 and Docker Compose 2.24, or later.
+
+From the shell or the `.env`, the build gets `SENTRY_URL`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` as build args: what the
 `sentrySourceMaps()` that `generate sentry` adds to the Vite config uploads source maps with. Without all three, it
 uploads none. The final image doesn't have them, but the token may stay in the build cache of where it's built.
 

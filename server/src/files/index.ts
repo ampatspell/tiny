@@ -110,6 +110,11 @@ export type WithFile<R, K extends string, V extends string = string> = R & {
   [N in K extends `${infer Name}Id` ? Name : never]: StoredFile<V> | undefined;
 };
 
+export type UpdateThumbnailsOptions = {
+  /** Stops once the file being updated is done, when it aborts, such as for shutting down. */
+  signal?: AbortSignal;
+};
+
 /** What `FilesService.thumbnails()` did. */
 export type ThumbnailsResult = {
   /** The variants made. */
@@ -622,7 +627,7 @@ export const createFiles = <T extends DB, V extends string = string>(
   };
 
   /** See `FilesService.thumbnails()`. */
-  const updateAllThumbnails = async () => {
+  const updateAllThumbnails = async (signal: AbortSignal | undefined) => {
     const started = performance.now();
     const rows = await db
       .selectFrom('fileVariants')
@@ -640,6 +645,9 @@ export const createFiles = <T extends DB, V extends string = string>(
     const result: ThumbnailsResult = { made: [], planned: [], deleted: [] };
     // One at a time: each holds an original image in memory
     for (const [fileId, variants] of files) {
+      if (signal?.aborted) {
+        break;
+      }
       await updateThumbnails(fileId, variants, result);
     }
     const duration = formatDuration(performance.now() - started);
@@ -760,9 +768,9 @@ export const createFiles = <T extends DB, V extends string = string>(
     return swept;
   };
 
-  const thumbnails = async () => {
+  const thumbnails = async ({ signal }: UpdateThumbnailsOptions = {}) => {
     // A query or two per file, on every start, would only bury the log: what it changed is logged
-    return await database.quietly(updateAllThumbnails);
+    return await database.quietly(() => updateAllThumbnails(signal));
   };
 
   const attach = async <R extends object, K extends FileKey<R>, S extends V = V>(
@@ -852,8 +860,8 @@ export const createFiles = <T extends DB, V extends string = string>(
     /**
      * Brings images' thumbnails in line with `thumbnails`: makes those an image is missing (from its `original`), plans
      * the lazy ones, makes those planned that are no longer lazy, and deletes the variants no thumbnail names any more. A thumbnail whose `process` changed under the same name is
-     * kept: rename it to remake it. One file failing is logged, and the rest go on. Resolves to the variants made and
-     * deleted.
+     * kept: rename it to remake it. One file failing is logged, and the rest go on. Once `signal` aborts, the files
+     * left are skipped: a later call goes on from there. Resolves to the variants made and deleted.
      */
     thumbnails,
   };

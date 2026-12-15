@@ -21,9 +21,10 @@ FROM node:${NODE_VERSION}-slim
 WORKDIR /app
 ENV NODE_ENV=production
 
-# litecli, to look into the database: `npx tiny db` in the container's terminal opens it on the app's database
+# curl, which docker-compose.yml's healthcheck runs, and litecli, to look into the database: `npx tiny db` in the
+# container's terminal opens it on the app's database
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends litecli \
+  && apt-get install -y --no-install-recommends curl litecli \
   && rm -rf /var/lib/apt/lists/*
 
 COPY --from=build /app/package.json ./

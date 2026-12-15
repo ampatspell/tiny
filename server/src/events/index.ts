@@ -53,6 +53,7 @@ export const createEvents = <E extends object = EventsMap, R extends string = st
   users: Pick<UsersService, 'onDidChange'>,
 ) => {
   const connections = new Set<Connection>();
+  let isStopped = false;
 
   const sendTo = (filter: (connection: Connection) => boolean, type: string, data: unknown) => {
     const text = format(type, data);
@@ -82,7 +83,7 @@ export const createEvents = <E extends object = EventsMap, R extends string = st
 
     return new ReadableStream<Uint8Array>({
       start: (controller) => {
-        if (signal?.aborted) {
+        if (isStopped || signal?.aborted) {
           controller.close();
           return;
         }
@@ -138,6 +139,13 @@ export const createEvents = <E extends object = EventsMap, R extends string = st
     }
   };
 
+  const stop = () => {
+    isStopped = true;
+    for (const connection of [...connections]) {
+      connection.close();
+    }
+  };
+
   // Their id or role may have changed: they connect again, as they are now
   users.onDidChange((id) => {
     const data: ServerEvents['user-did-change'] = { id };
@@ -148,8 +156,8 @@ export const createEvents = <E extends object = EventsMap, R extends string = st
   return {
     /**
      * A new connection, for `options.userId` if given: a Server-Sent Events stream to respond with
-     * (`content-type: text/event-stream`). It ends when it is cancelled, `options.signal` aborts, or its user is
-     * changed or deleted.
+     * (`content-type: text/event-stream`). It ends when it is cancelled, `options.signal` aborts, its user is changed
+     * or deleted, or the service is stopped.
      */
     connect,
 
@@ -164,6 +172,12 @@ export const createEvents = <E extends object = EventsMap, R extends string = st
 
     /** Closes each connection of the user `userId`: their browser connects again, as they are now. */
     disconnect,
+
+    /**
+     * Closes all connections, and any made from now on at once: for shutting down, which open ones would hold up. The
+     * browsers connect again by themselves, to the process that starts next.
+     */
+    stop,
   };
 };
 

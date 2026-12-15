@@ -19,12 +19,15 @@ It has four sections:
 `docker compose up --build` here builds the playground as an app on its own and serves it at http://localhost:3000. It
 installs `@ampatspell/tiny` from npm, not from this repository, at the version in `package.json`, so the playground
 needs what that release offers. `npm run version` moves it with each release, and a rebuild then reinstalls. It keeps `.tiny` (the
-database, the signing secret and files) in the `tiny` volume. Serving it elsewhere, set `ORIGIN` in
-[docker-compose.yml](docker-compose.yml) to its URL.
+database, the signing secret and files) in the `tiny` volume.
 
-It reports errors to `SENTRY_DSN`, read as the container starts. The build uploads its source maps with `SENTRY_URL`,
-`SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN`, its build args, if all three are set. Compose takes each from the shell, or the
-`.env` beside `docker-compose.yml`.
+The app gets every variable in the `.env` beside [docker-compose.yml](docker-compose.yml), read as the container
+starts: `ORIGIN`, its URL when served elsewhere, `SENTRY_DSN`, which it reports errors to, `RESEND_API_KEY` and
+`EMAIL_FROM`. The build uploads its source maps with `SENTRY_URL`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN`, its build
+args, if all three are set, in the shell or that `.env`.
+
+Its healthcheck asks `/_public/health`, so the release installed has to have that route: without it, the container is
+`unhealthy`, and Traefik doesn't route to it. It needs Docker Engine 25 and Docker Compose 2.24, or later.
 
 ## `npx tiny`
 
