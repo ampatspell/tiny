@@ -1,5 +1,15 @@
 # @ampatspell/tiny-cli
 
+## 0.37.0
+
+### Minor Changes
+
+- f8f74bc: Move Resend into its own package, `@ampatspell/tiny-resend`: `deliverWithResend()` is imported from it, not from `@ampatspell/tiny/server/resend`, and is `undefined` without an `apiKey` or a `from`, leaving `sendEmail()` to log in dev. `tiny generate bootstrap` installs it.
+
+### Patch Changes
+
+- @ampatspell/tiny-server@0.37.0
+
 ## 0.36.0
 
 ### Patch Changes
