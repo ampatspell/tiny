@@ -70,16 +70,22 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
     return quiet.run(true, fn);
   };
   const sqlite = new SQLite(file);
-  // Readers don't block the writer and vice versa (`memory` for an in-memory database)
-  sqlite.pragma('journal_mode = WAL');
-  // Safe with WAL: a power loss may lose the last commits, never corrupt the database
-  sqlite.pragma('synchronous = NORMAL');
-  // Off by default in SQLite
-  sqlite.pragma('foreign_keys = ON');
-  // Wait for a lock held by another connection (e.g. the CLI) instead of failing at once
-  sqlite.pragma('busy_timeout = 5000');
-  // Temporary tables and indices in memory
-  sqlite.pragma('temp_store = MEMORY');
+  try {
+    // Readers don't block the writer and vice versa (`memory` for an in-memory database)
+    sqlite.pragma('journal_mode = WAL');
+    // Safe with WAL: a power loss may lose the last commits, never corrupt the database
+    sqlite.pragma('synchronous = NORMAL');
+    // Off by default in SQLite
+    sqlite.pragma('foreign_keys = ON');
+    // Wait for a lock held by another connection (e.g. the CLI) instead of failing at once
+    sqlite.pragma('busy_timeout = 5000');
+    // Temporary tables and indices in memory
+    sqlite.pragma('temp_store = MEMORY');
+  } catch (error) {
+    // A damaged file: an app that waits for `tiny restore` tries again each minute
+    sqlite.close();
+    throw error;
+  }
   const db = new Kysely<T>({
     dialect: new TransactionalSqliteDialect({ database: sqlite }),
     plugins: [new CamelCasePlugin(), new ParseJSONResultsPlugin(), new SafeNullComparisonPlugin()],

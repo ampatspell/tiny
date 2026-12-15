@@ -16,6 +16,7 @@ const { database, files, users, auth, events, stop, close } = await createTinySe
   roles, // optional: all roles, the default ones included
   logging: true, // optional: log queries, file operations and events sent
   backups, // optional: back up to S3 on a schedule, what `readSettings()` gives
+  restores: true, // optional: swap in what `tiny restore` has ready, before the database is opened
   onError, // optional: report the errors it catches, such as to Sentry
 });
 ```
@@ -149,9 +150,9 @@ made from the originals, nor is the signing secret: without it, everyone just si
 - **Shutting down** stops one that runs: the next start goes on from there.
 - **Only one at a time** runs, `tiny backup` included: `.tiny/backup.lock` sees to that.
 - **Each instance has a folder of its own,** such as `portfolio` and `portfolio-dev`: `.tiny` remembers the one it was
-  last backed up to. If `S3_PREFIX` is another one, with backups in it, such as on a new server, the app doesn't back up
-  to it and reports that to `onError`: an empty database would become the latest, and push the others out. `tiny backup`
-  asks first, and makes it this app's.
+  last backed up to, or restored from. If `S3_PREFIX` is another one, with backups in it, such as on a new server, the app doesn't back up
+  to it and reports that to `onError`: an empty database would become the latest, and push the others out. `tiny restore`
+  makes it this app's, or `tiny backup`, which asks first.
 
 What to mind:
 
@@ -164,6 +165,63 @@ What to mind:
 - The database, compressed, and each file are uploaded in one request, which S3 limits to 5 GB.
 
 `createTinyServer({ backups })` takes the settings; `backUp()` makes one, to a folder from `createBackupFolder()`.
+
+### Restoring
+
+The running app has the database open, so a backup is restored in two parts:
+
+1. [`tiny restore`](../cli/README.md#restore) downloads it to `.tiny/restore` and checks it: that the database isn't
+   damaged, and that each file is there, whole. Files the app has already are linked, not downloaded.
+2. As the app next starts, before it opens the database, it swaps that in. What it replaces is moved to
+   `.tiny/replaced`, kept for a week or until the next restore: `tiny restore --undo` swaps it back, the same way.
+
+`tiny restore` asks whether to restart a production app right away. The app then shuts down, as when it's
+[asked to stop](../backend/README.md#shutting-down), and what runs it starts it again: Docker does, with the
+`restart: unless-stopped` that `tiny generate docker` sets; `node build` run by hand has to be started by hand. In dev,
+stop the dev server and start it again.
+
+- The signing secret stays, and so do the copies made before migrations.
+- Migrations then run as usual, so an older backup is brought up to date. One from a newer build, with migrations this
+  one doesn't have, isn't swapped in: that goes to `onError`, and the app starts with the data it had.
+- Thumbnails are made again: lazy ones when first read, the others as the app starts.
+- A download waits for a day, then it's deleted: a deploy weeks later would put old data back.
+- The swap is made of renames. One cut short, such as by a power cut, is finished at the next start.
+- On a new server, deploy the app, then restore: from then on `S3_PREFIX`'s folder is this server's.
+
+`prepareRestore()` and `requestUndo()` are the first part, and `createTinyServer({ restores: true })` does the second.
+
+### When the app can't start
+
+With a damaged database, or a migration that fails, the app exits, and Docker starts it over and over, so its container
+has no terminal to run `tiny restore` in. With `TINY_WAIT_ON_ERROR=true`, which `tiny generate docker`'s `Dockerfile`
+sets, it waits instead: the site is down, but the container is up. It logs why and gives that to `onError`, once, and
+tries again each minute, or at once when `tiny restore` has a backup ready and asks it to restart. The healthcheck fails
+meanwhile, as the app isn't listening.
+
+It's only for opening the data. An app that fails before that, such as by an error in its own code, or a
+[setting](#settings) that makes no sense, still exits. To restore all the same, run this in the folder with
+`docker-compose.yml`:
+
+```sh
+docker compose stop                                         # the app, which keeps restarting
+docker compose run --rm <service> npx tiny restore          # only this command, not the app
+docker compose up -d                                        # the app, which swaps the data in
+```
+
+### Moving data between instances
+
+A backup of one instance can be restored in another, such as to publish a site filled in locally, or to work on a copy of
+production's data:
+
+| Direction                | Back up                              | Restore                                                      |
+| ------------------------ | ------------------------------------ | ------------------------------------------------------------ |
+| Development → production | `tiny backup`                        | Deploy, then there `tiny restore --from portfolio-dev`       |
+| Production → development | A scheduled backup, or `tiny backup` | `tiny restore --from portfolio`, then restart the dev server |
+
+It replaces everything, and merges nothing: towards production, what changed only there, such as new users or orders, is
+lost. Users come along with their passwords, so a development admin's weak one becomes production's, and real people's
+emails get to development. Deploy the code first: development's database usually has newer migrations. Each side's key
+has to be able to read the other's folder. The folder restored from stays the other instance's.
 
 ## Users and auth
 
@@ -222,20 +280,21 @@ const onError: OnError = ({ message, error, context }) => {
 [src/settings.ts](src/settings.ts) reads what's set with environment variables alone, which the app and the
 [`tiny` command](../cli/README.md) both read, so that they do the same:
 
-| Variable                 | Default     | What it is                                                                           |
-| ------------------------ | ----------- | ------------------------------------------------------------------------------------ |
-| `S3_ENDPOINT`            |             | The S3-compatible service's URL, such as `https://s3.eu-central-1.amazonaws.com`     |
-| `S3_REGION`              | `us-east-1` | The bucket's region                                                                  |
-| `S3_BUCKET`              |             | The bucket                                                                           |
-| `S3_PREFIX`              |             | The app's folder in the bucket, such as `portfolio`: each instance needs its own     |
-| `S3_ACCESS_KEY_ID`       |             | The key that can read, write, list and delete in it                                  |
-| `S3_SECRET_ACCESS_KEY`   |             | Its secret                                                                           |
-| `BACKUP_EVERY_HOURS`     | 24          | Hours between [backups to S3](#backups-to-s3)                                        |
-| `BACKUP_KEEP_DAYS`       | 30          | Days a backup in S3 is kept, with the files it needs                                 |
-| `BACKUP_KEEP_MIGRATIONS` | 5           | How many copies of the database, made before migrations, are kept in `.tiny/backups` |
+| Variable                 | Default     | What it is                                                                                       |
+| ------------------------ | ----------- | ------------------------------------------------------------------------------------------------ |
+| `S3_ENDPOINT`            |             | The S3-compatible service's URL, such as `https://s3.eu-central-1.amazonaws.com`                 |
+| `S3_REGION`              | `us-east-1` | The bucket's region                                                                              |
+| `S3_BUCKET`              |             | The bucket                                                                                       |
+| `S3_PREFIX`              |             | The app's folder in the bucket, such as `portfolio`: each instance needs its own                 |
+| `S3_ACCESS_KEY_ID`       |             | The key that can read, write, list and delete in it                                              |
+| `S3_SECRET_ACCESS_KEY`   |             | Its secret                                                                                       |
+| `BACKUP_EVERY_HOURS`     | 24          | Hours between [backups to S3](#backups-to-s3)                                                    |
+| `BACKUP_KEEP_DAYS`       | 30          | Days a backup in S3 is kept, with the files it needs                                             |
+| `BACKUP_KEEP_MIGRATIONS` | 5           | How many copies of the database, made before migrations, are kept in `.tiny/backups`             |
+| `TINY_WAIT_ON_ERROR`     | `false`     | With `true`, an app that can't open its database [waits for a restore](#when-the-app-cant-start) |
 
-Numbers are whole, 1 or more. One that's empty counts as not set. With one that makes no sense, such as `BACKUP_KEEP_MIGRATIONS=0`, or only
-some of the bucket's, the app doesn't start, and the error names it.
+Numbers are whole, 1 or more. One that's empty counts as not set. With one that makes no sense, such as
+`BACKUP_KEEP_MIGRATIONS=0`, or only some of the bucket's, the app doesn't start, and the error names it.
 
 They're read from `process.env`, and in dev, or as the app is built, from the app's `.env` too, so they aren't declared
 in `src/env.ts`. `readSettings(environment)` gives them, from what `readEnvironment(root, { dotenv })` reads;

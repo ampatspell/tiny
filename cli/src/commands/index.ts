@@ -3,6 +3,7 @@ import { db } from './db.js';
 import { generate } from './generate/index.js';
 import { migrate } from './migrate.js';
 import { purge } from './purge.js';
+import { restore } from './restore.js';
 import { rollback } from './rollback.js';
 import { types } from './types.js';
 
@@ -92,6 +93,17 @@ export const commands: Record<string, Command | Group> = {
       'In production, the app does the same each BACKUP_EVERY_HOURS.',
     build: true,
     run: backup,
+  },
+  restore: {
+    hint: "replace the app's data with a backup from S3",
+    args: '[backup] [--from <prefix>] [--undo] [--yes]',
+    description:
+      'Downloads a backup, picked from a list, named, or with --yes the latest, checks it, and has the app swap it in\n' +
+      'when it next starts, within a day. In production, it asks whether to restart the app now (--yes does).\n' +
+      "--from <prefix>: from another instance's folder in the bucket, such as production's in development.\n" +
+      '--undo: put back what the last restore replaced, which is kept for a week.',
+    build: true,
+    run: restore,
   },
   purge: {
     hint: "delete the app's data (.tiny)",

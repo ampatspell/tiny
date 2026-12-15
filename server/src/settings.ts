@@ -74,6 +74,15 @@ const readS3 = (environment: Environment) => {
   };
 };
 
+/** Whether the variable `name` is `true`: not if it isn't set, or is empty. */
+const readFlag = (environment: Environment, name: string) => {
+  const value = environment[name]?.trim() || 'false';
+  if (value !== 'true' && value !== 'false') {
+    throw new Error(`[tiny] ${name} has to be "true" or "false", not "${value}"`);
+  }
+  return value === 'true';
+};
+
 /** The settings in `environment`. Throws, naming the variable, if one makes no sense. */
 export const readSettings = (environment: Environment) => {
   return {
@@ -85,6 +94,10 @@ export const readSettings = (environment: Environment) => {
     keepDays: readCount(environment, 'BACKUP_KEEP_DAYS', 30),
     /** How many of the database's copies made before migrations are kept: `BACKUP_KEEP_MIGRATIONS`. */
     keepMigrations: readCount(environment, 'BACKUP_KEEP_MIGRATIONS', 5),
+    /**
+     * Whether an app that can't open its database waits for `tiny restore`, instead of exiting: `TINY_WAIT_ON_ERROR`.
+     */
+    waitOnError: readFlag(environment, 'TINY_WAIT_ON_ERROR'),
   };
 };
 

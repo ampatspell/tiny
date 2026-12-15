@@ -53,7 +53,8 @@ Every call to `createTiny()` resolves to the same services, so server code outsi
 
 The database and files are kept in `.tiny/` in the working directory: the app's root in dev, wherever `node build`
 runs in production. Set the bucket's variables there, `S3_ENDPOINT` and the [others](../server/README.md#settings), and
-the app backs them up to S3 each day (see [Backups to S3](../server/README.md#backups-to-s3)). They're read from the
+the app backs them up to S3 each day, to restore with `npx tiny restore` (see [Backups to
+S3](../server/README.md#backups-to-s3)). They're read from the
 environment, so they aren't declared in `src/env.ts`.
 
 ### Request logging
@@ -87,6 +88,9 @@ seconds. The browsers connect again by themselves. Once the last request is done
 adapter-node's `sveltekit:shutdown`, so an app's own listener for that can't count on the database.
 
 The process then ends by itself, if nothing of the app's keeps it alive, such as a timer that isn't `unref()`ed.
+
+It shuts down the same way when [`tiny restore`](../cli/README.md#restore) asks it to restart, for a backup to be swapped
+in as it starts. Then it doesn't wait for such a timer for longer than 10 seconds.
 
 ### Health
 

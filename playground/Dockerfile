@@ -22,6 +22,8 @@ RUN npm run build && npm prune --omit=dev
 FROM node:${NODE_VERSION}-slim
 WORKDIR /app
 ENV NODE_ENV=production
+# An app that can't open its database stays up, so that `npx tiny restore` can be run in the container's terminal
+ENV TINY_WAIT_ON_ERROR=true
 
 # curl, which docker-compose.yml's healthcheck runs, and litecli, to look into the database: `npx tiny db` in the
 # container's terminal opens it on the app's database

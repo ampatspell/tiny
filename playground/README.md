@@ -27,7 +27,8 @@ starts: `ORIGIN`, its URL when served elsewhere, `SENTRY_DSN`, which it reports 
 args, if all three are set, in the shell or that `.env`.
 
 Its healthcheck asks `/_public/health`, so the release installed has to have that route: without it, the container is
-`unhealthy`, and Traefik doesn't route to it. It needs Docker Engine 25 and Docker Compose 2.24, or later.
+`unhealthy`, and Traefik doesn't route to it. An app that can't open its database is too, and waits for `npx tiny restore`
+in the container's terminal. It needs Docker Engine 25 and Docker Compose 2.24, or later.
 
 ## `npx tiny`
 

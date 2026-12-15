@@ -6,8 +6,9 @@ development and production (see [Moving data between instances](#moving-data-bet
 database.
 
 It's built into `@ampatspell/tiny-server` and set up with environment variables alone: no package to add, and nothing in
-`src/tiny`. Steps 1 and 2 of the [order of work](#order-of-work) are built; the rest doesn't exist yet, and its names
-are suggestions.
+`src/tiny`. All of the [order of work](#order-of-work) is built, none of it released yet. How it behaves is in the
+READMEs, of [server](../server/README.md#backups-to-s3) above all; this is why it's so. What's left to try is in
+[Notes for building](#notes-for-building).
 
 ## What gets backed up
 
@@ -77,8 +78,9 @@ Runs inside the app, as often as the [settings](#settings) say, and on demand wi
    can't be read, no files are deleted.
 
 Only one backup or restore may run at a time, `tiny backup` included: step 5 of one could delete files another has just
-uploaded, or is downloading. A lock in `.tiny` sees to that, renewed while a backup runs, so one left by a crash is soon
-ignored. What else a crash leaves, such as the local copy, is deleted as the app starts.
+uploaded, or is downloading. A lock in `.tiny` sees to that: SQLite's own, on an empty database, `backup.lock`, as the
+system drops it with the process that has it, so a crash leaves nothing locked. What else a crash leaves, such as the
+local copy, is deleted as the app starts.
 
 - **One that fails** is tried again an hour later, not at once, though it's still due. It goes to `onError` when backups
   start failing, not each time, and the log says when they work again.
@@ -394,7 +396,7 @@ restore needs the volume not to be in use, nor to exist.
 
 ## Order of work
 
-Each is a release of its own, with its changeset and its part of the READMEs:
+Each was to be a release of its own, with its changeset and its part of the READMEs. All six are built:
 
 1. What the rest relies on: the app ends its event streams and closes the database as it shuts down, `/_public/health`,
    and [the compose file](#the-compose-file), whole, with `curl` in the `Dockerfile`. Deploys are better for it already,
@@ -407,9 +409,9 @@ Each is a release of its own, with its changeset and its part of the READMEs:
    `TINY_WAIT_ON_ERROR` in the template's `Dockerfile`), and `--undo`.
 6. Moving between instances: `--from`, and the counts before confirming.
 
-Backups aren't done until these have worked, thumbnails included: restoring onto an empty server, restoring when the app
-can't start, undoing a restore, and moving a site from development to production and back. Then tick off "Direct backup
-support to s3-compat targets" in `TODO.md`.
+These have worked, thumbnails included, with a production build (`node build`, started again by a script as Docker
+would) and a local S3 test server: restoring onto an empty server, restoring when the app can't start, undoing a
+restore, and moving a site from development to production and back.
 
 `cli/templates/docker` only reaches apps that run `tiny generate docker` after the release, and never the playground.
 
@@ -421,7 +423,7 @@ comments and the `playground` service's name:
 - [x] With step 1, `docker-compose.yml`: as [the compose file](#the-compose-file), `env_file`, the short `args`,
       `stop_grace_period`, `healthcheck` and `logging` included.
 - [x] With step 1, `Dockerfile`: `curl`, installed along with `litecli`.
-- [ ] With step 5, `Dockerfile`: `ENV TINY_WAIT_ON_ERROR=true`.
+- [x] With step 5, `Dockerfile`: `ENV TINY_WAIT_ON_ERROR=true`.
 
 The playground installs tiny from npm, so step 1's are deployed once the release with `/_public/health` is out and its
 `package.json` has it: before that the healthcheck fails, and the site isn't routed to. After the deploy, `docker ps`
@@ -457,5 +459,7 @@ What reading and trying the code showed, by step:
 - **Testing a build without the playground's data:** `.tiny` is in the working directory, so after
   `npm run build -w playground`, run `node <repo>/playground/build` in an empty folder, with `PORT` and `ORIGIN` set.
   For dev, copy `playground` without its `.tiny` and link the repo's `node_modules` into the copy.
-- **Not tried yet:** the Docker image and its healthcheck, as Docker wasn't running when step 1 was built: only the
-  compose files were checked, with `docker compose config`.
+- **Testing with S3:** [s3rver](https://github.com/jamhall/s3rver), from npm, runs a bucket locally, but doesn't check
+  signatures. Those were checked against the examples in AWS's documentation of Signature Version 4.
+- **Not tried yet:** a real S3 service, and the Docker image, its healthcheck and `tiny restore` in its terminal, as
+  Docker wasn't running: only the compose files were checked, with `docker compose config`.

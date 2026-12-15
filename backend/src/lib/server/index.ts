@@ -4,6 +4,7 @@ import { getRequestEvent } from '$app/server';
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import {
   createTinyServer,
+  onRestartRequest,
   paint,
   readEnvironment,
   readSettings,
@@ -27,6 +28,7 @@ import { thumbnails } from 'virtual:tiny/thumbnails';
 import { roles } from '../auth/roles';
 import { onError, report } from '../_report';
 import { createRequestLog } from './_requests';
+import { SIGNALS, waitUntilOpen } from './_wait';
 // `Tiny.Register`, which the app's `src/tiny/tiny.d.ts` fills in
 import type {} from '../index';
 
@@ -238,15 +240,16 @@ const logBackups = ({ s3, everyHours }: Settings) => {
   }
 };
 
-/** What asks the app to shut down: Docker stopping its container, and Ctrl+C. */
-const SIGNALS = ['SIGTERM', 'SIGINT'] as const;
+/** How long the app's own has to end, once the database is closed, when it restarts for `tiny restore`. */
+const EXIT_AFTER_MS = 10 * 1000;
 
 /**
  * Stops `server` once the app is asked to shut down, and closes it once adapter-node has handled the last request. It
  * waits for every connection to close first, which open event streams would hold up until its `SHUTDOWN_TIMEOUT`. Not in
- * dev, where Vite ends the process, and this runs again in the same one as modules reload.
+ * dev, where Vite ends the process, and this runs again in the same one as modules reload. Also shuts
+ * the app down once `tiny restore` asks for that.
  */
-const closeOnShutdown = (server: Pick<TinyServer, 'stop' | 'close'>) => {
+const closeOnShutdown = (directory: string, server: Pick<TinyServer, 'stop' | 'close'>) => {
   if (dev) {
     return;
   }
@@ -260,11 +263,27 @@ const closeOnShutdown = (server: Pick<TinyServer, 'stop' | 'close'>) => {
       }
     });
   }
+  let isRestarting = false;
   // adapter-node's own event
   process.once('sveltekit:shutdown', () => {
-    server.close().catch((error: unknown) => {
-      report({ message: 'Closing the database failed', error });
-    });
+    server
+      .close()
+      .catch((error: unknown) => {
+        report({ message: 'Closing the database failed', error });
+      })
+      .finally(() => {
+        if (isRestarting) {
+          // The process ends by itself, unless something of the app's keeps it alive. Docker, which would kill it then,
+          // hasn't asked for this
+          setTimeout(() => process.exit(0), EXIT_AFTER_MS).unref();
+        }
+      });
+  });
+  // `tiny restore` has a backup ready, which is swapped in as the app starts: what runs the app starts it again
+  onRestartRequest(directory, () => {
+    console.log('[tiny] Shutting down, for `tiny restore` to swap its data in at the next start');
+    isRestarting = true;
+    process.kill(process.pid, 'SIGTERM');
   });
 };
 
@@ -278,24 +297,31 @@ const open = async (): Promise<Tiny> => {
   // In dev, `tiny backup` makes them
   const hasSchedule = !dev && !building;
   // The app's tables are registered from its own migrations' types (`tiny types`)
-  const server = await createTinyServer<TinyDB, Tiny.Role, Tiny.Events>({
-    directory,
-    migrations,
-    // From the environment, `BACKUP_KEEP_MIGRATIONS`
-    keepBackups: settings.keepMigrations,
-    // `S3_…`, `BACKUP_EVERY_HOURS` and `BACKUP_KEEP_DAYS`
-    backups: hasSchedule ? settings : undefined,
-    // From `src/tiny/thumbnails.ts`
-    thumbnails,
-    // From `src/tiny/roles.ts`, the default ones included
-    roles,
-    // From `tiny({ logging })` in the app's Vite config
-    logging,
-    // From `src/tiny/errors.ts`
-    onError,
-  });
+  const openServer = () => {
+    return createTinyServer<TinyDB, Tiny.Role, Tiny.Events>({
+      directory,
+      migrations,
+      // From the environment, `BACKUP_KEEP_MIGRATIONS`
+      keepBackups: settings.keepMigrations,
+      // `S3_…`, `BACKUP_EVERY_HOURS` and `BACKUP_KEEP_DAYS`
+      backups: hasSchedule ? settings : undefined,
+      // From `src/tiny/thumbnails.ts`
+      thumbnails,
+      // From `src/tiny/roles.ts`, the default ones included
+      roles,
+      // From `tiny({ logging })` in the app's Vite config
+      logging,
+      // From `src/tiny/errors.ts`
+      onError,
+      // What `tiny restore` has ready is swapped in here, but not as the app is built
+      restores: !building,
+    });
+  };
+  // In dev, and as it's built, whoever runs it sees the error
+  const isWaiting = settings.waitOnError && !dev && !building;
+  const server = await (isWaiting ? waitUntilOpen(directory, openServer) : openServer());
 
-  closeOnShutdown(server);
+  closeOnShutdown(directory, server);
   logIntro(performance.now() - started, directory);
   if (hasSchedule) {
     logBackups(settings);

@@ -6,12 +6,11 @@ import { createReport, type OnError } from './errors.js';
 import { createEvents, type EventsMap } from './events/index.js';
 import { createFiles, type FileThumbnails, type FilesService } from './files/index.js';
 import { resolveLogging, type LoggingOption } from './log.js';
-import { removeUpload } from './s3/backup.js';
 import { createBackupFolder } from './s3/folder.js';
-import { LockedError, withLock } from './s3/lock.js';
+import { swapRestored, tidyRestores } from './s3/restore.js';
 import { scheduleBackups } from './s3/schedule.js';
 import type { Settings } from './settings.js';
-import { repeat } from './utils.js';
+import { repeat, run } from './utils.js';
 import { createUsers } from './users/index.js';
 
 export {
@@ -77,9 +76,21 @@ export {
   type BackupFolder,
 } from './s3/folder.js';
 export { LockedError } from './s3/lock.js';
+export {
+  isRestartRequested,
+  onRestartRequest,
+  prepareRestore,
+  readCounts,
+  readReplaced,
+  requestRestart,
+  requestUndo,
+  type DataCounts,
+  type PrepareRestoreOptions,
+} from './s3/restore.js';
 export { describeBackup } from './s3/schedule.js';
 export {
   readEnvironment,
+  readPrefix,
   readSettings,
   type Environment,
   type ReadEnvironmentOptions,
@@ -125,6 +136,11 @@ export type TinyServerOptions = {
   log?: (message: string) => void;
   /** All roles a user can have: `defaultRoles` and the app's own. @default defaultRoles */
   roles?: readonly string[];
+  /**
+   * Puts what `tiny restore` has ready in place before the database is opened, and deletes what backups and restores
+   * leave behind. @default false
+   */
+  restores?: boolean;
   /**
    * Logs the database's queries, the files' operations and the events sent as they happen: `true` for all, or
    * `{ database, files, events }` for some. @default false
@@ -180,16 +196,12 @@ const updateThumbnails = async (files: FilesService, report: Report, signal: Abo
   }
 };
 
-/** Deletes what a backup cut short by a crash left in `directory`, unless one is running. */
-const removeLeftovers = async (directory: string, report: Report) => {
-  try {
-    await withLock(directory, async () => removeUpload(directory));
-  } catch (error) {
-    if (!(error instanceof LockedError)) {
-      report({ message: 'Deleting what a backup left failed', error });
-    }
-  }
-};
+/**
+ * The directories whose database this process has open. Not in this module's own state: in dev, a reload makes another
+ * of it, while what the one before opened lives on.
+ */
+const opened = ((globalThis as Record<symbol, unknown>)[Symbol.for('@ampatspell/tiny-server/opened')] ??=
+  new Set()) as Set<string>;
 
 /**
  * Opens the database in `directory` (creating it if needed) and runs all pending migrations.
@@ -198,10 +210,42 @@ const removeLeftovers = async (directory: string, report: Report) => {
 export const createTinyServer = async <T extends DB = DB, R extends string = string, E extends object = EventsMap>(
   options: TinyServerOptions,
 ) => {
+  const { directory, migrations } = options;
   const logging = resolveLogging(options.logging);
   const report = createReport(options.onError);
+  if (options.restores) {
+    await swapRestored({ directory, migrations, isOpen: opened.has(directory), report });
+  }
   const database = await openDatabase<T>({ ...options, logging: logging.database });
-  const files = createFiles(database, { ...options, logging: logging.files });
+  opened.add(directory);
+
+  const createServices = () => {
+    const files = createFiles(database, { ...options, logging: logging.files });
+    // `R` names `options.roles`
+    const users = createUsers<T, R>(database, {
+      roles: options.roles as readonly R[] | undefined,
+      onError: options.onError,
+    });
+    const events = createEvents<E, R>(users, { logging: logging.events });
+    return { files, users, events, auth: createAuth(users, options) };
+  };
+
+  const closeDatabase = async () => {
+    await database.close();
+    opened.delete(directory);
+  };
+
+  const services = await run(async () => {
+    try {
+      return createServices();
+    } catch (error) {
+      // So that it can be opened again, such as once a backup is restored
+      await closeDatabase();
+      throw error;
+    }
+  });
+  const { files, users, events, auth } = services;
+
   const stopping = new AbortController();
   /** The background jobs running now: the database is closed once they're done. */
   const jobs = new Set<Promise<void>>();
@@ -217,22 +261,20 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
       jobs.delete(running);
     }
   };
+  const tidy = async () => {
+    await tidyFiles(files, report);
+    if (options.restores) {
+      await tidyRestores(directory, report);
+    }
+  };
   // Now and an hour after each run ends: starting up doesn't wait for it, and a failure is only reported
-  repeat(() => runJob(() => tidyFiles(files, report)), TIDY_EVERY_MINUTES);
+  repeat(() => runJob(tidy), TIDY_EVERY_MINUTES);
   // Once, as the thumbnails only change with the app: starting up doesn't wait for it either
   void runJob(() => updateThumbnails(files, report, stopping.signal));
-  // `R` names `options.roles`
-  const users = createUsers<T, R>(database, {
-    roles: options.roles as readonly R[] | undefined,
-    onError: options.onError,
-  });
-  const events = createEvents<E, R>(users, { logging: logging.events });
-
-  await removeLeftovers(options.directory, report);
   if (options.backups?.s3) {
     const { s3, everyHours, keepDays } = options.backups;
     scheduleBackups({
-      directory: options.directory,
+      directory,
       folder: createBackupFolder(s3),
       keepDays,
       everyHours,
@@ -251,7 +293,7 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
   const close = async () => {
     stop();
     await Promise.all(jobs);
-    await database.close();
+    await closeDatabase();
   };
 
   return {
@@ -262,7 +304,7 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
     /** Adds, finds, changes and authenticates users. */
     users,
     /** Signs users up, in and out, as JWTs. */
-    auth: createAuth(users, options),
+    auth,
     /** Pushes events to the browsers connected to this process, as Server-Sent Events. */
     events,
     /**

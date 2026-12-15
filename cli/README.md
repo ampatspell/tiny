@@ -43,6 +43,7 @@ In this repository, run it in the playground with `npm run tiny -w playground`.
 | `types`                      | Generate the app's tables' types into `src/tiny/database.ts`     |
 | `db`                         | Open the database in litecli, or sqlite3                         |
 | `backup [--yes]`             | Back the app's data up to S3                                     |
+| `restore [backup]`           | Replace the app's data with a backup from S3                     |
 | `purge [--yes]`              | Delete the app's data (`.tiny/`)                                 |
 
 ### generate
@@ -105,6 +106,11 @@ A healthcheck asks [`/_public/health`](../backend/README.md#health) whether the 
 `Dockerfile` installs, so update the two files together, and tiny to a release that has that route first: without
 either, a proxy that only routes to healthy containers, such as Traefik, doesn't route to the app. While the app starts,
 for up to 5 minutes, it's checked each second. The container's log is kept to 3 files of 10 MB.
+
+The `Dockerfile` sets `TINY_WAIT_ON_ERROR`, so an app that can't open its database keeps its container up, for
+`npx tiny restore` to be run in its terminal (see [When the app can't
+start](../server/README.md#when-the-app-cant-start)). Only one container may use the volume at a time, deploys included,
+which is how Compose does it.
 
 It needs Docker Engine 25 and Docker Compose 2.24, or later.
 
@@ -232,11 +238,33 @@ does the same on a schedule; this is for dev, or for making one now, such as bef
 
 If the folder has another instance's backups, it asks first (or takes `--yes`): this data becomes the latest there.
 
+### restore
+
+Replaces the app's data with a backup from its folder in the bucket (see
+[Restoring](../server/README.md#restoring)). It lists the backups, says how many users and files the current data and the
+one you pick have, and asks before it goes on. It downloads the backup beside the current data and checks it; the app
+swaps it in as it next starts, within a day. In a production build it asks whether to restart the app now. In dev,
+restart the dev server.
+
+```sh
+npx tiny restore                      # pick a backup
+npx tiny restore 20261215030000123    # this one
+npx tiny restore --from portfolio     # from another instance's folder, such as production's
+npx tiny restore --undo               # put back what the last restore replaced
+```
+
+With `--yes` it asks nothing: it takes the latest backup, if none is named, and restarts a production app.
+
+`--from` takes the other instance's `S3_PREFIX`, in the same bucket, and needs a key that can read it: see
+[Moving data between instances](../server/README.md#moving-data-between-instances).
+
+What a restore replaces is kept for a week, or until the next one. `--undo` swaps it back, and can itself be undone.
+
 ### In a production build
 
 Where the app has its `build` and `.tiny` but not its source (`src` and a Vite config), as in the Docker image, `tiny`
-offers only the commands that don't load the app through Vite: `db` and `backup`, for the `.tiny` in the working
-directory.
+offers only the commands that don't load the app through Vite: `db`, `backup` and `restore`, for the `.tiny` in the
+working directory.
 
 ### purge
 
