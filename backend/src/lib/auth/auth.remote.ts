@@ -3,7 +3,8 @@ import { command, getRequestEvent, query } from '$app/server';
 import * as v from 'valibot';
 import { AUTH_COOKIE as COOKIE, EmailTakenError, getAuth, getEvents, type Session, type User } from '../server';
 import { ErrorCode } from '#lib/errors.js';
-import { hooks, report } from '../server/_server';
+import { report } from '../_report';
+import { hooks } from '../server/_server';
 
 /** An email and password to sign in or up with: neither empty, else a 400. */
 const CredentialsSchema = v.object({

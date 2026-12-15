@@ -2,7 +2,7 @@ import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
 import { assertRole, emails, renderEmail, sendEmail } from '#lib/server/index.js';
-import { report } from '#lib/server/_server.js';
+import { report } from '#lib/_report.js';
 import { ErrorCode } from '#lib/errors.js';
 import type { EmailDefinition } from '#lib/emails.js';
 

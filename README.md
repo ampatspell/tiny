@@ -76,6 +76,7 @@ In production with adapter-node, set `ORIGIN`, or SvelteKit rejects remote funct
 | [cli/](cli/README.md)               | `@ampatspell/tiny-cli`    | The `tiny` command (the `tiny` bin of `@ampatspell/tiny`)                     |
 | [server/](server/README.md)         | `@ampatspell/tiny-server` | Server-side core: database, migrations, users, auth, files                    |
 | [resend/](resend/README.md)         | `@ampatspell/tiny-resend` | Sends the app's emails with Resend: a `deliverEmail` for `src/tiny/server.ts` |
+| [sentry/](sentry/README.md)         | `@ampatspell/tiny-sentry` | Reports the app's errors to Sentry or rustrak: an `onError` for each side     |
 | [playground/](playground/README.md) | `playground`              | A sample app with the backend embedded, for working on tiny                   |
 
 How they depend on each other:
@@ -85,6 +86,7 @@ playground → @ampatspell/tiny → @ampatspell/tiny-vite    (re-exported as @am
                               → @ampatspell/tiny-cli     (the `tiny` bin) → @ampatspell/tiny-server
                               → @ampatspell/tiny-server
            → @ampatspell/tiny-resend                       (imported by src/tiny/server.ts)
+           → @ampatspell/tiny-sentry                       (imported by src/tiny/errors.ts)
 ```
 
 ## Development

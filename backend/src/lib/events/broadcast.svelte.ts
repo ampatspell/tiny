@@ -1,6 +1,6 @@
 import { browser } from '$app/env';
 import { getCurrentUser } from '#lib/auth/auth.remote.js';
-import { report } from '#lib/client/_client.js';
+import { report } from '#lib/_report.js';
 import { createListeners } from '#lib/utils/listeners.js';
 
 /** A message to or from the app's other tabs: its type, and what goes with it. */

@@ -1,6 +1,5 @@
 // Throws if imported on the client
 import '$app/server';
-import { createReport, type CaughtError, type OnError } from '@ampatspell/tiny-server';
 import type { RequestEvent } from '@sveltejs/kit';
 import { server as module } from 'virtual:tiny/server';
 import type { OutgoingEmail } from './emails';
@@ -35,16 +34,7 @@ export type DeliverEmail = (email: OutgoingEmail) => void | Promise<void>;
 type Hooks = {
   onSignedUp?: OnSignedUp;
   deliverEmail?: DeliverEmail;
-  onError?: OnError;
 };
 
 /** The hooks the app's `src/tiny/server.ts` exports: read when called, as that file imports the backend too. */
 export const hooks = module as Hooks;
-
-/** The app's `onError`, read when called: for the server's services, which are made before it may be there. */
-export const onError = (caught: CaughtError) => {
-  return hooks.onError?.(caught);
-};
-
-/** Logs an error the backend caught, then gives it to the app's `onError`. */
-export const report = createReport(onError);

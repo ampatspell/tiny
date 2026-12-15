@@ -1,4 +1,4 @@
-import { report } from '#lib/client/_client.js';
+import { report } from '#lib/_report.js';
 
 /** Listeners by type: each called with what is emitted for its type. Not reactive state, so plain `Map` and `Set`. */
 export const createListeners = <T>() => {

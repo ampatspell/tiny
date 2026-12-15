@@ -21,6 +21,7 @@
   "dependencies": {
     "@ampatspell/tiny": "^0.37.0",
     "@ampatspell/tiny-resend": "^0.37.0",
+    "@ampatspell/tiny-sentry": "^0.37.0",
     "valibot": "^1.6.0"
   },
   "devDependencies": {

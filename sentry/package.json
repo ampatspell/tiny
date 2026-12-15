@@ -1,0 +1,32 @@
+{
+  "name": "@ampatspell/tiny-sentry",
+  "version": "0.37.0",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/server.d.ts",
+      "browser": "./dist/client.js",
+      "default": "./dist/server.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "watch": "tsc -p tsconfig.json --watch --preserveWatchOutput",
+    "format": "prettier --write . --ignore-path ../.gitignore --ignore-path ../.prettierignore",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "flc": "npm run format && npm run check && npm run lint",
+    "cloc": "cloc --vcs=git --not-match-f='package-lock\\.json' ."
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^6.0.3"
+  },
+  "dependencies": {
+    "@sentry/browser": "^11.27.0",
+    "@sentry/node": "^11.27.0"
+  }
+}

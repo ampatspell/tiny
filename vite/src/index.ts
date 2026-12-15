@@ -68,7 +68,7 @@ export const tiny = (userOptions: TinyOptions = {}): PluginOption[] => {
         this.error(SERVER_ONLY_MESSAGE);
       }
       // Only the bare file; `?svelte&type=style` etc. are handled by vite-plugin-svelte.
-      return loadVirtualModule(id, options, this.environment.config.consumer) ?? getVirtualFile(id);
+      return loadVirtualModule(id, options) ?? getVirtualFile(id);
     },
 
     transform(code, id) {

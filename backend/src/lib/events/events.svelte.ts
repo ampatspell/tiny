@@ -3,7 +3,7 @@ import { browser } from '$app/env';
 import { refreshAll } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { getCurrentUser, type CurrentUser } from '#lib/auth/auth.remote.js';
-import { report } from '#lib/client/_client.js';
+import { report } from '#lib/_report.js';
 import { options, type OptionsInput } from '#lib/utils/options.svelte.js';
 import { useBroadcastChannel } from './broadcast.svelte';
 import { createListeners } from '#lib/utils/listeners.js';

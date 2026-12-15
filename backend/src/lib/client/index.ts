@@ -1,17 +1,17 @@
 import type { HandleClientError } from '@sveltejs/kit/hooks';
-import { report } from './_client';
+import { report } from '../_report';
 
 /**
- * An error tiny caught and logged, and the app's `onError`, exported from `src/tiny/client.ts`, which is given each one
- * in the browser: to report it, such as to Sentry.
+ * An error tiny caught and logged, and the app's `onError`, exported from `src/tiny/errors.ts`, which is given each one,
+ * in the browser too: to report it, such as to Sentry.
  */
 export type { CaughtError, OnError } from '@ampatspell/tiny-server/errors';
 
 /**
  * Logs an error the app's browser code caught and carries on from, then gives it to the app's `onError`, from
- * `src/tiny/client.ts`: `captureError({ message, error, context })`.
+ * `src/tiny/errors.ts`: `captureError({ message, error, context })`.
  */
-export { report as captureError } from './_client';
+export { report as captureError } from '../_report';
 
 /**
  * The backend's client error hook: logs unknown errors with the page they failed to load, and gives them to the app's

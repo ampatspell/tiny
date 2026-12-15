@@ -43,7 +43,7 @@ export const serverHooksFile = (root: string) => {
   );
 };
 
-/** No client hooks of the app's own: ones that report the browser's errors to the app's `onError`. */
+/** No client hooks of the app's own: ones that report the browser's errors to the app's `onError`, from `errors.ts`. */
 export const clientHooksFile = (root: string) => {
   return hooksFile(
     root,

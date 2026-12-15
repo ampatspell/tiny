@@ -101,12 +101,12 @@ declare module 'virtual:tiny/server' {
   export const server: Record<string, unknown>;
 }
 
-declare module 'virtual:tiny/client' {
+declare module 'virtual:tiny/errors' {
   /**
-   * The app's `<dir>/client.ts`, all its exports, or none. In the browser only: on the server, none. Typed by the
+   * The app's `<dir>/errors.ts`, all its exports, or none: on the server and in the browser both. Typed by the
    * backend.
    */
-  export const client: Record<string, unknown>;
+  export const errors: Record<string, unknown>;
 }
 
 declare module 'virtual:tiny/logging' {

@@ -7,13 +7,14 @@
     "server",
     "cli",
     "resend",
+    "sentry",
     "backend",
     "playground"
   ],
   "scripts": {
-    "build:libs": "npm run build -w @ampatspell/tiny-vite && npm run build -w @ampatspell/tiny-server && npm run build -w @ampatspell/tiny-cli && npm run build -w @ampatspell/tiny-resend && npm run build -w @ampatspell/tiny",
+    "build:libs": "npm run build -w @ampatspell/tiny-vite && npm run build -w @ampatspell/tiny-server && npm run build -w @ampatspell/tiny-cli && npm run build -w @ampatspell/tiny-resend && npm run build -w @ampatspell/tiny-sentry && npm run build -w @ampatspell/tiny",
     "build": "npm run build:libs && npm run build -w playground",
-    "dev": "npm run build -w @ampatspell/tiny-vite && npm run build -w @ampatspell/tiny-server && npm run build -w @ampatspell/tiny-cli && npm run build -w @ampatspell/tiny-resend && npm run build:dev -w @ampatspell/tiny && concurrently -k -n vite,server,cli,resend,backend,playground -c blue,cyan,yellow,red,magenta,green \"npm run watch -w @ampatspell/tiny-vite\" \"npm run watch -w @ampatspell/tiny-server\" \"npm run watch -w @ampatspell/tiny-cli\" \"npm run watch -w @ampatspell/tiny-resend\" \"npm run watch -w @ampatspell/tiny\" \"npm run dev -w playground\"",
+    "dev": "npm run build -w @ampatspell/tiny-vite && npm run build -w @ampatspell/tiny-server && npm run build -w @ampatspell/tiny-cli && npm run build -w @ampatspell/tiny-resend && npm run build -w @ampatspell/tiny-sentry && npm run build:dev -w @ampatspell/tiny && concurrently -k -n vite,server,cli,resend,sentry,backend,playground -c blue,cyan,yellow,red,gray,magenta,green \"npm run watch -w @ampatspell/tiny-vite\" \"npm run watch -w @ampatspell/tiny-server\" \"npm run watch -w @ampatspell/tiny-cli\" \"npm run watch -w @ampatspell/tiny-resend\" \"npm run watch -w @ampatspell/tiny-sentry\" \"npm run watch -w @ampatspell/tiny\" \"npm run dev -w playground\"",
     "dev:backend": "npm run build -w @ampatspell/tiny-vite && npm run dev -w @ampatspell/tiny",
     "check": "npm run build:libs && npm run check --workspaces",
     "format": "prettier --write .",

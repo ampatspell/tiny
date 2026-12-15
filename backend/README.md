@@ -45,7 +45,7 @@ export const handleError = tiny.handleError;
 
 - `handle` puts the `database`, `files`, `users`, `auth` and `events` services on `event.locals`.
 - `handleError` logs unknown errors, and remote functions' invalid arguments, with the request that failed, and gives
-  them to the app's [`onError`](#hooks-1). It doesn't log `error()`s or 404s, and leaves the client
+  them to the app's [`onError`](#errors-module). It doesn't log `error()`s or 404s, and leaves the client
   SvelteKit's defaults.
 
 Every call to `createTiny()` resolves to the same services, so server code outside a request can use
@@ -411,32 +411,13 @@ await server.api.fetch(…);
 
 The backend calls the hooks `src/tiny/server.ts` exports, by name, as SvelteKit calls `hooks.server.ts`'s:
 
-| Export         | Type           | When                                                                              |
-| -------------- | -------------- | --------------------------------------------------------------------------------- |
-| `onSignedUp`   | `OnSignedUp`   | A user has signed up themselves, and is signed in; given `{ user, event }`        |
-| `deliverEmail` | `DeliverEmail` | `sendEmail()` has rendered an email; given `{ to, subject, html, text }`          |
-| `onError`      | `OnError`      | The server has caught an error and logged it; given `{ message, error, context }` |
+| Export         | Type           | When                                                                       |
+| -------------- | -------------- | -------------------------------------------------------------------------- |
+| `onSignedUp`   | `OnSignedUp`   | A user has signed up themselves, and is signed in; given `{ user, event }` |
+| `deliverEmail` | `DeliverEmail` | `sendEmail()` has rendered an email; given `{ to, subject, html, text }`   |
 
 Signing up waits for `onSignedUp`. If it throws, the error is logged and the user is signed up anyway. Users an admin
 adds don't call it.
-
-`onError` is given the errors the server catches and carries on from, once they're logged, to report them, such as to
-Sentry: a request's unknown error, or a remote function's invalid arguments (`handleError`), an `onSignedUp` that
-threw, a test email that couldn't be sent, and the files and users services' own, such as a thumbnail that couldn't be
-made, or deleting unused files failing in the background. `message` is what failed, as logged; `context` what it failed
-for, such as `{ request }` or `{ fileId }`. Nothing waits for it, and if it throws or rejects, that is only logged.
-
-The app's server code reports the errors it catches the same way, with `captureError` from `@ampatspell/tiny/server`:
-
-```ts
-import { captureError } from '@ampatspell/tiny/server';
-
-try {
-  await fetchBackground();
-} catch (error) {
-  captureError({ message: "Couldn't load the background", error, context: { url } });
-}
-```
 
 The backend loads `server.ts`, and `server.ts` imports the backend: it uses what it imports from
 `@ampatspell/tiny/server` inside its functions, never at its top level, where it may not be there yet.
@@ -453,28 +434,49 @@ export const onSignedUp: OnSignedUp = async ({ user, event }) => {
 };
 ```
 
-### Client module
+### Errors module
 
-`src/tiny/client.ts` is the browser's counterpart of `server.ts`: the backend loads it in the browser only, never during
-server-side rendering, so it can set up a browser SDK at its top level. It exports one hook:
+`src/tiny/errors.ts` is what the app reports the errors it catches with. The backend loads it on the server and in the
+browser both, so it may not hold secrets, and calls the hook it exports:
 
-| Export    | Type      | When                                                                               |
-| --------- | --------- | ---------------------------------------------------------------------------------- |
-| `onError` | `OnError` | The browser has caught an error and logged it; given `{ message, error, context }` |
+| Export    | Type      | When                                                                     |
+| --------- | --------- | ------------------------------------------------------------------------ |
+| `onError` | `OnError` | An error has been caught and logged; given `{ message, error, context }` |
 
-It is given the errors caught in the browser: a page's unknown error, from `handleError` in `@ampatspell/tiny/client`,
-and the events' own, such as a listener that threw. It is the same `OnError` as `server.ts`'s, from
-`@ampatspell/tiny/client`; nothing waits for it, and if it throws or rejects, that is only logged. The app's browser
-code reports the errors it catches to it with `captureError` from `@ampatspell/tiny/client`, as server code does with
-`@ampatspell/tiny/server`'s.
+It is given the errors tiny catches and carries on from, once they're logged, to report them, such as to Sentry:
+
+- on the server, a request's unknown error, or a remote function's invalid arguments (`handleError` from
+  `createTiny()`), an `onSignedUp` that threw, a test email that couldn't be sent, and the files and users services'
+  own, such as a thumbnail that couldn't be made, or deleting unused files failing in the background;
+- in the browser, a page's unknown error (`handleError` from `@ampatspell/tiny/client`), and the events' own, such as a
+  listener that threw.
+
+`message` is what failed, as logged; `context` what it failed for, such as `{ request }` or `{ fileId }`. Nothing waits
+for it, and if it throws or rejects, that is only logged.
+
+`reportToSentry({ dsn })`, from its own package, [`@ampatspell/tiny-sentry`](../sentry/README.md), is an `onError`
+that reports to Sentry, or rustrak, with Sentry's Node SDK on the server and its browser SDK in the browser;
+`undefined` without a `dsn`. It doesn't import the backend, so it can be called at `errors.ts`'s top level.
 
 ```ts
-// src/tiny/client.ts
-import type { OnError } from '@ampatspell/tiny/client';
+// src/tiny/errors.ts
+import { SENTRY_DSN } from '$app/env/public';
+import { reportToSentry } from '@ampatspell/tiny-sentry';
 
-export const onError: OnError = ({ message, error, context }) => {
-  tracker.capture(error, { message, tags: context });
-};
+export const onError = reportToSentry({ dsn: SENTRY_DSN });
+```
+
+The app's own code reports the errors it catches the same way, with `captureError`, from `@ampatspell/tiny/server` on
+the server and `@ampatspell/tiny/client` in the browser:
+
+```ts
+import { captureError } from '@ampatspell/tiny/server';
+
+try {
+  await fetchBackground();
+} catch (error) {
+  captureError({ message: "Couldn't load the background", error, context: { url } });
+}
 ```
 
 An app without `src/hooks.client.ts` gets one from the plugin. An app with its own exports the backend's
@@ -485,8 +487,8 @@ An app without `src/hooks.client.ts` gets one from the plugin. An app with its o
 export { handleError } from '@ampatspell/tiny/client';
 ```
 
-`handleError` logs unknown errors with the page that failed to load, and gives them to `onError`. It doesn't log
-`error()`s or 404s, and leaves the page SvelteKit's defaults.
+The client `handleError` logs unknown errors with the page that failed to load, and gives them to `onError`. It doesn't
+log `error()`s or 404s, and leaves the page SvelteKit's defaults.
 
 ### Events
 
