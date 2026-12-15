@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@ampatspell/tiny": "*",
+    "@ampatspell/tiny-resend": "*",
     "valibot": "^1.6.0"
   },
   "devDependencies": {

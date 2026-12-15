@@ -69,13 +69,14 @@ In production with adapter-node, set `ORIGIN`, or SvelteKit rejects remote funct
 
 ## Workspaces
 
-| Folder                              | Package                   | What it is                                                                            |
-| ----------------------------------- | ------------------------- | ------------------------------------------------------------------------------------- |
-| [backend/](backend/README.md)       | `@ampatspell/tiny`        | The admin UI: a runnable SvelteKit app and a library; the one package an app installs |
-| [vite/](vite/README.md)             | `@ampatspell/tiny-vite`   | The Vite plugin that embeds the backend into an app (`@ampatspell/tiny/vite`)         |
-| [cli/](cli/README.md)               | `@ampatspell/tiny-cli`    | The `tiny` command (the `tiny` bin of `@ampatspell/tiny`)                             |
-| [server/](server/README.md)         | `@ampatspell/tiny-server` | Server-side core: database, migrations, users, auth, files                            |
-| [playground/](playground/README.md) | `playground`              | A sample app with the backend embedded, for working on tiny                           |
+| Folder                              | Package                   | What it is                                                                    |
+| ----------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
+| [backend/](backend/README.md)       | `@ampatspell/tiny`        | The admin UI: a runnable SvelteKit app and a library, which an app installs   |
+| [vite/](vite/README.md)             | `@ampatspell/tiny-vite`   | The Vite plugin that embeds the backend into an app (`@ampatspell/tiny/vite`) |
+| [cli/](cli/README.md)               | `@ampatspell/tiny-cli`    | The `tiny` command (the `tiny` bin of `@ampatspell/tiny`)                     |
+| [server/](server/README.md)         | `@ampatspell/tiny-server` | Server-side core: database, migrations, users, auth, files                    |
+| [resend/](resend/README.md)         | `@ampatspell/tiny-resend` | Sends the app's emails with Resend: a `deliverEmail` for `src/tiny/server.ts` |
+| [playground/](playground/README.md) | `playground`              | A sample app with the backend embedded, for working on tiny                   |
 
 How they depend on each other:
 
@@ -83,6 +84,7 @@ How they depend on each other:
 playground → @ampatspell/tiny → @ampatspell/tiny-vite    (re-exported as @ampatspell/tiny/vite)
                               → @ampatspell/tiny-cli     (the `tiny` bin) → @ampatspell/tiny-server
                               → @ampatspell/tiny-server
+           → @ampatspell/tiny-resend                       (imported by src/tiny/server.ts)
 ```
 
 ## Development
@@ -112,7 +114,7 @@ Run from the repository root:
 
 ## Releases
 
-Releases use [Changesets](https://github.com/changesets/changesets). The four packages (`@ampatspell/tiny` and `@ampatspell/tiny-*`)
+Releases use [Changesets](https://github.com/changesets/changesets). The five packages (`@ampatspell/tiny` and `@ampatspell/tiny-*`)
 always share one version; the playground is never published.
 
 1. With a change, run `npm run changeset`, pick patch, minor or major and write a line for the changelog. Commit the
@@ -123,7 +125,7 @@ always share one version; the playground is never published.
 
 Notes:
 
-- A changeset for any one package bumps all four, because they're in a `fixed` group. A minor bump takes 0.22.0 to
+- A changeset for any one package bumps all five, because they're in a `fixed` group. A minor bump takes 0.22.0 to
   0.23.0.
 - For now, mark every changeset minor, fixes included, not patch. Major would jump to 1.0.0.
 - For a pre-release on the `next` dist-tag, run `npx changeset pre enter next` before step 2. Versions then come out

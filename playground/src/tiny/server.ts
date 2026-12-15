@@ -7,14 +7,14 @@
 // The backend calls the hooks it exports, by name: `deliverEmail` and `onSignedUp`, below.
 //
 // The backend loads this file, and it imports the backend: use what it imports from `@ampatspell/tiny/server` inside
-// its functions, never at its top level. `@ampatspell/tiny/server/resend` doesn't import this file: its
-// `deliverWithResend()` is called at the top level.
+// its functions, never at its top level. `@ampatspell/tiny-resend` doesn't import the backend: its `deliverWithResend()`
+// is called at the top level.
 
 // Throws if imported on the client
 import '$app/server';
 import { EMAIL_FROM, RESEND_API_KEY } from '$app/env/private';
 import { sendEmail, type OnSignedUp } from '@ampatspell/tiny/server';
-import { deliverWithResend } from '@ampatspell/tiny/server/resend';
+import { deliverWithResend } from '@ampatspell/tiny-resend';
 
 /**
  * Delivers the emails `sendEmail()` from `@ampatspell/tiny/server` sends, with Resend: from `EMAIL_FROM`, such as
