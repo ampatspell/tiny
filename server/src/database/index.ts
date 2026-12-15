@@ -2,20 +2,13 @@
 // scaffolding new migrations, and generating Kysely types from the migrated schema.
 import SQLite from 'better-sqlite3';
 import dedent from 'dedent';
-import {
-  CamelCasePlugin,
-  Kysely,
-  type LogEvent,
-  ParseJSONResultsPlugin,
-  SafeNullComparisonPlugin,
-  SqliteDialect,
-  sql,
-} from 'kysely';
+import { CamelCasePlugin, Kysely, type LogEvent, ParseJSONResultsPlugin, SafeNullComparisonPlugin, sql } from 'kysely';
 import { Migrator, type Migration } from 'kysely/migration';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createLog, createQueryLogger } from '../log.js';
+import { TransactionalSqliteDialect } from './dialect.js';
 import { migrations as serverMigrations } from './migrations/index.js';
 import type { DB } from './schema.js';
 
@@ -87,27 +80,78 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
   // Temporary tables and indices in memory
   sqlite.pragma('temp_store = MEMORY');
   const db = new Kysely<T>({
-    dialect: new SqliteDialect({ database: sqlite }),
+    dialect: new TransactionalSqliteDialect({ database: sqlite }),
     plugins: [new CamelCasePlugin(), new ParseJSONResultsPlugin(), new SafeNullComparisonPlugin()],
     ...(options.logging && { log: logQueries }),
   });
-  // Unordered: a server migration released after an app migration has run may still be named before it
-  const migrator = new Migrator({
-    db,
-    provider: { getMigrations: async () => migrations },
-    allowUnorderedMigrations: true,
-  });
+  const unknownMigrations = () => {
+    const hasTable = sqlite.prepare(`select 1 from sqlite_master where name = 'kysely_migration'`).get();
+    if (!hasTable) {
+      return [];
+    }
+    const names = sqlite.prepare('select name from kysely_migration order by name').pluck().all() as string[];
+    return names.filter((name) => !Object.hasOwn(migrations, name));
+  };
 
-  const migrate = async () => {
-    // It reports the migrations run, not their queries
-    const { error, results = [] } = await quietly(() => {
-      return migrator.migrateToLatest();
+  // Kysely refuses to migrate if one that has run is missing: those unknown are added, for it to leave alone
+  const getMigrations = async () => {
+    const unknown = unknownMigrations().map((name): [string, Migration] => {
+      const down = async () => {
+        throw new Error(`[tiny] Migration "${name}" can't be undone: this build doesn't have it`);
+      };
+      return [name, { up: async () => {}, down }];
     });
+    return { ...migrations, ...Object.fromEntries(unknown) };
+  };
+
+  // Unordered: a server migration released after an app migration has run may still be named before it
+  const createMigrator = (db: Kysely<T>) => {
+    return new Migrator({ db, provider: { getMigrations }, allowUnorderedMigrations: true });
+  };
+  const migrator = createMigrator(db);
+
+  /** Rows that reference a row that doesn't exist, as `<table> → <referenced table>`. */
+  const brokenReferences = () => {
+    const rows = sqlite.pragma('foreign_key_check') as { table: string; parent: string }[];
+    return rows.map(({ table, parent }) => `${table} → ${parent}`);
+  };
+
+  const migratePending = async (transaction: Kysely<T>) => {
+    const migrator = createMigrator(transaction);
+    const all = await migrator.getMigrations();
+    if (all.every((migration) => migration.executedAt)) {
+      return [];
+    }
+    // Some may be broken already, e.g. by editing the database in a client that doesn't enforce foreign keys
+    const broken = brokenReferences();
+    const { error, results = [] } = await migrator.migrateToLatest();
     if (error) {
       const failed = results.find((result) => result.status === 'Error');
       throw new Error(`[tiny] Migration ${failed ? `"${failed.migrationName}" ` : ''}failed`, { cause: error });
     }
+    const brokenNow = brokenReferences();
+    if (brokenNow.length > broken.length) {
+      const references = [...new Set(brokenNow)].join(', ');
+      throw new Error(`[tiny] Migrations failed: they leave rows that reference missing ones (${references})`);
+    }
     return results.map((result) => result.migrationName);
+  };
+
+  const migrate = () => {
+    // It reports the migrations run, not their queries
+    return quietly(() => {
+      // Holds the only connection, so no other query runs while foreign keys are off
+      return db.connection().execute(async (connection) => {
+        // Enforced, dropping a table to rebuild it would delete the rows that reference it. Set here as SQLite
+        // ignores it in a transaction
+        sqlite.pragma('foreign_keys = OFF');
+        try {
+          return await connection.transaction().execute(migratePending);
+        } finally {
+          sqlite.pragma('foreign_keys = ON');
+        }
+      });
+    });
   };
 
   const tables = async () => {
@@ -162,14 +206,21 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
     migrations,
     /** Kysely over the database, typed with `T`. */
     db,
-    /** Runs `migrations` against `db`. */
+    /** Runs `migrations` against `db`, with foreign keys enforced: `migrate()` runs them without. */
     migrator,
 
     /**
-     * Runs pending migrations, in name order. Resolves to the names of those run; rejects
-     * naming the one that failed (those before it stay run).
+     * Runs pending migrations, in name order and in one transaction. Resolves to the names of those run; rejects
+     * naming the one that failed, with none of them applied. Foreign keys aren't enforced meanwhile, but it also
+     * rejects if the migrations leave rows that reference missing ones.
      */
     migrate,
+
+    /**
+     * Names of the migrations that have run but aren't in `migrations`: a newer build's, if this one was deployed
+     * again after it, or those of files since renamed or deleted. `migrate()` leaves them alone.
+     */
+    unknownMigrations,
 
     /** Names of the tables, without Kysely's own. */
     tables,
@@ -197,13 +248,20 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
  */
 export type DatabaseService<T extends DB = DB> = ReturnType<typeof createDatabase<T>>;
 
-/** Opens the database and runs pending migrations; closes it again if one fails. */
+/**
+ * Opens the database and runs pending migrations; closes it again if one fails. Logs the migrations run, and those
+ * that have run but aren't in `migrations`.
+ */
 export const openDatabase = async <T extends DB = DB>(
   options: DatabaseOptions & { log?: (message: string) => void } = {},
 ) => {
   const database = createDatabase<T>(options);
   try {
     const log = options.log ?? console.log;
+    for (const name of database.unknownMigrations()) {
+      const reason = 'it is from a newer build, or its file was renamed or deleted';
+      log(`[tiny] migration ${name} has run, but isn't in this build: ${reason}`);
+    }
     for (const name of await database.migrate()) {
       log(`[tiny] migrated ${name}`);
     }

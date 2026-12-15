@@ -39,8 +39,8 @@ It also deletes unused files, at once and every hour after (see [Files](#files))
 [src/database](src/database/index.ts): Kysely over better-sqlite3.
 
 - `createDatabase<T>()` makes a `DatabaseService<T>`, in memory without a `directory`. Its `db` is a `Kysely<T>`; `T` is
-  the server's `DB` by default, or an app's that extends it. It has `migrate()`, `tables()`, `generateTypes()` (with
-  kysely-codegen) and `close()`.
+  the server's `DB` by default, or an app's that extends it. It has `migrate()`, `unknownMigrations()`,
+  `tables()`, `generateTypes()` (with kysely-codegen) and `close()`.
 - `openDatabase()` creates one and migrates it.
 - `addMigration(directory, description)` adds a migration file.
 - `serverTables()` and `generateServerTypes()` work on an in-memory database with only the server's migrations.
@@ -53,6 +53,15 @@ together with the app's.
 Migration files, the server's and the app's, are named `<timestamp>_<description>.ts`, with a UTC timestamp
 (`YYYYMMDDHHMMSS`). Migrations may run out of order, so a server migration named before one of the app's that has
 already run still runs.
+
+Those pending run in one transaction: if one fails, none of them is applied, and the next start tries them again. So a
+migration can't open a transaction of its own, nor run what SQLite doesn't allow in one, such as `vacuum`. Foreign keys
+aren't enforced while they run, so a table can be dropped and rebuilt without deleting the rows that reference it; nor
+does deleting a row delete those. Migrations that leave rows referencing missing ones fail.
+
+A migration that has run but that the build doesn't have is logged and left alone, so the previous build starts on a
+database a newer one has migrated. Whether it then works depends on the migration: adding a table or a nullable column
+is safe, dropping or renaming one the previous build uses isn't. Do that in a later release, once nothing uses it.
 
 ### Types
 
