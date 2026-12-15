@@ -1,5 +1,15 @@
 # @ampatspell/tiny-cli
 
+## 0.39.0
+
+### Minor Changes
+
+- e42e455: `tiny generate docker`'s `docker-compose.yml` passes `SENTRY_DSN` on to the app, from the shell or the `.env` beside it.
+
+### Patch Changes
+
+- @ampatspell/tiny-server@0.39.0
+
 ## 0.38.0
 
 ### Minor Changes
