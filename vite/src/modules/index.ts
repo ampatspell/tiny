@@ -1,19 +1,17 @@
 /**
  * The plugin's virtual modules, each in `modules/`:
  * - `virtual:tiny/backend`, whether the backend is embedded;
- * - `virtual:tiny/config`, the app's roles, events, thumbnails, who may see which pages, emails and `onError`;
+ * - `virtual:tiny/config`, the app's roles, events, thumbnails, who may see which pages, emails, `onError` and logging;
  * - `virtual:tiny/resources`, the app's resources: a module of its own, as they extend the backend's modules;
  * - `virtual:tiny/migrations`, the app's migrations;
  * - `virtual:tiny/markdown`, the components markdown can use;
  * - `virtual:tiny/dashboard`, the admin's dashboard;
- * - `virtual:tiny/server`, the app's server-only module;
- * - `virtual:tiny/logging`, what the server logs.
+ * - `virtual:tiny/server`, the app's server-only module.
  */
 import { backendModule } from './backend.js';
 import { configModule } from './config.js';
 import { dashboardModule } from './dashboard.js';
 import type { VirtualModule } from './define.js';
-import { loggingModule } from './logging.js';
 import { markdownModule } from './markdown.js';
 import { migrationsModule } from './migrations.js';
 import { resourcesModule } from './resources.js';
@@ -28,7 +26,6 @@ const modules = [
   markdownModule,
   dashboardModule,
   serverModule,
-  loggingModule,
 ];
 
 /** The first module's answer that isn't `undefined`. */

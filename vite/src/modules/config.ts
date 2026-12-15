@@ -1,6 +1,6 @@
 /**
  * `virtual:tiny/config`: the app's `config.ts`, `defineTiny()` with its roles, events, thumbnails, who may see which
- * pages, emails and `onError`. For the server and the browser both: in the browser, the emails' components are empty.
+ * pages, emails, `onError` and what the server logs. For the server and the browser both: in the browser, the emails' components are empty.
  */
 import dedent from 'dedent';
 import { appDefault, defineVirtualModule } from './define.js';
@@ -22,5 +22,7 @@ export const configModule = defineVirtualModule('virtual:tiny/config', () => {
     export const emails = config.emails ?? {};
     /** What the app reports caught errors with, or \`undefined\`. */
     export const onError = config.onError;
+    /** What the server logs as it happens. */
+    export const logging = config.logging ?? false;
   `;
 });

@@ -92,8 +92,8 @@ The [playground](../playground/src/tiny) has an example of each.
 
 ### Config
 
-`src/tiny/config.ts` is the app's roles, events, thumbnails, who may see which pages, emails and `onError`, each
-optional, through their own helpers. The backend loads it on the server and in the browser both, so it may not hold
+`src/tiny/config.ts` is the app's roles, events, thumbnails, who may see which pages, emails, `onError` and `logging`,
+each optional, through their own helpers. The backend loads it on the server and in the browser both, so it may not hold
 secrets, and it may not import the backend's modules that load it (`@ampatspell/tiny/server`, …): the helpers below are
 the ones it uses. Nor may what it imports, such as the emails' components. `markdown.ts` and `resources.ts` stay files
 of their own for that reason: their components may import anything.
@@ -128,11 +128,12 @@ export default defineTiny({
 | `validate`   | `defineValidate()` from `@ampatspell/tiny/validate`     | Who may see which pages: each path's roles, the deepest deciding   |
 | `emails`     | `defineEmails()` from `@ampatspell/tiny/emails`         | The app's emails, by name ([Emails](#emails))                      |
 | `onError`    | An `OnError`                                            | What caught errors are reported with ([Errors](#errors))           |
+| `logging`    | `true`, or `{ database, files }`                        | Each database query and file operation, logged as it happens       |
 
 `src/tiny/tiny.d.ts` registers it, so `Tiny.Role`, `Tiny.Events`, `Tiny.Thumbnail` and `Tiny.Emails` have what it
 defines. What it leaves out is the default: users have the default roles, only signed-in users get events, no
-thumbnails are made, `/_admin` is for admins and every other page for anyone, there are no emails, and errors are only
-logged. Emails are rendered on the server only: in the browser, the plugin loads their components as empty ones, so
+thumbnails are made, `/_admin` is for admins and every other page for anyone, there are no emails, errors are only
+logged, and the server's operations aren't. Emails are rendered on the server only: in the browser, the plugin loads their components as empty ones, so
 they don't ship there.
 
 ### Resources

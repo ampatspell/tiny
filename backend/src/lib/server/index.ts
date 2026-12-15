@@ -16,9 +16,8 @@ import {
 import path from 'node:path';
 import { styleText } from 'node:util';
 import { version as backendVersion } from '@ampatspell/tiny/package.json';
-import { logging } from 'virtual:tiny/logging';
 import { migrations } from 'virtual:tiny/migrations';
-import { thumbnails } from 'virtual:tiny/config';
+import { logging, thumbnails } from 'virtual:tiny/config';
 import { roles } from '../auth/roles';
 import { onError, report } from '../_report';
 // `Tiny.Register`, which the app's `src/tiny/tiny.d.ts` fills in
@@ -250,7 +249,7 @@ const open = async (): Promise<Tiny> => {
     thumbnails,
     // From `src/tiny/config.ts`, the default ones included
     roles,
-    // From `tiny({ logging })` in the app's Vite config
+    // From `src/tiny/config.ts`
     logging,
     // From `src/tiny/config.ts`
     onError,

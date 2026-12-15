@@ -61,4 +61,7 @@ export default defineTiny({
   // Reports the errors tiny and the app catch to `SENTRY_DSN`, declared in `src/env.ts`: Sentry's, or rustrak's.
   // Without it, they're only logged
   onError: reportToSentry({ dsn: SENTRY_DSN, environment: dev ? 'development' : 'production' }),
+
+  // Logs each database query and file operation as it happens
+  logging: true,
 });

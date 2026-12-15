@@ -1,3 +1,4 @@
+import type { LoggingOption } from '@ampatspell/tiny-server';
 import type { OnError } from '@ampatspell/tiny-server/errors';
 import type { EmailDefinition } from './emails';
 import type { EventsDefinition } from './events/define';
@@ -25,6 +26,11 @@ export type TinyConfig = {
    * browser: to report it, such as with `reportToSentry()` from `@ampatspell/tiny-sentry`.
    */
   onError?: OnError;
+  /**
+   * Logs the server's operations as they happen, for development: `true` for the database's queries and the files'
+   * operations, or `{ database, files }` for some. @default false
+   */
+  logging?: LoggingOption;
 };
 
 /**
@@ -38,11 +44,13 @@ export type TinyConfig = {
  *     validate: defineValidate(({ path }) => { path('/_admin', { roles: ['admin'] }); }),
  *     emails: defineEmails(() => ({ welcome: email({ component: Welcome, sample: { name: 'Zeeba' } }) })),
  *     onError: reportToSentry({ dsn: SENTRY_DSN }),
+ *     logging: dev,
  *   });
  *
  * `tiny generate bootstrap` sets it up, and registers it, so `Tiny.Role`, `Tiny.Events`, `Tiny.Thumbnail` and
  * `Tiny.Emails` have what it defines. What it leaves out is the default: users have the default roles, only signed-in
- * users get events, no thumbnails are made, `/_admin` is for admins, there are no emails, and errors are only logged.
+ * users get events, no thumbnails are made, `/_admin` is for admins, there are no emails, errors are only logged, and
+ * the server's operations aren't.
  */
 export const defineTiny = <C extends TinyConfig>(config: C) => {
   return config;

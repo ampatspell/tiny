@@ -35,7 +35,6 @@ For the virtual modules' types, add to `src/app.d.ts`:
 | ---------- | -------------- | -------------------------------------------------------------------------------- |
 | `backend`  | `true`         | Embed the backend. `false` for the virtual modules only (the standalone backend) |
 | `routes`   | `'src/routes'` | The app's routes directory, if it isn't the default                              |
-| `logging`  | `false`        | Log each database query and file operation: `true`, or `{ database, files }`     |
 | `devtools` | `true`         | Svelte DevTools in the Vite DevTools dock, in `vite dev` only                    |
 
 ## What it adds to the app
@@ -74,16 +73,15 @@ This relies on SvelteKit's internals: test again after upgrading SvelteKit.
 
 The backend imports these. Most are generated from the app's `src/tiny/` directory:
 
-| Module                    | From                        | What it is                                        |
-| ------------------------- | --------------------------- | ------------------------------------------------- |
-| `virtual:tiny/backend`    |                             | Whether the backend is embedded                   |
-| `virtual:tiny/config`     | `src/tiny/config.ts`        | Roles, events, thumbnails, access, emails, errors |
-| `virtual:tiny/resources`  | `src/tiny/resources.ts`     | What the admin edits                              |
-| `virtual:tiny/migrations` | `src/tiny/migrations/*.ts`  | The app's migrations                              |
-| `virtual:tiny/markdown`   | `src/tiny/markdown.ts`      | The components markdown can use, by name          |
-| `virtual:tiny/dashboard`  | `src/tiny/dashboard.svelte` | The admin's dashboard                             |
-| `virtual:tiny/server`     | `src/tiny/server.ts`        | The app's server-only module, all its exports     |
-| `virtual:tiny/logging`    | `tiny({ logging })`         | What the server logs                              |
+| Module                    | From                        | What it is                                    |
+| ------------------------- | --------------------------- | --------------------------------------------- |
+| `virtual:tiny/backend`    |                             | Whether the backend is embedded               |
+| `virtual:tiny/config`     | `src/tiny/config.ts`        | Everything `defineTiny()` sets                |
+| `virtual:tiny/resources`  | `src/tiny/resources.ts`     | What the admin edits                          |
+| `virtual:tiny/migrations` | `src/tiny/migrations/*.ts`  | The app's migrations                          |
+| `virtual:tiny/markdown`   | `src/tiny/markdown.ts`      | The components markdown can use, by name      |
+| `virtual:tiny/dashboard`  | `src/tiny/dashboard.svelte` | The admin's dashboard                         |
+| `virtual:tiny/server`     | `src/tiny/server.ts`        | The app's server-only module, all its exports |
 
 Each is a module of its own: the backend's core modules import `virtual:tiny/config`, so `config.ts` can't import
 them, while the app's resources and markdown components may import anything. They are compiled in the app's build, so they can import the app's

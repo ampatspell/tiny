@@ -46,6 +46,9 @@ declare module 'virtual:tiny/config' {
   export const onError:
     | ((caught: { message: string; error: unknown; context?: Record<string, string> }) => void | Promise<void>)
     | undefined;
+
+  /** What the server logs as it happens: `logging` of `<dir>/config.ts`'s default export, or `false`. */
+  export const logging: boolean | { database?: boolean; files?: boolean };
 }
 
 declare module 'virtual:tiny/resources' {
@@ -89,9 +92,4 @@ declare module 'virtual:tiny/dashboard' {
 declare module 'virtual:tiny/server' {
   /** The app's `<dir>/server.ts`, all its exports, or none. For the server only. Typed by the backend. */
   export const server: Record<string, unknown>;
-}
-
-declare module 'virtual:tiny/logging' {
-  /** What the server logs as it happens: `tiny({ logging })`. */
-  export const logging: boolean | { database?: boolean; files?: boolean };
 }

@@ -9,3 +9,5 @@ Merge the app's `src/tiny/roles.ts`, `events.ts`, `thumbnails.ts`, `validate.ts`
 The old files are no longer read: move each one's default export into `config.ts`, under its field, and rerun `tiny generate bootstrap` for the new `tiny.d.ts` (it adds a `config.ts` too, if the app has none). `tiny generate email` adds its email to `config.ts`'s `emails`.
 
 `defineThumbnails()` takes one object, `{ types, preview }`: the thumbnails by variant name as `types`, in place of its first argument, and `preview` beside them, in place of its second.
+
+`logging` moves from `tiny({ logging })` in the Vite config to `config.ts`, as `logging: true` or `{ database, files }`; `virtual:tiny/logging` is gone.
