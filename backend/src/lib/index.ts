@@ -19,7 +19,7 @@ declare global {
     export interface Register {}
 
     /** A file's variant: `original` or one of the app's thumbnails; any name until thumbnails are registered. */
-    export type Thumbnail = Register extends { config: { thumbnails: { thumbnails: infer T } } }
+    export type Thumbnail = Register extends { config: { thumbnails: { types: infer T } } }
       ? 'original' | (keyof T & string)
       : Any;
 

@@ -24,7 +24,7 @@ declare module 'virtual:tiny/config' {
   /** The app's events: `events` of `<dir>/config.ts`'s default export, or `undefined` without them. */
   export const events: { anonymous: boolean } | undefined;
 
-  /** The app's thumbnails: those of `thumbnails` of `<dir>/config.ts`'s default export, keyed by variant name, or none. */
+  /** The app's thumbnails: `types` of `thumbnails` of `<dir>/config.ts`'s default export, by variant name, or none. */
   export const thumbnails: Record<string, Thumbnail>;
 
   /** The variant a file's `url` is of: `preview` of `thumbnails` of `<dir>/config.ts`'s default export, or `original`. */

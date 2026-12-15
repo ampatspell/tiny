@@ -109,7 +109,7 @@ import { defineValidate } from '@ampatspell/tiny/validate';
 export default defineTiny({
   roles: defineRoles(['editor']),
   events: defineEvents<{ 'order-paid': { id: string } }>({ anonymous: true }),
-  thumbnails: defineThumbnails({ '400x400': inside(400, 400) }, { preview: '400x400' }),
+  thumbnails: defineThumbnails({ types: { '400x400': inside(400, 400) }, preview: '400x400' }),
   validate: defineValidate(({ path }) => {
     path('/_admin', { roles: ['admin'] }, () => {
       path('message', { roles: ['editor'] });
@@ -236,13 +236,13 @@ large ones few pages show lazy:
 
 ```ts
 // src/tiny/config.ts
-thumbnails: defineThumbnails(
-  {
+thumbnails: defineThumbnails({
+  types: {
     '400x400': inside(400, 400),
     '2048x2048': lazy(inside(2048, 2048)),
   },
-  { preview: '400x400' },
-),
+  preview: '400x400',
+}),
 ```
 
 ### Emails

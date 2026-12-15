@@ -34,7 +34,7 @@ export type TinyConfig = {
  *   export default defineTiny({
  *     roles: defineRoles(['editor']),
  *     events: defineEvents<{ 'order-paid': { id: string } }>({ anonymous: true }),
- *     thumbnails: defineThumbnails({ '400x400': inside(400, 400) }, { preview: '400x400' }),
+ *     thumbnails: defineThumbnails({ types: { '400x400': inside(400, 400) }, preview: '400x400' }),
  *     validate: defineValidate(({ path }) => { path('/_admin', { roles: ['admin'] }); }),
  *     emails: defineEmails(() => ({ welcome: email({ component: Welcome, sample: { name: 'Zeeba' } }) })),
  *     onError: reportToSentry({ dsn: SENTRY_DSN }),

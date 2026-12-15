@@ -31,14 +31,14 @@ export default defineTiny({
   }),
 
   // The thumbnails made of each image uploaded, and the one a file's `url` is of
-  thumbnails: defineThumbnails(
-    {
+  thumbnails: defineThumbnails({
+    types: {
       '400x400': inside(400, 400),
       '1024x1024': lazy(inside(1024, 1024)),
       '2048x2048': lazy(inside(2048, 2048)),
     },
-    { preview: '400x400' },
-  ),
+    preview: '400x400',
+  }),
 
   // Who may see which pages: each path's roles and its parent's; the deepest path a page is under decides. The
   // backend's, under `/_admin`, are for admins; the app's own are for anyone

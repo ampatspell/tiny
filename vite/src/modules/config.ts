@@ -13,7 +13,7 @@ export const configModule = defineVirtualModule('virtual:tiny/config', () => {
     /** The app's events: whether visitors not signed in get them; \`undefined\` without them. */
     export const events = config.events;
     /** The app's thumbnails, or none. */
-    export const thumbnails = config.thumbnails?.thumbnails ?? {};
+    export const thumbnails = config.thumbnails?.types ?? {};
     /** The variant a file's \`url\` is of. */
     export const preview = config.thumbnails?.preview ?? 'original';
     /** Who may see which pages, or \`undefined\` for the backend's default. */

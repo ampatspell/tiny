@@ -1,27 +1,29 @@
 import type { FileThumbnail, FileThumbnails } from '@ampatspell/tiny-server';
 
+/** What `defineThumbnails()` takes: the thumbnails, and the one a file's `url` is of. */
 export type ThumbnailsOptions<T extends FileThumbnails> = {
-  /** The variant a file's `url` is of: `original` or one of the thumbnails. Files without it use `original`. @default 'original' */
-  preview?: 'original' | (keyof T & string);
+  /** The thumbnails made of each image uploaded, keyed by variant name (letters, digits, `-` and `_`; not `original`). */
+  types: T;
+  /** The variant a file's `url` is of: `original` or one of `types`. Files without it use `original`. @default 'original' */
+  preview?: 'original' | (keyof NoInfer<T> & string);
 };
 
 /**
- * The app's thumbnails, made of each image uploaded, keyed by variant name (letters, digits, `-` and `_`; not
- * `original`): `thumbnails` of `defineTiny()` in `src/tiny/config.ts`:
+ * The app's thumbnails, made of each image uploaded: `thumbnails` of `defineTiny()` in `src/tiny/config.ts`:
  *
- *   thumbnails: defineThumbnails({ '400x400': inside(400, 400) }, { preview: '400x400' }),
+ *   thumbnails: defineThumbnails({
+ *     types: { '400x400': inside(400, 400) },
+ *     preview: '400x400',
+ *   }),
  *
  * `Tiny.Thumbnail` has their names, once `src/tiny/tiny.d.ts` registers the config.
  */
-export const defineThumbnails = <const T extends FileThumbnails>(
-  thumbnails: T,
-  options: ThumbnailsOptions<NoInfer<T>> = {},
-) => {
+export const defineThumbnails = <const T extends FileThumbnails>({ types, preview }: ThumbnailsOptions<T>) => {
   return {
     /** Made of each image uploaded (on the server). */
-    thumbnails,
+    types,
     /** The variant a file's `url` is of (in the backend). */
-    preview: options.preview ?? 'original',
+    preview: preview ?? 'original',
   };
 };
 
