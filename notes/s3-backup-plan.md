@@ -393,3 +393,17 @@ can't start, and moving a site from development to production. Then tick off "Di
 targets" in `TODO.md`.
 
 `cli/templates/docker` only reaches apps that run `tiny generate docker` after the release, and never the playground.
+
+### The playground's Docker files
+
+`playground/Dockerfile` and `playground/docker-compose.yml` are its own, so they're changed by hand, keeping their
+comments and the `playground` service's name:
+
+- [ ] With step 1, `docker-compose.yml`: as [the compose file](#the-compose-file), `env_file`, the short `args`,
+      `stop_grace_period`, `healthcheck` and `logging` included.
+- [ ] With step 1, `Dockerfile`: `curl`, installed along with `litecli`.
+- [ ] With step 5, `Dockerfile`: `ENV TINY_WAIT_ON_ERROR=true`.
+
+The playground installs tiny from npm, so step 1's are deployed once the release with `/_public/health` is out and its
+`package.json` has it: before that the healthcheck fails, and the site isn't routed to. After the deploy, `docker ps`
+should say `healthy`, and the app should have its variables, such as `RESEND_API_KEY`, from the `.env`.
