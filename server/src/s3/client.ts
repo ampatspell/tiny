@@ -1,6 +1,7 @@
 // A small client for S3-compatible services: what backups need of one, without the AWS SDK, which every app would have
 // to install. Requests are signed with AWS Signature Version 4, and have the bucket in the path, as every service
 // takes it there.
+import { parseXml, XmlElement } from '@rgrove/parse-xml';
 import { createHash, createHmac } from 'node:crypto';
 import fs from 'node:fs';
 import { Readable } from 'node:stream';
@@ -73,22 +74,52 @@ const encode = (text: string) => {
   });
 };
 
-const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
-
-/** `text`, from XML, with its entities decoded. */
-const decodeXml = (text: string) => {
-  return text.replace(/&(?:#x([0-9a-f]+)|#(\d+)|(\w+));/gi, (entity, hex?: string, decimal?: string, name?: string) => {
-    if (name !== undefined) {
-      return ENTITIES[name] ?? entity;
-    }
-    return String.fromCodePoint(hex === undefined ? Number(decimal) : parseInt(hex, 16));
-  });
+/** The elements in `parent` named `name`. */
+const childrenOf = (parent: XmlElement, name: string) => {
+  return parent.children.filter((child): child is XmlElement => child instanceof XmlElement && child.name === name);
 };
 
-/** The text of the first `<name>` in `xml`, which has no elements in it; `undefined` if there's none. */
-const readElement = (xml: string, name: string) => {
-  const match = new RegExp(`<${name}>([^<]*)</${name}>`).exec(xml);
-  return match ? decodeXml(match[1]) : undefined;
+/** The text of the first element in `parent` named `name`; `undefined` if there's none. */
+const textOf = (parent: XmlElement, name: string) => {
+  return childrenOf(parent, name).at(0)?.text;
+};
+
+/**
+ * The page of a listing in `xml`: its objects, and the token for the next page, if there is one. Throws unless all of it
+ * is there and understood: to pruning, a backup that's only partly listed is one that was cut short, to be deleted.
+ */
+const parseListing = (xml: string) => {
+  const root = parseXml(xml).root;
+  if (root?.name !== 'ListBucketResult') {
+    throw new Error(`It's a ${root?.name}, not a ListBucketResult`);
+  }
+  const objects = childrenOf(root, 'Contents').map((contents): S3Object => {
+    const key = textOf(contents, 'Key');
+    const size = textOf(contents, 'Size')?.trim() ?? '';
+    if (!key || !/^\d+$/.test(size)) {
+      throw new Error(`An object in it has no key or no size: "${key ?? ''}"`);
+    }
+    return { key, size: Number(size) };
+  });
+  const isTruncated = textOf(root, 'IsTruncated')?.trim();
+  if (isTruncated === 'false') {
+    return { objects, next: undefined };
+  }
+  const next = textOf(root, 'NextContinuationToken');
+  if (isTruncated !== 'true' || !next) {
+    throw new Error("It doesn't say whether there's more, or how to get it");
+  }
+  return { objects, next };
+};
+
+/** The service's code and message for an error, in `text`; neither if it isn't S3's XML, such as a proxy's page. */
+const parseError = (text: string) => {
+  try {
+    const root = parseXml(text).root;
+    return root ? { code: textOf(root, 'Code'), message: textOf(root, 'Message') } : {};
+  } catch {
+    return {};
+  }
 };
 
 /** What the service responded with instead of doing what it was asked. */
@@ -173,9 +204,8 @@ export const createS3Client = (options: S3Options) => {
       throw new Error(`${failed}: no response from ${url.origin}`, { cause });
     });
     if (!response.ok) {
-      const text = await response.text();
-      const code = readElement(text, 'Code');
-      const reason = [response.status, code, readElement(text, 'Message')].filter((part) => part !== undefined);
+      const { code, message } = parseError(await response.text());
+      const reason = [response.status, code, message].filter((part) => part !== undefined);
       throw new S3Error(`${failed}: ${reason.join(' ')}`, response.status, code);
     }
     return response;
@@ -244,16 +274,14 @@ export const createS3Client = (options: S3Options) => {
         return token === undefined ? first : { ...first, 'continuation-token': token };
       });
       const xml = await request({ method: 'GET', query, signal });
-      if (!xml.includes('<ListBucketResult')) {
-        throw new Error(`[tiny] S3: ${options.endpoint} didn't respond to listing ${options.bucket} as S3 does`);
+      try {
+        const page = parseListing(xml);
+        objects.push(...page.objects);
+        token = page.next;
+      } catch (error) {
+        const message = `[tiny] S3: what ${options.endpoint} listed of ${options.bucket} can't be read`;
+        throw new Error(message, { cause: error });
       }
-      for (const [, contents] of xml.matchAll(/<Contents>(.*?)<\/Contents>/gs)) {
-        const key = readElement(contents, 'Key');
-        if (key !== undefined) {
-          objects.push({ key, size: Number(readElement(contents, 'Size')) });
-        }
-      }
-      token = readElement(xml, 'IsTruncated') === 'true' ? readElement(xml, 'NextContinuationToken') : undefined;
     } while (token !== undefined);
     return objects;
   };
@@ -275,7 +303,7 @@ export const createS3Client = (options: S3Options) => {
     /** Downloads `key` to `file`. */
     getFile,
 
-    /** The objects whose key starts with `prefix`, all of them, in order. */
+    /** The objects whose key starts with `prefix`, in order: all of them, or it rejects. */
     list,
 
     /** Deletes `key`, if it's there. */
