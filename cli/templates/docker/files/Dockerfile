@@ -9,6 +9,12 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
+
+# Where the build uploads its source maps, if its Vite config has `sentrySourceMaps()` and all three are set. The final
+# image doesn't have them
+ARG SENTRY_URL
+ARG SENTRY_PROJECT
+ARG SENTRY_AUTH_TOKEN
 RUN npm run build && npm prune --omit=dev
 
 FROM node:${NODE_VERSION}-slim

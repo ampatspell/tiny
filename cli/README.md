@@ -96,6 +96,10 @@ behind a proxy. The service passes on `RESEND_API_KEY` and `EMAIL_FROM`, which `
 and `SENTRY_DSN`, for an app that reports its errors with `@ampatspell/tiny-sentry`, from the shell or the `.env` beside
 `docker-compose.yml`. `.dockerignore` keeps `.env` out of the image.
 
+From there too, the build gets `SENTRY_URL`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` as build args: what the
+`sentrySourceMaps()` that `generate sentry` adds to the Vite config uploads source maps with. Without all three, it
+uploads none. The final image doesn't have them, but the token may stay in the build cache of where it's built.
+
 #### generate migration
 
 Adds `src/tiny/migrations/<timestamp>_<description>.ts` (UTC, `YYYYMMDDHHMMSS`), asking for the description if it isn't

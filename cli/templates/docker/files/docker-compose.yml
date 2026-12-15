@@ -1,6 +1,11 @@
 services:
   __name__:
-    build: .
+    build:
+      context: .
+      args:
+        SENTRY_URL: ${SENTRY_URL:-}
+        SENTRY_PROJECT: ${SENTRY_PROJECT:-}
+        SENTRY_AUTH_TOKEN: ${SENTRY_AUTH_TOKEN:-}
     pull_policy: build
     environment:
       BODY_SIZE_LIMIT: 100M
