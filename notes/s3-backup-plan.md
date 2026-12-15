@@ -421,3 +421,25 @@ comments and the `playground` service's name:
 The playground installs tiny from npm, so step 1's are deployed once the release with `/_public/health` is out and its
 `package.json` has it: before that the healthcheck fails, and the site isn't routed to. After the deploy, `docker ps`
 should say `healthy`, and the app should have its variables, such as `RESEND_API_KEY`, from the `.env`.
+
+## Notes for building
+
+What reading and trying the code showed, by step:
+
+- **1, shutting down:** adapter-node (6.0.6) stops listening on SIGTERM, but emits `sveltekit:shutdown` only once every
+  connection has closed, so the event streams have to be ended on SIGTERM itself, with a listener of tiny's own, and the
+  database closed on `sveltekit:shutdown`. It never calls `process.exit()`: the process ends when nothing keeps it
+  alive.
+- **1, the health route:** next to `backend/src/routes/_public/files` and `events`. `quietly()` is in
+  `server/src/database/index.ts`.
+- **2, failures:** `handleError` is given a copy of the remote function's event, so what it notes is keyed by
+  `event.request`, which is the same object, such as in a `WeakMap`.
+- **2, SvelteKit's lines:** tried with `stripVTControlCharacters()` from `node:util`, then
+  `/^\d{3} (?:ƒ |(?:GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS) \/)/`, with `logger.info` and `logger.error` wrapped in
+  `configureServer`.
+- **3, the CLI:** `tiny migrate`, `rollback` and `types` make and prune local copies too, through `databaseOptions()` in
+  `cli/src/app.ts`.
+- **4 and 5, in a build:** commands that run there are marked `build: true` in `cli/src/commands/index.ts`, as `db` is,
+  and can't load the app through Vite.
+- **5, waiting:** the server listens only after `createTiny()` has resolved, as `hooks.server.ts` awaits it, so waiting
+  in it is enough. A timer has to keep the process alive meanwhile.
