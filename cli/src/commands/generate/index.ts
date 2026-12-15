@@ -6,12 +6,16 @@ import { bootstrap } from './generators/bootstrap.js';
 import { docker } from './generators/docker.js';
 import { email } from './generators/email.js';
 import { migration } from './generators/migration.js';
+import { resend } from './generators/resend.js';
 import { resource } from './generators/resource.js';
+import { sentry } from './generators/sentry.js';
 
 /** The generators, by name, in menu order. */
 const GENERATORS: Record<string, Generator> = {
   bootstrap,
   docker,
+  resend,
+  sentry,
   migration,
   email,
   message: resource('message', {
@@ -66,8 +70,8 @@ const GENERATORS: Record<string, Generator> = {
 export const generate: Group = {
   hint: "add tiny's defaults (bootstrap), a section, a resource, an email or a migration",
   description: [
-    "Adds to the app from the CLI's templates: tiny's defaults (bootstrap), Docker, a section (message, galleries,",
-    'users, emails), a resource made from a template and named (single, list, daily), an email or a migration.',
+    "Adds to the app from the CLI's templates: tiny's defaults (bootstrap), Docker, Resend, Sentry, a section",
+    '(message, galleries, users, emails), a resource made from a template and named (single, list, daily), an email or a migration.',
     'One that needs a name asks for it if not given; the others ask nothing, but before overwriting a file.',
     "After one that adds migrations, migrates and writes the app's tables' types (as `tiny types`).",
   ].join('\n'),

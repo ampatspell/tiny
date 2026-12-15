@@ -22,10 +22,10 @@ This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database
 - `markdown/`: those components, a Svelte component each; markdown's styles are `src/lib/markdown.scss`, the backend's
   defaults with the app's changes
 - `server.ts`: what the app's server code shares, such as an API client with its key, as `server` from
-  `@ampatspell/tiny/server`; the browser can't load it. Its `deliverEmail` sends the emails `sendEmail()` renders with
-  [Resend](https://resend.com), by `deliverWithResend()` from `@ampatspell/tiny-resend`: set `RESEND_API_KEY` and `EMAIL_FROM` (such as `App <hello@example.com>`), declared in
-  `src/env.ts`, in `.env` and where the app runs. Until then, in dev, it logs them. Its `onSignedUp` sends the welcome
-  email to whoever signs up
+  `@ampatspell/tiny/server`; the browser can't load it. `sendEmail()` sends emails with the
+  `deliverEmail` it exports: until there is one, it logs them in dev, and fails in production. `npx tiny generate resend`
+  adds one that sends them with [Resend](https://resend.com), and an `onSignedUp` that sends the welcome email to
+  whoever signs up
 - `tiny.d.ts`: registers these with the backend (copied by bootstrap; don't edit)
 
 The database and files are in `.tiny`, kept out of git: `npx tiny generate bootstrap` adds it to `.gitignore`.
@@ -34,8 +34,8 @@ The database and files are in `.tiny`, kept out of git: `npx tiny generate boots
 
 `npx tiny` picks one from a menu; `npx tiny <command>` runs one, and `npx tiny <command> --help` tells about it.
 
-- `generate <name>`: add a resource (`list`, `single`, `daily`, `galleries`, …), an email or a migration; or
-  `generate bootstrap`, tiny's defaults (safe to rerun)
+- `generate <name>`: add a resource (`list`, `single`, `daily`, `galleries`, …), an email or a migration; `resend`,
+  which sends emails, `sentry`, which reports errors, or `docker`; or `bootstrap`, tiny's defaults (safe to rerun)
 - `migrate`: run pending migrations
 - `types`: generate the app's tables' types into `src/tiny/database.ts`
 - `db`: open the database in litecli (uvx) or sqlite3

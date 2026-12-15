@@ -1,6 +1,6 @@
-// The app's `package.json`: the `#tiny/*` import, the install scripts tiny's dependencies don't need denied, its
-// dependencies (tiny-resend) and dev dependencies (adapter-node and sass-embedded, adapter-node in place of
-// adapter-auto), installed with npm.
+// The app's `package.json`: the `#tiny/*` import, the install scripts tiny's dependencies don't need denied, and
+// the packages it depends on installed with npm: bootstrap's (adapter-node, in place of adapter-auto, and sass-embedded)
+// and other generators'.
 import { log } from '@clack/prompts';
 import { transforms } from '@sveltejs/sv-utils';
 import { spawn } from 'node:child_process';
@@ -11,8 +11,6 @@ import type { Workspace } from '../workspace.js';
 /** The subpath import added to the app's `package.json`, for what it defines in `src/tiny`. */
 const IMPORT = { key: '#tiny/*', value: `./${TINY_DIR}/*` };
 
-/** The packages installed as dependencies: tiny-resend, which bootstrap's `server.ts` sends emails with. */
-const PACKAGES = ['@ampatspell/tiny-resend'];
 /**
  * The packages installed as dev dependencies: adapter-node, as tiny runs on a Node server, keeping its database and
  * files on disk; sass-embedded, for the layout's `global.scss`.
@@ -81,8 +79,8 @@ const npm = async (root: string, args: string[]) => {
   }
 };
 
-/** Installs those of `packages` the app doesn't depend on, with `npm install` and `flags`. */
-const install = async (root: string, packages: string[], flags: string[]) => {
+/** Installs those of `packages` the app at `root` doesn't depend on, with `npm install` and `flags`. */
+export const installPackages = async (root: string, packages: string[], flags: string[] = []) => {
   const pkg = readPackage(root);
   const missing = packages.filter((name) => {
     return !dependsOn(pkg, name);
@@ -99,15 +97,13 @@ const install = async (root: string, packages: string[], flags: string[]) => {
 };
 
 /**
- * Denies the install scripts of tiny's dependencies, then installs those of `PACKAGES` the app doesn't depend on as
- * dependencies and those of `DEV_PACKAGES` as dev dependencies, and uninstalls adapter-auto if it does. Runs before
- * `configureVite`, which makes the config import adapter-node in place of adapter-auto.
+ * Denies the install scripts of tiny's dependencies, then installs those of `DEV_PACKAGES` the app doesn't depend
+ * on as dev dependencies, and uninstalls adapter-auto if it does. Runs before `configureVite`, which makes the config import adapter-node in place of adapter-auto.
  */
 export const installDependencies = async (workspace: Workspace) => {
   const { root } = workspace;
   denyScripts(workspace);
-  await install(root, PACKAGES, []);
-  await install(root, DEV_PACKAGES, ['--save-dev']);
+  await installPackages(root, DEV_PACKAGES, ['--save-dev']);
   if (dependsOn(readPackage(root), AUTO_ADAPTER_PACKAGE)) {
     log.step(`Uninstalling ${AUTO_ADAPTER_PACKAGE}`);
     await npm(root, ['uninstall', AUTO_ADAPTER_PACKAGE]);

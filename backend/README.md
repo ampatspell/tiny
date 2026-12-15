@@ -271,9 +271,9 @@ hands `{ to, subject, html, text }` to `deliverEmail`, exported from `src/tiny/s
 production.
 
 `deliverWithResend({ apiKey, from })`, from its own package, [`@ampatspell/tiny-resend`](../resend/README.md), is a
-`deliverEmail` that sends with [Resend](https://resend.com): `tiny generate bootstrap` installs it, and its `server.ts`
-exports it, with `RESEND_API_KEY` and `EMAIL_FROM` (such as `App <hello@example.com>`), environment variables its
-`src/env.ts` declares. Without either it is `undefined`, so emails are logged in dev.
+`deliverEmail` that sends with [Resend](https://resend.com): `tiny generate resend` installs it, and adds it to
+`server.ts`, with `RESEND_API_KEY` and `EMAIL_FROM` (such as `App <hello@example.com>`), environment variables it
+declares in `src/env.ts`. Without either it is `undefined`, so emails are logged in dev.
 
 ```ts
 // src/tiny/server.ts

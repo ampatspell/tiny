@@ -1,8 +1,8 @@
 # @ampatspell/tiny-resend
 
 Sends an app's emails with [Resend](https://resend.com): a `deliverEmail` for the app's `src/tiny/server.ts`. A
-package of its own, so that an app sending emails some other way doesn't install Resend. `tiny generate bootstrap`
-installs it, and its `server.ts` exports it.
+package of its own, so that an app sending emails some other way doesn't install Resend. `npx tiny generate resend`
+installs it in an app, and adds the below to it.
 
 ## deliverWithResend()
 
@@ -10,8 +10,8 @@ installs it, and its `server.ts` exports it.
 (such as `App <hello@example.com>`) with `apiKey`. It rejects if Resend doesn't send it.
 
 Without an `apiKey` or a `from` it is `undefined`, as if `server.ts` exported no `deliverEmail`: `sendEmail()` logs
-each email in dev, and rejects in production. Bootstrap's `server.ts` gives it `RESEND_API_KEY` and `EMAIL_FROM`,
-optional environment variables its `src/env.ts` declares:
+each email in dev, and rejects in production. `tiny generate resend` gives it `RESEND_API_KEY` and
+`EMAIL_FROM`, optional environment variables it declares in `src/env.ts`:
 
 ```ts
 // src/tiny/server.ts

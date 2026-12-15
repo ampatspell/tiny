@@ -4,32 +4,11 @@
 //
 //   import { server } from '@ampatspell/tiny/server';
 //
-// The backend calls the hooks it exports, by name: `deliverEmail` and `onSignedUp`, below.
+// The backend calls the hooks it exports, by name: `deliverEmail`, which sends the app's emails, and `onSignedUp`, with
+// whoever signs up. `npx tiny generate resend` adds both.
 //
 // The backend loads this file, and it imports the backend: use what it imports from `@ampatspell/tiny/server` inside
-// its functions, never at its top level. `@ampatspell/tiny-resend` doesn't import the backend: its `deliverWithResend()`
-// is called at the top level.
+// its functions, never at its top level.
 
 // Throws if imported on the client
 import '$app/server';
-import { EMAIL_FROM, RESEND_API_KEY } from '$app/env/private';
-import { sendEmail, type OnSignedUp } from '@ampatspell/tiny/server';
-import { deliverWithResend } from '@ampatspell/tiny-resend';
-
-/**
- * Delivers the emails `sendEmail()` from `@ampatspell/tiny/server` sends, with Resend: from `EMAIL_FROM`, such as
- * `App <hello@example.com>`, with `RESEND_API_KEY`, both declared in `src/env.ts`. Without them, in dev, logs each
- * instead.
- */
-export const deliverEmail = deliverWithResend({ apiKey: RESEND_API_KEY, from: EMAIL_FROM });
-
-/** Sends the welcome email to whoever signs up: rendered, and in dev logged, until Resend is set up. */
-export const onSignedUp: OnSignedUp = async ({ user, event }) => {
-  const url = new URL('/_admin', event.url).href;
-  const { email } = user;
-  await sendEmail({
-    name: 'welcome',
-    props: { name: email, url },
-    to: email,
-  });
-};

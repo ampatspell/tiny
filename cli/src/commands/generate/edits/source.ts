@@ -188,3 +188,11 @@ export const importEdits = (source: Source, template: Source) => {
 export const addImports = (source: Source, statements: string[]) => {
   return applyEdits(source.text, importEdits(source, parseSource(statements.join('\n'))));
 };
+
+/** `source`'s text with `statement` added after its last import, a blank line between them; first if it has none. */
+export const addAfterImports = (source: Source, statement: string) => {
+  const last = importsOf(source.ast).at(-1);
+  const at = last ? span(source, last).end : 0;
+  const text = last ? `\n\n${statement}` : `${statement}\n\n`;
+  return applyEdits(source.text, [{ start: at, end: at, text }]);
+};

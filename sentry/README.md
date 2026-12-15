@@ -2,7 +2,8 @@
 
 Reports the errors an app catches to [Sentry](https://sentry.io), or a server that takes Sentry's events, such as
 [rustrak](https://github.com/AbianS/rustrak): an `onError` for the app's `src/tiny/errors.ts`. A package of its own, so
-that an app that doesn't report errors doesn't install Sentry's SDKs.
+that an app that doesn't report errors doesn't install Sentry's SDKs. `npx tiny generate sentry` installs it in an app,
+and sets up both of the below.
 
 ## reportToSentry()
 

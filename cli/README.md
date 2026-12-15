@@ -27,6 +27,8 @@ In this repository, run it in the playground with `npm run tiny -w playground`.
 | ---------------------------- | ---------------------------------------------------------------- |
 | `generate bootstrap`         | Add tiny's defaults to an app made with `sv create`              |
 | `generate docker`            | Add a Dockerfile and docker-compose.yml                          |
+| `generate resend`            | Send the app's emails with Resend                                |
+| `generate sentry`            | Report the app's errors to Sentry, and upload its source maps    |
 | `generate migration [desc…]` | Add a migration                                                  |
 | `generate email [name]`      | Add an email                                                     |
 | `generate message`           | Add an index page: a message over a background photo             |
@@ -61,8 +63,8 @@ inserted as the template writes it, and the rest of the file stays as it is.
 
 Adds tiny's defaults, in order. It adds what the app doesn't have yet, so it's safe to rerun:
 
-- `package.json`: `@ampatspell/tiny-resend`, which `server.ts` sends emails with, installed with npm as a dependency,
-  and `@sveltejs/adapter-node` and `sass-embedded` as dev dependencies, those the app doesn't depend on, and `@sveltejs/adapter-auto` (`sv create`'s) uninstalled if it does; and in `allowScripts`, the
+- `package.json`: `@sveltejs/adapter-node` and `sass-embedded`, installed with npm as dev dependencies, those the app
+  doesn't depend on, and `@sveltejs/adapter-auto` (`sv create`'s) uninstalled if it does; and in `allowScripts`, the
   install scripts of `better-sqlite3`, `@parcel/watcher` and `fsevents` denied, those it has no entry for, as each
   ships its binary prebuilt;
 - `vite.config`: `tiny()` in its plugins, and in `sveltekit({ … })` remote functions and `await` in components, if
@@ -73,9 +75,8 @@ Adds tiny's defaults, in order. It adds what the app doesn't have yet, so it's s
 - `.gitignore`: `.tiny`, if the app has a `.gitignore`;
 - `src/tiny/thumbnails.ts`, `roles.ts`, `events.ts` and `validate.ts`, and `tiny.d.ts`, which registers them with the
   backend;
-- `src/tiny/server.ts`: what the app's server code shares, which the browser can't load, with `deliverEmail`, which
-  sends emails with Resend (`deliverWithResend()` from `@ampatspell/tiny-resend`), or logs them in dev without its keys, and `onSignedUp`, which sends the welcome email;
-- `src/env.ts`: the app's environment variables, `RESEND_API_KEY` and `EMAIL_FROM`, both optional;
+- `src/tiny/server.ts`: what the app's server code shares, which the browser can't load: nothing yet. It sends
+  no emails until `generate resend`;
 - `src/tiny/emails.ts`, with a welcome email, and the emails' `layout.svelte`;
 - `src/tiny/markdown.ts`, the components markdown can use, with a `Goose`, `markdown/goose.svelte`;
 - `src/lib/global.scss`, `src/lib/markdown.scss` and `src/routes/+layout.svelte`: the reset, those styles and fonts;
@@ -99,6 +100,29 @@ and `SENTRY_DSN`, for an app that reports its errors with `@ampatspell/tiny-sent
 From there too, the build gets `SENTRY_URL`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` as build args: what the
 `sentrySourceMaps()` that `generate sentry` adds to the Vite config uploads source maps with. Without all three, it
 uploads none. The final image doesn't have them, but the token may stay in the build cache of where it's built.
+
+#### generate resend
+
+Sends the app's emails, those `sendEmail()` renders, with [Resend](https://resend.com), by
+[`@ampatspell/tiny-resend`](../resend/README.md). It adds what the app doesn't have yet, so it's safe to rerun:
+
+- `package.json`: `@ampatspell/tiny-resend`, installed with npm as a dependency;
+- `src/env.ts`: `RESEND_API_KEY` and `EMAIL_FROM` (such as `App <hello@example.com>`), both optional: set them in `.env`
+  and where the app runs. Without them, emails are logged in dev, and fail in production;
+- `src/tiny/server.ts`: `deliverEmail`, which sends them; and `onSignedUp`, which sends bootstrap's welcome email to
+  whoever signs up, if `src/tiny/emails.ts` still has it. Either is kept if the app has its own.
+
+#### generate sentry
+
+Reports the app's errors to [Sentry](https://sentry.io), or a server that takes its events, such as rustrak, with
+[`@ampatspell/tiny-sentry`](../sentry/README.md). It adds what the app doesn't have yet, so it's safe to rerun:
+
+- `package.json`: `@ampatspell/tiny-sentry`, installed with npm as a dependency;
+- `vite.config`: `sentrySourceMaps()`, last in its plugins. A production build uploads its source maps if `SENTRY_URL`,
+  `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` are set, in `.env` or the environment it builds in;
+- `src/env.ts`: `SENTRY_DSN`, public and optional, where errors are reported to;
+- `src/tiny/errors.ts`: the `onError` that reports them, on the server and in the browser. Without `SENTRY_DSN`, they're
+  only logged.
 
 #### generate migration
 

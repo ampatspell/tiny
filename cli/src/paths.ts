@@ -15,6 +15,8 @@ export const RESOURCES_FILE = `${TINY_DIR}/resources.ts`;
 export const EMAILS_FILE = `${TINY_DIR}/emails.ts`;
 /** The app's email components, and their `layout.svelte`. */
 export const EMAILS_DIR = `${TINY_DIR}/emails`;
+/** What the app's server code shares, and the hooks the backend calls. */
+export const SERVER_FILE = `${TINY_DIR}/server.ts`;
 /** The thumbnails made of each image uploaded. */
 export const THUMBNAILS_FILE = `${TINY_DIR}/thumbnails.ts`;
 
@@ -22,6 +24,8 @@ export const THUMBNAILS_FILE = `${TINY_DIR}/thumbnails.ts`;
 export const SRC_DIR = 'src';
 /** adapter-node's build of the app, which a production build serves. */
 export const BUILD_DIR = 'build';
+/** The app's environment variables, as SvelteKit reads them. */
+export const ENV_FILE = `${SRC_DIR}/env.ts`;
 /** The Vite configs an app's source may have, by Vite's names for them. */
 export const VITE_CONFIG_FILES = ['ts', 'mts', 'cts', 'js', 'mjs', 'cjs'].map(
   (extension) => `vite.config.${extension}`,
