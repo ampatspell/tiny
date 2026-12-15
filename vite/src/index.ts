@@ -8,6 +8,7 @@ import { LAYOUT_WRAPPER, wrapRootLayout } from './mounts/root-layout.js';
 import { assertSvelteOptions } from './asserts.js';
 import { injectEmailCss, notifyEmailsChanged } from './emails.js';
 import { loadVirtualModule, resolveVirtualModule } from './modules/index.js';
+import { dropRequestLines } from './requests.js';
 import { getVirtualFile, resolveVirtualFile } from './routes.js';
 import { isServerOnly, SERVER_ONLY_MESSAGE } from './server-only.js';
 import { watchFiles } from './watch.js';
@@ -89,6 +90,7 @@ export const tiny = (userOptions: TinyOptions = {}): PluginOption[] => {
     },
 
     configureServer(server) {
+      dropRequestLines(server, options);
       if (mount) {
         watchFiles(server, root, options, mount, remount);
       }

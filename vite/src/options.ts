@@ -22,12 +22,12 @@ export type TinyOptions = {
    */
   routes?: string;
   /**
-   * Log the server's operations to the console as they happen, for development: `true` for the database's queries
-   * and the files' operations, or `{ database, files }` for some. Passed to `createTiny()` through
-   * `virtual:tiny/logging`.
+   * Log the server's operations to the console as they happen, in dev and in production: `true` for the database's
+   * queries, the files' operations, the events sent to browsers and the requests, or `{ database, files, events, http }`
+   * for some. Passed to `createTiny()` through `virtual:tiny/logging`. In dev, SvelteKit logs requests itself, unless `http` is set, on or off.
    * @default false
    */
-  logging?: boolean | { database?: boolean; files?: boolean };
+  logging?: boolean | { database?: boolean; files?: boolean; events?: boolean; http?: boolean };
   /**
    * Svelte DevTools in the Vite DevTools dock, with the Svelte Inspector (alt-x), in dev. Left out when the app sets
    * Vite's `devtools` option itself.

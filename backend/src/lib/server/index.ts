@@ -4,6 +4,8 @@ import { getRequestEvent } from '$app/server';
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import {
   createTinyServer,
+  paint,
+  resolveLogging,
   type AuthService as ServerAuthService,
   type DatabaseService,
   type DB as ServerDB,
@@ -16,12 +18,12 @@ import {
   version,
 } from '@ampatspell/tiny-server';
 import path from 'node:path';
-import { styleText } from 'node:util';
 import { logging } from 'virtual:tiny/logging';
 import { migrations } from 'virtual:tiny/migrations';
 import { thumbnails } from 'virtual:tiny/thumbnails';
 import { roles } from '../auth/roles';
 import { onError, report } from '../_report';
+import { createRequestLog } from './_requests';
 // `Tiny.Register`, which the app's `src/tiny/tiny.d.ts` fills in
 import type {} from '../index';
 
@@ -120,7 +122,8 @@ export type Tiny = {
   /**
    * The backend's server hook: puts the database, files, users, auth and events services on `event.locals.database`,
    * `event.locals.files`, `event.locals.users`, `event.locals.auth` and `event.locals.events`. Compose
-   * with your own hooks using `sequence()`, before those that use it.
+   * with your own hooks using `sequence()`, before those that use it. It also logs each request, with
+   * `tiny({ logging })`'s `http`: those before it aren't timed.
    */
   handle: Handle;
   /**
@@ -203,13 +206,6 @@ export const createTiny = (): Promise<Tiny> => {
   return tiny;
 };
 
-type Color = Parameters<typeof styleText>[0];
-
-/** `text` in `color`, if the console shows colors (not with `NO_COLOR`, or piped). */
-const paint = (color: Color, text: string) => {
-  return styleText(color, text, { stream: process.stdout });
-};
-
 /**
  * Vite's intro, for tiny: how long opening took, then the package's version and where the data is.
  *
@@ -282,6 +278,7 @@ const open = async (): Promise<Tiny> => {
   logIntro(performance.now() - started, directory);
 
   const { database, files, users, auth, events } = server;
+  const { logRequest, noteFailure } = createRequestLog(resolveLogging(logging).http);
 
   const handle: Handle = ({ event, resolve }) => {
     event.locals.database = database;
@@ -289,10 +286,11 @@ const open = async (): Promise<Tiny> => {
     event.locals.users = users;
     event.locals.auth = auth;
     event.locals.events = events;
-    return resolve(event);
+    return logRequest(event, () => resolve(event));
   };
 
   const handleError: HandleServerError = (caught) => {
+    noteFailure(caught);
     const { event } = caught;
     const request = `${event.request.method} ${event.url.pathname}`;
     if (caught.kind === 'unknown') {

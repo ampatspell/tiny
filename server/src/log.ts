@@ -1,4 +1,4 @@
-// Logging of the server's operations to the console, for development: off unless asked for (`logging`).
+// Logging of the server's operations to the console: off unless asked for (`logging`).
 import type { LogEvent } from 'kysely';
 import { styleText } from 'node:util';
 
@@ -8,6 +8,10 @@ export type Logging = {
   database?: boolean;
   /** Each file saved, read, deleted and swept. */
   files?: boolean;
+  /** Each event pushed to browsers: its type, who it's for and how many connections got it, not its data. */
+  events?: boolean;
+  /** Each request: logged by `@ampatspell/tiny`, as this package doesn't handle them. */
+  http?: boolean;
 };
 
 /** `true` logs everything, `false` nothing. */
@@ -16,9 +20,14 @@ export type LoggingOption = boolean | Logging;
 /** `option` with each scope `true` or `false`. */
 export const resolveLogging = (option: LoggingOption = false): Required<Logging> => {
   if (typeof option === 'boolean') {
-    return { database: option, files: option };
+    return { database: option, files: option, events: option, http: option };
   }
-  return { database: option.database ?? false, files: option.files ?? false };
+  return {
+    database: option.database ?? false,
+    files: option.files ?? false,
+    events: option.events ?? false,
+    http: option.http ?? false,
+  };
 };
 
 type Color = Parameters<typeof styleText>[0];
@@ -31,7 +40,7 @@ export const paint = (color: Color, text: string) => {
 /** Writes a line of `scope`: `[tiny] files  saved …`. */
 export type Log = (message: string) => void;
 
-const SCOPE_WIDTH = 5;
+const SCOPE_WIDTH = 6;
 
 /** A log for `scope`, in `color`; one that writes nothing unless `enabled`. */
 export const createLog = (scope: string, color: Color, enabled: boolean): Log => {

@@ -6,8 +6,8 @@ development and production (see [Moving data between instances](#moving-data-bet
 database.
 
 It's built into `@ampatspell/tiny-server` and set up with environment variables alone: no package to add, and nothing in
-`src/tiny`. Step 1 of the [order of work](#order-of-work) is built; the rest
-doesn't exist yet, and its names are suggestions.
+`src/tiny`. Steps 1 and 2 of the [order of work](#order-of-work) are built; the rest doesn't exist yet, and its names
+are suggestions.
 
 ## What gets backed up
 
@@ -344,6 +344,7 @@ It's in the `handle` of `createTiny()`, with `createLog()` and `formatDuration()
 | ---------------------------------------------- | ------------- |
 | `GET`                                          | `query`       |
 | `GET` that accepts `text/event-stream`         | `query.live`  |
+| `GET` with an argument in its path             | `prerender`   |
 | `POST` of `application/x-sveltekit-formdata`   | `form`        |
 | `POST` of JSON, with an `x-sveltekit-pathname` | `command`     |
 | `POST` of JSON, without one                    | `query.batch` |
@@ -351,7 +352,9 @@ It's in the `handle` of `createTiny()`, with `createLog()` and `formatDuration()
 - **Their failures:** a remote function that fails still responds with 200, with the error in the body. `handleError` is
   told of it, so it notes it for the request, and the line has that instead of 200.
 - **No query string,** only the path: a query's arguments are in it. Nor bodies, IP addresses or users.
-- **Event streams** are logged when they open, as that's when they're responded to: how long they stay open isn't.
+- **Event streams** are logged when they open, as that's when they're responded to: how long they stay open isn't. The
+  events sent on them are a fourth scope, `events`, which `true` turns on too: each one's type, who it's for and how
+  many connections got it, not its data.
 - **Left out:** `/_public/health`, always, as it reports its own failures.
 - **Never seen:** static files, which are served before `handle`, queries run while a page renders, which aren't
   requests, and what SvelteKit turns down before `handle`, such as a cross-site remote call.

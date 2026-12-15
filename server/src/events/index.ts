@@ -1,4 +1,5 @@
 import { createId } from '../id.js';
+import { createLog, formatDuration, paint } from '../log.js';
 import type { UsersService } from '../users/index.js';
 
 /** An event's data, by its type: an app's events, each with the data sent with it. */
@@ -21,6 +22,14 @@ export type ConnectOptions<R extends string = string> = {
   role?: R;
   /** Closes the stream when it aborts, such as the request's `signal`. */
   signal?: AbortSignal;
+};
+
+export type EventsOptions = {
+  /**
+   * Logs each event sent: its type, who it's for and how many connections it was sent to. Not its data, which may be
+   * private. @default false
+   */
+  logging?: boolean;
 };
 
 /** How often a connection is sent a comment, so proxies don't close it as idle. */
@@ -51,17 +60,25 @@ const format = (type: string, data: unknown) => {
  */
 export const createEvents = <E extends object = EventsMap, R extends string = string>(
   users: Pick<UsersService, 'onDidChange'>,
+  options: EventsOptions = {},
 ) => {
+  const log = createLog('events', 'yellow', options.logging ?? false);
   const connections = new Set<Connection>();
   let isStopped = false;
 
-  const sendTo = (filter: (connection: Connection) => boolean, type: string, data: unknown) => {
+  /** Sends an event to the connections `filter` picks: `to` says whose they are, for the log. */
+  const sendTo = (filter: (connection: Connection) => boolean, to: string, type: string, data: unknown) => {
+    const started = performance.now();
     const text = format(type, data);
+    let count = 0;
     for (const connection of connections) {
       if (filter(connection)) {
         connection.send(text);
+        count++;
       }
     }
+    const duration = formatDuration(performance.now() - started);
+    log(`${duration}   ${paint('bold', type)} → ${to} ${paint('dim', `(${count} connection(s))`)}`);
   };
 
   const connect = (options: ConnectOptions<R> = {}) => {
@@ -120,15 +137,15 @@ export const createEvents = <E extends object = EventsMap, R extends string = st
   };
 
   const send = <K extends keyof E & string>(userId: string, type: K, data: E[K]) => {
-    sendTo((connection) => connection.userId === userId, type, data);
+    sendTo((connection) => connection.userId === userId, `user ${userId}`, type, data);
   };
 
   const sendToRole = <K extends keyof E & string>(role: R, type: K, data: E[K]) => {
-    sendTo((connection) => connection.role === role, type, data);
+    sendTo((connection) => connection.role === role, `role ${role}`, type, data);
   };
 
   const broadcast = <K extends keyof E & string>(type: K, data: E[K]) => {
-    sendTo(() => true, type, data);
+    sendTo(() => true, 'everyone', type, data);
   };
 
   const disconnect = (userId: string) => {
@@ -149,7 +166,7 @@ export const createEvents = <E extends object = EventsMap, R extends string = st
   // Their id or role may have changed: they connect again, as they are now
   users.onDidChange((id) => {
     const data: ServerEvents['user-did-change'] = { id };
-    sendTo((connection) => connection.userId === id, 'user-did-change', data);
+    sendTo((connection) => connection.userId === id, `user ${id}`, 'user-did-change', data);
     disconnect(id);
   });
 

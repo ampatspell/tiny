@@ -5,7 +5,7 @@ A sample app with tiny embedded, for working on tiny.
 ## The sample app
 
 `npm run dev` at the repository root runs it at http://localhost:5173, with the admin at http://localhost:5173/_admin.
-It logs each query and file operation (`tiny({ logging: true })`).
+It logs each query, file operation, event sent and request (`tiny({ logging: true })`).
 
 It has four sections:
 

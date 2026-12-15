@@ -54,6 +54,29 @@ Every call to `createTiny()` resolves to the same services, so server code outsi
 The database and files are kept in `.tiny/` in the working directory: the app's root in dev, wherever `node build`
 runs in production.
 
+### Request logging
+
+With [`tiny({ logging })`](../vite/README.md#logging)'s `http`, or `true`, each request is logged once it's responded
+to, in dev and in production:
+
+```
+[tiny] http    12.3ms   GET /about 200
+[tiny] http     1.8ms   query getCurrentUser 200
+[tiny] http     8.7ms ✗ command updateUser 500
+```
+
+- A remote function's request has its kind and name. One that fails is responded to with a 200 all the same, with the
+  error in the body: the line has the error's status instead, such as 400 for invalid arguments. So does a command's
+  when a query it refreshes fails. `handleError` notes those, so an app with its own calls tiny's from it.
+- Query strings aren't logged, as queries' arguments are in them, nor are bodies, IP addresses or users.
+- An event stream is logged as it opens, not how long it stays open. The [events](#events) sent on it are a scope of
+  their own, `events`: `did-save → everyone (3 connection(s))`, without their data.
+- `/_public/health` isn't logged. Nor is what never gets to `handle`: static files, and what SvelteKit turns down
+  before it, such as a cross-site remote call.
+- A page the browser has already is a 200, not the 304 it's sent: SvelteKit only finds that out after `handle`.
+
+What an app puts before `tiny.handle` in `sequence()` isn't timed.
+
 ### Shutting down
 
 In production, when the app is asked to stop (`SIGTERM`, as Docker does, or Ctrl+C), tiny ends its

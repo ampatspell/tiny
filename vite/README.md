@@ -31,12 +31,39 @@ For the virtual modules' types, add to `src/app.d.ts`:
 
 ## Options
 
-| Option     | Default        | What it does                                                                     |
-| ---------- | -------------- | -------------------------------------------------------------------------------- |
-| `backend`  | `true`         | Embed the backend. `false` for the virtual modules only (the standalone backend) |
-| `routes`   | `'src/routes'` | The app's routes directory, if it isn't the default                              |
-| `logging`  | `false`        | Log each database query and file operation: `true`, or `{ database, files }`     |
-| `devtools` | `true`         | Svelte DevTools in the Vite DevTools dock, in `vite dev` only                    |
+| Option     | Default        | What it does                                                                              |
+| ---------- | -------------- | ----------------------------------------------------------------------------------------- |
+| `backend`  | `true`         | Embed the backend. `false` for the virtual modules only (the standalone backend)          |
+| `routes`   | `'src/routes'` | The app's routes directory, if it isn't the default                                       |
+| `logging`  | `false`        | Log each database query, file operation, event sent and request (see [Logging](#logging)) |
+| `devtools` | `true`         | Svelte DevTools in the Vite DevTools dock, in `vite dev` only                             |
+
+### Logging
+
+`tiny({ logging })` logs what the server does, in dev and in production both, as it's part of the build: `true` for all
+of it, or each scope on its own, `{ database, files, events, http }`. `database`, `files` and `events`, those sent to
+browsers, are the [server's](../server/README.md#logging), `http` is each [request](../backend/README.md#request-logging).
+
+In dev, SvelteKit logs requests too. Its lines are dropped when `http` is set, on or off:
+
+| `logging`                         | Queries | Files | Events | Requests | SvelteKit's requests, in dev |
+| --------------------------------- | ------- | ----- | ------ | -------- | ---------------------------- |
+| not set, or `false`               | no      | no    | no     | no       | yes                          |
+| `true`                            | yes     | yes   | yes    | yes      | no                           |
+| `{ http: true }`                  | no      | no    | no     | yes      | no                           |
+| `{ database: true, files: true }` | yes     | yes   | no     | no       | yes                          |
+| `{ database: true, http: false }` | yes     | no    | no     | no       | no                           |
+
+The Vite config can tell dev and production apart, such as to log only requests in production:
+
+```ts
+export default defineConfig(({ command }) => ({
+  plugins: [tiny({ logging: command === 'build' ? { http: true } : true }), sveltekit()],
+}));
+```
+
+SvelteKit has no option to turn its lines off, so the plugin drops them from Vite's logger by how they look: if a
+release of it changes that, they show again, beside tiny's.
 
 ## What it adds to the app
 

@@ -111,5 +111,5 @@ declare module 'virtual:tiny/errors' {
 
 declare module 'virtual:tiny/logging' {
   /** What the server logs as it happens: `tiny({ logging })`. */
-  export const logging: boolean | { database?: boolean; files?: boolean };
+  export const logging: boolean | { database?: boolean; files?: boolean; events?: boolean; http?: boolean };
 }

@@ -14,7 +14,7 @@ const { database, files, users, auth, events, stop, close } = await createTinySe
   migrations, // the app's, keyed by file name
   thumbnails, // optional: made of each image saved
   roles, // optional: all roles, the default ones included
-  logging: true, // optional: log queries and file operations
+  logging: true, // optional: log queries, file operations and events sent
   onError, // optional: report the errors it catches, such as to Sentry
 });
 ```
@@ -155,9 +155,11 @@ it. That fits one SQLite database behind one Node server; behind several, they w
 ## Logging
 
 With `logging: true`, each query is logged with its SQL, parameters, how long it took (yellow from 10ms, red from
-100ms) and any error, and each file saved, read, deleted and swept. `{ database: true }` or `{ files: true }` logs only
-one of them. Migrations' queries aren't logged; each migration that runs is reported by name. Colors follow the
-console: none with `NO_COLOR`, or when piped.
+100ms) and any error, each file saved, read, deleted and swept, and each event sent: its type, who it's for and how
+many connections got it, not its data. `{ database: true }`, `{ files: true }` or `{ events: true }` logs only one of
+them. A fourth scope, `http`, is each request, which [`@ampatspell/tiny`](../backend/README.md#request-logging) logs.
+Migrations' queries aren't logged; each migration that runs is reported by name. Colors follow the console: none with
+`NO_COLOR`, or when piped.
 
 ## Errors
 

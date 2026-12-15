@@ -38,6 +38,7 @@ export {
   createEvents,
   type ConnectOptions,
   type EventsMap,
+  type EventsOptions,
   type EventsService,
   type ServerEvents,
 } from './events/index.js';
@@ -67,7 +68,7 @@ export const version = (
   JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }
 ).version;
 
-export type { Logging, LoggingOption } from './log.js';
+export { createLog, formatDuration, paint, resolveLogging, type Logging, type LoggingOption } from './log.js';
 // Kysely's types for an app's queries, e.g. a `where` callback: `(eb: ExpressionBuilder<DB, 'table'>) => OperandExpression<SqlBool>`
 export type { ExpressionBuilder, OperandExpression, SqlBool } from 'kysely';
 export {
@@ -97,8 +98,8 @@ export type TinyServerOptions = {
   /** All roles a user can have: `defaultRoles` and the app's own. @default defaultRoles */
   roles?: readonly string[];
   /**
-   * Logs the database's queries and the files' operations as they happen, for development: `true` for both, or
-   * `{ database, files }` for some. @default false
+   * Logs the database's queries, the files' operations and the events sent as they happen: `true` for all, or
+   * `{ database, files, events }` for some. @default false
    */
   logging?: LoggingOption;
   /**
@@ -183,7 +184,7 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
     roles: options.roles as readonly R[] | undefined,
     onError: options.onError,
   });
-  const events = createEvents<E, R>(users);
+  const events = createEvents<E, R>(users, { logging: logging.events });
 
   const stop = () => {
     stopping.abort();
