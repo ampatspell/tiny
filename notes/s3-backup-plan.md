@@ -461,5 +461,10 @@ What reading and trying the code showed, by step:
   For dev, copy `playground` without its `.tiny` and link the repo's `node_modules` into the copy.
 - **Testing with S3:** [s3rver](https://github.com/jamhall/s3rver), from npm, runs a bucket locally, but doesn't check
   signatures. Those were checked against the examples in AWS's documentation of Signature Version 4.
-- **Not tried yet:** a real S3 service, and the Docker image, its healthcheck and `tiny restore` in its terminal, as
-  Docker wasn't running: only the compose files were checked, with `docker compose config`.
+- **Tried in Docker,** on 2026-12-16, with what `tiny generate docker` adds, the packages packed with `npm pack`, and
+  [versitygw](https://github.com/versity/versitygw) as the bucket, which checks signatures: the healthcheck, backing up,
+  restoring and undoing with Docker restarting the app, a new volume, a damaged database, with the container `unhealthy`
+  while it waits, and restoring from a temporary container.
+- **`docker compose run` builds first,** as the service has `pull_policy: build`: quick if nothing changed since.
+- **Not tried yet:** a hosted S3 service, and the playground's own image, which installs tiny from npm, so only once it's
+  released.

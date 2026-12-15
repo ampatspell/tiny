@@ -104,6 +104,10 @@ const finish = async (directory: string, isConfirmed: boolean) => {
     outro('Ready: it is swapped in when the app next starts, within a day');
     return;
   }
+  // Said before, as a container stops with the app, and this command with it
+  log.step(
+    "Restarting the app, which swaps it in: in a container, this terminal closes. The app's log says how it went",
+  );
   requestRestart(directory);
   for (let waited = 0; waited < RESTART_WITHIN_MS && isRestartRequested(directory); waited += 100) {
     await sleep(100);
