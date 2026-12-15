@@ -17,8 +17,8 @@ It has four sections:
 ## Docker
 
 `docker compose up --build` here builds the playground as an app on its own and serves it at http://localhost:3000. It
-installs `@ampatspell/tiny` from npm, not from this repository, so the playground needs what tiny's latest release
-offers. A rebuild reinstalls once tiny is released, and keeps its cached install until then. It keeps `.tiny` (the
+installs `@ampatspell/tiny` from npm, not from this repository, at the version in `package.json`, so the playground
+needs what that release offers. `npm run version` moves it with each release, and a rebuild then reinstalls. It keeps `.tiny` (the
 database, the signing secret and files) in the `tiny` volume. Serving it elsewhere, set `ORIGIN` in
 [docker-compose.yml](docker-compose.yml) to its URL.
 

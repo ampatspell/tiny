@@ -7,9 +7,8 @@ WORKDIR /app
 
 COPY package*.json ./
 
-# The playground has no lockfile of its own (it's the repo's) and takes @ampatspell/tiny at "*": fetching npm's
-# latest release busts this layer's cache whenever a new one is out, so npm install picks it up.
-ADD https://registry.npmjs.org/@ampatspell/tiny/latest /tmp/tiny-latest.json
+# The playground has no lockfile of its own (it's the repo's): npm installs tiny's packages at the ranges in its
+# package.json, which each release's version commit moves, rebuilding this layer
 RUN npm install
 
 COPY . .

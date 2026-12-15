@@ -120,7 +120,8 @@ always share one version; the playground is never published.
 1. With a change, run `npm run changeset`, pick patch, minor or major and write a line for the changelog. Commit the
    file it adds to `.changeset/` along with the change.
 2. To release, run `npm run version`. It bumps the versions, updates the internal dependency ranges and the
-   lockfile, and writes each package's `CHANGELOG.md`. Commit that.
+   lockfile, and writes each package's `CHANGELOG.md`. Commit that. It moves the playground's ranges too, but not its
+   version: `privatePackages` doesn't version it.
 3. Run `npm run release` to build the libraries and publish them to npm, then `git push --follow-tags`.
 
 Notes:

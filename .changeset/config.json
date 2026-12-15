@@ -3,5 +3,6 @@
   "baseBranch": "main",
   "access": "public",
   "fixed": [["@ampatspell/tiny", "@ampatspell/tiny-*"]],
-  "ignore": []
+  "ignore": [],
+  "privatePackages": { "version": false, "tag": false }
 }
