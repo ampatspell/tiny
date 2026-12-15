@@ -36,3 +36,37 @@ export const onError = reportToSentry({ dsn: SENTRY_DSN, environment: dev ? 'dev
 ```
 
 It doesn't import `@ampatspell/tiny`, so it can be called at `errors.ts`'s top level.
+
+## sentrySourceMaps()
+
+`sentrySourceMaps({ url, authToken, project, org })`, from `@ampatspell/tiny-sentry/vite`, are Vite's plugins that
+upload a production build's source maps, so that a reported error's stack trace shows the app's code, on the server and
+in the browser. They are [`@sentry/vite-plugin`](https://www.npmjs.com/package/@sentry/vite-plugin)'s, with its
+telemetry off.
+
+The DSN doesn't say where source maps go: `url` does, rustrak's server or `https://sentry.io`, with an API token of that
+server (in rustrak, Settings → API Tokens) and the project's slug. rustrak has no organizations, and takes any `org`:
+it is `tiny` unless given. Without `url`, `authToken` or `project` there are no plugins, and nothing is uploaded, as in
+dev, which never uploads.
+
+The plugin injects a debug id into each of the build's files, which the SDK sends with an error and the server finds
+the source map by. It turns hidden source maps on, uploads them, and removes them from the build: the server's, which
+SvelteKit turns on itself, stay. An upload that fails is logged, and the build goes on. They are read as the app builds,
+so where it builds needs them, not where it runs.
+
+```ts
+// vite.config.ts
+import { sentrySourceMaps } from '@ampatspell/tiny-sentry/vite';
+import { defineConfig, loadEnv } from 'vite';
+
+export default defineConfig(({ mode }) => {
+  const { SENTRY_URL, SENTRY_AUTH_TOKEN, SENTRY_PROJECT } = loadEnv(mode, process.cwd(), 'SENTRY_');
+  return {
+    plugins: [
+      tiny(),
+      sveltekit({ … }),
+      sentrySourceMaps({ url: SENTRY_URL, authToken: SENTRY_AUTH_TOKEN, project: SENTRY_PROJECT }),
+    ],
+  };
+});
+```
