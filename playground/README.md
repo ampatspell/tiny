@@ -23,8 +23,8 @@ database, the signing secret and files) in the `tiny` volume. Serving it elsewhe
 [docker-compose.yml](docker-compose.yml) to its URL.
 
 It reports errors to `SENTRY_DSN`, read as the container starts. The build uploads its source maps with `SENTRY_URL`,
-`SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN`, if all three are set, the token as a build secret. Compose takes each from the
-shell, or the `.env` beside `docker-compose.yml`.
+`SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN`, its build args, if all three are set. Compose takes each from the shell, or the
+`.env` beside `docker-compose.yml`.
 
 ## `npx tiny`
 
