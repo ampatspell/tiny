@@ -8,10 +8,17 @@ export type { SentryCaughtError, SentryOptions } from './options.js';
 let isOffLogged = false;
 
 /**
+ * Whether SvelteKit is building the app: it runs `errors.ts` too, in a worker it sets this for, often without the
+ * variables the app runs with. Where errors are reported to isn't logged then: it'd say nothing of the running app.
+ */
+const isBuilding = !!process.env.SVELTEKIT_FORK;
+
+/**
  * An `onError` for the app's `src/tiny/errors.ts` that reports each error to Sentry, or a server that takes its events,
  * such as rustrak: on the server, with `@sentry/node`. `undefined` without a `dsn`, so that errors are only logged. Sets
  * Sentry up when first called, for errors only: no traces, sessions or client reports. Logs where errors are reported
- * to, or that they aren't, then each one reported, or that couldn't be. Export it from `errors.ts`:
+ * to, or that they aren't, but not as the app builds, then each one reported, or that couldn't be. Export it from
+ * `errors.ts`:
  *
  *   import { SENTRY_DSN } from '$app/env/public';
  *   import { reportToSentry } from '@ampatspell/tiny-sentry';
@@ -20,7 +27,7 @@ let isOffLogged = false;
  */
 export const reportToSentry = ({ dsn, environment, release }: SentryOptions) => {
   if (!dsn) {
-    if (!isOffLogged) {
+    if (!isOffLogged && !isBuilding) {
       isOffLogged = true;
       console.log('[tiny] Errors are only logged, not reported: no Sentry DSN');
     }
@@ -42,11 +49,13 @@ export const reportToSentry = ({ dsn, environment, release }: SentryOptions) => 
       },
     });
     const client = Sentry.getClient();
-    const target = getTarget(client);
-    if (target) {
-      console.log(`[tiny] Errors are reported to ${target}`);
-    } else {
-      console.error("[tiny] Errors are only logged, not reported: the Sentry DSN isn't valid");
+    if (!isBuilding) {
+      const target = getTarget(client);
+      if (target) {
+        console.log(`[tiny] Errors are reported to ${target}`);
+      } else {
+        console.error("[tiny] Errors are only logged, not reported: the Sentry DSN isn't valid");
+      }
     }
     logDelivery(client, { isVerbose: true });
   }

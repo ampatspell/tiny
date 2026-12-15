@@ -28,6 +28,9 @@ What it does is logged, after `[tiny]`:
 | `Reported error <id> to <host>/<project>`                          | The server's event was taken                                                      |
 | `Couldn't report error <id> to <host>/<project>: …`                | It wasn't: its status, or no response. The browser logs these too, in its console |
 
+The first three aren't logged as the app builds, when SvelteKit runs `errors.ts` too, often without the `dsn` it runs
+with.
+
 `error()`s, such as a 403 for a user without the role, aren't errors tiny reports: they're neither logged nor sent.
 
 The browser posts its events to the DSN's server: the DSN is public, and that server has to take requests from the
