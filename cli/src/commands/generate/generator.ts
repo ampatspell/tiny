@@ -48,12 +48,12 @@ export const writeTypes = async (root: string) => {
   log.step(`Migrated, and generated ${path.relative(root, file)}`);
 };
 
-/** The name `generator`, `tiny generate <command>`, is given in `args`, or asked for; `undefined` if it takes none. */
-const resolveName = async (command: string, option: NameOption | undefined, args: string[]) => {
+/** The name `generator`, `tiny generate <command>`, is given as `words`, or asked for; `undefined` if it takes none. */
+const resolveName = async (command: string, option: NameOption | undefined, words: string[]) => {
   if (!option) {
     return undefined;
   }
-  let name = args.join(' ').trim();
+  let name = words.join(' ').trim();
   if (!name && process.stdin.isTTY) {
     const message = capitalize(option.label);
     name = orExit(await text({ message, placeholder: option.placeholder })).trim();
@@ -78,8 +78,10 @@ export const generatorCommand = (command: string, generator: Generator): Command
     hint,
     args: option ? `[${option.label}]` : undefined,
     description,
-    run: async (args) => {
-      const name = await resolveName(command, option, args);
+    // A migration's description may be many words
+    positionals: option ? Infinity : 0,
+    run: async ({ positionals }) => {
+      const name = await resolveName(command, option, positionals);
       const workspace = createWorkspace(process.cwd());
       await generator.run({ workspace, name });
       if (workspace.hasMigrations()) {

@@ -15,7 +15,8 @@ const table = (rows: string[][]) => {
   return rows.map(([left, right]) => `  ${left.padEnd(width)}  ${right}`);
 };
 
-const usage = (name: string, entry: Command | Group) => {
+/** How `entry`, named `name` (a group's command with the group's), is run: its name, options and arguments. */
+export const usage = (name: string, entry: Command | Group) => {
   if (isGroup(entry)) {
     return `${name} <command>`;
   }

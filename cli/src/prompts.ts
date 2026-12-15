@@ -16,11 +16,11 @@ export const orExit = <T>(answer: T): Exclude<T, symbol> => {
 };
 
 /**
- * Asks `message` before a command loses data, unless its `args` have `--yes` (or `-y`); ends the command if the answer
- * is no. Without a terminal to ask in, throws `refusal`.
+ * Asks `message` before a command loses data, unless it `isConfirmed` (with `--yes`); ends the command if the answer is
+ * no. Without a terminal to ask in, throws `refusal`.
  */
-export const confirmOrExit = async (args: string[], message: string, refusal: string) => {
-  if (args.includes('--yes') || args.includes('-y')) {
+export const confirmOrExit = async (isConfirmed: boolean, message: string, refusal: string) => {
+  if (isConfirmed) {
     return;
   }
   if (!process.stdin.isTTY) {

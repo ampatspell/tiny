@@ -2,8 +2,9 @@
 // `tiny <group>`) asks which; `--help` tells.
 import { cancel, intro, log, select } from '@clack/prompts';
 import { buildCommands, commands as all, isGroup, type Command, type Group } from './commands/index.js';
+import { readArgs } from './args.js';
 import { assertApp, isBuild } from './app.js';
-import { helpFor, isHelp } from './help.js';
+import { helpFor, isHelp, usage } from './help.js';
 import { orExit } from './prompts.js';
 
 const argv = process.argv.slice(2);
@@ -30,12 +31,12 @@ const pick = async <T extends Command | Group>(message: string, entries: Record<
   );
 };
 
-/** Ends `tiny` with `usage`, saying `name` (if given) is unknown. */
-const unknown = (name: string | undefined, usage: string): never => {
+/** Ends `tiny` with `message`, such as its usage, saying `name` (if given) is unknown. */
+const unknown = (name: string | undefined, message: string): never => {
   if (name !== undefined) {
     log.error(`Unknown command: ${name}`);
   }
-  cancel(`${usage} (tiny --help for more)`);
+  cancel(`${message} (tiny --help for more)`);
   process.exit(1);
 };
 
@@ -58,17 +59,20 @@ if (fromMenu) {
   args = [];
 }
 
-/** The command `name` and `args` run, asking for a group's command if they don't name one; and its arguments. */
+/**
+ * The command `name` and `args` run, asking for a group's command if they don't name one; its full name, with its
+ * group's; and its arguments.
+ */
 const resolve = async (name: string | undefined, args: string[]) => {
   const entry = name !== undefined && Object.hasOwn(commands, name) ? commands[name] : undefined;
   if (!entry && build && name !== undefined && Object.hasOwn(all, name)) {
     return unknown(undefined, `tiny ${name} needs the app's source (src and its Vite config), not its build`);
   }
-  if (!entry) {
+  if (name === undefined || !entry) {
     return unknown(name, `Usage: tiny <${Object.keys(commands).join('|')}>`);
   }
   if (!isGroup(entry)) {
-    return { command: entry, args };
+    return { command: entry, fullName: name, args };
   }
   let [sub, ...rest] = args;
   const subcommands = entry.commands;
@@ -79,13 +83,26 @@ const resolve = async (name: string | undefined, args: string[]) => {
   if (sub === undefined || !Object.hasOwn(subcommands, sub)) {
     return unknown(sub, `Usage: tiny ${name} <${Object.keys(subcommands).join('|')}>`);
   }
-  return { command: subcommands[sub], args: rest };
+  return { command: subcommands[sub], fullName: `${name} ${sub}`, args: rest };
 };
 
-const resolved = await resolve(name, args);
+const { command, fullName, args: given } = await resolve(name, args);
+
+/** What `command` is given. Ends `tiny` with its usage if that has anything it doesn't take, before it does anything. */
+const readGiven = () => {
+  try {
+    return readArgs(given, command);
+  } catch (error) {
+    log.error(error instanceof Error ? error.message : String(error));
+    cancel(`Usage: tiny ${usage(fullName, command)}`);
+    process.exit(1);
+  }
+};
+
+const parsed = readGiven();
 
 try {
-  await resolved.command.run(resolved.args, { fromMenu });
+  await command.run(parsed, { fromMenu });
 } catch (error) {
   log.error(error instanceof Error ? error.message : String(error));
   if (error instanceof Error && error.cause) {

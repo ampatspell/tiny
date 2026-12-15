@@ -12,34 +12,12 @@ import {
   type DataCounts,
 } from '@ampatspell/tiny-server';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { parseArgs } from 'node:util';
 import { appSettings, databaseDirectory, isBuild, requireS3 } from '../app.js';
+import type { Args } from '../args.js';
 import { confirmOrExit, orExit, showProgress } from '../prompts.js';
-
-const USAGE = 'tiny restore [backup] [--from <prefix>] [--yes], or tiny restore --undo [--yes]';
 
 /** How long a running app has to see that it's asked to restart: it looks each second. */
 const RESTART_WITHIN_MS = 5000;
-
-const readArgs = (args: string[]) => {
-  try {
-    const { values, positionals } = parseArgs({
-      args,
-      allowPositionals: true,
-      options: {
-        from: { type: 'string' },
-        undo: { type: 'boolean', default: false },
-        yes: { type: 'boolean', short: 'y', default: false },
-      },
-    });
-    if (positionals.length > 1 || (values.undo && (positionals.length > 0 || values.from !== undefined))) {
-      throw new Error('Too many arguments');
-    }
-    return { ...values, name: positionals[0] };
-  } catch (error) {
-    throw new Error(`Usage: ${USAGE}`, { cause: error });
-  }
-};
 
 /** `date` for people: `2026-12-15 03:00 UTC`. */
 const formatDate = (date: Date) => {
@@ -119,14 +97,14 @@ const finish = async (directory: string, isConfirmed: boolean) => {
   outro('Ready: the app is restarting, and its log says when it has swapped it in');
 };
 
-const undo = async (directory: string, args: string[], isConfirmed: boolean) => {
+const undo = async (directory: string, isConfirmed: boolean) => {
   const replaced = readReplaced(directory);
   if (!replaced) {
     throw new Error('No restore to undo: what one replaced is kept for a week');
   }
   logCurrent(directory);
   await confirmOrExit(
-    args,
+    isConfirmed,
     `Put back the data that the restore on ${formatDate(replaced.replacedAt)} replaced?`,
     'Not undoing the restore without a confirmation: tiny restore --undo --yes',
   );
@@ -138,12 +116,14 @@ const undo = async (directory: string, args: string[], isConfirmed: boolean) => 
  * Downloads a backup from the app's folder in the bucket, or another instance's with `--from`, for the app to swap in as
  * it next starts; asks whether to restart it now. With `--undo`, puts back what the last restore replaced.
  */
-export const restore = async (args: string[]) => {
-  const { name, from, undo: isUndo, yes } = readArgs(args);
+export const restore = async ({ from, undo: isUndo = false, yes = false, positionals: [name] }: Args) => {
+  if (isUndo && (name !== undefined || from !== undefined)) {
+    throw new Error('--undo puts back what the last restore replaced: it takes no backup, and no --from');
+  }
   const root = process.cwd();
   const directory = databaseDirectory(root);
   if (isUndo) {
-    await undo(directory, args, yes);
+    await undo(directory, yes);
     return;
   }
 
@@ -162,7 +142,7 @@ export const restore = async (args: string[]) => {
     log.info(`It's from ${prefix}: its users come along, with their passwords`);
   }
   await confirmOrExit(
-    args,
+    yes,
     'Replace all of the current data with the backup? Nothing is merged, but it is kept for a week, for --undo',
     'Not restoring without a confirmation: tiny restore --yes',
   );

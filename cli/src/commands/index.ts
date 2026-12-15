@@ -1,3 +1,4 @@
+import type { Args, Takes } from '../args.js';
 import { backup } from './backup.js';
 import { db } from './db.js';
 import { generate } from './generate/index.js';
@@ -14,17 +15,17 @@ export type CommandContext = {
 };
 
 /** A command: `tiny <command> <args…>`. */
-export type Command = {
+export type Command = Takes & {
   /** Shown next to the command in the menu and in `--help`. */
   hint: string;
-  /** The arguments it takes, for `--help` (e.g. `[description]`). */
+  /** Its options and arguments, for `--help` (e.g. `[description]`): those in `options` and `positionals`. */
   args?: string;
   /** More about the command, for `tiny <command> --help`. */
   description?: string;
   /** Whether it runs in a production build (`build` and `.tiny`, no source), where the others aren't offered. */
   build?: boolean;
-  /** Runs the command with the arguments after its name (`tiny <command> <args…>`). */
-  run(args: string[], context: CommandContext): Promise<void>;
+  /** Runs the command with its options and arguments, once it's known to take them. */
+  run(args: Args, context: CommandContext): Promise<void>;
 };
 
 /** Commands under one name: `tiny <group> <command> <args…>`. */
@@ -60,6 +61,7 @@ export const commands: Record<string, Command | Group> = {
   rollback: {
     hint: "undo the app's latest migration",
     args: '[--yes]',
+    options: ['yes'],
     description:
       "Undoes the app's latest migration on .tiny/database.sqlite with its `down`, once confirmed (or with --yes),\n" +
       'having backed it up.\n' +
@@ -85,10 +87,12 @@ export const commands: Record<string, Command | Group> = {
   backup: {
     hint: "back the app's data up to S3",
     args: '[--yes]',
+    options: ['yes'],
     description:
       "Uploads a copy of .tiny/database.sqlite, and the files that aren't there yet, to the app's folder in the bucket\n" +
       'that S3_ENDPOINT, S3_BUCKET, S3_PREFIX, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY name, in the environment or,\n' +
       'in dev, in .env. Then deletes the backups there older than BACKUP_KEEP_DAYS.\n' +
+      "It's always the app's own folder: to move data to another instance, run tiny restore --from <prefix> there.\n" +
       "If the folder has another instance's backups, it's made this app's, once confirmed (or with --yes).\n" +
       'In production, the app does the same each BACKUP_EVERY_HOURS.',
     build: true,
@@ -97,6 +101,8 @@ export const commands: Record<string, Command | Group> = {
   restore: {
     hint: "replace the app's data with a backup from S3",
     args: '[backup] [--from <prefix>] [--undo] [--yes]',
+    options: ['from', 'undo', 'yes'],
+    positionals: 1,
     description:
       'Downloads a backup, picked from a list, named, or with --yes the latest, checks it, and has the app swap it in\n' +
       'when it next starts, within a day. In production, it asks whether to restart the app now (--yes does).\n' +
@@ -108,6 +114,7 @@ export const commands: Record<string, Command | Group> = {
   purge: {
     hint: "delete the app's data (.tiny)",
     args: '[--yes]',
+    options: ['yes'],
     description:
       'Deletes .tiny, the database included, once confirmed (or with --yes).\n' +
       'The migrations rerun from the start when the app starts again.',

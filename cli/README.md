@@ -46,6 +46,8 @@ In this repository, run it in the playground with `npm run tiny -w playground`.
 | `restore [backup]`           | Replace the app's data with a backup from S3                     |
 | `purge [--yes]`              | Delete the app's data (`.tiny/`)                                 |
 
+A command refuses options and arguments it doesn't take, and shows its usage, before it does anything.
+
 ### generate
 
 Adds to the app from the CLI's templates, in [templates](templates), which ship with it: what a CLI adds is what its
@@ -238,6 +240,10 @@ does the same on a schedule; this is for dev, or for making one now, such as bef
 
 If the folder has another instance's backups, it asks first (or takes `--yes`): this data becomes the latest there.
 
+It always backs up to `S3_PREFIX`, the app's own folder. To move data to another instance, back up here, then run
+[`tiny restore --from <prefix>`](#restore) there, with this one's `S3_PREFIX`: see
+[Moving data between instances](../server/README.md#moving-data-between-instances).
+
 ### restore
 
 Replaces the app's data with a backup from its folder in the bucket (see
@@ -274,8 +280,10 @@ start when the app starts again.
 ## Adding a command
 
 Commands are in [src/commands](src/commands/index.ts), in menu order. Each has a `hint` (for the menu and `--help`),
-optional `args` and `description`, `build: true` if it runs in a production build, and `run(args, context)`. A group
-has a `hint`, an optional `description` and its `commands`.
+optional `args` and `description`, `build: true` if it runs in a production build, and `run(args, context)`. The options
+it takes are named in `options`, from those in [src/args.ts](src/args.ts), and `positionals` is how many other arguments
+it takes at most: anything else is refused before it runs. A group has a `hint`, an optional `description` and its
+`commands`.
 
 `generate`'s commands are generators, in [src/commands/generate](src/commands/generate/index.ts): each a `hint`, a
 `description`, the `name` it asks for if it takes one, and `run({ workspace, name })`, which writes into the app through
