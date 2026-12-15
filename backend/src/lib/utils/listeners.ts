@@ -1,3 +1,5 @@
+import { report } from '#lib/client/_client.js';
+
 /** Listeners by type: each called with what is emitted for its type. Not reactive state, so plain `Map` and `Set`. */
 export const createListeners = <T>() => {
   const byType = new Map<string, Set<(value: T) => void>>();
@@ -21,7 +23,7 @@ export const createListeners = <T>() => {
       try {
         listener(value);
       } catch (err) {
-        console.error(`[tiny] A listener for "${type}" failed`, err);
+        report({ message: `A listener for "${type}" failed`, error: err, context: { type } });
       }
     }
   };

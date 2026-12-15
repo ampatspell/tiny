@@ -11,11 +11,13 @@
  * - `virtual:tiny/markdown`, the components markdown can use;
  * - `virtual:tiny/dashboard`, the admin's dashboard;
  * - `virtual:tiny/server`, the app's server-only module;
+ * - `virtual:tiny/client`, the app's browser-only module;
  * - `virtual:tiny/logging`, what the server logs.
  */
 import { backendModule } from './backend.js';
 import { dashboardModule } from './dashboard.js';
-import type { VirtualModule } from './define.js';
+import { clientModule } from './client.js';
+import type { Consumer, VirtualModule } from './define.js';
 import { emailsModule } from './emails.js';
 import { eventsModule } from './events.js';
 import { loggingModule } from './logging.js';
@@ -40,6 +42,7 @@ const modules = [
   markdownModule,
   dashboardModule,
   serverModule,
+  clientModule,
   loggingModule,
 ];
 
@@ -59,7 +62,7 @@ export const resolveVirtualModule = (id: string) => {
   return first((module) => module.resolve(id));
 };
 
-/** The code of one of the virtual modules, if `id` is one. */
-export const loadVirtualModule = (id: string, options: ResolvedOptions) => {
-  return first((module) => module.load(id, options));
+/** The code of one of the virtual modules, if `id` is one, for where it's loaded. */
+export const loadVirtualModule = (id: string, options: ResolvedOptions, consumer: Consumer) => {
+  return first((module) => module.load(id, options, consumer));
 };

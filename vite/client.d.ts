@@ -101,6 +101,14 @@ declare module 'virtual:tiny/server' {
   export const server: Record<string, unknown>;
 }
 
+declare module 'virtual:tiny/client' {
+  /**
+   * The app's `<dir>/client.ts`, all its exports, or none. In the browser only: on the server, none. Typed by the
+   * backend.
+   */
+  export const client: Record<string, unknown>;
+}
+
 declare module 'virtual:tiny/logging' {
   /** What the server logs as it happens: `tiny({ logging })`. */
   export const logging: boolean | { database?: boolean; files?: boolean };

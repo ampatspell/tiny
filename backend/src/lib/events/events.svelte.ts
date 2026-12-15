@@ -3,6 +3,7 @@ import { browser } from '$app/env';
 import { refreshAll } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { getCurrentUser, type CurrentUser } from '#lib/auth/auth.remote.js';
+import { report } from '#lib/client/_client.js';
 import { options, type OptionsInput } from '#lib/utils/options.svelte.js';
 import { useBroadcastChannel } from './broadcast.svelte';
 import { createListeners } from '#lib/utils/listeners.js';
@@ -159,7 +160,7 @@ export class Events {
         this.dispatch(message);
         this.channel.post({ type: 'events:event', event: message });
       } catch (err) {
-        console.error(err);
+        report({ message: 'Handling an event from the server failed', error: err });
       }
     });
     source.addEventListener('error', () => {
@@ -253,6 +254,6 @@ export const useEvent = <K extends EventType>(type: K, listener: (data: Tiny.Eve
 /** Tells the app's other tabs, and other browsers, that an editor saved, so they refresh. */
 export const notifyDidSave = () => {
   didSave({ tab: useEvents().tab }).catch((err: unknown) => {
-    console.error('[tiny] Telling other browsers of a save failed', err);
+    report({ message: 'Telling other browsers of a save failed', error: err });
   });
 };

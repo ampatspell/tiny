@@ -6,7 +6,7 @@ import { BACKEND_PACKAGE, LIB_PREFIX } from '../constants.js';
 import { routesDir, type TinyOptions } from '../options.js';
 import { rootErrorFile } from './root-error.js';
 import { rootLayoutFile } from './root-layout.js';
-import { serverHooksFile } from './server-hooks.js';
+import { clientHooksFile, serverHooksFile } from './hooks.js';
 import { setVirtualFiles } from '../routes.js';
 
 /** Where the backend's routes come from and where they are mirrored to. */
@@ -31,8 +31,8 @@ export const backendPackageDir = (root: string) => {
  *   virtual file only wraps
  *   the real one, so module ids under `src/routes` stay consistent for SvelteKit while the
  *   code lives in `@ampatspell/tiny`;
- * - a root `+layout.svelte`, `+error.svelte` and `src/hooks.server.ts`, where the app has none
- *   of its own.
+ * - a root `+layout.svelte`, `+error.svelte`, `src/hooks.server.ts` and `src/hooks.client.ts`, where the app has
+ *   none of its own.
  */
 export const registerVirtualFiles = (root: string, options: TinyOptions) => {
   if (!options.backend) {
@@ -52,6 +52,7 @@ export const registerVirtualFiles = (root: string, options: TinyOptions) => {
     ...rootLayoutFile(root, options),
     ...rootErrorFile(root, options),
     ...serverHooksFile(root),
+    ...clientHooksFile(root),
   });
   return mount;
 };

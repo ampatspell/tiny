@@ -441,6 +441,39 @@ export const onSignedUp: OnSignedUp = async ({ user, event }) => {
 };
 ```
 
+### Client module
+
+`src/tiny/client.ts` is the browser's counterpart of `server.ts`: the backend loads it in the browser only, never during
+server-side rendering, so it can set up a browser SDK at its top level. It exports one hook:
+
+| Export    | Type      | When                                                                               |
+| --------- | --------- | ---------------------------------------------------------------------------------- |
+| `onError` | `OnError` | The browser has caught an error and logged it; given `{ message, error, context }` |
+
+It is given the errors caught in the browser: a page's unknown error, from `handleError` in `@ampatspell/tiny/client`,
+and the events' own, such as a listener that threw. It is the same `OnError` as `server.ts`'s, from
+`@ampatspell/tiny/client`; nothing waits for it, and if it throws or rejects, that is only logged.
+
+```ts
+// src/tiny/client.ts
+import type { OnError } from '@ampatspell/tiny/client';
+
+export const onError: OnError = ({ message, error, context }) => {
+  tracker.capture(error, { message, tags: context });
+};
+```
+
+An app without `src/hooks.client.ts` gets one from the plugin. An app with its own exports the backend's
+`handleError`, or calls it from its own:
+
+```ts
+// src/hooks.client.ts
+export { handleError } from '@ampatspell/tiny/client';
+```
+
+`handleError` logs unknown errors with the page that failed to load, and gives them to `onError`. It doesn't log
+`error()`s or 404s, and leaves the page SvelteKit's defaults.
+
 ### Events
 
 The server pushes events to the app's browsers as Server-Sent Events, from `/_public/events`. `getEvents()` sends

@@ -1,11 +1,14 @@
 import { EXTENSIONS_DIR } from '../constants.js';
 import type { ResolvedOptions } from '../options.js';
 
+/** Where a module is loaded: Vite's `consumer`, the browser (`client`) or the server. */
+export type Consumer = 'client' | 'server';
+
 /**
  * A virtual module: `resolve` gives its resolved id when an import names `id`, `load` the code `code` makes for it when
- * given that resolved id.
+ * given that resolved id, for where it's loaded.
  */
-export const defineVirtualModule = (id: string, code: (options: ResolvedOptions) => string) => {
+export const defineVirtualModule = (id: string, code: (options: ResolvedOptions, consumer: Consumer) => string) => {
   const resolvedId = '\0' + id;
 
   /** The module's resolved id, if `source` imports it. */
@@ -13,12 +16,12 @@ export const defineVirtualModule = (id: string, code: (options: ResolvedOptions)
     return source === id ? resolvedId : undefined;
   };
 
-  /** The module's code, if `loaded` is its resolved id. */
-  const load = (loaded: string, options: ResolvedOptions) => {
+  /** The module's code, if `loaded` is its resolved id, for where it's loaded. */
+  const load = (loaded: string, options: ResolvedOptions, consumer: Consumer) => {
     if (loaded !== resolvedId) {
       return undefined;
     }
-    return `${code(options)}\n`;
+    return `${code(options, consumer)}\n`;
   };
 
   return { resolve, load };

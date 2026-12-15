@@ -5,7 +5,7 @@ import { type TinyOptions } from './options.js';
 import { isMirroredRouteFile } from './mounts/backend-routes.js';
 import { rootError } from './mounts/root-error.js';
 import { rootLayout } from './mounts/root-layout.js';
-import { serverHooks } from './mounts/server-hooks.js';
+import { hooksEntry } from './mounts/hooks.js';
 
 /**
  * Keeps the virtual files in step with the disk while the dev server runs. `remount` registers
@@ -18,18 +18,19 @@ export const watchFiles = (
   mount: Mount,
   remount: () => Mount | undefined,
 ) => {
-  // A root layout, error page or server hooks file created or deleted: drop or provide the
+  // A root layout, error page or hooks file created or deleted: drop or provide the
   // virtual one, before SvelteKit handles the event and rescans. Vite has the
   // module at that path cached as it was (virtual or real), so drop that too.
-  const hooks = serverHooks(root);
+  const hooks = [hooksEntry(root, 'server'), hooksEntry(root, 'client')];
   const onFile = (file: string) => {
     const pages = [rootLayout(root, options), rootError(root, options)];
+    const entry = hooks.find((hook) => file.startsWith(hook));
     if (pages.includes(file)) {
       remount();
       invalidate(server, [file]);
-    } else if (file.startsWith(hooks)) {
+    } else if (entry) {
       remount();
-      invalidate(server, [file, hooks + '.ts']);
+      invalidate(server, [file, entry + '.ts']);
     }
   };
   server.watcher.on('add', onFile);

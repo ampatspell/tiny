@@ -28,6 +28,7 @@ It also deletes unused files, at once and every hour after (see [Files](#files))
 | ---------------------------------- | ------------------------------------------------------------------------------------ |
 | `@ampatspell/tiny-server`          | `createTinyServer()` and everything below                                            |
 | `@ampatspell/tiny-server/database` | The database service, migrations and type generation                                 |
+| `@ampatspell/tiny-server/errors`   | `createReport()` and `OnError`: reporting caught errors, for the browser too         |
 | `@ampatspell/tiny-server/events`   | Events pushed to browsers, as Server-Sent Events                                     |
 | `@ampatspell/tiny-server/files`    | Stored files and their thumbnails                                                    |
 | `@ampatspell/tiny-server/users`    | Users, their roles and passwords                                                     |

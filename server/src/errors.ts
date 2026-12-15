@@ -1,4 +1,5 @@
-// Errors tiny catches and carries on from, such as a background job's: logged, then given to the app's `onError`.
+// Errors tiny catches and carries on from, such as a background job's: logged, then given to the app's `onError`. No
+// Node in it: the backend's browser code reports with it too.
 
 /** An error tiny caught and logged: what `onError` is given. */
 export type CaughtError = {

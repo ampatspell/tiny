@@ -1,5 +1,6 @@
 import { browser } from '$app/env';
 import { getCurrentUser } from '#lib/auth/auth.remote.js';
+import { report } from '#lib/client/_client.js';
 import { createListeners } from '#lib/utils/listeners.js';
 
 /** A message to or from the app's other tabs: its type, and what goes with it. */
@@ -16,7 +17,7 @@ const createBroadcastChannel = () => {
       const message = JSON.parse(e.data) as BroadcastMessage;
       listeners.emit(message.type, message);
     } catch (err) {
-      console.error(err);
+      report({ message: 'Handling a message from another tab failed', error: err });
     }
   });
 

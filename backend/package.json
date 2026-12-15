@@ -166,6 +166,10 @@
       "types": "./dist/center.svelte.d.ts",
       "svelte": "./dist/center.svelte"
     },
+    "./client": {
+      "types": "./dist/client/index.d.ts",
+      "default": "./dist/client/index.js"
+    },
     "./color.svelte": {
       "types": "./dist/color.svelte.d.ts",
       "svelte": "./dist/color.svelte"
