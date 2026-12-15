@@ -21,6 +21,7 @@ import {
   span,
   textOf,
   type Source,
+  type TextEdit,
 } from './source.js';
 
 type ObjectExpression = AstTypes.ObjectExpression;
@@ -41,23 +42,32 @@ const SENTRY_VARIABLES = [
 const ADAPTER_PACKAGE = '@sveltejs/adapter-node';
 /** `sv create`'s adapter: as good as none, so it is replaced. */
 const AUTO_ADAPTER_PACKAGE = '@sveltejs/adapter-auto';
-const ADAPTER = 'adapter';
 
 /** What compiles components' `<style lang="scss">` before Svelte does, which an email's injected styles need. */
 const PREPROCESS_PACKAGE = '@sveltejs/vite-plugin-svelte';
-const PREPROCESS = 'vitePreprocess';
-const PREPROCESS_OPTION = 'preprocess';
 
-/** An option of `sveltekit({ … })` the backend needs `true`, by its path. */
-type RequiredOption = {
+/** An option of `sveltekit({ … })` the backend needs, set if it isn't. */
+type KitOption = {
   path: string[];
-  /** What it enables, for the log. */
-  label: string;
+  /** The function it's set to a call of, such as `adapter()`, if nothing is set. Without one, it has to be `true`. */
+  call?: { name: string; from: string; isDefault?: boolean };
+  /** What setting it did, for the log, before the config's name: `Added …` or `Enabled …`. */
+  message: string;
 };
 
-const REQUIRED_OPTIONS: RequiredOption[] = [
-  { path: ['experimental', 'remoteFunctions'], label: 'remote functions' },
-  { path: ['compilerOptions', 'experimental', 'async'], label: '`await` in components' },
+const KIT_OPTIONS: KitOption[] = [
+  {
+    path: ['adapter'],
+    call: { name: 'adapter', from: ADAPTER_PACKAGE, isDefault: true },
+    message: `Added ${ADAPTER_PACKAGE} to`,
+  },
+  {
+    path: ['preprocess'],
+    call: { name: 'vitePreprocess', from: PREPROCESS_PACKAGE },
+    message: 'Added `vitePreprocess()` to',
+  },
+  { path: ['experimental', 'remoteFunctions'], message: 'Enabled remote functions in' },
+  { path: ['compilerOptions', 'experimental', 'async'], message: 'Enabled `await` in components in' },
 ];
 
 /** What an edit did: the config's text after it, and what it did (`message`); or what it couldn't do (`warning`). */
@@ -177,110 +187,59 @@ const replaceAutoAdapter: Edit = (source, file) => {
   };
 };
 
+/** `a: { b: value }`, for the path `['a', 'b']`. */
+const nested = ([key, ...rest]: string[], value: string): string => {
+  return rest.length === 0 ? `${key}: ${value}` : `${key}: { ${nested(rest, value)} }`;
+};
+
 /**
- * `source`'s text with the property `make` returns (`key: value`, given `sveltekit(…)`'s options) added to them: the
- * object given it if it has none. Nothing if `make` returns nothing; a warning that says to set `option` without the
- * call, or with options that aren't an object.
+ * Sets the option in `sveltekit({ … })`, with the objects it's in, if it isn't set. Warns of one that can't be checked,
+ * or that has to be `true` and is set otherwise, the app's to change.
  */
-const addToKit = (
-  source: Source,
-  file: string,
-  option: string,
-  make: (options: ObjectExpression | undefined) => string | undefined,
-) => {
-  const kit = findCall(source.ast, SVELTEKIT);
-  if (!kit) {
-    return missingKit(file);
-  }
-  const [options] = kit.arguments;
-  if (options && options.type !== 'ObjectExpression') {
-    return { warning: `Couldn't check \`${option}\` in ${file}: set it in \`${SVELTEKIT}({ … })\`` };
-  }
-  const property = make(options);
-  if (property === undefined) {
-    return undefined;
-  }
-  if (!options) {
-    const at = source.text.indexOf('(', span(source, kit.callee).end) + 1;
-    return { text: applyEdits(source.text, [{ start: at, end: at, text: `{ ${property} }` }]) };
-  }
-  return { text: applyEdits(source.text, [appendItem(source, options, options.properties, fragment(property))]) };
-};
-
-/** `option: name()` in `sveltekit({ … })`, and `name` imported with `statement`, if it has no `option`. */
-const addCallOption = (option: string, name: string, statement: string, message: string): Edit => {
+const setOption = ({ path, call, message }: KitOption): Edit => {
+  const option = path.join('.');
   return (source, file) => {
-    const change = addToKit(source, file, option, (options) => {
-      return options && propertyOf(options, option) ? undefined : `${option}: ${name}()`;
-    });
-    if (!change || 'warning' in change) {
-      return change;
-    }
-    return { text: addImports(parseSource(change.text), [statement]), message: `${message} to ${file}` };
-  };
-};
-
-/** `adapter: adapter()` in `sveltekit({ … })`, with adapter-node, if it has no adapter. */
-const addAdapter: Edit = (source, file) => {
-  const name = importedAs(source, ADAPTER_PACKAGE) ?? ADAPTER;
-  const statement = `import ${name} from '${ADAPTER_PACKAGE}';`;
-  return addCallOption(ADAPTER, name, statement, `Added ${ADAPTER_PACKAGE}`)(source, file);
-};
-
-/** `preprocess: vitePreprocess()` in `sveltekit({ … })`, if nothing preprocesses. */
-const addPreprocess: Edit = (source, file) => {
-  const name = importedAs(source, PREPROCESS_PACKAGE, PREPROCESS) ?? PREPROCESS;
-  const statement = `import { ${PREPROCESS} } from '${PREPROCESS_PACKAGE}';`;
-  return addCallOption(PREPROCESS_OPTION, name, statement, `Added \`${PREPROCESS}()\``)(source, file);
-};
-
-/** `a: { b: true }`, for the path `['a', 'b']`. */
-const nested = ([key, ...rest]: string[]): string => {
-  return rest.length === 0 ? `${key}: true` : `${key}: { ${nested(rest)} }`;
-};
-
-/** Sets `option` to `true` in `sveltekit({ … })`, if it isn't set. One set otherwise is the app's: warned of. */
-const requireOption = ({ path: keys, label }: RequiredOption): Edit => {
-  const option = keys.join('.');
-  return (source, file) => {
-    const enabled = `Enabled ${label} in ${file} (\`${option}\`)`;
-    const unchecked = { warning: `Couldn't check \`${option}\` in ${file}: set it to \`true\`` };
     const kit = findCall(source.ast, SVELTEKIT);
     if (!kit) {
       return missingKit(file);
     }
+    const imported = call && importedAs(source, call.from, call.isDefault ? undefined : call.name);
+    const value = call ? `${imported ?? call.name}()` : 'true';
+    const change = (edit: TextEdit) => {
+      const text = applyEdits(source.text, [edit]);
+      const done = `${message} ${file}${call ? '' : ` (\`${option}\`)`}`;
+      if (!call || imported) {
+        return { text, message: done };
+      }
+      const name = call.isDefault ? call.name : `{ ${call.name} }`;
+      return { text: addImports(parseSource(text), [`import ${name} from '${call.from}';`]), message: done };
+    };
     const [options] = kit.arguments;
     if (!options) {
-      const change = addToKit(source, file, option, () => nested(keys));
-      return change && 'text' in change ? { text: change.text, message: enabled } : change;
+      const at = source.text.indexOf('(', span(source, kit.callee).end) + 1;
+      return change({ start: at, end: at, text: `{ ${nested(path, value)} }` });
     }
-    let value: AstTypes.Node = options;
-    for (const [index, key] of keys.entries()) {
-      if (value.type !== 'ObjectExpression') {
-        return unchecked;
+    let node: AstTypes.Node = options;
+    for (const [index, key] of path.entries()) {
+      if (node.type !== 'ObjectExpression') {
+        const how = call ? `in \`${SVELTEKIT}({ … })\`` : 'to `true`';
+        return { warning: `Couldn't check \`${option}\` in ${file}: set it ${how}` };
       }
-      const property = propertyOf(value, key);
+      const property = propertyOf(node, key);
       if (!property) {
-        const edit = appendItem(source, value, value.properties, fragment(nested(keys.slice(index))));
-        return { text: applyEdits(source.text, [edit]), message: enabled };
+        return change(appendItem(source, node, node.properties, fragment(nested(path.slice(index), value))));
       }
-      value = property.value;
+      node = property.value;
     }
-    if (value.type === 'Literal' && value.value === true) {
+    if (call || (node.type === 'Literal' && node.value === true)) {
       return undefined;
     }
-    return { warning: `\`${option}\` is \`${textOf(source, value)}\` in ${file}: tiny needs it \`true\`` };
+    return { warning: `\`${option}\` is \`${textOf(source, node)}\` in ${file}: tiny needs it \`true\`` };
   };
 };
 
 /** What tiny needs of the config. */
-const TINY_EDITS: Edit[] = [
-  addTiny,
-  replaceAutoAdapter,
-  addAdapter,
-  addPreprocess,
-  ...REQUIRED_OPTIONS.map(requireOption),
-];
+const TINY_EDITS: Edit[] = [addTiny, replaceAutoAdapter, ...KIT_OPTIONS.map(setOption)];
 
 /** The config `file`'s `text` with `edits` made, one after another, and what they did. */
 const edit = (file: string, text: string, edits: Edit[]) => {
