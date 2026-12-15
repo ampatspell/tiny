@@ -93,7 +93,8 @@ the database in litecli.
 
 Set `ORIGIN`, the app's URL, in the service's `environment`, and publish its port (`ports: ['3000:3000']`) or put it
 behind a proxy. The service passes on `RESEND_API_KEY` and `EMAIL_FROM`, which `src/tiny/server.ts` sends emails with,
-from the shell or the `.env` beside `docker-compose.yml`. `.dockerignore` keeps `.env` out of the image.
+and `SENTRY_DSN`, for an app that reports its errors with `@ampatspell/tiny-sentry`, from the shell or the `.env` beside
+`docker-compose.yml`. `.dockerignore` keeps `.env` out of the image.
 
 #### generate migration
 
