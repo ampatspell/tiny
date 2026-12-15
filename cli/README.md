@@ -71,12 +71,12 @@ Adds tiny's defaults, in order. It adds what the app doesn't have yet, so it's s
   to `false`;
 - `package.json`: the `#tiny/*` import of `src/tiny`;
 - `.gitignore`: `.tiny`, if the app has a `.gitignore`;
-- `src/tiny/config.ts`, the app's roles, events, thumbnails, who may see which pages and emails (`defineTiny()`), and
-  `tiny.d.ts`, which registers it with the backend;
+- `src/tiny/thumbnails.ts`, `roles.ts`, `events.ts` and `validate.ts`, and `tiny.d.ts`, which registers them with the
+  backend;
 - `src/tiny/server.ts`: what the app's server code shares, which the browser can't load, with `deliverEmail`, which
   sends emails with Resend (`deliverWithResend()` from `@ampatspell/tiny-resend`), or logs them in dev without its keys, and `onSignedUp`, which sends the welcome email;
 - `src/env.ts`: the app's environment variables, `RESEND_API_KEY` and `EMAIL_FROM`, both optional;
-- `src/tiny/emails/`: a welcome email, which `config.ts` defines, and the emails' `layout.svelte`;
+- `src/tiny/emails.ts`, with a welcome email, and the emails' `layout.svelte`;
 - `src/tiny/markdown.ts`, the components markdown can use, with a `Goose`, `markdown/goose.svelte`;
 - `src/lib/global.scss`, `src/lib/markdown.scss` and `src/routes/+layout.svelte`: the reset, those styles and fonts;
   `markdown.scss` uses the backend's markdown styles, which only the admin has of its own, for the app to change;
@@ -105,8 +105,7 @@ empty one would be recorded as done.
 
 Adds an email, named as given or asked for: lower case letters and digits, such as `invite`. Writes
 `src/tiny/emails/<name>.svelte`, a greeting in the emails' `layout.svelte` with a `name` prop, and defines it in
-`src/tiny/config.ts`'s `emails`, `<name>: email({ component, sample: { name: 'Zeeba' } })`, creating the file if the
-app has none.
+`src/tiny/emails.ts`, `<name>: email({ component, sample: { name: 'Zeeba' } })`, creating it if the app has none.
 Write its subject, content and props from there. It warns if the app has no `layout.svelte`, which
 `tiny generate bootstrap` copies.
 
@@ -115,7 +114,7 @@ Write its subject, content and props from there. It warns if the app has no `lay
 Add a ready-made resource, named as its template: its files (asking before overwriting one), its migration, and its
 entry in `src/tiny/resources.ts`, `<name>: single({ … })` or `<name>: list({ … })`, with `single` or `list` imported
 beside `defineResources`. `emails` is the backend's own resource, `emails: emails()`, with no files. Each warns of the
-thumbnails it uses that `src/tiny/config.ts` doesn't define:
+thumbnails it uses that `src/tiny/thumbnails.ts` doesn't define:
 
 - `message`: a single resource, the message, the index page (`src/routes/+page.svelte`) that renders it over a
   background photo, and the admin's dashboard (`src/tiny/dashboard.svelte`) that shows it;
@@ -149,7 +148,7 @@ Adds a list of photos, one a day, each numbered, dated and captioned, as `genera
 `journal`. On top of a list's files it adds `item.svelte`, its items in the sidebar, and its public page,
 `src/routes/<name>/+page.svelte`, its list's `frontend`. Its list's "Add new" adds the oldest of the
 last 7 days that has no item yet, at once; `START` and `TIME_ZONE` in `<name>.svelte.ts` say from which day and in whose
-today. It uses the `400x400` and `2048x2048` thumbnails, and warns if the app's `src/tiny/config.ts` doesn't define
+today. It uses the `400x400` and `2048x2048` thumbnails, and warns if the app's `src/tiny/thumbnails.ts` doesn't define
 them.
 
 ### migrate

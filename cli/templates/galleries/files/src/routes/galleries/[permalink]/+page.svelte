@@ -7,7 +7,7 @@
   let gallery = $derived(await getGalleryByPermalink(permalink));
   let name = $derived(gallery.name);
 
-  // The app's preview variant, `400x400` (config.ts)
+  // The app's preview variant, `400x400` (thumbnails.ts)
   let images = $derived.by(() => {
     return gallery.files.map(({ id, name, file }) => {
       return { id, name, url: files.asRemote(file)?.url };

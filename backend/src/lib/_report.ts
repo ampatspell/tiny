@@ -1,9 +1,17 @@
-import { createReport, type CaughtError } from '@ampatspell/tiny-server/errors';
-import { onError as appOnError } from 'virtual:tiny/config';
+import { createReport, type CaughtError, type OnError } from '@ampatspell/tiny-server/errors';
+import { errors as module } from 'virtual:tiny/errors';
 
-/** The app's `onError`, from `src/tiny/config.ts`: for the server's services, and the backend's own reports. */
+/** The hooks the backend calls, on the server and in the browser, those `src/tiny/errors.ts` exports. */
+type Hooks = {
+  onError?: OnError;
+};
+
+/** The hooks the app's `src/tiny/errors.ts` exports: read when called, as that file may import the backend too. */
+const hooks = module as Hooks;
+
+/** The app's `onError`, read when called: for the server's services, which are made before it may be there. */
 export const onError = (caught: CaughtError) => {
-  return appOnError?.(caught);
+  return hooks.onError?.(caught);
 };
 
 /** Logs an error the backend caught, on the server or in the browser, then gives it to the app's `onError`. */

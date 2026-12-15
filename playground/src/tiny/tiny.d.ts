@@ -10,10 +10,16 @@ declare global {
     interface Register {
       /** `createTiny()`'s `database.db`: the app's tables and the server's. */
       db: import('./database').DB;
-      /** `Tiny.Role`, `Tiny.Events`, `Tiny.Thumbnail` and `Tiny.Emails`: what it defines. */
-      config: typeof import('./config').default;
+      /** `Tiny.Thumbnail`: `original` and these thumbnails' names. */
+      thumbnails: typeof import('./thumbnails').default;
+      /** `Tiny.Role`: the default roles and these. */
+      roles: typeof import('./roles').default;
+      /** `emails` from `@ampatspell/tiny/server`: these emails, with their props. */
+      emails: typeof import('./emails').default;
       /** `server` from `@ampatspell/tiny/server`: this module's exports. */
       server: typeof import('./server');
+      /** `Tiny.Events`: tiny's events and these. */
+      events: typeof import('./events').default;
     }
   }
 }

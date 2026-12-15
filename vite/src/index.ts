@@ -6,7 +6,7 @@ import { BACKEND_CLIENT_DEPS, BACKEND_PACKAGE, SERVER_PACKAGE } from './constant
 import { resolveOptions, type TinyOptions } from './options.js';
 import { LAYOUT_WRAPPER, wrapRootLayout } from './mounts/root-layout.js';
 import { assertSvelteOptions } from './asserts.js';
-import { emptyEmailFile, injectEmailCss, notifyEmailsChanged } from './emails.js';
+import { injectEmailCss, notifyEmailsChanged } from './emails.js';
 import { loadVirtualModule, resolveVirtualModule } from './modules/index.js';
 import { getVirtualFile, resolveVirtualFile } from './routes.js';
 import { isServerOnly, SERVER_ONLY_MESSAGE } from './server-only.js';
@@ -64,14 +64,8 @@ export const tiny = (userOptions: TinyOptions = {}): PluginOption[] => {
     },
 
     load(id) {
-      if (this.environment.config.consumer === 'client') {
-        if (isServerOnly(id, root)) {
-          this.error(SERVER_ONLY_MESSAGE);
-        }
-        const email = emptyEmailFile(id, root);
-        if (email !== undefined) {
-          return email;
-        }
+      if (this.environment.config.consumer === 'client' && isServerOnly(id, root)) {
+        this.error(SERVER_ONLY_MESSAGE);
       }
       // Only the bare file; `?svelte&type=style` etc. are handled by vite-plugin-svelte.
       return loadVirtualModule(id, options) ?? getVirtualFile(id);

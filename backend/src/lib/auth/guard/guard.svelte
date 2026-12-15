@@ -1,6 +1,6 @@
 <script lang="ts">
   import { defaultValidate as _default, type ValidateFunction } from '../../validate';
-  import { validate as _app } from 'virtual:tiny/config';
+  import { validate as _app } from 'virtual:tiny/validate';
   import { getter } from '#lib/utils/options.svelte.js';
   import Tiny from '#lib/tiny.svelte';
   import type { Snippet } from 'svelte';
@@ -11,7 +11,7 @@
 
   let { children }: { children: Snippet } = $props();
 
-  // Who may see which pages: the app's `validate` in `src/tiny/config.ts`, or the backend's for admins and the app's for anyone
+  // Who may see which pages: the app's `src/tiny/validate.ts`, or the backend's for admins and the app's for anyone
   let validate = (_app ?? _default) as ValidateFunction;
 
   let guard = setGuard({

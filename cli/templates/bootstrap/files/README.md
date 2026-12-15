@@ -9,12 +9,13 @@ This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database
 - `resources/`: those resources' components and remote functions (`getDatabase()` from `@ampatspell/tiny/server`)
 - `migrations/`: the app's database migrations, run as it starts (`npx tiny generate migration <description>` adds one)
 - `database.ts`: the app's tables' types, written by `npx tiny types`
-- `config.ts`: the app's settings (`defineTiny()`): users' roles besides the default ones (`visitor` and `admin`), the
-  events the server pushes to the app's browsers and whether visitors who aren't signed in get them too, the thumbnails
-  made of each image uploaded, who may see which pages (`defineValidate()`, a tree of paths and their roles; by
-  default, `/_admin` is for admins), the app's emails by name (`defineEmails()`), each with demo props, for `emails` and
-  `renderEmail()` from `@ampatspell/tiny/server`, and `onError`, what the errors tiny catches are reported with, besides
-  being logged
+- `thumbnails.ts`: the thumbnails made of each image uploaded
+- `roles.ts`: users' roles besides the default ones (`visitor` and `admin`)
+- `events.ts`: the events the server pushes to the app's browsers (`defineEvents()`), and whether visitors who aren't
+  signed in get them too
+- `validate.ts`: who may see which pages (`defineValidate()`, a tree of paths and their roles); by default, `/_admin` is for admins
+- `emails.ts`: the app's emails by name (`defineEmails()`), each with demo props, for `emails` and `renderEmail()` from
+  `@ampatspell/tiny/server`
 - `emails/`: those emails, a Svelte component each, and the layout they share
 - `markdown.ts`: the components markdown can use by name (`defineMarkdown()`), such as `<Goose />`, for
   `@ampatspell/tiny/markdown/markdown.svelte`

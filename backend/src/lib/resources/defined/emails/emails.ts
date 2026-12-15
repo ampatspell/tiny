@@ -4,7 +4,7 @@ import { getEmail, getEmailList } from './emails.remote';
 import { EmailEdit, EmailsList } from './emails.svelte';
 
 /**
- * A list resource of the app's emails (`emails` in `src/tiny/config.ts`), each shown rendered with its sample props. Add it to
+ * A list resource of the app's emails (`src/tiny/emails.ts`), each shown rendered with its sample props. Add it to
  * the app's `defineResources`, by the name it has in the backend's URLs, with any options of its own:
  *
  *   export default defineResources(() => ({

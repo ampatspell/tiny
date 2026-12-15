@@ -6,7 +6,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [
-    tiny(),
+    tiny({ logging: true }),
     sveltekit({
       adapter: adapter(),
       preprocess: vitePreprocess(),

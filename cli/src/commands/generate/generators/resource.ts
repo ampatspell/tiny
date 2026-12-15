@@ -24,7 +24,7 @@ export type ResourceOptions = {
   about: string[];
   /** The name to suggest when asking for one: given, the resource is renamed, and asks for a name. */
   placeholder?: string;
-  /** The thumbnails it uses, which the app's `config.ts` must define. */
+  /** The thumbnails it uses, which the app's `thumbnails.ts` must define. */
   thumbnails?: string[];
 };
 

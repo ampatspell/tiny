@@ -8,20 +8,20 @@ export type TinyEvents = ServerEvents & {
   'user-did-sign-up': { id: string; email: string };
 };
 
-/** What the events in the app's `src/tiny/config.ts` set. */
+/** What the app's `src/tiny/events.ts` sets. */
 export type EventsOptions = {
   /** Whether visitors who aren't signed in connect too, and get the events broadcast to everyone. @default false */
   anonymous?: boolean;
 };
 
 /**
- * The events the server pushes to the app's browsers, besides tiny's own (`TinyEvents`): `events` of `defineTiny()` in
- * `src/tiny/config.ts`. Its type argument is the app's events, by type, each with its data:
+ * The events the server pushes to the app's browsers, besides tiny's own (`TinyEvents`): the default export of
+ * `src/tiny/events.ts`. Its type argument is the app's events, by type, each with its data:
  *
- *   events: defineEvents<{ 'order-paid': { id: string } }>({ anonymous: true }),
+ *   export default defineEvents<{ 'order-paid': { id: string } }>({ anonymous: true });
  *
- * `Tiny.Events` has them, once `src/tiny/tiny.d.ts` registers the config. Without it, only signed-in users connect, and
- * any type is allowed.
+ * `tiny generate bootstrap` sets it up, and registers its events, so `Tiny.Events` has them. Without it, only signed-in
+ * users connect, and any type is allowed.
  */
 export const defineEvents = <E extends object = Record<never, never>>(options: EventsOptions = {}) => {
   return {
