@@ -5,7 +5,7 @@ import { openDatabase, type DB, type Migration } from './database/index.js';
 import { createReport, type OnError } from './errors.js';
 import { createEvents, type EventsMap } from './events/index.js';
 import { createFiles, type FileThumbnails, type FilesService } from './files/index.js';
-import { resolveLogging, type LoggingOption } from './log.js';
+import { createLog, resolveLogging, type Log, type LoggingOption } from './log.js';
 import { createBackupFolder } from './s3/folder.js';
 import { swapRestored, tidyRestores } from './s3/restore.js';
 import { scheduleBackups } from './s3/schedule.js';
@@ -160,15 +160,15 @@ const TIDY_EVERY_MINUTES = 60;
 type Report = ReturnType<typeof createReport>;
 
 /** Deletes the files nothing has, then the folders with no file; logs what it deleted, or reports that it failed. */
-const tidyFiles = async (files: FilesService, report: Report) => {
+const tidyFiles = async (files: FilesService, log: Log, report: Report) => {
   try {
     const collected = await files.collect();
     const swept = await files.sweep();
     if (collected.length > 0) {
-      console.log(`[tiny] Deleted ${collected.length} unused file(s)`);
+      log(`deleted ${collected.length} unused file(s)`);
     }
     if (swept.length > 0) {
-      console.log(`[tiny] Swept ${swept.length} unused file folder(s)`);
+      log(`swept ${swept.length} unused file folder(s)`);
     }
   } catch (error) {
     report({ message: 'Deleting unused files failed', error });
@@ -179,17 +179,17 @@ const tidyFiles = async (files: FilesService, report: Report) => {
  * Makes (or plans) the images' missing thumbnails and deletes the ones no longer defined; logs what it did, or reports
  * that it failed. Stops after the image it's at once `signal` aborts.
  */
-const updateThumbnails = async (files: FilesService, report: Report, signal: AbortSignal) => {
+const updateThumbnails = async (files: FilesService, log: Log, report: Report, signal: AbortSignal) => {
   try {
     const { made, planned, deleted } = await files.thumbnails({ signal });
     if (made.length > 0) {
-      console.log(`[tiny] Made ${made.length} missing thumbnail(s)`);
+      log(`made ${made.length} missing thumbnail(s)`);
     }
     if (planned.length > 0) {
-      console.log(`[tiny] Planned ${planned.length} missing lazy thumbnail(s), made when first read`);
+      log(`planned ${planned.length} missing lazy thumbnail(s), made when first read`);
     }
     if (deleted.length > 0) {
-      console.log(`[tiny] Deleted ${deleted.length} thumbnail(s) no longer defined`);
+      log(`deleted ${deleted.length} thumbnail(s) no longer defined`);
     }
   } catch (error) {
     report({ message: 'Updating thumbnails failed', error });
@@ -261,8 +261,10 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
       jobs.delete(running);
     }
   };
+  // What the background jobs did to the files is logged without `logging` too: with it, the files service says it all
+  const logFiles = createLog('files', 'magenta', !logging.files);
   const tidy = async () => {
-    await tidyFiles(files, report);
+    await tidyFiles(files, logFiles, report);
     if (options.restores) {
       await tidyRestores(directory, report);
     }
@@ -270,7 +272,7 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
   // Now and an hour after each run ends: starting up doesn't wait for it, and a failure is only reported
   repeat(() => runJob(tidy), TIDY_EVERY_MINUTES);
   // Once, as the thumbnails only change with the app: starting up doesn't wait for it either
-  void runJob(() => updateThumbnails(files, report, stopping.signal));
+  void runJob(() => updateThumbnails(files, logFiles, report, stopping.signal));
   if (options.backups?.s3) {
     const { s3, everyHours, keepDays } = options.backups;
     scheduleBackups({
