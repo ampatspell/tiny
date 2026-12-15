@@ -8,7 +8,6 @@ import { defineConfig, loadEnv } from 'vite';
 export default defineConfig(({ mode }) => {
   // Read as the app builds, from `.env` or the environment: without them, no source maps are uploaded
   const { SENTRY_URL, SENTRY_AUTH_TOKEN, SENTRY_PROJECT } = loadEnv(mode, process.cwd(), 'SENTRY_');
-  console.log('build', SENTRY_URL, SENTRY_AUTH_TOKEN, SENTRY_PROJECT);
   return {
     plugins: [
       tiny({ logging: true }),
