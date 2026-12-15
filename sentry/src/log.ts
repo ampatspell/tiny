@@ -19,6 +19,10 @@ export const getTarget = (client: Client) => {
  */
 export const logDelivery = (client: Client, { isVerbose }: { isVerbose: boolean }) => {
   const target = getTarget(client);
+  // Without a valid DSN nothing is sent, though the SDK says it was
+  if (!target) {
+    return;
+  }
   client?.on('afterSendEvent', ({ event_id: id }, { statusCode }) => {
     if (statusCode === undefined) {
       console.error(`[tiny] Couldn't report error ${id} to ${target}: no response`);
