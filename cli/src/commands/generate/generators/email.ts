@@ -1,15 +1,11 @@
 import { log } from '@clack/prompts';
-import { hasAppFile, readAppFile } from '../../../files.js';
-import { EMAILS_DIR, EMAILS_FILE } from '../../../paths.js';
-import { addDefined, isDefined, type Define } from '../edits/define.js';
+import { hasAppFile } from '../../../files.js';
+import { EMAILS_DIR } from '../../../paths.js';
+import { addEntry, checkFree, EMAILS } from '../edits/define.js';
 import { isIdentifier, type Generator } from '../generator.js';
-import { readTemplate } from '../templates.js';
 
 /** The template an email is made from: its component, and its entry in `emails.ts`. */
 const TEMPLATE = 'email';
-
-/** What the app's `emails.ts` defines. */
-const EMAILS: Define = { name: 'defineEmails', file: EMAILS_FILE };
 
 /** The layout the app's emails render in, which `tiny generate bootstrap` copies. */
 const LAYOUT = `${EMAILS_DIR}/layout.svelte`;
@@ -35,19 +31,11 @@ export const email: Generator = {
   name: { label: 'name', placeholder: 'invite', validate },
   run: async ({ workspace, name = '' }) => {
     const { root } = workspace;
-    const component = `${EMAILS_DIR}/${name}.svelte`;
-    if (hasAppFile(root, component)) {
-      throw new Error(`${component} already exists`);
-    }
-    const emails = readAppFile(root, EMAILS_FILE);
-    if (emails !== undefined && isDefined(emails, EMAILS, name)) {
-      throw new Error(`${EMAILS_FILE} already defines ${name}`);
-    }
+    checkFree(root, EMAILS, TEMPLATE, name);
     await workspace.copy(TEMPLATE, name);
-    workspace.file(EMAILS_FILE, addDefined(EMAILS, readTemplate(TEMPLATE, 'emails.ts', name), name), {
-      note: `: defines ${name}`,
-    });
+    addEntry(workspace, EMAILS, TEMPLATE, name);
     if (!hasAppFile(root, LAYOUT)) {
+      const component = `${EMAILS_DIR}/${name}.svelte`;
       log.warn(`${component} renders in ${LAYOUT}, which the app doesn't have: tiny generate bootstrap copies it`);
     }
   },

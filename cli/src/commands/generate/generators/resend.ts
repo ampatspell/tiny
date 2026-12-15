@@ -1,6 +1,4 @@
-import { readAppFile } from '../../../files.js';
-import { EMAILS_FILE } from '../../../paths.js';
-import { isDefined } from '../edits/define.js';
+import { EMAILS, hasEntry } from '../edits/define.js';
 import { addVariables } from '../edits/env.js';
 import { installPackages } from '../edits/package.js';
 import { addHook } from '../edits/server.js';
@@ -30,8 +28,7 @@ export const resend: Generator = {
   run: async ({ workspace }) => {
     await installPackages(workspace.root, [PACKAGE]);
     addVariables(workspace, readTemplate(TEMPLATE, 'env.ts'));
-    const emails = readAppFile(workspace.root, EMAILS_FILE);
-    if (emails !== undefined && isDefined(emails, { name: 'defineEmails', file: EMAILS_FILE }, WELCOME)) {
+    if (hasEntry(workspace.root, EMAILS, WELCOME)) {
       addHook(workspace, readTemplate(TEMPLATE, 'signed-up.ts'), 'onSignedUp');
     }
     // Added above it

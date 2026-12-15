@@ -1,20 +1,12 @@
 // A resource made from one of the CLI's templates: its files, its migration timestamped now, and its entry in the
 // app's `resources.ts`, from the template's own. A fixed one (`message`) is named as its template; a renamed one
 // (`list`) is named as given or asked for, `__name__` in its template replaced by the name.
-import { readAppFile, hasAppFile } from '../../../files.js';
-import { findMigration } from '../../../migrations.js';
 import { MIGRATIONS_DIR, RESOURCES_FILE } from '../../../paths.js';
 import { run, text } from '../../../utils.js';
-import { addDefined, isDefined, type Define } from '../edits/define.js';
+import { addEntry, checkFree, RESOURCES } from '../edits/define.js';
 import { checkThumbnails } from '../edits/thumbnails.js';
 import { isIdentifier, type Generator } from '../generator.js';
-import { readTemplate, templateFiles, type TemplateFile } from '../templates.js';
-
-/** What the app's `resources.ts` defines. */
-const RESOURCES: Define = { name: 'defineResources', file: RESOURCES_FILE };
-
-/** A resource's template's own file: its entry in `resources.ts`, and what that imports. */
-const REGISTRATION = 'resources.ts';
+import { templateFiles, type TemplateFile } from '../templates.js';
 
 /** A resource generator's options. */
 export type ResourceOptions = {
@@ -58,27 +50,6 @@ const describe = (template: string, { about, placeholder, thumbnails = [] }: Res
 };
 
 /**
- * Throws if the app already has the resource `name`, made from `template`: registered, one of its files, or its
- * migration.
- */
-const checkFree = (root: string, template: string, name: string) => {
-  const resources = readAppFile(root, RESOURCES_FILE);
-  if (resources !== undefined && isDefined(resources, RESOURCES, name)) {
-    throw new Error(`${RESOURCES_FILE} already registers ${name}`);
-  }
-  for (const file of templateFiles(template, name)) {
-    if (file.migration !== undefined) {
-      const existing = findMigration(root, file.migration);
-      if (existing) {
-        throw new Error(`${existing} already creates the ${name} table`);
-      }
-    } else if (hasAppFile(root, file.path)) {
-      throw new Error(`${file.path} already exists`);
-    }
-  }
-};
-
-/**
  * `tiny generate <template> [name]`: adds the resource `template` to the app, or, renamed, one named as given or asked
  * for. Copies its files, its migrations timestamped now (asking before it overwrites a file of a fixed one's; a renamed
  * one's must all be new), and registers it in `src/tiny/resources.ts`; warns of the thumbnails it uses that the app
@@ -102,16 +73,11 @@ export const resource = (template: string, options: ResourceOptions): Generator 
       return { label: 'name', placeholder, validate };
     }),
     run: async ({ workspace, name }) => {
-      const key = name ?? template;
       if (name !== undefined) {
-        checkFree(workspace.root, template, name);
+        checkFree(workspace.root, RESOURCES, template, name);
       }
       await workspace.copy(template, name);
-      const registration = readTemplate(template, REGISTRATION, name);
-      workspace.file(RESOURCES_FILE, addDefined(RESOURCES, registration, key), {
-        note: `: registers ${key}`,
-        kept: `: it registers ${key}`,
-      });
+      addEntry(workspace, RESOURCES, template, name);
       checkThumbnails(workspace.root, thumbnails);
     },
   };

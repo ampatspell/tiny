@@ -9,9 +9,9 @@ import { templateFiles, type TemplateFile } from './templates.js';
 
 /** How `file()` logs the file. */
 export type FileOptions = {
-  /** Said after the file's name when it's written, e.g. `: registers galleries`. */
+  /** Said after the file's name when it's written, e.g. `: defines galleries`. */
   note?: string;
-  /** Said after its name when it's kept, e.g. `: it registers galleries`. */
+  /** Said after its name when it's kept, e.g. `: it defines galleries`. */
   kept?: string;
 };
 

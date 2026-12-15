@@ -18,7 +18,7 @@ export const readAppFile = (root: string, file: string) => {
 export type WriteOptions = {
   /** How an existing file's change is logged. @default 'Updated' */
   updated?: string;
-  /** Said after the file's name in the log, e.g. `: registers galleries`. */
+  /** Said after the file's name in the log, e.g. `: defines galleries`. */
   note?: string;
 };
 
