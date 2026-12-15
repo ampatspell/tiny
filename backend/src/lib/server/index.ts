@@ -11,11 +11,10 @@ import {
   type Session as ServerSession,
   type User as ServerUser,
   type UsersService as ServerUsersService,
-  version as serverVersion,
+  version,
 } from '@ampatspell/tiny-server';
 import path from 'node:path';
 import { styleText } from 'node:util';
-import { version as backendVersion } from '@ampatspell/tiny/package.json';
 import { logging } from 'virtual:tiny/logging';
 import { migrations } from 'virtual:tiny/migrations';
 import { thumbnails } from 'virtual:tiny/thumbnails';
@@ -210,29 +209,20 @@ const paint = (color: Color, text: string) => {
 };
 
 /**
- * Vite's intro, for tiny: how long opening took, then the backend's and the server's versions and where the data is.
+ * Vite's intro, for tiny: how long opening took, then the package's version and where the data is.
  *
- *   TINY  ready in 12 ms
- *
- *   ➜  Backend: v0.0.1
- *   ➜  Server:  v0.0.1
- *   ➜  Local:   /path/to/app/.tiny
+ *   Tiny ready in 12 ms
+ *   ➜  @ampatspell/tiny v0.0.1
+ *   ➜  Local: /path/to/app/.tiny
  */
 const logIntro = (milliseconds: number, directory: string) => {
-  const rows = [
-    ['Backend', `v${backendVersion}`],
-    ['Server', `v${serverVersion}`],
-    ['Local', directory],
-  ];
-  const width = Math.max(...rows.map(([label]) => label.length)) + 1;
+  const title = paint(['bold', 'green'], 'Tiny');
   const elapsed = paint('bold', String(Math.round(milliseconds)));
   const lines = [
     '',
-    `  ${paint(['bold', 'green'], 'TINY')}  ${paint('dim', 'ready in')} ${elapsed} ${paint('dim', 'ms')}`,
-    '',
-    ...rows.map(([label, value]) => {
-      return `  ${paint('green', '➜')}  ${paint('bold', `${label}:`.padEnd(width))} ${paint('cyan', value)}`;
-    }),
+    `  ${title} ${paint('dim', 'ready in')} ${elapsed} ${paint('dim', 'ms')}`,
+    `  ${paint('green', '➜')}  ${paint('bold', '@ampatspell/tiny')} ${paint('cyan', `v${version}`)}`,
+    `  ${paint('green', '➜')}  ${paint('bold', 'Local:')} ${paint('cyan', directory)}`,
     '',
   ];
   console.log(lines.join('\n'));
