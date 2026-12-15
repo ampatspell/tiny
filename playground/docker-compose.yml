@@ -2,19 +2,27 @@
 
 services:
   playground:
-    build: .
+    build:
+      context: .
+      # Where the build uploads its source maps: only it needs these
+      args:
+        SENTRY_URL: ${SENTRY_URL:-}
+        SENTRY_PROJECT: ${SENTRY_PROJECT:-}
+      secrets:
+        - SENTRY_AUTH_TOKEN
     pull_policy: build
     environment:
       BODY_SIZE_LIMIT: 100M
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       SENTRY_DSN: ${SENTRY_DSN:-}
-      SENTRY_URL: ${SENTRY_URL:-}
-      SENTRY_AUTH_TOKEN: ${SENTRY_AUTH_TOKEN:-}
-      SENTRY_PROJECT: ${SENTRY_PROJECT:-}
       EMAIL_FROM: ${EMAIL_FROM:-}
     volumes:
       - tiny:/app/.tiny
     restart: unless-stopped
+
+secrets:
+  SENTRY_AUTH_TOKEN:
+    environment: SENTRY_AUTH_TOKEN
 
 volumes:
   tiny:

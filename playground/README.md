@@ -22,6 +22,10 @@ needs what that release offers. `npm run version` moves it with each release, an
 database, the signing secret and files) in the `tiny` volume. Serving it elsewhere, set `ORIGIN` in
 [docker-compose.yml](docker-compose.yml) to its URL.
 
+It reports errors to `SENTRY_DSN`, read as the container starts. The build uploads its source maps with `SENTRY_URL`,
+`SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN`, if all three are set, the token as a build secret. Compose takes each from the
+shell, or the `.env` beside `docker-compose.yml`.
+
 ## `npx tiny`
 
 Run the `tiny` command here with `npm run tiny` (or `npm run tiny -w playground` from the root).

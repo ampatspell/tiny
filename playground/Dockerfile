@@ -1,14 +1,10 @@
+# syntax=docker/dockerfile:1
 # The playground, built with adapter-node and served by node. Apps get the CLI's (`tiny generate docker`) instead.
 
 ARG NODE_VERSION=26
 
 FROM node:${NODE_VERSION}-slim AS build
 WORKDIR /app
-
-ENV SENTRY_DSN=$SENTRY_DSN
-ENV SENTRY_URL=$SENTRY_URL
-ENV SENTRY_AUTH_TOKEN=$SENTRY_AUTH_TOKEN
-ENV SENTRY_PROJECT=$SENTRY_PROJECT
 
 COPY package*.json ./
 
@@ -17,7 +13,11 @@ COPY package*.json ./
 RUN npm install
 
 COPY . .
-RUN npm run build && npm prune --omit=dev
+
+# Where the build uploads its source maps, if all three are set: the token is a secret, so that no layer keeps it
+ARG SENTRY_URL
+ARG SENTRY_PROJECT
+RUN --mount=type=secret,id=SENTRY_AUTH_TOKEN,env=SENTRY_AUTH_TOKEN npm run build && npm prune --omit=dev
 
 FROM node:${NODE_VERSION}-slim
 WORKDIR /app
