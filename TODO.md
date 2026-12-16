@@ -1,7 +1,7 @@
 - [ ] Organize cli commands
 - [ ] Public routes for galleries
-- [ ] Background jobs
 - [ ] useBusy use
+- [ ] Background jobs
 - [ ] Compare with blank svelte project
 - [ ] Figure out what claude did with sidebars, pins
 - [x] Direct backup support to s3-compat targets
