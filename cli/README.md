@@ -41,6 +41,7 @@ In this repository, run it in the playground with `npm run tiny -w playground`.
 | `migrate`                    | Run pending migrations                                           |
 | `rollback [--yes]`           | Undo the app's latest migration                                  |
 | `types`                      | Generate the app's tables' types into `src/tiny/database.ts`     |
+| `user [email]`               | Add a user with a role, an admin by default, or change one       |
 | `db`                         | Open the database in litecli, or sqlite3                         |
 | `s3 [--all]`                 | Open the app's folder in the bucket in rclone                    |
 | `backup [--yes]`             | Back the app's data up to S3                                     |
@@ -240,6 +241,26 @@ undoes it instead, or go back to a [backup](../server/README.md#backups).
 
 Migrates the database, then writes the app's own tables' types to `src/tiny/database.ts`. Its `DB` extends the
 server's, so `getDatabase()` knows both. Rerun after adding migrations. Then it formats the app, as `generate` does.
+
+### user
+
+Adds a user to the development database, an admin, or with `--role` another of the app's roles, from
+`src/tiny/roles.ts`. Without an email, it asks for one, and for the role. Without `--password`, it makes one up and says
+it.
+
+```sh
+npx tiny user agent@example.com                  # an admin
+npx tiny user editor@example.com --role editor
+npx tiny user me@example.com --role admin        # already a user: makes them an admin
+```
+
+If the email is a user's already, it changes their role, their password, or both, to those given. It doesn't call
+`onSignedUp`, so nobody is sent a welcome email.
+
+The app's first user is always an admin, here as when they sign up themselves: it refuses to add one with another role
+first. Once there is one, whoever signs up is a visitor, until you run this with their email and `--role admin`.
+
+It's for development: a production build doesn't offer it.
 
 ### db
 

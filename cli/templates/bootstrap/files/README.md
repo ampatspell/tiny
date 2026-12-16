@@ -86,6 +86,7 @@ them in its environment. `TINY_WAIT_ON_ERROR=true` keeps an app that can't open 
 - `migrate`: run pending migrations
 - `rollback`: undo the latest migration
 - `types`: generate the app's tables' types into `src/tiny/database.ts`
+- `user`: add a user with a role, an admin by default, or change one's role or password
 - `db`: open the database in litecli (uvx) or sqlite3
 - `s3`: open the app's backups in the bucket in rclone
 - `backup`: back the app's data up to S3

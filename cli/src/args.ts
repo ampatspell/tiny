@@ -9,6 +9,10 @@ const OPTIONS = {
   from: { type: 'string' },
   /** Replaces the app's files that a generator would keep, or ask about. */
   overwrite: { type: 'boolean' },
+  /** A user's password. */
+  password: { type: 'string' },
+  /** A user's role. */
+  role: { type: 'string' },
   /** Undoes what the command did last. */
   undo: { type: 'boolean' },
   /** Asks nothing. */

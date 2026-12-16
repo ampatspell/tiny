@@ -8,6 +8,7 @@ import { restore } from './restore.js';
 import { rollback } from './rollback.js';
 import { s3 } from './s3.js';
 import { types } from './types.js';
+import { user } from './user.js';
 
 /** How a command was started. */
 export type CommandContext = {
@@ -76,6 +77,19 @@ export const commands: Record<string, Command | Group> = {
       "Its `DB` extends the server's and types `locals.database.db` (registered in src/tiny/tiny.d.ts, `tiny generate bootstrap`).\n" +
       'Then formats the app with its `format` script, if it has one. Rerun after adding migrations.',
     run: types,
+  },
+  user: {
+    hint: 'add a user with a role, an admin by default, or change one',
+    args: '[email] [--role <role>] [--password <password>]',
+    options: ['role', 'password'],
+    positionals: 1,
+    description:
+      "Adds a user to .tiny/database.sqlite, with one of the app's roles: admin, unless --role names another. Without\n" +
+      '--password, makes one up and says it. Sends no email.\n' +
+      'If the email is a user already, changes their role, their password, or both, to those given.\n' +
+      "The app's first user is always an admin, so whoever signs up after this is a visitor.\n" +
+      'For development: it is not offered in a production build, such as the Docker image.',
+    run: user,
   },
   db: {
     hint: 'open the database in litecli (or through uvx) or sqlite3',
