@@ -1,10 +1,10 @@
 - [ ] Organize cli commands
 - [ ] Public routes for galleries
 - [ ] Background jobs
-- [x] Direct backup support to s3-compat targets
 - [ ] useBusy use
 - [ ] Compare with blank svelte project
 - [ ] Figure out what claude did with sidebars, pins
+- [x] Direct backup support to s3-compat targets
 - [x] Markdown preview in frontend
 - [x] Markdown css in backend
 - [x] Fix `useEvents().on('user-did-sign-up', …`
