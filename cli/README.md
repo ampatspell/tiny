@@ -98,9 +98,11 @@ Adds tiny's defaults, in order. It adds what the app doesn't have yet, so it's s
   `markdown.scss` uses the backend's markdown styles, which only the admin has of its own, for the app to change;
 - `README.md`: about tiny in the app, with the environment variables to copy into `.env`, titled with the app's name
   from `package.json`;
-- `AGENTS.md`: a section about tiny, for coding agents: where its docs are, how to add a resource, and what not to do. Any
-  the app has, such as the one `sv`'s `ai-tools` adds, gets it at its end. It's never replaced, not even with
-  `--overwrite`: to renew it, delete the section, from its `## Tiny` heading, and rerun;
+- `AGENTS.md`: a section about tiny, for coding agents, which imports the guide that comes with `@ampatspell/tiny`,
+  [agents.md](../backend/agents.md): where its docs are, how to add a resource, what not to do and how to check a
+  change. Updating tiny updates the guide, so the section needs no renewing, and is the app's to edit: it's never
+  replaced, not even with `--overwrite`. An `AGENTS.md` the app has, such as the one `sv`'s `ai-tools` adds, gets it at
+  its end;
 - `CLAUDE.md`, which Claude Code reads: an import of `AGENTS.md`, unless it, or `.claude/CLAUDE.md`, has one.
 
 On an app just made with `sv create`, use `--overwrite`, or say yes to replacing its `README.md` and `+layout.svelte`.

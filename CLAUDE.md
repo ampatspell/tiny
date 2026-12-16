@@ -65,4 +65,6 @@
   commits stay `Version packages <version>`. A body, wrapped at 120 columns and in bullets when there are several
   points, only when the change needs explaining.
 - Each package's README documents its behavior: when a change alters it, update that README in the same commit.
+- `backend/agents.md` is the guide for coding agents that apps import from the installed package. Update it when a change
+  alters how an app is built with tiny, and keep it short: it's read into each session.
 - When work finishes a `TODO.md` item, tick it off.

@@ -6,6 +6,7 @@
     "#lib/*": "./src/lib/*"
   },
   "files": [
+    "agents.md",
     "bin",
     "dist",
     "src/lib",

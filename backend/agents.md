@@ -1,0 +1,76 @@
+# Building with tiny
+
+For coding agents working on an app that embeds `@ampatspell/tiny`. It's about the version installed. Paths are from the
+app's folder. Tiny is probably newer than what you know: look things up in the installed packages rather than guess.
+
+What the app adds to tiny is in `src/tiny`. The admin is at `/_admin`.
+
+## Where to look
+
+- `node_modules/@ampatspell/tiny/README.md`: resources, fields, remote functions, emails, markdown, events. The READMEs
+  of `tiny-cli` (commands), `tiny-server` (database, migrations, files, backups) and `tiny-vite` (options) are beside
+  it; where they link to each other, `../server` is `../tiny-server`.
+- `node_modules/@ampatspell/tiny-cli/templates/galleries`: a whole resource to follow, with validation, file uploads, an
+  array of rows in a table of their own, and a public page.
+- `node_modules/@ampatspell/tiny/src/lib`: the source.
+
+## Adding what the admin edits
+
+1. Start with a generator: `npx tiny generate list <name>` for many rows, `single <name>` for one, or a ready-made one
+   (`npx tiny generate --help`). It adds the table's migration, the resource in `src/tiny/resources/<name>` and its entry
+   in `src/tiny/resources.ts`, then migrates.
+2. Add columns with a migration: `npx tiny generate migration <description>`, write its `up` and `down`, then run
+   `npx tiny types`, which migrates and writes `src/tiny/database.ts`.
+3. Follow each column through: the query that selects it and the valibot schemas of the create and save commands
+   (`<name>.remote.ts`), the list's `defaults` and the editor's `fields` (`<name>.svelte.ts`), and the page
+   (`page.svelte`). Which fields there are, and what each takes, is under Fields in tiny's README.
+
+Columns are snake_case in migrations (`gallery_id`) and camelCase in queries (`galleryId`).
+
+## Rules
+
+- A remote function (`*.remote.ts`) is a public endpoint: anyone can call it, whatever page it's used on. Start each
+  with `await assertRole('admin')` from `@ampatspell/tiny/server`, or with each of the roles it's for,
+  `await assertRole('admin', 'editor')`. `assertUser()` lets in visitors, and anyone can sign up as one.
+  `src/tiny/validate.ts` guards pages, not remote functions.
+- One that's public on purpose, such as a public page's query, says so with `@public` in the comment above it. It
+  returns only what anyone may see, and changes only what anyone may change.
+- Always `await` an assert, never `void` it or leave it bare: what follows would run for anyone, and the failed check
+  ends the server. Name a function of your own that wraps one `assert…`, such as `assertEditor`, and await it too.
+- The refreshes after a change aren't waited for: `void getPosts().refresh()`.
+- A migration that has run doesn't run again, so editing it changes nothing. While developing, undo the latest with
+  `npx tiny rollback --yes` (what its `down` drops goes with its data), edit it, then run `npx tiny types`. One that's
+  already deployed stays as it is: add another.
+- A running dev server runs a new migration as soon as it's written, so write `up` and `down` in one go.
+- Don't edit `src/tiny/database.ts` (`npx tiny types` writes it), `src/tiny/tiny.d.ts` or anything in `.tiny`.
+- `npx tiny purge`, `restore` and `backup` delete, replace or upload the app's data: ask before running them.
+
+## Running `npx tiny`
+
+- Give a generator its name, and `npx tiny user` its email: without a terminal there's nothing to ask in, so they fail
+  without.
+- Without a terminal, a generator keeps the files the app already has, and lists them at the end. `--overwrite` replaces
+  them, the app's changes included, so only use it on files nobody has edited.
+- `generate` and `types` run the app's `format` script when they're done, which formats the whole app.
+
+## Signing in
+
+`npx tiny user agent@example.com` adds an admin to the development database and prints the password, to sign in with at
+`/_admin`. `--role editor` gives another of the app's roles, to see what they see. The first user is always an admin,
+and whoever signs up after that is a visitor: tell the person you work for, who becomes an admin with
+`npx tiny user <email> --role admin` once signed up. Leave the users you didn't add as they are.
+
+Use `@example.com` addresses for users you make up: tiny never sends those an email, it logs it.
+
+## Checking a change
+
+Run `npx tiny check`: it formats the app, checks its types, lints and builds it, and fails if any of that does, or if
+tiny warned of a remote function. It replaces `build`. What its `[tiny]` warnings are about:
+
+- a remote function that doesn't assert who calls it. `@public` is for those meant for anyone, not a way to quiet the
+  warning;
+- one marked `@public` that only the admin uses;
+- a page open to some its queries reject. `@guarded`, in the comment above a query, is for one its pages only call for
+  those it's for, such as in an `{#if}` on the user's role.
+
+If the app has no `lint` script, nothing finds a promise that isn't awaited, but for an assert, which tiny warns of.

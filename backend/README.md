@@ -220,16 +220,7 @@ protected readonly effect = () => {
 An editor's `accessories`, an array of components each given `{ editor }` as its `component` is, adds buttons to its
 screen's header, in order, before Save.
 
-A `string` field is a line of text, or with `type: 'textarea'`, text of more than one line. Its `format` is how its
-text is written: `plain`, the default, or `markdown`, whose header has a Format button, which formats it as
-`formatMarkdown` does, and a Preview, which renders it with the app's [markdown](#markdown) components in place of the
-input until Edit. A `password` takes no `format`.
-
-```ts
-readonly fields = this.define(({ string }) => ({
-  body: string('body', { type: 'textarea', format: 'markdown' }),
-}));
-```
+An editor's `fields` are what it edits: see [Fields](#fields).
 
 `isHidden: true` leaves a resource out of the sidebar; its screens still open by URL.
 
@@ -243,6 +234,203 @@ export const galleries = list({ … });
 ```
 
 See [message](../playground/src/tiny/resources/message) in the playground for a whole resource.
+
+### Fields
+
+An editor's `fields` are what `this.define()` is given a function for, which makes each field with the maker for its type
+and the key of the editor's data it edits. TypeScript refuses a key whose data is of another type:
+
+```ts
+export class PostEdit extends ResourceEditor<Post, PostValues> {
+  readonly fields = this.define(({ string, date, dropdown }) => ({
+    name: string('name', { autofocus: this.isNew, validator: notBlank }),
+    body: string('body', { type: 'textarea', format: 'markdown' }),
+    date: date('date', { validator: notBlank }),
+    status: dropdown('status', { items: statuses, identifier: 'value' }),
+  }));
+}
+```
+
+| Field                      | Edits                | Column    | Its own options                                       |
+| -------------------------- | -------------------- | --------- | ----------------------------------------------------- |
+| `string(key, options?)`    | `string`             | `text`    | `type`, `format`, `rows`, `autofocus`, `autocomplete` |
+| `number(key, options?)`    | `number`, an integer | `integer` | `fallback`                                            |
+| `date(key, options?)`      | `string`             | `text`    |                                                       |
+| `color(key, options?)`     | `string`             | `text`    |                                                       |
+| `dropdown(key, options)`   | `string`             | `text`    | `items` and `identifier`, both required               |
+| `file(key, options)`       | `UniversalFile`      | `text`    | `variant`, required; `accept`, `isRequired`           |
+| `array(key, cb, options?)` | An array of objects  | A table   |                                                       |
+
+There's none for a boolean, or for a number with decimals: use a `dropdown` of two strings, or a `string` with a validator.
+
+Every field takes `label` (its key, as a sentence, without one) and `description`, shown with it. All but `array` also
+take:
+
+- `validator`: what its value has to be, see [below](#validators). The editor doesn't save while one fails;
+- `didUpdate({ field, before, after })`: called once it's edited, such as to make a permalink of a name,
+  `this.fields.record.permalink.update(slug(after, { replacement: '-' }))`;
+- `willUpdate`: the same, called before.
+
+What each is:
+
+- `string`: a line of text; a `textarea`, of `rows` lines (6); or a `password`. `format` is how its text is written:
+  `plain`, the default, or `markdown`, whose header has a Format button, which formats it as `formatMarkdown` does, and a
+  Preview, which renders it with the app's [markdown](#markdown) components in place of the input until Edit. A
+  `password` takes no `format`. `autofocus` is for the first field of a new item, `autofocus: this.isNew`.
+- `number`: left blank, it becomes its `fallback`, 0 without one.
+- `date`: a day, such as `2026-12-16`, or `''` once cleared.
+- `dropdown`: one of `items`, an array of `{ label, … }`, whose `identifier` key is the value: with
+  `identifier: 'value'`, the item `{ value: 'draft', label: 'Draft' }` is stored as `draft`. It may not be blank, unless
+  given another `validator`.
+- `file`: a file picked or dropped, `accept` listing its MIME types (`images` from `@ampatspell/tiny/utils/utils` for
+  images), previewed as the [thumbnail](#thumbnails) `variant`. See [below](#files).
+- `array`: rows of a table of their own, each with fields. See [below](#arrays).
+
+The resource's `page.svelte` renders them, each with its label and error, one below another, or a few in a row:
+
+```svelte
+<script lang="ts">
+  import Form from '@ampatspell/tiny/form/form.svelte';
+  import Content from '@ampatspell/tiny/form/content/content.svelte';
+  import Fields from '@ampatspell/tiny/form/content/fields.svelte';
+  import type { PostEdit } from './posts.svelte';
+
+  let { editor }: { editor: PostEdit } = $props();
+  let record = $derived(editor.fields.record);
+  let details = $derived([record.date, record.status]);
+</script>
+
+<Form>
+  <Content>
+    <Fields field={record.name} />
+    <Fields fields={details} />
+    <Fields field={record.body} />
+  </Content>
+</Form>
+```
+
+The editor's `create` and `save` send `this.fields.serialized` to remote functions: all the values in `all`, for a new
+item, or those that changed in `dirty`, `undefined` if none did. A field has its `value`, `isDirty`, `isValid` and
+`error`, and `update(value)` sets it.
+
+```ts
+protected readonly create = async () => {
+  return await createPost(this.fields.serialized.all);
+};
+
+protected readonly save = async (id: string) => {
+  const dirty = this.fields.serialized.dirty;
+  if (dirty) {
+    await savePost({ ...dirty, id });
+  }
+};
+```
+
+#### Validators
+
+From `@ampatspell/tiny/fields/models/validator.svelte`: `notBlank`, `optionalPermalink` (`a-z`, `0-9` and `-`, or blank),
+`requiredEmail`, `requiredPassword` and `optionalPassword`. `valibot()` makes one of a [valibot](https://valibot.dev)
+schema, `isRequired` marking the field as one to fill in:
+
+```ts
+const url = valibot({ isRequired: true, schema: v.pipe(v.string(), v.url('Should be a URL')) });
+```
+
+They're for whoever edits. The remote function that stores the values has a schema of its own, as anyone can call it.
+
+#### Files
+
+The column is the file's id, `file_id`. The query adds the stored file to each row as `file`, `undefined` without one,
+with `await getFiles().attach(rows, 'fileId')` from `@ampatspell/tiny/server`. The editor's `transform` makes it what
+the field edits, and `save` uploads the one picked, then stores its id. A file field's serialized value is `{ file }`,
+without one if the file was removed:
+
+```ts
+import { files } from '@ampatspell/tiny/files.svelte';
+
+const transform = (data: ResourceEditorData<Post>) => {
+  return { ...data, file: files.asUniversal(data.file) };
+};
+
+type PostValues = ReturnType<typeof transform>;
+
+export class PostEdit extends ResourceEditor<Post, PostValues> {
+  protected readonly transform = transform;
+
+  readonly fields = this.define(({ file }) => ({
+    file: file('file', { accept: images, variant: '400x400' }),
+  }));
+
+  protected readonly save = async (id: string) => {
+    const dirty = this.fields.serialized.dirty;
+    if (dirty) {
+      const { file, ...rest } = dirty;
+      if (file) {
+        const stored = file.file && (await files.upload(file.file));
+        await savePost({ ...rest, id, fileId: stored?.id ?? null });
+      } else {
+        await savePost({ ...rest, id });
+      }
+    }
+  };
+}
+```
+
+#### Arrays
+
+An `array` edits rows, each with an `id`, with the fields its function defines, as `this.define()`'s does:
+
+```ts
+readonly fields = this.define(({ string, array }) => ({
+  name: string('name'),
+  links: array('links', ({ string, number }) => ({
+    title: string('title', { validator: notBlank }),
+    position: number('position'),
+  })),
+}));
+```
+
+Leave it out of a new item's fields (`this.isNew`): its rows are stored with the item's id, which it doesn't have yet.
+
+The field has its `items`, each with its fields as `record`, and `delete()`, `restore()`, `isNew` and `isDeleted`; and
+`add(data)`, `reorder(items)`, `clear()` and `restore()`. Nothing renders one but for files: a grid of photos, added,
+named and reordered, is the `FilesGrid` that [galleries](../cli/templates/galleries) uses. For other rows, render each
+item's `record` in `page.svelte`, with buttons for the rest.
+
+Its `serialized.dirty` is a list of changes, rows added, updated and deleted. `arrayChanges()` from
+`@ampatspell/tiny/server` is their schema, given a row's own, and `handleArrayChanges()` hands each to what stores it:
+
+```ts
+export const savePost = command(
+  v.object({
+    id: v.string(),
+    name: v.optional(v.string()),
+    links: v.optional(arrayChanges({ title: v.string(), position: v.number() })),
+  }),
+  async ({ id, links, ...changes }) => {
+    await assertRole('admin');
+    const db = getDatabase();
+    if (hasKeys(changes)) {
+      await db.updateTable('posts').set(changes).where('id', '=', id).execute();
+    }
+    await handleArrayChanges(links, {
+      added: async (link) => {
+        await db
+          .insertInto('postLinks')
+          .values({ ...link, id: createId(), postId: id })
+          .execute();
+      },
+      updated: async (linkId, updates) => {
+        await db.updateTable('postLinks').set(updates).where('id', '=', linkId).where('postId', '=', id).execute();
+      },
+      deleted: async (linkId) => {
+        await db.deleteFrom('postLinks').where('id', '=', linkId).where('postId', '=', id).execute();
+      },
+    });
+    void getPost(id).refresh();
+  },
+);
+```
 
 ### Uploads
 
