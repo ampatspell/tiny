@@ -27,6 +27,8 @@
 - A `$derived(await query())` is `undefined` until the query's first result, even when the query always yields a value:
   `hello.svelte` renders the guard inside `{#if current}` for that. What renders inside such a gate needs no `undefined`
   checks of its own.
+- A query's refresh in a remote function isn't waited for: `void getPosts().refresh()`, not `await` or a bare call.
+  ESLint checks it only in `cli/templates` and `playground`.
 - Braces around every `if`, `else` and loop body, even a single statement (ESLint `curly: all`).
 - Reactive state lives in classes with `$state` fields, in `*.svelte.ts` files (`busy.svelte.ts`,
   `auth/guard/model.svelte.ts`). A context is made with Svelte's `createContext`, not `setContext`/`getContext` with a
@@ -51,7 +53,8 @@
   imports carry: without it a module, and its contexts, would load twice.
 - Packages use each other through their built `dist/`. After changing `server`, `vite` or `cli`, run
   `npm run build:libs` (or keep `npm run dev` running) before `backend` or `playground` sees it. `npm run check` builds
-  them first.
+  them first. A running `npm run dev` rebuilds `server` but keeps the code it started with: restart it to see a change
+  there.
 - To see a change running: `npm run dev` serves the playground at http://localhost:5173 and its admin at `/_admin`;
   `npm run dev:backend` runs the backend alone at :5174. The first user to sign up becomes an admin.
 - Database types are generated, never edited by hand: the server's (`server/src/database/schema.ts`) with
