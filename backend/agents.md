@@ -9,7 +9,8 @@ What the app adds to tiny is in `src/tiny`. The admin is at `/_admin`.
 
 - `node_modules/@ampatspell/tiny/README.md`: resources, fields, remote functions, emails, markdown, events. The READMEs
   of `tiny-cli` (commands), `tiny-server` (database, migrations, files, backups) and `tiny-vite` (options) are beside
-  it; where they link to each other, `../server` is `../tiny-server`.
+  it. Their links to each other go to GitHub's latest: read the installed one instead, so `…/main/server/README.md` is
+  `node_modules/@ampatspell/tiny-server/README.md`.
 - `node_modules/@ampatspell/tiny-cli/templates/galleries`: a whole resource to follow, with validation, file uploads, an
   array of rows in a table of their own, and a public page.
 - `node_modules/@ampatspell/tiny/src/lib`: the source.

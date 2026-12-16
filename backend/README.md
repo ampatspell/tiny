@@ -3,12 +3,13 @@
 tiny's admin UI. It is two things at once:
 
 - **a SvelteKit app** you can run on its own, to work on the admin without an app around it;
-- **a library** that apps embed with the Vite plugin, [`@ampatspell/tiny/vite`](../vite/README.md). It ships uncompiled `.svelte` files
-  (`svelte-package`), which the app's Vite compiles.
+- **a library** that apps embed with the Vite plugin,
+  [`@ampatspell/tiny/vite`](https://github.com/ampatspell/tiny/blob/main/vite/README.md). It ships uncompiled `.svelte`
+  files (`svelte-package`), which the app's Vite compiles.
 
-To add it to an app just made with `sv create`, install it, then run `npx tiny generate bootstrap --overwrite`. In an app
-with changes of its own, leave `--overwrite` out: it replaces the files the app already has (see
-[cli](../cli/README.md#generate-bootstrap)).
+To add it to an app just made with `sv create`, install it, then run `npx tiny generate bootstrap --overwrite`. In an
+app with changes of its own, leave `--overwrite` out: it replaces the files the app already has (see
+[cli](https://github.com/ampatspell/tiny/blob/main/cli/README.md#generate-bootstrap)).
 
 To work on it here:
 
@@ -57,16 +58,17 @@ export const handleError = tiny.handleError;
 Every call to `createTiny()` resolves to the same services, so server code outside a request can use
 `const { database } = await createTiny()`.
 
-The database and files are kept in `.tiny/` in the working directory: the app's root in dev, wherever `node build`
-runs in production. Set the bucket's variables there, `S3_ENDPOINT` and the [others](../server/README.md#settings), and
-the app backs them up to S3 each day, to restore with `npx tiny restore` (see [Backups to
-S3](../server/README.md#backups-to-s3)). They're read from the
-environment, so they aren't declared in `src/env.ts`.
+The database and files are kept in `.tiny/` in the working directory: the app's root in dev, wherever `node build` runs
+in production. Set the bucket's variables there, `S3_ENDPOINT` and the
+[others](https://github.com/ampatspell/tiny/blob/main/server/README.md#settings), and the app backs them up to S3 each
+day, to restore with `npx tiny restore` (see [Backups to
+S3](https://github.com/ampatspell/tiny/blob/main/server/README.md#backups-to-s3)). They're read from the environment, so
+they aren't declared in `src/env.ts`.
 
 ### Request logging
 
-With [`tiny({ logging })`](../vite/README.md#logging)'s `http`, or `true`, each request is logged once it's responded
-to, in dev and in production:
+With [`tiny({ logging })`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#logging)'s `http`, or `true`,
+each request is logged once it's responded to, in dev and in production:
 
 ```
 [tiny] http    12.3ms   GET /about 200
@@ -95,13 +97,15 @@ adapter-node's `sveltekit:shutdown`, so an app's own listener for that can't cou
 
 The process then ends by itself, if nothing of the app's keeps it alive, such as a timer that isn't `unref()`ed.
 
-It shuts down the same way when [`tiny restore`](../cli/README.md#restore) asks it to restart, for a backup to be swapped
-in as it starts. Then it doesn't wait for such a timer for longer than 10 seconds.
+It shuts down the same way when [`tiny restore`](https://github.com/ampatspell/tiny/blob/main/cli/README.md#restore)
+asks it to restart, for a backup to be swapped in as it starts. Then it doesn't wait for such a timer for longer than 10
+seconds.
 
 ### Health
 
 `/_public/health` responds with 200 if the app can read its database, else 503: for what runs the app, such as the
-healthcheck in the `docker-compose.yml` that [`tiny generate docker`](../cli/README.md#generate-docker) adds. It checks
+healthcheck in the `docker-compose.yml` that
+[`tiny generate docker`](https://github.com/ampatspell/tiny/blob/main/cli/README.md#generate-docker) adds. It checks
 nothing else, so the app's own pages or a service it uses can't make it fail. It goes to [`onError`](#errors-module)
 when it starts failing, not at each check, and the log says when it passes again. An app whose own hooks turn requests
 away, such as those of anyone not signed in, has to let it through.
@@ -133,7 +137,8 @@ export const getGalleries = query(async () => {
 
 A remote function is a public endpoint: anyone can call it, whatever page it's used on, so each starts with an assert,
 awaited. One that isn't awaited stops no one, and its rejection, which nothing handles, ends the server. The Vite plugin
-[warns](../vite/README.md#remote-functions) of either, unless `@public` is in the comment above the function.
+[warns](https://github.com/ampatspell/tiny/blob/main/vite/README.md#remote-functions) of either, unless `@public` is in
+the comment above the function.
 
 ## What an app defines
 
@@ -150,7 +155,7 @@ An app describes itself to the backend in `src/tiny/`, through these helpers:
 | `server.ts`        | None: a plain module                                         | What the app's server code shares                   |
 | `dashboard.svelte` | None: a component                                            | The admin's dashboard, in place of its placeholder  |
 
-The [playground](../playground/src/tiny) has an example of each.
+The [playground](https://github.com/ampatspell/tiny/tree/main/playground/src/tiny) has an example of each.
 
 ### Resources
 
@@ -233,7 +238,8 @@ import { list } from '@ampatspell/tiny/resources/define';
 export const galleries = list({ … });
 ```
 
-See [message](../playground/src/tiny/resources/message) in the playground for a whole resource.
+See [message](https://github.com/ampatspell/tiny/tree/main/playground/src/tiny/resources/message) in the playground for
+a whole resource.
 
 ### Fields
 
@@ -394,7 +400,8 @@ Leave it out of a new item's fields (`this.isNew`): its rows are stored with the
 
 The field has its `items`, each with its fields as `record`, and `delete()`, `restore()`, `isNew` and `isDeleted`; and
 `add(data)`, `reorder(items)`, `clear()` and `restore()`. Nothing renders one but for files: a grid of photos, added,
-named and reordered, is the `FilesGrid` that [galleries](../cli/templates/galleries) uses. For other rows, render each
+named and reordered, is the `FilesGrid` that
+[galleries](https://github.com/ampatspell/tiny/tree/main/cli/templates/galleries) uses. For other rows, render each
 item's `record` in `page.svelte`, with buttons for the rest.
 
 Its `serialized.dirty` is a list of changes, rows added, updated and deleted. `arrayChanges()` from
@@ -535,10 +542,11 @@ production.
 Nothing is ever sent to an address at `example.com`, such as a user added to try the app with: it's logged instead, in
 dev with what it says, and `deliverEmail` is only given the other addresses, if there are any.
 
-`deliverWithResend({ apiKey, from })`, from its own package, [`@ampatspell/tiny-resend`](../resend/README.md), is a
-`deliverEmail` that sends with [Resend](https://resend.com): `tiny generate resend` installs it, and adds it to
-`server.ts`, with `RESEND_API_KEY` and `EMAIL_FROM` (such as `App <hello@example.com>`), environment variables it
-declares in `src/env.ts`. Without either it is `undefined`, so emails are logged in dev.
+`deliverWithResend({ apiKey, from })`, from its own package,
+[`@ampatspell/tiny-resend`](https://github.com/ampatspell/tiny/blob/main/resend/README.md), is a `deliverEmail` that
+sends with [Resend](https://resend.com): `tiny generate resend` installs it, and adds it to `server.ts`, with
+`RESEND_API_KEY` and `EMAIL_FROM` (such as `App <hello@example.com>`), environment variables it declares in
+`src/env.ts`. Without either it is `undefined`, so emails are logged in dev.
 
 ```ts
 // src/tiny/server.ts
@@ -719,9 +727,10 @@ It is given the errors tiny catches and carries on from, once they're logged, to
 `message` is what failed, as logged; `context` what it failed for, such as `{ request }` or `{ fileId }`. Nothing waits
 for it, and if it throws or rejects, that is only logged.
 
-`reportToSentry({ dsn })`, from its own package, [`@ampatspell/tiny-sentry`](../sentry/README.md), is an `onError`
-that reports to Sentry, or rustrak, with Sentry's Node SDK on the server and its browser SDK in the browser;
-`undefined` without a `dsn`. It doesn't import the backend, so it can be called at `errors.ts`'s top level.
+`reportToSentry({ dsn })`, from its own package,
+[`@ampatspell/tiny-sentry`](https://github.com/ampatspell/tiny/blob/main/sentry/README.md), is an `onError` that reports
+to Sentry, or rustrak, with Sentry's Node SDK on the server and its browser SDK in the browser; `undefined` without a
+`dsn`. It doesn't import the backend, so it can be called at `errors.ts`'s top level.
 
 ```ts
 // src/tiny/errors.ts
@@ -854,8 +863,9 @@ tiny's own events:
 
 An editor's save sends `did-save` through the `didSave` command, so other devices refresh too, not only other tabs.
 
-The connections are kept in one Node process (see the [server](../server/README.md#events)); behind nginx, the route
-sets `x-accel-buffering: no` so events aren't held back.
+The connections are kept in one Node process (see the
+[server](https://github.com/ampatspell/tiny/blob/main/server/README.md#events)); behind nginx, the route sets
+`x-accel-buffering: no` so events aren't held back.
 
 ### Types
 
@@ -869,7 +879,8 @@ The server's tables' types are re-exported as `@ampatspell/tiny/database`.
 ## Exports
 
 Every file in `src/lib` is exported, by its path: `src/lib/card.svelte` is `@ampatspell/tiny/card.svelte`,
-`src/lib/utils/array.ts` is `@ampatspell/tiny/utils/array`. [scripts/exports.ts](scripts/exports.ts) writes them into
+`src/lib/utils/array.ts` is `@ampatspell/tiny/utils/array`.
+[scripts/exports.ts](https://github.com/ampatspell/tiny/blob/main/backend/scripts/exports.ts) writes them into
 `package.json` on each build; files and folders starting with `_` are left out.
 
 Each `.d.ts` in `dist` has a declaration map pointing to its file in `src/lib`, which the package ships, so an editor's

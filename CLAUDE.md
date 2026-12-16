@@ -67,7 +67,9 @@
   prefix, the subject is imperative and sentence case: `fix: Load scaffolds from main's latest commit`. Version
   commits stay `Version packages <version>`. A body, wrapped at 120 columns and in bullets when there are several
   points, only when the change needs explaining.
-- Each package's README documents its behavior: when a change alters it, update that README in the same commit.
+- Each package's README documents its behavior: when a change alters it, update that README in the same commit. It ships
+  to npm, where relative links break: link to the rest of the repo, the package's own files included, with
+  `https://github.com/ampatspell/tiny/blob/main/…` (`tree` for a folder).
 - `backend/agents.md` is the guide for coding agents that apps import from the installed package. Update it when a change
   alters how an app is built with tiny, and keep it short: it's read into each session.
 - When work finishes a `TODO.md` item, tick it off.

@@ -53,10 +53,11 @@ A command refuses options and arguments it doesn't take, and shows its usage, be
 
 ### generate
 
-Adds to the app from the CLI's templates, in [templates](templates), which ship with it: what a CLI adds is what its
-version knows, offline. Plain `tiny generate` picks one from a menu. One that takes a name (`migration`, `email`,
-`single`, `list`, `daily`) asks for it if it isn't given; the others ask nothing, but before overwriting one of the app's
-files. After one that adds migrations, timestamped now, it migrates and writes the types, as `types`.
+Adds to the app from the CLI's templates, in [templates](https://github.com/ampatspell/tiny/tree/main/cli/templates),
+which ship with it: what a CLI adds is what its version knows, offline. Plain `tiny generate` picks one from a menu. One
+that takes a name (`migration`, `email`, `single`, `list`, `daily`) asks for it if it isn't given; the others ask
+nothing, but before overwriting one of the app's files. After one that adds migrations, timestamped now, it migrates and
+writes the types, as `types`.
 
 Last, it runs the app's `format` script, if its `package.json` has one, as `sv create`'s with Prettier does, so nobody
 has to. That formats the whole app, as the script does, not only what was generated. `types` does the same.
@@ -99,10 +100,10 @@ Adds tiny's defaults, in order. It adds what the app doesn't have yet, so it's s
 - `README.md`: about tiny in the app, with the environment variables to copy into `.env`, titled with the app's name
   from `package.json`;
 - `AGENTS.md`: a section about tiny, for coding agents, which imports the guide that comes with `@ampatspell/tiny`,
-  [agents.md](../backend/agents.md): where its docs are, how to add a resource, what not to do and how to check a
-  change. Updating tiny updates the guide, so the section needs no renewing, and is the app's to edit: it's never
-  replaced, not even with `--overwrite`. An `AGENTS.md` the app has, such as the one `sv`'s `ai-tools` adds, gets it at
-  its end;
+  [agents.md](https://github.com/ampatspell/tiny/blob/main/backend/agents.md): where its docs are, how to add a
+  resource, what not to do and how to check a change. Updating tiny updates the guide, so the section needs no renewing,
+  and is the app's to edit: it's never replaced, not even with `--overwrite`. An `AGENTS.md` the app has, such as the
+  one `sv`'s `ai-tools` adds, gets it at its end;
 - `CLAUDE.md`, which Claude Code reads: an import of `AGENTS.md`, unless it, or `.claude/CLAUDE.md`, has one.
 
 On an app just made with `sv create`, use `--overwrite`, or say yes to replacing its `README.md` and `+layout.svelte`.
@@ -120,19 +121,20 @@ The app gets every variable in the `.env` beside `docker-compose.yml`, if there 
 that file: `ORIGIN`, the app's URL, needed if it isn't `https://` and the request's `Host`, `BODY_SIZE_LIMIT`, the
 largest upload it takes, such as `100M` (512 KB without it), `RESEND_API_KEY` and `EMAIL_FROM`, which
 `src/tiny/server.ts` sends emails with, `SENTRY_DSN`, for an app that reports its errors with `@ampatspell/tiny-sentry`,
-the bucket's that it's [backed up to](../server/README.md#backups-to-s3), or the app's own. Those set in the shell
-aren't passed on. `.dockerignore` keeps `.env` out of the image. Publish the app's port (`ports: ['3000:3000']`), or put
-it behind a proxy.
+the bucket's that it's [backed up to](https://github.com/ampatspell/tiny/blob/main/server/README.md#backups-to-s3), or
+the app's own. Those set in the shell aren't passed on. `.dockerignore` keeps `.env` out of the image. Publish the app's
+port (`ports: ['3000:3000']`), or put it behind a proxy.
 
-A healthcheck asks [`/_public/health`](../backend/README.md#health) whether the app works, with the `curl` the
-`Dockerfile` installs, so update the two files together, and tiny to a release that has that route first: without
-either, a proxy that only routes to healthy containers, such as Traefik, doesn't route to the app. While the app starts,
-for up to 5 minutes, it's checked each second. The container's log is kept to 3 files of 10 MB.
+A healthcheck asks [`/_public/health`](https://github.com/ampatspell/tiny/blob/main/backend/README.md#health) whether
+the app works, with the `curl` the `Dockerfile` installs, so update the two files together, and tiny to a release that
+has that route first: without either, a proxy that only routes to healthy containers, such as Traefik, doesn't route to
+the app. While the app starts, for up to 5 minutes, it's checked each second. The container's log is kept to 3 files of
+10 MB.
 
 The `Dockerfile` sets `TINY_WAIT_ON_ERROR`, so an app that can't open its database keeps its container up, for
 `npx tiny restore` to be run in its terminal (see [When the app can't
-start](../server/README.md#when-the-app-cant-start)). Only one container may use the volume at a time, deploys included,
-which is how Compose does it.
+start](https://github.com/ampatspell/tiny/blob/main/server/README.md#when-the-app-cant-start)). Only one container may
+use the volume at a time, deploys included, which is how Compose does it.
 
 It needs Docker Engine 25 and Docker Compose 2.24, or later.
 
@@ -143,7 +145,8 @@ uploads none. The final image doesn't have them, but the token may stay in the b
 #### generate resend
 
 Sends the app's emails, those `sendEmail()` renders, with [Resend](https://resend.com), by
-[`@ampatspell/tiny-resend`](../resend/README.md). It adds what the app doesn't have yet, so it's safe to rerun:
+[`@ampatspell/tiny-resend`](https://github.com/ampatspell/tiny/blob/main/resend/README.md). It adds what the app doesn't
+have yet, so it's safe to rerun:
 
 - `package.json`: `@ampatspell/tiny-resend`, installed with npm as a dependency;
 - `src/env.ts`: `RESEND_API_KEY` and `EMAIL_FROM` (such as `App <hello@example.com>`), both optional: set them in `.env`
@@ -154,7 +157,8 @@ Sends the app's emails, those `sendEmail()` renders, with [Resend](https://resen
 #### generate sentry
 
 Reports the app's errors to [Sentry](https://sentry.io), or a server that takes its events, such as rustrak, with
-[`@ampatspell/tiny-sentry`](../sentry/README.md). It adds what the app doesn't have yet, so it's safe to rerun:
+[`@ampatspell/tiny-sentry`](https://github.com/ampatspell/tiny/blob/main/sentry/README.md). It adds what the app doesn't
+have yet, so it's safe to rerun:
 
 - `package.json`: `@ampatspell/tiny-sentry`, installed with npm as a dependency;
 - `vite.config`: `sentrySourceMaps()`, last in its plugins. A production build uploads its source maps if `SENTRY_URL`,
@@ -222,11 +226,12 @@ them.
 
 ### migrate
 
-Runs the server's and the app's pending migrations, without starting the app. It loads the migrations through the
-app's own Vite config (nothing listens) and opens the same `.tiny/database.sqlite`. The database is first
-backed up to `.tiny/backups`, which keeps the latest 5, or `BACKUP_KEEP_MIGRATIONS`, as when the app starts (see
-[Backups](../server/README.md#backups)). They run in one transaction: if one fails, none is applied (see
-[Migrations](../server/README.md#migrations)). Picked from the menu, it also runs `types`.
+Runs the server's and the app's pending migrations, without starting the app. It loads the migrations through the app's
+own Vite config (nothing listens) and opens the same `.tiny/database.sqlite`. The database is first backed up to
+`.tiny/backups`, which keeps the latest 5, or `BACKUP_KEEP_MIGRATIONS`, as when the app starts (see
+[Backups](https://github.com/ampatspell/tiny/blob/main/server/README.md#backups)). They run in one transaction: if one
+fails, none is applied (see [Migrations](https://github.com/ampatspell/tiny/blob/main/server/README.md#migrations)).
+Picked from the menu, it also runs `types`.
 
 ### rollback
 
@@ -238,7 +243,7 @@ app no longer has its file.
 It's for changing a migration while developing it: roll it back, edit it, then `migrate`. Once rolled back it's pending,
 so it runs again as the app starts or a running dev server reloads, and before `types`; to drop it for good, delete its
 file. `src/tiny/database.ts` keeps its tables' types until `types` is next run. In production, deploy a migration that
-undoes it instead, or go back to a [backup](../server/README.md#backups).
+undoes it instead, or go back to a [backup](https://github.com/ampatspell/tiny/blob/main/server/README.md#backups).
 
 ### types
 
@@ -271,9 +276,9 @@ Checks the app, with its own scripts from `package.json`, as `sv create` names t
 `lint` and `build`. It runs them all, even if one fails, says so of any the app doesn't have, and fails if any did. What
 `format` and `build` say, which is long, is shown only if they fail.
 
-The build also fails if tiny warns, with `[tiny]`, of a remote function anyone can call, one marked `@public` by mistake,
-or a page whose queries reject some who may see it (see [tiny-vite](../vite/README.md)). A plain `npm run build` only
-warns.
+The build also fails if tiny warns, with `[tiny]`, of a remote function anyone can call, one marked `@public` by
+mistake, or a page whose queries reject some who may see it (see
+[tiny-vite](https://github.com/ampatspell/tiny/blob/main/vite/README.md)). A plain `npm run build` only warns.
 
 It replaces `build`. Where `CI` is set, it doesn't format, and `lint` fails on what isn't formatted, if it checks that.
 
@@ -286,10 +291,11 @@ install it, and runs `uvx litecli`, which downloads litecli on first use rather 
 ### s3
 
 Opens the app's folder in the bucket, where `backup` puts its backups, in [rclone](https://rclone.org)'s browser,
-`rclone ncdu`. It uses the bucket, and the key, that the `S3_…` [variables](../server/README.md#settings) set, in the
-environment or in `.env`, and none of rclone's own config. If rclone isn't installed, it says how to get it, such as with
-`brew install rclone` on a Mac. It's for development: the Docker image doesn't have rclone, so a production build doesn't
-offer this.
+`rclone ncdu`. It uses the bucket, and the key, that the `S3_…`
+[variables](https://github.com/ampatspell/tiny/blob/main/server/README.md#settings) set, in the environment or in
+`.env`, and none of rclone's own config. If rclone isn't installed, it says how to get it, such as with
+`brew install rclone` on a Mac. It's for development: the Docker image doesn't have rclone, so a production build
+doesn't offer this.
 
 `?` shows its keys. `d` deletes a file or folder, once you confirm: one in `files` may be in many backups, which can't be
 restored without it.
@@ -300,23 +306,25 @@ be able to list all of it.
 ### backup
 
 Backs `.tiny` up to the app's folder in an S3-compatible bucket: a copy of the database, and the files that aren't there
-yet, then deletes the backups that are too old (see [Backups to S3](../server/README.md#backups-to-s3)). The bucket is in
-the environment, `S3_ENDPOINT` and the [others](../server/README.md#settings), or in dev in `.env`. In production, the app
-does the same on a schedule; this is for dev, or for making one now, such as before a risky deploy.
+yet, then deletes the backups that are too old (see [Backups to
+S3](https://github.com/ampatspell/tiny/blob/main/server/README.md#backups-to-s3)). The bucket is in the environment,
+`S3_ENDPOINT` and the [others](https://github.com/ampatspell/tiny/blob/main/server/README.md#settings), or in dev in
+`.env`. In production, the app does the same on a schedule; this is for dev, or for making one now, such as before a
+risky deploy.
 
 If the folder has another instance's backups, it asks first (or takes `--yes`): this data becomes the latest there.
 
 It always backs up to `S3_PREFIX`, the app's own folder. To move data to another instance, back up here, then run
-[`tiny restore --from <prefix>`](#restore) there, with this one's `S3_PREFIX`: see
-[Moving data between instances](../server/README.md#moving-data-between-instances).
+[`tiny restore --from <prefix>`](#restore) there, with this one's `S3_PREFIX`: see [Moving data between
+instances](https://github.com/ampatspell/tiny/blob/main/server/README.md#moving-data-between-instances).
 
 ### restore
 
 Replaces the app's data with a backup from its folder in the bucket (see
-[Restoring](../server/README.md#restoring)). It lists the backups, says how many users and files the current data and the
-one you pick have, and asks before it goes on. It downloads the backup beside the current data and checks it; the app
-swaps it in as it next starts, within a day. In a production build it asks whether to restart the app now. In dev,
-restart the dev server.
+[Restoring](https://github.com/ampatspell/tiny/blob/main/server/README.md#restoring)). It lists the backups, says how
+many users and files the current data and the one you pick have, and asks before it goes on. It downloads the backup
+beside the current data and checks it; the app swaps it in as it next starts, within a day. In a production build it
+asks whether to restart the app now. In dev, restart the dev server.
 
 ```sh
 npx tiny restore                      # pick a backup
@@ -327,8 +335,8 @@ npx tiny restore --undo               # put back what the last restore replaced
 
 With `--yes` it asks nothing: it takes the latest backup, if none is named, and restarts a production app.
 
-`--from` takes the other instance's `S3_PREFIX`, in the same bucket, and needs a key that can read it: see
-[Moving data between instances](../server/README.md#moving-data-between-instances).
+`--from` takes the other instance's `S3_PREFIX`, in the same bucket, and needs a key that can read it: see [Moving data
+between instances](https://github.com/ampatspell/tiny/blob/main/server/README.md#moving-data-between-instances).
 
 What a restore replaces is kept for a week, or until the next one. `--undo` swaps it back, and can itself be undone.
 
@@ -345,18 +353,20 @@ start when the app starts again.
 
 ## Adding a command
 
-Commands are in [src/commands](src/commands/index.ts), in menu order. Each has a `hint` (for the menu and `--help`),
-optional `args` and `description`, `build: true` if it runs in a production build, and `run(args, context)`. The options
-it takes are named in `options`, from those in [src/args.ts](src/args.ts), and `positionals` is how many other arguments
-it takes at most: anything else is refused before it runs. A group has a `hint`, an optional `description` and its
-`commands`.
+Commands are in [src/commands](https://github.com/ampatspell/tiny/blob/main/cli/src/commands/index.ts), in menu order.
+Each has a `hint` (for the menu and `--help`), optional `args` and `description`, `build: true` if it runs in a
+production build, and `run(args, context)`. The options it takes are named in `options`, from those in
+[src/args.ts](https://github.com/ampatspell/tiny/blob/main/cli/src/args.ts), and `positionals` is how many other
+arguments it takes at most: anything else is refused before it runs. A group has a `hint`, an optional `description` and
+its `commands`.
 
-`generate`'s commands are generators, in [src/commands/generate](src/commands/generate/index.ts): each a `hint`, a
-`description`, the `name` it asks for if it takes one, `overwrites: true` if it takes `--overwrite`, and
-`run({ workspace, name })`, which writes into the app through
-the workspace: `copy(template, name)` copies a template's files, and `file(path, edit)` edits one of the app's (an
-sv-utils transform, or `(content) => string | false`). A resource is `resource(template, { hint, about, placeholder,
-thumbnails })`, a folder in [templates](templates) with its `files` and `resources.ts`.
+`generate`'s commands are generators, in
+[src/commands/generate](https://github.com/ampatspell/tiny/blob/main/cli/src/commands/generate/index.ts): each a `hint`,
+a `description`, the `name` it asks for if it takes one, `overwrites: true` if it takes `--overwrite`, and
+`run({ workspace, name })`, which writes into the app through the workspace: `copy(template, name)` copies a template's
+files, and `file(path, edit)` edits one of the app's (an sv-utils transform, or `(content) => string | false`). A
+resource is `resource(template, { hint, about, placeholder, thumbnails })`, a folder in
+[templates](https://github.com/ampatspell/tiny/tree/main/cli/templates) with its `files` and `resources.ts`.
 
 ## Development
 

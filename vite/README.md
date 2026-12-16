@@ -42,7 +42,8 @@ For the virtual modules' types, add to `src/app.d.ts`:
 
 `tiny({ logging })` logs what the server does, in dev and in production both, as it's part of the build: `true` for all
 of it, or each scope on its own, `{ database, files, events, http }`. `database`, `files` and `events`, those sent to
-browsers, are the [server's](../server/README.md#logging), `http` is each [request](../backend/README.md#request-logging).
+browsers, are the [server's](https://github.com/ampatspell/tiny/blob/main/server/README.md#logging), `http` is each
+[request](https://github.com/ampatspell/tiny/blob/main/backend/README.md#request-logging).
 
 In dev, SvelteKit logs requests too. Its lines are dropped when `http` is set, on or off:
 
@@ -75,10 +76,10 @@ release of it changes that, they show again, beside tiny's.
   without one gets one.
 - **Error page.** An app without a root `+error.svelte` gets the backend's.
 - **Server hooks.** An app without `src/hooks.server.{ts,js}` gets one that calls `createTiny()`. An app with its own
-  hooks calls it itself (see [backend](../backend/README.md#server)).
+  hooks calls it itself (see [backend](https://github.com/ampatspell/tiny/blob/main/backend/README.md#server)).
 - **Client hooks.** An app without `src/hooks.client.{ts,js}` gets one that exports the backend's `handleError`, from
   `@ampatspell/tiny/client`. An app with its own exports it, or calls it from its own (see
-  [backend](../backend/README.md#errors-module)).
+  [backend](https://github.com/ampatspell/tiny/blob/main/backend/README.md#errors-module)).
 - **Email components.** Every `.svelte` file in `src/tiny/emails` is compiled with `css="injected"`, so the server's
   `render()` gives its styles in `head`, for `renderEmail` to inline. They are only loaded on the server, so in dev an
   edit to them, or to `src/tiny/emails.ts`, sends the browser `tiny:emails`, and the backend refreshes its queries.
@@ -144,8 +145,9 @@ What it doesn't see:
 ### How the routes are mirrored
 
 SvelteKit has no API for adding routes, and finds them by reading the file system. So
-[routes.ts](src/routes.ts) patches `fs`, only for the registered paths, to make the virtual files visible to SvelteKit's
-route scan; the plugin's `resolveId` and `load` then serve them to Vite.
+[routes.ts](https://github.com/ampatspell/tiny/blob/main/vite/src/routes.ts) patches `fs`, only for the registered
+paths, to make the virtual files visible to SvelteKit's route scan; the plugin's `resolveId` and `load` then serve them
+to Vite.
 
 This relies on SvelteKit's internals: test again after upgrading SvelteKit.
 
@@ -182,8 +184,9 @@ In `vite dev`, the plugin adds the [Vite DevTools](https://devtools.vite.dev/) d
   prints.
 - **Alt+X**, held, is the Svelte Inspector: click an element to open its component in the editor.
 
-Vite won't take its `devtools` option from a plugin, so [devtools.ts](src/devtools.ts) adds the dock's plugins as Vite
-would. An app that sets `devtools` in its own Vite config gets none of this. Nothing of it is in a build.
+Vite won't take its `devtools` option from a plugin, so
+[devtools.ts](https://github.com/ampatspell/tiny/blob/main/vite/src/devtools.ts) adds the dock's plugins as Vite would.
+An app that sets `devtools` in its own Vite config gets none of this. Nothing of it is in a build.
 
 ## Development
 
