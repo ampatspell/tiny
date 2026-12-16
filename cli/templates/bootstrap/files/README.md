@@ -35,9 +35,15 @@ The database and files are in `.tiny`, kept out of git: `npx tiny generate boots
 The variables tiny reads, to copy into `.env` and fill in. An empty one counts as not set, but for `ORIGIN` and
 `BODY_SIZE_LIMIT`: give those a value, or leave them out. Without `BODY_SIZE_LIMIT`, uploads over 512 KB fail.
 
+In production, the app takes its URL to be `https://` and the request's `Host`. Set `ORIGIN` only where it isn't, such as
+to `http://localhost:3000` without `https`, or behind a proxy that changes `Host`: with a wrong one, or without one it
+needs, remote commands and forms are rejected as cross-site.
+
 ```sh
-# The app's URL in production, and the largest upload it takes
-ORIGIN=http://localhost:3000
+# The app's URL in production, if it isn't https:// and the request's Host
+# ORIGIN=https://example.com
+
+# The largest upload the app takes
 BODY_SIZE_LIMIT=100M
 
 # Emails, after `npx tiny generate resend`: EMAIL_FROM is such as "App <hello@example.com>"

@@ -65,7 +65,9 @@ export default defineConfig({
 
 What the app keeps in `src/tiny/` is described in the [playground's README](playground/README.md).
 
-In production with adapter-node, set `ORIGIN`, or SvelteKit rejects remote function calls as cross-site.
+In production, adapter-node takes the app to be at `https://` and the request's `Host`. Where it isn't, such as over plain
+`http` or behind a proxy that changes `Host`, set `ORIGIN` to its URL, or SvelteKit rejects remote commands and forms as
+cross-site.
 
 ## Workspaces
 

@@ -21,11 +21,11 @@ installs `@ampatspell/tiny` from npm, not from this repository, at the version i
 needs what that release offers. `npm run version` moves it with each release, and a rebuild then reinstalls. It keeps `.tiny` (the
 database, the signing secret and files) in the `tiny` volume.
 
-The app gets every variable in the `.env` beside [docker-compose.yml](docker-compose.yml), read as the container
-starts: `ORIGIN`, its URL when served elsewhere, `BODY_SIZE_LIMIT`, the largest upload it takes, such as `100M`
-(512 KB without it), `SENTRY_DSN`, which it reports errors to, `RESEND_API_KEY` and `EMAIL_FROM`. The build
-uploads its source maps with `SENTRY_URL`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN`, its build args, if all three are
-set, in the shell or that `.env`.
+The app gets every variable in the `.env` beside [docker-compose.yml](docker-compose.yml), read as the container starts:
+`ORIGIN`, its URL, needed over plain `http`, as at http://localhost:3000, but not behind a proxy with `https`,
+`BODY_SIZE_LIMIT`, the largest upload it takes, such as `100M` (512 KB without it), `SENTRY_DSN`, which it reports
+errors to, `RESEND_API_KEY` and `EMAIL_FROM`. The build uploads its source maps with `SENTRY_URL`, `SENTRY_PROJECT` and
+`SENTRY_AUTH_TOKEN`, its build args, if all three are set, in the shell or that `.env`.
 
 Its healthcheck asks `/_public/health`, so the release installed has to have that route: without it, the container is
 `unhealthy`, and Traefik doesn't route to it. An app that can't open its database is too, and waits for `npx tiny restore`
