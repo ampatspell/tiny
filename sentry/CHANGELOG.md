@@ -1,5 +1,12 @@
 # @ampatspell/tiny-sentry
 
+## 0.40.0
+
+### Minor Changes
+
+- 24ca782: What's logged of backups and restores has a scope, `[tiny] backup`, and so does what `@ampatspell/tiny-sentry` logs, `[tiny] sentry`, as the database's and the files' lines have.
+- bf7767f: `reportToSentry()` no longer logs where errors are reported to, or that they aren't, as the app builds: only as its server starts.
+
 ## 0.39.0
 
 ### Minor Changes

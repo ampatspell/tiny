@@ -1,5 +1,27 @@
 # @ampatspell/tiny-server
 
+## 0.40.0
+
+### Minor Changes
+
+- 12054fe: The app backs its data up to an S3-compatible bucket: in production each day, or each `BACKUP_EVERY_HOURS`, and at any time with `tiny backup`, which also runs in a production build. Setting `S3_ENDPOINT`, `S3_BUCKET`, `S3_PREFIX`, `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` in the environment turns it on. Each backup is a compressed copy of the database, and the uploaded files that aren't there yet; those older than `BACKUP_KEEP_DAYS`, 30 without it, are deleted. One that fails goes to `onError`.
+- a2ef2ed: `tiny({ logging })` has an `events` scope, which logs each event the server sends to browsers: its type, who it's for and how many connections got it, not its data. `true` logs it too.
+- 6467919: What the server does to its files in the background, such as `made 47 missing thumbnail(s)`, is logged in the `files` scope, as the other lines about files. It's still logged without `logging`, but no longer with `logging`'s `files`, whose own lines say the same.
+- 43966c7: `/_public/health` responds with 200 if the app can read its database, else 503, for a healthcheck such as Docker's. It reports to `onError` when it starts failing. `DatabaseService` has `check()`.
+- b3b23d8: `BACKUP_KEEP_MIGRATIONS`, an environment variable, sets how many copies of the database made before migrations are kept in `.tiny/backups`, by the app and by `tiny migrate`, `rollback` and `types`: 5 without it. With one that isn't a whole number, 1 or more, the app doesn't start. `createTinyServer()` and `openDatabase()` take it as `keepBackups`.
+- 24ca782: What's logged of backups and restores has a scope, `[tiny] backup`, and so does what `@ampatspell/tiny-sentry` logs, `[tiny] sentry`, as the database's and the files' lines have.
+- 744156b: The database is backed up before it's migrated, as the app starts or with `tiny migrate`: copied to `.tiny/backups/<timestamp>-<random>.sqlite`, where the latest 5 are kept. If it can't be, nothing is migrated and the app doesn't start. `DatabaseService` has `backup()`, `executedMigrations()` and `pendingMigrations()`.
+- 4c3aa4f: The migrations `tiny generate` adds have a `down`, which drops the tables their `up` creates. In one from `tiny generate migration` it throws until written, as its `up` does.
+- 1159310: Pending migrations run in one transaction: if one fails, none of them is applied, where its first changes used to stay and break the next start. Foreign keys aren't enforced while they run, so a table can be rebuilt without deleting the rows that reference it, and migrations that leave rows referencing missing ones fail. Processes that migrate at the same time take turns, where one used to fail. A migration can no longer open a transaction of its own.
+- 1159310: An app starts on a database that a newer build has migrated, so the previous build can be deployed again: migrations that have run but that the build doesn't have are logged and left alone, where they used to stop it from starting.
+- a2ef2ed: `tiny({ logging })` has an `http` scope, which logs each request once it's responded to, in dev and in production: how long it took, its method and path, or a remote function's kind and name, and its status, a failed remote function's included. `true` logs it too. Where `http` is set, on or off, SvelteKit's own request lines are dropped in dev.
+- bcbdff2: `tiny restore` replaces the app's data with a backup from S3: it downloads and checks it, and the app swaps it in as it next starts, which the command asks a production app to do right away. What it replaced is kept for a week, for `tiny restore --undo`. With `TINY_WAIT_ON_ERROR=true`, which `tiny generate docker`'s `Dockerfile` now sets, an app that can't open its database waits for that instead of exiting, so its container stays up to run the command in.
+- d9349e7: `tiny rollback` undoes the app's latest migration with its `down`, once confirmed (or with `--yes`), having backed up the database: for changing a migration while developing it. The server has `rollbackDatabase()`, and `DatabaseService` `latestMigration()` and `rollback()`.
+- f7e211d: In development, `tiny s3` opens the app's folder in the bucket, with its backups, in [rclone](https://rclone.org)'s browser, or with `--all` the whole bucket. It and `tiny db` say how to install rclone and litecli when they're missing.
+- 43966c7: The app shuts down at once when asked to, such as on a deploy, where a browser with the events open used to hold it up for 30 seconds, or until Docker killed it: it ends its event streams, and closes the database after the last request. `createTinyServer()` resolves with `stop()` and `close()` for that, `EventsService` has `stop()`, and `FilesService`'s `thumbnails()` takes a `signal`.
+- 24ca782: With `logging`'s `files`, a planned thumbnail made as the app starts, such as after a restore, is logged once, not again in its file's `thumbnails of …` line.
+- 24ca782: The log says what's deleted of the files nothing uses, and of the folders left over without a file, or that there's nothing to delete: `no unused files to delete`, not `collected nothing`.
+
 ## 0.39.0
 
 No changes in this release.

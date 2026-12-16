@@ -1,5 +1,50 @@
 # @ampatspell/tiny
 
+## 0.40.0
+
+### Minor Changes
+
+- 12054fe: The app backs its data up to an S3-compatible bucket: in production each day, or each `BACKUP_EVERY_HOURS`, and at any time with `tiny backup`, which also runs in a production build. Setting `S3_ENDPOINT`, `S3_BUCKET`, `S3_PREFIX`, `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` in the environment turns it on. Each backup is a compressed copy of the database, and the uploaded files that aren't there yet; those older than `BACKUP_KEEP_DAYS`, 30 without it, are deleted. One that fails goes to `onError`.
+- a2ef2ed: `tiny({ logging })` has an `events` scope, which logs each event the server sends to browsers: its type, who it's for and how many connections got it, not its data. `true` logs it too.
+- 43966c7: `/_public/health` responds with 200 if the app can read its database, else 503, for a healthcheck such as Docker's. It reports to `onError` when it starts failing. `DatabaseService` has `check()`.
+- b3b23d8: `BACKUP_KEEP_MIGRATIONS`, an environment variable, sets how many copies of the database made before migrations are kept in `.tiny/backups`, by the app and by `tiny migrate`, `rollback` and `types`: 5 without it. With one that isn't a whole number, 1 or more, the app doesn't start. `createTinyServer()` and `openDatabase()` take it as `keepBackups`.
+- 24ca782: What's logged of backups and restores has a scope, `[tiny] backup`, and so does what `@ampatspell/tiny-sentry` logs, `[tiny] sentry`, as the database's and the files' lines have.
+- a2ef2ed: `tiny({ logging })` has an `http` scope, which logs each request once it's responded to, in dev and in production: how long it took, its method and path, or a remote function's kind and name, and its status, a failed remote function's included. `true` logs it too. Where `http` is set, on or off, SvelteKit's own request lines are dropped in dev.
+- bcbdff2: `tiny restore` replaces the app's data with a backup from S3: it downloads and checks it, and the app swaps it in as it next starts, which the command asks a production app to do right away. What it replaced is kept for a week, for `tiny restore --undo`. With `TINY_WAIT_ON_ERROR=true`, which `tiny generate docker`'s `Dockerfile` now sets, an app that can't open its database waits for that instead of exiting, so its container stays up to run the command in.
+- 0174230: Shorten the intro logged as the server starts: how long it took, then `@ampatspell/tiny`'s version in place of the backend's and the server's, and where the data is.
+- 43966c7: The app shuts down at once when asked to, such as on a deploy, where a browser with the events open used to hold it up for 30 seconds, or until Docker killed it: it ends its event streams, and closes the database after the last request. `createTinyServer()` resolves with `stop()` and `close()` for that, `EventsService` has `stop()`, and `FilesService`'s `thumbnails()` takes a `signal`.
+
+### Patch Changes
+
+- Updated dependencies [c0804c7]
+- Updated dependencies [12054fe]
+- Updated dependencies [43966c7]
+- Updated dependencies [d824fca]
+- Updated dependencies [a2ef2ed]
+- Updated dependencies [6467919]
+- Updated dependencies [2dd7f68]
+- Updated dependencies [2dd7f68]
+- Updated dependencies [43966c7]
+- Updated dependencies [b3b23d8]
+- Updated dependencies [24ca782]
+- Updated dependencies [b8403bf]
+- Updated dependencies [744156b]
+- Updated dependencies [4c3aa4f]
+- Updated dependencies [1159310]
+- Updated dependencies [1159310]
+- Updated dependencies [e911530]
+- Updated dependencies [a2ef2ed]
+- Updated dependencies [bcbdff2]
+- Updated dependencies [bcbdff2]
+- Updated dependencies [d9349e7]
+- Updated dependencies [f7e211d]
+- Updated dependencies [43966c7]
+- Updated dependencies [24ca782]
+- Updated dependencies [24ca782]
+  - @ampatspell/tiny-cli@0.40.0
+  - @ampatspell/tiny-server@0.40.0
+  - @ampatspell/tiny-vite@0.40.0
+
 ## 0.39.0
 
 ### Patch Changes

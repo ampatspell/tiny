@@ -1,5 +1,45 @@
 # @ampatspell/tiny-cli
 
+## 0.40.0
+
+### Minor Changes
+
+- c0804c7: `tiny generate bootstrap` no longer imports `vitePreprocess` again in a Vite config that imports it under another name.
+- 12054fe: The app backs its data up to an S3-compatible bucket: in production each day, or each `BACKUP_EVERY_HOURS`, and at any time with `tiny backup`, which also runs in a production build. Setting `S3_ENDPOINT`, `S3_BUCKET`, `S3_PREFIX`, `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` in the environment turns it on. Each backup is a compressed copy of the database, and the uploaded files that aren't there yet; those older than `BACKUP_KEEP_DAYS`, 30 without it, are deleted. One that fails goes to `onError`.
+- 43966c7: `tiny generate docker`'s `docker-compose.yml` passes every variable in the `.env` beside it on to the app, where each had to be named, has a healthcheck, gives the app time to shut down, and limits the container's log. Its `Dockerfile` installs `curl` for the healthcheck, so replace both files together. Variables set only in the shell no longer reach the app, only the build. It needs Docker Engine 25 and Docker Compose 2.24, or later.
+- d824fca: `tiny generate docker`'s `Dockerfile` and `docker-compose.yml` pass `SENTRY_URL`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` to the build, for an app that uploads its source maps with `sentrySourceMaps()`, from the shell or the `.env` beside it.
+- 2dd7f68: `tiny generate resend` sets an app up to send its emails with Resend: installs `@ampatspell/tiny-resend`, adds `RESEND_API_KEY` and `EMAIL_FROM` to `src/env.ts`, and to `src/tiny/server.ts` `deliverEmail` and `onSignedUp`, which sends the welcome email. `tiny generate bootstrap` no longer adds any of these: an app sends no email to whoever signs up until it's run.
+- 2dd7f68: `tiny generate sentry` sets an app up to report its errors to Sentry, or a server like it: installs `@ampatspell/tiny-sentry`, adds `src/tiny/errors.ts` and `SENTRY_DSN` in `src/env.ts`, and `sentrySourceMaps()` in the Vite config, which uploads a production build's source maps.
+- b3b23d8: `BACKUP_KEEP_MIGRATIONS`, an environment variable, sets how many copies of the database made before migrations are kept in `.tiny/backups`, by the app and by `tiny migrate`, `rollback` and `types`: 5 without it. With one that isn't a whole number, 1 or more, the app doesn't start. `createTinyServer()` and `openDatabase()` take it as `keepBackups`.
+- b8403bf: `tiny generate migration` adds the migration without loading the app through Vite: it's faster, and works while the app's Vite config doesn't.
+- 4c3aa4f: The migrations `tiny generate` adds have a `down`, which drops the tables their `up` creates. In one from `tiny generate migration` it throws until written, as its `up` does.
+- e911530: Every `tiny` command refuses options and arguments it doesn't take, and shows its usage, rather than ignore them: `tiny purge --dry-run --yes` deleted the app's data.
+- bcbdff2: `tiny restore --from <prefix>` restores another instance's backup from the same bucket, to move data between development and production. Before it asks, it says how many users and files the current data and the backup have.
+- bcbdff2: `tiny restore` replaces the app's data with a backup from S3: it downloads and checks it, and the app swaps it in as it next starts, which the command asks a production app to do right away. What it replaced is kept for a week, for `tiny restore --undo`. With `TINY_WAIT_ON_ERROR=true`, which `tiny generate docker`'s `Dockerfile` now sets, an app that can't open its database waits for that instead of exiting, so its container stays up to run the command in.
+- d9349e7: `tiny rollback` undoes the app's latest migration with its `down`, once confirmed (or with `--yes`), having backed up the database: for changing a migration while developing it. The server has `rollbackDatabase()`, and `DatabaseService` `latestMigration()` and `rollback()`.
+- f7e211d: In development, `tiny s3` opens the app's folder in the bucket, with its backups, in [rclone](https://rclone.org)'s browser, or with `--all` the whole bucket. It and `tiny db` say how to install rclone and litecli when they're missing.
+
+### Patch Changes
+
+- Updated dependencies [12054fe]
+- Updated dependencies [a2ef2ed]
+- Updated dependencies [6467919]
+- Updated dependencies [43966c7]
+- Updated dependencies [b3b23d8]
+- Updated dependencies [24ca782]
+- Updated dependencies [744156b]
+- Updated dependencies [4c3aa4f]
+- Updated dependencies [1159310]
+- Updated dependencies [1159310]
+- Updated dependencies [a2ef2ed]
+- Updated dependencies [bcbdff2]
+- Updated dependencies [d9349e7]
+- Updated dependencies [f7e211d]
+- Updated dependencies [43966c7]
+- Updated dependencies [24ca782]
+- Updated dependencies [24ca782]
+  - @ampatspell/tiny-server@0.40.0
+
 ## 0.39.0
 
 ### Minor Changes
