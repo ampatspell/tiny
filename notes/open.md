@@ -35,6 +35,7 @@ editors couldn't save the message, as 0.41.0's `assertRole` checks only the firs
 
 ## To review
 
+- **Sign-in and sign-up**, first: see [sign-in.md](sign-in.md).
 - **The warnings about remote functions**, before the release: `remotes.ts`, `remote-warnings.ts`, `remote-uses.ts` and
   `remote-viewers.ts` in `vite/src`, about 700 lines. A false warning fails `tiny check`, and a missed one gives false
   confidence. Try them on code unlike the templates': asserts in wrappers, re-exported functions, queries used through a
