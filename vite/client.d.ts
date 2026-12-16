@@ -34,6 +34,8 @@ declare module 'virtual:tiny/roles' {
    * `@ampatspell/tiny/roles`), the default ones included, or `undefined` for only the default ones.
    */
   export const roles: readonly string[] | undefined;
+  /** The roles that may upload files, besides `admin`: `uploads` of the same export, or `undefined` for each but `visitor`. */
+  export const uploads: readonly string[] | undefined;
 }
 
 declare module 'virtual:tiny/events' {

@@ -10,7 +10,8 @@ This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database
 - `migrations/`: the app's database migrations, run as it starts (`npx tiny generate migration <description>` adds one)
 - `database.ts`: the app's tables' types, written by `npx tiny types`
 - `thumbnails.ts`: the thumbnails made of each image uploaded
-- `roles.ts`: users' roles besides the default ones (`visitor` and `admin`)
+- `roles.ts`: users' roles besides the default ones (`visitor` and `admin`), and which may upload files (`uploads`): by
+  default, all but `visitor`
 - `events.ts`: the events the server pushes to the app's browsers (`defineEvents()`), and whether visitors who aren't
   signed in get them too
 - `validate.ts`: who may see which pages (`defineValidate()`, a tree of paths and their roles); by default, `/_admin` is for admins

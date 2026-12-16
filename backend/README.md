@@ -132,16 +132,16 @@ export const getGalleries = query(async () => {
 
 An app describes itself to the backend in `src/tiny/`, through these helpers:
 
-| File               | Helper                                                       | What it defines                                    |
-| ------------------ | ------------------------------------------------------------ | -------------------------------------------------- |
-| `resources.ts`     | `defineResources()` from `@ampatspell/tiny/resources/define` | What the admin edits                               |
-| `roles.ts`         | `defineRoles()` from `@ampatspell/tiny/roles`                | Roles besides `visitor` and `admin`                |
-| `events.ts`        | `defineEvents()` from `@ampatspell/tiny/events/define`       | Events the server pushes, and to whom              |
-| `validate.ts`      | `defineValidate()` from `@ampatspell/tiny/validate`          | Who may see which pages                            |
-| `thumbnails.ts`    | `defineThumbnails()` from `@ampatspell/tiny/thumbnails`      | Thumbnails made of each uploaded image             |
-| `markdown.ts`      | `defineMarkdown()` from `@ampatspell/tiny/markdown/define`   | Components markdown can use                        |
-| `server.ts`        | None: a plain module                                         | What the app's server code shares                  |
-| `dashboard.svelte` | None: a component                                            | The admin's dashboard, in place of its placeholder |
+| File               | Helper                                                       | What it defines                                     |
+| ------------------ | ------------------------------------------------------------ | --------------------------------------------------- |
+| `resources.ts`     | `defineResources()` from `@ampatspell/tiny/resources/define` | What the admin edits                                |
+| `roles.ts`         | `defineRoles()` from `@ampatspell/tiny/roles`                | Roles besides `visitor` and `admin`; who may upload |
+| `events.ts`        | `defineEvents()` from `@ampatspell/tiny/events/define`       | Events the server pushes, and to whom               |
+| `validate.ts`      | `defineValidate()` from `@ampatspell/tiny/validate`          | Who may see which pages                             |
+| `thumbnails.ts`    | `defineThumbnails()` from `@ampatspell/tiny/thumbnails`      | Thumbnails made of each uploaded image              |
+| `markdown.ts`      | `defineMarkdown()` from `@ampatspell/tiny/markdown/define`   | Components markdown can use                         |
+| `server.ts`        | None: a plain module                                         | What the app's server code shares                   |
+| `dashboard.svelte` | None: a component                                            | The admin's dashboard, in place of its placeholder  |
 
 The [playground](../playground/src/tiny) has an example of each.
 
@@ -236,6 +236,21 @@ export const galleries = list({ … });
 ```
 
 See [message](../playground/src/tiny/resources/message) in the playground for a whole resource.
+
+### Uploads
+
+`files.upload(file)` from `@ampatspell/tiny/files.svelte`, which the editors' file fields are saved with, sends the file
+to `/_public/files`. Only signed-in users may upload, and by default not `visitor`s, as anyone can sign up as one: a 401
+for no one signed in, a 403 for another role. `uploads` in `roles.ts` names the roles that may instead, besides `admin`,
+which always may:
+
+```ts
+// src/tiny/roles.ts
+export default defineRoles(['editor', 'member'], { uploads: ['visitor', 'editor'] });
+```
+
+Anyone may load a file that's uploaded, by its id. For uploads by anyone, such as with a public form, write a remote
+function that checks what it's given, and stores it with `getFiles().saveFile(file)`.
 
 ### Thumbnails
 
