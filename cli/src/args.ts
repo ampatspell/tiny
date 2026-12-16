@@ -3,6 +3,8 @@ import { parseArgs } from 'node:util';
 
 /** The options of all commands, for `parseArgs`. A command takes those it names in its `options`. */
 const OPTIONS = {
+  /** Opens the whole bucket, not only the app's folder. */
+  all: { type: 'boolean' },
   /** Takes another instance's folder in the bucket, its `S3_PREFIX`. */
   from: { type: 'string' },
   /** Undoes what the command did last. */

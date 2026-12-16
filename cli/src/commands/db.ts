@@ -1,14 +1,14 @@
 import { log, outro } from '@clack/prompts';
 import { databaseFile } from '@ampatspell/tiny-server';
-import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { databaseDirectory, isBuild, withApp } from '../app.js';
+import { interactive, notInstalled } from '../interactive.js';
 import { run } from '../utils.js';
 
 /**
  * Opens the app's database in litecli, if it's installed, else run through `uvx` (no install needed), or in `sqlite3`
- * where there is no `uvx`. In a production build, the database in `.tiny` in the working directory.
+ * where there is no `uvx`, saying how to get litecli. In a production build, the database in `.tiny` in the working directory.
  */
 export const db = async () => {
   const root = process.cwd();
@@ -35,7 +35,9 @@ export const db = async () => {
   for (const [command, args] of shells) {
     const code = await interactive(command, args);
     if (code === undefined) {
-      log.warn(`\`${command}\` not found`);
+      if (command === 'litecli') {
+        log.warn(notInstalled('litecli', 'https://litecli.com'));
+      }
       continue;
     }
     if (code !== 0) {
@@ -44,24 +46,5 @@ export const db = async () => {
     outro('Closed');
     return;
   }
-  throw new Error('Install litecli, or uv to run it: https://docs.astral.sh/uv/');
-};
-
-/**
- * Runs a command that owns the terminal until it exits. Resolves with its exit code, or
- * `undefined` if the command isn't installed.
- */
-const interactive = async (command: string, args: string[]) => {
-  // Ctrl-C is for the command, not for us.
-  const ignore = () => {};
-  process.on('SIGINT', ignore);
-  try {
-    return await new Promise<number | null | undefined>((resolve, reject) => {
-      spawn(command, args, { stdio: 'inherit' })
-        .on('error', (error: NodeJS.ErrnoException) => (error.code === 'ENOENT' ? resolve(undefined) : reject(error)))
-        .on('exit', resolve);
-    });
-  } finally {
-    process.off('SIGINT', ignore);
-  }
+  throw new Error('No uvx to run litecli with either, nor sqlite3: install one of them');
 };

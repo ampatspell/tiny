@@ -66,7 +66,10 @@ if (fromMenu) {
 const resolve = async (name: string | undefined, args: string[]) => {
   const entry = name !== undefined && Object.hasOwn(commands, name) ? commands[name] : undefined;
   if (!entry && build && name !== undefined && Object.hasOwn(all, name)) {
-    return unknown(undefined, `tiny ${name} needs the app's source (src and its Vite config), not its build`);
+    return unknown(
+      undefined,
+      `tiny ${name} runs where the app's source is (src and its Vite config), not in its build`,
+    );
   }
   if (name === undefined || !entry) {
     return unknown(name, `Usage: tiny <${Object.keys(commands).join('|')}>`);

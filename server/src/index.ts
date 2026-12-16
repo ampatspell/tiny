@@ -75,6 +75,7 @@ export {
   type BackupFile,
   type BackupFolder,
 } from './s3/folder.js';
+export { createS3Client, type S3Client, type S3Options } from './s3/client.js';
 export { LockedError } from './s3/lock.js';
 export {
   isRestartRequested,

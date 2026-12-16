@@ -286,6 +286,10 @@ export const createS3Client = (options: S3Options) => {
     return objects;
   };
 
+  const checkList = async (prefix: string, signal?: AbortSignal) => {
+    await request({ method: 'GET', query: { 'list-type': '2', prefix, 'max-keys': '1' }, signal });
+  };
+
   const remove = async (key: string, signal?: AbortSignal) => {
     await request({ method: 'DELETE', key, signal });
   };
@@ -305,6 +309,9 @@ export const createS3Client = (options: S3Options) => {
 
     /** The objects whose key starts with `prefix`, in order: all of them, or it rejects. */
     list,
+
+    /** Rejects if the objects whose key starts with `prefix`, or all with an empty one, can't be listed. */
+    checkList,
 
     /** Deletes `key`, if it's there. */
     remove,

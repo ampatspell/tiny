@@ -40,6 +40,9 @@ The database and files are in `.tiny`, kept out of git: `npx tiny generate boots
 - `rollback`: undo the latest migration
 - `types`: generate the app's tables' types into `src/tiny/database.ts`
 - `db`: open the database in litecli (uvx) or sqlite3
+- `s3`: open the app's backups in the bucket in rclone
+- `backup`: back the app's data up to S3
+- `restore`: replace the app's data with a backup from S3
 - `purge`: delete the app's data (`.tiny`)
 
 ## DevTools

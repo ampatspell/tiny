@@ -6,6 +6,7 @@ import { migrate } from './migrate.js';
 import { purge } from './purge.js';
 import { restore } from './restore.js';
 import { rollback } from './rollback.js';
+import { s3 } from './s3.js';
 import { types } from './types.js';
 
 /** How a command was started. */
@@ -83,6 +84,18 @@ export const commands: Record<string, Command | Group> = {
       'Also runs in a production build (build and .tiny, no src), such as the Docker image.',
     build: true,
     run: db,
+  },
+  s3: {
+    hint: "open the app's folder in the bucket in rclone",
+    args: '[--all]',
+    options: ['all'],
+    description:
+      "Opens the app's folder in the bucket its S3_… variables name, where tiny backup puts its backups, in rclone's\n" +
+      'browser (rclone ncdu): ? shows its keys, and d deletes, once confirmed, which can break backups.\n' +
+      "--all: the whole bucket, other instances' folders too, if the key can list it.\n" +
+      "If rclone isn't installed, says how to get it: https://rclone.org/install/\n" +
+      'For development: it is not offered in a production build, such as the Docker image.',
+    run: s3,
   },
   backup: {
     hint: "back the app's data up to S3",

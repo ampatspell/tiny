@@ -42,6 +42,7 @@ In this repository, run it in the playground with `npm run tiny -w playground`.
 | `rollback [--yes]`           | Undo the app's latest migration                                  |
 | `types`                      | Generate the app's tables' types into `src/tiny/database.ts`     |
 | `db`                         | Open the database in litecli, or sqlite3                         |
+| `s3 [--all]`                 | Open the app's folder in the bucket in rclone                    |
 | `backup [--yes]`             | Back the app's data up to S3                                     |
 | `restore [backup]`           | Replace the app's data with a backup from S3                     |
 | `purge [--yes]`              | Delete the app's data (`.tiny/`)                                 |
@@ -227,9 +228,23 @@ server's, so `getDatabase()` knows both. Rerun after adding migrations.
 
 ### db
 
-Opens `.tiny/database.sqlite` in [litecli](https://litecli.com), if it's installed. Else it runs `uvx litecli`, which
-downloads litecli on first use rather than installing it; without `uvx` it uses `sqlite3`; with none, it asks you to
-install litecli or [uv](https://docs.astral.sh/uv/).
+Opens `.tiny/database.sqlite` in [litecli](https://litecli.com), if it's installed. Else it says how to
+install it, and runs `uvx litecli`, which downloads litecli on first use rather than installing it, if there's
+[uv](https://docs.astral.sh/uv/), or else `sqlite3`.
+
+### s3
+
+Opens the app's folder in the bucket, where `backup` puts its backups, in [rclone](https://rclone.org)'s browser,
+`rclone ncdu`. It uses the bucket, and the key, that the `S3_…` [variables](../server/README.md#settings) set, in the
+environment or in `.env`, and none of rclone's own config. If rclone isn't installed, it says how to get it, such as with
+`brew install rclone` on a Mac. It's for development: the Docker image doesn't have rclone, so a production build doesn't
+offer this.
+
+`?` shows its keys. `d` deletes a file or folder, once you confirm: one in `files` may be in many backups, which can't be
+restored without it.
+
+`--all` opens the whole bucket instead, to look into other instances' folders too, such as production's. The key has to
+be able to list all of it.
 
 ### backup
 
