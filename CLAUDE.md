@@ -76,3 +76,6 @@
 - `backend/agents.md` is the guide for coding agents that apps import from the installed package. Update it when a change
   alters how an app is built with tiny, and keep it short: it's read into each session.
 - When work finishes a `TODO.md` item, tick it off.
+- What a later session should know goes in `notes/`, not in Claude's own memory: `notes/open.md` has what's unfinished,
+  `notes/decisions.md` what was decided and why. Read them before releasing or proposing a change of direction. The repo
+  is public: no secrets or personal details.
