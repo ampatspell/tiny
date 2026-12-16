@@ -110,23 +110,26 @@ away, such as those of anyone not signed in, has to let it through.
 
 In a remote function, a `load` or a `+server.ts` handler:
 
-| Function                                           | What it gives                                         |
-| -------------------------------------------------- | ----------------------------------------------------- |
-| `getDatabase()`                                    | The database (Kysely), typed with the app's tables    |
-| `getFiles()`                                       | The files service: `files.attach(rows, 'fileId')`, …  |
-| `getUsers()`                                       | The users service                                     |
-| `getAuth()`                                        | The auth service                                      |
-| `getEvents()`                                      | The events service: `events.send(userId, type, data)` |
-| `assertUser()`, `assertRole(role)`, `assertId(id)` | The signed-in user, or an error                       |
+| Function                                               | What it gives                                         |
+| ------------------------------------------------------ | ----------------------------------------------------- |
+| `getDatabase()`                                        | The database (Kysely), typed with the app's tables    |
+| `getFiles()`                                           | The files service: `files.attach(rows, 'fileId')`, …  |
+| `getUsers()`                                           | The users service                                     |
+| `getAuth()`                                            | The auth service                                      |
+| `getEvents()`                                          | The events service: `events.send(userId, type, data)` |
+| `assertUser()`, `assertRole(...roles)`, `assertId(id)` | The signed-in user, or an error                       |
 
 ```ts
 import { query } from '$app/server';
-import { getDatabase } from '@ampatspell/tiny/server';
+import { assertRole, getDatabase } from '@ampatspell/tiny/server';
 
 export const getGalleries = query(async () => {
+  await assertRole('admin');
   return await getDatabase().selectFrom('galleries').selectAll().execute();
 });
 ```
+
+`assertRole('admin', 'editor')` takes any of the roles it's given, and only those: name `admin` too, for admins.
 
 ## What an app defines
 

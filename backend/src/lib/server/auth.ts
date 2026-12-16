@@ -55,11 +55,14 @@ export const assertUser = async (check?: (user: User) => Promise<AssertResult> |
 };
 
 /**
- * Resolves to the signed-in user, if their role is `role`; else rejects as `assertUser`. Rejects with a 401, code
- * `ErrorCode.roleChanged`, if their token was made with another role than theirs now: the client renews it (a query
- * can't set the cookie).
+ * Resolves to the signed-in user, if their role is one of `roles`; else rejects as `assertUser`:
+ *
+ *   await assertRole('admin', 'editor');
+ *
+ * Only those named: an admin isn't let in without `admin`. Rejects with a 401, code `ErrorCode.roleChanged`, if their
+ * token was made with another role than theirs now: the client renews it (a query can't set the cookie).
  */
-export const assertRole = async (role: Tiny.Role): Promise<User> => {
+export const assertRole = async (...roles: [Tiny.Role, ...Tiny.Role[]]): Promise<User> => {
   const verified = await getVerifiedToken();
   if (!verified) {
     error(401, 'Not signed in', { code: ErrorCode.notSignedIn });
@@ -68,7 +71,7 @@ export const assertRole = async (role: Tiny.Role): Promise<User> => {
   if (verified.role !== user.role) {
     error(401, 'Role changed, sign in again', { code: ErrorCode.roleChanged });
   }
-  if (user.role !== role) {
+  if (!roles.includes(user.role)) {
     error(403, 'Role does not match required', { code: ErrorCode.forbidden });
   }
   return user;

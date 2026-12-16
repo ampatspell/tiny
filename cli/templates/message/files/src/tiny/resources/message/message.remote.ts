@@ -1,12 +1,9 @@
 import { command, query } from '$app/server';
 import * as v from 'valibot';
 import { hasKeys } from '@ampatspell/tiny/utils/object';
-import { assertUser, captureError, getDatabase, getFiles } from '@ampatspell/tiny/server';
+import { assertRole, captureError, getDatabase, getFiles } from '@ampatspell/tiny/server';
 
 const ID = 'message';
-
-/** The roles that may save the message: those `validate.ts` lets on its page. */
-const EDITORS: Tiny.Role[] = ['admin', 'editor'];
 
 /** The message the site starts with. */
 const LABEL = 'To whom it may concern: It is springtime. It is late afternoon.';
@@ -74,7 +71,7 @@ export const getMessage = query(async () => {
 
 /**
  * Saves the message's changed fields (a new background already uploaded, `null` for none), and refreshes it, for admins
- * and editors. A background it no longer has is deleted with the server's unused files.
+ * and editors, as `validate.ts` lets on its page. A background it no longer has is deleted with the server's unused files.
  */
 export const saveMessage = command(
   v.object({
@@ -82,7 +79,7 @@ export const saveMessage = command(
     backgroundId: v.optional(v.nullable(v.string())),
   }),
   async (changes) => {
-    await assertUser(({ role }) => EDITORS.includes(role) || 'Only admins and editors can save the message');
+    await assertRole('admin', 'editor');
     if (hasKeys(changes)) {
       await getDatabase().updateTable('message').set(changes).where('id', '=', ID).execute();
       void getMessage().refresh();
