@@ -33,6 +33,8 @@ export type Generator = {
   description: string;
   /** The name it asks for when it isn't given. Without one, it runs at once, asking nothing. */
   name?: NameOption;
+  /** Whether it copies files the app may already have: then it takes `--overwrite`, to replace them without asking. */
+  overwrites?: boolean;
   /** Writes into the app. */
   run: (context: GeneratorContext) => Promise<void> | void;
 };
@@ -68,21 +70,29 @@ const resolveName = async (command: string, option: NameOption | undefined, word
   return name;
 };
 
+/** About `--overwrite`, for the `--help` of the generators that take it. */
+const OVERWRITE_HELP = [
+  "--overwrite: replaces the files the app already has with the template's, the app's changes included, asking",
+  'nothing. Without it, and without a terminal to ask in, they are kept.',
+].join('\n');
+
 /**
  * `generator` as the command `tiny generate <command> [name]`: asks for its name if it takes one and isn't given it,
  * runs it, then, if it wrote migrations, migrates and writes the app's tables' types (as `tiny types`).
  */
 export const generatorCommand = (command: string, generator: Generator): Command => {
-  const { hint, description, name: option } = generator;
+  const { hint, description, name: option, overwrites = false } = generator;
+  const args = [option && `[${option.label}]`, overwrites && '[--overwrite]'].filter(Boolean).join(' ');
   return {
     hint,
-    args: option ? `[${option.label}]` : undefined,
-    description,
+    args: args === '' ? undefined : args,
+    description: overwrites ? `${description}\n\n${OVERWRITE_HELP}` : description,
+    options: overwrites ? ['overwrite'] : [],
     // A migration's description may be many words
     positionals: option ? Infinity : 0,
-    run: async ({ positionals }) => {
+    run: async ({ positionals, overwrite }) => {
       const name = await resolveName(command, option, positionals);
-      const workspace = createWorkspace(process.cwd());
+      const workspace = createWorkspace(process.cwd(), { overwrite });
       await generator.run({ workspace, name });
       if (workspace.hasMigrations()) {
         // The app loaded now: with the migrations just added

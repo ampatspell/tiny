@@ -1,4 +1,4 @@
-# **name**
+# __name__
 
 This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database and file uploads. It is set up by
 `tiny()` from `@ampatspell/tiny/vite` in `vite.config.ts`; what the app adds to it lives in `src/tiny`.
@@ -27,6 +27,8 @@ This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database
   adds one that sends them with [Resend](https://resend.com), and an `onSignedUp` that sends the welcome email to
   whoever signs up
 - `tiny.d.ts`: registers these with the backend (copied by bootstrap; don't edit)
+
+`AGENTS.md` has a section for coding agents on how to build with tiny, which `CLAUDE.md` imports.
 
 The database and files are in `.tiny`, kept out of git: `npx tiny generate bootstrap` adds it to `.gitignore`.
 

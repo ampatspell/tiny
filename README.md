@@ -18,8 +18,8 @@ Create a SvelteKit app (the minimal template, with TypeScript, ESLint and Pretti
 npx sv@latest create my-app --template minimal --types ts --add eslint prettier --install npm
 cd my-app
 npm install @ampatspell/tiny
-npx tiny generate bootstrap
-npx tiny generate message
+npx tiny generate bootstrap --overwrite
+npx tiny generate message --overwrite
 npm run dev
 ```
 
@@ -30,10 +30,14 @@ page at http://localhost:5173 shows it.
 and adapter-node,
 and adds tiny's files to `src/tiny/`. It installs adapter-node and sass-embedded with npm, and uninstalls adapter-auto.
 It denies the install scripts of better-sqlite3, @parcel/watcher and fsevents in `allowScripts`, as each ships its
-binary prebuilt, so npm doesn't warn of them. Then it runs the migrations and writes the database's types.
+binary prebuilt, so npm doesn't warn of them. `--overwrite` replaces `sv create`'s README and layout with tiny's, without
+asking: leave it out in an app that has changes of its own.
+
+It also adds a section about tiny to `AGENTS.md`, and a `CLAUDE.md` that imports it, so that a coding agent such as Claude
+Code knows how to build with tiny, and where its docs are. Then it runs the migrations and writes the database's types.
 
 `npx tiny generate message` adds a resource for the index page: a message over a background photo. It copies its
-files from the CLI's templates, `src/routes/+page.svelte` among them (say yes to replacing `sv create`'s), and
+files from the CLI's templates, `src/routes/+page.svelte` among them (replacing `sv create`'s), and
 `src/tiny/dashboard.svelte`, which shows the message on the admin's dashboard; adds its
 migration, registers it in `src/tiny/resources.ts`, then migrates and writes the types.
 

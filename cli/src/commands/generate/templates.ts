@@ -40,6 +40,11 @@ export const readTemplate = (template: string, file: string, name?: string) => {
   return render(fs.readFileSync(path.join(TEMPLATES_DIR, template, file), 'utf8'), name);
 };
 
+/** Where the template `template`'s files are, to copy by hand. */
+export const templateDirectory = (template: string) => {
+  return path.join(TEMPLATES_DIR, template, FILES_DIR);
+};
+
 /** A file of a template's, as it's written into the app. */
 export type TemplateFile = {
   /** Its path in the app. */
@@ -54,7 +59,7 @@ export type TemplateFile = {
  * has no `files`, as a resource the backend defines.
  */
 export const templateFiles = (template: string, name?: string) => {
-  const directory = path.join(TEMPLATES_DIR, template, FILES_DIR);
+  const directory = templateDirectory(template);
   if (!fs.existsSync(directory)) {
     return [];
   }

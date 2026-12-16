@@ -23,6 +23,7 @@ export const sentry: Generator = {
     '  env           SENTRY_DSN in src/env.ts: where errors are reported to; only logged without it',
     '  files         src/tiny/errors.ts, which reports them (asks before overwriting it)',
   ].join('\n'),
+  overwrites: true,
   run: async ({ workspace }) => {
     await installPackages(workspace.root, [PACKAGE]);
     addSourceMaps(workspace);

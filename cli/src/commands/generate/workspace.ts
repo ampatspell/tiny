@@ -1,11 +1,12 @@
 // What a generator writes the app's files with: as sv's add-ons do, an edit (an sv-utils transform, mostly) of a file's
 // content, written with only the lines it changed; and a template's files copied in, its migrations timestamped now.
-import { confirm } from '@clack/prompts';
+import { confirm, log } from '@clack/prompts';
 import { minimizeDiff, type TransformFn } from '@sveltejs/sv-utils';
-import { hasAppFile, keptAppFile, readAppFile, writeAppFile } from '../../files.js';
+import path from 'node:path';
+import { keptAppFile, readAppFile, writeAppFile } from '../../files.js';
 import { findMigration, migrationFile } from '../../migrations.js';
 import { orExit } from '../../prompts.js';
-import { templateFiles, type TemplateFile } from './templates.js';
+import { templateDirectory, templateFiles, type TemplateFile } from './templates.js';
 
 /** How `file()` logs the file. */
 export type FileOptions = {
@@ -23,8 +24,14 @@ const shouldOverwrite = async (file: string) => {
   return orExit(await confirm({ message: `Overwrite ${file}?`, initialValue: false }));
 };
 
+/** How a generator writes into the app. */
+export type WorkspaceOptions = {
+  /** Whether a template's files replace the app's, without asking. @default false */
+  overwrite?: boolean;
+};
+
 /** The app at `root`'s files, as generators write them. */
-export const createWorkspace = (root: string) => {
+export const createWorkspace = (root: string, { overwrite = false }: WorkspaceOptions = {}) => {
   /** The migrations written: `tiny generate` migrates and writes the types after a generator that wrote one. */
   const migrations: string[] = [];
 
@@ -70,20 +77,41 @@ export const createWorkspace = (root: string) => {
 
   /**
    * Copies the template `template`'s files into the app, named `name`: its migrations first, timestamped now; then the
-   * rest, asking before it overwrites one the app has.
+   * rest, asking before it overwrites one the app has with other content, unless it's to `overwrite` them. Without a
+   * terminal to ask in, says which it kept, and how to get the template's.
    */
   const copy = async (template: string, name?: string) => {
     const files = templateFiles(template, name);
     copyMigrations(files);
+    const unasked: string[] = [];
     for (const each of files) {
       if (each.migration !== undefined) {
         continue;
       }
-      if (hasAppFile(root, each.path) && !(await shouldOverwrite(each.path))) {
+      const current = readAppFile(root, each.path);
+      if (current === each.content) {
         keptAppFile(each.path);
         continue;
       }
+      if (current !== undefined && !overwrite && !(await shouldOverwrite(each.path))) {
+        keptAppFile(each.path);
+        if (!process.stdin.isTTY) {
+          unasked.push(each.path);
+        }
+        continue;
+      }
       writeAppFile(root, each.path, each.content, { updated: 'Replaced' });
+    }
+    if (unasked.length > 0) {
+      const directory = path.relative(root, templateDirectory(template));
+      log.warn(
+        [
+          "Kept the app's own files, with no terminal to ask in:",
+          ...unasked.map((file) => `  ${file}`),
+          `To use tiny's, copy what you need from ${directory},`,
+          "or run this again with --overwrite, which replaces them, the app's changes included",
+        ].join('\n'),
+      );
     }
   };
 

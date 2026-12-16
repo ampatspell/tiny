@@ -72,6 +72,8 @@ export const resource = (template: string, options: ResourceOptions): Generator 
       };
       return { label: 'name', placeholder, validate };
     }),
+    // A renamed one's files must all be new
+    overwrites: placeholder === undefined && templateFiles(template).length > 0,
     run: async ({ workspace, name }) => {
       if (name !== undefined) {
         checkFree(workspace.root, RESOURCES, template, name);

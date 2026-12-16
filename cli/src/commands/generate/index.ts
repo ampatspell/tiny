@@ -72,7 +72,7 @@ export const generate: Group = {
   description: [
     "Adds to the app from the CLI's templates: tiny's defaults (bootstrap), Docker, Resend, Sentry, a section",
     '(message, galleries, users, emails), a resource made from a template and named (single, list, daily), an email or a migration.',
-    'One that needs a name asks for it if not given; the others ask nothing, but before overwriting a file.',
+    'One that needs a name asks for it if not given; the others ask nothing, but before overwriting a file (or --overwrite).',
     "After one that adds migrations, migrates and writes the app's tables' types (as `tiny types`).",
   ].join('\n'),
   commands: Object.fromEntries(

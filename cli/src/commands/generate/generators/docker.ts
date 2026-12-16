@@ -25,6 +25,7 @@ export const docker: Generator = {
     "the app and serves it with node; Compose runs it as a service named after the app's package.json, its data",
     '(.tiny) in a volume.',
   ].join('\n'),
+  overwrites: true,
   run: async ({ workspace }) => {
     let service = serviceName(readPackage(workspace.root).name);
     if (service === '') {

@@ -7,6 +7,8 @@ const OPTIONS = {
   all: { type: 'boolean' },
   /** Takes another instance's folder in the bucket, its `S3_PREFIX`. */
   from: { type: 'string' },
+  /** Replaces the app's files that a generator would keep, or ask about. */
+  overwrite: { type: 'boolean' },
   /** Undoes what the command did last. */
   undo: { type: 'boolean' },
   /** Asks nothing. */

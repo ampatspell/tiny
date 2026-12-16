@@ -54,8 +54,12 @@ A command refuses options and arguments it doesn't take, and shows its usage, be
 Adds to the app from the CLI's templates, in [templates](templates), which ship with it: what a CLI adds is what its
 version knows, offline. Plain `tiny generate` picks one from a menu. One that takes a name (`migration`, `email`,
 `single`, `list`, `daily`) asks for it if it isn't given; the others ask nothing, but before overwriting one of the app's
-files (without a terminal, they keep it). After one that adds migrations, timestamped now, it migrates and writes the
-types, as `types`.
+files. After one that adds migrations, timestamped now, it migrates and writes the types, as `types`.
+
+Without a terminal to ask in, as when a coding agent runs it, a generator keeps the files the app already has, and ends
+by listing them, with where the template's are. With `--overwrite`, it replaces them without asking, the app's changes
+included. Those that copy files an app may already have take it: `bootstrap`, `docker`, `sentry`, `message`, `galleries`
+and `users`. A file that's the same as the template's is kept, and not asked about.
 
 A template is a folder: its `files`, copied into the app as they're laid out, those in `src/tiny/migrations` timestamped
 as they're copied (`create_galleries.ts` becomes `<timestamp>_create_galleries.ts`), each with an `up` and a `down`;
@@ -88,7 +92,13 @@ Adds tiny's defaults, in order. It adds what the app doesn't have yet, so it's s
 - `src/lib/global.scss`, `src/lib/markdown.scss` and `src/routes/+layout.svelte`: the reset, those styles and fonts;
   `markdown.scss` uses the backend's markdown styles, which only the admin has of its own, for the app to change;
 - `README.md`: about tiny in the app, with the environment variables to copy into `.env`, titled with the app's name
-  from `package.json`.
+  from `package.json`;
+- `AGENTS.md`: a section about tiny, for coding agents: where its docs are, how to add a resource, and what not to do. Any
+  the app has, such as the one `sv`'s `ai-tools` adds, gets it at its end. It's never replaced, not even with
+  `--overwrite`: to renew it, delete the section, from its `## Tiny` heading, and rerun;
+- `CLAUDE.md`, which Claude Code reads: an import of `AGENTS.md`, unless it, or `.claude/CLAUDE.md`, has one.
+
+On an app just made with `sv create`, use `--overwrite`, or say yes to replacing its `README.md` and `+layout.svelte`.
 
 Then it runs `migrate` and `types`, which writes `src/tiny/database.ts`.
 
@@ -303,7 +313,8 @@ it takes at most: anything else is refused before it runs. A group has a `hint`,
 `commands`.
 
 `generate`'s commands are generators, in [src/commands/generate](src/commands/generate/index.ts): each a `hint`, a
-`description`, the `name` it asks for if it takes one, and `run({ workspace, name })`, which writes into the app through
+`description`, the `name` it asks for if it takes one, `overwrites: true` if it takes `--overwrite`, and
+`run({ workspace, name })`, which writes into the app through
 the workspace: `copy(template, name)` copies a template's files, and `file(path, edit)` edits one of the app's (an
 sv-utils transform, or `(content) => string | false`). A resource is `resource(template, { hint, about, placeholder,
 thumbnails })`, a folder in [templates](templates) with its `files` and `resources.ts`.

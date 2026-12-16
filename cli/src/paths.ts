@@ -33,3 +33,7 @@ export const VITE_CONFIG_FILES = ['ts', 'mts', 'cts', 'js', 'mjs', 'cjs'].map(
 
 export const PACKAGE_FILE = 'package.json';
 export const GITIGNORE_FILE = '.gitignore';
+/** What coding agents read about the app. */
+export const AGENTS_FILE = 'AGENTS.md';
+/** What Claude Code reads instead: in the app's root, or where `sv create` puts it. */
+export const CLAUDE_FILES = ['CLAUDE.md', '.claude/CLAUDE.md'] as const;

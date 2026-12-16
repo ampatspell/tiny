@@ -6,6 +6,12 @@ tiny's admin UI. It is two things at once:
 - **a library** that apps embed with the Vite plugin, [`@ampatspell/tiny/vite`](../vite/README.md). It ships uncompiled `.svelte` files
   (`svelte-package`), which the app's Vite compiles.
 
+To add it to an app just made with `sv create`, install it, then run `npx tiny generate bootstrap --overwrite`. In an app
+with changes of its own, leave `--overwrite` out: it replaces the files the app already has (see
+[cli](../cli/README.md#generate-bootstrap)).
+
+To work on it here:
+
 ```sh
 npm run dev:backend   # from the repository root: standalone, at http://localhost:5174
 ```
