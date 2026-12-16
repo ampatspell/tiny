@@ -37,7 +37,7 @@ export const create__Name__Item = command(v.object({}), async (values) => {
     .insertInto('__name__')
     .values({ ...values, id })
     .execute();
-  get__Name__().refresh();
+  void get__Name__().refresh();
   return id;
 });
 
@@ -46,8 +46,8 @@ export const save__Name__Item = command(v.object({ id: v.string() }), async ({ i
   await assertRole('admin');
   if (hasKeys(changes)) {
     await getDatabase().updateTable('__name__').set(changes).where('id', '=', id).execute();
-    get__Name__Item(id).refresh();
-    get__Name__().refresh();
+    void get__Name__Item(id).refresh();
+    void get__Name__().refresh();
   }
 });
 
@@ -55,5 +55,5 @@ export const save__Name__Item = command(v.object({ id: v.string() }), async ({ i
 export const delete__Name__Item = command(v.object({ id: v.string() }), async ({ id }) => {
   await assertRole('admin');
   await getDatabase().deleteFrom('__name__').where('id', '=', id).execute();
-  get__Name__().refresh();
+  void get__Name__().refresh();
 });

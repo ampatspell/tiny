@@ -41,6 +41,6 @@ export const save__Name__ = command(v.object({}), async (changes) => {
   await assertRole('admin');
   if (hasKeys(changes)) {
     await getDatabase().updateTable('__name__').set(changes).where('id', '=', ID).execute();
-    get__Name__().refresh();
+    void get__Name__().refresh();
   }
 });

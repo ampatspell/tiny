@@ -85,7 +85,7 @@ export const saveMessage = command(
     await assertUser(({ role }) => EDITORS.includes(role) || 'Only admins and editors can save the message');
     if (hasKeys(changes)) {
       await getDatabase().updateTable('message').set(changes).where('id', '=', ID).execute();
-      getMessage().refresh();
+      void getMessage().refresh();
     }
   },
 );

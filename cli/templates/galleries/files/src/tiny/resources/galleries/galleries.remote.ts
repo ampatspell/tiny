@@ -50,7 +50,7 @@ export const createGallery = command(
       .insertInto('galleries')
       .values({ ...values, id })
       .execute();
-    getGalleriesList().refresh();
+    void getGalleriesList().refresh();
     return id;
   },
 );
@@ -99,8 +99,8 @@ export const saveGallery = command(
           },
         });
       });
-    getGallery(id).refresh();
-    getGalleriesList().refresh();
+    void getGallery(id).refresh();
+    void getGalleriesList().refresh();
   },
 );
 
@@ -111,6 +111,6 @@ export const deleteGallery = command(
   async ({ id }) => {
     await assertRole('admin');
     await getDatabase().deleteFrom('galleries').where('id', '=', id).execute();
-    getGalleriesList().refresh();
+    void getGalleriesList().refresh();
   },
 );

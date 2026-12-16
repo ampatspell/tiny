@@ -57,7 +57,7 @@ export const createUser = command(
   async (values) => {
     await assertRole('admin');
     const user = await withEmailTaken(() => getUsers().addUser(values));
-    getUserList().refresh();
+    void getUserList().refresh();
     return user.id;
   },
 );
@@ -73,8 +73,8 @@ export const saveUser = command(
   async ({ id, ...changes }) => {
     await assertRole('admin');
     await withEmailTaken(() => getUsers().updateUser(id, changes));
-    getUser(id).refresh();
-    getUserList().refresh();
+    void getUser(id).refresh();
+    void getUserList().refresh();
   },
 );
 
@@ -82,5 +82,5 @@ export const saveUser = command(
 export const deleteUser = command(v.object({ id: v.string() }), async ({ id }) => {
   await assertRole('admin');
   await getUsers().deleteUser(id);
-  getUserList().refresh();
+  void getUserList().refresh();
 });

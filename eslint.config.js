@@ -27,4 +27,10 @@ export default defineConfig(
     files: ['**/*.svelte', '**/*.svelte.ts', '**/*.svelte.js'],
     languageOptions: { parserOptions: { parser: ts.parser, extraFileExtensions: ['.svelte'] } },
   },
+  {
+    // Apps' code, generated or the sample's: `sv create`'s ESLint config has this rule, so generated files must pass it
+    files: ['cli/templates/**/*.{ts,svelte}', 'playground/src/**/*.{ts,svelte}'],
+    languageOptions: { parserOptions: { projectService: true, extraFileExtensions: ['.svelte'] } },
+    rules: { '@typescript-eslint/no-floating-promises': 'error' },
+  },
 );

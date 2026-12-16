@@ -50,8 +50,8 @@ export const get__Name__Item = query(v.string(), async (id) => {
 
 /** Refreshes the __name__ items, in the sidebar and on the public page. */
 const refresh__Name__ = () => {
-  get__Name__().refresh();
-  get__Name__Photos().refresh();
+  void get__Name__().refresh();
+  void get__Name__Photos().refresh();
 };
 
 /** Adds a __name__ item for `date`, with no caption or photo yet, numbered after the last one, and returns its id. */
@@ -95,7 +95,7 @@ export const save__Name__Item = command(
     await assertRole('admin');
     if (hasKeys(changes)) {
       await getDatabase().updateTable('__name__').set(changes).where('id', '=', id).execute();
-      get__Name__Item(id).refresh();
+      void get__Name__Item(id).refresh();
       refresh__Name__();
     }
   },

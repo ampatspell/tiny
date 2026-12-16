@@ -50,8 +50,8 @@ export const getDailyItem = query(v.string(), async (id) => {
 
 /** Refreshes the daily items, in the sidebar and on the public page. */
 const refreshDaily = () => {
-  getDaily().refresh();
-  getDailyPhotos().refresh();
+  void getDaily().refresh();
+  void getDailyPhotos().refresh();
 };
 
 /** Adds a daily item for `date`, with no caption or photo yet, numbered after the last one, and returns its id. */
@@ -95,7 +95,7 @@ export const saveDailyItem = command(
     await assertRole('admin');
     if (hasKeys(changes)) {
       await getDatabase().updateTable('daily').set(changes).where('id', '=', id).execute();
-      getDailyItem(id).refresh();
+      void getDailyItem(id).refresh();
       refreshDaily();
     }
   },
