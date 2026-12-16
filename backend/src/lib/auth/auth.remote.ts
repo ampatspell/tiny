@@ -40,6 +40,8 @@ export type CurrentUser = {
 /**
  * Who is signed in, from the `tiny` cookie's token, when asked. The commands that change the cookie refresh it; a
  * change made elsewhere (their role, or deleting them) shows once it is refreshed, or the page is loaded again.
+ *
+ * @public
  */
 export const getCurrentUser = query(async () => {
   const { cookies, locals } = getRequestEvent();
@@ -51,7 +53,11 @@ export const getCurrentUser = query(async () => {
   return { user: verified.user, isRoleChanged: verified.role !== verified.user.role };
 });
 
-/** Signs a user in and keeps their token in the `tiny` cookie, until it expires. Rejects with a 401 if not theirs. */
+/**
+ * Signs a user in and keeps their token in the `tiny` cookie, until it expires. Rejects with a 401 if not theirs.
+ *
+ * @public
+ */
 export const signIn = command(CredentialsSchema, async (credentials): Promise<User> => {
   const session = await getAuth().signIn(credentials);
   if (!session) {
@@ -66,6 +72,8 @@ export const signIn = command(CredentialsSchema, async (credentials): Promise<Us
  * Adds a user, a `visitor` (an `admin` if they are the first), signs them in and keeps their token in the `tiny`
  * cookie, until it expires, then tells the admins (`user-did-sign-up`) and calls the app's `onSignedUp`. Rejects with a
  * 409 if the email is used.
+ *
+ * @public
  */
 export const signUp = command(CredentialsSchema, async ({ email, password }): Promise<User> => {
   let session;
@@ -93,7 +101,7 @@ export const signUp = command(CredentialsSchema, async ({ email, password }): Pr
   return session.user;
 });
 
-/** Signs out of the `tiny` cookie's token, if there is one, and deletes the cookie. */
+/** Signs out of the `tiny` cookie's token, if there is one, and deletes the cookie. @public */
 export const signOut = command(async () => {
   const { cookies } = getRequestEvent();
   const token = cookies.get(COOKIE);
@@ -107,6 +115,8 @@ export const signOut = command(async () => {
 /**
  * Renews the `tiny` cookie's token: a new one, valid from now, in its place. Resolves to its user, or `undefined`,
  * deleting the cookie, if there is no valid token or its user no longer exists.
+ *
+ * @public
  */
 export const renew = command(async (): Promise<User | undefined> => {
   const token = getRequestEvent().cookies.get(COOKIE);

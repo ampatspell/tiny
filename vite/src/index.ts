@@ -8,6 +8,7 @@ import { LAYOUT_WRAPPER, wrapRootLayout } from './mounts/root-layout.js';
 import { assertSvelteOptions } from './asserts.js';
 import { injectEmailCss, notifyEmailsChanged } from './emails.js';
 import { loadVirtualModule, resolveVirtualModule } from './modules/index.js';
+import { createAssertsCheck, isChecked } from './remotes.js';
 import { dropRequestLines } from './requests.js';
 import { getVirtualFile, resolveVirtualFile } from './routes.js';
 import { isServerOnly, SERVER_ONLY_MESSAGE } from './server-only.js';
@@ -17,6 +18,7 @@ export type { TinyOptions } from './options.js';
 
 export const tiny = (userOptions: TinyOptions = {}): PluginOption[] => {
   const options = resolveOptions(userOptions);
+  const checkAsserts = createAssertsCheck();
   let root = process.cwd();
 
   // Register virtual routes right away: SvelteKit may scan routes before any
@@ -73,6 +75,12 @@ export const tiny = (userOptions: TinyOptions = {}): PluginOption[] => {
     },
 
     transform(code, id) {
+      // The server's, which has the remote functions themselves
+      if (this.environment.config.consumer === 'server' && isChecked(code, id)) {
+        checkAsserts(code, id, (message) => {
+          this.environment.logger.warn(`[tiny] ${message}`);
+        });
+      }
       return injectEmailCss(code, id, root) ?? wrapRootLayout(code, id, root, options);
     },
 

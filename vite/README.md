@@ -88,6 +88,33 @@ release of it changes that, they show again, beside tiny's.
   it ships uncompiled `.svelte`. `@ampatspell/tiny-server` stays external in SSR, as better-sqlite3's native binding can't be
   bundled. The backend's real directory is added to `server.fs.allow`, for when it is linked from a workspace.
 
+### Remote functions
+
+Anyone can call a remote function, signed in or not, so in dev and in the build the plugin warns of:
+
+- each `query`, `command` and `form` that doesn't wait for an assert: `assertUser()`, `assertRole()` or `assertId()` from
+  `@ampatspell/tiny/server`, itself or in a function of the same file it waits for. A function of the app's own from
+  another file counts if its name starts with `assert`, such as `assertEditor()`;
+- each of tiny's asserts that isn't waited for, such as without `await` or with `void`, in remote functions or other
+  server code, such as that `assertEditor()`: it stops no one, and when it rejects, it can end the server.
+
+```
+[tiny] /app/src/tiny/resources/posts/posts.remote.ts:12
+Anyone can call savePosts(), signed in or not: start it with `await assertRole('admin')` or `await assertUser()`, …
+```
+
+One meant for anyone, such as a public page's query, says so with `@public` in the comment above it:
+
+```ts
+/** A gallery by its permalink, for its public page. @public */
+export const getGalleryByPermalink = query(v.string(), async (permalink) => { … });
+```
+
+It reads the app's server code as it's loaded, so in dev, once something uses a file, and warns again only when what's
+wrong with the file changes. It doesn't check that an assert comes first, or on every path, nor that an `assert…` from
+another file asserts at all. Nor does it see a handler from another file, or made by a call, as in
+`query(guarded(async () => { … }))`, nor `prerender`, nor installed packages.
+
 ### How the routes are mirrored
 
 SvelteKit has no API for adding routes, and finds them by reading the file system. So
