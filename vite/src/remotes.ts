@@ -1,5 +1,5 @@
-// Warns of what lets anyone call a remote function: one that doesn't assert who is signed in, and an assert that isn't
-// waited for, in a remote function or in other server code, such as a wrapper one calls.
+// Reads what server code asserts of who calls it: the remote functions a module exports, each with who it lets in, and
+// the asserts that aren't waited for, in a remote function or in other server code, such as a wrapper one calls.
 import { parseSync, type ESTree } from 'vite';
 
 /** A remote module's file, as SvelteKit tells them: `posts.remote.ts`, or `remote.ts`. */
@@ -19,6 +19,8 @@ const ASSERT = /^assert[A-Z]/;
 
 /** Marks a remote function as meant for anyone, in the comment above it. */
 const PUBLIC = /@public\b/;
+/** Marks one that pages only call for those it lets in, in the comment above it. */
+const GUARDED = /@guarded\b/;
 
 type Node = ESTree.Node;
 type FunctionNode = ESTree.Function | ESTree.ArrowFunctionExpression;
@@ -26,14 +28,32 @@ type FunctionNode = ESTree.Function | ESTree.ArrowFunctionExpression;
 /** A module's top-level functions and values, by name. */
 type Scope = Map<string, Node>;
 
-/** A problem with a module. */
-export type RemoteWarning = {
-  /** What it's about, the same wherever it is in the file. */
-  key: string;
-  message: string;
-  /** Where it is in the file's code. */
-  position: number;
+/** Who a remote function lets in, as far as its asserts tell: those it always waits for, before it may return. */
+export type Admits = {
+  /** Whether only signed-in users. */
+  signedIn: boolean;
+  /** Only those with one of these roles; `undefined` if its asserts don't name them. */
+  roles: string[] | undefined;
 };
+
+/** A remote function a module exports. */
+export type Remote = {
+  name: string;
+  /** What makes it: `query`, `command` or `form`. */
+  maker: string;
+  /** The line it's on. */
+  line: number;
+  /** Whether it waits for an assert, somewhere. */
+  isAsserted: boolean;
+  /** Whether it's one of `floating`'s, which is warned of instead. */
+  isFloating: boolean;
+  isPublic: boolean;
+  isGuarded: boolean;
+  admits: Admits;
+};
+
+/** One of tiny's asserts, by its name in the module, that the code around it doesn't wait for. */
+export type FloatingAssert = { name: string; line: number };
 
 const isNode = (value: unknown): value is Node => {
   return typeof value === 'object' && value !== null && typeof (value as { type?: unknown }).type === 'string';
@@ -77,11 +97,24 @@ const calleeOf = (call: ESTree.CallExpression, { members = false } = {}) => {
   return undefined;
 };
 
-/** A call, and whether the code around it waits for it: awaits or returns it, itself or in a `Promise.all([…])`. */
-type Call = { node: ESTree.CallExpression; isWaited: boolean };
+/** Where a call is. */
+type Place = {
+  /** Whether the code around it waits for it: awaits or returns it, itself or in a `Promise.all([…])`. */
+  isWaited: boolean;
+  /** Whether it may not run: in an `if`, a `&&`, a loop, a `try`, or a function inside the one it's in. */
+  isConditional: boolean;
+};
+
+type Call = Place & { node: ESTree.CallExpression };
+
+/** What may not run what's in it. */
+const CONDITIONAL = /^(If|Switch|Try|For|ForIn|ForOf|While|DoWhile)Statement$|^(Conditional|Logical)Expression$/;
 
 /** The calls in `node`, those in the functions inside it too. */
-const callsIn = (node: Node, isWaited = false): Call[] => {
+const callsIn = (
+  node: Node,
+  { isWaited, isConditional }: Place = { isWaited: false, isConditional: false },
+): Call[] => {
   const waits = () => {
     if (node.type === 'AwaitExpression' || node.type === 'ReturnStatement') {
       return true;
@@ -94,9 +127,28 @@ const callsIn = (node: Node, isWaited = false): Call[] => {
   const calls = childrenOf(node).flatMap((child) => {
     // An arrow's expression is what it returns
     const isReturned = node.type === 'ArrowFunctionExpression' && node.expression && child === node.body;
-    return callsIn(child, isReturned || waits());
+    return callsIn(child, {
+      isWaited: isReturned || waits(),
+      isConditional: isConditional || CONDITIONAL.test(node.type) || isFunction(child),
+    });
   });
-  return node.type === 'CallExpression' ? [{ node, isWaited }, ...calls] : calls;
+  return node.type === 'CallExpression' ? [{ node, isWaited, isConditional }, ...calls] : calls;
+};
+
+/** Whether `node` holds a `return` of the function it's in. */
+const returns = (node: Node): boolean => {
+  return node.type === 'ReturnStatement' || childrenOf(node).some((child) => !isFunction(child) && returns(child));
+};
+
+/** The calls `fn` always waits for before it may return: not those after an early `return`. */
+const certainCalls = (fn: FunctionNode) => {
+  const { body } = fn;
+  const statements: Node[] = body?.type === 'BlockStatement' ? body.body : [fn];
+  const end = statements.findIndex(returns);
+  return (end === -1 ? statements : statements.slice(0, end + 1))
+    .flatMap((statement) => callsIn(statement))
+    .filter(({ isWaited, isConditional }) => isWaited && !isConditional)
+    .map(({ node }) => node);
 };
 
 /** Whether `fn` waits for an assert, one `isAssert` names, itself or in a function of its module it waits for. */
@@ -178,6 +230,11 @@ const handlerOf = (call: ESTree.CallExpression, scope: Scope) => {
     .at(-1);
 };
 
+/** Whether `file` is a remote module. */
+export const isRemoteFile = (file: string) => {
+  return REMOTE_FILE.test(file);
+};
+
 /**
  * Whether to check the module `id`, its source `code`: a remote one, or one that may call tiny's asserts. The app's, or
  * the backend's where it's developed, not one of a package that is installed.
@@ -187,19 +244,20 @@ export const isChecked = (code: string, id: string) => {
   if (file.startsWith('\0') || file.includes('/node_modules/')) {
     return false;
   }
-  return REMOTE_FILE.test(file) || (SCRIPT_FILE.test(file) && TINY_ASSERTS.some((name) => code.includes(name)));
+  return isRemoteFile(file) || (SCRIPT_FILE.test(file) && TINY_ASSERTS.some((name) => code.includes(name)));
 };
 
 /**
- * What's wrong with the module `id`, its source `code`: the remote functions it exports without an assert, unless
- * `@public` is in the comment above, and tiny's asserts it doesn't wait for. A handler from another module isn't
- * seen, so it isn't warned of. None if it doesn't parse: Vite says so.
+ * What the module `id`, its source `code`, asserts: the remote functions it exports, and tiny's asserts it doesn't wait
+ * for. A remote function whose handler is from another module isn't among them, as what it asserts isn't seen. Nothing
+ * if it doesn't parse: Vite says so.
  */
-export const checkAsserts = (code: string, id: string): RemoteWarning[] => {
+export const readAsserts = (code: string, id: string): { remotes: Remote[]; floating: FloatingAssert[] } => {
   const { program, comments, errors } = parseSync(id.split('?')[0], code);
   if (errors.length > 0) {
-    return [];
+    return { remotes: [], floating: [] };
   }
+  const lineOf = (position: number) => code.slice(0, position).split('\n').length;
   const { scope, statements, exported } = readModule(program);
   const makers = importsFrom(program, new RegExp(`^${REMOTE_SOURCE.replace('$', '\\$')}$`));
   // From `@ampatspell/tiny/server`, or the backend's own `../server`
@@ -221,15 +279,45 @@ export const checkAsserts = (code: string, id: string): RemoteWarning[] => {
     return [{ name, position: node.start }];
   });
 
-  /** Whether the comments above `statement`, since the one before it, say it's public. */
-  const isPublic = (statement: Node) => {
+  /** Whether the comments above `statement`, since the one before it, have `tag`. */
+  const isTagged = (statement: Node, tag: RegExp) => {
     const previous = program.body.filter(({ end }) => end <= statement.start).at(-1);
     return comments.some(({ value, start, end }) => {
-      return start >= (previous?.end ?? 0) && end <= statement.start && PUBLIC.test(value);
+      return start >= (previous?.end ?? 0) && end <= statement.start && tag.test(value);
     });
   };
 
-  const unasserted = [...exported].flatMap((name) => {
+  /** Who `fn` lets in, by tiny's asserts it always waits for, itself or in a function of its module it calls. */
+  const admitsOf = (fn: FunctionNode, seen = new Set<Node>()): Admits => {
+    const admits: Admits = { signedIn: false, roles: undefined };
+    const narrow = ({ signedIn, roles }: Admits) => {
+      admits.signedIn ||= signedIn;
+      if (roles) {
+        admits.roles = admits.roles?.filter((role) => roles.includes(role)) ?? roles;
+      }
+    };
+    if (seen.has(fn)) {
+      return admits;
+    }
+    seen.add(fn);
+    for (const call of certainCalls(fn)) {
+      const name = calleeOf(call) ?? '';
+      const local = scope.get(name);
+      if (isTinyAssert(name)) {
+        const roles = call.arguments.map((argument) => {
+          return argument.type === 'Literal' && typeof argument.value === 'string' ? argument.value : undefined;
+        });
+        const named = roles.filter((role) => role !== undefined);
+        const isNamed = asserts.get(name) === 'assertRole' && named.length > 0 && named.length === roles.length;
+        narrow({ signedIn: true, roles: isNamed ? named : undefined });
+      } else if (isFunction(local)) {
+        narrow(admitsOf(local, seen));
+      }
+    }
+    return admits;
+  };
+
+  const remotes = [...exported].flatMap((name): Remote[] => {
     const call = scope.get(name);
     const statement = statements.get(name);
     if (call?.type !== 'CallExpression' || !statement) {
@@ -240,48 +328,19 @@ export const checkAsserts = (code: string, id: string): RemoteWarning[] => {
     if (maker === undefined || !REMOTE_MAKERS.includes(maker) || !handler) {
       return [];
     }
-    // Warned of already
-    const isFloating = floating.some(({ position }) => position >= handler.start && position < handler.end);
-    if (isFloating || isAsserted(handler, scope, isAssert) || isPublic(statement)) {
-      return [];
-    }
-    return [{ name, position: statement.start }];
+    return [
+      {
+        name,
+        maker,
+        line: lineOf(statement.start),
+        isAsserted: isAsserted(handler, scope, isAssert),
+        isFloating: floating.some(({ position }) => position >= handler.start && position < handler.end),
+        isPublic: isTagged(statement, PUBLIC),
+        isGuarded: isTagged(statement, GUARDED),
+        admits: admitsOf(handler),
+      },
+    ];
   });
 
-  return [
-    ...unasserted.map(({ name, position }) => {
-      const message =
-        `Anyone can call ${name}(), signed in or not: start it with \`await assertRole('admin')\` or ` +
-        '`await assertUser()`, from `@ampatspell/tiny/server`, or a function of your own that calls one, named `assert…`. ' +
-        'If it is meant for anyone, say so with `@public` in the comment above it.';
-      return { key: `unasserted ${name}`, message, position };
-    }),
-    ...floating.map(({ name, position }) => {
-      const message =
-        `${name}() isn't awaited, so it stops no one: what follows runs for anyone, and when it rejects, it can end ` +
-        `the server. Write \`await ${name}(…)\`.`;
-      return { key: `floating ${name}`, message, position };
-    }),
-  ];
-};
-
-/**
- * Checks modules as they're loaded, giving `warn` each problem: once, until the file's problems change, as dev
- * loads a file again with each edit of it, or of what it imports.
- */
-export const createAssertsCheck = () => {
-  const reported = new Map<string, string>();
-  return (code: string, id: string, warn: (message: string) => void) => {
-    const [file] = id.split('?');
-    const warnings = checkAsserts(code, id);
-    const keys = warnings.map(({ key }) => key).join('\n');
-    if (reported.get(file) === keys) {
-      return;
-    }
-    reported.set(file, keys);
-    for (const { message, position } of warnings) {
-      const line = code.slice(0, position).split('\n').length;
-      warn(`${file}:${line}\n${message}`);
-    }
-  };
+  return { remotes, floating: floating.map(({ name, position }) => ({ name, line: lineOf(position) })) };
 };

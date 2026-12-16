@@ -100,7 +100,7 @@ Anyone can call a remote function, signed in or not, so in dev and in the build 
 
 ```
 [tiny] /app/src/tiny/resources/posts/posts.remote.ts:12
-Anyone can call savePosts(), signed in or not: start it with `await assertRole('admin')` or `await assertUser()`, …
+Anyone can call savePosts(), signed in or not, but only the admin uses it: start it with `await assertRole('admin')`, …
 ```
 
 One meant for anyone, such as a public page's query, says so with `@public` in the comment above it:
@@ -110,10 +110,34 @@ One meant for anyone, such as a public page's query, says so with `@public` in t
 export const getGalleryByPermalink = query(v.string(), async (permalink) => { … });
 ```
 
-It reads the app's server code as it's loaded, so in dev, once something uses a file, and warns again only when what's
-wrong with the file changes. It doesn't check that an assert comes first, or on every path, nor that an `assert…` from
-another file asserts at all. Nor does it see a handler from another file, or made by a call, as in
-`query(guarded(async () => { … }))`, nor `prerender`, nor installed packages.
+The build loads the whole app, so it also knows where each is used, following what imports it up to the app's pages and
+layouts, or to the admin. It says so in those warnings, and warns too of:
+
+- one marked `@public` that only the admin uses;
+- a `query` that rejects some who may see a page it's used on, such as one that starts with `assertRole('admin')` on a page
+  open to anyone. Who may see a page is asked of the app's `src/tiny/validate.ts`, for someone not signed in and for each
+  role.
+
+A page may call such a query only for those it's for, such as in `{#if user?.role === 'admin'}`. The build can't tell, so
+say so with `@guarded` in the comment above the query:
+
+```ts
+/** What the index page shows admins only. @guarded */
+export const getDrafts = query(async () => {
+  await assertRole('admin');
+  …
+});
+```
+
+What it doesn't see:
+
+- In dev, a file is checked once something loads it, and warned of again only when what's wrong with it changes.
+- It doesn't check that an assert comes first, or on every path, nor that an `assert…` from another file asserts at all.
+- It doesn't see a handler from another file, or made by a call, as in `query(guarded(async () => { … }))`, nor
+  `prerender`, nor installed packages.
+- Where one is used is told by file: a page that imports something else from a module that uses it counts too. Use by
+  another remote function, such as to refresh it, doesn't.
+- Pages aren't checked against a `validate.ts` the build can't run on its own, such as one that imports `$app/state`.
 
 ### How the routes are mirrored
 

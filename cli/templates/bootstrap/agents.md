@@ -55,4 +55,6 @@ Columns are snake_case in migrations (`gallery_id`) and camelCase in queries (`g
 
 Run the app's formatter, then `npm run check` and, if the app has it, `npm run lint`: only lint finds a promise that isn't
 awaited. The dev server and the build warn, with `[tiny]`, of remote functions that don't assert who calls them:
-`@public` is for those meant for anyone, not a way to quiet the warning.
+`@public` is for those meant for anyone, not a way to quiet the warning. Only `npm run build` finds one marked `@public` by
+mistake, and a page open to some its queries reject: run it after adding a page or changing who may see one. `@guarded` is
+for a query its pages only call for those it's for, such as in an `{#if}` on the user's role.
