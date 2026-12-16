@@ -2,6 +2,11 @@
 
 What's still to do or decide, as of 2026-12-16. Remove each once it's done.
 
+## The admin-controls branch
+
+Not merged yet, on purpose. What it changes, what to decide and what wasn't checked is in
+[admin-controls.md](admin-controls.md), in the branch's last commit: drop that commit before merging.
+
 ## Releasing what's on main
 
 `main` has 16 commits that aren't pushed or released, with fixes to who may save the message (in the playground) and
@@ -27,3 +32,26 @@ editors couldn't save the message, as 0.41.0's `assertRole` checks only the firs
   under Tailwind in tiny's README.
 - In the admin, put off. The `all: revert` in `backend/src/lib/tiny.scss` keeps it out. An app gets past that with
   `@import 'tailwindcss' important;`.
+
+## To review
+
+- **The warnings about remote functions**, before the release: `remotes.ts`, `remote-warnings.ts`, `remote-uses.ts` and
+  `remote-viewers.ts` in `vite/src`, about 700 lines. A false warning fails `tiny check`, and a missed one gives false
+  confidence. Try them on code unlike the templates': asserts in wrappers, re-exported functions, queries used through a
+  component.
+- **The first hour with tiny**: in a blank app, have a fresh agent do a real task, such as "add events with a date and a
+  public page", with only what the package ships, and see where it gets stuck. `backend/agents.md` was checked step by
+  step, but never that way.
+
+## Small things in the admin
+
+- The discard popup says "Sure you want discard all your changes?", without its "to":
+  `backend/src/lib/resources/editor/button/discard.svelte`.
+- The color field shows no focus, as its input is transparent, and wasn't checked in a browser.
+- The calendar's days are each a Tab stop: arrow keys don't move between them.
+- "Toggle sidebar" doesn't say whether the sidebar is open.
+
+## Ideas
+
+- A resource's remote functions mix the admin's with those public pages import, told apart only by `@public`. With the
+  public ones in a file of their own, such as `message.public.remote.ts`, what anyone can call would show at a glance.
