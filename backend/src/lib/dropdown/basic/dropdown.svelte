@@ -6,11 +6,14 @@
   import Clickable from '../content/clickable.svelte';
 
   let {
+    name,
     items: _items,
     selected: _selected,
     onSelect: _onSelect,
     isRequired = false,
   }: {
+    // What it's a choice of, for screen readers
+    name?: string;
     items: T[];
     selected: T | undefined;
     onSelect: (choice: T | undefined) => void;
@@ -38,7 +41,7 @@
     <Content {items} {selected} onSelect={onSelect(close)} />
   {/snippet}
   {#snippet children({ isOpen, open })}
-    <Item item={selected} onSelect={open} variant="bordered">
+    <Item {name} item={selected} {isOpen} onSelect={open} variant="bordered">
       <Chevron {isOpen} />
     </Item>
   {/snippet}

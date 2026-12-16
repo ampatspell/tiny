@@ -12,5 +12,5 @@
 </script>
 
 <Container {field}>
-  <Dropdown {items} {selected} {onSelect} {isRequired} />
+  <Dropdown name={field.label} {items} {selected} {onSelect} {isRequired} />
 </Container>

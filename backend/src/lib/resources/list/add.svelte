@@ -53,7 +53,7 @@
 
 {#if !add?.isHidden}
   <Tooltip label="Add new" placement="right">
-    <Button bind:this={button} variant="light" isDisabled={add?.isDisabled} {onClick}>
+    <Button bind:this={button} label="Add new" variant="light" isDisabled={add?.isDisabled} {onClick}>
       <Icon icon={TablerSquareRoundedPlus} />
     </Button>
   </Tooltip>

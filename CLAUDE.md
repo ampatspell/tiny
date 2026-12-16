@@ -31,7 +31,8 @@
 - Reactive state lives in classes with `$state` fields, in `*.svelte.ts` files (`busy.svelte.ts`,
   `auth/guard/model.svelte.ts`). A context is made with Svelte's `createContext`, not `setContext`/`getContext` with a
   key: `const [get, set] = createContext<Busy>()`.
-- Component styles are `<style lang="scss">`. Validation uses valibot, not zod.
+- Component styles are `<style lang="scss">`, and only what's specific to the component: a reset of an element, such as a
+  button's border or padding, goes in `backend/src/lib/tiny.scss`. Validation uses valibot, not zod.
 - Breakpoints live in `backend/src/lib/media-queries.ts` as Svelte `MediaQuery`s. A component follows one with
   `class:compact={compact.current}`, never an `@media` query of its own (CSS `@media` can't read a variable).
 - File and folder names are kebab-case, components included (`sign-in.svelte`).
@@ -43,6 +44,8 @@
 - `backend/package.json`'s `exports` is generated from `backend/src/lib` by `backend/scripts/exports.ts` (run by
   `build` and `watch`); don't edit it by hand. Every file in `src/lib` is a public export unless it or a folder above
   it starts with `_`, so renaming or moving one breaks apps that import it.
+- `svelte-package` doesn't compile the SCSS in `backend/src/lib`'s components, only drops `lang="scss"`: their `<style>`s
+  have to be CSS too, nesting included. No `//` comments (`/* … */` instead), `@use`, mixins or `$variables`.
 - In `backend`, routes import the lib with `#lib/…`, and `src/lib` uses both `#lib/…` and relative paths. Installed
   from npm, the Vite plugin (`resolveId` in `vite/src/index.ts`) gives `#lib/…` the same `?v=…` query relative
   imports carry: without it a module, and its contexts, would load twice.

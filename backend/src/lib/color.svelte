@@ -2,9 +2,12 @@
   // import { onClickOutside } from 'runed';
 
   let {
+    id,
     value,
     onInput: _onInput,
   }: {
+    // For a `<label for>` elsewhere to name it, such as a field's
+    id?: string;
     value: string;
     onInput: (value: string) => void;
   } = $props();
@@ -40,7 +43,15 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div bind:this={color} class="color" onclick={onOpen}>
   <div class="content" style:--color={value}></div>
-  <input bind:this={input} class="input" type="color" {value} onclick={(e) => e.stopPropagation()} oninput={onInput} />
+  <input
+    bind:this={input}
+    {id}
+    class="input"
+    type="color"
+    {value}
+    onclick={(e) => e.stopPropagation()}
+    oninput={onInput}
+  />
 </div>
 
 <style lang="scss">

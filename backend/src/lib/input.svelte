@@ -9,6 +9,7 @@
 
   let {
     id = uid,
+    label,
     isDisabled,
     isBusy,
     type = 'text',
@@ -24,6 +25,8 @@
   }: {
     // For a `<label for>` elsewhere to name it, such as a field's
     id?: string;
+    // Its name, where no `<label>` gives it one
+    label?: string;
     isDisabled?: boolean;
     isBusy?: boolean;
     type?: InputType;
@@ -90,6 +93,7 @@
   <textarea
     bind:this={element}
     {id}
+    aria-label={label}
     class={['input', 'textarea', `variant-${variant}`]}
     class:busy={isBusy}
     {rows}
@@ -104,6 +108,7 @@
   <input
     bind:this={element}
     {id}
+    aria-label={label}
     {type}
     class={['input', `variant-${variant}`]}
     class:busy={isBusy}

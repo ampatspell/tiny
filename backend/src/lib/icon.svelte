@@ -17,40 +17,47 @@
   let {
     icon: Icon,
     size: _size,
+    label,
+    isDisabled = false,
     onClick,
     route,
     element = $bindable(),
   }: {
     icon: Component | undefined;
     size?: IconSize;
+    // Its name for screen readers, where no text beside it says the same
+    label?: string;
+    isDisabled?: boolean;
     onClick?: (e: MouseEvent) => void;
     route?: ResolvedPathname;
     element?: HTMLElement;
   } = $props();
 
   let size = $derived(iconSizes[_size ?? 'regular']);
-
-  let onclick = (e: MouseEvent) => {
-    onClick?.(e);
-  };
 </script>
-
-{#snippet content()}
-  <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <!-- svelte-ignore a11y_click_events_have_key_events -->
-  <div class="icon" style:--size="{size}px" {onclick} bind:this={element}>
-    <Icon />
-  </div>
-{/snippet}
 
 {#if Icon}
   {#if route}
     <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-    <a class="link" href={route}>
-      {@render content()}
+    <a class="link" href={route} aria-label={label}>
+      <div class="icon" style:--size="{size}px" bind:this={element}><Icon /></div>
     </a>
+  {:else if onClick}
+    <button
+      type="button"
+      class="icon"
+      style:--size="{size}px"
+      disabled={isDisabled}
+      aria-label={label}
+      onclick={onClick}
+      bind:this={element}
+    >
+      <Icon />
+    </button>
   {:else}
-    {@render content()}
+    <div class="icon" style:--size="{size}px" role={label ? 'img' : undefined} aria-label={label} bind:this={element}>
+      <Icon />
+    </div>
   {/if}
 {/if}
 

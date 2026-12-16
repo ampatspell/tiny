@@ -25,7 +25,7 @@
 
 {#if isCompact}
   <div class="toggle" bind:this={element}>
-    <Button variant="light" onClick={sidebar.toggle}>
+    <Button label="Toggle sidebar" variant="light" onClick={sidebar.toggle}>
       <Icon {icon} />
     </Button>
   </div>

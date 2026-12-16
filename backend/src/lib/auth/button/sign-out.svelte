@@ -9,7 +9,7 @@
 </script>
 
 <Tooltip label="Sign out" placement="bottom-end">
-  <Button variant="light" isBusy={account.isBusy} onClick={account.signOut}>
+  <Button label="Sign out" variant="light" isBusy={account.isBusy} onClick={account.signOut}>
     <Icon icon={TablerPower} />
   </Button>
 </Tooltip>

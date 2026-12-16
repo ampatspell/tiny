@@ -9,13 +9,19 @@
   let {
     state = 'regular',
     variant = 'regular',
+    name,
     isSelected,
+    isOpen,
     onClick,
     children,
   }: {
     state?: ItemState;
     variant?: ItemVariant;
+    // Its name for screen readers, in place of its text
+    name?: string;
     isSelected?: boolean;
+    // Whether what it opens is open, if it opens something
+    isOpen?: boolean;
     onClick: () => void;
     children: Snippet;
   } = $props();
@@ -25,11 +31,17 @@
   };
 </script>
 
-<!-- svelte-ignore a11y_click_events_have_key_events -->
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class={['item', `state-${state}`, `variant-${variant}`]} class:selected={isSelected} {onclick}>
+<button
+  type="button"
+  class={['item', `state-${state}`, `variant-${variant}`]}
+  class:selected={isSelected}
+  aria-label={name}
+  aria-expanded={isOpen}
+  aria-current={isSelected ? 'true' : undefined}
+  {onclick}
+>
   {@render children()}
-</div>
+</button>
 
 <style lang="scss">
   .item {

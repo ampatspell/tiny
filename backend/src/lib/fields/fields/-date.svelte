@@ -12,5 +12,5 @@
 </script>
 
 <Container {field}>
-  <Date {date} {onUpdate} />
+  <Date name={field.label} {date} {onUpdate} />
 </Container>
