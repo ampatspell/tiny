@@ -9,9 +9,6 @@ services:
     env_file:
       - path: .env
         required: false
-    # These win over the .env
-    environment:
-      BODY_SIZE_LIMIT: 100M
     volumes:
       - tiny:/app/.tiny
     restart: unless-stopped

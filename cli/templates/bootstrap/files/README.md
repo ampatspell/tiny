@@ -30,6 +30,44 @@ This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database
 
 The database and files are in `.tiny`, kept out of git: `npx tiny generate bootstrap` adds it to `.gitignore`.
 
+## Environment
+
+The variables tiny reads, to copy into `.env` and fill in. An empty one counts as not set, but for `ORIGIN` and
+`BODY_SIZE_LIMIT`: give those a value, or leave them out. Without `BODY_SIZE_LIMIT`, uploads over 512 KB fail.
+
+```sh
+# The app's URL in production, and the largest upload it takes
+ORIGIN=http://localhost:3000
+BODY_SIZE_LIMIT=100M
+
+# Emails, after `npx tiny generate resend`: EMAIL_FROM is such as "App <hello@example.com>"
+RESEND_API_KEY=
+EMAIL_FROM=
+
+# Errors, after `npx tiny generate sentry`: where they're reported, and where the build uploads its source maps
+SENTRY_DSN=
+SENTRY_URL=
+SENTRY_PROJECT=
+SENTRY_AUTH_TOKEN=
+
+# Backups to S3: all of these or none, but for S3_REGION (us-east-1). S3_PREFIX is the app's own folder in the bucket
+S3_ENDPOINT=
+S3_REGION=
+S3_BUCKET=
+S3_PREFIX=
+S3_ACCESS_KEY_ID=
+S3_SECRET_ACCESS_KEY=
+
+# Hours between backups (24), days they're kept (30), and copies kept from before migrations (5)
+BACKUP_EVERY_HOURS=
+BACKUP_KEEP_DAYS=
+BACKUP_KEEP_MIGRATIONS=
+```
+
+`vite dev` and the `docker-compose.yml` from `npx tiny generate docker` read `.env`; `node build` alone doesn't, so set
+them in its environment. `TINY_WAIT_ON_ERROR=true` keeps an app that can't open its database up, waiting for
+`npx tiny restore`: the `Dockerfile` sets it, so leave it out of `.env`.
+
 ## Commands
 
 `npx tiny` picks one from a menu; `npx tiny <command>` runs one, and `npx tiny <command> --help` tells about it.
