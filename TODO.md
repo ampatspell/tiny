@@ -1,3 +1,6 @@
+- [ ] warning about remote functions that doesn't have asserts, queries in backend as well
+- [ ] assert roles or
+- [x] save messages doesn't assert role
 - [ ] Organize cli commands
 - [ ] Public routes for galleries
 - [ ] useBusy use
