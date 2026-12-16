@@ -129,6 +129,8 @@ export const getDrafts = query(async () => {
 });
 ```
 
+These are warnings, but `npx tiny check`, which sets `TINY_CHECK` for the build, fails on them.
+
 What it doesn't see:
 
 - In dev, a file is checked once something loads it, and warned of again only when what's wrong with it changes.

@@ -20,6 +20,8 @@ export type { TinyOptions } from './options.js';
 export const tiny = (userOptions: TinyOptions = {}): PluginOption[] => {
   const options = resolveOptions(userOptions);
   const remotes = createRemoteWarnings();
+  // Set by `tiny check`, for the build to fail if it warns
+  const isStrict = !!process.env.TINY_CHECK;
   let root = process.cwd();
 
   // Register virtual routes right away: SvelteKit may scan routes before any
@@ -103,13 +105,18 @@ export const tiny = (userOptions: TinyOptions = {}): PluginOption[] => {
 
     async buildEnd(error) {
       if (!error && this.environment.mode === 'build' && this.environment.config.consumer === 'server') {
+        let hasWarned = false;
         await remotes.report(this, {
           root,
           routes: mount?.target,
           warn: (message) => {
+            hasWarned = true;
             this.environment.logger.warn(`[tiny] ${message}`);
           },
         });
+        if (hasWarned && isStrict) {
+          this.error('`tiny check` fails on the [tiny] warnings above');
+        }
       }
     },
 

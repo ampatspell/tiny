@@ -1,5 +1,6 @@
 import type { Args, Takes } from '../args.js';
 import { backup } from './backup.js';
+import { check } from './check.js';
 import { db } from './db.js';
 import { generate } from './generate/index.js';
 import { migrate } from './migrate.js';
@@ -90,6 +91,16 @@ export const commands: Record<string, Command | Group> = {
       "The app's first user is always an admin, so whoever signs up after this is a visitor.\n" +
       'For development: it is not offered in a production build, such as the Docker image.',
     run: user,
+  },
+  check: {
+    hint: 'format the app, then check its types, lint it and build it',
+    description:
+      "Runs the app's own scripts, those its package.json has: format, check, lint and build, all of them even if one\n" +
+      'fails. What format and build say is shown only if they do.\n' +
+      'Fails if any did, and if tiny warned, in the build, of remote functions anyone can call, or of pages whose queries\n' +
+      'reject some who may see them.\n' +
+      'It replaces build. With CI set in the environment, it formats nothing: lint says what is not formatted.',
+    run: check,
   },
   db: {
     hint: 'open the database in litecli (or through uvx) or sqlite3',

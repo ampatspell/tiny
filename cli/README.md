@@ -42,6 +42,7 @@ In this repository, run it in the playground with `npm run tiny -w playground`.
 | `rollback [--yes]`           | Undo the app's latest migration                                  |
 | `types`                      | Generate the app's tables' types into `src/tiny/database.ts`     |
 | `user [email]`               | Add a user with a role, an admin by default, or change one       |
+| `check`                      | Format the app, check its types, lint it and build it            |
 | `db`                         | Open the database in litecli, or sqlite3                         |
 | `s3 [--all]`                 | Open the app's folder in the bucket in rclone                    |
 | `backup [--yes]`             | Back the app's data up to S3                                     |
@@ -261,6 +262,18 @@ The app's first user is always an admin, here as when they sign up themselves: i
 first. Once there is one, whoever signs up is a visitor, until you run this with their email and `--role admin`.
 
 It's for development: a production build doesn't offer it.
+
+### check
+
+Checks the app, with its own scripts from `package.json`, as `sv create` names them: `format`, `check` (its types),
+`lint` and `build`. It runs them all, even if one fails, says so of any the app doesn't have, and fails if any did. What
+`format` and `build` say, which is long, is shown only if they fail.
+
+The build also fails if tiny warns, with `[tiny]`, of a remote function anyone can call, one marked `@public` by mistake,
+or a page whose queries reject some who may see it (see [tiny-vite](../vite/README.md)). A plain `npm run build` only
+warns.
+
+It replaces `build`. Where `CI` is set, it doesn't format, and `lint` fails on what isn't formatted, if it checks that.
 
 ### db
 
