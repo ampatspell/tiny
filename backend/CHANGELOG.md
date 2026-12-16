@@ -1,5 +1,15 @@
 # @ampatspell/tiny
 
+## 0.41.0
+
+### Patch Changes
+
+- Updated dependencies [58a8677]
+- Updated dependencies [58a8677]
+  - @ampatspell/tiny-cli@0.41.0
+  - @ampatspell/tiny-server@0.41.0
+  - @ampatspell/tiny-vite@0.41.0
+
 ## 0.40.0
 
 ### Minor Changes

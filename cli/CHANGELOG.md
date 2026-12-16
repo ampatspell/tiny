@@ -1,5 +1,16 @@
 # @ampatspell/tiny-cli
 
+## 0.41.0
+
+### Minor Changes
+
+- 58a8677: The `README.md` that `tiny generate bootstrap` adds lists the environment variables tiny reads, to copy into `.env`.
+- 58a8677: `tiny generate docker`'s `docker-compose.yml` no longer sets `BODY_SIZE_LIMIT`: set it in the `.env` beside it, such as `BODY_SIZE_LIMIT=100M`, or uploads over 512 KB fail.
+
+### Patch Changes
+
+- @ampatspell/tiny-server@0.41.0
+
 ## 0.40.0
 
 ### Minor Changes
