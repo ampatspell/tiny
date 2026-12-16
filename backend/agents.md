@@ -43,6 +43,8 @@ Columns are snake_case in migrations (`gallery_id`) and camelCase in queries (`g
   `npx tiny rollback --yes` (what its `down` drops goes with its data), edit it, then run `npx tiny types`. One that's
   already deployed stays as it is: add another.
 - A running dev server runs a new migration as soon as it's written, so write `up` and `down` in one go.
+- Tailwind's classes are for the app's pages, not the admin, where they do nothing. In the root layout, Tailwind's
+  stylesheet takes the place of `@ampatspell/tiny/reset.scss`, which overrides it: see Tailwind in tiny's README.
 - Don't edit `src/tiny/database.ts` (`npx tiny types` writes it), `src/tiny/tiny.d.ts` or anything in `.tiny`.
 - `npx tiny purge`, `restore` and `backup` delete, replace or upload the app's data: ask before running them.
 

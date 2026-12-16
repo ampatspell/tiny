@@ -876,6 +876,35 @@ module's exports, and `Tiny.Events` its events, with their data, and tiny's.
 
 The server's tables' types are re-exported as `@ampatspell/tiny/database`.
 
+## Tailwind
+
+An app's pages can use [Tailwind](https://tailwindcss.com) 4, set up with its Vite plugin, once it replaces
+`@ampatspell/tiny/reset.scss`, which `tiny generate bootstrap` imports in `src/routes/+layout.svelte`. Tailwind's classes
+are in a cascade layer and the reset isn't, so with both, the reset wins: `mt-4` or `mx-auto` does nothing, nor does
+`hidden` on a link or an image, or `font-bold` on a button. Import Tailwind's stylesheet in its place, which has a reset
+of its own:
+
+```ts
+import '../app.css'; // @import 'tailwindcss';
+import '#lib/global.scss';
+import '#lib/markdown.scss';
+```
+
+- Tailwind's reset takes the bullets and numbers off lists, markdown's too. To have those back, add to
+  `src/lib/markdown.scss`:
+
+  ```scss
+  .markdown :is(ul, ol) {
+    list-style: revert;
+  }
+  ```
+
+- tiny's reset also makes `body` a column as high as the window. A page that counts on that needs it in the app's styles.
+- What `global.scss` sets, such as `body`'s font, wins over a Tailwind class on the same element.
+
+The admin looks the same with Tailwind in the app, as its own reset keeps it out. So Tailwind's classes don't work in the
+admin, an app's own components there included: style those with `<style>`.
+
 ## Exports
 
 Every file in `src/lib` is exported, by its path: `src/lib/card.svelte` is `@ampatspell/tiny/card.svelte`,
