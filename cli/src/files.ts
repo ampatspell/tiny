@@ -46,6 +46,7 @@ export type PackageJson = {
   imports?: Record<string, string>;
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
+  scripts?: Record<string, string>;
   [key: string]: unknown;
 };
 
@@ -57,4 +58,9 @@ export const readPackage = (root: string) => {
 /** Whether `pkg` depends on `name`, in its dependencies or devDependencies. */
 export const dependsOn = (pkg: PackageJson, name: string) => {
   return pkg.dependencies?.[name] !== undefined || pkg.devDependencies?.[name] !== undefined;
+};
+
+/** Whether the `package.json` of the app at `root` has the script `name`. */
+export const hasScript = (root: string, name: string) => {
+  return readPackage(root).scripts?.[name] !== undefined;
 };

@@ -3,8 +3,8 @@
 // and other generators'.
 import { log } from '@clack/prompts';
 import { transforms } from '@sveltejs/sv-utils';
-import { spawn } from 'node:child_process';
 import { dependsOn, readPackage } from '../../../files.js';
+import { npmOrThrow } from '../../../npm.js';
 import { PACKAGE_FILE, TINY_DIR } from '../../../paths.js';
 import type { Workspace } from '../workspace.js';
 
@@ -66,19 +66,6 @@ const denyScripts = (workspace: Workspace) => {
   );
 };
 
-/** Runs `npm …args` in `root`, its output in the terminal. Throws if it fails. */
-const npm = async (root: string, args: string[]) => {
-  const code = await new Promise<number | null>((resolve, reject) => {
-    // npm is `npm.cmd` on Windows, run through the shell
-    spawn('npm', args, { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' })
-      .on('error', reject)
-      .on('exit', resolve);
-  });
-  if (code !== 0) {
-    throw new Error(`\`npm ${args.join(' ')}\` exited with ${code}`);
-  }
-};
-
 /** Installs those of `packages` the app at `root` doesn't depend on, with `npm install` and `flags`. */
 export const installPackages = async (root: string, packages: string[], flags: string[] = []) => {
   const pkg = readPackage(root);
@@ -92,7 +79,7 @@ export const installPackages = async (root: string, packages: string[], flags: s
   }
   if (missing.length > 0) {
     log.step(`Installing ${missing.join(', ')}`);
-    await npm(root, ['install', ...flags, ...missing]);
+    await npmOrThrow(root, ['install', ...flags, ...missing]);
   }
 };
 
@@ -106,6 +93,6 @@ export const installDependencies = async (workspace: Workspace) => {
   await installPackages(root, DEV_PACKAGES, ['--save-dev']);
   if (dependsOn(readPackage(root), AUTO_ADAPTER_PACKAGE)) {
     log.step(`Uninstalling ${AUTO_ADAPTER_PACKAGE}`);
-    await npm(root, ['uninstall', AUTO_ADAPTER_PACKAGE]);
+    await npmOrThrow(root, ['uninstall', AUTO_ADAPTER_PACKAGE]);
   }
 };

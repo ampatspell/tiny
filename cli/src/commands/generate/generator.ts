@@ -2,6 +2,7 @@
 import { log, outro, text } from '@clack/prompts';
 import path from 'node:path';
 import { withApp } from '../../app.js';
+import { formatApp } from '../../format.js';
 import { orExit } from '../../prompts.js';
 import { writeAppTypes } from '../types.js';
 import type { Command } from '../index.js';
@@ -78,7 +79,8 @@ const OVERWRITE_HELP = [
 
 /**
  * `generator` as the command `tiny generate <command> [name]`: asks for its name if it takes one and isn't given it,
- * runs it, then, if it wrote migrations, migrates and writes the app's tables' types (as `tiny types`).
+ * runs it, then, if it wrote migrations, migrates and writes the app's tables' types (as `tiny types`), and last,
+ * formats the app.
  */
 export const generatorCommand = (command: string, generator: Generator): Command => {
   const { hint, description, name: option, overwrites = false } = generator;
@@ -98,6 +100,7 @@ export const generatorCommand = (command: string, generator: Generator): Command
         // The app loaded now: with the migrations just added
         await writeTypes(workspace.root);
       }
+      await formatApp(workspace.root);
       outro(name === undefined ? `Generated ${command}` : `Generated ${command} ${name}`);
     },
   };

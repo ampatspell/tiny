@@ -74,7 +74,7 @@ export const commands: Record<string, Command | Group> = {
     description:
       "Migrates the database, then writes the app's tables' types to src/tiny/database.ts.\n" +
       "Its `DB` extends the server's and types `locals.database.db` (registered in src/tiny/tiny.d.ts, `tiny generate bootstrap`).\n" +
-      'Rerun after adding migrations.',
+      'Then formats the app with its `format` script, if it has one. Rerun after adding migrations.',
     run: types,
   },
   db: {

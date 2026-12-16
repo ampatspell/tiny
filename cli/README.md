@@ -56,6 +56,9 @@ version knows, offline. Plain `tiny generate` picks one from a menu. One that ta
 `single`, `list`, `daily`) asks for it if it isn't given; the others ask nothing, but before overwriting one of the app's
 files. After one that adds migrations, timestamped now, it migrates and writes the types, as `types`.
 
+Last, it runs the app's `format` script, if its `package.json` has one, as `sv create`'s with Prettier does, so nobody
+has to. That formats the whole app, as the script does, not only what was generated. `types` does the same.
+
 Without a terminal to ask in, as when a coding agent runs it, a generator keeps the files the app already has, and ends
 by listing them, with where the template's are. With `--overwrite`, it replaces them without asking, the app's changes
 included. Those that copy files an app may already have take it: `bootstrap`, `docker`, `sentry`, `message`, `galleries`
@@ -67,7 +70,7 @@ and what it merges into the app's files, such as a resource's `resources.ts`, `d
 `__name__` and `__Name__`, in paths and contents, are the name given (`posts` and `Posts`).
 
 The app's files are edited where [sv-utils](https://svelte.dev/docs/cli/sv-utils) parses them, as text: what's added is
-inserted as the template writes it, and the rest of the file stays as it is.
+inserted as the template writes it, and the rest of the file stays as it is, until the app is formatted.
 
 #### generate bootstrap
 
@@ -236,7 +239,7 @@ undoes it instead, or go back to a [backup](../server/README.md#backups).
 ### types
 
 Migrates the database, then writes the app's own tables' types to `src/tiny/database.ts`. Its `DB` extends the
-server's, so `getDatabase()` knows both. Rerun after adding migrations.
+server's, so `getDatabase()` knows both. Rerun after adding migrations. Then it formats the app, as `generate` does.
 
 ### db
 
