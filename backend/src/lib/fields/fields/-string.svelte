@@ -12,6 +12,7 @@
   let { field }: { field: StringField } = $props();
 
   let busy = useBusy();
+  let id = $props.id();
 
   let type = $derived(field.type);
   let rows = $derived(field.rows);
@@ -37,10 +38,10 @@
   />
 {/snippet}
 
-<Container {field} accessories={isMarkdown ? accessories : undefined}>
+<Container {field} inputId={id} accessories={isMarkdown ? accessories : undefined}>
   {#if isPreviewing}
     <Preview {field} />
   {:else}
-    <Input {type} {rows} {value} {onInput} {autofocus} {autocomplete} isBusy={isBusy || isFormatting} />
+    <Input {id} {type} {rows} {value} {onInput} {autofocus} {autocomplete} isBusy={isBusy || isFormatting} />
   {/if}
 </Container>

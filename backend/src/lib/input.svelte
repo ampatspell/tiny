@@ -5,7 +5,10 @@
 </script>
 
 <script lang="ts">
+  let uid = $props.id();
+
   let {
+    id = uid,
     isDisabled,
     isBusy,
     type = 'text',
@@ -19,6 +22,8 @@
     onInput,
     onBlur,
   }: {
+    // For a `<label for>` elsewhere to name it, such as a field's
+    id?: string;
     isDisabled?: boolean;
     isBusy?: boolean;
     type?: InputType;
@@ -73,8 +78,6 @@
 
   let disabled = $derived(isDisabled);
   let element = $state<HTMLTextAreaElement | HTMLInputElement>();
-
-  let id = $props.id();
 
   $effect(() => {
     if (autofocus) {
