@@ -101,22 +101,43 @@ export type SendEmailOptions<N extends keyof Tiny.Emails & string = keyof Tiny.E
   to: string | string[];
 };
 
+/** An address at `example.com`, bare or in `Name <address>`: reserved for examples, such as a user for trying the app. */
+const EXAMPLE_ADDRESS = /@example\.com\s*>?\s*$/i;
+
+/** Logs an email that isn't sent, and why: in dev, with what it says. */
+const logUnsent = (name: string, email: OutgoingEmail, reason: string) => {
+  console.log(`[tiny] ${name} to ${[email.to].flat().join(', ')}, not sent: ${reason}\n`);
+  if (dev) {
+    console.log(`${email.subject}\n\n${email.text}\n`);
+  }
+};
+
 /**
  * Renders the app's email `name` with `props`, and delivers it to `to` with the app's `deliverEmail`, exported from its
- * `src/tiny/server.ts`. Rejects if that throws. Without one, logs the email in dev, and rejects in production.
+ * `src/tiny/server.ts`. Rejects if that throws. Without one, logs the email in dev, and rejects in production. Never
+ * delivers to an address at `example.com`: logs that instead.
  */
 export const sendEmail = async <N extends keyof Tiny.Emails & string>({ name, props, to }: SendEmailOptions<N>) => {
   const definition = (emails as Record<string, { component: Component<Any> } | undefined>)[name];
   if (!definition) {
     throw new Error(`[tiny] There's no email named ${name} in src/tiny/emails.ts`);
   }
-  const email = { to, ...(await renderEmail(definition.component, props as Record<string, Any>)) };
+  const rendered = await renderEmail(definition.component, props as Record<string, Any>);
+  const addresses = [to].flat();
+  const examples = addresses.filter((address) => EXAMPLE_ADDRESS.test(address));
+  if (examples.length > 0) {
+    logUnsent(name, { to: examples, ...rendered }, 'nothing is sent to @example.com');
+  }
+  const others = addresses.filter((address) => !examples.includes(address));
+  if (examples.length > 0 && others.length === 0) {
+    return;
+  }
+  const email = { to: examples.length > 0 ? others : to, ...rendered };
   const deliver = hooks.deliverEmail;
   if (deliver) {
     await deliver(email);
   } else if (dev) {
-    console.log(`[tiny] ${name} to ${[to].flat().join(', ')}, not sent: src/tiny/server.ts has no deliverEmail\n`);
-    console.log(`${email.subject}\n\n${email.text}\n`);
+    logUnsent(name, email, 'src/tiny/server.ts has no deliverEmail');
   } else {
     throw new Error(`[tiny] Can't send ${name}: src/tiny/server.ts has no deliverEmail`);
   }

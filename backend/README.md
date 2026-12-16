@@ -344,6 +344,9 @@ hands `{ to, subject, html, text }` to `deliverEmail`, exported from `src/tiny/s
 [Hooks](#hooks)), and rejects if that throws. Without a `deliverEmail`, it logs the email in dev, and rejects in
 production.
 
+Nothing is ever sent to an address at `example.com`, such as a user added to try the app with: it's logged instead, in
+dev with what it says, and `deliverEmail` is only given the other addresses, if there are any.
+
 `deliverWithResend({ apiKey, from })`, from its own package, [`@ampatspell/tiny-resend`](../resend/README.md), is a
 `deliverEmail` that sends with [Resend](https://resend.com): `tiny generate resend` installs it, and adds it to
 `server.ts`, with `RESEND_API_KEY` and `EMAIL_FROM` (such as `App <hello@example.com>`), environment variables it
