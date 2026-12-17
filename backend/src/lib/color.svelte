@@ -1,5 +1,5 @@
 <script lang="ts">
-  // import { onClickOutside } from 'runed';
+  import { elementContainsEventTarget } from './utils/dom.ts';
 
   let {
     value,
@@ -10,15 +10,24 @@
   } = $props();
 
   let input = $state<HTMLInputElement>();
-  let color = $state<HTMLDivElement>();
-  let isOpen = $state(false);
+  let button = $state<HTMLButtonElement>();
+  let isOpen = false;
 
-  let onOpen = () => {
-    if (input && !isOpen) {
-      isOpen = true;
-      input.click();
-    } else {
-      isOpen = false;
+  // Clicked while the picker is open, it only closes, which the browser does when the button is pressed
+  let onclick = () => {
+    isOpen = !isOpen;
+    if (isOpen) {
+      input?.click();
+    }
+  };
+
+  let onClose = () => {
+    isOpen = false;
+  };
+
+  let onPointerDown = (e: PointerEvent) => {
+    if (!elementContainsEventTarget(button, e)) {
+      onClose();
     }
   };
 
@@ -27,18 +36,15 @@
       _onInput(input.value);
     }
   };
-
-  // onClickOutside(
-  //   () => color,
-  //   () => {
-  //     isOpen = false;
-  //   },
-  // );
 </script>
 
-<div bind:this={color} class="color">
+<!-- The browser doesn't say when the picker closes: it does on a press elsewhere, and on keys such as Escape, the keyup of
+  which the page gets only once it's closed -->
+<svelte:window onpointerdowncapture={onPointerDown} onkeyup={onClose} onblur={onClose} />
+
+<div class="color">
   <!-- svelte-ignore a11y_consider_explicit_label -->
-  <button type="button" class="content" style:--color={value} onclick={onOpen}></button>
+  <button type="button" class="content" style:--color={value} {onclick} bind:this={button}></button>
   <input bind:this={input} class="input" type="color" tabindex="-1" {value} oninput={onInput} />
 </div>
 
