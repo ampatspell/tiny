@@ -32,9 +32,6 @@ editors couldn't save the message, as 0.41.0's `assertRole` checks only the firs
 
 - Emails aren't checked to be their user's, so with `onSignedUp` from `tiny generate resend`, whoever signs up with someone
   else's address has the app email them. Only how often is limited, by address.
-- Once an editor is made an admin while they're at `/_admin`, where they had no access, it stays at "Your role has
-  changed" until the page is loaded again, though the token is renewed. Seen in Chrome on 2026-12-17; older than the
-  sessions.
 
 ## Names for the admin's controls
 

@@ -81,6 +81,11 @@ export class Guard extends Model<GuardOptions> {
     // again for them, so nothing loaded, or rejected, for whoever was signed in before is still shown
     let previous: string | undefined | null = null;
     $effect(() => {
+      // Their token is being renewed: loaded again now, the page would ask with the old one, and an answer to that could
+      // replace the renewed one's. Once it's renewed, this runs again
+      if (this.resolution === 'role-changed') {
+        return;
+      }
       const next = this.signedIn;
       if (previous !== null && previous !== next) {
         this.reload();
