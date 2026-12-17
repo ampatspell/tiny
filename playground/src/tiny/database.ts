@@ -5,6 +5,11 @@
 
 import type { DB as Base } from '@ampatspell/tiny/database';
 
+import type { ColumnType } from 'kysely';
+
+export type Generated<T> =
+  T extends ColumnType<infer S, infer I, infer U> ? ColumnType<S, I | undefined, U> : ColumnType<T, T | undefined, T>;
+
 export interface Daily {
   caption: string;
   date: string;
@@ -31,6 +36,7 @@ export interface Message {
   backgroundId: string | null;
   id: string;
   label: string;
+  textColor: Generated<string>;
 }
 
 export interface DB extends Base {

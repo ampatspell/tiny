@@ -13,6 +13,10 @@ files (in the packages), and the limits and sessions of signing in (in both). In
 The playground installs tiny from npm. Pushed before the release, it would still let anyone signed up upload files, and
 editors couldn't save the message, as 0.41.0's `assertRole` checks only the first role it's given.
 
+Before 2, the deployed playground's database needs the message's `text_color`: it was added to `create_message`, which
+has run there already and won't again, and without it the index page fails. Run
+`alter table message add column text_color text not null default '#000000'` there, or purge its data.
+
 ## Tailwind
 
 - In the admin, put off. The `all: revert` in `backend/src/lib/tiny.scss` keeps it out. An app gets past that with

@@ -5,6 +5,7 @@
 
   let message = $derived(await getMessage());
   let label = $derived(message.label);
+  let textColor = $derived(message.textColor);
   let variant = $derived(files.asRemote(message.background)?.variant.named('2048x2048'));
   let background = $derived(url(variant?.url));
 </script>
@@ -13,7 +14,7 @@
   <title>{label}</title>
 </svelte:head>
 
-<div class="page" style:--background={background}>
+<div class="page" style:--background={background} style:--text-color={textColor}>
   <div class="label">{label}</div>
 </div>
 
@@ -40,7 +41,7 @@
       padding: 50px;
       font-size: 18px;
       text-align: center;
-      color: #000;
+      color: var(--text-color);
     }
   }
 </style>

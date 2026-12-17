@@ -29,8 +29,9 @@ export class MessageEdit extends ResourceEditor<Message, MessageValues> {
   readonly component = Page;
   readonly title = $derived(this.resource.label);
 
-  readonly fields = this.define(({ string, file }) => ({
+  readonly fields = this.define(({ string, color, file }) => ({
     label: string('label'),
+    textColor: color('textColor'),
     background: file('background', {
       accept: images,
       variant: '400x400',

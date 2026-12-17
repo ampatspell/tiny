@@ -43,7 +43,7 @@ const insertDefaults = async () => {
 const getMessageRow = async () => {
   const row = await getDatabase()
     .selectFrom('message')
-    .select(['id', 'label', 'backgroundId'])
+    .select(['id', 'label', 'textColor', 'backgroundId'])
     .where('id', '=', ID)
     .executeTakeFirst();
   if (!row) {
@@ -80,6 +80,7 @@ export const getMessage = query(async () => {
 export const saveMessage = command(
   v.object({
     label: v.optional(v.string()),
+    textColor: v.optional(v.pipe(v.string(), v.hexColor())),
     backgroundId: v.optional(v.nullable(v.string())),
   }),
   async (changes) => {

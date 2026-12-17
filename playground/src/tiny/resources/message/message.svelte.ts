@@ -30,11 +30,18 @@ export class MessageEdit extends ResourceEditor<Message, MessageValues> {
   readonly component = Page;
   readonly title = $derived(this.resource.label);
 
-  readonly fields = this.define(({ string, file }) => ({
+  readonly fields = this.define(({ string, color, file }) => ({
     label: string('label', {
       format: 'markdown',
       didUpdate: ({ after }) => {
+        // Only to show the change live in the frontend, before it's saved
         useEvents().emit('did-update-field', { key: 'message:label', value: after });
+      },
+    }),
+    textColor: color('textColor', {
+      didUpdate: ({ after }) => {
+        // Only to show the change live in the frontend, before it's saved
+        useEvents().emit('did-update-field', { key: 'message:text-color', value: after });
       },
     }),
     background: file('background', {

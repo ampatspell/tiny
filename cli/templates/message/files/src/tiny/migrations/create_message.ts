@@ -6,6 +6,7 @@ export const up = async (db: Kysely<unknown>) => {
     .createTable('message')
     .addColumn('id', 'text', (column) => column.primaryKey().notNull())
     .addColumn('label', 'text', (column) => column.notNull())
+    .addColumn('text_color', 'text', (column) => column.notNull().defaultTo('#000000'))
     .addColumn('background_id', 'text', (column) => column.references('files.id').onDelete('set null'))
     .execute();
 };

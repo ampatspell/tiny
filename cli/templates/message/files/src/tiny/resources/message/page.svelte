@@ -6,12 +6,14 @@
 
   let { editor }: { editor: MessageEdit } = $props();
   let label = $derived(editor.fields.record.label);
+  let textColor = $derived(editor.fields.record.textColor);
   let background = $derived(editor.fields.record.background);
 </script>
 
 <Form size="wide">
   <Content>
     <Fields field={label} />
+    <Fields field={textColor} />
     <Fields field={background} />
   </Content>
 </Form>

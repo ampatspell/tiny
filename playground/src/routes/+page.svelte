@@ -8,12 +8,16 @@
 
   let message = $derived(await getMessage());
   let label = $derived(message.label);
+  let textColor = $derived(message.textColor);
   let variant = $derived(files.asRemote(message.background)?.variant.named('2048x2048'));
   let background = $derived(url(variant?.url));
 
+  // Shows the editor's changes live, before they're saved: once they are, `getMessage` has them
   useEvent('did-update-field', (opts) => {
     if (opts.key === 'message:label') {
       label = opts.value;
+    } else if (opts.key === 'message:text-color') {
+      textColor = opts.value;
     }
   });
 </script>
@@ -22,7 +26,7 @@
   <title>{label}</title>
 </svelte:head>
 
-<div class="page" style:--background={background}>
+<div class="page" style:--background={background} style:--text-color={textColor}>
   <div class="label">
     <Markdown source={label} />
   </div>
@@ -51,7 +55,7 @@
       padding: 50px;
       font-size: 18px;
       text-align: center;
-      color: #000;
+      color: var(--text-color);
     }
   }
 </style>

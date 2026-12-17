@@ -1,8 +1,9 @@
 import { defineEvents } from '@ampatspell/tiny/events/define';
 
 type Events = {
+  /** A field of the message changed in its editor, not saved yet: only to show the change live in the frontend. */
   'did-update-field': {
-    key: 'message:label';
+    key: 'message:label' | 'message:text-color';
     value: string;
   };
 };
