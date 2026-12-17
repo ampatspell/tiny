@@ -17,3 +17,16 @@ environment variables. Compose's build secrets were tried and dropped.
   goes in its environment.
 - Dokploy writes the variables set in its web interface to a `.env` beside the compose file, so `env_file: .env` works.
 - The server's Docker Engine is kept up to date, so recent Docker features are fine to use.
+
+## Signing in and up
+
+Decided 2026-12-17:
+
+- Signing out ends only that session, so there's a row for each in `user_sessions`. Raising a version number on the user
+  would have signed them out everywhere.
+- The first to sign up becomes an admin, on a new deploy too, and also with `signUp: false`. A code in the app's log, and
+  `tiny user` in production builds, were turned down.
+- New apps start with sign-up open.
+- A new password takes 4 characters, not 8.
+- Attempts are counted in memory, as the app is one process. One email's wait stays at 10 seconds at most: longer, and a
+  stranger could keep an admin out.

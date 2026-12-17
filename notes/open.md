@@ -30,7 +30,6 @@ editors couldn't save the message, as 0.41.0's `assertRole` checks only the firs
 
 ## To review
 
-- **Sign-in and sign-up**, first: see [sign-in.md](sign-in.md).
 - **The warnings about remote functions**, before the release: `remotes.ts`, `remote-warnings.ts`, `remote-uses.ts` and
   `remote-viewers.ts` in `vite/src`, about 700 lines. A false warning fails `tiny check`, and a missed one gives false
   confidence. Try them on code unlike the templates': asserts in wrappers, re-exported functions, queries used through a
@@ -39,8 +38,17 @@ editors couldn't save the message, as 0.41.0's `assertRole` checks only the firs
   public page", with only what the package ships, and see where it gets stuck. `backend/agents.md` was checked step by
   step, but never that way.
 
+## Sign-in and sign-up
+
+- Emails aren't checked to be their user's, so with `onSignedUp` from `tiny generate resend`, whoever signs up with someone
+  else's address has the app email them. Only how often is limited, by address.
+- Once an editor is made an admin while they're at `/_admin`, where they had no access, it stays at "Your role has
+  changed" until the page is loaded again, though the token is renewed. Seen in Chrome on 2026-12-17; older than the
+  sessions.
+
 ## Small things in the admin
 
+- After saving only a new password in the users resource, the field keeps it and Save stays.
 - The discard popup says "Sure you want discard all your changes?", without its "to":
   `backend/src/lib/resources/editor/button/discard.svelte`.
 - The color field shows no focus, as its input is transparent, and wasn't checked in a browser.
