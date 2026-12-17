@@ -141,10 +141,18 @@
       --background: var(--tiny-color);
       --color: var(--tiny-white-color);
       --outline: transparent;
+      /* Apart from the background */
+      &:focus-visible {
+        --outline: var(--tiny-focus-border-color);
+        outline-offset: 1px;
+      }
     }
     &.variant-light {
       --background: var(--tiny-white-color);
       --outline: var(--tiny-border-color-1);
+      &:focus-visible {
+        --outline: var(--tiny-focus-border-color);
+      }
     }
     &.variant-link {
       --background: transparent;
@@ -153,6 +161,10 @@
       --hover-text-decoration: underline;
       --hover-cursor: pointer;
       --padding: 0;
+      &:focus-visible {
+        --outline: var(--tiny-focus-border-color);
+        outline-offset: 2px;
+      }
     }
 
     outline: none;

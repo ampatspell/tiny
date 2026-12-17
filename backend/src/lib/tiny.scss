@@ -118,7 +118,7 @@
   color: inherit;
 }
 
-// Over the border of what has one. `Button`, whose border is its outline, keeps its own
+// Over the border of what has one. `Button`, whose border is its outline, has its own
 .tiny-backend :where(:focus-visible) {
   outline: 1px solid var(--tiny-focus-border-color);
   outline-offset: -1px;
