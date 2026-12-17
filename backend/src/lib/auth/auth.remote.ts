@@ -7,6 +7,7 @@ import {
   EmailTakenError,
   getAuth,
   getEvents,
+  getSignedInUser,
   getUsers,
   TooManyAttemptsError,
   type Session,
@@ -98,8 +99,6 @@ export const canSignUp = query(async () => {
 export type CurrentUser = {
   /** The signed-in user, as they are now; `undefined` if the token isn't valid, or they no longer exist. */
   user: User | undefined;
-  /** Whether the token was made with another role than the user's now: `renew` makes one with theirs. */
-  isRoleChanged: boolean;
 };
 
 /**
@@ -109,13 +108,7 @@ export type CurrentUser = {
  * @public
  */
 export const getCurrentUser = query(async () => {
-  const { cookies, locals } = getRequestEvent();
-  const token = cookies.get(COOKIE);
-  const verified = token ? await locals.auth.verifyToken(token) : undefined;
-  if (!verified) {
-    return { user: undefined, isRoleChanged: false };
-  }
-  return { user: verified.user, isRoleChanged: verified.role !== verified.user.role };
+  return { user: await getSignedInUser() };
 });
 
 /**
@@ -184,23 +177,4 @@ export const signOut = command(async () => {
   }
   deleteCookie();
   await getCurrentUser().refresh();
-});
-
-/**
- * Renews the `tiny` cookie's token: a new one, valid from now, in its place. Resolves to its user, or `undefined`,
- * deleting the cookie, if there is no valid token or its user no longer exists.
- *
- * @public
- */
-export const renew = command(async (): Promise<User | undefined> => {
-  const token = getRequestEvent().cookies.get(COOKIE);
-  const session = token ? await getAuth().renew(token) : undefined;
-  if (!session) {
-    deleteCookie();
-    await getCurrentUser().refresh();
-    return undefined;
-  }
-  setCookie(session);
-  await getCurrentUser().refresh();
-  return session.user;
 });

@@ -51,19 +51,16 @@ export type SignUpOptions<R extends string = string> = AddUserOptions<R> & Attem
 export type Session<R extends string = string> = {
   user: User<R>;
   /**
-   * The JWT: the user's id as its `sub` and their role as its `role`, as they were when it was made, and the session's id
-   * as its `jti`. `verify` reads the user as they are now.
+   * The JWT: the user's id as its `sub`, and the session's id as its `jti`. `verify` reads the user as they are now.
    */
   token: string;
   /** When `token` stops being valid. */
   expires: Date;
 };
 
-/** A valid token's user, as they are now, and the role it was made with. `R`: the app's roles. */
+/** A valid token's user, as they are now, and its session. `R`: the app's roles. */
 export type VerifiedToken<R extends string = string> = {
   user: User<R>;
-  /** The role the token was made with: `user`'s then, which may not be theirs now. */
-  role: string | undefined;
   /** The id of the session the token is of: one for each time the user signed in. */
   sessionId: string;
 };
@@ -105,7 +102,7 @@ export const createAuth = <T extends DB, R extends string>(
   const attempts = createAttempts();
 
   const createToken = async (user: User<R>, sessionId: string, expires: Date): Promise<Session<R>> => {
-    const token = await new SignJWT({ role: user.role })
+    const token = await new SignJWT()
       .setProtectedHeader({ alg: ALGORITHM })
       .setIssuer(ISSUER)
       .setSubject(user.id)
@@ -154,8 +151,7 @@ export const createAuth = <T extends DB, R extends string>(
     if (!user) {
       return undefined;
     }
-    const role = typeof payload.role === 'string' ? payload.role : undefined;
-    return { user, role, sessionId };
+    return { user, sessionId };
   };
 
   const verify = async (token: string) => {
@@ -189,22 +185,6 @@ export const createAuth = <T extends DB, R extends string>(
     options.onDidSignOut?.(sessionId);
   };
 
-  const renew = async (token: string) => {
-    const verified = await verifyToken(token);
-    if (!verified) {
-      return undefined;
-    }
-    const { user, sessionId } = verified;
-    const expires = expiresFromNow();
-    await db
-      .updateTable('userSessions')
-      .set({ expiresAt: toTimestamp(expires) })
-      .where('id', '=', sessionId)
-      .execute();
-    // The same session: the app's other tabs may be using, or renewing, the token it had
-    return createToken(user, sessionId, expires);
-  };
-
   return {
     /**
      * Adds a user and signs them in: the first one an `admin`, as the users service's `addUser`. Rejects as `addUser`,
@@ -227,17 +207,8 @@ export const createAuth = <T extends DB, R extends string>(
     /** The user `token` is for, if it is valid, not signed out of, and they still exist; else `undefined`. */
     verify,
 
-    /**
-     * As `verify`, with the id of `token`'s session, and the role it was made with (`undefined` for a token made
-     * without one), which may no longer be the user's.
-     */
+    /** As `verify`, with the id of `token`'s session. */
     verifyToken,
-
-    /**
-     * Makes a new token for `token`'s session, valid from now and with the user's role as it is now, if `token` is valid
-     * and they still exist; else `undefined`.
-     */
-    renew,
   };
 };
 

@@ -6,7 +6,6 @@
   import type { Snippet } from 'svelte';
   import Denied from './denied.svelte';
   import { setGuard } from './model.svelte';
-  import RoleChanged from './role-changed.svelte';
   import SignIn from './sign-in.svelte';
 
   let { children }: { children: Snippet } = $props();
@@ -30,9 +29,5 @@
 {:else if resolution === 'denied'}
   <Tiny>
     <Denied />
-  </Tiny>
-{:else if resolution === 'role-changed'}
-  <Tiny>
-    <RoleChanged />
   </Tiny>
 {/if}

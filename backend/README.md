@@ -878,8 +878,8 @@ One tab connects for all of the browser's tabs: the tabs take turns holding the 
 many tabs don't use up HTTP/1.1's six connections to a host. When it closes, another tab takes over. Without
 `navigator.locks`, on plain HTTP but `localhost`, each tab connects on its own.
 
-The connection is made for whoever is signed in when it opens. When that changes (signing in or out, renewing the
-token) the tab connects again; when a user is changed or deleted, the server sends them `user-did-change` and closes
+The connection is made for whoever is signed in when it opens. When that changes (signing in or out, or another role)
+the tab connects again; when a user is changed or deleted, the server sends them `user-did-change` and closes
 their connections, so they connect again as they are now.
 
 tiny's own events:

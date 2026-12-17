@@ -11,8 +11,6 @@ export const ErrorCode = {
   badRequest: 'bad-request',
   /** 401: no one is signed in, or the token isn't valid. */
   notSignedIn: 'not-signed-in',
-  /** 401: the token was made with another role than the user's now; renewing it signs them in with the new one. */
-  roleChanged: 'role-changed',
   /** 401: signing in with an email or password that isn't valid. */
   invalidCredentials: 'invalid-credentials',
   /** 403: signed in, but not allowed to. */

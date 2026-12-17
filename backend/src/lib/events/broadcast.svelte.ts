@@ -45,7 +45,7 @@ const createBroadcastChannel = () => {
     post,
     /** Calls `listener` with each message of `type` from the app's other tabs. Returns a function that stops calling it. */
     on,
-    /** Tells the app's other tabs the token changed (signed in, out, or renewed), so they refresh who is signed in. */
+    /** Tells the app's other tabs the token changed (signed in or out), so they refresh who is signed in. */
     notifyTokenDidChange,
   };
 };

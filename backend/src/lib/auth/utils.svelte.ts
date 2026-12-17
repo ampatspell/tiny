@@ -56,9 +56,6 @@ export class Account extends Model<AccountOptions> {
   /** The signed-in user, as they are now; `undefined` if no one is signed in. */
   readonly current = $derived(this.opts.current.user);
 
-  /** Whether the token was made with another role than the user's now. */
-  readonly isRoleChanged = $derived(this.opts.current.isRoleChanged);
-
   /** The busy context the guard sits in, or its own. */
   private readonly busy = $derived(this.opts.busy);
 

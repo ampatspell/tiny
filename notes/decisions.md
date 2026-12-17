@@ -26,6 +26,9 @@ Decided 2026-12-17:
   would have signed them out everywhere.
 - The first to sign up becomes an admin, on a new deploy too, and also with `signUp: false`. A code in the app's log, and
   `tiny user` in production builds, were turned down.
+- The token doesn't carry the user's role, which is read from the database for each request. It did, only to reject one
+  made with another role until the client renewed it: that granted nothing, and renewing while the page loaded again could
+  leave it at "Your role has changed".
 - New apps start with sign-up open.
 - A new password takes 4 characters, not 8.
 - Attempts are counted in memory, as the app is one process. One email's wait stays at 10 seconds at most: longer, and a

@@ -16,7 +16,7 @@ export const getSignedInUser = async (): Promise<User | undefined> => {
   return verified?.user;
 };
 
-/** The `tiny` cookie's token, verified: its user, as they are now, its session's id and the role it was made with. */
+/** The `tiny` cookie's token, verified: its user, as they are now, and its session's id. */
 export const getVerifiedToken = async (): Promise<VerifiedToken<Tiny.Role> | undefined> => {
   const { cookies, locals } = getRequestEvent();
   const token = cookies.get(AUTH_COOKIE);
@@ -59,22 +59,12 @@ export const assertUser = async (check?: (user: User) => Promise<AssertResult> |
  *
  *   await assertRole('admin', 'editor');
  *
- * Only those named: an admin isn't let in without `admin`. Rejects with a 401, code `ErrorCode.roleChanged`, if their
- * token was made with another role than theirs now: the client renews it (a query can't set the cookie).
+ * Only those named: an admin isn't let in without `admin`.
  */
 export const assertRole = async (...roles: [Tiny.Role, ...Tiny.Role[]]): Promise<User> => {
-  const verified = await getVerifiedToken();
-  if (!verified) {
-    error(401, 'Not signed in', { code: ErrorCode.notSignedIn });
-  }
-  const { user } = verified;
-  if (verified.role !== user.role) {
-    error(401, 'Role changed, sign in again', { code: ErrorCode.roleChanged });
-  }
-  if (!roles.includes(user.role)) {
-    error(403, 'Role does not match required', { code: ErrorCode.forbidden });
-  }
-  return user;
+  return assertUser((user) => {
+    return roles.includes(user.role) || 'Role does not match required';
+  });
 };
 
 /**
