@@ -97,8 +97,7 @@ export const commands: Record<string, Command | Group> = {
     description:
       "Runs the app's own scripts, those its package.json has: format, check, lint and build, all of them even if one\n" +
       'fails. What format and build say is shown only if they do.\n' +
-      'Fails if any did, and if tiny warned, in the build, of remote functions anyone can call, or of pages whose queries\n' +
-      'reject some who may see them.\n' +
+      'Fails if any did.\n' +
       'It replaces build. With CI set in the environment, it formats nothing: lint says what is not formatted.',
     run: check,
   },

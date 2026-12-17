@@ -84,11 +84,7 @@ const maySignUp = async () => {
   return signUpSetting !== false || !(await getUsers().hasUsers());
 };
 
-/**
- * Whether the sign-in form offers to sign up.
- *
- * @public
- */
+/** Whether the sign-in form offers to sign up. */
 export const canSignUp = query(async () => {
   return await maySignUp();
 });
@@ -102,8 +98,6 @@ export type CurrentUser = {
 /**
  * Who is signed in, from the `tiny` cookie's token, when asked. The commands that change the cookie refresh it; a
  * change made elsewhere (their role, or deleting them) shows once it is refreshed, or the page is loaded again.
- *
- * @public
  */
 export const getCurrentUser = query(async () => {
   return { user: await getSignedInUser() };
@@ -112,8 +106,6 @@ export const getCurrentUser = query(async () => {
 /**
  * Signs a user in and keeps their token in the `tiny` cookie, until it expires. Rejects with a 401 if the password isn't
  * theirs, and with a 429 if it was tried too often.
- *
- * @public
  */
 export const signIn = command(SignInSchema, async (credentials): Promise<User> => {
   const session = await withAttempts(() => getAuth().signIn({ ...credentials, address: getAddress() }));
@@ -129,8 +121,6 @@ export const signIn = command(SignInSchema, async (credentials): Promise<User> =
  * Adds a user, a `visitor` (an `admin` if they are the first), signs them in and keeps their token in the `tiny`
  * cookie, until it expires, then tells the admins (`user-did-sign-up`) and calls the app's `onSignedUp`. Rejects with a
  * 403 if the app has sign-up closed, a 409 if the email is used, and a 429 if it was tried too often.
- *
- * @public
  */
 export const signUp = command(SignUpSchema, async ({ email, password }): Promise<User> => {
   if (!(await maySignUp())) {
@@ -164,8 +154,6 @@ export const signUp = command(SignUpSchema, async ({ email, password }): Promise
 /**
  * Signs out of the `tiny` cookie's token, if there is one, and deletes the cookie: copies of the token aren't valid from
  * then on either. The user stays signed in elsewhere.
- *
- * @public
  */
 export const signOut = command(async () => {
   const { cookies } = getRequestEvent();

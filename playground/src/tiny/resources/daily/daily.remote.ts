@@ -18,11 +18,7 @@ export const getDaily = query(async () => {
 /** One of the daily items in the sidebar. */
 export type DailySummary = Awaited<ReturnType<typeof getDaily>>[number];
 
-/**
- * The daily items with a photo, newest first, each with its file: the public page's.
- *
- * @public
- */
+/** The daily items with a photo, newest first, each with its file: the public page's. */
 export const getDailyPhotos = query(async () => {
   const rows = await getDatabase()
     .selectFrom('daily')

@@ -136,9 +136,8 @@ export const getGalleries = query(async () => {
 `assertRole('admin', 'editor')` takes any of the roles it's given, and only those: name `admin` too, for admins.
 
 A remote function is a public endpoint: anyone can call it, whatever page it's used on, so each starts with an assert,
-awaited. One that isn't awaited stops no one, and its rejection, which nothing handles, ends the server. The Vite plugin
-[warns](https://github.com/ampatspell/tiny/blob/main/vite/README.md#remote-functions) of either, unless `@public` is in
-the comment above the function.
+awaited. One that isn't awaited stops no one, and its rejection, which nothing handles, ends the server. Tiny
+checks neither.
 
 ## What an app defines
 

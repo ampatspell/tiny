@@ -4,7 +4,6 @@
 - [ ] Background jobs
 - [ ] Compare with blank svelte project
 - [ ] Figure out what claude did with sidebars, pins
-- [x] warning about remote functions that doesn't have asserts, queries in backend as well
 - [x] save messages doesn't assert role
 - [x] Direct backup support to s3-compat targets
 - [x] Markdown preview in frontend

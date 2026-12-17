@@ -34,3 +34,10 @@ Decided 2026-12-17:
 - An email only has to look like one (`validateEmail`): valibot's check turned down real ones, such as `o'neil@…`.
 - Attempts are counted in memory, as the app is one process. One email's wait stays at 10 seconds at most: longer, and a
   stranger could keep an admin out.
+
+## No checks of remote functions
+
+Decided 2026-12-17: tiny doesn't check that remote functions assert who calls them. 0.42.0 warned of those that didn't, and
+in the build, of pages whose queries reject some who may see them, read from the source. It was too fragile: ordinary code,
+such as a file that exports them again or a route group's layout, got false warnings, which failed `tiny check`, and
+others were missed. Fixing that took more and more code. What a remote function needs is in `backend/agents.md` instead.

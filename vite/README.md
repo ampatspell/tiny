@@ -89,63 +89,6 @@ release of it changes that, they show again, beside tiny's.
   it ships uncompiled `.svelte`. `@ampatspell/tiny-server` stays external in SSR, as better-sqlite3's native binding can't be
   bundled. The backend's real directory is added to `server.fs.allow`, for when it is linked from a workspace.
 
-### Remote functions
-
-Anyone can call a remote function, signed in or not, so in dev and in the build the plugin warns of:
-
-- each `query`, `command` and `form` that doesn't wait for an assert: `assertUser()`, `assertRole()` or `assertId()` from
-  `@ampatspell/tiny/server`, itself or in a function of the same file it waits for. A function of the app's own from
-  another file counts if its name starts with `assert`, such as `assertEditor()`;
-- each of tiny's asserts that isn't waited for, such as without `await` or with `void`, in remote functions or other
-  server code, such as that `assertEditor()`: it stops no one, and when it rejects, it can end the server.
-
-```
-[tiny] /app/src/tiny/resources/posts/posts.remote.ts:12
-Anyone can call savePosts(), signed in or not, but only the admin uses it: start it with `await assertRole('admin')`, …
-```
-
-One meant for anyone, such as a public page's query, says so with `@public` in the comment above it:
-
-```ts
-/**
- * A gallery by its permalink, for its public page.
- *
- * @public
- */
-export const getGalleryByPermalink = query(v.string(), async (permalink) => { … });
-```
-
-The build loads the whole app, so it also knows where each is used, following what imports it up to the app's pages and
-layouts, or to the admin. It says so in those warnings, and warns too of:
-
-- one marked `@public` that only the admin uses;
-- a `query` that rejects some who may see a page it's used on, such as one that starts with `assertRole('admin')` on a page
-  open to anyone. Who may see a page is asked of the app's `src/tiny/validate.ts`, for someone not signed in and for each
-  role.
-
-A page may call such a query only for those it's for, such as in `{#if user?.role === 'admin'}`. The build can't tell, so
-say so with `@guarded` in the comment above the query:
-
-```ts
-/** What the index page shows admins only. @guarded */
-export const getDrafts = query(async () => {
-  await assertRole('admin');
-  …
-});
-```
-
-These are warnings, but `npx tiny check`, which sets `TINY_CHECK` for the build, fails on them.
-
-What it doesn't see:
-
-- In dev, a file is checked once something loads it, and warned of again only when what's wrong with it changes.
-- It doesn't check that an assert comes first, or on every path, nor that an `assert…` from another file asserts at all.
-- It doesn't see a handler from another file, or made by a call, as in `query(guarded(async () => { … }))`, nor
-  `prerender`, nor installed packages.
-- Where one is used is told by file: a page that imports something else from a module that uses it counts too. Use by
-  another remote function, such as to refresh it, doesn't.
-- Pages aren't checked against a `validate.ts` the build can't run on its own, such as one that imports `$app/state`.
-
 ### How the routes are mirrored
 
 SvelteKit has no API for adding routes, and finds them by reading the file system. So

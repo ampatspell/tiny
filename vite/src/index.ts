@@ -8,8 +8,6 @@ import { LAYOUT_WRAPPER, wrapRootLayout } from './mounts/root-layout.js';
 import { assertSvelteOptions } from './asserts.js';
 import { injectEmailCss, notifyEmailsChanged } from './emails.js';
 import { loadVirtualModule, resolveVirtualModule } from './modules/index.js';
-import { createRemoteWarnings } from './remote-warnings.js';
-import { isChecked } from './remotes.js';
 import { dropRequestLines } from './requests.js';
 import { getVirtualFile, resolveVirtualFile } from './routes.js';
 import { isServerOnly, SERVER_ONLY_MESSAGE } from './server-only.js';
@@ -19,9 +17,6 @@ export type { TinyOptions } from './options.js';
 
 export const tiny = (userOptions: TinyOptions = {}): PluginOption[] => {
   const options = resolveOptions(userOptions);
-  const remotes = createRemoteWarnings();
-  // Set by `tiny check`, for the build to fail if it warns
-  const isStrict = !!process.env.TINY_CHECK;
   let root = process.cwd();
 
   // Register virtual routes right away: SvelteKit may scan routes before any
@@ -78,46 +73,7 @@ export const tiny = (userOptions: TinyOptions = {}): PluginOption[] => {
     },
 
     transform(code, id) {
-      // The server's, which has the remote functions themselves
-      if (this.environment.config.consumer === 'server' && isChecked(code, id)) {
-        if (this.environment.mode === 'build') {
-          remotes.collect(code, id);
-        } else {
-          remotes.check(code, id, (message) => {
-            this.environment.logger.warn(`[tiny] ${message}`);
-          });
-        }
-      }
       return injectEmailCss(code, id, root) ?? wrapRootLayout(code, id, root, options);
-    },
-
-    buildStart() {
-      if (this.environment.mode === 'build' && this.environment.config.consumer === 'server') {
-        remotes.start();
-      }
-    },
-
-    async moduleParsed(info) {
-      if (this.environment.config.consumer === 'server') {
-        await remotes.addUses(this, info);
-      }
-    },
-
-    async buildEnd(error) {
-      if (!error && this.environment.mode === 'build' && this.environment.config.consumer === 'server') {
-        let hasWarned = false;
-        await remotes.report(this, {
-          root,
-          routes: mount?.target,
-          warn: (message) => {
-            hasWarned = true;
-            this.environment.logger.warn(`[tiny] ${message}`);
-          },
-        });
-        if (hasWarned && isStrict) {
-          this.error('`tiny check` fails on the [tiny] warnings above');
-        }
-      }
     },
 
     hotUpdate(options) {

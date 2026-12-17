@@ -20,7 +20,7 @@ const STEPS: Step[] = [
   { script: 'build', isQuiet: true },
 ];
 
-/** Has `tiny()` of `@ampatspell/tiny/vite` fail the build if it warns of remote functions. */
+/** Tells a script that runs `tiny check` itself that it's already running. */
 const CHECK_ENV = { TINY_CHECK: 'true' };
 
 /** Runs the script `step` of the app at `root`; whether it passed. */

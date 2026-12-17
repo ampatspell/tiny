@@ -34,11 +34,7 @@ export const getGallery = query(v.string(), async (id) => {
   return await getGalleryBy('id', id);
 });
 
-/**
- * A gallery by its permalink, for its public page.
- *
- * @public
- */
+/** A gallery by its permalink, for its public page. */
 export const getGalleryByPermalink = query(v.string(), async (permalink) => {
   return await getGalleryBy('permalink', permalink);
 });

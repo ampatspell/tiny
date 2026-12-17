@@ -35,8 +35,8 @@ Columns are snake_case in migrations (`gallery_id`) and camelCase in queries (`g
   `await assertRole('admin', 'editor')`. `assertUser()` lets in visitors, and anyone can sign up as one,
   unless `src/tiny/roles.ts` has `signUp: false`.
   `src/tiny/validate.ts` guards pages, not remote functions.
-- One that's public on purpose, such as a public page's query, says so with `@public` in the comment above it. It
-  returns only what anyone may see, and changes only what anyone may change.
+- One that's public on purpose, such as a public page's query, says so in the comment above it. It returns only what
+  anyone may see, and changes only what anyone may change.
 - Always `await` an assert, never `void` it or leave it bare: what follows would run for anyone, and the failed check
   ends the server. Name a function of your own that wraps one `assert…`, such as `assertEditor`, and await it too.
 - The refreshes after a change aren't waited for: `void getPosts().refresh()`.
@@ -86,13 +86,11 @@ The data is the person's: try things on rows you add, and delete them after.
 
 ## Checking a change
 
-Run `npx tiny check`: it formats the app, checks its types, lints and builds it, and fails if any of that does, or if
-tiny warned of a remote function. It replaces `build`. What its `[tiny]` warnings are about:
+Run `npx tiny check`: it formats the app, checks its types, lints and builds it, and fails if any of that does. It
+replaces `build`.
 
-- a remote function that doesn't assert who calls it. `@public` is for those meant for anyone, not a way to quiet the
-  warning;
-- one marked `@public` that only the admin uses;
-- a page open to some its queries reject. `@guarded`, in the comment above a query, is for one its pages only call for
-  those it's for, such as in an `{#if}` on the user's role.
+It doesn't check who may call a remote function. Go through those you added or changed: each starts with an awaited
+assert, for the right roles, or is meant for anyone. A page's queries have to let in all who may see it, by
+`src/tiny/validate.ts`.
 
-If the app has no `lint` script, nothing finds a promise that isn't awaited, but for an assert, which tiny warns of.
+If the app has no `lint` script, nothing finds a promise that isn't awaited, an assert's included.

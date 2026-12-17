@@ -280,10 +280,6 @@ Checks the app, with its own scripts from `package.json`, as `sv create` names t
 `lint` and `build`. It runs them all, even if one fails, says so of any the app doesn't have, and fails if any did. What
 `format` and `build` say, which is long, is shown only if they fail.
 
-The build also fails if tiny warns, with `[tiny]`, of a remote function anyone can call, one marked `@public` by
-mistake, or a page whose queries reject some who may see it (see
-[tiny-vite](https://github.com/ampatspell/tiny/blob/main/vite/README.md)). A plain `npm run build` only warns.
-
 It replaces `build`. Where `CI` is set, it doesn't format, and `lint` fails on what isn't formatted, if it checks that.
 
 ### db

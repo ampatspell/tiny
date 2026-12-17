@@ -24,10 +24,6 @@ has run there already and won't again, and without it the index page fails. Run
 
 ## To review
 
-- **The warnings about remote functions**, before the release: `remotes.ts`, `remote-warnings.ts`, `remote-uses.ts` and
-  `remote-viewers.ts` in `vite/src`, about 700 lines. A false warning fails `tiny check`, and a missed one gives false
-  confidence. Try them on code unlike the templates': asserts in wrappers, re-exported functions, queries used through a
-  component.
 - **The first hour with tiny**: in a blank app, have a fresh agent do a real task, such as "add events with a date and a
   public page", with only what the package ships, and see where it gets stuck. `backend/agents.md` was checked step by
   step, but never that way.
