@@ -107,7 +107,11 @@ Anyone can call savePosts(), signed in or not, but only the admin uses it: start
 One meant for anyone, such as a public page's query, says so with `@public` in the comment above it:
 
 ```ts
-/** A gallery by its permalink, for its public page. @public */
+/**
+ * A gallery by its permalink, for its public page.
+ *
+ * @public
+ * */
 export const getGalleryByPermalink = query(v.string(), async (permalink) => { … });
 ```
 

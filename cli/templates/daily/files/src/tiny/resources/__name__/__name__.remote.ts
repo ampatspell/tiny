@@ -18,7 +18,11 @@ export const get__Name__ = query(async () => {
 /** One of the __name__ items in the sidebar. */
 export type __Name__Summary = Awaited<ReturnType<typeof get__Name__>>[number];
 
-/** The __name__ items with a photo, newest first, each with its file: the public page's. @public */
+/**
+ * The __name__ items with a photo, newest first, each with its file: the public page's.
+ *
+ * @public
+ * */
 export const get__Name__Photos = query(async () => {
   const rows = await getDatabase()
     .selectFrom('__name__')
