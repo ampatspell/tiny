@@ -53,8 +53,3 @@ editors couldn't save the message, as 0.41.0's `assertRole` checks only the firs
   readers and coding agents. It was built, then taken out to keep the `admin-controls` branch small: revert the commit
   that did so to get it back. Left to do there: arrow keys between the calendar's days, which are each a Tab stop, and
   "Toggle sidebar" saying whether the sidebar is open.
-
-## Ideas
-
-- A resource's remote functions mix the admin's with those public pages import, told apart only by `@public`. With the
-  public ones in a file of their own, such as `message.public.remote.ts`, what anyone can call would show at a glance.
