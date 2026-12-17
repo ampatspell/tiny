@@ -4,8 +4,7 @@ What's still to do or decide, as of 2026-12-16. Remove each once it's done.
 
 ## The admin-controls branch
 
-Not merged yet, on purpose. What it changes, what to decide and what wasn't checked is in
-[admin-controls.md](admin-controls.md), in the branch's last commit: drop that commit before merging.
+Not merged yet, on purpose.
 
 ## Releasing what's on main
 
