@@ -50,9 +50,6 @@ markdown and dropdown bugs are fixed. The rest, most serious first:
   read from the source, not tried.
 - Two fields in a row: a validation error squashes the label until it can't be read.
 
-Once 0.44.0 is out, update the blog to it and take out its workarounds, marked in its comments: its URL filter
-(`safe-urls.ts`) and the second author's "None" item. Users' `fullName` can replace its `authors` table too.
-
 ## Sign-in and sign-up
 
 - Emails aren't checked to be their user's, so with `onSignedUp` from `tiny generate resend`, whoever signs up with someone
