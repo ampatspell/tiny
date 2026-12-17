@@ -13,11 +13,12 @@ const RoleSchema = v.pipe(v.string(), v.picklist(roles));
 export type User = {
   id: string;
   email: string;
+  fullName: string | null;
   role: Role;
 };
 
-const toUser = ({ id, email, role }: User) => {
-  return { id, email, role };
+const toUser = ({ id, email, fullName, role }: User) => {
+  return { id, email, fullName, role };
 };
 
 export const getUserList = query(async () => {
@@ -52,6 +53,7 @@ const withEmailTaken = async <T>(cb: () => Promise<T>) => {
 export const createUser = command(
   v.object({
     email: EmailSchema,
+    fullName: v.string(),
     password: PasswordSchema,
     role: RoleSchema,
   }),
@@ -64,13 +66,14 @@ export const createUser = command(
 );
 
 /**
- * Changes a user's email, password or role, and refreshes it and the list. A new password signs them out everywhere, but
- * for whoever changes their own, here.
+ * Changes a user's email, full name, password or role, and refreshes it and the list. A new password signs them out
+ * everywhere, but for whoever changes their own, here.
  */
 export const saveUser = command(
   v.object({
     id: v.string(),
     email: v.optional(EmailSchema),
+    fullName: v.optional(v.string()),
     password: v.optional(PasswordSchema),
     role: v.optional(RoleSchema),
   }),

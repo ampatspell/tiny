@@ -21,6 +21,8 @@ export type DefaultRole = (typeof defaultRoles)[number];
 export type User<R extends string = string> = {
   id: string;
   email: string;
+  /** `null` if they have none. */
+  fullName: string | null;
   role: R;
   createdAt: string;
   updatedAt: string;
@@ -29,6 +31,8 @@ export type User<R extends string = string> = {
 export type AddUserOptions<R extends string = string> = {
   email: string;
   password: string;
+  /** The whitespace around it is trimmed; blank is none. @default none */
+  fullName?: string | null;
   /** @default 'visitor' */
   role?: R;
 };
@@ -36,6 +40,8 @@ export type AddUserOptions<R extends string = string> = {
 export type UpdateUserOptions<R extends string = string> = {
   email?: string;
   password?: string;
+  /** The whitespace around it is trimmed; blank or `null` removes it. */
+  fullName?: string | null;
   role?: R;
 };
 
@@ -63,7 +69,7 @@ export class EmailTakenError extends Error {
   }
 }
 
-const columns = ['id', 'email', 'role', 'createdAt', 'updatedAt'] as const;
+const columns = ['id', 'email', 'fullName', 'role', 'createdAt', 'updatedAt'] as const;
 
 type UserRow = Pick<Selectable<DB['users']>, (typeof columns)[number]>;
 
@@ -74,6 +80,10 @@ const normalizeEmail = (email: string) => {
     throw new Error(`[tiny] Invalid email: ${invalid}`);
   }
   return normalized;
+};
+
+const normalizeFullName = (fullName: string | null | undefined) => {
+  return fullName?.trim() || null;
 };
 
 const checkPassword = (password: string) => {
@@ -111,7 +121,8 @@ export const createUsers = <T extends DB, R extends string = string>(
   const toUser = (row: UserRow): User<R> => {
     // Only `addUser` and `updateUser` write it, which check it; a role the app no longer has is still read as is
     const role = row.role as R;
-    return { id: row.id, email: row.email, role, createdAt: row.createdAt, updatedAt: row.updatedAt };
+    const { id, email, fullName, createdAt, updatedAt } = row;
+    return { id, email, fullName, role, createdAt, updatedAt };
   };
 
   // Only the server's tables are used, which `T` extends; Kysely's types are invariant, so it
@@ -150,6 +161,7 @@ export const createUsers = <T extends DB, R extends string = string>(
 
   const addUser = async (options: AddUserOptions<R>) => {
     const email = normalizeEmail(options.email);
+    const fullName = normalizeFullName(options.fullName);
     const passwordHash = await hashPassword(checkPassword(options.password));
     const role = options.role === undefined ? DEFAULT_ROLE : checkRole(options.role);
     // The first user is an admin. One statement, so another user can't be added between checking for users and
@@ -158,7 +170,7 @@ export const createUsers = <T extends DB, R extends string = string>(
     const row = await withEmailTaken(email, () =>
       db
         .insertInto('users')
-        .values({ id: createId(), email, passwordHash, role: value })
+        .values({ id: createId(), email, fullName, passwordHash, role: value })
         .returning(columns)
         .executeTakeFirstOrThrow(),
     );
@@ -182,9 +194,12 @@ export const createUsers = <T extends DB, R extends string = string>(
   };
 
   const updateUser = async (id: string, options: UpdateUserOptions<R>, { keepSession }: UpdateUserSettings = {}) => {
-    const values: Pick<Updateable<DB['users']>, 'email' | 'passwordHash' | 'role'> = {};
+    const values: Pick<Updateable<DB['users']>, 'email' | 'fullName' | 'passwordHash' | 'role'> = {};
     if (options.email !== undefined) {
       values.email = normalizeEmail(options.email);
+    }
+    if (options.fullName !== undefined) {
+      values.fullName = normalizeFullName(options.fullName);
     }
     if (options.password !== undefined) {
       values.passwordHash = await hashPassword(checkPassword(options.password));
@@ -192,7 +207,7 @@ export const createUsers = <T extends DB, R extends string = string>(
     if (options.role !== undefined) {
       values.role = checkRole(options.role);
     }
-    if (!values.email && !values.passwordHash && !values.role) {
+    if (Object.keys(values).length === 0) {
       return getUser(id);
     }
 
@@ -277,8 +292,8 @@ export const createUsers = <T extends DB, R extends string = string>(
     listUsers,
 
     /**
-     * Changes a user's email, password or role. Resolves to the user, or `undefined` if there is none. Rejects as
-     * `addUser`. A new password signs them out everywhere, but for the session `keepSession`, if given.
+     * Changes a user's email, full name, password or role. Resolves to the user, or `undefined` if there is none.
+     * Rejects as `addUser`. A new password signs them out everywhere, but for the session `keepSession`, if given.
      */
     updateUser,
 

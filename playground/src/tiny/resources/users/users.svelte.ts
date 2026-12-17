@@ -16,6 +16,8 @@ const roleItems = roles.map((value) => {
 const transform = (data: ResourceEditorData<User>) => {
   return {
     ...data,
+    // The field edits a string: blank is none
+    fullName: data.fullName ?? '',
     // Never loaded: a new user's password, or a new one for a user
     password: '',
   };
@@ -27,6 +29,7 @@ type UserValues = ReturnType<typeof transform>;
 export class UsersList extends ResourceList<User, User> {
   readonly defaults: ResourceDefaults<User> = {
     email: '',
+    fullName: null,
     role: 'visitor',
   };
 
@@ -54,6 +57,8 @@ export class UserEdit extends ResourceEditor<User, UserValues> {
       validator: requiredEmail,
     });
 
+    const fullName = string('fullName');
+
     const password = string('password', {
       label: this.isNew ? 'Password' : 'New password',
       description: this.isNew ? undefined : 'Leave blank to keep the current one',
@@ -69,22 +74,23 @@ export class UserEdit extends ResourceEditor<User, UserValues> {
 
     return {
       email,
+      fullName,
       password,
       role,
     };
   });
 
   protected readonly create = async () => {
-    const { email, password, role } = this.fields.serialized.all;
-    return await createUser({ email, password, role });
+    const { email, fullName, password, role } = this.fields.serialized.all;
+    return await createUser({ email, fullName, password, role });
   };
 
   protected readonly save = async (id: string) => {
     const dirty = this.fields.serialized.dirty;
     if (dirty) {
-      const { email, password, role } = dirty;
+      const { email, fullName, password, role } = dirty;
       // A cleared password keeps the current one
-      await saveUser({ id, email, password: password || undefined, role });
+      await saveUser({ id, email, fullName, password: password || undefined, role });
       // Never loaded, so the saved data doesn't reset it
       this.fields.record.password.rollback();
     }

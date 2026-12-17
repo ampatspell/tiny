@@ -197,7 +197,7 @@ thumbnails it uses that `src/tiny/thumbnails.ts` doesn't define:
   background photo, and the admin's dashboard (`src/tiny/dashboard.svelte`) that shows it;
 - `galleries`: a list of photo galleries, each named, with a permalink and its public page,
   `src/routes/galleries/[permalink]/+page.svelte`;
-- `users`: the app's users, their emails and roles;
+- `users`: the app's users, their emails, full names and roles;
 - `emails`: the app's emails, each rendered with its sample.
 
 #### generate single

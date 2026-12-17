@@ -30,6 +30,7 @@ export interface FileVariants {
 export interface Users {
   createdAt: Generated<string>;
   email: string;
+  fullName: string | null;
   id: string;
   passwordHash: string;
   role: Generated<string>;

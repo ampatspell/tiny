@@ -8,6 +8,9 @@ What's still to do or decide, as of 2026-12-17. Remove each once it's done.
 message's `text_color`: it was added to `create_message`, which has run there already and won't again, and without it the
 index page fails. Run `alter table message add column text_color text not null default '#000000'` there, or purge its data.
 
+Before the release after 0.43.0 runs there, it also needs the users' `full_name`, added to the server's migration that
+creates `users`: without it no one can sign in. Run `alter table users add column full_name text` there.
+
 ## Tailwind
 
 - In the admin, put off. The `all: revert` in `backend/src/lib/tiny.scss` keeps it out. An app gets past that with

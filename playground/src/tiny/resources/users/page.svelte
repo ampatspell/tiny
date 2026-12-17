@@ -6,12 +6,14 @@
 
   let { editor }: { editor: UserEdit } = $props();
   let email = $derived(editor.fields.record.email);
+  let fullName = $derived(editor.fields.record.fullName);
   let password = $derived(editor.fields.record.password);
   let role = $derived(editor.fields.record.role);
 </script>
 
 <Form>
   <Content>
+    <Fields field={fullName} />
     <Fields field={email} />
     <Fields field={password} />
     <Fields field={role} />

@@ -14,6 +14,8 @@ export const up = async (db: Kysely<unknown>) => {
         .unique()
         .modifyEnd(sql`collate nocase`),
     )
+    // Optional: not everyone gives one
+    .addColumn('full_name', 'text')
     /** The password's hash (with its algorithm and salt), never the password itself. */
     .addColumn('password_hash', 'text', (column) => column.notNull())
     // `visitor` and `admin` by default, and those the app adds (`defineRoles()`): checked by the users service, not

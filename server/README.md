@@ -231,8 +231,8 @@ has to be able to read the other's folder. The folder restored from stays the ot
 ## Users and auth
 
 - [src/users](https://github.com/ampatspell/tiny/blob/main/server/src/users/index.ts): add, find, change and delete
-  users; passwords are hashed, and a new one is 4 to 250 characters (`passwordLength`), with no whitespace at either end
-  (`validatePassword`). An email only has to look like one, 254 characters at most (`validateEmail`). The default roles
+  users, each with an email, a role and, if given, a `fullName`; passwords are hashed, and a new one is 4 to 250
+  characters (`passwordLength`), with no whitespace at either end (`validatePassword`). An email only has to look like one, 254 characters at most (`validateEmail`). The default roles
   are `visitor` (a new user's) and `admin`. The first user added is always an admin.
 - [src/auth](https://github.com/ampatspell/tiny/blob/main/server/src/auth/index.ts): sign up, in and out with email and
   password, as JWTs. The signing secret is in `<directory>/secret`, created on first use. Where a token is kept is up to
