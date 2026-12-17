@@ -11,10 +11,8 @@ Not merged yet, on purpose.
 `main` has 16 commits that aren't pushed or released, with fixes to who may save the message (in the playground) and
 upload files (in the packages). In this order:
 
-1. Set `BODY_SIZE_LIMIT=100M` in Dokploy: `playground/docker-compose.yml` no longer sets it, and without it uploads over
-   512 KB fail.
-2. Release the packages.
-3. Push `main`, which deploys the playground.
+1. Release the packages.
+2. Push `main`, which deploys the playground.
 
 The playground installs tiny from npm. Pushed before the release, it would still let anyone signed up upload files, and
 editors couldn't save the message, as 0.41.0's `assertRole` checks only the first role it's given.
