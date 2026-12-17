@@ -919,15 +919,7 @@ import '#lib/global.scss';
 import '#lib/markdown.scss';
 ```
 
-- Tailwind's reset takes the bullets and numbers off lists, markdown's too. To have those back, add to
-  `src/lib/markdown.scss`:
-
-  ```scss
-  .markdown :is(ul, ol) {
-    list-style: revert;
-  }
-  ```
-
+- Tailwind's reset takes the bullets and numbers off lists, except for markdown's.
 - tiny's reset also makes `body` a column as high as the window. A page that counts on that needs it in the app's styles.
 - What `global.scss` sets, such as `body`'s font, wins over a Tailwind class on the same element.
 

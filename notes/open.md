@@ -19,9 +19,6 @@ editors couldn't save the message, as 0.41.0's `assertRole` checks only the firs
 
 ## Tailwind
 
-- tiny's markdown styles could keep the bullets and numbers that Tailwind's reset takes off lists, with
-  `list-style: revert` on `ul` and `ol` in `backend/src/lib/markdown/_styles.scss`. Until then, each app adds it, as
-  under Tailwind in tiny's README.
 - In the admin, put off. The `all: revert` in `backend/src/lib/tiny.scss` keeps it out. An app gets past that with
   `@import 'tailwindcss' important;`.
 
