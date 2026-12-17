@@ -9,9 +9,8 @@
     <div class="cell day">{day}</div>
   {/each}
   {#each month.grid as date, idx (idx)}
-    <!-- svelte-ignore a11y_click_events_have_key_events -->
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div
+    <button
+      type="button"
       class="cell date"
       class:current={date.isCurrent}
       class:today={date.isToday}
@@ -19,7 +18,7 @@
       onclick={date.onSelect}
     >
       {date.day}
-    </div>
+    </button>
   {/each}
 </div>
 

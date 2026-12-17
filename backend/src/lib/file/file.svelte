@@ -111,9 +111,7 @@
   let isBusy = $derived(isOpen || drop.isOver);
 </script>
 
-<!-- svelte-ignore a11y_click_events_have_key_events -->
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="file" {@attach fileDrop(drop)} style:--height={heightPx} bind:clientWidth {onclick}>
+<button type="button" class="file" {@attach fileDrop(drop)} style:--height={heightPx} bind:clientWidth {onclick}>
   {#if file}
     <Content {file} {variant} {isBusy} />
   {:else if drop.isOver}
@@ -121,7 +119,7 @@
   {:else}
     <Blank {type} />
   {/if}
-</div>
+</button>
 
 <style lang="scss">
   .file {

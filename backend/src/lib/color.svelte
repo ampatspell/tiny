@@ -36,11 +36,10 @@
   // );
 </script>
 
-<!-- svelte-ignore a11y_click_events_have_key_events -->
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div bind:this={color} class="color" onclick={onOpen}>
-  <div class="content" style:--color={value}></div>
-  <input bind:this={input} class="input" type="color" {value} onclick={(e) => e.stopPropagation()} oninput={onInput} />
+<div bind:this={color} class="color">
+  <!-- svelte-ignore a11y_consider_explicit_label -->
+  <button type="button" class="content" style:--color={value} onclick={onOpen}></button>
+  <input bind:this={input} class="input" type="color" tabindex="-1" {value} oninput={onInput} />
 </div>
 
 <style lang="scss">

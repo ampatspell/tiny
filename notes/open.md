@@ -38,11 +38,13 @@ editors couldn't save the message, as 0.41.0's `assertRole` checks only the firs
 To bring back in a branch of its own, for the keyboard, screen readers and coding agents. It was built, then taken out
 to keep `admin-controls` small:
 
-- `23ee5d9`: `aria-label`s on icon buttons, dropdowns, dates, files and calendar days, which become real buttons.
+- `23ee5d9`: `aria-label`s on icon buttons, dropdowns, dates, files and calendar days. They're real buttons already.
 - `8a2c022`: icon buttons are named by the tooltip they're in (`setLabel` and `useLabel`).
 
-Revert `4f58242`, which took them out. That brings back their changesets and the guide's step on finding controls by name
-too. The labels of string and number fields already name their inputs again (the `id` of `container.svelte`).
+`4f58242` took them out. Reverting it conflicts with what's been brought back since, so take only the names from it, with
+their changesets and the guide's step on finding controls by name: the labels of string and number fields name their
+inputs (the `id` of `container.svelte`), and the controls are buttons, reset in `tiny.scss`. The color field's button has
+no name, and a `svelte-ignore` to drop once it does.
 Drop what `admin-controls.md`, one of those changesets, says of long errors: that was taken out on its own.
 
 Left to do there: arrow keys between the calendar's days, which are each a Tab stop, and "Toggle sidebar" saying whether
@@ -50,4 +52,4 @@ the sidebar is open.
 
 ## Small things in the admin
 
-- The color field shows no focus, as its input is transparent, and wasn't checked in a browser.
+- Pressed with the keyboard, the file field opens its menu where the mouse last was, not by the field (`mouse()`).

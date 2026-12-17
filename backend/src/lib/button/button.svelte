@@ -134,9 +134,7 @@
       --padding: 0;
     }
 
-    appearance: none;
     outline: none;
-    border: none;
     background: var(--background);
     color: var(--color);
     font-family: var(--tiny-font-family);

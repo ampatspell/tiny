@@ -41,9 +41,7 @@
   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
   <a bind:this={element} class={classes} href={route}>{@render content()}</a>
 {:else}
-  <!-- svelte-ignore a11y_click_events_have_key_events -->
-  <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div bind:this={element} class={classes} {onclick}>{@render content()}</div>
+  <button type="button" bind:this={element} class={classes} {onclick}>{@render content()}</button>
 {/if}
 
 <style lang="scss">

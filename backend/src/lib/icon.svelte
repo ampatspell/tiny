@@ -17,28 +17,26 @@
   let {
     icon: Icon,
     size: _size,
+    isDisabled = false,
     onClick,
     route,
     element = $bindable(),
   }: {
     icon: Component | undefined;
     size?: IconSize;
+    // Whether it can't be clicked, with `onClick`
+    isDisabled?: boolean;
+    // Makes it a button
     onClick?: (e: MouseEvent) => void;
     route?: ResolvedPathname;
     element?: HTMLElement;
   } = $props();
 
   let size = $derived(iconSizes[_size ?? 'regular']);
-
-  let onclick = (e: MouseEvent) => {
-    onClick?.(e);
-  };
 </script>
 
 {#snippet content()}
-  <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <!-- svelte-ignore a11y_click_events_have_key_events -->
-  <div class="icon" style:--size="{size}px" {onclick} bind:this={element}>
+  <div class="icon" style:--size="{size}px" bind:this={element}>
     <Icon />
   </div>
 {/snippet}
@@ -49,6 +47,17 @@
     <a class="link" href={route}>
       {@render content()}
     </a>
+  {:else if onClick}
+    <button
+      type="button"
+      class="icon"
+      style:--size="{size}px"
+      disabled={isDisabled}
+      onclick={onClick}
+      bind:this={element}
+    >
+      <Icon />
+    </button>
   {:else}
     {@render content()}
   {/if}

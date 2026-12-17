@@ -25,11 +25,9 @@
   };
 </script>
 
-<!-- svelte-ignore a11y_click_events_have_key_events -->
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class={['item', `state-${state}`, `variant-${variant}`]} class:selected={isSelected} {onclick}>
+<button type="button" class={['item', `state-${state}`, `variant-${variant}`]} class:selected={isSelected} {onclick}>
   {@render children()}
-</div>
+</button>
 
 <style lang="scss">
   .item {
