@@ -20,11 +20,6 @@ upload files (in the packages). In this order:
 The playground installs tiny from npm. Pushed before the release, it would still let anyone signed up upload files, and
 editors couldn't save the message, as 0.41.0's `assertRole` checks only the first role it's given.
 
-## Not tried yet
-
-- Backups to S3 with a hosted service.
-- The playground's own Docker image, since the changes for backups.
-
 ## Tailwind
 
 - tiny's markdown styles could keep the bullets and numbers that Tailwind's reset takes off lists, with
