@@ -2,14 +2,25 @@
 
 What's still to do or decide, as of 2026-12-17. Remove each once it's done.
 
-## The deployed playground
+## Releasing 0.44.0
 
-0.43.0 is released and `main` pushed, which deploys the playground. Unless it's been done, its database needs the
-message's `text_color`: it was added to `create_message`, which has run there already and won't again, and without it the
-index page fails. Run `alter table message add column text_color text not null default '#000000'` there, or purge its data.
+Before it:
 
-Before the release after 0.43.0 runs there, it also needs the users' `full_name`, added to the server's migration that
-creates `users`: without it no one can sign in. Run `alter table users add column full_name text` there.
+- Fix the first two under [From building a blog](#from-building-a-blog-with-only-what-0430-ships): failed saves that show
+  nothing, and unsaved edits that are lost. They can wait for the next version if the fix for `javascript:` links in
+  markdown should be out sooner.
+- `.changeset/markdown-html-lines.md` doesn't say that a tag left open at the start of a line, such as `<pre>x`, which
+  vanished, now makes the whole text render its error. Add it.
+
+Then, in this order:
+
+1. Release the packages.
+2. Update the deployed playground's database, whose migrations have run already and won't again:
+   - `alter table users add column full_name text`, or no one can sign in;
+   - `alter table message add column text_color text not null default '#000000'`, unless it's been done since 0.43.0, or
+     the index page fails.
+3. Push `main`, which deploys the playground. It installs tiny from npm, and its users resource uses `fullName`, which
+   0.43.0 doesn't have: pushed before the release, it wouldn't build.
 
 ## Tailwind
 
@@ -38,6 +49,9 @@ markdown and dropdown bugs are fixed. The rest, most serious first:
 - **`validate.ts` from bootstrap** gives editors only `message`, so one who signs in at `/_admin` itself may be denied:
   read from the source, not tried.
 - Two fields in a row: a validation error squashes the label until it can't be read.
+
+Once 0.44.0 is out, update the blog to it and take out its workarounds, marked in its comments: its URL filter
+(`safe-urls.ts`) and the second author's "None" item. Users' `fullName` can replace its `authors` table too.
 
 ## Sign-in and sign-up
 
