@@ -1,5 +1,67 @@
 # @ampatspell/tiny
 
+## 0.42.0
+
+### Minor Changes
+
+- f8c0d54: `assertRole()` takes more than one role, and lets in a user with any of them: `assertRole('admin', 'editor')`.
+- 80cc653: A file field that takes any file says "Choose a file", not "Choose an file".
+- b29166b: `sendEmail()` never delivers to an address at `example.com`: it logs the email instead.
+- 4e1a4ef: `@ampatspell/tiny` has a guide for coding agents, `agents.md`: where its docs are, how to add a resource, what not to do, and how to sign in, see a change in a browser and check it. `tiny generate bootstrap` adds a section to the app's `AGENTS.md` that imports it, so updating tiny updates it, and `CLAUDE.md` imports that. Rerun it to add them to an app.
+- 454cf0d: Markdown's lists keep their bullets and numbers in an app whose reset takes them off, such as Tailwind's. An app that added `list-style: revert` for that in `src/lib/markdown.scss` can remove it.
+- 9939c88: A new password has to be 4 to 250 characters wherever it's set: until now only the forms and `tiny user` checked, so calling `signUp` directly, or `addUser` and `updateUser`, took any that wasn't empty. `signUp` rejects others with a 400. The limits are `passwordLength`, from `@ampatspell/tiny-server/password-length`. The sign-in form takes any password, with the new `currentPassword` validator, so those set before go on working.
+
+  In an app with the users resource, use `PasswordSchema` from `@ampatspell/tiny/utils/schema` for `password` in `createUser` and `saveUser` (`v.optional(PasswordSchema)`), as `tiny generate` now does: without it, a password that's too short is a 500 and not a 400.
+
+- 268f97d: The READMEs' links to each other and to the source work from npm too: they go to GitHub.
+- 7e28d7a: The README and the guide for coding agents say how to use Tailwind in an app's pages.
+- 7521ab3: In dev and in the build, warn of remote functions anyone can call: those that don't assert who is signed in, and of an `assertUser()`, `assertRole()` or `assertId()` that isn't awaited, in any server code, which then stops no one, and can end the server.
+
+  Mark one that's meant for anyone with `@public` in the comment above it, such as `getMessage`, `getGalleryByPermalink` and the daily's `get…Photos`, which apps have from `tiny generate`.
+
+- c49ab76: The build's warnings of remote functions say where each is used, on which pages or only in the admin. It also warns of those marked `@public` that only the admin uses, and of queries on pages that some they reject may see, by the app's `validate.ts`, such as an admin's query on a page open to anyone.
+
+  Mark a query its pages only call for those it's for with `@guarded` in the comment above it.
+
+- 9939c88: Signing in and up is harder to abuse:
+
+  - Trying too many passwords makes the next try wait, by address, by email and by both, and so does signing up often from one address. The forms say for how long; `signIn` and `signUp` reject with a 429, `ErrorCode.tooManyAttempts`.
+  - Signing out ends the session, copies of its token included, and leaves the user's others signed in. A new password ends all of them, but for a session given as `keepSession`.
+  - `defineRoles([…], { signUp: false })` closes sign-up: only admins add users then, but for the app's first one, who still signs up and becomes an admin.
+  - What signs up has to look like an email.
+
+  Everyone has to sign in once more after the update, which adds a `user_sessions` table. In an app with the users resource, whoever changes their own password there is signed out too, unless its `saveUser` calls `getUsers().updateUser(id, changes, { keepSession: (await getVerifiedToken())?.sessionId })`, as `tiny generate` now does.
+
+  Behind a proxy, set adapter-node's `ADDRESS_HEADER`, such as to `x-forwarded-for`, as the `Dockerfile` from `tiny generate docker` now does: without it, everyone's tries count as one client's.
+
+  `createAuth()` of `@ampatspell/tiny-server` takes the database service first: `createAuth(database, users, options)`.
+
+- b534413: Fix the type of `slug` from `@ampatspell/tiny/utils/string` in apps, which had none: `@types/slug` is installed with the package.
+- 949c1b5: Uploading files takes a signed-in user with a role other than `visitor`: until now anyone could, signed in or not. An app chooses the roles with `uploads` in `src/tiny/roles.ts`, such as `defineRoles(['editor'], { uploads: ['visitor', 'editor'] })`; `admin` always may.
+
+  An app whose visitors upload files has to name `visitor` there.
+
+### Patch Changes
+
+- Updated dependencies [61663ba]
+- Updated dependencies [4e1a4ef]
+- Updated dependencies [2a4f409]
+- Updated dependencies [6b5c48e]
+- Updated dependencies [4e1a4ef]
+- Updated dependencies [4e1a4ef]
+- Updated dependencies [5a983c7]
+- Updated dependencies [83911c8]
+- Updated dependencies [9939c88]
+- Updated dependencies [268f97d]
+- Updated dependencies [7521ab3]
+- Updated dependencies [c49ab76]
+- Updated dependencies [9939c88]
+- Updated dependencies [949c1b5]
+- Updated dependencies [27380a1]
+  - @ampatspell/tiny-cli@0.42.0
+  - @ampatspell/tiny-vite@0.42.0
+  - @ampatspell/tiny-server@0.42.0
+
 ## 0.41.0
 
 ### Patch Changes
