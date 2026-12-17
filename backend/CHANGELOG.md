@@ -1,5 +1,26 @@
 # @ampatspell/tiny
 
+## 0.44.0
+
+### Minor Changes
+
+- 9bcdd5f: An item's Delete button is disabled while it has unsaved changes: save or discard them first.
+- 4afdaa3: A dropdown field that may be blank can be cleared: its blank item, which did nothing, stores `''`.
+- 6f12680: When someone else deletes the item you have open, with the cursor in one of its fields, the console no longer has a `derived_references_self` error.
+- ea99a07: A line of markdown that starts with an HTML tag, such as `<div>…</div>`, renders an "Unknown component" error, as it does elsewhere in a text. It vanished, along with the lines after it up to a blank one.
+- 81b2708: Markdown leaves out URLs that could run a script: `[x](javascript:…)` rendered as a link that did when clicked, on public pages too. A link's URL may be relative, `http:`, `https:`, `mailto:` or `tel:`, and an image's relative, `http:`, `https:` or `data:`. If your app renders markdown by people you don't trust, update. A component that takes a URL still has to check it in its `schema`.
+- 07a5fe9: Users have an optional full name: `fullName` on what `getUsers()` returns and who is signed in (`null` without one), and an option of `addUser` and `updateUser`, where blank or `null` removes it. The users resource from `tiny generate users` edits it.
+
+  Its column is added by the migration that adds `users`, which a database from before this version has run already, so it wouldn't get it, and no one could sign in. Before starting the updated app, run `alter table users add column full_name text` on `.tiny/database.sqlite`, or delete the data with `npx tiny purge`.
+
+### Patch Changes
+
+- Updated dependencies [41f25cc]
+- Updated dependencies [07a5fe9]
+  - @ampatspell/tiny-cli@0.44.0
+  - @ampatspell/tiny-server@0.44.0
+  - @ampatspell/tiny-vite@0.44.0
+
 ## 0.43.0
 
 ### Minor Changes

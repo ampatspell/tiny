@@ -1,5 +1,19 @@
 # @ampatspell/tiny-cli
 
+## 0.44.0
+
+### Minor Changes
+
+- 41f25cc: `tiny generate bootstrap`'s layout loads Raleway in weights 400, 600 and 700, for text, markdown's headings and bold: only 400 was, so the browser made up the rest. In an app that has the layout already, change `Raleway: {}` to `Raleway: { wght: [400, 600, 700] }` in `src/routes/+layout.svelte`.
+- 07a5fe9: Users have an optional full name: `fullName` on what `getUsers()` returns and who is signed in (`null` without one), and an option of `addUser` and `updateUser`, where blank or `null` removes it. The users resource from `tiny generate users` edits it.
+
+  Its column is added by the migration that adds `users`, which a database from before this version has run already, so it wouldn't get it, and no one could sign in. Before starting the updated app, run `alter table users add column full_name text` on `.tiny/database.sqlite`, or delete the data with `npx tiny purge`.
+
+### Patch Changes
+
+- Updated dependencies [07a5fe9]
+  - @ampatspell/tiny-server@0.44.0
+
 ## 0.43.0
 
 ### Minor Changes
