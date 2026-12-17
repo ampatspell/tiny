@@ -125,6 +125,10 @@ the bucket's that it's [backed up to](https://github.com/ampatspell/tiny/blob/ma
 the app's own. Those set in the shell aren't passed on. `.dockerignore` keeps `.env` out of the image. Publish the app's
 port (`ports: ['3000:3000']`), or put it behind a proxy.
 
+The `Dockerfile` sets `ADDRESS_HEADER` to `x-forwarded-for`, where a proxy such as Traefik gives the client's address:
+attempts to sign in are [limited](https://github.com/ampatspell/tiny/blob/main/backend/README.md#signing-in-and-up) by
+it. With the port published and no proxy, set an empty `ADDRESS_HEADER=` in the `.env`, or anyone could make theirs up.
+
 A healthcheck asks [`/_public/health`](https://github.com/ampatspell/tiny/blob/main/backend/README.md#health) whether
 the app works, with the `curl` the `Dockerfile` installs, so update the two files together, and tiny to a release that
 has that route first: without either, a proxy that only routes to healthy containers, such as Traefik, doesn't route to

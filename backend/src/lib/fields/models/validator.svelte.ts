@@ -4,6 +4,7 @@ import {
   RequiredPasswordSchema,
   RequiredEmailSchema,
   OptionalPasswordSchema,
+  CurrentPasswordSchema,
 } from '#lib/utils/schema.js';
 import { type Any } from '#lib/utils/utils.js';
 import * as v from 'valibot';
@@ -38,5 +39,7 @@ export const valibot = <T>({
 export const notBlank = valibot({ isRequired: true, schema: NotBlankSchema });
 export const optionalPermalink = valibot({ isRequired: false, schema: OptionalPermalinkSchema });
 export const requiredEmail = valibot({ isRequired: true, schema: RequiredEmailSchema });
+/** A password to sign in with: any that isn't blank, where `requiredPassword` is for a new one. */
+export const currentPassword = valibot({ isRequired: true, schema: CurrentPasswordSchema });
 export const requiredPassword = valibot({ isRequired: true, schema: RequiredPasswordSchema });
 export const optionalPassword = valibot({ isRequired: false, schema: v.optional(OptionalPasswordSchema) });

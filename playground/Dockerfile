@@ -24,6 +24,9 @@ WORKDIR /app
 ENV NODE_ENV=production
 # An app that can't open its database stays up, so that `npx tiny restore` can be run in the container's terminal
 ENV TINY_WAIT_ON_ERROR=true
+# The header the proxy in front of the app gives the client's address in: attempts to sign in are limited by it, and
+# without it, everyone's would count as one client's
+ENV ADDRESS_HEADER=x-forwarded-for
 
 # curl, which docker-compose.yml's healthcheck runs, and litecli, to look into the database: `npx tiny db` in the
 # container's terminal opens it on the app's database

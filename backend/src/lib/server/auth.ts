@@ -16,7 +16,7 @@ export const getSignedInUser = async (): Promise<User | undefined> => {
   return verified?.user;
 };
 
-/** The `tiny` cookie's token, verified: its user, as they are now, and the role it was made with. */
+/** The `tiny` cookie's token, verified: its user, as they are now, its session's id and the role it was made with. */
 export const getVerifiedToken = async (): Promise<VerifiedToken<Tiny.Role> | undefined> => {
   const { cookies, locals } = getRequestEvent();
   const token = cookies.get(AUTH_COOKIE);

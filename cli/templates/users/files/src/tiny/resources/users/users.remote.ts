@@ -1,9 +1,10 @@
 import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
-import { assertRole, EmailTakenError, getUsers } from '@ampatspell/tiny/server';
+import { assertRole, EmailTakenError, getUsers, getVerifiedToken } from '@ampatspell/tiny/server';
 import { roles } from '@ampatspell/tiny/auth/roles';
 import { ErrorCode } from '@ampatspell/tiny/errors';
+import { PasswordSchema } from '@ampatspell/tiny/utils/schema';
 
 type Role = Tiny.Role;
 
@@ -51,7 +52,7 @@ const withEmailTaken = async <T>(cb: () => Promise<T>) => {
 export const createUser = command(
   v.object({
     email: v.pipe(v.string(), v.trim(), v.nonEmpty()),
-    password: v.pipe(v.string(), v.nonEmpty()),
+    password: PasswordSchema,
     role: RoleSchema,
   }),
   async (values) => {
@@ -62,17 +63,21 @@ export const createUser = command(
   },
 );
 
-/** Changes a user's email, password or role, and refreshes it and the list. */
+/**
+ * Changes a user's email, password or role, and refreshes it and the list. A new password signs them out everywhere, but
+ * for whoever changes their own, here.
+ */
 export const saveUser = command(
   v.object({
     id: v.string(),
     email: v.optional(v.string()),
-    password: v.optional(v.string()),
+    password: v.optional(PasswordSchema),
     role: v.optional(RoleSchema),
   }),
   async ({ id, ...changes }) => {
     await assertRole('admin');
-    await withEmailTaken(() => getUsers().updateUser(id, changes));
+    const verified = await getVerifiedToken();
+    await withEmailTaken(() => getUsers().updateUser(id, changes, { keepSession: verified?.sessionId }));
     void getUser(id).refresh();
     void getUserList().refresh();
   },

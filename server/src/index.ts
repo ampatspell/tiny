@@ -16,10 +16,13 @@ import { createUsers } from './users/index.js';
 export {
   createAuth,
   secretFile,
+  TooManyAttemptsError,
+  type AttemptOptions,
   type AuthOptions,
   type AuthService,
   type Session,
   type SignInOptions,
+  type SignUpOptions,
   type VerifiedToken,
 } from './auth/index.js';
 export {
@@ -121,11 +124,13 @@ export {
   DEFAULT_ROLE,
   defaultRoles,
   hashPassword,
+  passwordLength,
   verifyPassword,
   type AddUserOptions,
   type DefaultRole,
   type UsersOptions,
   type UpdateUserOptions,
+  type UpdateUserSettings,
   type User,
   type UsersService,
 } from './users/index.js';
@@ -236,7 +241,8 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
       onError: options.onError,
     });
     const events = createEvents<E, R>(users, { logging: logging.events });
-    return { files, users, events, auth: createAuth(users, options) };
+    const auth = createAuth(database, users, { directory, onDidSignOut: events.disconnectSession });
+    return { files, users, events, auth };
   };
 
   const closeDatabase = async () => {

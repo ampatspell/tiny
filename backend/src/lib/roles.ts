@@ -13,6 +13,11 @@ export type RolesOptions<R extends string = string> = {
    * may. @default every role but `visitor`
    */
   uploads?: readonly (NoInfer<R> | DefaultRole)[];
+  /**
+   * Whether anyone may sign up, as a `visitor`. With `false`, only admins add users, but for the app's first one, who
+   * signs up and becomes an admin. @default true
+   */
+  signUp?: boolean;
 };
 
 /**
@@ -27,14 +32,20 @@ export type RolesOptions<R extends string = string> = {
  * `uploads` names the roles that may upload files, besides `admin`, where it isn't each but `visitor`:
  *
  *   export default defineRoles(['editor', 'member'], { uploads: ['editor'] });
+ *
+ * `signUp: false` closes sign-up, for an app whose users are added by its admins:
+ *
+ *   export default defineRoles(['editor'], { signUp: false });
  */
-export const defineRoles = <const R extends string>(roles: readonly R[], { uploads }: RolesOptions<R> = {}) => {
+export const defineRoles = <const R extends string>(roles: readonly R[], { uploads, signUp }: RolesOptions<R> = {}) => {
   const all = [...defaultRoles, ...roles];
   return {
     /** All roles a user can have: the default ones, then the app's. */
     roles: all.filter((role, index) => all.indexOf(role) === index),
     /** The roles that may upload files, besides `admin`; `undefined` for each but `visitor`. */
     uploads,
+    /** Whether anyone may sign up; `undefined` for yes. */
+    signUp,
   };
 };
 

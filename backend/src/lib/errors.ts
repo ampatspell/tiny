@@ -1,4 +1,4 @@
-import { isHttpError } from '@sveltejs/kit';
+import { isHttpError, type HttpError } from '@sveltejs/kit';
 
 /**
  * The `code`s of the errors the backend and apps reject with on purpose, for the client to tell them apart without
@@ -17,12 +17,16 @@ export const ErrorCode = {
   invalidCredentials: 'invalid-credentials',
   /** 403: signed in, but not allowed to. */
   forbidden: 'forbidden',
+  /** 403: signing up, while the app has it closed (`signUp` in `src/tiny/roles.ts`). */
+  signUpClosed: 'sign-up-closed',
   /** 403: signed in as another user than the one it is for (`assertId`). */
   userMismatch: 'user-mismatch',
   /** 404: no such thing. */
   notFound: 'not-found',
   /** 409: the email is already used by another user. */
   emailTaken: 'email-taken',
+  /** 429: signing in or up was tried too often, and may be again in a while. */
+  tooManyAttempts: 'too-many-attempts',
   /** 502: an email couldn't be delivered: the app's `deliverEmail` threw, or it has none in production. */
   emailNotSent: 'email-not-sent',
 } as const;
@@ -46,6 +50,6 @@ export const hasErrorCode = (body: App.Error | null | undefined, code: ErrorCode
 };
 
 /** Whether `error`, e.g. a rejected remote function's, is an `HttpError` with `code`. */
-export const isErrorCode = (error: unknown, code: ErrorCode) => {
+export const isErrorCode = (error: unknown, code: ErrorCode): error is HttpError => {
   return isHttpError(error) && hasErrorCode(error.body, code);
 };

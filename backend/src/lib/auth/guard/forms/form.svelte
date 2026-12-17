@@ -16,7 +16,8 @@
   }: {
     title: string;
     model: UseForm;
-    secondary: { label: string; onClick: () => void };
+    // The other form, if there's one to go to
+    secondary?: { label: string; onClick: () => void };
   } = $props();
 </script>
 
@@ -29,8 +30,10 @@
       <Fields field={model.fields.email} />
       <Fields field={model.fields.password} />
     </Content>
-    <Actions alignment="space-between">
-      <Button size="small" variant="link" label={secondary.label} onClick={secondary.onClick} />
+    <Actions alignment={secondary ? 'space-between' : 'right'}>
+      {#if secondary}
+        <Button size="small" variant="link" label={secondary.label} onClick={secondary.onClick} />
+      {/if}
       <Button size="small" type="submit" label={title} />
     </Actions>
   </TinyForm>

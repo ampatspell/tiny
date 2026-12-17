@@ -1,5 +1,6 @@
 import { log, outro, select, text } from '@clack/prompts';
 import { createUsers, defaultRoles, type UsersService } from '@ampatspell/tiny-server';
+import { passwordLength } from '@ampatspell/tiny-server/password-length';
 import { randomBytes } from 'node:crypto';
 import type { ViteDevServer } from 'vite';
 import { openAppDatabase, withApp } from '../app.js';
@@ -10,13 +11,20 @@ import { run } from '../utils.js';
 /** A new user's role, unless given another: what the admin, and most of what's behind a role, is for. */
 const NEW_ROLE = 'admin';
 
-/** What the sign-in form takes as an email, and as a password. */
+/** What the sign-in form takes as an email. */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PASSWORD = /^\S(?:.{2,248})\S$/;
 
 /** Why `email` can't be one, or `undefined` if it can. */
 const validateEmail = (email = '') => {
   return EMAIL.test(email) ? undefined : `"${email}" isn't an email`;
+};
+
+/** Why `password` can't be a new one, or `undefined` if it can: as the sign-up form, it takes no space at either end. */
+const validatePassword = (password: string) => {
+  const { min, max } = passwordLength;
+  if (password.length < min || password.length > max || password !== password.trim()) {
+    return `A password is ${min} to ${max} characters, with no space at either end`;
+  }
 };
 
 /** The app's roles, the default ones included: from its `src/tiny/roles.ts`. */
@@ -81,8 +89,8 @@ export const user = async (args: Args) => {
       if (role !== undefined && !roles.includes(role)) {
         return `The app has no role "${role}", only ${roles.join(', ')}: src/tiny/roles.ts defines them`;
       }
-      if (password !== undefined && !PASSWORD.test(password)) {
-        return 'A password is 4 to 250 characters, with no space at either end';
+      if (password !== undefined) {
+        return validatePassword(password);
       }
     });
     if (invalid !== undefined) {

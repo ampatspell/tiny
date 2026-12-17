@@ -3,9 +3,10 @@ import { currentTimestamp, type DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
 import { createReport, type OnError } from '../errors.js';
 import { createId } from '../id.js';
+import { passwordLength } from './password-length.js';
 import { hashPassword, verifyPassword } from './password.js';
 
-export { hashPassword, verifyPassword };
+export { hashPassword, passwordLength, verifyPassword };
 
 /** A new user's role, unless given another: also the column's default. */
 export const DEFAULT_ROLE = 'visitor';
@@ -38,6 +39,15 @@ export type UpdateUserOptions<R extends string = string> = {
   role?: R;
 };
 
+/** How `updateUser` changes a user. */
+export type UpdateUserSettings = {
+  /**
+   * The id of a session that stays signed in when the password is changed, such as that of the user changing their own.
+   * @default none
+   */
+  keepSession?: string;
+};
+
 export type UsersOptions<R extends string = string> = {
   /** All roles a user can have: `defaultRoles` and the app's own. @default defaultRoles */
   roles?: readonly R[];
@@ -66,8 +76,9 @@ const normalizeEmail = (email: string) => {
 };
 
 const checkPassword = (password: string) => {
-  if (!password) {
-    throw new Error('[tiny] Password is required');
+  const { min, max } = passwordLength;
+  if (password.length < min || password.length > max) {
+    throw new Error(`[tiny] Password should be ${min} to ${max} characters`);
   }
   return password;
 };
@@ -153,6 +164,11 @@ export const createUsers = <T extends DB, R extends string = string>(
     return toUser(row);
   };
 
+  const hasUsers = async () => {
+    const row = await db.selectFrom('users').select('id').limit(1).executeTakeFirst();
+    return row !== undefined;
+  };
+
   const getUserByEmail = async (email: string) => {
     // `email` is `collate nocase`, so this matches regardless of case
     const row = await db.selectFrom('users').select(columns).where('email', '=', email.trim()).executeTakeFirst();
@@ -164,7 +180,7 @@ export const createUsers = <T extends DB, R extends string = string>(
     return rows.map(toUser);
   };
 
-  const updateUser = async (id: string, options: UpdateUserOptions<R>) => {
+  const updateUser = async (id: string, options: UpdateUserOptions<R>, { keepSession }: UpdateUserSettings = {}) => {
     const values: Pick<Updateable<DB['users']>, 'email' | 'passwordHash' | 'role'> = {};
     if (options.email !== undefined) {
       values.email = normalizeEmail(options.email);
@@ -180,12 +196,22 @@ export const createUsers = <T extends DB, R extends string = string>(
     }
 
     const row = await withEmailTaken(values.email ?? '', () =>
-      db
-        .updateTable('users')
-        .set({ ...values, updatedAt: currentTimestamp() })
-        .where('id', '=', id)
-        .returning(columns)
-        .executeTakeFirst(),
+      db.transaction().execute(async (transaction) => {
+        if (values.passwordHash) {
+          // Whoever has signed in with the old one signs in again
+          await transaction
+            .deleteFrom('userSessions')
+            .where('userId', '=', id)
+            .$if(keepSession !== undefined, (query) => query.where('id', '!=', keepSession!))
+            .execute();
+        }
+        return await transaction
+          .updateTable('users')
+          .set({ ...values, updatedAt: currentTimestamp() })
+          .where('id', '=', id)
+          .returning(columns)
+          .executeTakeFirst();
+      }),
     );
     if (!row) {
       return undefined;
@@ -232,7 +258,7 @@ export const createUsers = <T extends DB, R extends string = string>(
 
     /**
      * Adds a user: the first one an `admin`, whatever their `role`. Rejects with `EmailTakenError` if the email is
-     * used, and if the role isn't one of `roles`.
+     * used, and if the password isn't as long as `passwordLength` says or the role isn't one of `roles`.
      */
     addUser,
 
@@ -242,16 +268,19 @@ export const createUsers = <T extends DB, R extends string = string>(
     /** The user with `email` (regardless of case), if any. */
     getUserByEmail,
 
+    /** Whether there are any users: the first one added is an admin. */
+    hasUsers,
+
     /** All users, oldest first. */
     listUsers,
 
     /**
      * Changes a user's email, password or role. Resolves to the user, or `undefined` if there is none. Rejects as
-     * `addUser`.
+     * `addUser`. A new password signs them out everywhere, but for the session `keepSession`, if given.
      */
     updateUser,
 
-    /** Deletes a user. Resolves to whether there was one. */
+    /** Deletes a user, and signs them out everywhere. Resolves to whether there was one. */
     deleteUser,
 
     /** The user with `email` if `password` is theirs, else `undefined`. */

@@ -36,8 +36,16 @@ export interface Users {
   updatedAt: Generated<string>;
 }
 
+export interface UserSessions {
+  createdAt: Generated<string>;
+  expiresAt: string;
+  id: string;
+  userId: string;
+}
+
 export interface DB {
   files: Files;
   fileVariants: FileVariants;
   users: Users;
+  userSessions: UserSessions;
 }

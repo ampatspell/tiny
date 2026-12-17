@@ -32,7 +32,8 @@ Columns are snake_case in migrations (`gallery_id`) and camelCase in queries (`g
 
 - A remote function (`*.remote.ts`) is a public endpoint: anyone can call it, whatever page it's used on. Start each
   with `await assertRole('admin')` from `@ampatspell/tiny/server`, or with each of the roles it's for,
-  `await assertRole('admin', 'editor')`. `assertUser()` lets in visitors, and anyone can sign up as one.
+  `await assertRole('admin', 'editor')`. `assertUser()` lets in visitors, and anyone can sign up as one,
+  unless `src/tiny/roles.ts` has `signUp: false`.
   `src/tiny/validate.ts` guards pages, not remote functions.
 - One that's public on purpose, such as a public page's query, says so with `@public` in the comment above it. It
   returns only what anyone may see, and changes only what anyone may change.

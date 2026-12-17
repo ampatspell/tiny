@@ -46,6 +46,10 @@ needs, remote commands and forms are rejected as cross-site.
 # The app's URL in production, if it isn't https:// and the request's Host
 # ORIGIN=https://example.com
 
+# Behind a proxy, the header it gives the client's address in, which attempts to sign in are limited by. The Dockerfile
+# from `npx tiny generate docker` sets it: empty, for an app with no proxy in front of it
+# ADDRESS_HEADER=x-forwarded-for
+
 # The largest upload the app takes
 BODY_SIZE_LIMIT=100M
 

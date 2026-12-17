@@ -20,6 +20,8 @@ export type ConnectOptions<R extends string = string> = {
   userId?: string;
   /** The signed-in user's role, as it is now. */
   role?: R;
+  /** The id of the session they're signed in with. */
+  sessionId?: string;
   /** Closes the stream when it aborts, such as the request's `signal`. */
   signal?: AbortSignal;
 };
@@ -42,6 +44,7 @@ type Connection = {
   id: string;
   userId: string | undefined;
   role: string | undefined;
+  sessionId: string | undefined;
   send: (text: string) => void;
   close: () => void;
 };
@@ -82,7 +85,7 @@ export const createEvents = <E extends object = EventsMap, R extends string = st
   };
 
   const connect = (options: ConnectOptions<R> = {}) => {
-    const { userId, role, signal } = options;
+    const { userId, role, sessionId, signal } = options;
     const encoder = new TextEncoder();
     let connection: Connection | undefined;
     let ping: ReturnType<typeof setInterval> | undefined;
@@ -122,7 +125,7 @@ export const createEvents = <E extends object = EventsMap, R extends string = st
           }
         };
 
-        connection = { id: createId(), userId, role, send, close };
+        connection = { id: createId(), userId, role, sessionId, send, close };
         connections.add(connection);
         signal?.addEventListener('abort', abort);
         ping = setInterval(() => send(': ping\n\n'), PING_SECONDS * 1000);
@@ -151,6 +154,14 @@ export const createEvents = <E extends object = EventsMap, R extends string = st
   const disconnect = (userId: string) => {
     for (const connection of [...connections]) {
       if (connection.userId === userId) {
+        connection.close();
+      }
+    }
+  };
+
+  const disconnectSession = (sessionId: string) => {
+    for (const connection of [...connections]) {
+      if (connection.sessionId === sessionId) {
         connection.close();
       }
     }
@@ -189,6 +200,9 @@ export const createEvents = <E extends object = EventsMap, R extends string = st
 
     /** Closes each connection of the user `userId`: their browser connects again, as they are now. */
     disconnect,
+
+    /** Closes each connection made with the session `sessionId`: for when it's signed out of. */
+    disconnectSession,
 
     /**
      * Closes all connections, and any made from now on at once: for shutting down, which open ones would hold up. The

@@ -39,6 +39,9 @@ export { createId } from '@ampatspell/tiny-server';
 /** What adding or changing a user rejects with when its email is used. */
 export { EmailTakenError } from '@ampatspell/tiny-server';
 
+/** What signing in or up rejects with when it's tried too often: it may be again in its `seconds`. */
+export { TooManyAttemptsError } from '@ampatspell/tiny-server';
+
 /** A user, with one of the app's roles (`Tiny.Role`). */
 export type User = ServerUser<Tiny.Role>;
 /** The users service, with the app's roles (`Tiny.Role`). */

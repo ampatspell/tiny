@@ -1,12 +1,26 @@
 import { withDataFields } from '#lib/fields/index.svelte.js';
-import { requiredEmail, requiredPassword } from '#lib/fields/models/validator.svelte.js';
+import {
+  currentPassword,
+  requiredEmail,
+  requiredPassword,
+  type Validator,
+} from '#lib/fields/models/validator.svelte.js';
+import { ErrorCode, isErrorCode } from '#lib/errors.js';
 import type { InputAutocomplete } from '#lib/input.svelte';
 import { signUp, useCurrentUser, type Credentials } from '../../utils.svelte';
+
+/** What the server says of why it wouldn't try to sign in or up, if that's what `error` is. */
+const refusalOf = (error: unknown) => {
+  if (isErrorCode(error, ErrorCode.tooManyAttempts) || isErrorCode(error, ErrorCode.signUpClosed)) {
+    return error.body.message;
+  }
+};
 
 /** A sign-in or sign-up form's email and password, and what it does with them. */
 export const useForm = (opts: {
   error: string;
   autocomplete: { email: InputAutocomplete; password: InputAutocomplete };
+  password: Validator<string>;
   perform: (credentials: Credentials) => Promise<boolean>;
 }) => {
   const model = withDataFields({ data: { email: '', password: '' } }).define(({ string }) => ({
@@ -16,23 +30,30 @@ export const useForm = (opts: {
       autocomplete: opts.autocomplete.email,
     }),
     password: string('password', {
-      validator: requiredPassword,
+      validator: opts.password,
       type: 'password',
       autocomplete: opts.autocomplete.password,
     }),
   }));
 
-  let isError = $state(false);
+  let error = $state<string>();
 
   const perform = async () => {
     if (!model.touch()) {
       return;
     }
-    isError = false;
+    error = undefined;
     // What was typed in, not `data`: the fields keep their own values
     const { email, password } = model.serialized.all;
-    if (!(await opts.perform({ email, password }))) {
-      isError = true;
+    try {
+      if (!(await opts.perform({ email, password }))) {
+        error = opts.error;
+      }
+    } catch (err) {
+      error = refusalOf(err);
+      if (error === undefined) {
+        throw err;
+      }
     }
   };
 
@@ -41,7 +62,7 @@ export const useForm = (opts: {
       return model.record;
     },
     get error() {
-      return isError ? opts.error : undefined;
+      return error;
     },
     perform,
   };
@@ -54,6 +75,7 @@ export const useSignIn = () => {
   return useForm({
     perform: (data) => account.signIn(data),
     error: 'Incorrect email or password.',
+    password: currentPassword,
     autocomplete: {
       email: 'email',
       password: 'current-password',
@@ -65,6 +87,7 @@ export const useSignUp = () => {
   return useForm({
     perform: (data) => signUp(data),
     error: 'Email already taken.',
+    password: requiredPassword,
     autocomplete: {
       email: 'email',
       password: 'new-password',

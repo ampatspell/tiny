@@ -31,15 +31,16 @@ backup to S3 at once, and the next start goes on from there. `close()` waits for
 
 ## Exports
 
-| Import                             | What it is                                                                           |
-| ---------------------------------- | ------------------------------------------------------------------------------------ |
-| `@ampatspell/tiny-server`          | `createTinyServer()` and everything below                                            |
-| `@ampatspell/tiny-server/database` | The database service, migrations and type generation                                 |
-| `@ampatspell/tiny-server/errors`   | `createReport()` and `OnError`: reporting caught errors, for the browser too         |
-| `@ampatspell/tiny-server/events`   | Events pushed to browsers, as Server-Sent Events                                     |
-| `@ampatspell/tiny-server/files`    | Stored files and their thumbnails                                                    |
-| `@ampatspell/tiny-server/users`    | Users, their roles and passwords                                                     |
-| `@ampatspell/tiny-server/id`       | `createId()`: a new Firestore-style id (`GZzHgqNYEZMNPaZq8xi1`), for the browser too |
+| Import                                    | What it is                                                                           |
+| ----------------------------------------- | ------------------------------------------------------------------------------------ |
+| `@ampatspell/tiny-server`                 | `createTinyServer()` and everything below                                            |
+| `@ampatspell/tiny-server/database`        | The database service, migrations and type generation                                 |
+| `@ampatspell/tiny-server/errors`          | `createReport()` and `OnError`: reporting caught errors, for the browser too         |
+| `@ampatspell/tiny-server/events`          | Events pushed to browsers, as Server-Sent Events                                     |
+| `@ampatspell/tiny-server/files`           | Stored files and their thumbnails                                                    |
+| `@ampatspell/tiny-server/users`           | Users, their roles and passwords                                                     |
+| `@ampatspell/tiny-server/id`              | `createId()`: a new Firestore-style id (`GZzHgqNYEZMNPaZq8xi1`), for the browser too |
+| `@ampatspell/tiny-server/password-length` | `passwordLength`: how long a new password can be, for the browser too                |
 
 ## Database
 
@@ -230,16 +231,34 @@ has to be able to read the other's folder. The folder restored from stays the ot
 ## Users and auth
 
 - [src/users](https://github.com/ampatspell/tiny/blob/main/server/src/users/index.ts): add, find, change and delete
-  users; passwords are hashed. The default roles are `visitor` (a new user's) and `admin`. The first user added is
-  always an admin.
+  users; passwords are hashed, and a new one is 4 to 250 characters (`passwordLength`). The default roles are `visitor`
+  (a new user's) and `admin`. The first user added is always an admin.
 - [src/auth](https://github.com/ampatspell/tiny/blob/main/server/src/auth/index.ts): sign up, in and out with email and
   password, as JWTs. The signing secret is in `<directory>/secret`, created on first use. Where a token is kept is up to
   the caller; the backend keeps it in a cookie.
 
+Each sign-in is a session, a row in `user_sessions`, which its token names: a token is valid for 30 days, while its
+session is there. `auth.signOut(token)` ends that one. Changing a user's password ends all of theirs, but for the one
+given as `keepSession`, and deleting a user all of them.
+
+Attempts are limited, and counted in memory, so a restart forgets them. After as many as these, the next one has to
+wait, and twice as long after each one more: `signIn`, even with the right password, and `signUp` reject with
+`TooManyAttemptsError`.
+
+| Attempts                                          | Wait                        |
+| ------------------------------------------------- | --------------------------- |
+| 5 wrong passwords for one email, from one address | 5 seconds, up to 15 minutes |
+| 30 wrong passwords from one address               | 5 seconds, up to a minute   |
+| 20 wrong passwords for one email, from any        | 1 second, up to 10          |
+| 10 sign-ups from one address, whether they worked | 1 minute, up to an hour     |
+
+The wait for an email stays short, so that a stranger can't keep its user out. An hour after the last wait, what was
+tried is forgotten. `address` is the caller's to give: without it, only emails are counted.
+
 ## Events
 
 [src/events](https://github.com/ampatspell/tiny/blob/main/server/src/events/index.ts) pushes events to browsers as
-Server-Sent Events. `events.connect({ userId, role })` makes a stream for a route to respond with
+Server-Sent Events. `events.connect({ userId, role, sessionId })` makes a stream for a route to respond with
 (`content-type: text/event-stream`); without a `userId` it is anonymous. Then:
 
 - `events.send(userId, type, data)` sends to each connection of that user;
@@ -250,7 +269,7 @@ Each event is one message, `data: {"type":"…","data":…}`, so a browser gets 
 seconds a connection is sent a `: ping` comment, so proxies don't close it as idle.
 
 When a user is changed or deleted, their connections are sent `user-did-change` (`{ id }`) and closed: the browser
-connects again, as the user is now. `events.stop()` closes every connection, and any made after it, for shutting down.
+connects again, as the user is now. Signing out closes that session's. `events.stop()` closes every connection, and any made after it, for shutting down.
 `E`, the app's events by type, types `type` and `data`.
 
 Connections are kept in memory, in one process: an event reaches only the browsers connected to the process that sends
