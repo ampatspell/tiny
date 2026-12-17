@@ -13,7 +13,7 @@
       floaters,
       reference,
       title: 'Discard?',
-      description: 'Sure you want discard all your changes?',
+      description: 'Sure you want to discard all your changes?',
       confirm: 'Discard',
     });
     if (ok) {

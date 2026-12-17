@@ -52,6 +52,4 @@ the sidebar is open.
 ## Small things in the admin
 
 - After saving only a new password in the users resource, the field keeps it and Save stays.
-- The discard popup says "Sure you want discard all your changes?", without its "to":
-  `backend/src/lib/resources/editor/button/discard.svelte`.
 - The color field shows no focus, as its input is transparent, and wasn't checked in a browser.
