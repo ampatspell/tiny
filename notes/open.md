@@ -2,30 +2,43 @@
 
 What's still to do or decide, as of 2026-12-17. Remove each once it's done.
 
-## Releasing what's on main
+## The deployed playground
 
-`main` has commits that aren't pushed or released. In this order:
-
-1. Release the packages.
-2. Push `main`, which deploys the playground.
-
-The playground installs tiny from npm, and on `main` it uses what 0.42.0 doesn't have, such as `EmailSchema`: pushed before
-the release, it wouldn't build.
-
-Before 2, the deployed playground's database needs the message's `text_color`: it was added to `create_message`, which
-has run there already and won't again, and without it the index page fails. Run
-`alter table message add column text_color text not null default '#000000'` there, or purge its data.
+0.43.0 is released and `main` pushed, which deploys the playground. Unless it's been done, its database needs the
+message's `text_color`: it was added to `create_message`, which has run there already and won't again, and without it the
+index page fails. Run `alter table message add column text_color text not null default '#000000'` there, or purge its data.
 
 ## Tailwind
 
 - In the admin, put off. The `all: revert` in `backend/src/lib/tiny.scss` keeps it out. An app gets past that with
   `@import 'tailwindcss' important;`.
 
-## To review
+## From building a blog with only what 0.43.0 ships
 
-- **The first hour with tiny**: in a blank app, have a fresh agent do a real task, such as "add events with a date and a
-  public page", with only what the package ships, and see where it gets stuck. `backend/agents.md` was checked step by
-  step, but never that way.
+A fresh agent built a blog in a blank app on 2026-12-17, posts with one or two authors who each edit their own text. Its
+markdown bugs are fixed. The rest, most serious first:
+
+- **Failed saves, adds and deletes show nothing**: the error is only in the console. With the users template, adding an
+  email that's taken leaves the "Add new" floater open, without a word. Nothing catches it in
+  `backend/src/lib/resources/editor.svelte.ts` or `editor/button/`.
+- **A dropdown that may be blank can't be cleared**: picking its blank item does nothing, as `onSelect` in
+  `fields/fields/dropdown.svelte.ts` ignores `undefined`.
+- **Unsaved edits can be lost**: `resources/editor/page.svelte` makes the editor in a `$derived.by`, so reactive state an
+  editor reads in a plain class field, such as `isAdmin = useCurrentUser().current?.role === 'admin'`, makes a new editor
+  when it changes: when anyone saves anything, as that refreshes the current user. A `$derived` field avoids it. Make the
+  editor in `untrack`, or say so in the README.
+- **A dropdown filled from a query** sometimes stayed empty, in up to a quarter of loads, with Svelte's `derived_inert`
+  warning: with `$derived(getAuthors().current ?? [])` in an editor, and in its `effect`. Holding the query in a class
+  field, `query = getAuthors()`, and deriving from its `current` always worked. The cause isn't known: tiny, SvelteKit or
+  Svelte. The README has no example of it.
+- **Deleting an item with unsaved changes**, or losing access to it, logs `derived_references_self` in the console. The
+  page is right.
+- **Not in the READMEs**: `useCurrentUser()` (`auth/utils.svelte`), `getter()` for a field's reactive options
+  (`utils/options.svelte`), and that a path inside another in `validate.ts` can't narrow its roles: `/_admin/users` for
+  admins only has to be a `path()` of its own, beside `/_admin`.
+- **`validate.ts` from bootstrap** gives editors only `message`, so one who signs in at `/_admin` itself may be denied:
+  read from the source, not tried.
+- Two fields in a row: a validation error squashes the label until it can't be read.
 
 ## Sign-in and sign-up
 
