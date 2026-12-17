@@ -286,7 +286,7 @@ What each is:
 - `date`: a day, such as `2026-12-16`, or `''` once cleared.
 - `dropdown`: one of `items`, an array of `{ label, … }`, whose `identifier` key is the value: with
   `identifier: 'value'`, the item `{ value: 'draft', label: 'Draft' }` is stored as `draft`. It may not be blank, unless
-  given another `validator`.
+  given a `validator` that isn't required: then it has a blank item too, which stores `''`.
 - `file`: a file picked or dropped, `accept` listing its MIME types (`images` from `@ampatspell/tiny/utils/utils` for
   images), previewed as the [thumbnail](#thumbnails) `variant`. See [below](#files).
 - `array`: rows of a table of their own, each with fields. See [below](#arrays).

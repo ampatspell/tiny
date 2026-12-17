@@ -18,6 +18,9 @@ export class DropdownField<I extends ItemData> extends ValueField<T, T, Dropdown
     if (model) {
       const value = model[this.identifier] as string;
       this.update(value);
+    } else {
+      // The blank item
+      this.update('');
     }
   };
   readonly isRequired = $derived(this.validator?.isRequired ?? false);

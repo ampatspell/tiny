@@ -16,13 +16,11 @@ index page fails. Run `alter table message add column text_color text not null d
 ## From building a blog with only what 0.43.0 ships
 
 A fresh agent built a blog in a blank app on 2026-12-17, posts with one or two authors who each edit their own text. Its
-markdown bugs are fixed. The rest, most serious first:
+markdown and dropdown bugs are fixed. The rest, most serious first:
 
 - **Failed saves, adds and deletes show nothing**: the error is only in the console. With the users template, adding an
   email that's taken leaves the "Add new" floater open, without a word. Nothing catches it in
   `backend/src/lib/resources/editor.svelte.ts` or `editor/button/`.
-- **A dropdown that may be blank can't be cleared**: picking its blank item does nothing, as `onSelect` in
-  `fields/fields/dropdown.svelte.ts` ignores `undefined`.
 - **Unsaved edits can be lost**: `resources/editor/page.svelte` makes the editor in a `$derived.by`, so reactive state an
   editor reads in a plain class field, such as `isAdmin = useCurrentUser().current?.role === 'admin'`, makes a new editor
   when it changes: when anyone saves anything, as that refreshes the current user. A `$derived` field avoids it. Make the
