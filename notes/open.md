@@ -51,6 +51,7 @@ to keep `admin-controls` small:
 
 Revert the commits that took them out, the latest first: "Take the names of fields' inputs back out", then `4f58242`.
 That brings back their changesets and the guide's step on finding controls by name too.
+Drop what `admin-controls.md`, one of those changesets, says of long errors: that was taken out on its own.
 
 Left to do there: arrow keys between the calendar's days, which are each a Tab stop, and "Toggle sidebar" saying whether
 the sidebar is open.

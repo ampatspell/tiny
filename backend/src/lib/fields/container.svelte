@@ -24,7 +24,7 @@
 
 <div class="field">
   {#if label || accessories}
-    <div class="header" class:has-error={!!error}>
+    <div class="header">
       <div class="content">
         {#if label}
           <div class="label">{label}</div>
@@ -36,7 +36,7 @@
         {/if}
       </div>
       {#if error}
-        <div class="error" title={error}>{error}</div>
+        <div class="error">{error}</div>
       {/if}
       {#if description}
         <Accessory label={description} icon={TablerInfoCircle} />
@@ -76,17 +76,8 @@
           overflow: hidden;
         }
       }
-      /* The error gives way when both don't fit, such as in a half-width field: it's whole in its `title` */
-      &.has-error > .content {
-        flex: 0 0 auto;
-        max-width: 60%;
-      }
       > .error {
-        margin-left: auto;
-        min-width: 0;
         white-space: nowrap;
-        text-overflow: ellipsis;
-        overflow: hidden;
         color: var(--tiny-critical-color);
       }
       > .accessories {
