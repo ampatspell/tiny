@@ -24,6 +24,7 @@ export class DateModel {
   }
 
   readonly date = $derived.by(() => this.opts.date);
+  readonly formattedDate = $derived.by(() => this.date.toJSON());
   private readonly today = $derived.by(() => this.opts.today);
   readonly isCurrent = $derived.by(() => this.opts.isCurrent);
   readonly day = $derived.by(() => this.date.day);
