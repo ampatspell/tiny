@@ -63,9 +63,10 @@ const load = async () => {
     import('mdast-util-to-hast'),
   ]);
 
-  // Components, and `~~strikethrough~~`: two tildes only, so prose such as `~5 to ~10` stays as it is
+  // Components, and `~~strikethrough~~`: two tildes only, so prose such as `~5 to ~10` stays as it is. No HTML: a line
+  // with `<div>…</div>` would be parsed as it, not as a component, and left out
   const options = {
-    extensions: [mdxJsx(), gfmStrikethrough({ singleTilde: false })],
+    extensions: [mdxJsx(), gfmStrikethrough({ singleTilde: false }), { disable: { null: ['htmlFlow', 'htmlText'] } }],
     mdastExtensions: [mdxJsxFromMarkdown(), gfmStrikethroughFromMarkdown()],
   };
 
