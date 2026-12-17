@@ -60,7 +60,7 @@ export type Message = NonNullable<Awaited<ReturnType<typeof getMessageRow>>>;
  * The site's message, inserted with its defaults the first time, for the index page.
  *
  * @public
- * */
+ */
 export const getMessage = query(async () => {
   let message = await getMessageRow();
   if (!message) {

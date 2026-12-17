@@ -22,7 +22,7 @@ export type DailySummary = Awaited<ReturnType<typeof getDaily>>[number];
  * The daily items with a photo, newest first, each with its file: the public page's.
  *
  * @public
- * */
+ */
 export const getDailyPhotos = query(async () => {
   const rows = await getDatabase()
     .selectFrom('daily')

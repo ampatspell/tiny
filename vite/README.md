@@ -111,7 +111,7 @@ One meant for anyone, such as a public page's query, says so with `@public` in t
  * A gallery by its permalink, for its public page.
  *
  * @public
- * */
+ */
 export const getGalleryByPermalink = query(v.string(), async (permalink) => { … });
 ```
 

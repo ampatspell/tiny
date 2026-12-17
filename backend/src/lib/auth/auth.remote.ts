@@ -104,7 +104,7 @@ export const signUp = command(CredentialsSchema, async ({ email, password }): Pr
 /** Signs out of the `tiny` cookie's token, if there is one, and deletes the cookie.
  *
  * @public
- * */
+ */
 export const signOut = command(async () => {
   const { cookies } = getRequestEvent();
   const token = cookies.get(COOKIE);

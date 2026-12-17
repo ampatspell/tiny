@@ -38,7 +38,7 @@ export const getGallery = query(v.string(), async (id) => {
  * A gallery by its permalink, for its public page.
  *
  * @public
- * */
+ */
 export const getGalleryByPermalink = query(v.string(), async (permalink) => {
   return await getGalleryBy('permalink', permalink);
 });
