@@ -10,21 +10,21 @@
   let { month }: { month: MonthModel } = $props();
 </script>
 
-{#snippet nav(icon: Component, onClick: () => void)}
+{#snippet nav(label: string, icon: Component, onClick: () => void)}
   <div class="nav">
-    <Button type="button" variant="light" {onClick}>
+    <Button type="button" {label} variant="light" {onClick}>
       <Icon {icon} />
     </Button>
   </div>
 {/snippet}
 
 <div class="header">
-  {@render nav(TablerChevronLeft, month.months.prev)}
+  {@render nav('Previous month', TablerChevronLeft, month.months.prev)}
   <div class="current">
     <Dropdown {...month.years} />
     <Dropdown {...month.months} />
   </div>
-  {@render nav(TablerChevronRight, month.months.next)}
+  {@render nav('Next month', TablerChevronRight, month.months.next)}
 </div>
 
 <style lang="scss">
