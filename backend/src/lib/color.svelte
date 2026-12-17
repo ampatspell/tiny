@@ -66,6 +66,10 @@
       height: 100%;
       border-radius: 2px;
       background: var(--color);
+      /* Over the border around it */
+      &:focus-visible {
+        outline-offset: 1px;
+      }
     }
     > .input {
       position: absolute;

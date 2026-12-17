@@ -75,6 +75,10 @@
     flex-direction: row;
     align-items: center;
     justify-content: center;
+    &:focus-visible {
+      border-radius: 1px;
+      outline-offset: 2px;
+    }
   }
   .link {
     display: flex;

@@ -133,7 +133,6 @@
       --border: transparent;
     }
     width: 100%;
-    outline: none;
     border: 1px solid var(--border);
     padding: 5px 6px;
     border-radius: 3px;

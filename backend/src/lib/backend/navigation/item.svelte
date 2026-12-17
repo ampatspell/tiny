@@ -49,6 +49,7 @@
 
 <style lang="scss">
   .item {
+    --tiny-focus-border-color: rgb(255 255 255 / 0.5);
     display: flex;
     flex-direction: row;
     padding: 10px;

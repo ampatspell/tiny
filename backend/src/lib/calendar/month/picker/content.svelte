@@ -131,6 +131,10 @@
         &:not(.current) {
           opacity: 0.25;
         }
+        /* Apart from the selected day's background */
+        &:focus-visible {
+          outline-offset: 1px;
+        }
       }
       display: flex;
       flex-direction: row;

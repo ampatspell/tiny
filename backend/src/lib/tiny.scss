@@ -19,6 +19,7 @@
   --tiny-white-color: #fff;
   --tiny-border-color-1: rgb(0 0 0 / 0.1);
   --tiny-border-color-2: rgb(0 0 0 / 0.06);
+  --tiny-focus-border-color: rgb(0 0 0 / 0.5);
   --tiny-selected-background-color-1: rgb(0 0 0 / 0.04);
   --tiny-selected-background-color-2: rgb(0 0 0 / 0.08);
   --tiny-accent-color-1: #ffd2d0;
@@ -115,7 +116,12 @@
 
 .tiny-backend :where(a, a:visited) {
   color: inherit;
-  outline: none;
+}
+
+// Over the border of what has one. `Button`, whose border is its outline, keeps its own
+.tiny-backend :where(:focus-visible) {
+  outline: 1px solid var(--tiny-focus-border-color);
+  outline-offset: -1px;
 }
 
 // Markdown's default styles, for the admin's previews: in `.tiny-markdown`, not `.markdown`, so none reach the app's
