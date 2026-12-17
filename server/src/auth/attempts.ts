@@ -1,5 +1,5 @@
 // Limits how often someone may try to sign in or up. Counted in memory: the app is one process, as its events rely on.
-import { isIPv6 } from 'node:net';
+import ipaddr from 'ipaddr.js';
 
 /** Thrown when signing in or up is tried too often: it may be again in `seconds`. */
 export class TooManyAttemptsError extends Error {
@@ -97,22 +97,11 @@ const assertNoWait = (waits: number[]) => {
  * and an IPv4 one written as IPv6 (`::ffff:192.0.2.1`) as IPv4.
  */
 const networkOf = (address: string) => {
-  const mapped = /^::ffff:(?<ipv4>\d+\.\d+\.\d+\.\d+)$/i.exec(address)?.groups?.ipv4;
-  if (mapped) {
-    return mapped;
-  }
-  if (!isIPv6(address)) {
+  if (!ipaddr.isValid(address)) {
     return address;
   }
-  const [start = '', end] = address.split('%')[0]!.split('::');
-  const groups = start.split(':').filter(Boolean);
-  if (end !== undefined) {
-    // `::` stands for as many zeros as are missing
-    const rest = end.split(':').filter(Boolean);
-    groups.push(...Array.from({ length: Math.max(8 - groups.length - rest.length, 0) }, () => '0'), ...rest);
-  }
-  const network = groups.slice(0, 4).map((group) => parseInt(group, 16).toString(16));
-  return `${network.join(':')}::/64`;
+  const ip = ipaddr.process(address);
+  return ip instanceof ipaddr.IPv6 ? ip.parts.slice(0, 4).join(':') : ip.toString();
 };
 
 /** Limits attempts at signing in and up: for the auth service. */
