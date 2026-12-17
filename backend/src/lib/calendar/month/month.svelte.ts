@@ -14,6 +14,7 @@ export type DateModelOptions = {
   selected: Temporal.PlainDate | undefined;
   onSelect: () => void;
   isCurrent: boolean;
+  isFocusable: boolean;
 };
 
 export class DateModel {
@@ -27,6 +28,8 @@ export class DateModel {
   readonly formattedDate = $derived.by(() => this.date.toJSON());
   private readonly today = $derived.by(() => this.opts.today);
   readonly isCurrent = $derived.by(() => this.opts.isCurrent);
+  /** Whether it's the one day that Tab goes to: the arrow keys move between the rest. */
+  readonly isFocusable = $derived.by(() => this.opts.isFocusable);
   readonly day = $derived.by(() => this.date.day);
   readonly isToday = $derived.by(() => this.date.equals(this.today));
 
@@ -129,6 +132,23 @@ export class MonthModel {
     return Temporal.PlainDate.from({ year, month, day: 1 });
   });
 
+  // The day the keyboard moved to last
+  private moved = $state<Temporal.PlainDate>();
+
+  // Of the days in the month shown, the one the keyboard moved to, else the selected one, today or the first
+  private readonly focusable = $derived.by(() => {
+    const { year, month, moved, selected, today, firstDay } = this;
+    const isShown = (date?: Temporal.PlainDate) => date?.year === year && date.month === month;
+    return [moved, selected, today].find(isShown) ?? firstDay;
+  });
+
+  /** Makes `date` the focusable day, and shows its month. */
+  readonly moveTo = (date: Temporal.PlainDate) => {
+    this.moved = date;
+    this.year = date.year;
+    this.month = date.month;
+  };
+
   readonly days = $derived.by(() => {
     const { date } = this;
     const columns = [];
@@ -155,7 +175,8 @@ export class MonthModel {
         return this.opts.onUpdate(date);
       };
       const isCurrent = getter(() => date.year === year && date.month === month);
-      grid.push(new DateModel({ date, today, selected, onSelect, isCurrent }));
+      const isFocusable = getter(() => date.equals(this.focusable));
+      grid.push(new DateModel({ date, today, selected, onSelect, isCurrent, isFocusable }));
     };
 
     {

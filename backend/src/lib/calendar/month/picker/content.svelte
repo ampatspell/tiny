@@ -1,7 +1,74 @@
 <script lang="ts">
+  import { getActiveHTMLElement } from '#lib/utils/dom.js';
+  import { tick, untrack } from 'svelte';
   import type { MonthModel } from '../month.svelte.ts';
 
-  let { month }: { month: MonthModel } = $props();
+  let {
+    month,
+    autofocus = false,
+  }: {
+    month: MonthModel;
+    // Takes the focus when it's shown, such as in a floater, and gives it back when it's removed
+    autofocus?: boolean;
+  } = $props();
+
+  let buttons = $state<HTMLButtonElement[]>([]);
+
+  let focus = () => {
+    let idx = month.grid.findIndex((date) => date.isFocusable);
+    buttons[idx]?.focus({ preventScroll: true });
+  };
+
+  let dateFor = (date: Temporal.PlainDate, key: string) => {
+    switch (key) {
+      case 'ArrowLeft':
+        return date.subtract({ days: 1 });
+      case 'ArrowRight':
+        return date.add({ days: 1 });
+      case 'ArrowUp':
+        return date.subtract({ weeks: 1 });
+      case 'ArrowDown':
+        return date.add({ weeks: 1 });
+      case 'Home':
+        return date.subtract({ days: date.dayOfWeek - 1 });
+      case 'End':
+        return date.add({ days: 7 - date.dayOfWeek });
+      case 'PageUp':
+        return date.subtract({ months: 1 });
+      case 'PageDown':
+        return date.add({ months: 1 });
+    }
+  };
+
+  let onKey = async (e: KeyboardEvent, date: Temporal.PlainDate) => {
+    // With a modifier, it's the browser's, such as Alt and Left for back
+    if (e.altKey || e.ctrlKey || e.metaKey) {
+      return;
+    }
+    let next = dateFor(date, e.key);
+    if (next) {
+      e.preventDefault();
+      // A files grid on the page moves its selection with the arrow keys too
+      e.stopPropagation();
+      month.moveTo(next);
+      await tick();
+      focus();
+    }
+  };
+
+  $effect(() => {
+    if (autofocus) {
+      let previous = getActiveHTMLElement();
+      untrack(focus);
+      return () => {
+        // Not if a click has moved it elsewhere
+        let active = getActiveHTMLElement();
+        if (!active || active === document.body || buttons.some((button) => button === active)) {
+          previous?.focus({ preventScroll: true });
+        }
+      };
+    }
+  });
 </script>
 
 <div class="content">
@@ -10,6 +77,7 @@
   {/each}
   {#each month.grid as date, idx (idx)}
     <button
+      bind:this={buttons[idx]}
       type="button"
       class="cell date"
       class:current={date.isCurrent}
@@ -18,7 +86,9 @@
       aria-label={date.formattedDate}
       aria-pressed={date.isSelected}
       aria-current={date.isToday ? 'date' : undefined}
+      tabindex={date.isFocusable ? 0 : -1}
       onclick={date.onSelect}
+      onkeydown={(e) => onKey(e, date.date)}
     >
       {date.day}
     </button>

@@ -39,7 +39,7 @@
 <Clickable {position}>
   {#snippet content({ close })}
     <Card variant="smaller" width="fit">
-      <Month {date} onUpdate={onUpdate(close)} />
+      <Month {date} onUpdate={onUpdate(close)} autofocus />
     </Card>
   {/snippet}
   {#snippet children({ open, isOpen })}
