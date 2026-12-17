@@ -287,9 +287,13 @@
       "types": "./dist/fields/fields/-number.svelte.d.ts",
       "svelte": "./dist/fields/fields/-number.svelte"
     },
-    "./fields/fields/-preview.svelte": {
-      "types": "./dist/fields/fields/-preview.svelte.d.ts",
-      "svelte": "./dist/fields/fields/-preview.svelte"
+    "./fields/fields/-string-accessories.svelte": {
+      "types": "./dist/fields/fields/-string-accessories.svelte.d.ts",
+      "svelte": "./dist/fields/fields/-string-accessories.svelte"
+    },
+    "./fields/fields/-string-preview.svelte": {
+      "types": "./dist/fields/fields/-string-preview.svelte.d.ts",
+      "svelte": "./dist/fields/fields/-string-preview.svelte"
     },
     "./fields/fields/-string.svelte": {
       "types": "./dist/fields/fields/-string.svelte.d.ts",

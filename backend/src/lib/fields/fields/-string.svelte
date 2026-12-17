@@ -1,12 +1,9 @@
 <script lang="ts">
   import { useBusy } from '#lib/busy.svelte.js';
-  import TablerEye from '#lib/icons/tabler--eye.svelte';
-  import TablerPencil from '#lib/icons/tabler--pencil.svelte';
-  import TablerAlignLeft from '#lib/icons/tabler--align-left.svelte';
   import Input from '#lib/input.svelte';
-  import Accessory from '../accessory.svelte';
   import Container from '../container.svelte';
-  import Preview from './-preview.svelte';
+  import Accessories from './-string-accessories.svelte';
+  import Preview from './-string-preview.svelte';
   import type { StringField } from './string.svelte.ts';
 
   let { field }: { field: StringField } = $props();
@@ -27,15 +24,7 @@
 </script>
 
 {#snippet accessories()}
-  {#if !isPreviewing}
-    <Accessory label="Format" icon={TablerAlignLeft} isDisabled={isFormatting} onClick={field.formatValue} />
-  {/if}
-  <Accessory
-    label={isPreviewing ? 'Edit' : 'Preview'}
-    icon={isPreviewing ? TablerPencil : TablerEye}
-    isDisabled={isFormatting}
-    onClick={field.togglePreview}
-  />
+  <Accessories {field} />
 {/snippet}
 
 <Container {field} id={isPreviewing ? undefined : id} accessories={isMarkdown ? accessories : undefined}>
