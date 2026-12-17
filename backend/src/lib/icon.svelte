@@ -17,6 +17,7 @@
   let {
     icon: Icon,
     size: _size,
+    label,
     isDisabled = false,
     onClick,
     route,
@@ -24,6 +25,8 @@
   }: {
     icon: Component | undefined;
     size?: IconSize;
+    // Its name for screen readers, where no text beside it says the same
+    label?: string;
     // Whether it can't be clicked, with `onClick`
     isDisabled?: boolean;
     // Makes it a button
@@ -35,8 +38,8 @@
   let size = $derived(iconSizes[_size ?? 'regular']);
 </script>
 
-{#snippet content()}
-  <div class="icon" style:--size="{size}px" bind:this={element}>
+{#snippet content(name?: string)}
+  <div class="icon" style:--size="{size}px" role={name ? 'img' : undefined} aria-label={name} bind:this={element}>
     <Icon />
   </div>
 {/snippet}
@@ -44,7 +47,7 @@
 {#if Icon}
   {#if route}
     <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-    <a class="link" href={route}>
+    <a class="link" href={route} aria-label={label}>
       {@render content()}
     </a>
   {:else if onClick}
@@ -53,13 +56,14 @@
       class="icon"
       style:--size="{size}px"
       disabled={isDisabled}
+      aria-label={label}
       onclick={onClick}
       bind:this={element}
     >
       <Icon />
     </button>
   {:else}
-    {@render content()}
+    {@render content(label)}
   {/if}
 {/if}
 
