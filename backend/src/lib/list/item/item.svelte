@@ -14,7 +14,7 @@
 </script>
 
 <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-<a class="item" class:current={isCurrent} href={route}>
+<a class="item" class:current={isCurrent} href={route} aria-current={isCurrent ? 'page' : undefined}>
   {@render children?.()}
 </a>
 

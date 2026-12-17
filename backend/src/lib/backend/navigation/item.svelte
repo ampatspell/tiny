@@ -20,7 +20,8 @@
   import type { Component } from 'svelte';
 
   let props: ItemProps = $props();
-  let classes = $derived(['item', props.isCurrent && 'current']);
+  let isCurrent = $derived(props.isCurrent ?? false);
+  let classes = $derived(['item', isCurrent && 'current']);
   let name = $derived(props.name);
   let icon = $derived(props.icon);
   let route = $derived('route' in props ? props.route : undefined);
@@ -39,9 +40,11 @@
 
 {#if route}
   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-  <a bind:this={element} class={classes} href={route}>{@render content()}</a>
+  <a bind:this={element} class={classes} href={route} aria-label={name} aria-current={isCurrent ? 'page' : undefined}>
+    {@render content()}
+  </a>
 {:else}
-  <button type="button" bind:this={element} class={classes} {onclick}>{@render content()}</button>
+  <button type="button" bind:this={element} class={classes} aria-label={name} {onclick}>{@render content()}</button>
 {/if}
 
 <style lang="scss">
