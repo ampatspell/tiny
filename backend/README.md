@@ -335,9 +335,9 @@ protected readonly save = async (id: string) => {
 #### Validators
 
 From `@ampatspell/tiny/fields/models/validator.svelte`: `notBlank`, `optionalPermalink` (`a-z`, `0-9` and `-`, or blank),
-`requiredEmail`, `requiredPassword` and `optionalPassword` for a new password (4 to 250 characters), and
-`currentPassword` for one to sign in with. `valibot()` makes one of a [valibot](https://valibot.dev)
-schema, `isRequired` marking the field as one to fill in:
+`requiredEmail`, `requiredPassword` and `optionalPassword` for a new password (4 to 250 characters, with no whitespace
+at either end), and `currentPassword` for one to sign in with. `valibot()` makes one of a
+[valibot](https://valibot.dev) schema, `isRequired` marking the field as one to fill in:
 
 ```ts
 const url = valibot({ isRequired: true, schema: v.pipe(v.string(), v.url('Should be a URL')) });

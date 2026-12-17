@@ -4,7 +4,7 @@ import * as v from 'valibot';
 import { assertRole, EmailTakenError, getUsers, getVerifiedToken } from '@ampatspell/tiny/server';
 import { roles } from '@ampatspell/tiny/auth/roles';
 import { ErrorCode } from '@ampatspell/tiny/errors';
-import { PasswordSchema } from '@ampatspell/tiny/utils/schema';
+import { EmailSchema, PasswordSchema } from '@ampatspell/tiny/utils/schema';
 
 type Role = Tiny.Role;
 
@@ -51,7 +51,7 @@ const withEmailTaken = async <T>(cb: () => Promise<T>) => {
 /** Adds a user, refreshes the list, and returns its id. */
 export const createUser = command(
   v.object({
-    email: v.pipe(v.string(), v.trim(), v.nonEmpty()),
+    email: EmailSchema,
     password: PasswordSchema,
     role: RoleSchema,
   }),
@@ -70,7 +70,7 @@ export const createUser = command(
 export const saveUser = command(
   v.object({
     id: v.string(),
-    email: v.optional(v.string()),
+    email: v.optional(EmailSchema),
     password: v.optional(PasswordSchema),
     role: v.optional(RoleSchema),
   }),

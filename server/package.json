@@ -30,13 +30,13 @@
       "types": "./dist/id.d.ts",
       "import": "./dist/id.js"
     },
-    "./password-length": {
-      "types": "./dist/users/password-length.d.ts",
-      "import": "./dist/users/password-length.js"
-    },
     "./users": {
       "types": "./dist/users/index.d.ts",
       "import": "./dist/users/index.js"
+    },
+    "./users/validation": {
+      "types": "./dist/users/validation.d.ts",
+      "import": "./dist/users/validation.js"
     }
   },
   "scripts": {

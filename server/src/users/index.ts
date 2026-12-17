@@ -3,10 +3,10 @@ import { currentTimestamp, type DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
 import { createReport, type OnError } from '../errors.js';
 import { createId } from '../id.js';
-import { passwordLength } from './password-length.js';
+import { maxEmailLength, passwordLength, validateEmail, validatePassword } from './validation.js';
 import { hashPassword, verifyPassword } from './password.js';
 
-export { hashPassword, passwordLength, verifyPassword };
+export { hashPassword, maxEmailLength, passwordLength, validateEmail, validatePassword, verifyPassword };
 
 /** A new user's role, unless given another: also the column's default. */
 export const DEFAULT_ROLE = 'visitor';
@@ -69,16 +69,17 @@ type UserRow = Pick<Selectable<DB['users']>, (typeof columns)[number]>;
 
 const normalizeEmail = (email: string) => {
   const normalized = email.trim();
-  if (!normalized) {
-    throw new Error('[tiny] Email is required');
+  const invalid = validateEmail(normalized);
+  if (invalid !== undefined) {
+    throw new Error(`[tiny] Invalid email: ${invalid}`);
   }
   return normalized;
 };
 
 const checkPassword = (password: string) => {
-  const { min, max } = passwordLength;
-  if (password.length < min || password.length > max) {
-    throw new Error(`[tiny] Password should be ${min} to ${max} characters`);
+  const invalid = validatePassword(password);
+  if (invalid !== undefined) {
+    throw new Error(`[tiny] Invalid password: ${invalid}`);
   }
   return password;
 };
@@ -258,7 +259,8 @@ export const createUsers = <T extends DB, R extends string = string>(
 
     /**
      * Adds a user: the first one an `admin`, whatever their `role`. Rejects with `EmailTakenError` if the email is
-     * used, and if the password isn't as long as `passwordLength` says or the role isn't one of `roles`.
+     * used, and if `validateEmail` doesn't take the email, `validatePassword` the password, or the role isn't one of
+     * `roles`.
      */
     addUser,
 

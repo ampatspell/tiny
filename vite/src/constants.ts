@@ -21,7 +21,7 @@ export const LIB_PREFIX = '#lib/';
 export const BACKEND_CLIENT_DEPS = [
   '@ampatspell/tiny-server/errors',
   '@ampatspell/tiny-server/id',
-  '@ampatspell/tiny-server/password-length',
+  '@ampatspell/tiny-server/users/validation',
   '@dnd-kit/dom',
   '@dnd-kit/dom/sortable',
   '@dnd-kit/helpers',

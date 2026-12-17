@@ -31,16 +31,16 @@ backup to S3 at once, and the next start goes on from there. `close()` waits for
 
 ## Exports
 
-| Import                                    | What it is                                                                           |
-| ----------------------------------------- | ------------------------------------------------------------------------------------ |
-| `@ampatspell/tiny-server`                 | `createTinyServer()` and everything below                                            |
-| `@ampatspell/tiny-server/database`        | The database service, migrations and type generation                                 |
-| `@ampatspell/tiny-server/errors`          | `createReport()` and `OnError`: reporting caught errors, for the browser too         |
-| `@ampatspell/tiny-server/events`          | Events pushed to browsers, as Server-Sent Events                                     |
-| `@ampatspell/tiny-server/files`           | Stored files and their thumbnails                                                    |
-| `@ampatspell/tiny-server/users`           | Users, their roles and passwords                                                     |
-| `@ampatspell/tiny-server/id`              | `createId()`: a new Firestore-style id (`GZzHgqNYEZMNPaZq8xi1`), for the browser too |
-| `@ampatspell/tiny-server/password-length` | `passwordLength`: how long a new password can be, for the browser too                |
+| Import                                     | What it is                                                                           |
+| ------------------------------------------ | ------------------------------------------------------------------------------------ |
+| `@ampatspell/tiny-server`                  | `createTinyServer()` and everything below                                            |
+| `@ampatspell/tiny-server/database`         | The database service, migrations and type generation                                 |
+| `@ampatspell/tiny-server/errors`           | `createReport()` and `OnError`: reporting caught errors, for the browser too         |
+| `@ampatspell/tiny-server/events`           | Events pushed to browsers, as Server-Sent Events                                     |
+| `@ampatspell/tiny-server/files`            | Stored files and their thumbnails                                                    |
+| `@ampatspell/tiny-server/users`            | Users, their roles and passwords                                                     |
+| `@ampatspell/tiny-server/users/validation` | `validateEmail` and `validatePassword`, and their lengths, for the browser too       |
+| `@ampatspell/tiny-server/id`               | `createId()`: a new Firestore-style id (`GZzHgqNYEZMNPaZq8xi1`), for the browser too |
 
 ## Database
 
@@ -231,8 +231,9 @@ has to be able to read the other's folder. The folder restored from stays the ot
 ## Users and auth
 
 - [src/users](https://github.com/ampatspell/tiny/blob/main/server/src/users/index.ts): add, find, change and delete
-  users; passwords are hashed, and a new one is 4 to 250 characters (`passwordLength`). The default roles are `visitor`
-  (a new user's) and `admin`. The first user added is always an admin.
+  users; passwords are hashed, and a new one is 4 to 250 characters (`passwordLength`), with no whitespace at either end
+  (`validatePassword`). An email only has to look like one, 254 characters at most (`validateEmail`). The default roles
+  are `visitor` (a new user's) and `admin`. The first user added is always an admin.
 - [src/auth](https://github.com/ampatspell/tiny/blob/main/server/src/auth/index.ts): sign up, in and out with email and
   password, as JWTs. The signing secret is in `<directory>/secret`, created on first use. Where a token is kept is up to
   the caller; the backend keeps it in a cookie.

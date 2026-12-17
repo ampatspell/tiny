@@ -30,6 +30,7 @@ Decided 2026-12-17:
   made with another role until the client renewed it: that granted nothing, and renewing while the page loaded again could
   leave it at "Your role has changed".
 - New apps start with sign-up open.
-- A new password takes 4 characters, not 8.
+- A new password takes 4 characters, not 8, and no whitespace at either end, wherever it's set: `validatePassword`.
+- An email only has to look like one (`validateEmail`): valibot's check turned down real ones, such as `o'neil@…`.
 - Attempts are counted in memory, as the app is one process. One email's wait stays at 10 seconds at most: longer, and a
   stranger could keep an admin out.

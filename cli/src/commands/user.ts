@@ -1,6 +1,6 @@
 import { log, outro, select, text } from '@clack/prompts';
 import { createUsers, defaultRoles, type UsersService } from '@ampatspell/tiny-server';
-import { passwordLength } from '@ampatspell/tiny-server/password-length';
+import { validateEmail, validatePassword } from '@ampatspell/tiny-server/users/validation';
 import { randomBytes } from 'node:crypto';
 import type { ViteDevServer } from 'vite';
 import { openAppDatabase, withApp } from '../app.js';
@@ -10,22 +10,6 @@ import { run } from '../utils.js';
 
 /** A new user's role, unless given another: what the admin, and most of what's behind a role, is for. */
 const NEW_ROLE = 'admin';
-
-/** What the sign-in form takes as an email. */
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-/** Why `email` can't be one, or `undefined` if it can. */
-const validateEmail = (email = '') => {
-  return EMAIL.test(email) ? undefined : `"${email}" isn't an email`;
-};
-
-/** Why `password` can't be a new one, or `undefined` if it can: as the sign-up form, it takes no space at either end. */
-const validatePassword = (password: string) => {
-  const { min, max } = passwordLength;
-  if (password.length < min || password.length > max || password !== password.trim()) {
-    return `A password is ${min} to ${max} characters, with no space at either end`;
-  }
-};
 
 /** The app's roles, the default ones included: from its `src/tiny/roles.ts`. */
 const appRoles = async (vite: ViteDevServer) => {
@@ -41,7 +25,8 @@ const resolveUser = async ({ positionals: [given], role }: Args, roles: readonly
   if (!process.stdin.isTTY) {
     throw new Error('An email is required: tiny user <email>');
   }
-  const email = orExit(await text({ message: 'Email', placeholder: 'admin@example.com', validate: validateEmail }));
+  const validate = (value = '') => validateEmail(value);
+  const email = orExit(await text({ message: 'Email', placeholder: 'admin@example.com', validate }));
   if (role !== undefined) {
     return { email, role };
   }
@@ -84,13 +69,14 @@ export const user = async (args: Args) => {
     const invalid = run(() => {
       const invalidEmail = validateEmail(email);
       if (invalidEmail !== undefined) {
-        return invalidEmail;
+        return `Invalid email "${email}": ${invalidEmail}`;
       }
       if (role !== undefined && !roles.includes(role)) {
         return `The app has no role "${role}", only ${roles.join(', ')}: src/tiny/roles.ts defines them`;
       }
       if (password !== undefined) {
-        return validatePassword(password);
+        const invalidPassword = validatePassword(password);
+        return invalidPassword && `Invalid password: ${invalidPassword}`;
       }
     });
     if (invalid !== undefined) {

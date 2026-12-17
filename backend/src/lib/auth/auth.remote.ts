@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { command, getRequestEvent, query } from '$app/server';
+import { maxEmailLength } from '@ampatspell/tiny-server/users/validation';
 import * as v from 'valibot';
 import { signUp as signUpSetting } from 'virtual:tiny/roles';
 import {
@@ -14,22 +15,19 @@ import {
   type User,
 } from '../server';
 import { ErrorCode } from '#lib/errors.js';
-import { CurrentPasswordSchema, PasswordSchema } from '#lib/utils/schema.js';
+import { CurrentPasswordSchema, EmailSchema, PasswordSchema } from '#lib/utils/schema.js';
 import { report } from '../_report';
 import { hooks } from '../server/_server';
 
-/** The longest an email can be, in characters. */
-const MAX_EMAIL_LENGTH = 254;
-
 /** An email and password to sign in with: neither empty, else a 400. */
 const SignInSchema = v.object({
-  email: v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(MAX_EMAIL_LENGTH)),
+  email: v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(maxEmailLength)),
   password: CurrentPasswordSchema,
 });
 
 /** An email and password to sign up with: what looks like an email, and a password that can be a new one, else a 400. */
 const SignUpSchema = v.object({
-  email: v.pipe(v.string(), v.trim(), v.email(), v.maxLength(MAX_EMAIL_LENGTH)),
+  email: EmailSchema,
   password: PasswordSchema,
 });
 
