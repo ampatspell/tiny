@@ -74,10 +74,11 @@ before adding one, such as `@playwright/cli`.
 1. Use the dev server that's running, or start `npm run dev` in the background, take the address from its output, and
    stop it when you're done.
 2. Sign in at `/_admin` as a user of your own (see [Signing in](#signing-in)).
-3. Find text and number inputs by their field's label (`Name`). Dropdowns, dates, colors and files are buttons, but
-   their labels don't name them, and icon buttons have no name: go by the text they show, where they are in a screenshot,
-   or their tooltip (`Add new`).
-4. To upload a file, click the file's field, then `Choose an image` (or `Replace image`), which opens the file chooser.
+3. Find controls by role and name, not by class. Text and number inputs are named by their field's label (`Name`), and
+   dropdowns, dates, colors and files are buttons named by the label and value: `Status: Draft`, `Date: None`,
+   `Image: up.png`. Icon buttons are named as their tooltips (`Add new`, `Delete`), and a calendar's days by date
+   (`2026-12-24`).
+4. To upload a file, click the file's button, then `Choose an image` (or `Replace image`), which opens the file chooser.
 5. A click outside an open popup only closes it: press Escape first, then click `Save`, or `Add` for a new row.
 6. Look for errors beside the fields, in the browser's console and in the dev server's output.
 
