@@ -7,13 +7,10 @@
 
   let {
     field,
-    inputId,
     accessories,
     children,
   }: {
     field: Field;
-    // The id of the field's input, which its label then names, and focuses when clicked
-    inputId?: string;
     // Controls of the field's own, such as a markdown field's Preview, at the end of its header
     accessories?: Snippet;
     children?: Snippet;
@@ -29,9 +26,7 @@
   {#if label || accessories}
     <div class="header" class:has-error={!!error}>
       <div class="content">
-        {#if label && inputId}
-          <label class="label" for={inputId}>{label}</label>
-        {:else if label}
+        {#if label}
           <div class="label">{label}</div>
         {/if}
         {#if isRequired}
