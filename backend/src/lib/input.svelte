@@ -70,8 +70,14 @@
 
   let onblur = (e: Event) => {
     let input = targetAsInput(e);
-    onBlur?.(input.value);
-    input.value = value ?? initial ?? '';
+    // Removing a focused input blurs it too, while Svelte is still running what `value` is derived from, such as a query
+    // that failed as the item was deleted: reading it then throws. After that, the input is gone, with nothing to update
+    queueMicrotask(() => {
+      if (input.isConnected) {
+        onBlur?.(input.value);
+        input.value = value ?? initial ?? '';
+      }
+    });
   };
 
   let oninput = (e: Event) => {

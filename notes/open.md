@@ -29,8 +29,6 @@ markdown and dropdown bugs are fixed. The rest, most serious first:
   warning: with `$derived(getAuthors().current ?? [])` in an editor, and in its `effect`. Holding the query in a class
   field, `query = getAuthors()`, and deriving from its `current` always worked. The cause isn't known: tiny, SvelteKit or
   Svelte. The README has no example of it.
-- **Deleting an item with unsaved changes**, or losing access to it, logs `derived_references_self` in the console. The
-  page is right.
 - **Not in the READMEs**: `useCurrentUser()` (`auth/utils.svelte`), `getter()` for a field's reactive options
   (`utils/options.svelte`), and that a path inside another in `validate.ts` can't narrow its roles: `/_admin/users` for
   admins only has to be a `path()` of its own, beside `/_admin`.
