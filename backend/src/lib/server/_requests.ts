@@ -1,5 +1,5 @@
-// Logging of the requests the app handles: `tiny({ logging: { http } })`.
 import '$app/server';
+// Logging of the requests the app handles: `tiny({ logging: { http } })`.
 import { createLog, formatDuration, paint } from '@ampatspell/tiny-server';
 import { isHttpError, isRedirect, type RequestEvent } from '@sveltejs/kit';
 import type { HandleServerError } from '@sveltejs/kit/hooks';
