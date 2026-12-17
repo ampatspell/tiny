@@ -35,7 +35,7 @@
   });
 </script>
 
-{#snippet action(label: string, icon: Component, onClick: () => void, isDisabled = false)}
+{#snippet action(label: string | undefined, icon: Component, onClick: () => void, isDisabled = false)}
   <Button {label} variant="link" {onClick} {isDisabled}>
     <Icon {icon} />
   </Button>
@@ -47,7 +47,7 @@
     {@render action('Forward', TablerArrowRight, frame.forward, !canGoForward)}
     {@render action('Reload', TablerRefresh, frame.reload)}
     <Tooltip label={follow.label}>
-      {@render action(follow.label, follow.icon, preview.toggleFollowing)}
+      {@render action(undefined, follow.icon, preview.toggleFollowing)}
     </Tooltip>
     <div class="path">
       <Input label="Path" value={path} onEnter={frame.navigate} variant="borderless" />

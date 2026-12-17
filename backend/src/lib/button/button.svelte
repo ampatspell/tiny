@@ -15,7 +15,7 @@
   export type BaseButtonProps = {
     isDisabled?: boolean;
     isBusy?: boolean;
-    // Its text; with `children`, such as an icon, its name for screen readers
+    // Its text; with `children`, such as an icon, its name for screen readers, by default the label of the tooltip it's in
     label?: string;
     children?: Snippet;
     variant?: ButtonVariant;
@@ -43,22 +43,29 @@
   import { createContext, type Snippet } from 'svelte';
   import Label from './label.svelte';
   import { useBusy } from '../busy.svelte.ts';
+  import { useLabel } from '../label.svelte.ts';
 
   let props: ButtonProps = $props();
 
   let busy = useBusy();
+  let inherited = useLabel();
   let label = $derived(props.label);
   let children = $derived(props.children);
   let isBusy = $derived((props.isBusy ?? false) || busy.isBusy);
   let isDisabled = $derived(props.isDisabled ?? false);
   let isBusyOrDisabled = $derived(isBusy || isDisabled);
-  let name = $derived(children ? label : undefined);
   let variant = $derived(props.variant ?? 'regular');
   let size = $derived(props.size ?? 'regular');
   let type = $derived<'button' | 'submit'>(props.type === 'submit' ? 'submit' : 'button');
   let href = $derived(props.type === 'link' ? (props.route ?? '#') : '#');
 
   let context = setButtonContext(new ButtonContext());
+  // The inherited label doesn't replace text the button shows
+  let name = $derived.by(() => {
+    if (children) {
+      return label ?? (context.label ? undefined : inherited.label);
+    }
+  });
   let element = $state<HTMLButtonElement | HTMLAnchorElement>();
 
   let onclick = (e: MouseEvent) => {

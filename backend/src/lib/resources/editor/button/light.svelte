@@ -27,7 +27,7 @@
 </script>
 
 <Tooltip {label} placement="bottom-end">
-  <Button bind:this={button} {label} variant="light" {onClick} {isDisabled}>
+  <Button bind:this={button} variant="light" {onClick} {isDisabled}>
     <Icon {icon} />
   </Button>
 </Tooltip>

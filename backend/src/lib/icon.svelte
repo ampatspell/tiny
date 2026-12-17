@@ -13,6 +13,7 @@
   import type { ResolvedPathname } from '$app/types';
 
   import type { Component } from 'svelte';
+  import { useLabel } from './label.svelte.ts';
 
   let {
     icon: Icon,
@@ -25,7 +26,8 @@
   }: {
     icon: Component | undefined;
     size?: IconSize;
-    // Its name for screen readers, where no text beside it says the same
+    // Its name for screen readers, where no text beside it says the same; a link's or button's is by default the label of
+    // the tooltip it's in
     label?: string;
     isDisabled?: boolean;
     onClick?: (e: MouseEvent) => void;
@@ -33,13 +35,15 @@
     element?: HTMLElement;
   } = $props();
 
+  let inherited = useLabel();
+  let name = $derived(label ?? inherited.label);
   let size = $derived(iconSizes[_size ?? 'regular']);
 </script>
 
 {#if Icon}
   {#if route}
     <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-    <a class="link" href={route} aria-label={label}>
+    <a class="link" href={route} aria-label={name}>
       <div class="icon" style:--size="{size}px" bind:this={element}><Icon /></div>
     </a>
   {:else if onClick}
@@ -48,7 +52,7 @@
       class="icon"
       style:--size="{size}px"
       disabled={isDisabled}
-      aria-label={label}
+      aria-label={name}
       onclick={onClick}
       bind:this={element}
     >

@@ -9,6 +9,8 @@
     type Placement,
   } from '@floating-ui/dom';
   import type { Snippet } from 'svelte';
+  import { setLabel } from '../label.svelte.ts';
+  import { getter } from '../utils/options.svelte.ts';
   import { px, recordToStyle } from '../utils/style';
 
   let {
@@ -26,6 +28,9 @@
     variant?: 'regular' | 'fill';
     isDisabled?: boolean;
   } = $props();
+
+  // Names the icon button inside
+  setLabel({ label: getter(() => label) });
 
   let reference = $state<HTMLDivElement>();
   let tooltip = $state<HTMLDivElement>();
