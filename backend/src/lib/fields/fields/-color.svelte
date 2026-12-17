@@ -5,10 +5,11 @@
 
   let { field }: { field: ColorField } = $props();
 
+  let label = $derived(field.label);
   let value = $derived(field.value);
   let onInput = $derived(field.onInput);
 </script>
 
 <Container {field}>
-  <Color {value} {onInput} />
+  <Color {label} {value} {onInput} />
 </Container>

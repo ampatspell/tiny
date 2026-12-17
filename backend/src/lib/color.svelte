@@ -1,13 +1,19 @@
 <script lang="ts">
   import { elementContainsEventTarget } from './utils/dom.ts';
+  import { withValue } from './utils/string.ts';
 
   let {
+    label,
     value,
     onInput: _onInput,
   }: {
+    // What it's the color of, such as a field's label, for screen readers
+    label?: string;
     value: string;
     onInput: (value: string) => void;
   } = $props();
+
+  let name = $derived(withValue(label, value));
 
   let input = $state<HTMLInputElement>();
   let button = $state<HTMLButtonElement>();
@@ -43,9 +49,8 @@
 <svelte:window onpointerdowncapture={onPointerDown} onkeyup={onClose} onblur={onClose} />
 
 <div class="color">
-  <!-- svelte-ignore a11y_consider_explicit_label -->
-  <button type="button" class="content" style:--color={value} {onclick} bind:this={button}></button>
-  <input bind:this={input} class="input" type="color" tabindex="-1" {value} oninput={onInput} />
+  <button type="button" class="content" style:--color={value} aria-label={name} {onclick} bind:this={button}></button>
+  <input bind:this={input} class="input" type="color" tabindex="-1" aria-hidden="true" {value} oninput={onInput} />
 </div>
 
 <style lang="scss">
