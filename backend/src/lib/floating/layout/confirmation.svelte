@@ -16,6 +16,11 @@
       }
   );
 
+  // The first button is Cancel, if there is one: the safe choice for Enter
+  const focus = (element: HTMLElement) => {
+    buttonsIn(element)[0]?.focus({ preventScroll: true });
+  };
+
   export const confirm = async (request: ConfirmOptions) => {
     let reference;
     let position;
@@ -45,27 +50,30 @@
   import Row from '#lib/form/content/row.svelte';
   import Form from '#lib/form/form.svelte';
   import Header from '#lib/form/header.svelte';
+  import { buttonsIn, takeFocus } from '#lib/utils/focus.js';
   import type { Floaters } from '../floaters/model.svelte.ts';
   import { basic, center } from '../position';
 </script>
 
 {#snippet snippet({ request, resolve }: { request: ConfirmOptions; resolve: (ok: boolean) => void })}
-  <Card width="fit">
-    <Form>
-      <Header title={request.title} />
-      {#if request.description}
-        <Content>
-          <Row>
-            <Label value={request.description} />
-          </Row>
-        </Content>
-      {/if}
-      <Actions>
-        {#if request.cancel !== false}
-          <Button label={request.cancel ?? 'Cancel'} onClick={() => resolve(false)} />
+  <div role="dialog" aria-label={request.title} tabindex="-1" {@attach takeFocus(focus)}>
+    <Card width="fit">
+      <Form>
+        <Header title={request.title} />
+        {#if request.description}
+          <Content>
+            <Row>
+              <Label value={request.description} />
+            </Row>
+          </Content>
         {/if}
-        <Button label={request.confirm} onClick={() => resolve(true)} />
-      </Actions>
-    </Form>
-  </Card>
+        <Actions>
+          {#if request.cancel !== false}
+            <Button label={request.cancel ?? 'Cancel'} onClick={() => resolve(false)} />
+          {/if}
+          <Button label={request.confirm} onClick={() => resolve(true)} />
+        </Actions>
+      </Form>
+    </Card>
+  </div>
 {/snippet}
