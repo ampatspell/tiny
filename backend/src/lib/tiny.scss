@@ -124,6 +124,11 @@
   outline-offset: -1px;
 }
 
+// A clicked text input is `:focus-visible` too: `.keyboard` is set while Tab was used last
+.tiny-backend:not(.keyboard) :where(input, textarea) {
+  outline: none;
+}
+
 // Markdown's default styles, for the admin's previews: in `.tiny-markdown`, not `.markdown`, so none reach the app's
 // pages, and none of the app's `.markdown` rules reach the admin
 .tiny-backend .tiny-markdown {
