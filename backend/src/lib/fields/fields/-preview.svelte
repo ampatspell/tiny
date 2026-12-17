@@ -17,7 +17,7 @@
   .preview {
     border: 1px solid var(--tiny-border-color-1);
     border-radius: 3px;
-    padding: 5px 6px;
+    padding: 3px 6px;
     min-height: calc(var(--rows) * 1lh + 12px);
     font-size: var(--tiny-font-size-medium);
     user-select: text;
