@@ -15,6 +15,9 @@
       class:current={date.isCurrent}
       class:today={date.isToday}
       class:selected={date.isSelected}
+      aria-label={date.date.toJSON()}
+      aria-pressed={date.isSelected}
+      aria-current={date.isToday ? 'date' : undefined}
       onclick={date.onSelect}
     >
       {date.day}
