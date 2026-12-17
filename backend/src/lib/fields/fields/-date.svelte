@@ -5,6 +5,7 @@
 
   let { field }: { field: DateField } = $props();
 
+  let label = $derived(field.label);
   let date = $derived(field.date);
   let onUpdate = (date: Temporal.PlainDate | undefined) => {
     return field.onUpdate(date);
@@ -12,5 +13,5 @@
 </script>
 
 <Container {field}>
-  <Date {date} {onUpdate} />
+  <Date {label} {date} {onUpdate} />
 </Container>

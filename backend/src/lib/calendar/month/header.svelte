@@ -21,8 +21,8 @@
 <div class="header">
   {@render nav('Previous month', TablerChevronLeft, month.months.prev)}
   <div class="current">
-    <Dropdown {...month.years} />
-    <Dropdown {...month.months} />
+    <Dropdown label="Year" {...month.years} />
+    <Dropdown label="Month" {...month.months} />
   </div>
   {@render nav('Next month', TablerChevronRight, month.months.next)}
 </div>

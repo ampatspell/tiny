@@ -1,5 +1,6 @@
 import slug from 'slug';
 import { sentenceCase } from 'text-sentence-case';
+import { isTruthy } from './array.ts';
 
 export { sentenceCase, slug };
 
@@ -32,6 +33,11 @@ export const pluralize = (value: number, singular: string, plural: string) => {
     return singular;
   }
   return plural;
+};
+
+/** A control's name for screen readers: its label, such as a field's, and its value, as in `Status: Draft`. */
+export const withValue = (label: string | undefined, value: string | undefined) => {
+  return [label, value || 'None'].filter(isTruthy).join(': ');
 };
 
 const aeiou = ['a', 'e', 'i', 'o', 'u'];

@@ -6,11 +6,15 @@
   import Item from './dropdown/content/item.svelte';
   import Label from './dropdown/content/label.svelte';
   import { basic } from './floating/position';
+  import { withValue } from './utils/string';
 
   let {
+    label,
     date,
     onUpdate: _onUpdate,
   }: {
+    // What it's the date of, such as a field's label, for screen readers
+    label?: string;
     date: Temporal.PlainDate | undefined;
     onUpdate: (date: Temporal.PlainDate) => void;
   } = $props();
@@ -22,11 +26,8 @@
     };
   };
 
-  let label = $derived.by(() => {
-    if (date) {
-      return date.toJSON();
-    }
-  });
+  let text = $derived(date?.toJSON());
+  let name = $derived(withValue(label, text));
 
   let position = basic({
     offset: {
@@ -42,8 +43,8 @@
     </Card>
   {/snippet}
   {#snippet children({ open, isOpen })}
-    <Item onClick={open} variant="bordered">
-      <Label {label} />
+    <Item label={name} isExpanded={isOpen} onClick={open} variant="bordered">
+      <Label label={text} />
       <Chevron {isOpen} />
     </Item>
   {/snippet}

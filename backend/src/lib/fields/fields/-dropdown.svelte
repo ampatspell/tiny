@@ -5,6 +5,7 @@
   import type { ItemData } from '#lib/dropdown/basic/items.svelte';
 
   let { field }: { field: DropdownField<I> } = $props();
+  let label = $derived(field.label);
   let items = $derived(field.items);
   let selected = $derived(field.selected);
   let onSelect = $derived(field.onSelect);
@@ -12,5 +13,5 @@
 </script>
 
 <Container {field}>
-  <Dropdown {items} {selected} {onSelect} {isRequired} />
+  <Dropdown {label} {items} {selected} {onSelect} {isRequired} />
 </Container>
