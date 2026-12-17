@@ -7,10 +7,13 @@
 
   let {
     field,
+    id,
     accessories,
     children,
   }: {
     field: Field;
+    // The id of the field's input, which its label then names, and focuses when clicked
+    id?: string;
     // Controls of the field's own, such as a markdown field's Preview, at the end of its header
     accessories?: Snippet;
     children?: Snippet;
@@ -27,7 +30,7 @@
     <div class="header">
       <div class="content">
         {#if label}
-          <div class="label">{label}</div>
+          <label class="label" for={id}>{label}</label>
         {/if}
         {#if isRequired}
           <Tooltip label="Required">
