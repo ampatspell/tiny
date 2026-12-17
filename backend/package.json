@@ -667,10 +667,6 @@
       "types": "./dist/json.svelte.d.ts",
       "svelte": "./dist/json.svelte"
     },
-    "./label.svelte": {
-      "types": "./dist/label.svelte.d.ts",
-      "default": "./dist/label.svelte.js"
-    },
     "./list/item/item.svelte": {
       "types": "./dist/list/item/item.svelte.d.ts",
       "svelte": "./dist/list/item/item.svelte"

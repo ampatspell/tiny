@@ -93,16 +93,6 @@
   font: inherit;
 }
 
-// A button has no look of its own: what its component's styles give it is all it has
-.tiny-backend :where(button) {
-  appearance: none;
-  padding: 0;
-  border: none;
-  background: none;
-  color: inherit;
-  text-align: inherit;
-}
-
 .tiny-backend :where(p, h1, h2, h3, h4, h5, h6) {
   overflow-wrap: break-word;
 }

@@ -35,22 +35,22 @@
   });
 </script>
 
-{#snippet action(label: string | undefined, icon: Component, onClick: () => void, isDisabled = false)}
-  <Button {label} variant="link" {onClick} {isDisabled}>
+{#snippet action(icon: Component, onClick: () => void, isDisabled = false)}
+  <Button variant="link" {onClick} {isDisabled}>
     <Icon {icon} />
   </Button>
 {/snippet}
 
 <div class="frame" class:resizing={isResizing}>
   <div class="header">
-    {@render action('Back', TablerArrowLeft, frame.back, !canGoBack)}
-    {@render action('Forward', TablerArrowRight, frame.forward, !canGoForward)}
-    {@render action('Reload', TablerRefresh, frame.reload)}
+    {@render action(TablerArrowLeft, frame.back, !canGoBack)}
+    {@render action(TablerArrowRight, frame.forward, !canGoForward)}
+    {@render action(TablerRefresh, frame.reload)}
     <Tooltip label={follow.label}>
-      {@render action(undefined, follow.icon, preview.toggleFollowing)}
+      {@render action(follow.icon, preview.toggleFollowing)}
     </Tooltip>
     <div class="path">
-      <Input label="Path" value={path} onEnter={frame.navigate} variant="borderless" />
+      <Input value={path} onEnter={frame.navigate} variant="borderless" />
     </div>
   </div>
   <iframe bind:this={frame.iframe} src={frame.src} title="Public" onload={frame.onLoad}></iframe>

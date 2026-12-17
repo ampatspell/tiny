@@ -6,15 +6,11 @@
   import Item from './dropdown/content/item.svelte';
   import Label from './dropdown/content/label.svelte';
   import { basic } from './floating/position';
-  import { isTruthy } from './utils/array';
 
   let {
-    name,
     date,
     onUpdate: _onUpdate,
   }: {
-    // What it's the date of, for screen readers
-    name?: string;
     date: Temporal.PlainDate | undefined;
     onUpdate: (date: Temporal.PlainDate) => void;
   } = $props();
@@ -32,8 +28,6 @@
     }
   });
 
-  let spoken = $derived([name, label ?? 'None'].filter(isTruthy).join(': '));
-
   let position = basic({
     offset: {
       mainAxis: 3,
@@ -48,7 +42,7 @@
     </Card>
   {/snippet}
   {#snippet children({ open, isOpen })}
-    <Item name={spoken} {isOpen} onClick={open} variant="bordered">
+    <Item onClick={open} variant="bordered">
       <Label {label} />
       <Chevron {isOpen} />
     </Item>

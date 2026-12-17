@@ -15,7 +15,6 @@
   export type BaseButtonProps = {
     isDisabled?: boolean;
     isBusy?: boolean;
-    // Its text; with `children`, such as an icon, its name for screen readers, by default the label of the tooltip it's in
     label?: string;
     children?: Snippet;
     variant?: ButtonVariant;
@@ -43,12 +42,10 @@
   import { createContext, type Snippet } from 'svelte';
   import Label from './label.svelte';
   import { useBusy } from '../busy.svelte.ts';
-  import { useLabel } from '../label.svelte.ts';
 
   let props: ButtonProps = $props();
 
   let busy = useBusy();
-  let inherited = useLabel();
   let label = $derived(props.label);
   let children = $derived(props.children);
   let isBusy = $derived((props.isBusy ?? false) || busy.isBusy);
@@ -60,12 +57,6 @@
   let href = $derived(props.type === 'link' ? (props.route ?? '#') : '#');
 
   let context = setButtonContext(new ButtonContext());
-  // The inherited label doesn't replace text the button shows
-  let name = $derived.by(() => {
-    if (children) {
-      return label ?? (context.label ? undefined : inherited.label);
-    }
-  });
   let element = $state<HTMLButtonElement | HTMLAnchorElement>();
 
   let onclick = (e: MouseEvent) => {
@@ -95,12 +86,12 @@
 {/snippet}
 
 {#if !props.type || props.type === 'button' || props.type === 'submit'}
-  <button class={classes} disabled={isBusyOrDisabled} {type} aria-label={name} {onclick} bind:this={element}>
+  <button class={classes} disabled={isBusyOrDisabled} {type} {onclick} bind:this={element}>
     {@render content()}
   </button>
 {:else if props.type === 'link'}
   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-  <a {href} class={classes} aria-label={name} bind:this={element}>
+  <a {href} class={classes} bind:this={element}>
     {@render content()}
   </a>
 {/if}
@@ -143,7 +134,9 @@
       --padding: 0;
     }
 
+    appearance: none;
     outline: none;
+    border: none;
     background: var(--background);
     color: var(--color);
     font-family: var(--tiny-font-family);

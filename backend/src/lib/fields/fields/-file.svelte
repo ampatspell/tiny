@@ -12,5 +12,5 @@
 </script>
 
 <Container {field}>
-  <File name={field.label} {file} {variant} {onSelected} {accept} {isRequired} />
+  <File {file} {variant} {onSelected} {accept} {isRequired} />
 </Container>

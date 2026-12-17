@@ -22,7 +22,6 @@
   let props: ItemProps = $props();
   let classes = $derived(['item', props.isCurrent && 'current']);
   let name = $derived(props.name);
-  let current = $derived<'page' | undefined>(props.isCurrent ? 'page' : undefined);
   let icon = $derived(props.icon);
   let route = $derived('route' in props ? props.route : undefined);
   let onclick = $derived('onClick' in props ? props.onClick : undefined);
@@ -40,11 +39,11 @@
 
 {#if route}
   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-  <a bind:this={element} class={classes} href={route} aria-label={name} aria-current={current}>
-    {@render content()}
-  </a>
+  <a bind:this={element} class={classes} href={route}>{@render content()}</a>
 {:else}
-  <button type="button" bind:this={element} class={classes} aria-label={name} {onclick}>{@render content()}</button>
+  <!-- svelte-ignore a11y_click_events_have_key_events -->
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div bind:this={element} class={classes} {onclick}>{@render content()}</div>
 {/if}
 
 <style lang="scss">

@@ -17,15 +17,12 @@
   import Drop from './drop.svelte';
 
   let {
-    name,
     accept = [],
     file,
     variant,
     isRequired = false,
     onSelected,
   }: {
-    // What the file is, such as a field's label, for screen readers: named with the file, or how to add one
-    name?: string;
     accept?: string[];
     file: UniversalFile | undefined;
     isRequired?: boolean;
@@ -112,19 +109,18 @@
   });
 
   let isBusy = $derived(isOpen || drop.isOver);
-  let spoken = $derived([name, file?.name ?? `Select ${aan(type)} ${type}`].filter(isTruthy).join(': '));
 </script>
 
-<div class="file" {@attach fileDrop(drop)} style:--height={heightPx} bind:clientWidth>
-  <button type="button" class="content" aria-label={spoken} aria-expanded={isOpen} {onclick}>
-    {#if file}
-      <Content {file} {variant} {isBusy} />
-    {:else if drop.isOver}
-      <Drop {type} />
-    {:else}
-      <Blank {type} />
-    {/if}
-  </button>
+<!-- svelte-ignore a11y_click_events_have_key_events -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="file" {@attach fileDrop(drop)} style:--height={heightPx} bind:clientWidth {onclick}>
+  {#if file}
+    <Content {file} {variant} {isBusy} />
+  {:else if drop.isOver}
+    <Drop {type} />
+  {:else}
+    <Blank {type} />
+  {/if}
 </div>
 
 <style lang="scss">
@@ -139,10 +135,5 @@
     flex-direction: column;
     font-size: var(--tiny-font-size-small);
     position: relative;
-    > .content {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
   }
 </style>

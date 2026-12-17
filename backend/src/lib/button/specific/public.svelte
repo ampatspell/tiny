@@ -26,7 +26,7 @@
 
 {#if !isHidden}
   <Tooltip {label} placement="right" {isDisabled}>
-    <Button type="link" label={label ?? 'Public page'} variant="light" route={resolved} {isDisabled}>
+    <Button type="link" variant="light" route={resolved} {isDisabled}>
       <Icon icon={TablerSun} />
     </Button>
   </Tooltip>

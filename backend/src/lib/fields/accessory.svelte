@@ -20,7 +20,7 @@
 
 <Tooltip {label}>
   <div class="accessory" class:disabled={isDisabled}>
-    <Icon {icon} size="tiny" {label} {isDisabled} {onClick} />
+    <Icon {icon} size="tiny" {onClick} />
   </div>
 </Tooltip>
 

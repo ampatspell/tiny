@@ -13,55 +13,44 @@
   import type { ResolvedPathname } from '$app/types';
 
   import type { Component } from 'svelte';
-  import { useLabel } from './label.svelte.ts';
 
   let {
     icon: Icon,
     size: _size,
-    label,
-    isDisabled = false,
     onClick,
     route,
     element = $bindable(),
   }: {
     icon: Component | undefined;
     size?: IconSize;
-    // Its name for screen readers, where no text beside it says the same; a link's or button's is by default the label of
-    // the tooltip it's in
-    label?: string;
-    isDisabled?: boolean;
     onClick?: (e: MouseEvent) => void;
     route?: ResolvedPathname;
     element?: HTMLElement;
   } = $props();
 
-  let inherited = useLabel();
-  let name = $derived(label ?? inherited.label);
   let size = $derived(iconSizes[_size ?? 'regular']);
+
+  let onclick = (e: MouseEvent) => {
+    onClick?.(e);
+  };
 </script>
+
+{#snippet content()}
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <!-- svelte-ignore a11y_click_events_have_key_events -->
+  <div class="icon" style:--size="{size}px" {onclick} bind:this={element}>
+    <Icon />
+  </div>
+{/snippet}
 
 {#if Icon}
   {#if route}
     <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-    <a class="link" href={route} aria-label={name}>
-      <div class="icon" style:--size="{size}px" bind:this={element}><Icon /></div>
+    <a class="link" href={route}>
+      {@render content()}
     </a>
-  {:else if onClick}
-    <button
-      type="button"
-      class="icon"
-      style:--size="{size}px"
-      disabled={isDisabled}
-      aria-label={name}
-      onclick={onClick}
-      bind:this={element}
-    >
-      <Icon />
-    </button>
   {:else}
-    <div class="icon" style:--size="{size}px" role={label ? 'img' : undefined} aria-label={label} bind:this={element}>
-      <Icon />
-    </div>
+    {@render content()}
   {/if}
 {/if}
 

@@ -49,8 +49,10 @@ editors couldn't save the message, as 0.41.0's `assertRole` checks only the firs
 - The discard popup says "Sure you want discard all your changes?", without its "to":
   `backend/src/lib/resources/editor/button/discard.svelte`.
 - The color field shows no focus, as its input is transparent, and wasn't checked in a browser.
-- The calendar's days are each a Tab stop: arrow keys don't move between them.
-- "Toggle sidebar" doesn't say whether the sidebar is open.
+- Icon buttons, dropdowns, dates, files and calendar days have no names, and most aren't buttons, for the keyboard, screen
+  readers and coding agents. It was built, then taken out to keep the `admin-controls` branch small: revert the commit
+  that did so to get it back. Left to do there: arrow keys between the calendar's days, which are each a Tab stop, and
+  "Toggle sidebar" saying whether the sidebar is open.
 
 ## Ideas
 
