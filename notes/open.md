@@ -51,5 +51,4 @@ the sidebar is open.
 
 ## Small things in the admin
 
-- After saving only a new password in the users resource, the field keeps it and Save stays.
 - The color field shows no focus, as its input is transparent, and wasn't checked in a browser.

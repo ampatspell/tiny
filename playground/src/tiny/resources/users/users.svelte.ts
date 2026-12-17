@@ -85,6 +85,8 @@ export class UserEdit extends ResourceEditor<User, UserValues> {
       const { email, password, role } = dirty;
       // A cleared password keeps the current one
       await saveUser({ id, email, password: password || undefined, role });
+      // Never loaded, so the saved data doesn't reset it
+      this.fields.record.password.rollback();
     }
   };
 
