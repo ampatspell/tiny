@@ -34,22 +34,25 @@
   let accept = $derived(images);
 </script>
 
-<SplitView variant="wide">
-  {#snippet sidebar()}
-    {#if general}
-      <Section>
-        <Form size="fill">
-          <Content>
-            {@render general()}
-          </Content>
-        </Form>
-      </Section>
-    {/if}
-    {#if hasField}
+{#snippet form()}
+  {#if general}
+    <Section>
+      <Form size="fill">
+        <Content>
+          {@render general()}
+        </Content>
+      </Form>
+    </Section>
+  {/if}
+{/snippet}
+
+<!-- A new item has no files yet: without the split view, whose sidebar a narrow screen hides -->
+{#if hasField}
+  <SplitView variant="wide">
+    {#snippet sidebar()}
+      {@render form()}
       <Selection {layout} {selected} />
-    {/if}
-  {/snippet}
-  {#if hasField}
+    {/snippet}
     <Section title="Files" height="fill">
       <Grid {models} {aspectRatio} {selection} {onSelect} {accept} {onDrop} {onReorder}>
         {#snippet children({ model, isSelected })}
@@ -57,5 +60,7 @@
         {/snippet}
       </Grid>
     </Section>
-  {/if}
-</SplitView>
+  </SplitView>
+{:else}
+  {@render form()}
+{/if}
