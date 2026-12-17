@@ -6,10 +6,11 @@
   import TablerPower from '#lib/icons/tabler--power.svelte';
 
   let account = useCurrentUser();
+  let label = 'Sign out';
 </script>
 
-<Tooltip label="Sign out" placement="bottom-end">
-  <Button variant="light" isBusy={account.isBusy} onClick={account.signOut}>
+<Tooltip {label} placement="bottom-end">
+  <Button variant="light" isBusy={account.isBusy} onClick={account.signOut} {label}>
     <Icon icon={TablerPower} />
   </Button>
 </Tooltip>

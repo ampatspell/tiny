@@ -49,11 +49,13 @@
       await goto(itemRouteFor(resource, id));
     }
   };
+
+  let label = 'Add new';
 </script>
 
 {#if !add?.isHidden}
-  <Tooltip label="Add new" placement="right">
-    <Button bind:this={button} variant="light" isDisabled={add?.isDisabled} {onClick}>
+  <Tooltip {label} placement="right">
+    <Button bind:this={button} variant="light" isDisabled={add?.isDisabled} {onClick} {label}>
       <Icon icon={TablerSquareRoundedPlus} />
     </Button>
   </Tooltip>
