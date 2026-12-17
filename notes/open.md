@@ -4,14 +4,13 @@ What's still to do or decide, as of 2026-12-17. Remove each once it's done.
 
 ## Releasing what's on main
 
-`main` has commits that aren't pushed or released, with fixes to who may save the message (in the playground) and upload
-files (in the packages), and the limits and sessions of signing in (in both). In this order:
+`main` has commits that aren't pushed or released. In this order:
 
 1. Release the packages.
 2. Push `main`, which deploys the playground.
 
-The playground installs tiny from npm. Pushed before the release, it would still let anyone signed up upload files, and
-editors couldn't save the message, as 0.41.0's `assertRole` checks only the first role it's given.
+The playground installs tiny from npm, and on `main` it uses what 0.42.0 doesn't have, such as `EmailSchema`: pushed before
+the release, it wouldn't build.
 
 Before 2, the deployed playground's database needs the message's `text_color`: it was added to `create_message`, which
 has run there already and won't again, and without it the index page fails. Run
