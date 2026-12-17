@@ -629,7 +629,12 @@ without its expressions or imports: attributes are text, `name="value"`, or `tru
 HTML: `<div>` is a tag like any other, and a `<` followed by a letter that isn't one is escaped, `\<`. A tag the app
 doesn't define,
 or attributes its schema won't take, render as an error in their place; markdown that doesn't parse, such as a tag
-left open, renders its error instead.
+left open or a link written `<https://…>`, renders its error instead.
+
+Markdown by someone you don't trust is safe to render: a link's URL has to be relative, `http:`, `https:`, `mailto:` or
+`tel:`, and an image's relative, `http:`, `https:` or `data:`. Any other, such as `javascript:`, is left out, and the
+link's text stays. That's for markdown's own links and images: a component that takes a URL has to check it, in its
+`schema`.
 
 The components are the default export of `src/tiny/markdown.ts`: each defined with `component()`, named by its key,
 with a valibot `schema` that checks its attributes and gives its props, checked against the component's. Without a
