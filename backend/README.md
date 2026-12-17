@@ -222,7 +222,7 @@ protected readonly effect = () => {
 ```
 
 An editor's `accessories`, an array of components each given `{ editor }` as its `component` is, adds buttons to its
-screen's header, in order, before Save.
+screen's header, in order, before Save. With unsaved changes, Delete is disabled: they're saved or discarded first.
 
 An editor's `fields` are what it edits: see [Fields](#fields).
 
