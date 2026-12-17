@@ -22,6 +22,8 @@ keyboard, screen readers and coding agents couldn't use.
 
 - [icon.svelte](../backend/src/lib/icon.svelte): a link with `route`, a button with `onClick`, otherwise a `div`. A
   disabled field accessory is now really disabled; before, it only looked it.
+- [label.svelte.ts](../backend/src/lib/label.svelte.ts): a tooltip's label, as a context. A `Button` or clickable `Icon`
+  inside one is named by it, unless it has its own `label` or, for a `Button`, shows text.
 - [dropdown/content/item.svelte](../backend/src/lib/dropdown/content/item.svelte): the button behind dropdowns, their
   options and dates.
 - [file/file.svelte](../backend/src/lib/file/file.svelte): the clickable area is a button inside the field, and the
