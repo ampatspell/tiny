@@ -4,6 +4,7 @@
   import type { FileField } from './file.svelte.ts';
 
   let { field }: { field: FileField } = $props();
+  let label = $derived(field.label);
   let accept = $derived(field.accept);
   let variant = $derived(field.variant);
   let isRequired = $derived(field.isFileRequired);
@@ -12,5 +13,5 @@
 </script>
 
 <Container {field}>
-  <File {file} {variant} {onSelected} {accept} {isRequired} />
+  <File {label} {file} {variant} {onSelected} {accept} {isRequired} />
 </Container>
