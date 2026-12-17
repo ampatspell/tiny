@@ -15,6 +15,7 @@
   export type BaseButtonProps = {
     isDisabled?: boolean;
     isBusy?: boolean;
+    // Its text; with `children`, such as an icon, its name for screen readers
     label?: string;
     children?: Snippet;
     variant?: ButtonVariant;
@@ -51,6 +52,7 @@
   let isBusy = $derived((props.isBusy ?? false) || busy.isBusy);
   let isDisabled = $derived(props.isDisabled ?? false);
   let isBusyOrDisabled = $derived(isBusy || isDisabled);
+  let name = $derived(children ? label : undefined);
   let variant = $derived(props.variant ?? 'regular');
   let size = $derived(props.size ?? 'regular');
   let type = $derived<'button' | 'submit'>(props.type === 'submit' ? 'submit' : 'button');
@@ -86,12 +88,12 @@
 {/snippet}
 
 {#if !props.type || props.type === 'button' || props.type === 'submit'}
-  <button class={classes} disabled={isBusyOrDisabled} {type} {onclick} bind:this={element}>
+  <button class={classes} disabled={isBusyOrDisabled} {type} aria-label={name} {onclick} bind:this={element}>
     {@render content()}
   </button>
 {:else if props.type === 'link'}
   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-  <a {href} class={classes} bind:this={element}>
+  <a {href} class={classes} aria-label={name} bind:this={element}>
     {@render content()}
   </a>
 {/if}
