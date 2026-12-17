@@ -8,6 +8,7 @@
   let { sidebar, icon = TablerDotsVertical }: { sidebar: Sidebar; icon?: Component } = $props();
 
   let isCompact = $derived(sidebar.isCompact);
+  let isOpen = $derived(sidebar.isOpen);
   let element = $state<HTMLDivElement>();
 
   $effect(() => {
@@ -25,7 +26,7 @@
 
 {#if isCompact}
   <div class="toggle" bind:this={element}>
-    <Button variant="light" onClick={sidebar.toggle}>
+    <Button label="Toggle sidebar" variant="light" isExpanded={isOpen} onClick={sidebar.toggle}>
       <Icon {icon} />
     </Button>
   </div>

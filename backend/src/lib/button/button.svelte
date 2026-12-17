@@ -27,6 +27,8 @@
       | {
           type?: 'button' | undefined;
           onClick: (e: MouseEvent) => void;
+          // Whether what it opens is open, if it opens something, such as a sidebar
+          isExpanded?: boolean;
         }
       | {
           type: 'submit';
@@ -56,6 +58,7 @@
   let variant = $derived(props.variant ?? 'regular');
   let size = $derived(props.size ?? 'regular');
   let type = $derived<'button' | 'submit'>(props.type === 'submit' ? 'submit' : 'button');
+  let isExpanded = $derived('isExpanded' in props ? props.isExpanded : undefined);
   let href = $derived(props.type === 'link' ? (props.route ?? '#') : '#');
 
   let context = setButtonContext(new ButtonContext());
@@ -88,7 +91,15 @@
 {/snippet}
 
 {#if !props.type || props.type === 'button' || props.type === 'submit'}
-  <button class={classes} disabled={isBusyOrDisabled} {type} aria-label={name} {onclick} bind:this={element}>
+  <button
+    class={classes}
+    disabled={isBusyOrDisabled}
+    {type}
+    aria-label={name}
+    aria-expanded={isExpanded}
+    {onclick}
+    bind:this={element}
+  >
     {@render content()}
   </button>
 {:else if props.type === 'link'}
