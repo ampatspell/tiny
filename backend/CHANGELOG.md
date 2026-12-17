@@ -1,5 +1,70 @@
 # @ampatspell/tiny
 
+## 0.43.0
+
+### Minor Changes
+
+- 9edc44b: A color field's picker opens on every click, not every other one, after it's closed with Escape or a click elsewhere. Clicking the field while it's open closes it.
+- 62a9669: The admin's controls have names, for screen readers and coding agents:
+
+  - Icon buttons and the navigation's links are named as their tooltips, such as "Add new", and those without one by what they do, such as "Previous month".
+  - Dropdowns, dates, colors and files are named by their field and its value, such as "Status: Draft", and a calendar's days by date.
+  - Markdown's buttons, and their tooltips, name their field: "Format body", "Preview body".
+  - They also say which link, option or day is the current one, and whether a dropdown, date, file or sidebar is open.
+
+  In an app's own components, `label` names a `Button` with an icon in place of text, an `Icon`, an `Input` without a `<label>`, and a `Dropdown`, `Date`, `Color` or `File`. A `Button` that opens something takes `isExpanded`.
+
+  `@ampatspell/tiny/fields/fields/-preview.svelte` is now `-string-preview.svelte`.
+
+- 62a9669: The keyboard no longer reaches a disabled link button, such as the public page's for an item without one, which Enter followed to `#`.
+- 51dde19: The discard popup asks "Sure you want to discard all your changes?", with the "to" it was missing.
+- acf9b4a: The labels of string and number fields name their inputs, for screen readers and coding agents, and focus them when clicked: the sign-in form's email and password, and those of the admin's editors.
+- 62a9669: Every control in the admin shows when the keyboard is on it, and all the same way, in `--tiny-focus-border-color`: buttons, links and inputs showed nothing, and the rest the browser's ring. A click shows no ring.
+- 62a9669: The admin's popups work from the keyboard. A dropdown, a date's calendar, a file's menu and a confirmation take the focus when they open, and give it back when they close.
+
+  - In a dropdown or a file's menu, the up and down arrow keys, Home and End move between the options.
+  - In a calendar, the arrow keys move by a day or a week, Home and End to the ends of the week, and Page Up and Page Down by a month. Its days are one Tab stop, not 42.
+  - A confirmation starts on Cancel.
+
+  `takeFocus`, `moveFocus` and `onKeys`, from `@ampatspell/tiny/utils/focus`, do the same for an app's own.
+
+- b873c80: A line of text in a markdown field's preview is as tall as the field's input, so the fields below don't move when switching between them.
+- 62a9669: On a narrow screen, "Add new" of a resource with a `FilesGrid`, such as the galleries from `tiny generate galleries`, shows the new item's fields: it had only its buttons.
+- bc7daf2: Tiny no longer warns of remote functions anyone can call, or of pages whose queries reject some who may see them, and `tiny check` no longer fails on that: it got ordinary code wrong too often. A remote function still has to assert who calls it, with `await assertRole('admin')`, and nothing checks that it does.
+
+  `@public` and `@guarded` in the comments above them no longer mean anything, and can be taken out.
+
+- c4ebcb2: The `user_sessions` table is added by the migration that adds `users`, not by one of its own.
+
+  A database from before 0.42.0 has run that migration already, so it wouldn't get the table, and no one could sign in. Update the app to 0.42.0 first and start it once, which adds the table, or delete the data with `npx tiny purge`. One that has run 0.42.0 is fine: it only logs, as it starts, that `20261217085109_user_sessions` has run but isn't in this build.
+
+- b4135fa: The admin's dropdowns and their options, dates, calendar days, colors and files are real buttons, as are markdown's Format and Preview and the sidebar's preview toggle: the keyboard reaches them, and Enter or Space presses them. Buttons are reset once, in `tiny.scss`.
+- cc722ce: A user's new role counts right away, with the token they have: it no longer has to be renewed. An editor made an admin while at `/_admin` gets the page, where it could stay at "Your role has changed" until the page was loaded again. Tokens no longer carry the role, and those made before stay valid.
+
+  Removed, as nothing needs them now:
+
+  - `@ampatspell/tiny`: `ErrorCode.roleChanged`, which `assertRole` rejected with, `@ampatspell/tiny/auth` (`isRoleChanged`, `isRoleChangedBody`), `@ampatspell/tiny/auth/renewal` (`renewToken`), the `renew` command, and `isRoleChanged` of `getCurrentUser()` and `useCurrentUser()`.
+  - `@ampatspell/tiny-server`: `auth.renew`, and the `role` of what `auth.verifyToken` resolves to.
+
+- 057a46c: What a user's email and new password can be is the same wherever they're set: the forms, `signUp`, `tiny user`, and `addUser` and `updateUser`. Users there already stay as they are.
+
+  - A new password can't start or end with whitespace. Changing a user's password, calling `signUp` directly, and `addUser` and `updateUser` took one.
+  - An email has to look like one, 254 characters at most: `addUser` and `updateUser` took any text. The forms and `signUp` now take addresses they turned down, such as `o'neil@example.com` or `jānis@example.com`, which `tiny user` could add but the sign-in form refused.
+
+  The checks are `validateEmail` and `validatePassword`, from `@ampatspell/tiny-server/users/validation`, with `maxEmailLength` and `passwordLength`: `@ampatspell/tiny-server/password-length` is gone. `EmailSchema`, from `@ampatspell/tiny/utils/schema`, is the email's for a remote function, as `PasswordSchema` is the password's: an app's `users.remote.ts`, from `tiny generate users`, can use it for `email` in `createUser` and `saveUser`.
+
+### Patch Changes
+
+- Updated dependencies [7289c2c]
+- Updated dependencies [bc7daf2]
+- Updated dependencies [c4ebcb2]
+- Updated dependencies [cc722ce]
+- Updated dependencies [057a46c]
+- Updated dependencies [fe8cc9c]
+  - @ampatspell/tiny-cli@0.43.0
+  - @ampatspell/tiny-vite@0.43.0
+  - @ampatspell/tiny-server@0.43.0
+
 ## 0.42.0
 
 ### Minor Changes

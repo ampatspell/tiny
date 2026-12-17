@@ -1,5 +1,27 @@
 # @ampatspell/tiny-server
 
+## 0.43.0
+
+### Minor Changes
+
+- c4ebcb2: The `user_sessions` table is added by the migration that adds `users`, not by one of its own.
+
+  A database from before 0.42.0 has run that migration already, so it wouldn't get the table, and no one could sign in. Update the app to 0.42.0 first and start it once, which adds the table, or delete the data with `npx tiny purge`. One that has run 0.42.0 is fine: it only logs, as it starts, that `20261217085109_user_sessions` has run but isn't in this build.
+
+- cc722ce: A user's new role counts right away, with the token they have: it no longer has to be renewed. An editor made an admin while at `/_admin` gets the page, where it could stay at "Your role has changed" until the page was loaded again. Tokens no longer carry the role, and those made before stay valid.
+
+  Removed, as nothing needs them now:
+
+  - `@ampatspell/tiny`: `ErrorCode.roleChanged`, which `assertRole` rejected with, `@ampatspell/tiny/auth` (`isRoleChanged`, `isRoleChangedBody`), `@ampatspell/tiny/auth/renewal` (`renewToken`), the `renew` command, and `isRoleChanged` of `getCurrentUser()` and `useCurrentUser()`.
+  - `@ampatspell/tiny-server`: `auth.renew`, and the `role` of what `auth.verifyToken` resolves to.
+
+- 057a46c: What a user's email and new password can be is the same wherever they're set: the forms, `signUp`, `tiny user`, and `addUser` and `updateUser`. Users there already stay as they are.
+
+  - A new password can't start or end with whitespace. Changing a user's password, calling `signUp` directly, and `addUser` and `updateUser` took one.
+  - An email has to look like one, 254 characters at most: `addUser` and `updateUser` took any text. The forms and `signUp` now take addresses they turned down, such as `o'neil@example.com` or `jānis@example.com`, which `tiny user` could add but the sign-in form refused.
+
+  The checks are `validateEmail` and `validatePassword`, from `@ampatspell/tiny-server/users/validation`, with `maxEmailLength` and `passwordLength`: `@ampatspell/tiny-server/password-length` is gone. `EmailSchema`, from `@ampatspell/tiny/utils/schema`, is the email's for a remote function, as `PasswordSchema` is the password's: an app's `users.remote.ts`, from `tiny generate users`, can use it for `email` in `createUser` and `saveUser`.
+
 ## 0.42.0
 
 ### Minor Changes

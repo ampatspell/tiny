@@ -1,5 +1,33 @@
 # @ampatspell/tiny-cli
 
+## 0.43.0
+
+### Minor Changes
+
+- 7289c2c: The message from `tiny generate message` has a text color, chosen in its editor, black to start with.
+
+  An app that has the message already keeps its `create_message` migration, also with `--overwrite`, which replaces the rest. Add the column first: `tiny generate migration add message text color`, with `db.schema.alterTable('message').addColumn('text_color', 'text', (column) => column.notNull().defaultTo('#000000')).execute()` in its `up`.
+
+- bc7daf2: Tiny no longer warns of remote functions anyone can call, or of pages whose queries reject some who may see them, and `tiny check` no longer fails on that: it got ordinary code wrong too often. A remote function still has to assert who calls it, with `await assertRole('admin')`, and nothing checks that it does.
+
+  `@public` and `@guarded` in the comments above them no longer mean anything, and can be taken out.
+
+- 057a46c: What a user's email and new password can be is the same wherever they're set: the forms, `signUp`, `tiny user`, and `addUser` and `updateUser`. Users there already stay as they are.
+
+  - A new password can't start or end with whitespace. Changing a user's password, calling `signUp` directly, and `addUser` and `updateUser` took one.
+  - An email has to look like one, 254 characters at most: `addUser` and `updateUser` took any text. The forms and `signUp` now take addresses they turned down, such as `o'neil@example.com` or `jānis@example.com`, which `tiny user` could add but the sign-in form refused.
+
+  The checks are `validateEmail` and `validatePassword`, from `@ampatspell/tiny-server/users/validation`, with `maxEmailLength` and `passwordLength`: `@ampatspell/tiny-server/password-length` is gone. `EmailSchema`, from `@ampatspell/tiny/utils/schema`, is the email's for a remote function, as `PasswordSchema` is the password's: an app's `users.remote.ts`, from `tiny generate users`, can use it for `email` in `createUser` and `saveUser`.
+
+- fe8cc9c: The users resource from `tiny generate users` empties a user's "New password" once it's saved: it kept it, with Save still shown. An app that has the resource already can add `this.fields.record.password.rollback();` after `await saveUser(…)` in `src/tiny/resources/users/users.svelte.ts`.
+
+### Patch Changes
+
+- Updated dependencies [c4ebcb2]
+- Updated dependencies [cc722ce]
+- Updated dependencies [057a46c]
+  - @ampatspell/tiny-server@0.43.0
+
 ## 0.42.0
 
 ### Minor Changes
