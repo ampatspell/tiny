@@ -9,6 +9,7 @@
 
   let {
     id = uid,
+    label,
     isDisabled,
     isBusy,
     type = 'text',
@@ -24,6 +25,8 @@
   }: {
     // For a `<label for>` elsewhere to name it, such as a field's
     id?: string;
+    // Its name for screen readers, where no `<label>` gives it one
+    label?: string;
     isDisabled?: boolean;
     isBusy?: boolean;
     type?: InputType;
@@ -95,6 +98,7 @@
     {rows}
     {placeholder}
     {disabled}
+    aria-label={label}
     {value}
     {oninput}
     {onkeyup}
@@ -109,6 +113,7 @@
     class:busy={isBusy}
     {placeholder}
     {disabled}
+    aria-label={label}
     {value}
     {autocomplete}
     autocorrect="off"
