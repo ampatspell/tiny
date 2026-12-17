@@ -2,14 +2,10 @@
 
 What's still to do or decide, as of 2026-12-16. Remove each once it's done.
 
-## The admin-controls branch
-
-Not merged yet, on purpose.
-
 ## Releasing what's on main
 
-`main` has 16 commits that aren't pushed or released, with fixes to who may save the message (in the playground) and
-upload files (in the packages). In this order:
+`main` has commits that aren't pushed or released, with fixes to who may save the message (in the playground) and upload
+files (in the packages), and the limits and sessions of signing in (in both). In this order:
 
 1. Release the packages.
 2. Push `main`, which deploys the playground.
