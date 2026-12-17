@@ -142,6 +142,29 @@ export class MonthModel {
     return [moved, selected, today].find(isShown) ?? firstDay;
   });
 
+  /** The day a key moves to from the focusable one: by a day, a week or a month, or to either end of its week. */
+  readonly dateFor = (key: string) => {
+    const date = this.focusable;
+    switch (key) {
+      case 'ArrowLeft':
+        return date.subtract({ days: 1 });
+      case 'ArrowRight':
+        return date.add({ days: 1 });
+      case 'ArrowUp':
+        return date.subtract({ weeks: 1 });
+      case 'ArrowDown':
+        return date.add({ weeks: 1 });
+      case 'Home':
+        return date.subtract({ days: date.dayOfWeek - 1 });
+      case 'End':
+        return date.add({ days: 7 - date.dayOfWeek });
+      case 'PageUp':
+        return date.subtract({ months: 1 });
+      case 'PageDown':
+        return date.add({ months: 1 });
+    }
+  };
+
   /** Makes `date` the focusable day, and shows its month. */
   readonly moveTo = (date: Temporal.PlainDate) => {
     this.moved = date;

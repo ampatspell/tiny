@@ -924,6 +924,10 @@
       "types": "./dist/utils/equals.d.ts",
       "default": "./dist/utils/equals.js"
     },
+    "./utils/focus": {
+      "types": "./dist/utils/focus.d.ts",
+      "default": "./dist/utils/focus.js"
+    },
     "./utils/listeners": {
       "types": "./dist/utils/listeners.d.ts",
       "default": "./dist/utils/listeners.js"
