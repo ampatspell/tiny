@@ -92,8 +92,16 @@
     {@render content()}
   </button>
 {:else if props.type === 'link'}
-  <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-  <a {href} class={classes} aria-label={name} bind:this={element}>
+  <!-- Disabled, it has no `href`, so that the keyboard can't reach it, and needs the `role` to still be a link -->
+  <!-- eslint-disable svelte/no-navigation-without-resolve -->
+  <a
+    href={isDisabled ? undefined : href}
+    class={classes}
+    role={isDisabled ? 'link' : undefined}
+    aria-label={name}
+    aria-disabled={isDisabled ? 'true' : undefined}
+    bind:this={element}
+  >
     {@render content()}
   </a>
 {/if}
