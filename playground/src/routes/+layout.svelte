@@ -10,7 +10,7 @@
 <Fonts
   fonts={{
     families: {
-      Raleway: {},
+      Raleway: { wght: [400, 600, 700] },
     },
   }}
 />
