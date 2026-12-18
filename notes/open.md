@@ -15,12 +15,12 @@ markdown and dropdown bugs are fixed. The rest, most serious first:
 - **Failed saves, adds and deletes show nothing**: the error is only in the console. With the users template, adding an
   email that's taken leaves the "Add new" floater open, without a word. Nothing catches it in
   `backend/src/lib/resources/editor.svelte.ts` or `editor/button/`.
-- **A dropdown filled from a query** sometimes stayed empty, in up to a quarter of loads, with Svelte's `derived_inert`
-  warning: with `$derived(getAuthors().current ?? [])` in an editor, and in its `effect`. Holding the query in a class
-  field, `query = getAuthors()`, and deriving from its `current` always worked. It's SvelteKit, 3.5.0: reading a query's
-  `current` doesn't keep it, as awaiting it does, so if the browser collects garbage before the result arrives, the query
-  is torn down and what's derived from it stays `undefined`. To reproduce it, collect garbage in the browser's dev tools
-  while a slow query loads. Left: report it to SvelteKit, and an example in the README that holds the query.
+- **A dropdown filled from a query** stays empty if the browser collects garbage before the result arrives and nothing
+  holds the query, as with `$derived(getAuthors().current ?? [])`. The README says to hold it in a class field. It's
+  SvelteKit's bug, still in 3.5.3: https://github.com/sveltejs/kit/issues/17653, fixed by the open
+  https://github.com/sveltejs/kit/pull/17654, which was tried and works here too. Left: put `repro` from
+  `notes/sveltekit-query-current` in a repository of its own and post `report.md` there, with its link, as a comment on
+  the issue. Once a release has the fix, drop the README's advice and that folder.
 - **`validate.ts` from bootstrap** gives editors only `message`, so one who signs in at `/_admin` itself may be denied:
   read from the source, not tried.
 

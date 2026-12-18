@@ -289,6 +289,23 @@ readonly fields = this.define(({ string }) => ({
 }));
 ```
 
+A query that an editor, or any other class, reads the `current` of has to be held in a field of its own, such as one
+that fills a dropdown:
+
+```ts
+export class PostEdit extends ResourceEditor<Post> {
+  private readonly query = getAuthors();
+  private readonly authors = $derived(this.query.current ?? []);
+
+  readonly fields = this.define(({ dropdown }) => ({
+    authorId: dropdown('authorId', { items: getter(() => this.authors), identifier: 'id' }),
+  }));
+}
+```
+
+With `$derived(getAuthors().current ?? [])` nothing holds it: if the browser collects garbage before the result arrives,
+SvelteKit drops the query, and the dropdown stays empty. One that's awaited, as in a component, is kept.
+
 Every field takes `label` (its key, as a sentence, without one) and `description`, shown with it. All but `array` also
 take:
 
