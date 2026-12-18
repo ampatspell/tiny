@@ -1,5 +1,20 @@
 # @ampatspell/tiny
 
+## 0.47.0
+
+### Minor Changes
+
+- cbf343b: Add a `boolean` field, a checkbox, for an editor's fields: `isPublic: boolean('isPublic')`. Its column is an `integer`, which the app's remote functions convert, as the README's Booleans shows.
+- f69bb1e: Add `checkbox.svelte`, a checkbox that looks like the inputs and buttons, with a partially checked state, and the `tabler--check` and `tabler--minus` icons.
+- e246b18: Add `files.asImages`, which makes images of rows with files, each with the thumbnails it's available in: such as for the gallery of `@ampatspell/tiny-embla`.
+
+### Patch Changes
+
+- Updated dependencies [00b02a7]
+  - @ampatspell/tiny-cli@0.47.0
+  - @ampatspell/tiny-server@0.47.0
+  - @ampatspell/tiny-vite@0.47.0
+
 ## 0.46.0
 
 ### Minor Changes
