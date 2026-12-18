@@ -1,7 +1,7 @@
 import { isHttpError } from '@sveltejs/kit';
 import { report } from '#lib/_report.js';
 import { getter, options, type OptionsInput } from '#lib/utils/options.svelte.js';
-import { FieldsError, messageFor, type RejectedField, type ToRejections } from './errors.ts';
+import { FieldsError, messageFor, type RejectedField, type WithErrorsOptions } from './errors.ts';
 import type { Factory } from './factory.svelte.ts';
 import { FieldDefinition } from './field-definition.svelte.ts';
 import { Field } from './field.svelte.ts';
@@ -191,24 +191,24 @@ export class Fields<
   };
 
   /**
-   * Runs `cb`, and turns what it throws into what it says of the fields, for the `attempt` around it to show. It still
-   * rejects, so what comes after it doesn't run. An error that `toRejections` returns nothing for stays as it is:
+   * Calls `run`, and turns what it throws into what `onError` says of the fields, for the `attempt` around it to show.
+   * It still rejects, so what comes after it doesn't run. What `onError` returns nothing for stays as it is:
    *
-   *   await fields.withErrors(
-   *     () => saveUser({ id, email }),
-   *     (error) => {
+   *   await fields.withErrors({
+   *     run: () => saveUser({ id, email }),
+   *     onError: (error) => {
    *       if (isErrorCode(error, ErrorCode.emailTaken)) {
    *         return { field: 'email' };
    *       }
    *     },
-   *   );
+   *   });
    */
   // A method: as a property, fields with other keys wouldn't be assignable to `Fields`
-  async withErrors<T>(cb: () => Promise<T>, toRejections: ToRejections<keyof this['record'] & string>) {
+  async withErrors<T>(opts: WithErrorsOptions<T, keyof this['record'] & string>) {
     try {
-      return await cb();
+      return await opts.run();
     } catch (error) {
-      const rejections = [toRejections(error) ?? []].flat();
+      const rejections = [opts.onError(error) ?? []].flat();
       if (rejections.length) {
         throw new FieldsError(rejections, error);
       }

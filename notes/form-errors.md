@@ -45,18 +45,18 @@ Each save says so, as only it knows what it called and which fields it sent:
 ```ts
 protected readonly save = async (id: string) => {
   const { email } = this.fields.serialized.all;
-  await this.withErrors(
-    () => saveUser({ id, email }),
-    (error) => {
+  await this.withErrors({
+    run: () => saveUser({ id, email }),
+    onError: (error) => {
       if (isErrorCode(error, ErrorCode.emailTaken)) {
         return { field: 'email' };
       }
     },
-  );
+  });
 };
 ```
 
-- The second argument turns whatever was thrown into a `{ field }`, an `{ item }` for an array's item, a `{ message }`
+- `onError` turns whatever was thrown into a `{ field }`, an `{ item }` for an array's item, a `{ message }`
   for the form, or a list of them. `undefined` leaves the error as it is.
 - `message` is optional with a `field` or an `item`: left out, it's the error's `reason`, else its `message`, or
   "Something went wrong" for one that isn't an `error()`.
@@ -95,12 +95,12 @@ in the list as it was sent.
 **The client** finds the row with a new `itemForChange(index)` on the array field, as `itemForField(field)` does:
 
 ```ts
-(error) => {
+onError: (error) => {
   if (isErrorCode(error, 'link-title-taken')) {
     const item = this.fields.record.links.itemForChange(error.body.index);
     return { field: item?.record.title };
   }
-};
+},
 ```
 
 - `itemForChange` is `undefined` without an index, or with one that has no change. An error whose `field` or `item` is
@@ -183,12 +183,12 @@ How long they last:
    and `Field`. Any `code` in `App.Error`, and `reason` and `index`.
 2. Done. `ResourceEditor`: `attempt` in `saving` and `destroy`, and its own `withErrors`. The form's error on the page
    and in the floater; `delete.svelte`.
-3. `withErrors` in `/_admin/email-taken`, then in the users template's editor and the playground's.
+3. Done. `withErrors` in `/_admin/email-taken`, then in the users template's editor and the playground's.
 4. Arrays: `index` from `handleArrayChanges`, `itemForChange`, `item.rejection`, and the array's and the selected
    photo's in the files grid. The playground needs something to try it on, such as a gallery that turns down two photos
    of the same name.
 5. Sign-in and sign-up use `attempt` in place of their own `error` and `refusalOf`.
-6. The README, `agents.md` and a changeset, with each step. Steps 1 and 2 have theirs.
+6. The README, `agents.md` and a changeset, with each step. Steps 1 to 3 have theirs.
 
 ## Not in this
 

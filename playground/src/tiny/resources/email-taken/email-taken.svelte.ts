@@ -1,5 +1,6 @@
 import { ResourceEditor } from '@ampatspell/tiny/resources/editor.svelte';
 import { requiredEmail } from '@ampatspell/tiny/fields/models/validator.svelte';
+import { ErrorCode, isErrorCode } from '@ampatspell/tiny/errors';
 import Page from './page.svelte';
 import { getEmailTaken, saveEmailTaken } from './email-taken.remote';
 
@@ -22,11 +23,14 @@ export class EmailTakenEdit extends ResourceEditor<EmailTaken> {
 
   protected readonly save = async () => {
     const { email } = this.fields.serialized.all;
-    try {
-      await saveEmailTaken({ email });
-    } catch (err) {
-      console.log(err);
-    }
+    await this.withErrors({
+      run: () => saveEmailTaken({ email }),
+      onError: (error) => {
+        if (isErrorCode(error, ErrorCode.emailTaken)) {
+          return { field: 'email' };
+        }
+      },
+    });
   };
 
   protected readonly destroy = undefined;

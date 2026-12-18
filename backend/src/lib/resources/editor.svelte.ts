@@ -4,7 +4,7 @@ import type { ResourceData, ResourceEditorData, ResourceEditorOptions } from './
 import type { ResolvedPathname } from '$app/types';
 import type { Action } from '#lib/utils/action.svelte.js';
 import { withDataFields } from '#lib/fields/index.svelte.js';
-import type { ToRejections } from '#lib/fields/models/errors.js';
+import type { WithErrorsOptions } from '#lib/fields/models/errors.js';
 import type { Factory, FactoryCallback } from '#lib/fields/models/factory.svelte.js';
 import type { Fields } from '#lib/fields/models/fields.svelte.js';
 import type { Data } from '#lib/fields/models/types.svelte.js';
@@ -170,31 +170,28 @@ export abstract class ResourceEditor<
   protected abstract readonly destroy: ((id: string) => Promise<void>) | undefined;
 
   /**
-   * Runs `cb`, typically the app's own remote `command`, and says which field an error it throws is about, by its key
-   * or itself, such as `item.record.title` for one in an array's item. It shows beside that field, with the error's own
-   * `reason` or `message` unless it's given another. Any other error, and one that it returns nothing for, shows above
-   * the fields:
+   * Calls `run`, typically with the app's own remote `command`. `onError` returns which field what it threw is about, by
+   * its key or itself, such as `item.record.title` for one in an array's item. It shows beside that field, with the
+   * error's own `reason` or `message` unless it's given another. One that `onError` returns nothing for shows above the
+   * fields:
    *
    *   protected readonly save = async (id: string) => {
    *     const { email } = this.fields.serialized.all;
-   *     await this.withErrors(
-   *       () => saveUser({ id, email }),
-   *       (error) => {
+   *     await this.withErrors({
+   *       run: () => saveUser({ id, email }),
+   *       onError: (error) => {
    *         if (isErrorCode(error, ErrorCode.emailTaken)) {
    *           return { field: 'email' };
    *         }
    *       },
-   *     );
+   *     });
    *   };
    *
    * It still throws, so what comes after it in `create` or `save` doesn't run.
    */
   // A method: as a property, an editor with other fields wouldn't be assignable to `ResourceEditor`
-  protected async withErrors<T>(
-    cb: () => Promise<T>,
-    toRejections: ToRejections<keyof this['fields']['record'] & string>,
-  ) {
-    return await this.fields.withErrors(cb, toRejections);
+  protected async withErrors<T>(opts: WithErrorsOptions<T, keyof this['fields']['record'] & string>) {
+    return await this.fields.withErrors(opts);
   }
 
   /**

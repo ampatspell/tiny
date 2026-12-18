@@ -2,6 +2,7 @@ import { ResourceEditor } from '@ampatspell/tiny/resources/editor.svelte';
 import { ResourceList } from '@ampatspell/tiny/resources/list.svelte';
 import type { ResourceDefaults, ResourceEditorData } from '@ampatspell/tiny/resources/define';
 import { optionalPassword, requiredEmail, requiredPassword } from '@ampatspell/tiny/fields/models/validator.svelte';
+import { ErrorCode, isErrorCode } from '@ampatspell/tiny/errors';
 import Page from './page.svelte';
 import { useEvent } from '@ampatspell/tiny/events/events.svelte';
 import { createUser, deleteUser, getUserList, saveUser, type User } from './users.remote';
@@ -80,9 +81,21 @@ export class UserEdit extends ResourceEditor<User, UserValues> {
     };
   });
 
+  /** Calls `run`, showing that the email is already used beside its field. */
+  private readonly withEmailTaken = <T>(run: () => Promise<T>) => {
+    return this.withErrors({
+      run,
+      onError: (error) => {
+        if (isErrorCode(error, ErrorCode.emailTaken)) {
+          return { field: 'email' };
+        }
+      },
+    });
+  };
+
   protected readonly create = async () => {
     const { email, fullName, password, role } = this.fields.serialized.all;
-    return await createUser({ email, fullName, password, role });
+    return await this.withEmailTaken(() => createUser({ email, fullName, password, role }));
   };
 
   protected readonly save = async (id: string) => {
@@ -90,7 +103,7 @@ export class UserEdit extends ResourceEditor<User, UserValues> {
     if (dirty) {
       const { email, fullName, password, role } = dirty;
       // A cleared password keeps the current one
-      await saveUser({ id, email, fullName, password: password || undefined, role });
+      await this.withEmailTaken(() => saveUser({ id, email, fullName, password: password || undefined, role }));
       // Never loaded, so the saved data doesn't reset it
       this.fields.record.password.rollback();
     }

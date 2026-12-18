@@ -38,6 +38,14 @@ export type Rejection<K extends string = string> =
 /** Turns what was thrown into what it says of the form and its fields; `undefined` to leave it as it is. */
 export type ToRejections<K extends string = string> = (error: unknown) => Rejection<K> | Rejection<K>[] | undefined;
 
+/** What `withErrors` runs, and what it makes of an error. */
+export type WithErrorsOptions<T, K extends string = string> = {
+  /** Runs what may throw, such as a remote `command`. */
+  run: () => Promise<T>;
+  /** Returns which field what it threw is about; nothing, to leave it as it is. */
+  onError: ToRejections<K>;
+};
+
 /** An error turned into what it says of the form and its fields, by `withErrors`, for `attempt` to show. */
 export class FieldsError extends Error {
   /** What it says of the form and its fields. */

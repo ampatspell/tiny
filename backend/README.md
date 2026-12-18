@@ -382,22 +382,22 @@ error(409, 'Not deleted', { reason: 'A post with comments has to stay.' });
 Any other error, such as being offline or a bug, shows as "Something went wrong". One thrown in the browser also goes to
 [`onError`](#errors-module), as the server's own do.
 
-To show one beside the field it's about, `save` or `create` calls the remote function in `this.withErrors()`, and says
-which field that is, by its key. Nothing returned leaves the error above the fields:
+To show one beside the field it's about, `save` or `create` calls the remote function in `this.withErrors()`, whose
+`onError` returns which field that is, by its key. Returning nothing leaves the error above the fields:
 
 ```ts
 import { ErrorCode, isErrorCode } from '@ampatspell/tiny/errors';
 
 protected readonly save = async (id: string) => {
   const { email } = this.fields.serialized.all;
-  await this.withErrors(
-    () => saveUser({ id, email }),
-    (error) => {
+  await this.withErrors({
+    run: () => saveUser({ id, email }),
+    onError: (error) => {
       if (isErrorCode(error, ErrorCode.emailTaken)) {
         return { field: 'email' };
       }
     },
-  );
+  });
 };
 ```
 
