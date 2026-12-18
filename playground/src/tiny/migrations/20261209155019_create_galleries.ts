@@ -8,6 +8,15 @@ export const up = async (db: Kysely<unknown>) => {
     .addColumn('permalink', 'text', (column) => column.notNull())
     .execute();
 
+  // A blank one is none, which any number of galleries may have
+  await db.schema
+    .createIndex('galleries_permalink_unique')
+    .on('galleries')
+    .column('permalink')
+    .unique()
+    .where('permalink', '<>', '')
+    .execute();
+
   await db.schema
     .createTable('gallery_files')
     .addColumn('id', 'text', (column) => column.primaryKey().notNull())

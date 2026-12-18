@@ -51,6 +51,12 @@ export type GenerateTypesOptions = {
   extends?: string;
 };
 
+/** Whether `error` is a unique constraint or index failing, such as when inserting a duplicate. */
+export const isUniqueViolation = (error: unknown) => {
+  // better-sqlite3's `SqliteError`
+  return (error as { code?: unknown } | undefined)?.code === 'SQLITE_CONSTRAINT_UNIQUE';
+};
+
 /** Opens the database service, without migrating: see `openDatabase()`. */
 export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {}) => {
   if (options.directory) {
@@ -275,11 +281,6 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
     }
   };
 
-  const isUniqueViolation = (error: unknown) => {
-    // better-sqlite3's `SqliteError`
-    return (error as { code?: unknown } | undefined)?.code === 'SQLITE_CONSTRAINT_UNIQUE';
-  };
-
   const close = async () => {
     // Refreshes query planner statistics where they have gone stale; cheap
     await quietly(() => sql`PRAGMA optimize`.execute(db));
@@ -348,9 +349,6 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
      * it's quick, but damage further in passes. Never logged by `logging`.
      */
     check,
-
-    /** Whether `error` is a unique constraint failing (e.g. inserting a duplicate). */
-    isUniqueViolation,
 
     /** Closes the database. */
     close,

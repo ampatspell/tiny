@@ -4,7 +4,7 @@ import type { ResourceData, ResourceEditorData, ResourceEditorOptions } from './
 import type { ResolvedPathname } from '$app/types';
 import type { Action } from '#lib/utils/action.svelte.js';
 import { withDataFields } from '#lib/fields/index.svelte.js';
-import type { WithErrorsOptions } from '#lib/fields/models/errors.js';
+import type { ToRejections } from '#lib/fields/models/errors.js';
 import type { Factory, FactoryCallback } from '#lib/fields/models/factory.svelte.js';
 import type { Fields } from '#lib/fields/models/fields.svelte.js';
 import type { Data } from '#lib/fields/models/types.svelte.js';
@@ -170,6 +170,35 @@ export abstract class ResourceEditor<
   protected abstract readonly destroy: ((id: string) => Promise<void>) | undefined;
 
   /**
+   * Says which field an error that `create` and `save` are known to fail with is about, for `withKnownErrors`. Returns
+   * the field, not its key, which wouldn't be checked here. Nothing, for any other error, shows it in the page's header,
+   * or in "Add new", above the fields:
+   *
+   *   protected readonly knownErrors = (error: unknown) => {
+   *     if (isErrorCode(error, ErrorCode.emailTaken)) {
+   *       return { field: this.fields.record.email };
+   *     }
+   *   };
+   */
+  // `never`: no keys. What a subclass's function returns isn't typed by this, so a key in it is any `string`
+  declare protected readonly knownErrors?: ToRejections<never>;
+
+  /**
+   * Calls `run`, typically with the app's own remote `command`, showing what `knownErrors` knows beside its field:
+   *
+   *   protected readonly create = async () => {
+   *     return await this.withKnownErrors(() => createUser(this.fields.serialized.all));
+   *   };
+   *
+   * It still throws, so what comes after it in `create` or `save` doesn't run.
+   */
+  protected async withKnownErrors<T>(run: () => Promise<T>) {
+    return await this.fields.withErrors(run, (error) => this.knownErrors?.(error));
+  }
+
+  /**
+   * `withKnownErrors` for one call with errors of its own, given as `onError` instead of `knownErrors`.
+   *
    * Calls `run`, typically with the app's own remote `command`. `onError` returns which field what it threw is about, by
    * its key or itself, such as `item.record.title` for one in an array's item. It shows beside that field, with the
    * error's own `reason` or `message` unless it's given another. One that `onError` returns nothing for shows in the
@@ -177,14 +206,14 @@ export abstract class ResourceEditor<
    *
    *   protected readonly save = async (id: string) => {
    *     const { email } = this.fields.serialized.all;
-   *     await this.withErrors({
-   *       run: () => saveUser({ id, email }),
-   *       onError: (error) => {
+   *     await this.withErrors(
+   *       () => saveUser({ id, email }),
+   *       (error) => {
    *         if (isErrorCode(error, ErrorCode.emailTaken)) {
    *           return { field: 'email' };
    *         }
    *       },
-   *     });
+   *     );
    *   };
    *
    * It still throws, so what comes after it in `create` or `save` doesn't run.
@@ -194,9 +223,10 @@ export abstract class ResourceEditor<
   // that depends on `this`
   protected async withErrors<T, F extends Fields<Any, Any>>(
     this: { fields: F },
-    opts: WithErrorsOptions<T, keyof F['record'] & string>,
+    run: () => Promise<T>,
+    onError: ToRejections<keyof F['record'] & string>,
   ) {
-    return await this.fields.withErrors(opts);
+    return await this.fields.withErrors(run, onError);
   }
 
   /**

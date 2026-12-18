@@ -36,6 +36,9 @@ import type {} from '../index';
 /** A new random id, as the server's own (`GZzHgqNYEZMNPaZq8xi1`): for an item an editor's `create` adds. */
 export { createId } from '@ampatspell/tiny-server';
 
+/** Whether an error is a unique constraint or index failing, such as when inserting a permalink that's already used. */
+export { isUniqueViolation } from '@ampatspell/tiny-server';
+
 /** What adding or changing a user rejects with when its email is used. */
 export { EmailTakenError } from '@ampatspell/tiny-server';
 

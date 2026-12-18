@@ -382,27 +382,55 @@ error(409, 'Not deleted', { reason: 'A post with comments has to stay.' });
 Any other error, such as being offline or a bug, shows as "Something went wrong". One thrown in the browser also goes to
 [`onError`](#errors-module), as the server's own do.
 
-To show one beside the field it's about, `save` or `create` calls the remote function in `this.withErrors()`, whose
-`onError` returns which field that is, by its key. Returning nothing leaves the error where it was:
+To show one beside the field it's about, `knownErrors` returns which field that is, and `create` and `save` call the
+remote function in `this.withKnownErrors()`. Returning nothing leaves the error where it was:
 
 ```ts
 import { ErrorCode, isErrorCode } from '@ampatspell/tiny/errors';
 
+protected readonly knownErrors = (error: unknown) => {
+  if (isErrorCode(error, ErrorCode.emailTaken)) {
+    return { field: this.fields.record.email };
+  }
+};
+
 protected readonly save = async (id: string) => {
   const { email } = this.fields.serialized.all;
-  await this.withErrors({
-    run: () => saveUser({ id, email }),
-    onError: (error) => {
-      if (isErrorCode(error, ErrorCode.emailTaken)) {
-        return { field: 'email' };
-      }
-    },
-  });
+  await this.withKnownErrors(() => saveUser({ id, email }));
 };
 ```
 
-It shows the error's own text, unless it's given another: `{ field: 'email', message: 'Try another' }`. `withErrors()`
-still throws, so what comes after it doesn't run. The error goes once the field's value changes, or the next save is done.
+It shows the error's own text, unless it's given a `message` too. `withKnownErrors()` still throws, so what comes after
+it doesn't run. The error goes once the field's value changes, or the next save is done. A call with errors of its own
+gives them to `this.withErrors()` instead, where a field can be its key:
+
+```ts
+await this.withErrors(
+  () => saveUser({ id, email }),
+  (error) => {
+    if (isErrorCode(error, ErrorCode.emailTaken)) {
+      return { field: 'email', message: 'Try another' };
+    }
+  },
+);
+```
+
+A `code` can be one of the app's own. For a value that has to be unique, give its column a unique index in the
+migration, and turn what the database throws into an error the editor knows, with `isUniqueViolation()` from
+`@ampatspell/tiny/server`:
+
+```ts
+try {
+  await getDatabase().insertInto('posts').values(values).execute();
+} catch (err) {
+  if (isUniqueViolation(err)) {
+    error(409, 'Permalink is already used', { code: 'permalink-taken' });
+  }
+  throw err;
+}
+```
+
+[galleries](https://github.com/ampatspell/tiny/tree/main/cli/templates/galleries) do so with their permalink.
 
 #### Validators
 

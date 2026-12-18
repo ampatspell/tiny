@@ -19,18 +19,17 @@ export class EmailTakenEdit extends ResourceEditor<EmailTaken> {
     }),
   }));
 
+  protected readonly knownErrors = (error: unknown) => {
+    if (isErrorCode(error, ErrorCode.emailTaken)) {
+      return { field: this.fields.record.email };
+    }
+  };
+
   protected readonly create = undefined;
 
   protected readonly save = async () => {
     const { email } = this.fields.serialized.all;
-    await this.withErrors({
-      run: () => saveEmailTaken({ email }),
-      onError: (error) => {
-        if (isErrorCode(error, ErrorCode.emailTaken)) {
-          return { field: 'email' };
-        }
-      },
-    });
+    await this.withKnownErrors(() => saveEmailTaken({ email }));
   };
 
   protected readonly destroy = undefined;

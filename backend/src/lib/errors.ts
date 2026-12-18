@@ -31,13 +31,16 @@ export const ErrorCode = {
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
 
+/** An error's `code`: one of tiny's, or any of the app's own, such as `permalink-taken`. */
+export type AnyErrorCode = ErrorCode | (string & {});
+
 declare global {
   // SvelteKit's way of typing an error's body: `error(status, message, { code })`, `page.error`
   // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace App {
     interface Error {
       /** What kind of error it is, if it was rejected with on purpose: unexpected ones have none. */
-      code?: ErrorCode;
+      code?: AnyErrorCode;
       /** The text a form shows whoever edits, when it should say more than `message`. */
       reason?: string;
     }
@@ -45,11 +48,11 @@ declare global {
 }
 
 /** Whether `body`, an error's (e.g. `page.error`), has `code`. */
-export const hasErrorCode = (body: App.Error | null | undefined, code: ErrorCode) => {
+export const hasErrorCode = (body: App.Error | null | undefined, code: AnyErrorCode) => {
   return body?.code === code;
 };
 
 /** Whether `error`, e.g. a rejected remote function's, is an `HttpError` with `code`. */
-export const isErrorCode = (error: unknown, code: ErrorCode): error is HttpError => {
+export const isErrorCode = (error: unknown, code: AnyErrorCode): error is HttpError => {
   return isHttpError(error) && hasErrorCode(error.body, code);
 };

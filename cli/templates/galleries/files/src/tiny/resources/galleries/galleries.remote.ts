@@ -2,7 +2,15 @@ import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
 import { hasKeys } from '@ampatspell/tiny/utils/object';
-import { arrayChanges, assertRole, createId, getDatabase, getFiles, handleArrayChanges } from '@ampatspell/tiny/server';
+import {
+  arrayChanges,
+  assertRole,
+  createId,
+  getDatabase,
+  getFiles,
+  handleArrayChanges,
+  isUniqueViolation,
+} from '@ampatspell/tiny/server';
 import { ErrorCode } from '@ampatspell/tiny/errors';
 
 export const getGalleriesList = query(async () => {
@@ -39,6 +47,18 @@ export const getGalleryByPermalink = query(v.string(), async (permalink) => {
   return await getGalleryBy('permalink', permalink);
 });
 
+/** Calls `run`, turning a permalink that another gallery has into a 409. */
+const withPermalinkTaken = async <T>(run: () => Promise<T>) => {
+  try {
+    return await run();
+  } catch (err) {
+    if (isUniqueViolation(err)) {
+      error(409, 'Permalink is already used', { code: 'permalink-taken' });
+    }
+    throw err;
+  }
+};
+
 export const createGallery = command(
   v.object({
     name: v.string(),
@@ -47,10 +67,12 @@ export const createGallery = command(
   async (values) => {
     await assertRole('admin');
     const id = createId();
-    await getDatabase()
-      .insertInto('galleries')
-      .values({ ...values, id })
-      .execute();
+    await withPermalinkTaken(() => {
+      return getDatabase()
+        .insertInto('galleries')
+        .values({ ...values, id })
+        .execute();
+    });
     void getGalleriesList().refresh();
     return id;
   },
@@ -78,7 +100,9 @@ export const saveGallery = command(
       .transaction()
       .execute(async (db) => {
         if (hasKeys(changes)) {
-          await db.updateTable('galleries').set(changes).where('id', '=', id).execute();
+          await withPermalinkTaken(() => {
+            return db.updateTable('galleries').set(changes).where('id', '=', id).execute();
+          });
         }
         await handleArrayChanges(files, {
           added: async (file) => {

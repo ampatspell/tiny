@@ -30,6 +30,7 @@ export {
   createDatabase,
   databaseFile,
   generateServerTypes,
+  isUniqueViolation,
   openDatabase,
   rollbackDatabase,
   serverTables,

@@ -23,8 +23,8 @@ error(409, 'Email is already used', { code: ErrorCode.emailTaken });
 It doesn't name fields (decided 2026-12-18): it doesn't know the form's, and they won't always match its arguments, as
 a `cover` saved as `coverId`.
 
-Apps need codes of their own then, such as for a permalink that's taken, but `code` in `App.Error` only takes tiny's.
-It becomes `ErrorCode | (string & {})`: any string, with tiny's still suggested.
+Apps need codes of their own then, such as for a gallery's permalink that's taken: `code` in `App.Error` is
+`ErrorCode | (string & {})`, any string, with tiny's still suggested.
 
 A new optional `reason` in `App.Error` is the text to show whoever is editing, when it should say more than `message`
 (decided 2026-12-18). The form shows `reason`, else `message`:
@@ -40,24 +40,42 @@ Beside a field's label there's little room: a long one is cut off, with all of i
 
 ## Which field it's about
 
-Each save says so, as only it knows what it called and which fields it sent:
+The editor says so in `knownErrors`, once for `create` and `save`, which call the remote function in `withKnownErrors`:
+
+```ts
+protected readonly knownErrors = (error: unknown) => {
+  if (isErrorCode(error, ErrorCode.emailTaken)) {
+    return { field: this.fields.record.email };
+  }
+};
+
+protected readonly save = async (id: string) => {
+  const { email } = this.fields.serialized.all;
+  await this.withKnownErrors(() => saveUser({ id, email }));
+};
+```
+
+It returns the `Field`, not its key: TypeScript doesn't type a subclass's property by its base class, so a key there is
+any `string`, and a wrong one would compile.
+
+A call with errors of its own gives them to `withErrors`, which `withKnownErrors` calls too:
 
 ```ts
 protected readonly save = async (id: string) => {
   const { email } = this.fields.serialized.all;
-  await this.withErrors({
-    run: () => saveUser({ id, email }),
-    onError: (error) => {
+  await this.withErrors(
+    () => saveUser({ id, email }),
+    (error) => {
       if (isErrorCode(error, ErrorCode.emailTaken)) {
         return { field: 'email' };
       }
     },
-  });
+  );
 };
 ```
 
-- `onError` turns whatever was thrown into a `{ field }`, an `{ item }` for an array's item, a `{ message }`
-  for the form, or a list of them. `undefined` leaves the error as it is.
+- The second function, `onError`, turns whatever was thrown into a `{ field }`, an `{ item }` for an array's item, a
+  `{ message }` for the form, or a list of them. `undefined` leaves the error as it is.
 - `message` is optional with a `field` or an `item`: left out, it's the error's `reason`, else its `message`, or
   "Something went wrong" for one that isn't an `error()`.
 - `field` is a key of `define`'s, or a `Field`, for one in an array's item: `item.record.title`. A wrong key doesn't
@@ -66,7 +84,6 @@ protected readonly save = async (id: string) => {
 - `withErrors` only translates: it rejects with a `FieldsError` that holds them, or with the error it got. So the rest
   of `save` doesn't run, and `create` still returns a `string`. If it caught the error instead, the users editor would
   go on to clear the typed password, and the other tabs would be told of a save that failed.
-- `create` and `save` often need the same translation: a `const` beside the class, given to both.
 - A `save` with nothing to translate doesn't need it.
 
 ## Arrays
@@ -96,12 +113,12 @@ in the list as it was sent.
 **The client** finds the row with a new `itemForChange(index)` on the array field, as `itemForField(field)` does:
 
 ```ts
-onError: (error) => {
+(error) => {
   if (isErrorCode(error, 'link-title-taken')) {
     const item = this.fields.record.links.itemForChange(error.body.index);
     return { field: item?.record.title };
   }
-},
+};
 ```
 
 - `itemForChange` is `undefined` without an index, or with one that has no change. An error whose `field` or `item` is
@@ -185,7 +202,7 @@ How long they last:
 
 ## Steps
 
-1. Done but for `code` and `index`. The fields: `attempt`, `withErrors`, `FieldsError`, and `rejection` on both `Fields`
+1. Done but for `index`. The fields: `attempt`, `withErrors`, `FieldsError`, and `rejection` on both `Fields`
    and `Field`. Any `code` in `App.Error`, and `reason` and `index`.
 2. Done. `ResourceEditor`: `attempt` in `saving` and `destroy`, and its own `withErrors`. The form's error on the page
    and in the floater; `delete.svelte`.
@@ -205,6 +222,4 @@ How long they last:
 
 ## To decide
 
-- Whether each save calls `withErrors`, as here, or an editor has one translation for all of them. Steps 1 to 3 on
-  `/_admin/email-taken` and the users editor should tell.
 - `rejection` is the name for now.

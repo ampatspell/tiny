@@ -1,5 +1,5 @@
 import { sql, type Kysely, type Selectable, type Updateable } from 'kysely';
-import { currentTimestamp, type DatabaseService } from '../database/index.js';
+import { currentTimestamp, isUniqueViolation, type DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
 import { createReport, type OnError } from '../errors.js';
 import { createId } from '../id.js';
@@ -152,7 +152,7 @@ export const createUsers = <T extends DB, R extends string = string>(
     try {
       return await run();
     } catch (error) {
-      if (database.isUniqueViolation(error)) {
+      if (isUniqueViolation(error)) {
         throw new EmailTakenError(email);
       }
       throw error;

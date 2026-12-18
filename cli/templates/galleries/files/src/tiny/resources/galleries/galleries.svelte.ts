@@ -1,6 +1,7 @@
 import { ResourceEditor } from '@ampatspell/tiny/resources/editor.svelte';
 import { ResourceList } from '@ampatspell/tiny/resources/list.svelte';
 import type { ResourceDefaults, ResourceEditorData } from '@ampatspell/tiny/resources/define';
+import { isErrorCode } from '@ampatspell/tiny/errors';
 import { files } from '@ampatspell/tiny/files.svelte';
 import { getter } from '@ampatspell/tiny/utils/options.svelte';
 import Page from './page.svelte';
@@ -86,19 +87,22 @@ export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
     field: getter(() => this.fields.record.files),
   });
 
+  protected readonly knownErrors = (error: unknown) => {
+    if (isErrorCode(error, 'permalink-taken')) {
+      return { field: this.fields.record.permalink };
+    }
+  };
+
   protected readonly create = async () => {
-    return await createGallery(this.fields.serialized.all);
+    return await this.withKnownErrors(() => createGallery(this.fields.serialized.all));
   };
 
   protected readonly save = async (id: string) => {
     const dirty = this.fields.serialized.dirty;
     if (dirty) {
       const { files, ...rest } = dirty;
-      await saveGallery({
-        ...rest,
-        files: await this.layout.uploadFiles(files),
-        id,
-      });
+      const uploaded = await this.layout.uploadFiles(files);
+      await this.withKnownErrors(() => saveGallery({ ...rest, files: uploaded, id }));
     }
   };
 

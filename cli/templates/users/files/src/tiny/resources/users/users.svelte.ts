@@ -81,21 +81,15 @@ export class UserEdit extends ResourceEditor<User, UserValues> {
     };
   });
 
-  /** Calls `run`, showing that the email is already used beside its field. */
-  private readonly withEmailTaken = <T>(run: () => Promise<T>) => {
-    return this.withErrors({
-      run,
-      onError: (error) => {
-        if (isErrorCode(error, ErrorCode.emailTaken)) {
-          return { field: 'email' };
-        }
-      },
-    });
+  protected readonly knownErrors = (error: unknown) => {
+    if (isErrorCode(error, ErrorCode.emailTaken)) {
+      return { field: this.fields.record.email };
+    }
   };
 
   protected readonly create = async () => {
     const { email, fullName, password, role } = this.fields.serialized.all;
-    return await this.withEmailTaken(() => createUser({ email, fullName, password, role }));
+    return await this.withKnownErrors(() => createUser({ email, fullName, password, role }));
   };
 
   protected readonly save = async (id: string) => {
@@ -103,7 +97,7 @@ export class UserEdit extends ResourceEditor<User, UserValues> {
     if (dirty) {
       const { email, fullName, password, role } = dirty;
       // A cleared password keeps the current one
-      await this.withEmailTaken(() => saveUser({ id, email, fullName, password: password || undefined, role }));
+      await this.withKnownErrors(() => saveUser({ id, email, fullName, password: password || undefined, role }));
       // Never loaded, so the saved data doesn't reset it
       this.fields.record.password.rollback();
     }
