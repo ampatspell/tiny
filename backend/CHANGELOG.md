@@ -1,5 +1,19 @@
 # @ampatspell/tiny
 
+## 0.45.0
+
+### Minor Changes
+
+- 6351b6f: An item can be deleted while it has unsaved changes again: once deleted, its editor no longer counts as having any.
+- 3795e6b: A field's validation error no longer squashes its label, such as with two fields in a row: an error that doesn't fit is cut off, with all of it in a tooltip. A tooltip's long text wraps instead of being cut off.
+- e8a2a59: Unsaved edits are kept when someone else saves, also in "Add new". An editor whose class field read reactive state, such as `isAdmin = useCurrentUser().current?.role === 'admin'`, was made again when that changed, and lost them. Such a field now keeps the value it was made with: make it `$derived` to follow changes.
+
+### Patch Changes
+
+- @ampatspell/tiny-cli@0.45.0
+  - @ampatspell/tiny-server@0.45.0
+  - @ampatspell/tiny-vite@0.45.0
+
 ## 0.44.0
 
 ### Minor Changes
