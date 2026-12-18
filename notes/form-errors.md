@@ -25,6 +25,18 @@ a `cover` saved as `coverId`.
 Apps need codes of their own then, such as for a permalink that's taken, but `code` in `App.Error` only takes tiny's.
 It becomes `ErrorCode | (string & {})`: any string, with tiny's still suggested.
 
+A new optional `reason` in `App.Error` is the text to show whoever is editing, when it should say more than `message`
+(decided 2026-12-18). The form shows `reason`, else `message`:
+
+```ts
+error(409, 'Email is already used', {
+  code: ErrorCode.emailTaken,
+  reason: 'Someone has signed up with this email. Try another.',
+});
+```
+
+Beside a field's label there's little room: a long one is cut off, with all of it in a tooltip.
+
 ## Which field it's about
 
 Each save says so, as only it knows what it called and which fields it sent:
@@ -36,15 +48,17 @@ protected readonly save = async (id: string) => {
     () => saveUser({ id, email }),
     (error) => {
       if (isErrorCode(error, ErrorCode.emailTaken)) {
-        return { field: 'email', message: error.body.message };
+        return { field: 'email' };
       }
     },
   );
 };
 ```
 
-- The second argument turns whatever was thrown into a `{ field, message }`, an `{ item, message }` for an array's item,
-  a `{ message }` for the form, or a list of them. `undefined` leaves the error as it is.
+- The second argument turns whatever was thrown into a `{ field }`, an `{ item }` for an array's item, a `{ message }`
+  for the form, or a list of them. `undefined` leaves the error as it is.
+- `message` is optional with a `field` or an `item`: left out, it's the error's `reason`, else its `message`, or
+  "Something went wrong" for one that isn't an `error()`.
 - `field` is a key of `define`'s, or a `Field`, for one in an array's item: `item.record.title`. A wrong key doesn't
   compile: it's typed `keyof this['fields']['record']`, which was tried on a `ResourceEditor`.
 - `withErrors` only translates: it rejects with a `FieldsError` that holds them, or with the error it got. So the rest
@@ -83,7 +97,7 @@ in the list as it was sent.
 (error) => {
   if (isErrorCode(error, 'link-title-taken')) {
     const item = this.fields.record.links.itemForChange(error.body.index);
-    return { field: item?.record.title, message: error.body.message };
+    return { field: item?.record.title };
   }
 };
 ```
@@ -105,7 +119,7 @@ transaction, the rows added before the error would be added twice. Galleries hav
 | `item.rejection`              | A row as a whole | It's deleted or restored                 |
 | `item.record.title.rejection` | A field in a row | Its value changes                        |
 
-- The array field's is `Field`'s own, such as "Too many photos": `{ field: 'links', message }`. Nothing
+- The array field's is `Field`'s own, such as "Too many photos": `{ field: 'links' }`. Nothing
   renders an array field's label, so nothing shows it by itself. `FilesGrid` shows it in its "Files" section.
 - `FilesGrid` shows the selected photo's `item.rejection`, above its fields. One that isn't selected doesn't show
   its errors: see "Errors that stay hidden" in [open.md](open.md), which galleries need before they give a photo one.
@@ -127,12 +141,12 @@ return await this.fields.attempt(async () => {
 `attempt(cb)` clears the last errors and runs `cb`. If it throws, it sets the errors and resolves to `undefined`: what
 has to wait for success goes inside `cb`. A form of the app's own, without an editor, calls `attempt` itself.
 
-| Thrown                                         | Shown                                 | Reported (`captureError`)  |
-| ---------------------------------------------- | ------------------------------------- | -------------------------- |
-| A `FieldsError`, from `withErrors`             | Where it says: a field, row or form   | No                         |
-| Another `error()`, such as a 403               | Its message, as the form's            | No                         |
-| An unknown error on the server, a 500          | "Something went wrong", as the form's | No: the server has already |
-| Anything else: offline, a failed upload, a bug | "Something went wrong", as the form's | Yes                        |
+| Thrown                                         | Shown                                           | Reported (`captureError`)  |
+| ---------------------------------------------- | ----------------------------------------------- | -------------------------- |
+| A `FieldsError`, from `withErrors`             | Where it says: a field, row or form             | No                         |
+| Another `error()`, such as a 403               | Its `reason`, else its `message`, as the form's | No                         |
+| An unknown error on the server, a 500          | "Something went wrong", as the form's           | No: the server has already |
+| Anything else: offline, a failed upload, a bug | "Something went wrong", as the form's           | Yes                        |
 
 So an app whose editors don't call `withErrors` is fixed by updating too: it shows "Email is already used" above the
 fields instead of beside the email.
@@ -163,7 +177,7 @@ How long they last:
 ## Steps
 
 1. The fields: `attempt`, `withErrors`, `FieldsError`, and `rejection` on both `Fields` and `Field`. Any `code` in
-   `App.Error`, and `index`.
+   `App.Error`, and `reason` and `index`.
 2. `ResourceEditor`: `attempt` in `saving` and `destroy`, and its own `withErrors`. The form's error on the page and in
    the floater; `delete.svelte`.
 3. `withErrors` in `/_admin/email-taken`, then in the users template's editor and the playground's.
