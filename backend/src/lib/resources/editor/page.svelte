@@ -11,6 +11,7 @@
   import Discard from './button/discard.svelte';
   import Public from './button/public.svelte';
   import Save from './button/save.svelte';
+  import Rejection from './rejection.svelte';
 
   let {
     resource,
@@ -43,7 +44,6 @@
   let extras = $derived(editor.accessories ?? []);
   let isBusy = $derived(editor.isSaving);
   let title = $derived(editor.title);
-  let rejection = $derived(editor.fields.rejection);
 
   useNavigationConfirmation({
     isDirty: getter(() => editor.isDirty),
@@ -51,11 +51,12 @@
   });
 </script>
 
-<Page label={title} {isBusy} {rejection}>
+<Page label={title} {isBusy}>
   {#snippet navigation()}
     <Public {editor} />
   {/snippet}
   {#snippet accessories()}
+    <Rejection {editor} />
     {#each extras as Accessory, index (index)}
       <Accessory {editor} />
     {/each}

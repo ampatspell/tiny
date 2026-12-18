@@ -809,6 +809,10 @@
       "types": "./dist/resources/editor/page.svelte.d.ts",
       "svelte": "./dist/resources/editor/page.svelte"
     },
+    "./resources/editor/rejection.svelte": {
+      "types": "./dist/resources/editor/rejection.svelte.d.ts",
+      "svelte": "./dist/resources/editor/rejection.svelte"
+    },
     "./resources/layout.svelte": {
       "types": "./dist/resources/layout.svelte.d.ts",
       "svelte": "./dist/resources/layout.svelte"

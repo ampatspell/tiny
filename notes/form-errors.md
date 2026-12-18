@@ -194,9 +194,10 @@ How long they last:
 ## Where they show
 
 - A field's: beside its label, as now.
-- The form's: in the header of `page/page.svelte`, after the title, on one line: what doesn't fit is cut off, with all
-  of it in a tooltip. In the "Add new" floater, under the title, where a long one wraps. The backend renders both, so
-  an app's `page.svelte` doesn't change. It has `role="alert"`.
+- The form's: in the page's header, after the title, on one line, as the first of the editor's accessories,
+  `resources/editor/rejection.svelte`: what doesn't fit is cut off, with all of it in a tooltip. In the "Add new"
+  floater, under the title, where a long one wraps. The backend renders both, so an app's `page.svelte` doesn't change.
+  It has `role="alert"`.
 - A row's and an array's: where the form puts a `<Rejection model={item} />`, one of its content, as `Fields` is. Not a
   prop of `Form`: a resource has one, with all of its rows.
 - Not in the page's content, where it was at first: it pushed a layout that fills the page, such as a gallery's, out of

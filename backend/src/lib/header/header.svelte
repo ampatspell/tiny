@@ -33,9 +33,14 @@
       gap: 5px;
       align-items: center;
       &.left {
-        flex: 1;
         gap: 10px;
         min-width: 0;
+      }
+      &.right {
+        /* What the left leaves, so that an accessory can fill it */
+        flex: 1;
+        justify-content: flex-end;
+        padding-left: 0;
       }
     }
   }
