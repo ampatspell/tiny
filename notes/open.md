@@ -25,7 +25,6 @@ markdown and dropdown bugs are fixed. The rest, most serious first:
   only has to be a `path()` of its own, beside `/_admin`.
 - **`validate.ts` from bootstrap** gives editors only `message`, so one who signs in at `/_admin` itself may be denied:
   read from the source, not tried.
-- Two fields in a row: a validation error squashes the label until it can't be read.
 
 ## Sign-in and sign-up
 

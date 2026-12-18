@@ -39,7 +39,11 @@
         {/if}
       </div>
       {#if error}
-        <div class="error">{error}</div>
+        <div class="error">
+          <Tooltip label={error} variant="fill">
+            <div class="text">{error}</div>
+          </Tooltip>
+        </div>
       {/if}
       {#if description}
         <Accessory label={description} icon={TablerInfoCircle} />
@@ -68,7 +72,7 @@
       font-size: var(--tiny-font-size-small);
       gap: 5px;
       > .content {
-        flex: 1;
+        flex: 1 1 auto;
         display: flex;
         flex-direction: row;
         gap: 2px;
@@ -80,8 +84,16 @@
         }
       }
       > .error {
-        white-space: nowrap;
+        /* What the label leaves, up to all of it, but never less than enough to point at for its tooltip */
+        flex: 1000 0 26px;
+        min-width: 0;
+        max-width: max-content;
         color: var(--tiny-critical-color);
+        .text {
+          white-space: nowrap;
+          text-overflow: ellipsis;
+          overflow: hidden;
+        }
       }
       > .accessories {
         display: flex;

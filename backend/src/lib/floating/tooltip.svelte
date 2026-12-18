@@ -103,6 +103,7 @@
     --background: #333;
     position: fixed;
     z-index: 1;
+    width: max-content;
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -117,9 +118,7 @@
       max-width: 320px;
       min-width: 0;
       > .label {
-        overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
+        overflow-wrap: anywhere;
       }
     }
     > .arrow {

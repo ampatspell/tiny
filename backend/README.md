@@ -312,7 +312,8 @@ What each is:
   images), previewed as the [thumbnail](#thumbnails) `variant`. See [below](#files).
 - `array`: rows of a table of their own, each with fields. See [below](#arrays).
 
-The resource's `page.svelte` renders them, each with its label and error, one below another, or a few in a row:
+The resource's `page.svelte` renders them, each with its label and error, one below another, or a few in a row. An
+error that doesn't fit beside its label is cut off, with all of it in a tooltip:
 
 ```svelte
 <script lang="ts">
