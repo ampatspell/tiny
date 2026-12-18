@@ -8,7 +8,7 @@ import type { WithErrorsOptions } from '#lib/fields/models/errors.js';
 import type { Factory, FactoryCallback } from '#lib/fields/models/factory.svelte.js';
 import type { Fields } from '#lib/fields/models/fields.svelte.js';
 import type { Data } from '#lib/fields/models/types.svelte.js';
-import { asMutable } from '#lib/utils/utils.js';
+import { asMutable, type Any } from '#lib/utils/utils.js';
 import { routeFor } from './routes';
 import { notifyDidSave } from '#lib/events/events.svelte.js';
 
@@ -172,8 +172,8 @@ export abstract class ResourceEditor<
   /**
    * Calls `run`, typically with the app's own remote `command`. `onError` returns which field what it threw is about, by
    * its key or itself, such as `item.record.title` for one in an array's item. It shows beside that field, with the
-   * error's own `reason` or `message` unless it's given another. One that `onError` returns nothing for shows above the
-   * fields:
+   * error's own `reason` or `message` unless it's given another. One that `onError` returns nothing for shows in the
+   * page's header, or in "Add new", above the fields:
    *
    *   protected readonly save = async (id: string) => {
    *     const { email } = this.fields.serialized.all;
@@ -190,7 +190,12 @@ export abstract class ResourceEditor<
    * It still throws, so what comes after it in `create` or `save` doesn't run.
    */
   // A method: as a property, an editor with other fields wouldn't be assignable to `ResourceEditor`
-  protected async withErrors<T>(opts: WithErrorsOptions<T, keyof this['fields']['record'] & string>) {
+  // `F` is inferred from `this`, so that an IDE completes the fields' keys, which it doesn't for a type
+  // that depends on `this`
+  protected async withErrors<T, F extends Fields<Any, Any>>(
+    this: { fields: F },
+    opts: WithErrorsOptions<T, keyof F['record'] & string>,
+  ) {
     return await this.fields.withErrors(opts);
   }
 
