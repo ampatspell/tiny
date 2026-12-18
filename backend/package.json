@@ -271,6 +271,10 @@
       "types": "./dist/fields/field.svelte.d.ts",
       "svelte": "./dist/fields/field.svelte"
     },
+    "./fields/fields/-boolean.svelte": {
+      "types": "./dist/fields/fields/-boolean.svelte.d.ts",
+      "svelte": "./dist/fields/fields/-boolean.svelte"
+    },
     "./fields/fields/-color.svelte": {
       "types": "./dist/fields/fields/-color.svelte.d.ts",
       "svelte": "./dist/fields/fields/-color.svelte"
@@ -306,6 +310,10 @@
     "./fields/fields/array.svelte": {
       "types": "./dist/fields/fields/array.svelte.d.ts",
       "default": "./dist/fields/fields/array.svelte.js"
+    },
+    "./fields/fields/boolean.svelte": {
+      "types": "./dist/fields/fields/boolean.svelte.d.ts",
+      "default": "./dist/fields/fields/boolean.svelte.js"
     },
     "./fields/fields/color.svelte": {
       "types": "./dist/fields/fields/color.svelte.d.ts",

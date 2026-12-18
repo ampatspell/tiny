@@ -270,13 +270,14 @@ export class PostEdit extends ResourceEditor<Post, PostValues> {
 | -------------------------- | -------------------- | --------- | ----------------------------------------------------- |
 | `string(key, options?)`    | `string`             | `text`    | `type`, `format`, `rows`, `autofocus`, `autocomplete` |
 | `number(key, options?)`    | `number`, an integer | `integer` | `fallback`                                            |
+| `boolean(key, options?)`   | `boolean`            | `integer` |                                                       |
 | `date(key, options?)`      | `string`             | `text`    |                                                       |
 | `color(key, options?)`     | `string`             | `text`    |                                                       |
 | `dropdown(key, options)`   | `string`             | `text`    | `items` and `identifier`, both required               |
 | `file(key, options)`       | `UniversalFile`      | `text`    | `variant`, required; `accept`, `isRequired`           |
 | `array(key, cb, options?)` | An array of objects  | A table   |                                                       |
 
-There's none for a boolean, or for a number with decimals: use a `dropdown` of two strings, or a `string` with a validator.
+There's none for a number with decimals: use a `string` with a validator.
 
 When reactive state that `this.define()`'s function reads changes, it makes the fields again, without their unsaved
 edits. Give an option that follows such state as a `getter()`, which changes only the option:
@@ -321,6 +322,7 @@ What each is:
   Preview, which renders it with the app's [markdown](#markdown) components in place of the input until Edit. A
   `password` takes no `format`. `autofocus` is for the first field of a new item, `autofocus: this.isNew`.
 - `number`: left blank, it becomes its `fallback`, 0 without one.
+- `boolean`: a checkbox. SQLite has no booleans: see [below](#booleans) for storing one.
 - `date`: a day, such as `2026-12-16`, or `''` once cleared.
 - `dropdown`: one of `items`, an array of `{ label, … }`, whose `identifier` key is the value: with
   `identifier: 'value'`, the item `{ value: 'draft', label: 'Draft' }` is stored as `draft`. It may not be blank, unless
@@ -368,6 +370,36 @@ protected readonly save = async (id: string) => {
     await savePost({ ...dirty, id });
   }
 };
+```
+
+#### Booleans
+
+SQLite stores a boolean as 0 or 1, in a column that's a `number` in the generated types, and refuses `true` and `false`.
+Add it as an `integer`:
+
+```ts
+await db.schema
+  .alterTable('posts')
+  .addColumn('is_public', 'integer', (column) => column.notNull().defaultTo(0))
+  .execute();
+```
+
+Then convert it in the remote functions: to a boolean in the query that the editor loads, and back in the schemas of the
+create and save commands, so that what they validate can be stored as it is:
+
+```ts
+export const getPost = query(v.string(), async (id) => {
+  …
+  return { ...post, isPublic: Boolean(post.isPublic) };
+});
+
+export const savePost = command(
+  v.object({
+    id: v.string(),
+    isPublic: v.optional(v.pipe(v.boolean(), v.transform(Number))),
+  }),
+  …
+);
 ```
 
 #### Errors

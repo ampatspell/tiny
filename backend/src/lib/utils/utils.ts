@@ -24,6 +24,10 @@ export type NumberKey<T> = {
   [K in keyof T]: T[K] extends number ? K & string : never;
 }[keyof T];
 
+export type BooleanKey<T> = {
+  [K in keyof T]: T[K] extends boolean ? K & string : never;
+}[keyof T];
+
 export type FileKey<T> = {
   [K in keyof T]: T[K] extends UniversalFile | undefined ? K & string : never;
 }[keyof T];
