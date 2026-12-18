@@ -113,7 +113,13 @@ export abstract class ResourceEditor<
     }).define(cb);
   }
 
-  readonly isDirty = $derived.by(() => this.fields.isDirty);
+  readonly isDirty = $derived.by(() => {
+    if (!this.isDestroyed) {
+      return this.fields.isDirty;
+    }
+    return false;
+  });
+
   readonly rollback = () => this.fields.rollback();
 
   /** The data's fields, created with `define`. */

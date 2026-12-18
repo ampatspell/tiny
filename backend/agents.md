@@ -80,7 +80,6 @@ before adding one, such as `@playwright/cli`.
    (`2026-12-24`).
 4. To upload a file, click the file's button, then `Choose an image` (or `Replace image`), which opens the file chooser.
 5. A click outside an open popup only closes it: press Escape first, then click `Save`, or `Add` for a new row.
-   `Delete` is disabled until changes are saved or discarded.
 6. Look for errors beside the fields, in the browser's console and in the dev server's output.
 
 The data is the person's: try things on rows you add, and delete them after.

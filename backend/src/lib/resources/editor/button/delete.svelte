@@ -10,8 +10,6 @@
 
   let floaters = useFloaters();
   let route = $derived(editor.backend);
-  // Unsaved changes are saved or discarded first
-  let isDisabled = $derived(editor.isDirty);
 
   let onClick = async (reference: HTMLElement) => {
     let ok = await confirm({
@@ -30,5 +28,5 @@
 </script>
 
 {#if editor.withBusy.destroy}
-  <Light label="Delete" icon={TablerTrashX} {onClick} {isDisabled} />
+  <Light label="Delete" icon={TablerTrashX} {onClick} />
 {/if}
