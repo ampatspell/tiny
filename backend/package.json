@@ -339,6 +339,10 @@
       "types": "./dist/fields/models/context.svelte.d.ts",
       "default": "./dist/fields/models/context.svelte.js"
     },
+    "./fields/models/errors": {
+      "types": "./dist/fields/models/errors.d.ts",
+      "default": "./dist/fields/models/errors.js"
+    },
     "./fields/models/factory.svelte": {
       "types": "./dist/fields/models/factory.svelte.d.ts",
       "default": "./dist/fields/models/factory.svelte.js"

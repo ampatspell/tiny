@@ -1,0 +1,51 @@
+import { isHttpError } from '@sveltejs/kit';
+import type { Field } from './field.svelte.ts';
+
+/** What an error that isn't meant for whoever edits shows as. */
+const UNKNOWN = 'Something went wrong';
+
+/** Whether `body` is what SvelteKit sends for an error the server didn't expect. */
+const isUnexpected = ({ status, message }: App.Error) => {
+  return status === 500 && message === 'Internal Error';
+};
+
+/** The text to show for `error`: an `error()`'s `reason`, else its `message`, or a general one for any other error. */
+export const messageFor = (error: unknown) => {
+  if (!isHttpError(error)) {
+    return UNKNOWN;
+  }
+  const { body } = error;
+  if (body.reason) {
+    return body.reason;
+  }
+  if (isUnexpected(body)) {
+    return UNKNOWN;
+  }
+  // Blank from a proxy that answers in the app's place
+  return body.message || UNKNOWN;
+};
+
+/** A field an error is about: its key in `define`, or the `Field` itself, such as one in an array's item. */
+export type RejectedField<K extends string = string> = Field | K;
+
+/**
+ * What an error says to whoever edits: of a `field`, with the error's own text unless there's a `message`, or of the
+ * whole form. A `field` that's `undefined` or not in the form makes it the form's.
+ */
+export type Rejection<K extends string = string> =
+  { field: RejectedField<K> | undefined; message?: string } | { message: string };
+
+/** Turns what was thrown into what it says of the form and its fields; `undefined` to leave it as it is. */
+export type ToRejections<K extends string = string> = (error: unknown) => Rejection<K> | Rejection<K>[] | undefined;
+
+/** An error turned into what it says of the form and its fields, by `withErrors`, for `attempt` to show. */
+export class FieldsError extends Error {
+  /** What it says of the form and its fields. */
+  readonly rejections: Rejection[];
+
+  constructor(rejections: Rejection[], cause: unknown) {
+    super('[tiny] The fields were rejected', { cause });
+    this.name = 'FieldsError';
+    this.rejections = rejections;
+  }
+}

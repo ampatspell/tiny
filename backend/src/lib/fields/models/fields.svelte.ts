@@ -1,4 +1,7 @@
+import { isHttpError } from '@sveltejs/kit';
+import { report } from '#lib/_report.js';
 import { getter, options, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { FieldsError, messageFor, type RejectedField, type ToRejections } from './errors.ts';
 import type { Factory } from './factory.svelte.ts';
 import { FieldDefinition } from './field-definition.svelte.ts';
 import { Field } from './field.svelte.ts';
@@ -122,7 +125,95 @@ export class Fields<
   readonly rollback = () => {
     this.all.forEach((field) => field.rollback());
     this.untouch();
+    this.clearRejections();
   };
+
+  private _rejection = $state<string>();
+
+  /** Why the last `attempt` failed, if it isn't about a field: what to show for the whole form. */
+  readonly rejection = $derived(this._rejection);
+
+  private readonly clearRejections = () => {
+    this._rejection = undefined;
+    this.all.forEach((field) => field.reject(undefined));
+  };
+
+  /** The form's own `Field` for `field`, a key or a field, if it has it. */
+  private readonly resolve = (field: RejectedField | undefined) => {
+    const resolved = typeof field === 'string' ? (this.record as Data)[field] : field;
+    if (resolved instanceof Field && this.containsField(resolved)) {
+      return resolved;
+    }
+  };
+
+  /** Shows what `error` says on the fields it's about, and the rest as the form's. */
+  private readonly reject = (error: FieldsError) => {
+    const messages: string[] = [];
+    for (const rejection of error.rejections) {
+      const message = rejection.message ?? messageFor(error.cause);
+      const field = 'field' in rejection ? this.resolve(rejection.field) : undefined;
+      if (field) {
+        field.reject(message);
+      } else if (!messages.includes(message)) {
+        messages.push(message);
+      }
+    }
+    if (messages.length) {
+      this._rejection = messages.join(', ');
+    }
+  };
+
+  /**
+   * Runs `cb`, such as a save, and shows why it failed if it throws, as the form's `rejection` and its fields', in place
+   * of the last ones. It doesn't reject, but resolves to `undefined`: what has to wait for `cb` to work goes inside it.
+   * An error that isn't an `error()`, such as being offline or a bug, is reported too:
+   *
+   *   const id = await fields.attempt(async () => {
+   *     return await createUser(fields.serialized.all);
+   *   });
+   */
+  readonly attempt = async <T>(cb: () => Promise<T>) => {
+    this.clearRejections();
+    try {
+      return await cb();
+    } catch (error) {
+      if (error instanceof FieldsError) {
+        this.reject(error);
+        return;
+      }
+      this._rejection = messageFor(error);
+      // An `error()` is on purpose, and the server has reported one it didn't expect
+      if (!isHttpError(error)) {
+        report({ message: 'Saving failed', error });
+      }
+    }
+  };
+
+  /**
+   * Runs `cb`, and turns what it throws into what it says of the fields, for the `attempt` around it to show. It still
+   * rejects, so what comes after it doesn't run. An error that `toRejections` returns nothing for stays as it is:
+   *
+   *   await fields.withErrors(
+   *     () => saveUser({ id, email }),
+   *     (error) => {
+   *       if (isErrorCode(error, ErrorCode.emailTaken)) {
+   *         return { field: 'email' };
+   *       }
+   *     },
+   *   );
+   */
+  // A method: as a property, fields with other keys wouldn't be assignable to `Fields`
+  async withErrors<T>(cb: () => Promise<T>, toRejections: ToRejections<keyof this['record'] & string>) {
+    try {
+      return await cb();
+    } catch (error) {
+      const rejections = [toRejections(error) ?? []].flat();
+      if (rejections.length) {
+        throw new FieldsError(rejections, error);
+      }
+      throw error;
+    }
+  }
 
   containsField(field: Field) {
     return this.all.includes(field);

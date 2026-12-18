@@ -195,6 +195,9 @@ export class ArrayField<T extends Entry = Entry, R extends Data = Data> extends 
 
   readonly existing = $derived(this.items.filter((item) => !item.isDeleted));
 
+  // Its rows, in order: not what's in them, which their own fields are about
+  protected readonly subject = $derived(this.existing);
+
   protected readonly fields: Field[] = $derived.by(() => {
     return [this, ...this.items.map((item) => item['fields']['all']).flat()];
   });

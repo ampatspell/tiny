@@ -1,4 +1,5 @@
 import { clone } from '#lib/utils/clone.js';
+import { equals } from '#lib/utils/equals.js';
 import { options, type OptionsInput } from '#lib/utils/options.svelte.js';
 import type { Any } from '#lib/utils/utils.js';
 import type { Component } from 'svelte';
@@ -10,10 +11,13 @@ class TouchedField {
 
   constructor(private readonly field: Field) {}
 
+  /** The error to show: the validator's once touched, else the one its last save was rejected with. */
   readonly error = $derived.by(() => {
-    if (this.isTouched) {
-      return this.field.error;
+    const { error, rejection } = this.field;
+    if (this.isTouched && error) {
+      return error;
     }
+    return rejection;
   });
 }
 
@@ -46,6 +50,33 @@ export abstract class Field<
   abstract readonly error: string | undefined;
   abstract readonly serialized: { all: unknown; dirty: unknown };
   abstract rollback(): void;
+
+  private _rejection = $state.raw<{ message: string; subject: unknown[] }>();
+
+  /** What a rejection is about, such as the field's value: it's shown only while this is what was rejected. */
+  protected abstract readonly subject: unknown[];
+
+  /**
+   * Why the last save was rejected, if it was for this field as it is now. Not in `error`, which stays the validator's,
+   * or in `isValid`: the same value can be saved again.
+   */
+  readonly rejection = $derived.by(() => {
+    const rejection = this._rejection;
+    if (!rejection) {
+      return undefined;
+    }
+    const { subject } = this;
+    const rejected = rejection.subject;
+    if (subject.length === rejected.length && subject.every((value, index) => equals(value, rejected[index]))) {
+      return rejection.message;
+    }
+    return undefined;
+  });
+
+  /** Sets the field's `rejection`, for what it holds now; clears it without a `message`. */
+  reject(message: string | undefined) {
+    this._rejection = message === undefined ? undefined : { message, subject: this.subject };
+  }
 
   protected readonly fields: Field[] = $derived([this]);
   protected abstract readonly editor: Component<{ field: Any }> | undefined;

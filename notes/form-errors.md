@@ -1,7 +1,8 @@
 # Form errors
 
-A proposal, 2026-12-18: nothing of it is built. It's for the errors a form gets from saving, such as an email that's
-taken, which now only reach the console. The playground's `/_admin/email-taken` reproduces one.
+A proposal, 2026-12-18. Only `attempt`, `withErrors` and `rejection` in the fields, and `reason`, are built, and nothing
+uses them yet. It's for the errors a form gets from saving, such as an email that's taken, which now only reach the
+console. The playground's `/_admin/email-taken` reproduces one.
 
 ## Three kinds
 
@@ -113,7 +114,7 @@ transaction, the rows added before the error would be added twice. Galleries hav
 
 ### Three places for one
 
-| Rejection                     | About            | Goes, before the next save, once         |
+| Rejection                     | About            | Hidden, before the next save, once       |
 | ----------------------------- | ---------------- | ---------------------------------------- |
 | `links.rejection`             | All of the rows  | One is added, deleted, restored or moved |
 | `item.rejection`              | A row as a whole | It's deleted or restored                 |
@@ -160,7 +161,7 @@ fields instead of beside the email.
 
 How long they last:
 
-- A field's rejection goes once its value changes: it was about the old one.
+- A field's rejection shows only while its value is the one that was rejected: typed back, it shows again.
 - The form's stays until the next save, as any field may be what fixes it.
 - `rollback()` (Discard) clears them all.
 - `isValid` ignores rejections. Otherwise `touch()` would refuse to save the same value again, though it may be free by
@@ -176,8 +177,8 @@ How long they last:
 
 ## Steps
 
-1. The fields: `attempt`, `withErrors`, `FieldsError`, and `rejection` on both `Fields` and `Field`. Any `code` in
-   `App.Error`, and `reason` and `index`.
+1. Done but for `code` and `index`. The fields: `attempt`, `withErrors`, `FieldsError`, and `rejection` on both `Fields`
+   and `Field`. Any `code` in `App.Error`, and `reason` and `index`.
 2. `ResourceEditor`: `attempt` in `saving` and `destroy`, and its own `withErrors`. The form's error on the page and in
    the floater; `delete.svelte`.
 3. `withErrors` in `/_admin/email-taken`, then in the users template's editor and the playground's.

@@ -38,6 +38,8 @@ declare global {
     interface Error {
       /** What kind of error it is, if it was rejected with on purpose: unexpected ones have none. */
       code?: ErrorCode;
+      /** The text a form shows whoever edits, when it should say more than `message`. */
+      reason?: string;
     }
   }
 }

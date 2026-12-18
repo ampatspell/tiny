@@ -35,6 +35,7 @@ export abstract class ValueField<
   private _value = $derived(this.data);
   readonly value = $derived(this._value);
   readonly isDirty = $derived(!equals(this.data, this.value));
+  protected readonly subject = $derived([this.value]);
   readonly validator = $derived(this.definition.validator);
   readonly isRequired = $derived.by(() => this.validator?.isRequired ?? false);
   readonly serialized = new SerializedValueField({
