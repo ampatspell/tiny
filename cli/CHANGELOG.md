@@ -1,5 +1,20 @@
 # @ampatspell/tiny-cli
 
+## 0.46.0
+
+### Minor Changes
+
+- 3695699: The editors from `tiny generate single`, `list`, `daily` and `message` have a blank `knownErrors`, and call their commands in `this.withKnownErrors()`: fill it in to show an error beside the field it's about.
+- 5a5c8fa: The users resource from `tiny generate users` shows that an email is already used beside its field. An app that has the resource shows it in the page's header, or in "Add new", above the fields, until it has `knownErrors` and calls `createUser` and `saveUser` in `this.withKnownErrors()`, as the template's `users.svelte.ts` does.
+- 851ec48: Galleries from `tiny generate galleries` have a permalink each: adding or saving one with another's says so beside its field. Any number can have a blank one. Two could share a permalink, and its page then showed only one of them.
+
+  An app that has the galleries resource stays as it is. To have it too, add a migration that makes the unique index as the template's `create_galleries.ts` does, once no two galleries share a permalink, and follow the template's `galleries.remote.ts` and `galleries.svelte.ts`.
+
+### Patch Changes
+
+- Updated dependencies [851ec48]
+  - @ampatspell/tiny-server@0.46.0
+
 ## 0.45.0
 
 ### Patch Changes

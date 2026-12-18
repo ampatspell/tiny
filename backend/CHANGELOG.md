@@ -1,5 +1,27 @@
 # @ampatspell/tiny
 
+## 0.46.0
+
+### Minor Changes
+
+- 93b4459: An error about an `array` field's row shows on that row. An `error()` thrown in `handleArrayChanges()` gets the change's `index`, and an editor's `knownErrors` finds the row with the field's `itemForChange(error.body.index)`, to return one of its fields, or `{ item }` for the row as a whole, its `rejection`. `FilesGrid` shows the selected photo's, and the array's own above "Add files". For other rows, a form's `<Rejection model={item} />`, from `@ampatspell/tiny/form/content/rejection.svelte`, does.
+- 77c498d: A save, an add or a delete that fails says why, in the page's header, or in "Add new", above the fields. The error was only in the console, and "Add new" stayed open without a word. It shows an `error()`'s new optional `reason`, else its `message`, such as "Email is already used", and "Something went wrong" for any other, which goes to `onError` too if it was thrown in the browser. An editor's `save` and `create` can show one beside the field it's about instead: its `knownErrors` says which, for what they call in `this.withKnownErrors()`. `this.withErrors()` does so for one call. An editor's `withBusy.create`, `save` and `destroy` no longer reject: if your app calls them, `create` resolves to `undefined` and `destroy` to `false` when they fail, and `editor.fields.rejection` says why.
+- 851ec48: An `error()`'s `code` can be one of the app's own, such as `permalink-taken`: `isErrorCode()` and `hasErrorCode()` take it too. `isUniqueViolation()`, from `@ampatspell/tiny/server`, tells whether what the database threw is a unique index failing. In `@ampatspell/tiny-server`, it's a function of its own, no longer the database service's.
+- 48d1def: A page's title in the admin stays on one line: one that doesn't fit is cut off, where it wrapped out of the header.
+- d133ae8: Signing in or up that fails says why under the form's title, and an email that's already used beside its field. Being offline, or an error the server didn't expect, only reached the console: it shows "Something went wrong".
+
+  `signIn()` and `signUp()`, from `@ampatspell/tiny/auth/utils.svelte`, and `useCurrentUser().signIn()` reject with the server's error, where they resolved to `false` for a wrong email or password, or a used email. If your app calls them, catch `ErrorCode.invalidCredentials` and `ErrorCode.emailTaken` instead.
+
+### Patch Changes
+
+- Updated dependencies [3695699]
+- Updated dependencies [5a5c8fa]
+- Updated dependencies [851ec48]
+- Updated dependencies [851ec48]
+  - @ampatspell/tiny-cli@0.46.0
+  - @ampatspell/tiny-server@0.46.0
+  - @ampatspell/tiny-vite@0.46.0
+
 ## 0.45.0
 
 ### Minor Changes
