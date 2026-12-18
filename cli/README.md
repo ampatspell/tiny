@@ -197,7 +197,9 @@ thumbnails it uses that `src/tiny/thumbnails.ts` doesn't define:
   background photo, and the admin's dashboard (`src/tiny/dashboard.svelte`) that shows it;
 - `galleries`: a list of photo galleries, each named, with a permalink and its public page,
   `src/routes/galleries/[permalink]/[[index]]/+page.svelte`, where its photos are swiped through, each with an address
-  of its own;
+  of its own. It installs
+  [`@ampatspell/tiny-embla`](https://github.com/ampatspell/tiny/blob/main/embla/README.md), whose gallery shows them,
+  with npm as a dependency, unless the app has it;
 - `users`: the app's users, their emails, full names and roles;
 - `emails`: the app's emails, each rendered with its sample.
 

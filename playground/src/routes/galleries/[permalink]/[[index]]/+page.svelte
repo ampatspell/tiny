@@ -3,7 +3,7 @@
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
-  import Gallery from '@ampatspell/tiny/embla/gallery.svelte';
+  import Gallery from '@ampatspell/tiny-embla/gallery.svelte';
   import { files } from '@ampatspell/tiny/files.svelte';
   import { getGalleryByPermalink } from '#tiny/resources/galleries/galleries.remote.js';
 

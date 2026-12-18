@@ -4,6 +4,7 @@
 import { MIGRATIONS_DIR, RESOURCES_FILE } from '../../../paths.js';
 import { run, text } from '../../../utils.js';
 import { addEntry, checkFree, RESOURCES } from '../edits/define.js';
+import { installPackages } from '../edits/package.js';
 import { checkThumbnails } from '../edits/thumbnails.js';
 import { isIdentifier, type Generator } from '../generator.js';
 import { templateFiles, type TemplateFile } from '../templates.js';
@@ -18,6 +19,8 @@ export type ResourceOptions = {
   placeholder?: string;
   /** The thumbnails it uses, which the app's `thumbnails.ts` must define. */
   thumbnails?: string[];
+  /** The packages its files import, which the app must depend on. */
+  packages?: string[];
 };
 
 /** A template's file as its `--help` lists it: a migration with its `<timestamp>`. */
@@ -26,7 +29,7 @@ const listFile = ({ path, migration }: TemplateFile) => {
 };
 
 /** A resource generator's `--help`. */
-const describe = (template: string, { about, placeholder, thumbnails = [] }: ResourceOptions) => {
+const describe = (template: string, { about, placeholder, thumbnails = [], packages = [] }: ResourceOptions) => {
   const renamed = placeholder !== undefined;
   const files = templateFiles(template, renamed ? '<name>' : undefined);
   const named = renamed ? [`Named as given or asked for: lower case letters and digits, such as ${placeholder}.`] : [];
@@ -39,24 +42,25 @@ const describe = (template: string, { about, placeholder, thumbnails = [] }: Res
     }
     return '';
   });
+  const installs = packages.length > 0 ? [`Installs ${packages.join(', ')} with npm, unless the app has it.`] : [];
   const uses =
     thumbnails.length > 0 ? [`Warns if the app lacks the thumbnails it uses: ${thumbnails.join(', ')}.`] : [];
   return text`
     ${[...about, ...named].join('\n')}${writes}
 
     Registers it in ${RESOURCES_FILE}${migrates}.
-    ${uses.join('\n')}
+    ${[...installs, ...uses].join('\n')}
   `.trim();
 };
 
 /**
  * `tiny generate <template> [name]`: adds the resource `template` to the app, or, renamed, one named as given or asked
  * for. Copies its files, its migrations timestamped now (asking before it overwrites a file of a fixed one's; a renamed
- * one's must all be new), and registers it in `src/tiny/resources.ts`; warns of the thumbnails it uses that the app
- * lacks.
+ * one's must all be new), and registers it in `src/tiny/resources.ts`; installs the packages it uses, and warns of the
+ * thumbnails it uses, that the app lacks.
  */
 export const resource = (template: string, options: ResourceOptions): Generator => {
-  const { hint, placeholder, thumbnails } = options;
+  const { hint, placeholder, thumbnails, packages = [] } = options;
   return {
     hint,
     description: describe(template, options),
@@ -78,6 +82,7 @@ export const resource = (template: string, options: ResourceOptions): Generator 
       if (name !== undefined) {
         checkFree(workspace.root, RESOURCES, template, name);
       }
+      await installPackages(workspace.root, packages);
       await workspace.copy(template, name);
       addEntry(workspace, RESOURCES, template, name);
       checkThumbnails(workspace.root, thumbnails);

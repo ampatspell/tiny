@@ -128,8 +128,8 @@ export type ImagesOptions<T extends ImageRow> = {
 };
 
 /**
- * The images of `rows`, for `embla/gallery.svelte`: each with its thumbnails, for the browser to choose from, and the
- * `row` it's of. A row whose file has none of the thumbnails is left out.
+ * The images of `rows`, for `@ampatspell/tiny-embla`'s gallery: each with its thumbnails, for the browser to choose
+ * from, and the `row` it's of. A row whose file has none of the thumbnails is left out.
  */
 const asImages = <T extends ImageRow>(rows: T[], { thumbnails, alt }: ImagesOptions<T>) => {
   return rows.flatMap((row) => {

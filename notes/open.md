@@ -38,14 +38,6 @@ Names for now: `rejection`, and the `model` that `form/content/rejection.svelte`
   https://github.com/sveltejs/kit/issues/17653. Once a release has https://github.com/sveltejs/kit/pull/17654, which
   fixes it here too, drop the README's advice.
 
-## Gallery's own package
-
-`backend/src/lib/embla` is in `backend` only for now: it's to become a package of its own, as `sentry` is, with
-`embla-carousel` and `embla-carousel-wheel-gestures` as its dependencies. So it takes plain images (`GalleryImage`), not
-tiny's files or anything of the files grid, and imports only two icons and `px` from the rest of `src/lib`. Once it's
-moved, `tiny generate galleries` has to install it (`installPackages`, as `generate sentry` does), and the Vite plugin's
-`BACKEND_CLIENT_DEPS` no longer lists them.
-
 ## Sign-in and sign-up
 
 - Emails aren't checked to be their user's, so with `onSignedUp` from `tiny generate resend`, whoever signs up with someone

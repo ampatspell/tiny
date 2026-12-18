@@ -231,14 +231,6 @@
       "types": "./dist/emails.d.ts",
       "default": "./dist/emails.js"
     },
-    "./embla/gallery.svelte": {
-      "types": "./dist/embla/gallery.svelte.d.ts",
-      "svelte": "./dist/embla/gallery.svelte"
-    },
-    "./embla/slide.svelte": {
-      "types": "./dist/embla/slide.svelte.d.ts",
-      "svelte": "./dist/embla/slide.svelte"
-    },
     "./env": {
       "types": "./dist/env.d.ts",
       "default": "./dist/env.js"
@@ -1089,8 +1081,6 @@
     "dedent": "^1.7.2",
     "dom-serializer": "^2.0.0",
     "domutils": "^3.2.2",
-    "embla-carousel": "^8.6.0",
-    "embla-carousel-wheel-gestures": "^8.1.0",
     "html-to-text": "^10.0.1",
     "htmlparser2": "^10.1.0",
     "juice": "^12.2.8",

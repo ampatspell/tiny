@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { px } from '../utils/style.ts';
   import type { GalleryImage, GalleryPadding } from './gallery.svelte';
 
   let {
@@ -39,8 +38,8 @@
   role="group"
   aria-roledescription="slide"
   aria-label={label}
-  style:--horizontal={px(horizontal)}
-  style:--vertical={px(vertical)}
+  style:--horizontal="{horizontal}px"
+  style:--vertical="{vertical}px"
 >
   <img src={largest?.url} {srcset} {sizes} alt={image.alt} loading={isEager ? 'eager' : 'lazy'} draggable="false" />
 </div>

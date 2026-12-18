@@ -20,9 +20,8 @@
   import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures';
   import { untrack } from 'svelte';
   import { prefersReducedMotion } from 'svelte/motion';
-  import TablerChevronLeft from '../icons/tabler--chevron-left.svelte';
-  import TablerChevronRight from '../icons/tabler--chevron-right.svelte';
-  import { px } from '../utils/style.ts';
+  import TablerChevronLeft from './icons/tabler--chevron-left.svelte';
+  import TablerChevronRight from './icons/tabler--chevron-right.svelte';
   import Slide from './slide.svelte';
 
   let {
@@ -178,7 +177,7 @@
     </div>
   </div>
   {#if Cursor && pointer}
-    <div class="cursor" style:--x={px(pointer.x)} style:--y={px(pointer.y)}>
+    <div class="cursor" style:--x="{pointer.x}px" style:--y="{pointer.y}px">
       <Cursor />
     </div>
   {/if}
