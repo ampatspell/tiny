@@ -15,14 +15,15 @@ markdown and dropdown bugs are fixed. The rest, most serious first:
 - **Failed saves, adds and deletes show nothing**: the error is only in the console. With the users template, adding an
   email that's taken leaves the "Add new" floater open, without a word. Nothing catches it in
   `backend/src/lib/resources/editor.svelte.ts` or `editor/button/`.
-- **A dropdown filled from a query** stays empty if the browser collects garbage before the result arrives and nothing
-  holds the query, as with `$derived(getAuthors().current ?? [])`. The README says to hold it in a class field. It's
-  SvelteKit's bug, still in 3.5.3: https://github.com/sveltejs/kit/issues/17653, fixed by the open
-  https://github.com/sveltejs/kit/pull/17654, which was tried and works here too. Left: put `repro` from
-  `notes/sveltekit-query-current` in a repository of its own and post `report.md` there, with its link, as a comment on
-  the issue. Once a release has the fix, drop the README's advice and that folder.
 - **`validate.ts` from bootstrap** gives editors only `message`, so one who signs in at `/_admin` itself may be denied:
   read from the source, not tried.
+
+## Waiting on SvelteKit
+
+- A query whose `current` is read has to be held, or it may never show its result:
+  https://github.com/sveltejs/kit/issues/17653. Left: post `notes/sveltekit-query-current/report.md` there, with `repro`
+  in a repository of its own. Once a release has https://github.com/sveltejs/kit/pull/17654, drop the README's advice
+  and that folder.
 
 ## Sign-in and sign-up
 
