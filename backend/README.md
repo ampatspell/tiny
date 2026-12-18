@@ -444,7 +444,9 @@ named and reordered, is the `FilesGrid` that
 item's `record` in `page.svelte`, with buttons for the rest.
 
 Its `serialized.dirty` is a list of changes, rows added, updated and deleted. `arrayChanges()` from
-`@ampatspell/tiny/server` is their schema, given a row's own, and `handleArrayChanges()` hands each to what stores it:
+`@ampatspell/tiny/server` is their schema, given a row's own, and `handleArrayChanges()` hands each to what stores it.
+Do it in a transaction: if one fails, the next save sends them all again, and the rows added before it would be added
+twice.
 
 ```ts
 export const savePost = command(
@@ -455,24 +457,27 @@ export const savePost = command(
   }),
   async ({ id, links, ...changes }) => {
     await assertRole('admin');
-    const db = getDatabase();
-    if (hasKeys(changes)) {
-      await db.updateTable('posts').set(changes).where('id', '=', id).execute();
-    }
-    await handleArrayChanges(links, {
-      added: async (link) => {
-        await db
-          .insertInto('postLinks')
-          .values({ ...link, id: createId(), postId: id })
-          .execute();
-      },
-      updated: async (linkId, updates) => {
-        await db.updateTable('postLinks').set(updates).where('id', '=', linkId).where('postId', '=', id).execute();
-      },
-      deleted: async (linkId) => {
-        await db.deleteFrom('postLinks').where('id', '=', linkId).where('postId', '=', id).execute();
-      },
-    });
+    await getDatabase()
+      .transaction()
+      .execute(async (db) => {
+        if (hasKeys(changes)) {
+          await db.updateTable('posts').set(changes).where('id', '=', id).execute();
+        }
+        await handleArrayChanges(links, {
+          added: async (link) => {
+            await db
+              .insertInto('postLinks')
+              .values({ ...link, id: createId(), postId: id })
+              .execute();
+          },
+          updated: async (linkId, updates) => {
+            await db.updateTable('postLinks').set(updates).where('id', '=', linkId).where('postId', '=', id).execute();
+          },
+          deleted: async (linkId) => {
+            await db.deleteFrom('postLinks').where('id', '=', linkId).where('postId', '=', id).execute();
+          },
+        });
+      });
     void getPost(id).refresh();
   },
 );
