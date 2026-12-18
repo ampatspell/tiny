@@ -1,6 +1,7 @@
 import { ResourceEditor } from '@ampatspell/tiny/resources/editor.svelte';
 import { requiredEmail } from '@ampatspell/tiny/fields/models/validator.svelte';
 import { ErrorCode, isErrorCode } from '@ampatspell/tiny/errors';
+import type { KnownErrors } from '@ampatspell/tiny/fields/models/errors';
 import Page from './page.svelte';
 import { getEmailTaken, saveEmailTaken } from './email-taken.remote';
 
@@ -19,9 +20,9 @@ export class EmailTakenEdit extends ResourceEditor<EmailTaken> {
     }),
   }));
 
-  protected readonly knownErrors = (error: unknown) => {
+  protected readonly knownErrors: KnownErrors<EmailTakenEdit> = (error) => {
     if (isErrorCode(error, ErrorCode.emailTaken)) {
-      return { field: this.fields.record.email };
+      return { field: 'email' };
     }
   };
 

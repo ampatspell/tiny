@@ -1,5 +1,6 @@
 import { ResourceEditor } from '@ampatspell/tiny/resources/editor.svelte';
 import type { ResourceEditorData } from '@ampatspell/tiny/resources/define';
+import type { KnownErrors } from '@ampatspell/tiny/fields/models/errors';
 import { files } from '@ampatspell/tiny/files.svelte';
 import { images, run } from '@ampatspell/tiny/utils/utils';
 import Page from './page.svelte';
@@ -38,6 +39,9 @@ export class MessageEdit extends ResourceEditor<Message, MessageValues> {
     }),
   }));
 
+  /** Which field an error that `save` fails with is about, such as `{ field: 'label' }`. None yet. */
+  protected readonly knownErrors: KnownErrors<MessageEdit> = () => undefined;
+
   protected readonly create = undefined;
 
   protected readonly save = async () => {
@@ -45,9 +49,10 @@ export class MessageEdit extends ResourceEditor<Message, MessageValues> {
     if (dirty) {
       const { background, ...rest } = dirty;
       if (background) {
-        await saveMessage({ ...rest, backgroundId: await upload(background.file) });
+        const backgroundId = await upload(background.file);
+        await this.withKnownErrors(() => saveMessage({ ...rest, backgroundId }));
       } else {
-        await saveMessage(rest);
+        await this.withKnownErrors(() => saveMessage(rest));
       }
     }
   };

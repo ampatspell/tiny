@@ -1,5 +1,7 @@
 import { isHttpError } from '@sveltejs/kit';
+import type { Any } from '#lib/utils/utils.js';
 import type { Field } from './field.svelte.ts';
+import type { Fields } from './fields.svelte.ts';
 
 /** What an error that isn't meant for whoever edits shows as. */
 const UNKNOWN = 'Something went wrong';
@@ -37,6 +39,9 @@ export type Rejection<K extends string = string> =
 
 /** Turns what was thrown into what it says of the form and its fields; `undefined` to leave it as it is. */
 export type ToRejections<K extends string = string> = (error: unknown) => Rejection<K> | Rejection<K>[] | undefined;
+
+/** An editor's `knownErrors`, `E` being the editor: which of its fields an error is about, by key or the `Field`. */
+export type KnownErrors<E extends { fields: Fields<Any, Any> }> = ToRejections<keyof E['fields']['record'] & string>;
 
 /** An error turned into what it says of the form and its fields, by `withErrors`, for `attempt` to show. */
 export class FieldsError extends Error {

@@ -2,6 +2,7 @@ import { ResourceEditor } from '@ampatspell/tiny/resources/editor.svelte';
 import { ResourceList } from '@ampatspell/tiny/resources/list.svelte';
 import type { ResourceDefaults, ResourceEditorData } from '@ampatspell/tiny/resources/define';
 import { isErrorCode } from '@ampatspell/tiny/errors';
+import type { KnownErrors } from '@ampatspell/tiny/fields/models/errors';
 import { files } from '@ampatspell/tiny/files.svelte';
 import { getter } from '@ampatspell/tiny/utils/options.svelte';
 import Page from './page.svelte';
@@ -87,9 +88,9 @@ export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
     field: getter(() => this.fields.record.files),
   });
 
-  protected readonly knownErrors = (error: unknown) => {
+  protected readonly knownErrors: KnownErrors<GalleryEdit> = (error) => {
     if (isErrorCode(error, 'permalink-taken')) {
-      return { field: this.fields.record.permalink };
+      return { field: 'permalink' };
     }
   };
 

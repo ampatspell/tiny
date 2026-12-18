@@ -207,7 +207,9 @@ as `about` (and `About` where its template has `__Name__`). It adds:
 
 - `src/tiny/migrations/<timestamp>_create_<name>.ts`, timestamped now: its table, with only an `id`;
 - `src/tiny/resources/<name>/`: `<name>.remote.ts` (its query, which inserts the row the first time, and its save
-  command), `<name>.svelte.ts` (its editor, with no fields yet) and `page.svelte` (its editor's page, a placeholder);
+  command), `<name>.svelte.ts` (its editor, with no fields yet, and a blank `knownErrors`, for
+  [errors shown beside their fields](https://github.com/ampatspell/tiny/blob/main/backend/README.md#errors)) and
+  `page.svelte` (its editor's page, a placeholder);
 - its entry in `src/tiny/resources.ts`.
 
 Then it migrates and writes the types, as `types`. It stops before writing anything if the app already registers the

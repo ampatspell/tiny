@@ -43,9 +43,9 @@ Beside a field's label there's little room: a long one is cut off, with all of i
 The editor says so in `knownErrors`, once for `create` and `save`, which call the remote function in `withKnownErrors`:
 
 ```ts
-protected readonly knownErrors = (error: unknown) => {
+protected readonly knownErrors: KnownErrors<UserEdit> = (error) => {
   if (isErrorCode(error, ErrorCode.emailTaken)) {
-    return { field: this.fields.record.email };
+    return { field: 'email' };
   }
 };
 
@@ -55,8 +55,8 @@ protected readonly save = async (id: string) => {
 };
 ```
 
-It returns the `Field`, not its key: TypeScript doesn't type a subclass's property by its base class, so a key there is
-any `string`, and a wrong one would compile.
+TypeScript doesn't type a subclass's property by its base class, so it has a type of its own: without one, a key there
+is any `string`, which doesn't compile. `KnownErrors<this>` checks the key too, but an IDE doesn't complete it.
 
 A call with errors of its own gives them to `withErrors`, which `withKnownErrors` calls too:
 

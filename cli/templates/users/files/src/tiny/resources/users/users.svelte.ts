@@ -3,6 +3,7 @@ import { ResourceList } from '@ampatspell/tiny/resources/list.svelte';
 import type { ResourceDefaults, ResourceEditorData } from '@ampatspell/tiny/resources/define';
 import { optionalPassword, requiredEmail, requiredPassword } from '@ampatspell/tiny/fields/models/validator.svelte';
 import { ErrorCode, isErrorCode } from '@ampatspell/tiny/errors';
+import type { KnownErrors } from '@ampatspell/tiny/fields/models/errors';
 import Page from './page.svelte';
 import { useEvent } from '@ampatspell/tiny/events/events.svelte';
 import { createUser, deleteUser, getUserList, saveUser, type User } from './users.remote';
@@ -81,9 +82,9 @@ export class UserEdit extends ResourceEditor<User, UserValues> {
     };
   });
 
-  protected readonly knownErrors = (error: unknown) => {
+  protected readonly knownErrors: KnownErrors<UserEdit> = (error) => {
     if (isErrorCode(error, ErrorCode.emailTaken)) {
-      return { field: this.fields.record.email };
+      return { field: 'email' };
     }
   };
 

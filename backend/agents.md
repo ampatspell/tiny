@@ -24,7 +24,8 @@ What the app adds to tiny is in `src/tiny`. The admin is at `/_admin`.
    `npx tiny types`, which migrates and writes `src/tiny/database.ts`.
 3. Follow each column through: the query that selects it and the valibot schemas of the create and save commands
    (`<name>.remote.ts`), the list's `defaults` and the editor's `fields` (`<name>.svelte.ts`), and the page
-   (`page.svelte`). Which fields there are, and what each takes, is under Fields in tiny's README.
+   (`page.svelte`). Which fields there are, and what each takes, is under Fields in tiny's README. An error the commands
+   throw about one field, such as a value that's taken, goes in the editor's `knownErrors`: see Errors there.
 
 Columns are snake_case in migrations (`gallery_id`) and camelCase in queries (`galleryId`).
 

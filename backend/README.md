@@ -382,15 +382,16 @@ error(409, 'Not deleted', { reason: 'A post with comments has to stay.' });
 Any other error, such as being offline or a bug, shows as "Something went wrong". One thrown in the browser also goes to
 [`onError`](#errors-module), as the server's own do.
 
-To show one beside the field it's about, `knownErrors` returns which field that is, and `create` and `save` call the
-remote function in `this.withKnownErrors()`. Returning nothing leaves the error where it was:
+To show one beside the field it's about, `knownErrors` returns which field that is, by its key, and `create` and `save`
+call the remote function in `this.withKnownErrors()`. Returning nothing leaves the error where it was:
 
 ```ts
 import { ErrorCode, isErrorCode } from '@ampatspell/tiny/errors';
+import type { KnownErrors } from '@ampatspell/tiny/fields/models/errors';
 
-protected readonly knownErrors = (error: unknown) => {
+protected readonly knownErrors: KnownErrors<UserEdit> = (error) => {
   if (isErrorCode(error, ErrorCode.emailTaken)) {
-    return { field: this.fields.record.email };
+    return { field: 'email' };
   }
 };
 
@@ -400,9 +401,9 @@ protected readonly save = async (id: string) => {
 };
 ```
 
-It shows the error's own text, unless it's given a `message` too. `withKnownErrors()` still throws, so what comes after
-it doesn't run. The error goes once the field's value changes, or the next save is done. A call with errors of its own
-gives them to `this.withErrors()` instead, where a field can be its key:
+`KnownErrors` takes the editor's own class, and checks the key. The field shows the error's own text, unless it's given
+a `message` too. `withKnownErrors()` still throws, so what comes after it doesn't run. The error goes once the field's
+value changes, or the next save is done. A call with errors of its own gives them to `this.withErrors()` instead:
 
 ```ts
 await this.withErrors(

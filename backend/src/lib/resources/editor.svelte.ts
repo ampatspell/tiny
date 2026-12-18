@@ -4,7 +4,7 @@ import type { ResourceData, ResourceEditorData, ResourceEditorOptions } from './
 import type { ResolvedPathname } from '$app/types';
 import type { Action } from '#lib/utils/action.svelte.js';
 import { withDataFields } from '#lib/fields/index.svelte.js';
-import type { ToRejections } from '#lib/fields/models/errors.js';
+import type { KnownErrors, ToRejections } from '#lib/fields/models/errors.js';
 import type { Factory, FactoryCallback } from '#lib/fields/models/factory.svelte.js';
 import type { Fields } from '#lib/fields/models/fields.svelte.js';
 import type { Data } from '#lib/fields/models/types.svelte.js';
@@ -170,18 +170,18 @@ export abstract class ResourceEditor<
   protected abstract readonly destroy: ((id: string) => Promise<void>) | undefined;
 
   /**
-   * Says which field an error that `create` and `save` are known to fail with is about, for `withKnownErrors`. Returns
-   * the field, not its key, which wouldn't be checked here. Nothing, for any other error, shows it in the page's header,
-   * or in "Add new", above the fields:
+   * Says which field an error that `create` and `save` are known to fail with is about, for `withKnownErrors`, as
+   * `withErrors`' `onError` does. One it returns nothing for shows in the page's header, or in "Add new", above the
+   * fields. Its type, `KnownErrors` of the editor itself, is what checks and completes the fields' keys:
    *
-   *   protected readonly knownErrors = (error: unknown) => {
+   *   protected readonly knownErrors: KnownErrors<UserEdit> = (error) => {
    *     if (isErrorCode(error, ErrorCode.emailTaken)) {
-   *       return { field: this.fields.record.email };
+   *       return { field: 'email' };
    *     }
    *   };
    */
-  // `never`: no keys. What a subclass's function returns isn't typed by this, so a key in it is any `string`
-  declare protected readonly knownErrors?: ToRejections<never>;
+  // A subclass's function isn't typed by this: without a type of its own, a key is any `string`, and doesn't compile
+  declare protected readonly knownErrors?: KnownErrors<this>;
 
   /**
    * Calls `run`, typically with the app's own remote `command`, showing what `knownErrors` knows beside its field:

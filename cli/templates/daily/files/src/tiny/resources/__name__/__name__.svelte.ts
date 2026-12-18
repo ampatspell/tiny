@@ -1,6 +1,7 @@
 import { ResourceEditor } from '@ampatspell/tiny/resources/editor.svelte';
 import { ResourceList } from '@ampatspell/tiny/resources/list.svelte';
 import type { ResourceEditorData } from '@ampatspell/tiny/resources/define';
+import type { KnownErrors } from '@ampatspell/tiny/fields/models/errors';
 import { files } from '@ampatspell/tiny/files.svelte';
 import { notBlank } from '@ampatspell/tiny/fields/models/validator.svelte';
 import { images } from '@ampatspell/tiny/utils/utils';
@@ -112,6 +113,9 @@ export class __Name__ItemEdit extends ResourceEditor<__Name__Item, __Name__ItemV
     }),
   }));
 
+  /** Which field an error that `save` fails with is about, such as `{ field: 'date' }`. None yet. */
+  protected readonly knownErrors: KnownErrors<__Name__ItemEdit> = () => undefined;
+
   // Added at once by its list's `add`, not edited in the "Add new" floater first
   protected readonly create = undefined;
 
@@ -120,9 +124,10 @@ export class __Name__ItemEdit extends ResourceEditor<__Name__Item, __Name__ItemV
     if (dirty) {
       const { file, ...rest } = dirty;
       if (file) {
-        await save__Name__Item({ ...rest, id, fileId: await upload(file.file) });
+        const fileId = await upload(file.file);
+        await this.withKnownErrors(() => save__Name__Item({ ...rest, id, fileId }));
       } else {
-        await save__Name__Item({ ...rest, id });
+        await this.withKnownErrors(() => save__Name__Item({ ...rest, id }));
       }
     }
   };
