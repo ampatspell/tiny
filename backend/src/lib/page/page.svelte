@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import Rejection from '../form/rejection.svelte';
   import Header from '../header/header.svelte';
   import Title from '../header/title.svelte';
   import { setSidebars, useSidebars } from '../sidebar/context.svelte.ts';
@@ -9,12 +10,15 @@
   let {
     label,
     isBusy = false,
+    rejection,
     children,
     navigation,
     accessories: _accessories,
   }: {
     label: string | undefined;
     isBusy?: boolean;
+    /** Why what's on the page couldn't be saved: shown in the header, after the title. */
+    rejection?: string;
     children: Snippet;
     navigation?: Snippet;
     accessories?: Snippet;
@@ -34,6 +38,11 @@
     {/each}
     {@render navigation?.()}
     <Title {label} />
+    {#if rejection}
+      <div class="rejection">
+        <Rejection label={rejection} isTruncated />
+      </div>
+    {/if}
     {#snippet accessories()}
       {@render _accessories?.()}
       {#each trailing as sidebar (sidebar)}
@@ -51,6 +60,7 @@
 <style lang="scss">
   .page {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     > .content {
@@ -73,5 +83,11 @@
     &.busy {
       pointer-events: none;
     }
+  }
+  .rejection {
+    /* Right after the title, cut off before the title is, but never to less than its share */
+    padding-left: 5px;
+    flex-shrink: 1000;
+    min-width: 40%;
   }
 </style>

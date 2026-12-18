@@ -8,7 +8,7 @@ reproduces one.
 
 - **A field's**: "Email is already used", beside the email, where its validator's error shows.
 - **An array item's**: "This photo is in use", about a row as a whole. One about a field in a row is that field's.
-- **The form's**: "Something went wrong", above the fields.
+- **The form's**: "Something went wrong", after the page's title.
 
 All are kept in `Fields`, so that a form without a `ResourceEditor`, such as sign-in, has them too.
 
@@ -61,7 +61,8 @@ protected readonly save = async (id: string) => {
 - `message` is optional with a `field` or an `item`: left out, it's the error's `reason`, else its `message`, or
   "Something went wrong" for one that isn't an `error()`.
 - `field` is a key of `define`'s, or a `Field`, for one in an array's item: `item.record.title`. A wrong key doesn't
-  compile: it's typed `keyof this['fields']['record']`, which was tried on a `ResourceEditor`.
+  compile, and an IDE completes the right ones. For that, the editor's fields are inferred from a `this` parameter, not
+  typed `keyof this['fields']['record']`.
 - `withErrors` only translates: it rejects with a `FieldsError` that holds them, or with the error it got. So the rest
   of `save` doesn't run, and `create` still returns a `string`. If it caught the error instead, the users editor would
   go on to clear the typed password, and the other tabs would be told of a save that failed.
@@ -139,8 +140,11 @@ return await this.fields.attempt(async () => {
 });
 ```
 
-`attempt(cb)` clears the last errors and runs `cb`. If it throws, it sets the errors and resolves to `undefined`: what
-has to wait for success goes inside `cb`. A form of the app's own, without an editor, calls `attempt` itself.
+`attempt(cb)` runs `cb`. If it throws, it sets the errors and resolves to `undefined`: what has to wait for success goes
+inside `cb`. The last errors stay until `cb` is done, then go or are replaced at once: cleared before it, the same one
+again would go and come back, and the form would jump.
+
+A form of the app's own, without an editor, calls `attempt` itself.
 
 | Thrown                                         | Shown                                           | Reported (`captureError`)  |
 | ---------------------------------------------- | ----------------------------------------------- | -------------------------- |
@@ -149,8 +153,8 @@ has to wait for success goes inside `cb`. A form of the app's own, without an ed
 | An unknown error on the server, a 500          | "Something went wrong", as the form's           | No: the server has already |
 | Anything else: offline, a failed upload, a bug | "Something went wrong", as the form's           | Yes                        |
 
-So an app whose editors don't call `withErrors` is fixed by updating too: it shows "Email is already used" above the
-fields instead of beside the email.
+So an app whose editors don't call `withErrors` is fixed by updating too: it shows "Email is already used" after
+the page's title instead of beside the email.
 
 ## In the fields
 
@@ -162,7 +166,7 @@ fields instead of beside the email.
 How long they last:
 
 - A field's rejection shows only while its value is the one that was rejected: typed back, it shows again.
-- The form's stays until the next save, as any field may be what fixes it.
+- The form's stays until the next save is done, as any field may be what fixes it.
 - `rollback()` (Discard) clears them all.
 - `isValid` ignores rejections. Otherwise `touch()` would refuse to save the same value again, though it may be free by
   then.
@@ -170,9 +174,11 @@ How long they last:
 ## Where they show
 
 - A field's: beside its label, as now.
-- The form's: above the editor in `resources/editor/page.svelte`, and under the title of the "Add new" floater, not
-  beside it, as a `reason` may be long. The backend renders both, with `form/rejection.svelte`, so an app's
-  `page.svelte` doesn't change. It has `role="alert"`.
+- The form's: in the header of `page/page.svelte`, after the title, on one line: what doesn't fit is cut off, with all
+  of it in a tooltip. In the "Add new" floater, under the title, where a long one wraps. The backend renders both, with
+  `form/rejection.svelte`, so an app's `page.svelte` doesn't change. It has `role="alert"`.
+- Not in the page's content, where it was at first: it pushed a layout that fills the page, such as a gallery's, out of
+  shape, and scrolled away with a long form.
 - Opening another of a list's items clears them, as it's the same editor.
 - A failed delete: the form's. `withBusy.destroy` no longer rejects, but resolves to whether it was deleted, and
   `delete.svelte` goes to the list only then.

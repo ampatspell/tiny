@@ -45,7 +45,7 @@
 
 <Card width="fit">
   <Form {onSubmit}>
-    <Header {title}></Header>
+    <Header {title} />
     {#if rejection}
       <Rejection label={rejection} />
     {/if}

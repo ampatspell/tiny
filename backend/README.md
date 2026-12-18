@@ -372,8 +372,8 @@ protected readonly save = async (id: string) => {
 
 #### Errors
 
-When `create`, `save` or `destroy` throws, the editor stays as it is, and says why above its fields. Of an `error()`
-from a remote function it shows the `reason`, if it has one, else the `message`:
+When `create`, `save` or `destroy` throws, the editor stays as it is, and says why in its header, or in "Add new", above
+the fields. Of an `error()` from a remote function it shows the `reason`, if it has one, else the `message`:
 
 ```ts
 error(409, 'Not deleted', { reason: 'A post with comments has to stay.' });
@@ -383,7 +383,7 @@ Any other error, such as being offline or a bug, shows as "Something went wrong"
 [`onError`](#errors-module), as the server's own do.
 
 To show one beside the field it's about, `save` or `create` calls the remote function in `this.withErrors()`, whose
-`onError` returns which field that is, by its key. Returning nothing leaves the error above the fields:
+`onError` returns which field that is, by its key. Returning nothing leaves the error where it was:
 
 ```ts
 import { ErrorCode, isErrorCode } from '@ampatspell/tiny/errors';
@@ -402,7 +402,7 @@ protected readonly save = async (id: string) => {
 ```
 
 It shows the error's own text, unless it's given another: `{ field: 'email', message: 'Try another' }`. `withErrors()`
-still throws, so what comes after it doesn't run. The error goes once the field's value changes, or with the next save.
+still throws, so what comes after it doesn't run. The error goes once the field's value changes, or the next save is done.
 
 #### Validators
 

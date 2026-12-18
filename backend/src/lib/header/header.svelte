@@ -35,6 +35,7 @@
       &.left {
         flex: 1;
         gap: 10px;
+        min-width: 0;
       }
     }
   }

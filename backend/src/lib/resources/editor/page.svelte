@@ -1,6 +1,5 @@
 <script lang="ts">
   import { useBusy } from '#lib/busy.svelte.js';
-  import Rejection from '#lib/form/rejection.svelte';
   import Page from '#lib/page/page.svelte';
   import { useNavigationConfirmation } from '#lib/utils/navigation.js';
   import { getter } from '#lib/utils/options.svelte.js';
@@ -52,7 +51,7 @@
   });
 </script>
 
-<Page label={title} {isBusy}>
+<Page label={title} {isBusy} {rejection}>
   {#snippet navigation()}
     <Public {editor} />
   {/snippet}
@@ -64,17 +63,5 @@
     <Discard {editor} />
     <Delete {editor} />
   {/snippet}
-  {#if rejection}
-    <div class="rejection">
-      <Rejection label={rejection} />
-    </div>
-  {/if}
   <Editor {editor} />
 </Page>
-
-<style lang="scss">
-  .rejection {
-    /* The sides of a form's padding, and its top: the form below has its own */
-    padding: 10px 10px 0 10px;
-  }
-</style>

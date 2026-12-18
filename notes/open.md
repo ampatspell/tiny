@@ -7,7 +7,7 @@ What's still to do or decide, as of 2026-12-18. Remove each once it's done.
 A fresh agent built a blog in a blank app on 2026-12-17, posts with one or two authors who each edit their own text. Its
 markdown and dropdown bugs are fixed. What's left:
 
-- **Failed saves** now show why above the fields. What's left of [form-errors.md](form-errors.md): arrays and
+- **Failed saves** now show why, in the page's header. What's left of [form-errors.md](form-errors.md): arrays and
   sign-in.
 - **Errors that stay hidden**, to do apart from that (decided 2026-12-18):
   - A list's `add`, without a form to show an error in: a failed one only reaches the console
@@ -36,7 +36,7 @@ markdown and dropdown bugs are fixed. What's left:
   closes.
 - A page with a split view in it has two buttons named "Toggle sidebar" on a narrow screen: the list's and its own.
 - Tooltips don't open on tap, so on a phone a field's description, behind its info icon, can't be read, nor can all of an
-  error that's cut off beside its label. `floating/tooltip.svelte` opens on `mouseover`, and any click closes it.
+  error that's cut off beside its label, or in a page's header, where little of a form's fits on a phone. `floating/tooltip.svelte` opens on `mouseover`, and any click closes it.
 - A field's error, its description and that it's required aren't tied to its input for screen readers (`aria-invalid`,
   `aria-describedby`, `aria-required`).
 - The keyboard can't reach the cells of a files grid, or the days of the large calendar (`calendar/month/grid`), which
