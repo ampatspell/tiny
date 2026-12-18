@@ -17,19 +17,20 @@
     "build": "npm run build:libs && npm run build -w playground",
     "dev": "npm run build -w @ampatspell/tiny-vite && npm run build -w @ampatspell/tiny-server && npm run build -w @ampatspell/tiny-cli && npm run build -w @ampatspell/tiny-resend && npm run build -w @ampatspell/tiny-sentry && npm run build -w @ampatspell/tiny-images && npm run build:dev -w @ampatspell/tiny && concurrently -k -n vite,server,cli,resend,sentry,images,backend,playground -c blue,cyan,yellow,red,gray,white,magenta,green \"npm run watch -w @ampatspell/tiny-vite\" \"npm run watch -w @ampatspell/tiny-server\" \"npm run watch -w @ampatspell/tiny-cli\" \"npm run watch -w @ampatspell/tiny-resend\" \"npm run watch -w @ampatspell/tiny-sentry\" \"npm run watch -w @ampatspell/tiny-images\" \"npm run watch -w @ampatspell/tiny\" \"npm run dev -w playground\"",
     "dev:backend": "npm run build -w @ampatspell/tiny-vite && npm run dev -w @ampatspell/tiny",
-    "check": "npm run build:libs && npm run check --workspaces",
+    "check": "tsc -p scripts/tsconfig.json && npm run build:libs && npm run check --workspaces",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "flc": "npm run format && npm run check && npm run lint",
     "changeset": "changeset",
-    "release": "npm run build:libs && changeset publish",
-    "version": "changeset version && npm install --package-lock-only",
+    "release": "node scripts/release.ts",
+    "version": "node scripts/version.ts",
     "cloc": "cloc --vcs=git --not-match-f='package-lock\\.json' ."
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
     "@eslint/js": "^10.0.1",
+    "@types/node": "^24.0.0",
     "concurrently": "^10.1.0",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
@@ -38,6 +39,7 @@
     "prettier": "^3.10.2",
     "prettier-plugin-svelte": "^4.2.0",
     "sass-embedded": "^1.108.2",
+    "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0"
   },
   "allowScripts": {

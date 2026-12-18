@@ -129,10 +129,11 @@ Releases use [Changesets](https://github.com/changesets/changesets). All the pac
 
 1. With a change, run `npm run changeset`, pick patch, minor or major and write a line for the changelog. Commit the
    file it adds to `.changeset/` along with the change.
-2. To release, run `npm run version`. It bumps the versions, updates the internal dependency ranges and the
-   lockfile, and writes each package's `CHANGELOG.md`. Commit that. It moves the playground's ranges too, but not its
-   version: `privatePackages` doesn't version it.
-3. Run `npm run release` to build the libraries and publish them to npm, then `git push --follow-tags`.
+2. To release, run `npm run version` with everything committed. It bumps the versions, updates the internal dependency
+   ranges and the lockfile, writes each package's `CHANGELOG.md`, and commits that as `Version packages <version>`. It
+   moves the playground's ranges too, but not its version: `privatePackages` doesn't version it.
+3. Run `npm run release`. It builds the libraries, publishes them to npm, and pushes the branch along with the new
+   tags. If it fails halfway, run it again: what's already published is skipped.
 
 Notes:
 
@@ -142,5 +143,6 @@ Notes:
   `workspaces`. Start it at `0.0.0`: the next `npm run version` brings it to the shared version. Add it to the
   `build:libs` and `dev` scripts too, so it's built before it's published.
 - For now, mark every changeset minor, fixes included, not patch. Major would jump to 1.0.0.
-- For a pre-release on the `next` dist-tag, run `npx changeset pre enter next` before step 2. Versions then come out
-  as `0.23.0-next.0`. Run `npx changeset pre exit` before the final release.
+- For a pre-release on the `next` dist-tag, run `npx changeset pre enter next` before step 2 and commit the
+  `.changeset/pre.json` it writes. Versions then come out as `0.23.0-next.0`. Run `npx changeset pre exit`, and commit
+  that too, before the final release.
