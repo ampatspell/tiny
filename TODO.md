@@ -1,3 +1,4 @@
+- [ ] Boolean field
 - [ ] Organize cli commands
 - [ ] Public routes for galleries
 - [ ] useBusy use
