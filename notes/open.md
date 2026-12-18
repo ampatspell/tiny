@@ -21,9 +21,8 @@ markdown and dropdown bugs are fixed. The rest, most serious first:
 ## Waiting on SvelteKit
 
 - A query whose `current` is read has to be held, or it may never show its result:
-  https://github.com/sveltejs/kit/issues/17653. Left: post `notes/sveltekit-query-current/report.md` there, with `repro`
-  in a repository of its own. Once a release has https://github.com/sveltejs/kit/pull/17654, drop the README's advice
-  and that folder.
+  https://github.com/sveltejs/kit/issues/17653. Once a release has https://github.com/sveltejs/kit/pull/17654, which
+  fixes it here too, drop the README's advice.
 
 ## Sign-in and sign-up
 
