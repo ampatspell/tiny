@@ -2,26 +2,6 @@
 
 What's still to do or decide, as of 2026-12-17. Remove each once it's done.
 
-## Releasing 0.44.0
-
-Before it:
-
-- Fix the first two under [From building a blog](#from-building-a-blog-with-only-what-0430-ships): failed saves that show
-  nothing, and unsaved edits that are lost. They can wait for the next version if the fix for `javascript:` links in
-  markdown should be out sooner.
-- `.changeset/markdown-html-lines.md` doesn't say that a tag left open at the start of a line, such as `<pre>x`, which
-  vanished, now makes the whole text render its error. Add it.
-
-Then, in this order:
-
-1. Release the packages.
-2. Update the deployed playground's database, whose migrations have run already and won't again:
-   - `alter table users add column full_name text`, or no one can sign in;
-   - `alter table message add column text_color text not null default '#000000'`, unless it's been done since 0.43.0, or
-     the index page fails.
-3. Push `main`, which deploys the playground. It installs tiny from npm, and its users resource uses `fullName`, which
-   0.43.0 doesn't have: pushed before the release, it wouldn't build.
-
 ## Tailwind
 
 - In the admin, put off. The `all: revert` in `backend/src/lib/tiny.scss` keeps it out. An app gets past that with
@@ -41,8 +21,10 @@ markdown and dropdown bugs are fixed. The rest, most serious first:
   editor in `untrack`, or say so in the README.
 - **A dropdown filled from a query** sometimes stayed empty, in up to a quarter of loads, with Svelte's `derived_inert`
   warning: with `$derived(getAuthors().current ?? [])` in an editor, and in its `effect`. Holding the query in a class
-  field, `query = getAuthors()`, and deriving from its `current` always worked. The cause isn't known: tiny, SvelteKit or
-  Svelte. The README has no example of it.
+  field, `query = getAuthors()`, and deriving from its `current` always worked. It's SvelteKit, 3.5.0: reading a query's
+  `current` doesn't keep it, as awaiting it does, so if the browser collects garbage before the result arrives, the query
+  is torn down and what's derived from it stays `undefined`. To reproduce it, collect garbage in the browser's dev tools
+  while a slow query loads. Left: report it to SvelteKit, and an example in the README that holds the query.
 - **Not in the READMEs**: `useCurrentUser()` (`auth/utils.svelte`), `getter()` for a field's reactive options
   (`utils/options.svelte`), and that a path inside another in `validate.ts` can't narrow its roles: `/_admin/users` for
   admins only has to be a `path()` of its own, beside `/_admin`.
