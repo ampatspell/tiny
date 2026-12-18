@@ -1,22 +1,15 @@
 # Open
 
-What's still to do or decide, as of 2026-12-17. Remove each once it's done.
-
-## Tailwind
-
-- In the admin, put off. The `all: revert` in `backend/src/lib/tiny.scss` keeps it out. An app gets past that with
-  `@import 'tailwindcss' important;`.
+What's still to do or decide, as of 2026-12-18. Remove each once it's done.
 
 ## From building a blog with only what 0.43.0 ships
 
 A fresh agent built a blog in a blank app on 2026-12-17, posts with one or two authors who each edit their own text. Its
-markdown and dropdown bugs are fixed. The rest, most serious first:
+markdown and dropdown bugs are fixed. What's left:
 
 - **Failed saves, adds and deletes show nothing**: the error is only in the console. With the users template, adding an
   email that's taken leaves the "Add new" floater open, without a word. Nothing catches it in
   `backend/src/lib/resources/editor.svelte.ts` or `editor/button/`.
-- **`validate.ts` from bootstrap** gives editors only `message`, so one who signs in at `/_admin` itself may be denied:
-  read from the source, not tried.
 
 ## Waiting on SvelteKit
 

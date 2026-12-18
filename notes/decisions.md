@@ -35,6 +35,11 @@ Decided 2026-12-17:
 - Attempts are counted in memory, as the app is one process. One email's wait stays at 10 seconds at most: longer, and a
   stranger could keep an admin out.
 
+## Bootstrap's validate.ts gives editors only message
+
+Decided 2026-12-18: it stays so, though an editor who signs in at `/_admin` itself may be denied. It's a starting point,
+which an app changes for its own roles: the README shows how to open all of the admin to editors.
+
 ## No checks of remote functions
 
 Decided 2026-12-17: tiny doesn't check that remote functions assert who calls them. 0.42.0 warned of those that didn't, and
