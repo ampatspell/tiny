@@ -9,21 +9,13 @@ import { ErrorCode, isErrorCode } from '#lib/errors.js';
 import type { InputAutocomplete } from '#lib/input.svelte';
 import { signUp, useCurrentUser, type Credentials } from '../../utils.svelte';
 
-/** What the server says of why it wouldn't try to sign in or up, if that's what `error` is. */
-const refusalOf = (error: unknown) => {
-  if (isErrorCode(error, ErrorCode.tooManyAttempts) || isErrorCode(error, ErrorCode.signUpClosed)) {
-    return error.body.message;
-  }
-};
-
 /** A sign-in or sign-up form's email and password, and what it does with them. */
 export const useForm = (opts: {
-  error: string;
   autocomplete: { email: InputAutocomplete; password: InputAutocomplete };
   password: Validator<string>;
-  perform: (credentials: Credentials) => Promise<boolean>;
+  perform: (credentials: Credentials) => Promise<void>;
 }) => {
-  const model = withDataFields({ data: { email: '', password: '' } }).define(({ string }) => ({
+  const fields = withDataFields({ data: { email: '', password: '' } }).define(({ string }) => ({
     email: string('email', {
       validator: requiredEmail,
       autofocus: true,
@@ -36,36 +28,25 @@ export const useForm = (opts: {
     }),
   }));
 
-  let error = $state<string>();
-
   const perform = async () => {
-    if (!model.touch()) {
+    if (!fields.touch()) {
       return;
     }
-    error = undefined;
     // What was typed in, not `data`: the fields keep their own values
-    const { email, password } = model.serialized.all;
-    try {
-      if (!(await opts.perform({ email, password }))) {
-        error = opts.error;
-      }
-    } catch (err) {
-      error = refusalOf(err);
-      if (error === undefined) {
-        throw err;
-      }
-    }
+    const { email, password } = fields.serialized.all;
+    await fields.attempt(async () => {
+      await fields.withErrors(
+        () => opts.perform({ email, password }),
+        (error) => {
+          if (isErrorCode(error, ErrorCode.emailTaken)) {
+            return { field: 'email' };
+          }
+        },
+      );
+    });
   };
 
-  return {
-    get fields() {
-      return model.record;
-    },
-    get error() {
-      return error;
-    },
-    perform,
-  };
+  return { fields, perform };
 };
 
 export type UseForm = ReturnType<typeof useForm>;
@@ -74,7 +55,6 @@ export const useSignIn = () => {
   const account = useCurrentUser();
   return useForm({
     perform: (data) => account.signIn(data),
-    error: 'Incorrect email or password.',
     password: currentPassword,
     autocomplete: {
       email: 'email',
@@ -86,7 +66,6 @@ export const useSignIn = () => {
 export const useSignUp = () => {
   return useForm({
     perform: (data) => signUp(data),
-    error: 'Email already taken.',
     password: requiredPassword,
     autocomplete: {
       email: 'email',

@@ -7,8 +7,7 @@ What's still to do or decide, as of 2026-12-18. Remove each once it's done.
 A fresh agent built a blog in a blank app on 2026-12-17, posts with one or two authors who each edit their own text. Its
 markdown and dropdown bugs are fixed. What's left:
 
-- **Failed saves** now show why, in the page's header. What's left of [form-errors.md](form-errors.md): sign-in.
-- **Errors that stay hidden**, to do apart from that (decided 2026-12-18):
+- **Errors that stay hidden**, left out of [form-errors.md](form-errors.md) to do apart (decided 2026-12-18):
   - A list's `add`, without a form to show an error in: a failed one only reaches the console
     (`backend/src/lib/resources/list/add.svelte`).
   - A photo in a `FilesGrid` that isn't selected: if one of its fields is invalid, saving stops and nothing says why.

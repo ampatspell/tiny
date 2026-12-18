@@ -1,7 +1,7 @@
 # Form errors
 
 A design, 2026-12-18, for the errors a form gets from saving, such as an email that's taken. They only reached the
-console. The fields and `ResourceEditor` are built: see [Steps](#steps). The playground's `/_admin/email-taken`
+console. All of it is built: see [Steps](#steps). The playground's `/_admin/email-taken`
 reproduces one.
 
 ## Three kinds
@@ -215,8 +215,9 @@ How long they last:
 3. Done. `withErrors` in `/_admin/email-taken`, then in the users template's editor and the playground's.
 4. Done. Arrays: `index` from `handleArrayChanges`, `itemForChange`, `item.rejection`, and the array's and the selected
    photo's in the files grid. The playground's `/_admin/row-errors` is to try it on, but for the grid.
-5. Sign-in and sign-up use `attempt` in place of their own `error` and `refusalOf`.
-6. The README, `agents.md` and a changeset, with each step. Steps 1 to 4 have theirs.
+5. Done. Sign-in and sign-up use `attempt` in place of their own `error` and `refusalOf`: `signIn()` and `signUp()` now
+   reject, instead of `false`. A used email shows beside its field.
+6. Done. The README, `agents.md` and a changeset, with each step.
 
 ## Not in this
 

@@ -8,33 +8,27 @@ import {
   signUp as signUpCommand,
   type CurrentUser,
 } from './auth.remote';
-import { ErrorCode, isErrorCode } from '#lib/errors.js';
 
 /** An email and password, to sign in or up with. */
 export type Credentials = { email: string; password: string };
 
-/** Runs `cb`, a command that signs in: `false` if it rejected with `code`, else `true`, telling the other tabs. */
-const signingIn = async (code: ErrorCode, cb: () => Promise<unknown>) => {
-  try {
-    await cb();
-  } catch (error) {
-    if (isErrorCode(error, code)) {
-      return false;
-    }
-    throw error;
-  }
-  useBroadcastChannel().notifyTokenDidChange();
-  return true;
-};
-
-/** Signs in, and tells the app's other tabs: `false` if the email or password is not valid. */
+/**
+ * Signs in, and tells the app's other tabs. Rejects with `ErrorCode.invalidCredentials` if the email or password is not
+ * valid, and with `ErrorCode.tooManyAttempts` if it was tried too often.
+ */
 export const signIn = async (credentials: Credentials) => {
-  return signingIn(ErrorCode.invalidCredentials, () => signInCommand(credentials));
+  await signInCommand(credentials);
+  useBroadcastChannel().notifyTokenDidChange();
 };
 
-/** Signs up, as a `visitor` (an `admin` if they are the first), and tells the app's other tabs: `false` if the email is used. */
+/**
+ * Signs up, as a `visitor` (an `admin` if they are the first), and tells the app's other tabs. Rejects with
+ * `ErrorCode.emailTaken` if the email is used, `ErrorCode.signUpClosed` if the app has it closed, and
+ * `ErrorCode.tooManyAttempts` if it was tried too often.
+ */
 export const signUp = async (credentials: Credentials) => {
-  return signingIn(ErrorCode.emailTaken, () => signUpCommand(credentials));
+  await signUpCommand(credentials);
+  useBroadcastChannel().notifyTokenDidChange();
 };
 
 /** Signs out, and tells the app's other tabs. */
@@ -62,7 +56,7 @@ export class Account extends Model<AccountOptions> {
   /** Whether `signIn` or `signOut`, or anything else on the busy context, is running. */
   readonly isBusy = $derived(this.busy.isBusy);
 
-  /** Signs in, and tells the app's other tabs: `false` if the email or password is not valid. */
+  /** Signs in, and tells the app's other tabs. Rejects as `signIn()` does. */
   readonly signIn = (credentials: Credentials) => {
     return this.busy.with(() => signIn(credentials));
   };
