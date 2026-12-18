@@ -563,12 +563,20 @@ protected readonly knownErrors: KnownErrors<PostEdit> = (error) => {
 ```
 
 A row's field shows its own error. One about the row as a whole, an `{ item }`, is the item's `rejection`, and one about
-all of them, `{ field: 'links' }`, the array's. `page.svelte` shows both, with `@ampatspell/tiny/form/rejection.svelte`:
+all of them, `{ field: 'links' }`, the array's. `FilesGrid` shows both, a photo's while it's selected. For other rows,
+`page.svelte` shows them with a `Rejection`, from `@ampatspell/tiny/form/content/rejection.svelte`, which is nothing
+without one:
 
 ```svelte
-{#if item.rejection}
-  <Rejection label={item.rejection} />
-{/if}
+<Form>
+  <Content>
+    {#each links.items as item (item)}
+      <Rejection model={item} />
+      <Fields field={item.record.title} />
+    {/each}
+    <Rejection model={links} />
+  </Content>
+</Form>
 ```
 
 ### Who may see which pages

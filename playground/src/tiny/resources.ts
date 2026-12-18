@@ -14,6 +14,8 @@ import { DailyItemEdit, DailyList } from './resources/daily/daily.svelte';
 import { getDaily, getDailyItem } from './resources/daily/daily.remote';
 import { EmailTakenEdit } from './resources/email-taken/email-taken.svelte';
 import { getEmailTaken } from './resources/email-taken/email-taken.remote';
+import { RowErrorsEdit } from './resources/row-errors/row-errors.svelte';
+import { getRowErrors } from './resources/row-errors/row-errors.remote';
 import { emails } from '@ampatspell/tiny/resources/defined/emails/emails';
 
 export default defineResources(() => ({
@@ -65,6 +67,15 @@ export default defineResources(() => ({
     edit: {
       load: getEmailTaken,
       model: EmailTakenEdit,
+    },
+  }),
+  // The same, of an array's rows
+  'row-errors': single({
+    icon: TablerMail,
+    isHidden: true,
+    edit: {
+      load: getRowErrors,
+      model: RowErrorsEdit,
     },
   }),
 }));

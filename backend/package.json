@@ -471,6 +471,10 @@
       "types": "./dist/form/content/label.svelte.d.ts",
       "svelte": "./dist/form/content/label.svelte"
     },
+    "./form/content/rejection.svelte": {
+      "types": "./dist/form/content/rejection.svelte.d.ts",
+      "svelte": "./dist/form/content/rejection.svelte"
+    },
     "./form/content/row.svelte": {
       "types": "./dist/form/content/row.svelte.d.ts",
       "svelte": "./dist/form/content/row.svelte"

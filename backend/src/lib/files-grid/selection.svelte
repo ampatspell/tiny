@@ -5,6 +5,7 @@
   import Button from '../button/button.svelte';
   import Placeholder from '../placeholder.svelte';
   import Row from '../form/content/row.svelte';
+  import Rejection from '../form/content/rejection.svelte';
   import FormLabel from '../form/content/label.svelte';
   import Icon from '../button/icon.svelte';
   import ButtonLabel from '../button/label.svelte';
@@ -27,6 +28,7 @@
   let onRestore = $derived(layout.onRestore);
   let hasItems = $derived(layout.items.length > 0);
   let hasExisting = $derived(layout.existing.length > 0);
+  let field = $derived(layout.field);
   let item = $derived(layout.selected);
   let count = $derived(layout.selection.length);
   let selectionLabel = $derived(`${count} files selected`);
@@ -39,6 +41,7 @@
   {#if item}
     <Form>
       <Content>
+        <Rejection model={item} />
         {@render selected?.({ item })}
         <Row>
           {#if item.isDeleted}
@@ -71,6 +74,7 @@
 <Section>
   <Form>
     <Content>
+      <Rejection model={field} />
       <Row>
         {#if onAdd}
           <Button onClick={onAdd}>

@@ -121,6 +121,8 @@ in the list as it was sent.
 };
 ```
 
+- The array holds which rows it sent while `attempt` runs: the keyboard can still edit others meanwhile, which would
+  move the indexes.
 - `itemForChange` is `undefined` without an index, or with one that has no change. An error whose `field` or `item` is
   `undefined`, or is no longer in the form, shows as the form's: it's never dropped.
 - `FilesGridLayout`'s `uploadFiles` keeps the changes in order, so a gallery's indexes match too.
@@ -139,11 +141,12 @@ transaction, the rows added before the error would be added twice. Galleries hav
 | `item.record.title.rejection` | A field in a row | Its value changes                        |
 
 - The array field's is `Field`'s own, such as "Too many photos": `{ field: 'links' }`. Nothing
-  renders an array field's label, so nothing shows it by itself. `FilesGrid` shows it in its "Files" section.
+  renders an array field's label, so nothing shows it by itself. `FilesGrid` shows it above
+  "Add files".
 - `FilesGrid` shows the selected photo's `item.rejection`, above its fields. One that isn't selected doesn't show
   its errors: see "Errors that stay hidden" in [open.md](open.md), which galleries need before they give a photo one.
 - For other rows, an app's `page.svelte` renders each item's fields, which show their own errors. It shows
-  `links.rejection` and `item.rejection` itself.
+  `links.rejection` and `item.rejection` itself, with `form/content/rejection.svelte`.
 
 ## Who catches it
 
@@ -192,8 +195,10 @@ How long they last:
 
 - A field's: beside its label, as now.
 - The form's: in the header of `page/page.svelte`, after the title, on one line: what doesn't fit is cut off, with all
-  of it in a tooltip. In the "Add new" floater, under the title, where a long one wraps. The backend renders both, with
-  `form/rejection.svelte`, so an app's `page.svelte` doesn't change. It has `role="alert"`.
+  of it in a tooltip. In the "Add new" floater, under the title, where a long one wraps. The backend renders both, so
+  an app's `page.svelte` doesn't change. It has `role="alert"`.
+- A row's and an array's: where the form puts a `<Rejection model={item} />`, one of its content, as `Fields` is. Not a
+  prop of `Form`: a resource has one, with all of its rows.
 - Not in the page's content, where it was at first: it pushed a layout that fills the page, such as a gallery's, out of
   shape, and scrolled away with a long form.
 - Opening another of a list's items clears them, as it's the same editor.
@@ -202,20 +207,20 @@ How long they last:
 
 ## Steps
 
-1. Done but for `index`. The fields: `attempt`, `withErrors`, `FieldsError`, and `rejection` on both `Fields`
+1. Done. The fields: `attempt`, `withErrors`, `FieldsError`, and `rejection` on both `Fields`
    and `Field`. Any `code` in `App.Error`, and `reason` and `index`.
 2. Done. `ResourceEditor`: `attempt` in `saving` and `destroy`, and its own `withErrors`. The form's error on the page
    and in the floater; `delete.svelte`.
 3. Done. `withErrors` in `/_admin/email-taken`, then in the users template's editor and the playground's.
-4. Arrays: `index` from `handleArrayChanges`, `itemForChange`, `item.rejection`, and the array's and the selected
-   photo's in the files grid. The playground needs something to try it on, such as a gallery that turns down two photos
-   of the same name.
+4. Done. Arrays: `index` from `handleArrayChanges`, `itemForChange`, `item.rejection`, and the array's and the selected
+   photo's in the files grid. The playground's `/_admin/row-errors` is to try it on, but for the grid.
 5. Sign-in and sign-up use `attempt` in place of their own `error` and `refusalOf`.
-6. The README, `agents.md` and a changeset, with each step. Steps 1 to 3 have theirs.
+6. The README, `agents.md` and a changeset, with each step. Steps 1 to 4 have theirs.
 
 ## Not in this
 
 - Which photo a failed upload was: it's the form's, as the upload runs before the command, with no index.
+- Arrays in an array's rows: an error has one `index`, the inner array's, which doesn't tell the outer row.
 - More than one error from a command. `withErrors` can give a list, but `error()` has one `code` and one `index`.
 - Arguments the command's schema turns down: a 400, "Bad Request", as the form's.
 - Errors that stay hidden: a list's `add`, photos that aren't selected and deleted rows, in [open.md](open.md).
