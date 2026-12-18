@@ -3,7 +3,7 @@
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
-  import Gallery from '@ampatspell/tiny-images/gallery.svelte';
+  import Carousel from '@ampatspell/tiny-images/carousel/carousel.svelte';
   import { files } from '@ampatspell/tiny/files.svelte';
   import { getGalleryByPermalink } from '#tiny/resources/galleries/galleries.remote.js';
 
@@ -38,7 +38,7 @@
 
 <div class="page">
   <div class="gallery">
-    <Gallery {images} label={name} padding={50} {index} {onSelect} autofocus />
+    <Carousel {images} label={name} {index} {onSelect} autofocus />
   </div>
   <div class="rest">{image?.row.name}</div>
 </div>
@@ -49,6 +49,7 @@
     display: flex;
     flex-direction: column;
     > .gallery {
+      --padding: 50px;
       height: calc(100vh - 50px);
     }
     > .rest {

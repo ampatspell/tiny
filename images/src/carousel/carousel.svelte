@@ -1,6 +1,6 @@
 <script lang="ts" module>
-  /** An image of a gallery: what its page has, whichever way the app stores it. */
-  export type GalleryImage = {
+  /** An image of a carousel: what its page has, whichever way the app stores it. */
+  export type CarouselImage = {
     id: string;
     /** What it shows, for screen readers. */
     alt: string;
@@ -10,9 +10,6 @@
      */
     sources: { url: string; width: number; height: number }[];
   };
-
-  /** The space around each image of a gallery, in pixels: the same on all sides, or apart. */
-  export type GalleryPadding = number | { horizontal: number; vertical: number };
 </script>
 
 <script lang="ts">
@@ -20,23 +17,20 @@
   import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures';
   import { untrack } from 'svelte';
   import { prefersReducedMotion } from 'svelte/motion';
-  import TablerChevronLeft from './icons/tabler--chevron-left.svelte';
-  import TablerChevronRight from './icons/tabler--chevron-right.svelte';
+  import TablerChevronLeft from '../icons/tabler--chevron-left.svelte';
+  import TablerChevronRight from '../icons/tabler--chevron-right.svelte';
   import Slide from './slide.svelte';
 
   let {
     images,
     label,
-    padding = 0,
     autofocus = false,
     index = 0,
     onSelect,
   }: {
-    images: GalleryImage[];
+    images: CarouselImage[];
     // Its name for screen readers
     label: string;
-    // Around each image
-    padding?: GalleryPadding;
     // Whether it takes the focus as it's shown, for the arrow keys to move it right away
     autofocus?: boolean;
     // The image it's on, from 0: changed, it moves there. The first if there's none with it
@@ -96,7 +90,7 @@
     }
   };
 
-  // Where a mouse is over the gallery, and in which half of it: a click goes that way
+  // Where a mouse is over the carousel, and in which half of it: a click goes that way
   let pointer = $state<{ x: number; y: number; side: 'previous' | 'next' }>();
 
   // Drawn in place of the mouse's cursor; none where there's no image to go to
@@ -150,13 +144,13 @@
   };
 </script>
 
-<!-- Fills the element it's in, which sets its height -->
-<section class="gallery" class:has-cursor={Cursor} aria-roledescription="carousel" aria-label={label}>
+<!-- Fills the element it's in, which sets its height. `--padding` is the space around each image -->
+<section class="carousel" class:has-cursor={Cursor} aria-roledescription="carousel" aria-label={label}>
   <!-- It takes the focus for the arrow keys -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div
-    class="carousel"
+    class="viewport"
     role="group"
     aria-label="Images"
     tabindex="0"
@@ -172,7 +166,7 @@
     <div class="slides" style:transform="translate3d({start * -100}%, 0, 0)">
       {#each images as image, idx (image.id)}
         <!-- The ones beside the current are loaded before they're swiped to -->
-        <Slide {image} {padding} label="{idx + 1} of {images.length}" isEager={Math.abs(idx - current) <= 1} />
+        <Slide {image} label="{idx + 1} of {images.length}" isEager={Math.abs(idx - current) <= 1} />
       {/each}
     </div>
   </div>
@@ -184,14 +178,14 @@
 </section>
 
 <style lang="scss">
-  .gallery {
+  .carousel {
     position: relative;
     width: 100%;
     height: 100%;
-    &.has-cursor > .carousel {
+    &.has-cursor > .viewport {
       cursor: none;
     }
-    > .carousel {
+    > .viewport {
       height: 100%;
       overflow: hidden;
       user-select: none;

@@ -83,7 +83,7 @@ cross-site.
 | [server/](server/README.md)         | `@ampatspell/tiny-server` | Server-side core: database, migrations, users, auth, files                    |
 | [resend/](resend/README.md)         | `@ampatspell/tiny-resend` | Sends the app's emails with Resend: a `deliverEmail` for `src/tiny/server.ts` |
 | [sentry/](sentry/README.md)         | `@ampatspell/tiny-sentry` | Reports the app's errors to Sentry or rustrak: an `onError` for each side     |
-| [images/](images/README.md)         | `@ampatspell/tiny-images` | A swipeable gallery for an app's pages, made with Embla                       |
+| [images/](images/README.md)         | `@ampatspell/tiny-images` | A swipeable carousel for an app's pages, made with Embla                      |
 | [playground/](playground/README.md) | `playground`              | A sample app with the backend embedded, for working on tiny                   |
 
 How they depend on each other:

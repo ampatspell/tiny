@@ -6,9 +6,9 @@
     "dist"
   ],
   "exports": {
-    "./gallery.svelte": {
-      "types": "./dist/gallery.svelte.d.ts",
-      "svelte": "./dist/gallery.svelte"
+    "./carousel/carousel.svelte": {
+      "types": "./dist/carousel/carousel.svelte.d.ts",
+      "svelte": "./dist/carousel/carousel.svelte"
     },
     "./package.json": "./package.json"
   },

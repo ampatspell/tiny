@@ -707,7 +707,7 @@ export default defineThumbnails({
 ### Images of files
 
 `files.asImages` makes images of rows with an `id` and a `file`, as `getFiles().attach` returns them, each with the sizes
-it's available in: what the gallery of
+it's available in: what the carousel of
 [`@ampatspell/tiny-images`](https://github.com/ampatspell/tiny/blob/main/images/README.md) shows, swiped one at a time.
 
 ```ts
