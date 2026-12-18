@@ -155,6 +155,10 @@
       "types": "./dist/center.svelte.d.ts",
       "svelte": "./dist/center.svelte"
     },
+    "./checkbox.svelte": {
+      "types": "./dist/checkbox.svelte.d.ts",
+      "svelte": "./dist/checkbox.svelte"
+    },
     "./client": {
       "types": "./dist/client/index.d.ts",
       "default": "./dist/client/index.js"
@@ -559,6 +563,10 @@
       "types": "./dist/icons/tabler--balloon.svelte.d.ts",
       "svelte": "./dist/icons/tabler--balloon.svelte"
     },
+    "./icons/tabler--check.svelte": {
+      "types": "./dist/icons/tabler--check.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--check.svelte"
+    },
     "./icons/tabler--chevron-down.svelte": {
       "types": "./dist/icons/tabler--chevron-down.svelte.d.ts",
       "svelte": "./dist/icons/tabler--chevron-down.svelte"
@@ -626,6 +634,10 @@
     "./icons/tabler--mail.svelte": {
       "types": "./dist/icons/tabler--mail.svelte.d.ts",
       "svelte": "./dist/icons/tabler--mail.svelte"
+    },
+    "./icons/tabler--minus.svelte": {
+      "types": "./dist/icons/tabler--minus.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--minus.svelte"
     },
     "./icons/tabler--pencil.svelte": {
       "types": "./dist/icons/tabler--pencil.svelte.d.ts",

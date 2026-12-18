@@ -1,0 +1,108 @@
+<script lang="ts">
+  import Icon from './icon.svelte';
+  import TablerCheck from './icons/tabler--check.svelte';
+  import TablerMinus from './icons/tabler--minus.svelte';
+
+  let uid = $props.id();
+
+  let {
+    id = uid,
+    label,
+    isDisabled = false,
+    isBusy = false,
+    isPartial = false,
+    value,
+    onInput,
+  }: {
+    // For a `<label for>` elsewhere to name it, such as a field's
+    id?: string;
+    // Its name for screen readers, where no `<label>` gives it one
+    label?: string;
+    isDisabled?: boolean;
+    isBusy?: boolean;
+    // Whether only some of what it stands for is checked: shown instead of `value`, which a click still toggles
+    isPartial?: boolean;
+    value: boolean | undefined;
+    onInput?: (value: boolean) => void;
+  } = $props();
+
+  let onchange = (e: Event) => {
+    let input = e.target as HTMLInputElement;
+    onInput?.(input.checked);
+    // The browser has toggled it already, no longer partial: back to what the props say, if they didn't change
+    input.checked = value ?? false;
+    input.indeterminate = isPartial;
+  };
+</script>
+
+<div class="checkbox" class:disabled={isDisabled} class:busy={isBusy}>
+  <input
+    {id}
+    class="input"
+    type="checkbox"
+    disabled={isDisabled || isBusy}
+    aria-label={label}
+    checked={value ?? false}
+    indeterminate={isPartial}
+    {onchange}
+  />
+  <div class="mark">
+    <Icon icon={isPartial ? TablerMinus : TablerCheck} size="small" />
+  </div>
+</div>
+
+<style lang="scss">
+  .checkbox {
+    position: relative;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    > .input {
+      appearance: none;
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 1px solid var(--tiny-border-color-1);
+      border-radius: 3px;
+      background: var(--tiny-white-color);
+      transition:
+        0.15s ease-in-out opacity,
+        0.1s ease-in-out background-color;
+      &:is(:checked, :indeterminate) {
+        border-color: transparent;
+        background: var(--tiny-color);
+        /* Apart from the background */
+        &:focus-visible {
+          outline-offset: 1px;
+        }
+      }
+    }
+    > .mark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--tiny-white-color);
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.1s ease-in-out opacity;
+    }
+    > .input:is(:checked, :indeterminate) + .mark {
+      opacity: 1;
+    }
+    &.busy {
+      pointer-events: none;
+    }
+    &.disabled {
+      pointer-events: none;
+      > .input:is(:checked, :indeterminate) {
+        opacity: 0.25;
+      }
+      /* Filled, not faded: its border alone is too light to still show */
+      > .input:not(:checked, :indeterminate) {
+        background: var(--tiny-selected-background-color-1);
+      }
+    }
+  }
+</style>
