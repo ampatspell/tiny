@@ -113,6 +113,37 @@ const asRemoteFile = (data: StoredFile | undefined) => {
   }
 };
 
+/** A row with an image, such as one of a gallery's files with its `file` attached. */
+export type ImageRow = {
+  id: string;
+  file: StoredFile | undefined;
+};
+
+/** What `files.asImages()` takes besides the rows. */
+export type ImagesOptions<T extends ImageRow> = {
+  /** Those to use, where a file has them. Name ones that show the same, not a cropped one beside a whole one. */
+  thumbnails: Tiny.Thumbnail[];
+  /** What a row's image shows, for screen readers. */
+  alt: (row: T) => string;
+};
+
+/**
+ * The images of `rows`, for `embla/gallery.svelte`: each with its thumbnails, for the browser to choose from, and the
+ * `row` it's of. A row whose file has none of the thumbnails is left out.
+ */
+const asImages = <T extends ImageRow>(rows: T[], { thumbnails, alt }: ImagesOptions<T>) => {
+  return rows.flatMap((row) => {
+    const remote = asRemoteFile(row.file);
+    const sources = thumbnails
+      .flatMap((thumbnail) => {
+        const variant = remote?.variant.named(thumbnail, true);
+        return variant?.dimensions ? { url: variant.url, ...variant.dimensions } : [];
+      })
+      .sort((a, b) => a.width - b.width);
+    return sources.length ? { id: row.id, alt: alt(row), sources, row } : [];
+  });
+};
+
 const asUniversalFile = (data: StoredFile | undefined) => {
   const file = asRemoteFile(data);
   if (file) {
@@ -255,6 +286,7 @@ export const files = options(
   {
     upload: uploadFile,
     asRemote: asRemoteFile,
+    asImages,
     asUniversal: asUniversalFile,
     create: {
       local: createLocalFile,

@@ -196,7 +196,8 @@ thumbnails it uses that `src/tiny/thumbnails.ts` doesn't define:
 - `message`: a single resource, the message, the index page (`src/routes/+page.svelte`) that renders it over a
   background photo, and the admin's dashboard (`src/tiny/dashboard.svelte`) that shows it;
 - `galleries`: a list of photo galleries, each named, with a permalink and its public page,
-  `src/routes/galleries/[permalink]/+page.svelte`;
+  `src/routes/galleries/[permalink]/[[index]]/+page.svelte`, where its photos are swiped through, each with an address
+  of its own;
 - `users`: the app's users, their emails, full names and roles;
 - `emails`: the app's emails, each rendered with its sample.
 

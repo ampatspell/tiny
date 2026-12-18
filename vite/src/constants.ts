@@ -26,6 +26,8 @@ export const BACKEND_CLIENT_DEPS = [
   '@dnd-kit/dom/sortable',
   '@dnd-kit/helpers',
   '@floating-ui/dom',
+  'embla-carousel',
+  'embla-carousel-wheel-gestures',
   'mdast-util-from-markdown',
   'mdast-util-gfm-strikethrough',
   'mdast-util-mdx-jsx',

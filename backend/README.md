@@ -704,6 +704,61 @@ export default defineThumbnails({
 });
 ```
 
+### Gallery
+
+`@ampatspell/tiny/embla/gallery.svelte` shows images one at a time on a page of the app's, made with
+[Embla](https://www.embla-carousel.com). They're swiped on a phone or a trackpad, dragged with a mouse, clicked on their
+left or right half, or moved with the arrow keys. It fills the element it's in, so give that a height:
+
+```svelte
+<script lang="ts">
+  import Gallery, { type GalleryImage } from '@ampatspell/tiny/embla/gallery.svelte';
+
+  let images: GalleryImage[] = [
+    {
+      id: '1',
+      alt: 'A goose',
+      sources: [
+        { url: '/goose-1024.webp', width: 1024, height: 683 },
+        { url: '/goose-2048.webp', width: 2048, height: 1365 },
+      ],
+    },
+  ];
+</script>
+
+<div style="height: 100dvh">
+  <Gallery {images} label="Geese" />
+</div>
+```
+
+`padding={20}` leaves 20 pixels around each image, and `padding={{ horizontal: 40, vertical: 20 }}` sets its sides
+apart from its top and bottom. With `autofocus`, the arrow keys move it right away, before it's clicked: for a page that's
+all gallery, as it takes the focus when shown.
+
+`index` is the image it's on, from 0: change it, and the gallery moves there. `onSelect` gets the index of each one it's
+moved to, for the page to follow, such as with its address or the image's name.
+
+The images can come from anywhere: `sources` are the sizes one is available in, narrowest first, of which the browser
+loads the best fit. `files.asImages` makes them of rows with an `id` and a `file`, as `getFiles().attach` returns them:
+
+```ts
+import { files } from '@ampatspell/tiny/files.svelte';
+
+let images = $derived.by(() => {
+  return files.asImages(gallery.files, {
+    thumbnails: ['400x400', '1024x1024', '2048x2048'],
+    alt: (row) => row.name,
+  });
+});
+```
+
+- `thumbnails` are the names of the [thumbnails](#thumbnails) to use: ones that show the same, not a cropped one beside a
+  whole one. A row whose file has none of them is left out.
+- `alt` is what a row's image shows, for screen readers.
+- Each image has the `row` it's of: `images[index]?.row.name` is the name of the one that's shown.
+
+The public page of [galleries](https://github.com/ampatspell/tiny/tree/main/cli/templates/galleries) is made so.
+
 ### Emails
 
 An email is a Svelte component in `src/tiny/emails`, such as `welcome.svelte`, with its props. It renders its subject

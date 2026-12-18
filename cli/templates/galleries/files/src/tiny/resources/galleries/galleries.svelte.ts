@@ -118,7 +118,7 @@ export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
       action: getter(() => {
         const value = permalink.value;
         if (value) {
-          return resolve('/galleries/[permalink]', { permalink: value });
+          return resolve('/galleries/[permalink]/[[index]]', { permalink: value });
         }
       }),
     });

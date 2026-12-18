@@ -29,7 +29,7 @@ const GENERATORS: Record<string, Generator> = {
   galleries: resource('galleries', {
     hint: 'photo galleries, each with a public page',
     about: ['A list of photo galleries, each named, with a permalink and its public page.'],
-    thumbnails: ['400x400'],
+    thumbnails: ['400x400', '1024x1024', '2048x2048'],
   }),
   users: resource('users', {
     hint: 'user accounts and their roles',

@@ -59,3 +59,10 @@ Decided 2026-12-17: tiny doesn't check that remote functions assert who calls th
 in the build, of pages whose queries reject some who may see them, read from the source. It was too fragile: ordinary code,
 such as a file that exports them again or a route group's layout, got false warnings, which failed `tiny check`, and
 others were missed. Fixing that took more and more code. What a remote function needs is in `backend/agents.md` instead.
+
+## The gallery is made with Embla, not Blossom
+
+Decided 2026-12-18, after building the same gallery with both and trying them side by side. Blossom 2.4.1 scrolls natively
+on touch, but for clicks and keys it needed a scroll animation of our own: it counted "next" from where the scroll was,
+and the browser's smooth scrolling starts from a standstill at each click. Its stylesheet also went missing from
+production builds. Embla does the first two itself. A trackpad's swipes take a plugin, `embla-carousel-wheel-gestures`.
