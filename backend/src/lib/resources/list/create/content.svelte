@@ -5,6 +5,7 @@
   import Actions from '#lib/form/actions.svelte';
   import Form from '#lib/form/form.svelte';
   import Header from '#lib/form/header.svelte';
+  import { untrack } from 'svelte';
   import type { AnyResourceList } from '../../define';
   import { createEditor } from './editor';
 
@@ -22,7 +23,11 @@
   // Its own, so that the page's editor isn't busy while it creates
   let busy = useBusy().nest();
 
-  let editor = $derived(createEditor(list, busy));
+  // A new one only for another list, as in `editor/page.svelte`
+  let editor = $derived.by(() => {
+    const current = list;
+    return untrack(() => createEditor(current, busy));
+  });
 
   let Editor = $derived(editor.component);
   let title = $derived(editor.title || 'Add new');

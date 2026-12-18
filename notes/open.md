@@ -15,19 +15,14 @@ markdown and dropdown bugs are fixed. The rest, most serious first:
 - **Failed saves, adds and deletes show nothing**: the error is only in the console. With the users template, adding an
   email that's taken leaves the "Add new" floater open, without a word. Nothing catches it in
   `backend/src/lib/resources/editor.svelte.ts` or `editor/button/`.
-- **Unsaved edits can be lost**: `resources/editor/page.svelte` makes the editor in a `$derived.by`, so reactive state an
-  editor reads in a plain class field, such as `isAdmin = useCurrentUser().current?.role === 'admin'`, makes a new editor
-  when it changes: when anyone saves anything, as that refreshes the current user. A `$derived` field avoids it. Make the
-  editor in `untrack`, or say so in the README.
 - **A dropdown filled from a query** sometimes stayed empty, in up to a quarter of loads, with Svelte's `derived_inert`
   warning: with `$derived(getAuthors().current ?? [])` in an editor, and in its `effect`. Holding the query in a class
   field, `query = getAuthors()`, and deriving from its `current` always worked. It's SvelteKit, 3.5.0: reading a query's
   `current` doesn't keep it, as awaiting it does, so if the browser collects garbage before the result arrives, the query
   is torn down and what's derived from it stays `undefined`. To reproduce it, collect garbage in the browser's dev tools
   while a slow query loads. Left: report it to SvelteKit, and an example in the README that holds the query.
-- **Not in the READMEs**: `useCurrentUser()` (`auth/utils.svelte`), `getter()` for a field's reactive options
-  (`utils/options.svelte`), and that a path inside another in `validate.ts` can't narrow its roles: `/_admin/users` for
-  admins only has to be a `path()` of its own, beside `/_admin`.
+- **Not in the READMEs**: that a path inside another in `validate.ts` can't narrow its roles: `/_admin/users` for admins
+  only has to be a `path()` of its own, beside `/_admin`.
 - **`validate.ts` from bootstrap** gives editors only `message`, so one who signs in at `/_admin` itself may be denied:
   read from the source, not tried.
 - Two fields in a row: a validation error squashes the label until it can't be read.

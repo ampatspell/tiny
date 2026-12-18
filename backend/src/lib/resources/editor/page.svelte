@@ -4,6 +4,7 @@
   import { useNavigationConfirmation } from '#lib/utils/navigation.js';
   import { getter } from '#lib/utils/options.svelte.js';
   import type { RemoteQuery } from '$app/server';
+  import { untrack } from 'svelte';
   import { useResources } from '../context.svelte';
   import type { Resource, ResourceData } from '../define';
   import Delete from './button/delete.svelte';
@@ -23,11 +24,16 @@
   let resources = useResources();
   let data = $derived(await query);
 
+  // A new one only for another resource: what the app's fields read as they're made is untracked, as a new editor loses
+  // the unsaved edits
   let editor = $derived.by(() => {
-    return new resource.edit.model({
-      resource,
-      data: getter(() => data),
-      busy,
+    const { edit } = resource;
+    return untrack(() => {
+      return new edit.model({
+        resource,
+        data: getter(() => data),
+        busy,
+      });
     });
   });
 

@@ -221,6 +221,16 @@ protected readonly effect = () => {
 };
 ```
 
+An editor is made once for its screen, or its "Add new" floater, and keeps the unsaved edits: what its class fields read
+as it's made stays as it was then. What has to follow a change is `$derived`, such as by who is signed in:
+
+```ts
+import { useCurrentUser } from '@ampatspell/tiny/auth/utils.svelte';
+
+private readonly account = useCurrentUser();
+readonly isAdmin = $derived(this.account.current?.role === 'admin');
+```
+
 An editor's `accessories`, an array of components each given `{ editor }` as its `component` is, adds buttons to its
 screen's header, in order, before Save.
 
@@ -267,6 +277,17 @@ export class PostEdit extends ResourceEditor<Post, PostValues> {
 | `array(key, cb, options?)` | An array of objects  | A table   |                                                       |
 
 There's none for a boolean, or for a number with decimals: use a `dropdown` of two strings, or a `string` with a validator.
+
+When reactive state that `this.define()`'s function reads changes, it makes the fields again, without their unsaved
+edits. Give an option that follows such state as a `getter()`, which changes only the option:
+
+```ts
+import { getter } from '@ampatspell/tiny/utils/options.svelte';
+
+readonly fields = this.define(({ string }) => ({
+  name: string('name', { description: getter(() => (this.isAdmin ? undefined : 'Ask an admin to change it')) }),
+}));
+```
 
 Every field takes `label` (its key, as a sentence, without one) and `description`, shown with it. All but `array` also
 take:
