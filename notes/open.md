@@ -7,11 +7,9 @@ What's still to do or decide, as of 2026-12-18. Remove each once it's done.
 A fresh agent built a blog in a blank app on 2026-12-17, posts with one or two authors who each edit their own text. Its
 markdown and dropdown bugs are fixed. What's left:
 
-- **Failed saves, adds and deletes show nothing**: the error is only in the console. With the users template, adding an
-  email that's taken leaves the "Add new" floater open, without a word. Nothing catches it in
-  `backend/src/lib/resources/editor.svelte.ts` or `editor/button/`. The playground's `/_admin/email-taken` reproduces a
-  failed save, and [form-errors.md](form-errors.md) proposes a fix.
-- **Errors that stay hidden**, to do apart from that fix (decided 2026-12-18):
+- **Failed saves** now show why above the fields. What's left of [form-errors.md](form-errors.md): the users editors,
+  which should show a taken email beside it, arrays, and sign-in.
+- **Errors that stay hidden**, to do apart from that (decided 2026-12-18):
   - A list's `add`, without a form to show an error in: a failed one only reaches the console
     (`backend/src/lib/resources/list/add.svelte`).
   - A photo in a `FilesGrid` that isn't selected: if one of its fields is invalid, saving stops and nothing says why.

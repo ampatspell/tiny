@@ -370,6 +370,40 @@ protected readonly save = async (id: string) => {
 };
 ```
 
+#### Errors
+
+When `create`, `save` or `destroy` throws, the editor stays as it is, and says why above its fields. Of an `error()`
+from a remote function it shows the `reason`, if it has one, else the `message`:
+
+```ts
+error(409, 'Not deleted', { reason: 'A post with comments has to stay.' });
+```
+
+Any other error, such as being offline or a bug, shows as "Something went wrong". One thrown in the browser also goes to
+[`onError`](#errors-module), as the server's own do.
+
+To show one beside the field it's about, `save` or `create` calls the remote function in `this.withErrors()`, and says
+which field that is, by its key. Nothing returned leaves the error above the fields:
+
+```ts
+import { ErrorCode, isErrorCode } from '@ampatspell/tiny/errors';
+
+protected readonly save = async (id: string) => {
+  const { email } = this.fields.serialized.all;
+  await this.withErrors(
+    () => saveUser({ id, email }),
+    (error) => {
+      if (isErrorCode(error, ErrorCode.emailTaken)) {
+        return { field: 'email' };
+      }
+    },
+  );
+};
+```
+
+It shows the error's own text, unless it's given another: `{ field: 'email', message: 'Try another' }`. `withErrors()`
+still throws, so what comes after it doesn't run. The error goes once the field's value changes, or with the next save.
+
 #### Validators
 
 From `@ampatspell/tiny/fields/models/validator.svelte`: `notBlank`, `optionalPermalink` (`a-z`, `0-9` and `-`, or blank),

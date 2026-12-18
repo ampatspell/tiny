@@ -1,5 +1,6 @@
 <script lang="ts">
   import { useBusy } from '#lib/busy.svelte.js';
+  import Rejection from '#lib/form/rejection.svelte';
   import Page from '#lib/page/page.svelte';
   import { useNavigationConfirmation } from '#lib/utils/navigation.js';
   import { getter } from '#lib/utils/options.svelte.js';
@@ -43,6 +44,7 @@
   let extras = $derived(editor.accessories ?? []);
   let isBusy = $derived(editor.isSaving);
   let title = $derived(editor.title);
+  let rejection = $derived(editor.fields.rejection);
 
   useNavigationConfirmation({
     isDirty: getter(() => editor.isDirty),
@@ -62,5 +64,17 @@
     <Discard {editor} />
     <Delete {editor} />
   {/snippet}
+  {#if rejection}
+    <div class="rejection">
+      <Rejection label={rejection} />
+    </div>
+  {/if}
   <Editor {editor} />
 </Page>
+
+<style lang="scss">
+  .rejection {
+    /* The sides of a form's padding, and its top: the form below has its own */
+    padding: 10px 10px 0 10px;
+  }
+</style>

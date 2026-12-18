@@ -1,0 +1,5 @@
+---
+'@ampatspell/tiny': minor
+---
+
+A save, an add or a delete that fails says why, above the fields. The error was only in the console, and "Add new" stayed open without a word. It shows an `error()`'s new optional `reason`, else its `message`, such as "Email is already used", and "Something went wrong" for any other, which goes to `onError` too if it was thrown in the browser. An editor's `save` and `create` can show one beside the field it's about instead, with `this.withErrors()`. An editor's `withBusy.create`, `save` and `destroy` no longer reject: if your app calls them, `create` resolves to `undefined` and `destroy` to `false` when they fail, and `editor.fields.rejection` says why.

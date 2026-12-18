@@ -133,7 +133,8 @@ export class Fields<
   /** Why the last `attempt` failed, if it isn't about a field: what to show for the whole form. */
   readonly rejection = $derived(this._rejection);
 
-  private readonly clearRejections = () => {
+  /** Clears the form's `rejection` and its fields', as the next `attempt` does. */
+  readonly clearRejections = () => {
     this._rejection = undefined;
     this.all.forEach((field) => field.reject(undefined));
   };
@@ -184,7 +185,7 @@ export class Fields<
       this._rejection = messageFor(error);
       // An `error()` is on purpose, and the server has reported one it didn't expect
       if (!isHttpError(error)) {
-        report({ message: 'Saving failed', error });
+        report({ message: 'Submitting a form failed', error });
       }
     }
   };

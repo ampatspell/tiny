@@ -20,9 +20,12 @@
       confirm: 'Delete',
     });
     if (ok) {
-      await editor.withBusy.destroy?.();
-      // eslint-disable-next-line svelte/no-navigation-without-resolve
-      goto(route, { replace: true });
+      let isDestroyed = await editor.withBusy.destroy?.();
+      // If it failed, its page shows why
+      if (isDestroyed) {
+        // eslint-disable-next-line svelte/no-navigation-without-resolve
+        goto(route, { replace: true });
+      }
     }
   };
 </script>

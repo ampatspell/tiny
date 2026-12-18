@@ -1,8 +1,8 @@
 # Form errors
 
-A proposal, 2026-12-18. Only `attempt`, `withErrors` and `rejection` in the fields, and `reason`, are built, and nothing
-uses them yet. It's for the errors a form gets from saving, such as an email that's taken, which now only reach the
-console. The playground's `/_admin/email-taken` reproduces one.
+A design, 2026-12-18, for the errors a form gets from saving, such as an email that's taken. They only reached the
+console. The fields and `ResourceEditor` are built: see [Steps](#steps). The playground's `/_admin/email-taken`
+reproduces one.
 
 ## Three kinds
 
@@ -170,23 +170,25 @@ How long they last:
 ## Where they show
 
 - A field's: beside its label, as now.
-- The form's: above the editor in `resources/editor/page.svelte`, and in the header of the "Add new" floater, as sign-in
-  does. The backend renders both, so an app's `page.svelte` doesn't change. It has `role="alert"`.
-- A failed delete: the form's. `delete.svelte` goes to the list only if `editor.isDestroyed`, as `destroy` no longer
-  rejects.
+- The form's: above the editor in `resources/editor/page.svelte`, and under the title of the "Add new" floater, not
+  beside it, as a `reason` may be long. The backend renders both, with `form/rejection.svelte`, so an app's
+  `page.svelte` doesn't change. It has `role="alert"`.
+- Opening another of a list's items clears them, as it's the same editor.
+- A failed delete: the form's. `withBusy.destroy` no longer rejects, but resolves to whether it was deleted, and
+  `delete.svelte` goes to the list only then.
 
 ## Steps
 
 1. Done but for `code` and `index`. The fields: `attempt`, `withErrors`, `FieldsError`, and `rejection` on both `Fields`
    and `Field`. Any `code` in `App.Error`, and `reason` and `index`.
-2. `ResourceEditor`: `attempt` in `saving` and `destroy`, and its own `withErrors`. The form's error on the page and in
-   the floater; `delete.svelte`.
+2. Done. `ResourceEditor`: `attempt` in `saving` and `destroy`, and its own `withErrors`. The form's error on the page
+   and in the floater; `delete.svelte`.
 3. `withErrors` in `/_admin/email-taken`, then in the users template's editor and the playground's.
 4. Arrays: `index` from `handleArrayChanges`, `itemForChange`, `item.rejection`, and the array's and the selected
    photo's in the files grid. The playground needs something to try it on, such as a gallery that turns down two photos
    of the same name.
 5. Sign-in and sign-up use `attempt` in place of their own `error` and `refusalOf`.
-6. The README, `agents.md` and a changeset.
+6. The README, `agents.md` and a changeset, with each step. Steps 1 and 2 have theirs.
 
 ## Not in this
 

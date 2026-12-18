@@ -5,6 +5,7 @@
   import Actions from '#lib/form/actions.svelte';
   import Form from '#lib/form/form.svelte';
   import Header from '#lib/form/header.svelte';
+  import Rejection from '#lib/form/rejection.svelte';
   import { untrack } from 'svelte';
   import type { AnyResourceList } from '../../define';
   import { createEditor } from './editor';
@@ -32,6 +33,7 @@
   let Editor = $derived(editor.component);
   let title = $derived(editor.title || 'Add new');
   let create = $derived(editor.withBusy.create);
+  let rejection = $derived(editor.fields.rejection);
 
   let onSubmit = async () => {
     let id = await create?.();
@@ -44,6 +46,9 @@
 <Card width="fit">
   <Form {onSubmit}>
     <Header {title}></Header>
+    {#if rejection}
+      <Rejection label={rejection} />
+    {/if}
     <div class="editor">
       <Editor {editor} />
     </div>
