@@ -40,6 +40,19 @@ Decided 2026-12-17:
 Decided 2026-12-18: it stays so, though an editor who signs in at `/_admin` itself may be denied. It's a starting point,
 which an app changes for its own roles: the README shows how to open all of the admin to editors.
 
+## What a form shows of a failed save
+
+Decided 2026-12-18:
+
+- The server doesn't name fields in an `error()`, only a `code`, and for an array's row its change's `index`: it doesn't
+  know the form's fields, and they won't always match its arguments. The editor's `knownErrors` says which field it is.
+- `withErrors` still rejects, so that the rest of `save` doesn't run. Only `attempt`, once around it all, shows the error.
+- The last errors stay until the next save is done: cleared before it, the same one would go and come back.
+- `isValid` ignores them: the same value may be free by the next save.
+- The form's own is in the page's header. In the page, it pushed layouts that fill it, such as a gallery's, out of shape,
+  and scrolled away with a long form.
+- A row's is a `Rejection` in the form's content, not a prop of `Form`: a resource has one form, with all of its rows.
+
 ## No checks of remote functions
 
 Decided 2026-12-17: tiny doesn't check that remote functions assert who calls them. 0.42.0 warned of those that didn't, and

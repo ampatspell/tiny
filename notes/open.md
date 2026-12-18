@@ -5,16 +5,32 @@ What's still to do or decide, as of 2026-12-18. Remove each once it's done.
 ## From building a blog with only what 0.43.0 ships
 
 A fresh agent built a blog in a blank app on 2026-12-17, posts with one or two authors who each edit their own text. Its
-markdown and dropdown bugs are fixed. What's left:
+markdown and dropdown bugs are fixed. What's left is the [errors that stay hidden](#errors-in-forms).
 
-- **Errors that stay hidden**, left out of [form-errors.md](form-errors.md) to do apart (decided 2026-12-18):
-  - A list's `add`, without a form to show an error in: a failed one only reaches the console
-    (`backend/src/lib/resources/list/add.svelte`).
-  - A photo in a `FilesGrid` that isn't selected: if one of its fields is invalid, saving stops and nothing says why.
-    The same for what a save was rejected for: then the form doesn't show it either. The grid could outline it, and
-    select the first, so that its message shows.
-  - A deleted row of an array: its fields still count in `isValid`, so deleting one with an invalid field doesn't let
-    the form save.
+## Errors in forms
+
+Forms show why a save failed. To see it in the playground, give a user an email, or a gallery a permalink, that another
+has.
+
+Errors that stay hidden, to do apart (decided 2026-12-18):
+
+- A list's `add`, without a form to show an error in: a failed one only reaches the console
+  (`backend/src/lib/resources/list/add.svelte`).
+- A photo in a `FilesGrid` that isn't selected: if one of its fields is invalid, saving stops and nothing says why. The
+  same for what a save was rejected for: then the form doesn't show it either. The grid could outline it, and select the
+  first, so that its message shows. Galleries need that before they give a photo an error of its own.
+- All of a grid's errors on a narrow screen: they're in its sidebar, which is hidden there until it's opened.
+- A deleted row of an array: its fields still count in `isValid`, so deleting one with an invalid field doesn't let the
+  form save.
+
+What an error can't say yet:
+
+- Which photo a failed upload was: it's the form's, as the upload runs before the command, with no `index`.
+- Which row, in an array in another's rows: an error has one `index`, the inner array's.
+- More than one thing from a command. `withErrors` can give a list, but `error()` has one `code` and one `index`.
+- Which argument the command's schema turned down: a 400, "Bad Request", as the form's.
+
+Names for now: `rejection`, and the `model` that `form/content/rejection.svelte` takes.
 
 ## Waiting on SvelteKit
 
