@@ -133,7 +133,7 @@ export class Fields<
   /** Why the last `attempt` failed, if it isn't about a field: what to show for the whole form. */
   readonly rejection = $derived(this._rejection);
 
-  /** Clears the form's `rejection` and its fields', as the next `attempt` does. */
+  /** Clears the form's `rejection` and its fields', as `attempt` does once it's done. */
   readonly clearRejections = () => {
     this._rejection = undefined;
     this.all.forEach((field) => field.reject(undefined));
@@ -165,19 +165,22 @@ export class Fields<
   };
 
   /**
-   * Runs `cb`, such as a save, and shows why it failed if it throws, as the form's `rejection` and its fields', in place
-   * of the last ones. It doesn't reject, but resolves to `undefined`: what has to wait for `cb` to work goes inside it.
-   * An error that isn't an `error()`, such as being offline or a bug, is reported too:
+   * Runs `cb`, such as a save, and shows why it failed if it throws, as the form's `rejection` and its fields'. The last
+   * ones stay until it's done, so that the same one again doesn't go and come back. It doesn't reject, but resolves to
+   * `undefined`: what has to wait for `cb` to work goes inside it. An error that isn't an `error()`, such as being
+   * offline or a bug, is reported too:
    *
    *   const id = await fields.attempt(async () => {
    *     return await createUser(fields.serialized.all);
    *   });
    */
   readonly attempt = async <T>(cb: () => Promise<T>) => {
-    this.clearRejections();
     try {
-      return await cb();
+      const result = await cb();
+      this.clearRejections();
+      return result;
     } catch (error) {
+      this.clearRejections();
       if (error instanceof FieldsError) {
         this.reject(error);
         return;
