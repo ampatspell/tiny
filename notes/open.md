@@ -9,7 +9,15 @@ markdown and dropdown bugs are fixed. What's left:
 
 - **Failed saves, adds and deletes show nothing**: the error is only in the console. With the users template, adding an
   email that's taken leaves the "Add new" floater open, without a word. Nothing catches it in
-  `backend/src/lib/resources/editor.svelte.ts` or `editor/button/`.
+  `backend/src/lib/resources/editor.svelte.ts` or `editor/button/`. The playground's `/_admin/email-taken` reproduces a
+  failed save, and [form-errors.md](form-errors.md) proposes a fix.
+- **Errors that stay hidden**, to do apart from that fix (decided 2026-12-18):
+  - A list's `add`, without a form to show an error in: a failed one only reaches the console
+    (`backend/src/lib/resources/list/add.svelte`).
+  - A photo in a `FilesGrid` that isn't selected: if one of its fields is invalid, saving stops and nothing says why.
+    The grid could outline it, and select the first, so that its message shows.
+  - A deleted row of an array: its fields still count in `isValid`, so deleting one with an invalid field doesn't let
+    the form save.
 
 ## Waiting on SvelteKit
 

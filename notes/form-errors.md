@@ -1,0 +1,187 @@
+# Form errors
+
+A proposal, 2026-12-18: nothing of it is built. It's for the errors a form gets from saving, such as an email that's
+taken, which now only reach the console. The playground's `/_admin/email-taken` reproduces one.
+
+## Three kinds
+
+- **A field's**: "Email is already used", beside the email, where its validator's error shows.
+- **An array item's**: "This photo is in use", about a row as a whole. One about a field in a row is that field's.
+- **The form's**: "Something went wrong", above the fields.
+
+All are kept in `Fields`, so that a form without a `ResourceEditor`, such as sign-in, has them too.
+
+## What the remote function says
+
+What went wrong, with `error()` and a `code`, as now:
+
+```ts
+error(409, 'Email is already used', { code: ErrorCode.emailTaken });
+```
+
+It doesn't name fields (decided 2026-12-18): it doesn't know the form's, and they won't always match its arguments, as
+a `cover` saved as `coverId`.
+
+Apps need codes of their own then, such as for a permalink that's taken, but `code` in `App.Error` only takes tiny's.
+It becomes `ErrorCode | (string & {})`: any string, with tiny's still suggested.
+
+## Which field it's about
+
+Each save says so, as only it knows what it called and which fields it sent:
+
+```ts
+protected readonly save = async (id: string) => {
+  const { email } = this.fields.serialized.all;
+  await this.withErrors(
+    () => saveUser({ id, email }),
+    (error) => {
+      if (isErrorCode(error, ErrorCode.emailTaken)) {
+        return { field: 'email', message: error.body.message };
+      }
+    },
+  );
+};
+```
+
+- The second argument turns whatever was thrown into a `{ field, message }`, an `{ item, message }` for an array's item,
+  a `{ message }` for the form, or a list of them. `undefined` leaves the error as it is.
+- `field` is a key of `define`'s, or a `Field`, for one in an array's item: `item.record.title`. A wrong key doesn't
+  compile: it's typed `keyof this['fields']['record']`, which was tried on a `ResourceEditor`.
+- `withErrors` only translates: it rejects with a `FieldsError` that holds them, or with the error it got. So the rest
+  of `save` doesn't run, and `create` still returns a `string`. If it caught the error instead, the users editor would
+  go on to clear the typed password, and the other tabs would be told of a save that failed.
+- `create` and `save` often need the same translation: a `const` beside the class, given to both.
+- A `save` with nothing to translate doesn't need it.
+
+## Arrays
+
+An array field sends its changes as a list, `serialized.dirty`: rows added, updated and deleted. A new row has no id,
+but the list is the same on both sides, so a change's index in it says which row an error is about, new or not.
+
+**The server** says which change it was at, in a new optional `index` in `App.Error`. `handleArrayChanges` adds it to an
+`error()` its handlers throw, so they throw one as anywhere else:
+
+```ts
+await handleArrayChanges(links, {
+  added: async (link) => {
+    if (await isTitleTaken(link.title)) {
+      error(409, 'Title is already used', { code: 'link-title-taken' });
+    }
+    …
+  },
+  …
+});
+```
+
+A command that goes through the list by itself passes `index` too. It isn't a field's name, only which of its arguments'
+entries it was at. `handleArrayChanges` handles deleted rows first, then updated, then added, but the index is the one
+in the list as it was sent.
+
+**The client** finds the row with a new `itemForChange(index)` on the array field, as `itemForField(field)` does:
+
+```ts
+(error) => {
+  if (isErrorCode(error, 'link-title-taken')) {
+    const item = this.fields.record.links.itemForChange(error.body.index);
+    return { field: item?.record.title, message: error.body.message };
+  }
+};
+```
+
+- `itemForChange` is `undefined` without an index, or with one that has no change. An error whose `field` or `item` is
+  `undefined`, or is no longer in the form, shows as the form's: it's never dropped.
+- `FilesGridLayout`'s `uploadFiles` keeps the changes in order, so a gallery's indexes match too.
+- With two arrays in a command, the `code` says which one the index is in.
+- The server stops at the first error, so one row is marked for each save.
+
+**It has to roll back.** After an error every change is still unsaved, and the next save sends them all again: without a
+transaction, the rows added before the error would be added twice. Galleries have one, and so does the README's example.
+
+### Three places for one
+
+| Rejection                     | About            | Goes, before the next save, once         |
+| ----------------------------- | ---------------- | ---------------------------------------- |
+| `links.rejection`             | All of the rows  | One is added, deleted, restored or moved |
+| `item.rejection`              | A row as a whole | It's deleted or restored                 |
+| `item.record.title.rejection` | A field in a row | Its value changes                        |
+
+- The array field's is `Field`'s own, such as "Too many photos": `{ field: 'links', message }`. Nothing
+  renders an array field's label, so nothing shows it by itself. `FilesGrid` shows it in its "Files" section.
+- `FilesGrid` shows the selected photo's `item.rejection`, above its fields. One that isn't selected doesn't show
+  its errors: see "Errors that stay hidden" in [open.md](open.md), which galleries need before they give a photo one.
+- For other rows, an app's `page.svelte` renders each item's fields, which show their own errors. It shows
+  `links.rejection` and `item.rejection` itself.
+
+## Who catches it
+
+`ResourceEditor`, once, around the app's `create`, `save` and `destroy`, with `fields.attempt`:
+
+```ts
+return await this.fields.attempt(async () => {
+  const result = await cb();
+  notifyDidSave();
+  return result;
+});
+```
+
+`attempt(cb)` clears the last errors and runs `cb`. If it throws, it sets the errors and resolves to `undefined`: what
+has to wait for success goes inside `cb`. A form of the app's own, without an editor, calls `attempt` itself.
+
+| Thrown                                         | Shown                                 | Reported (`captureError`)  |
+| ---------------------------------------------- | ------------------------------------- | -------------------------- |
+| A `FieldsError`, from `withErrors`             | Where it says: a field, row or form   | No                         |
+| Another `error()`, such as a 403               | Its message, as the form's            | No                         |
+| An unknown error on the server, a 500          | "Something went wrong", as the form's | No: the server has already |
+| Anything else: offline, a failed upload, a bug | "Something went wrong", as the form's | Yes                        |
+
+So an app whose editors don't call `withErrors` is fixed by updating too: it shows "Email is already used" above the
+fields instead of beside the email.
+
+## In the fields
+
+- `fields.rejection` is the form's error: whatever was thrown that isn't about a field, unknown errors included.
+- `field.rejection` is the one a save gave that field. `field.error` stays the validator's. `field.touched.error`, which
+  `container.svelte` shows, is the validator's, else the rejection: no field's component changes.
+- An array field has one too, as any field: see [Arrays](#arrays).
+
+How long they last:
+
+- A field's rejection goes once its value changes: it was about the old one.
+- The form's stays until the next save, as any field may be what fixes it.
+- `rollback()` (Discard) clears them all.
+- `isValid` ignores rejections. Otherwise `touch()` would refuse to save the same value again, though it may be free by
+  then.
+
+## Where they show
+
+- A field's: beside its label, as now.
+- The form's: above the editor in `resources/editor/page.svelte`, and in the header of the "Add new" floater, as sign-in
+  does. The backend renders both, so an app's `page.svelte` doesn't change. It has `role="alert"`.
+- A failed delete: the form's. `delete.svelte` goes to the list only if `editor.isDestroyed`, as `destroy` no longer
+  rejects.
+
+## Steps
+
+1. The fields: `attempt`, `withErrors`, `FieldsError`, and `rejection` on both `Fields` and `Field`. Any `code` in
+   `App.Error`, and `index`.
+2. `ResourceEditor`: `attempt` in `saving` and `destroy`, and its own `withErrors`. The form's error on the page and in
+   the floater; `delete.svelte`.
+3. `withErrors` in `/_admin/email-taken`, then in the users template's editor and the playground's.
+4. Arrays: `index` from `handleArrayChanges`, `itemForChange`, `item.rejection`, and the array's and the selected
+   photo's in the files grid. The playground needs something to try it on, such as a gallery that turns down two photos
+   of the same name.
+5. Sign-in and sign-up use `attempt` in place of their own `error` and `refusalOf`.
+6. The README, `agents.md` and a changeset.
+
+## Not in this
+
+- Which photo a failed upload was: it's the form's, as the upload runs before the command, with no index.
+- More than one error from a command. `withErrors` can give a list, but `error()` has one `code` and one `index`.
+- Arguments the command's schema turns down: a 400, "Bad Request", as the form's.
+- Errors that stay hidden: a list's `add`, photos that aren't selected and deleted rows, in [open.md](open.md).
+
+## To decide
+
+- Whether each save calls `withErrors`, as here, or an editor has one translation for all of them. Steps 1 to 3 on
+  `/_admin/email-taken` and the users editor should tell.
+- `rejection` is the name for now.
