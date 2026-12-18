@@ -21,8 +21,6 @@ markdown and dropdown bugs are fixed. The rest, most serious first:
   `current` doesn't keep it, as awaiting it does, so if the browser collects garbage before the result arrives, the query
   is torn down and what's derived from it stays `undefined`. To reproduce it, collect garbage in the browser's dev tools
   while a slow query loads. Left: report it to SvelteKit, and an example in the README that holds the query.
-- **Not in the READMEs**: that a path inside another in `validate.ts` can't narrow its roles: `/_admin/users` for admins
-  only has to be a `path()` of its own, beside `/_admin`.
 - **`validate.ts` from bootstrap** gives editors only `message`, so one who signs in at `/_admin` itself may be denied:
   read from the source, not tried.
 

@@ -461,6 +461,38 @@ export const savePost = command(
 );
 ```
 
+### Who may see which pages
+
+`validate.ts` is a tree of paths and the roles that may see them, each path relative to the one it's in. Without it,
+`/_admin` is for admins, and the app's own pages are for anyone:
+
+```ts
+// src/tiny/validate.ts
+import { defineValidate } from '@ampatspell/tiny/validate';
+
+export default defineValidate(({ path }) => {
+  path('/_admin', { roles: ['admin'] }, () => {
+    path('message', { roles: ['editor'] });
+  });
+});
+```
+
+The deepest path a page is under decides. Pages under none are for anyone, as are those of a path with
+`roles: 'anyone'`.
+
+A path inside another adds to its roles: `message` is for admins and editors. It can't take any away, so to keep a page
+from some who may see the rest, give it a `path()` of its own, beside the other. Here editors see all of the admin but
+its users:
+
+```ts
+export default defineValidate(({ path }) => {
+  path('/_admin', { roles: ['admin', 'editor'] });
+  path('/_admin/users', { roles: ['admin'] });
+});
+```
+
+It guards pages, not the remote functions they call: those need an [assert](#in-remote-functions) of their own.
+
 ### Signing in and up
 
 The admin, and each page `validate.ts` keeps for some, shows a sign-in form to whoever isn't signed in. It also offers to
