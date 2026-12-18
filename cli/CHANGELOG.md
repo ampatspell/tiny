@@ -1,5 +1,15 @@
 # @ampatspell/tiny-cli
 
+## 0.48.0
+
+### Minor Changes
+
+- 8a8ddbf: Rename `@ampatspell/tiny-embla` to `@ampatspell/tiny-images`. In an app that has it, such as from `tiny generate galleries`, run `npm uninstall @ampatspell/tiny-embla && npm install @ampatspell/tiny-images`, and import the gallery from `@ampatspell/tiny-images/gallery.svelte`.
+
+### Patch Changes
+
+- @ampatspell/tiny-server@0.48.0
+
 ## 0.47.0
 
 ### Minor Changes
