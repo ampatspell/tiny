@@ -1,4 +1,4 @@
-# @ampatspell/tiny-embla
+# @ampatspell/tiny-images
 
 ## 0.47.0
 

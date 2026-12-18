@@ -1,4 +1,4 @@
-# @ampatspell/tiny-embla
+# @ampatspell/tiny-images
 
 A gallery for an app's pages, made with [Embla](https://www.embla-carousel.com): it shows images one at a time. They're
 swiped on a phone or a trackpad, dragged with a mouse, clicked on their left or right half, or moved with the arrow keys.
@@ -14,7 +14,7 @@ It fills the element it's in, so give that a height:
 
 ```svelte
 <script lang="ts">
-  import Gallery, { type GalleryImage } from '@ampatspell/tiny-embla/gallery.svelte';
+  import Gallery, { type GalleryImage } from '@ampatspell/tiny-images/gallery.svelte';
 
   let images: GalleryImage[] = [
     {

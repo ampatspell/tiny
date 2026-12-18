@@ -30,7 +30,7 @@ const GENERATORS: Record<string, Generator> = {
     hint: 'photo galleries, each with a public page',
     about: ['A list of photo galleries, each named, with a permalink and its public page.'],
     thumbnails: ['400x400', '1024x1024', '2048x2048'],
-    packages: ['@ampatspell/tiny-embla'],
+    packages: ['@ampatspell/tiny-images'],
   }),
   users: resource('users', {
     hint: 'user accounts and their roles',

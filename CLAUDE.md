@@ -46,12 +46,12 @@
 - `backend/package.json`'s `exports` is generated from `backend/src/lib` by `backend/scripts/exports.ts` (run by
   `build` and `watch`); don't edit it by hand. Every file in `src/lib` is a public export unless it or a folder above
   it starts with `_`, so renaming or moving one breaks apps that import it.
-- `svelte-package` doesn't compile the SCSS in `backend/src/lib`'s and `embla/src`'s components, only drops `lang="scss"`: their `<style>`s
+- `svelte-package` doesn't compile the SCSS in `backend/src/lib`'s and `images/src`'s components, only drops `lang="scss"`: their `<style>`s
   have to be CSS too, nesting included. No `//` comments (`/* … */` instead), `@use`, mixins or `$variables`.
 - In `backend`, routes import the lib with `#lib/…`, and `src/lib` uses both `#lib/…` and relative paths. Installed
   from npm, the Vite plugin (`resolveId` in `vite/src/index.ts`) gives `#lib/…` the same `?v=…` query relative
   imports carry: without it a module, and its contexts, would load twice.
-- Packages use each other through their built `dist/`. After changing `server`, `vite`, `cli` or `embla`, run
+- Packages use each other through their built `dist/`. After changing `server`, `vite`, `cli` or `images`, run
   `npm run build:libs` (or keep `npm run dev` running) before `backend` or `playground` sees it. `npm run check` builds
   them first. A running `npm run dev` rebuilds `server` but keeps the code it started with: restart it to see a change
   there.
