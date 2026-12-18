@@ -43,6 +43,8 @@ declare global {
       code?: AnyErrorCode;
       /** The text a form shows whoever edits, when it should say more than `message`. */
       reason?: string;
+      /** Which of an array field's changes it's about, by its index in those sent: `handleArrayChanges` sets it. */
+      index?: number;
     }
   }
 }

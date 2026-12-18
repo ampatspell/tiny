@@ -1,10 +1,12 @@
 import { isHttpError } from '@sveltejs/kit';
 import { report } from '#lib/_report.js';
 import { getter, options, type OptionsInput } from '#lib/utils/options.svelte.js';
-import { FieldsError, messageFor, type RejectedField, type ToRejections } from './errors.ts';
+import { run } from '#lib/utils/utils.js';
+import { FieldsError, messageFor, type Rejection, type ToRejections } from './errors.ts';
 import type { Factory } from './factory.svelte.ts';
 import { FieldDefinition } from './field-definition.svelte.ts';
-import { Field } from './field.svelte.ts';
+import { Field, fieldsIn } from './field.svelte.ts';
+import { rejectablesIn } from './rejectable.svelte.ts';
 import type {
   Data,
   InferFieldsDefinitionRecordFromFactory,
@@ -97,17 +99,23 @@ export class Fields<
 
   readonly serialized = new Serialized(this);
 
-  private readonly all = $derived.by(() => {
-    const all: Field[] = [];
-    const fields = this.record;
-    for (const key in fields) {
-      const field = fields[key];
+  /** The `record`'s fields, without what isn't one, such as a field left out as `undefined`. */
+  private readonly fieldsRecord = $derived.by(() => {
+    const { record } = this;
+    const fields: Record<string, Field> = {};
+    for (const key in record) {
+      const field = record[key];
       if (field instanceof Field) {
-        all.push(...field['fields']);
+        fields[key] = field;
       }
     }
-    return all;
+    return fields;
   });
+
+  private readonly all = $derived(fieldsIn(Object.values(this.fieldsRecord)));
+
+  /** What a save can be rejected for: its fields, and its arrays' items. */
+  readonly rejectables = $derived(rejectablesIn(Object.values(this.fieldsRecord)));
 
   readonly isDirty = $derived(!!this.all.find((field) => field.isDirty));
   readonly isValid = $derived(!this.all.find((field) => !field.isValid));
@@ -136,31 +144,47 @@ export class Fields<
   /** Clears the form's `rejection` and its fields', as `attempt` does once it's done. */
   readonly clearRejections = () => {
     this._rejection = undefined;
-    this.all.forEach((field) => field.reject(undefined));
+    this.rejectables.forEach((rejectable) => rejectable.reject(undefined));
   };
 
-  /** The form's own `Field` for `field`, a key or a field, if it has it. */
-  private readonly resolve = (field: RejectedField | undefined) => {
-    const resolved = typeof field === 'string' ? (this.record as Data)[field] : field;
-    if (resolved instanceof Field && this.containsField(resolved)) {
-      return resolved;
-    }
+  /** The form's own field or array's item that `rejection` is about, if it has it. */
+  private readonly resolve = (rejection: Rejection) => {
+    const about = run(() => {
+      if ('item' in rejection) {
+        return rejection.item;
+      }
+      if ('field' in rejection) {
+        const { field } = rejection;
+        return typeof field === 'string' ? this.fieldsRecord[field] : field;
+      }
+    });
+    return this.rejectables.find((rejectable) => rejectable === about);
   };
 
-  /** Shows what `error` says on the fields it's about, and the rest as the form's. */
+  /** Shows what `error` says on the fields and items it's about, and the rest as the form's. */
   private readonly reject = (error: FieldsError) => {
     const messages: string[] = [];
     for (const rejection of error.rejections) {
       const message = rejection.message ?? messageFor(error.cause);
-      const field = 'field' in rejection ? this.resolve(rejection.field) : undefined;
-      if (field) {
-        field.reject(message);
+      const rejectable = this.resolve(rejection);
+      if (rejectable) {
+        rejectable.reject(message);
       } else if (!messages.includes(message)) {
         messages.push(message);
       }
     }
     if (messages.length) {
       this._rejection = messages.join(', ');
+    }
+  };
+
+  /** Runs `cb` with the fields holding on to which changes they had as it started. */
+  private readonly withHold = async <T>(cb: () => Promise<T>) => {
+    const releases = this.all.map((field) => field['hold']());
+    try {
+      return await cb();
+    } finally {
+      releases.forEach((release) => release());
     }
   };
 
@@ -176,7 +200,7 @@ export class Fields<
    */
   readonly attempt = async <T>(cb: () => Promise<T>) => {
     try {
-      const result = await cb();
+      const result = await this.withHold(cb);
       this.clearRejections();
       return result;
     } catch (error) {

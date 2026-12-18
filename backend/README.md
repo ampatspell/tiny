@@ -546,6 +546,31 @@ export const savePost = command(
 );
 ```
 
+An `error()` that `added`, `updated` or `deleted` throws gets the change's `index`, which tells the editor the row, new
+ones too. Throw one there as anywhere else, `error(409, 'Title is already used', { code: 'link-title-taken' })`, and
+[`knownErrors`](#errors) finds its row with the field's `itemForChange()`:
+
+```ts
+protected readonly knownErrors: KnownErrors<PostEdit> = (error) => {
+  const { links } = this.fields.record;
+  if (isErrorCode(error, 'link-title-taken')) {
+    return { field: links.itemForChange(error.body.index)?.record.title };
+  }
+  if (isErrorCode(error, 'link-used')) {
+    return { item: links.itemForChange(error.body.index) };
+  }
+};
+```
+
+A row's field shows its own error. One about the row as a whole, an `{ item }`, is the item's `rejection`, and one about
+all of them, `{ field: 'links' }`, the array's. `page.svelte` shows both, with `@ampatspell/tiny/form/rejection.svelte`:
+
+```svelte
+{#if item.rejection}
+  <Rejection label={item.rejection} />
+{/if}
+```
+
 ### Who may see which pages
 
 `validate.ts` is a tree of paths and the roles that may see them, each path relative to the one it's in. Without it,

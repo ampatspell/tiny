@@ -1,5 +1,6 @@
 import { isHttpError } from '@sveltejs/kit';
 import type { Any } from '#lib/utils/utils.js';
+import type { ArrayFieldItem } from '../fields/array.svelte.ts';
 import type { Field } from './field.svelte.ts';
 import type { Fields } from './fields.svelte.ts';
 
@@ -31,11 +32,14 @@ export const messageFor = (error: unknown) => {
 export type RejectedField<K extends string = string> = Field | K;
 
 /**
- * What an error says to whoever edits: of a `field`, with the error's own text unless there's a `message`, or of the
- * whole form. A `field` that's `undefined` or not in the form makes it the form's.
+ * What an error says to whoever edits: of a `field`, or an array's `item` as a whole, with the error's own text unless
+ * there's a `message`, or of the whole form. A `field` or an `item` that's `undefined` or not in the form makes it the
+ * form's.
  */
 export type Rejection<K extends string = string> =
-  { field: RejectedField<K> | undefined; message?: string } | { message: string };
+  | { field: RejectedField<K> | undefined; message?: string }
+  | { item: ArrayFieldItem<Any, Any> | undefined; message?: string }
+  | { message: string };
 
 /** Turns what was thrown into what it says of the form and its fields; `undefined` to leave it as it is. */
 export type ToRejections<K extends string = string> = (error: unknown) => Rejection<K> | Rejection<K>[] | undefined;

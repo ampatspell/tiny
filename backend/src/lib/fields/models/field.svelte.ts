@@ -1,9 +1,8 @@
 import { clone } from '#lib/utils/clone.js';
-import { equals } from '#lib/utils/equals.js';
-import { options, type OptionsInput } from '#lib/utils/options.svelte.js';
 import type { Any } from '#lib/utils/utils.js';
 import type { Component } from 'svelte';
 import type { FieldDefinition } from './field-definition.svelte.ts';
+import { Rejectable } from './rejectable.svelte.ts';
 import type { Data } from './types.svelte.ts';
 
 class TouchedField {
@@ -30,8 +29,7 @@ export abstract class Field<
   T = unknown,
   FD extends FieldDefinition = FieldDefinition,
   O extends FieldOptions<FD> = FieldOptions<FD>,
-> {
-  private readonly opts: O;
+> extends Rejectable<O> {
   private readonly parent = $derived.by(() => this.opts.data);
   readonly data = $derived.by(() => clone(this.parent[this.key] as T));
 
@@ -51,37 +49,18 @@ export abstract class Field<
   abstract readonly serialized: { all: unknown; dirty: unknown };
   abstract rollback(): void;
 
-  private _rejection = $state.raw<{ message: string; subject: unknown[] }>();
-
-  /** What a rejection is about, such as the field's value: it's shown only while this is what was rejected. */
-  protected abstract readonly subject: unknown[];
-
-  /**
-   * Why the last save was rejected, if it was for this field as it is now. Not in `error`, which stays the validator's,
-   * or in `isValid`: the same value can be saved again.
-   */
-  readonly rejection = $derived.by(() => {
-    const rejection = this._rejection;
-    if (!rejection) {
-      return undefined;
-    }
-    const { subject } = this;
-    const rejected = rejection.subject;
-    if (subject.length === rejected.length && subject.every((value, index) => equals(value, rejected[index]))) {
-      return rejection.message;
-    }
-    return undefined;
-  });
-
-  /** Sets the field's `rejection`, for what it holds now; clears it without a `message`. */
-  reject(message: string | undefined) {
-    this._rejection = message === undefined ? undefined : { message, subject: this.subject };
-  }
-
+  /** The fields in it: itself, and, in an array, its items' too. */
   protected readonly fields: Field[] = $derived([this]);
-  protected abstract readonly editor: Component<{ field: Any }> | undefined;
 
-  constructor(opts: OptionsInput<O>) {
-    this.opts = options(opts);
+  /** Called as `attempt` starts, before what it runs reads the field's changes. Returns what to call once it's done. */
+  protected hold() {
+    return () => {};
   }
+
+  protected abstract readonly editor: Component<{ field: Any }> | undefined;
 }
+
+/** All of the fields in `owners`, themselves included. */
+export const fieldsIn = (owners: Field[]) => {
+  return owners.flatMap((owner) => owner['fields']);
+};

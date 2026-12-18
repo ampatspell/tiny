@@ -363,6 +363,10 @@
       "types": "./dist/fields/models/fields.svelte.d.ts",
       "default": "./dist/fields/models/fields.svelte.js"
     },
+    "./fields/models/rejectable.svelte": {
+      "types": "./dist/fields/models/rejectable.svelte.d.ts",
+      "default": "./dist/fields/models/rejectable.svelte.js"
+    },
     "./fields/models/types.svelte": {
       "types": "./dist/fields/models/types.svelte.d.ts",
       "default": "./dist/fields/models/types.svelte.js"

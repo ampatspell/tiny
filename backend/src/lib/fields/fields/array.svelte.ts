@@ -1,5 +1,5 @@
 import { isTruthy, nextObject, prevObject } from '#lib/utils/array.js';
-import { getter, options, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { getter } from '#lib/utils/options.svelte.js';
 import { Factory, type FactoryCallback } from '../models/factory.svelte.ts';
 import {
   FieldDefinition,
@@ -8,6 +8,7 @@ import {
 } from '../models/field-definition.svelte.ts';
 import { Field } from '../models/field.svelte.ts';
 import { Fields } from '../models/fields.svelte.ts';
+import { Rejectable, rejectablesIn } from '../models/rejectable.svelte.ts';
 import type { Data, SerializedDirtyArrayItem } from '../models/types.svelte.ts';
 
 export class SerializedArrayFieldItem<T extends Entry, R extends Data> {
@@ -62,8 +63,9 @@ export type ArrayFieldItemOptions<T extends Entry = Entry, R extends Data = Data
   delete: (item: ArrayFieldItem<T, R>) => void;
 };
 
-export class ArrayFieldItem<T extends Entry = Entry, R extends Data = Data> {
-  private readonly opts: ArrayFieldItemOptions<T, R>;
+export class ArrayFieldItem<T extends Entry = Entry, R extends Data = Data> extends Rejectable<
+  ArrayFieldItemOptions<T, R>
+> {
   readonly data = $derived.by(() => this.opts.data);
   private readonly fields = $derived.by(() => {
     return new Fields({
@@ -78,6 +80,11 @@ export class ArrayFieldItem<T extends Entry = Entry, R extends Data = Data> {
   readonly isDirty = $derived(this.fields.isDirty || this.isNew || this.isDeleted);
 
   readonly serialized = new SerializedArrayFieldItem(this);
+
+  // Whether it's there: not what's in it, which its own fields are about
+  protected readonly subject = $derived([this.isDeleted]);
+
+  protected readonly rejectables: Rejectable[] = $derived.by(() => [this, ...this.fields.rejectables]);
 
   delete() {
     if (this.isNew) {
@@ -98,10 +105,6 @@ export class ArrayFieldItem<T extends Entry = Entry, R extends Data = Data> {
   containsField(field: Field) {
     return this.fields.containsField(field);
   }
-
-  constructor(opts: OptionsInput<ArrayFieldItemOptions<T, R>>) {
-    this.opts = options(opts);
-  }
 }
 
 export class SerializedArrayField<T extends Entry = Entry, R extends Data = Data> {
@@ -112,6 +115,7 @@ export class SerializedArrayField<T extends Entry = Entry, R extends Data = Data
   }
 
   readonly all = $derived.by(() => this.field.items.map((item) => item.serialized.all));
+  // `itemForChange` finds a change's item by its index in it
   readonly dirty = $derived.by(() => this.field.items.map((item) => item.serialized.dirty).filter(isTruthy));
 }
 
@@ -193,6 +197,32 @@ export class ArrayField<T extends Entry = Entry, R extends Data = Data> extends 
     return this.items.find((item) => item.containsField(field));
   }
 
+  private changed() {
+    return this.items.filter((item) => item.serialized.dirty);
+  }
+
+  // The items whose changes are being saved: what's typed meanwhile can change others
+  private held: ArrayFieldItem<T, R>[] | undefined;
+
+  protected hold() {
+    this.held = this.changed();
+    return () => {
+      this.held = undefined;
+    };
+  }
+
+  /**
+   * The item that the change at `index` in `serialized.dirty` is of, such as the `index` of an error that
+   * `handleArrayChanges` was thrown. `undefined` without an index, or with one that has no change. While they're being
+   * saved, in those sent.
+   */
+  itemForChange(index: number | undefined) {
+    if (index === undefined) {
+      return undefined;
+    }
+    return (this.held ?? this.changed())[index];
+  }
+
   readonly existing = $derived(this.items.filter((item) => !item.isDeleted));
 
   // Its rows, in order: not what's in them, which their own fields are about
@@ -201,6 +231,8 @@ export class ArrayField<T extends Entry = Entry, R extends Data = Data> extends 
   protected readonly fields: Field[] = $derived.by(() => {
     return [this, ...this.items.map((item) => item['fields']['all']).flat()];
   });
+
+  protected readonly rejectables: Rejectable[] = $derived.by(() => [this, ...rejectablesIn(this.items)]);
 
   editor = undefined;
 }

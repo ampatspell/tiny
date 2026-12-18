@@ -1,4 +1,5 @@
 import '$app/server'; // throws if imported on the client
+import { isHttpError } from '@sveltejs/kit';
 import * as v from 'valibot';
 import { omit } from '../utils/object';
 
@@ -36,6 +37,18 @@ export type ArrayChangesHandler<T> = {
   deleted: (id: string) => Promise<void>;
 };
 
+/** Calls `run`, telling an `error()` it throws which change it's about, unless it says so itself. */
+const withIndex = async (index: number, run: () => Promise<void>) => {
+  try {
+    await run();
+  } catch (err) {
+    if (isHttpError(err)) {
+      err.body.index ??= index;
+    }
+    throw err;
+  }
+};
+
 /**
  * Hands each of an array field's changes, as `arrayChanges` validated them, to `handler`, one at a time and in order:
  * deleted first, then updated, then added. Nothing if there are none:
@@ -45,6 +58,9 @@ export type ArrayChangesHandler<T> = {
  *     updated: async (id, changes) => { … },
  *     deleted: async (id) => { … },
  *   });
+ *
+ * An `error()` one of them throws gets the change's `index` in `changes`, for the editor to find its item with the
+ * field's `itemForChange()`.
  */
 export const handleArrayChanges = async <C extends ArrayChange, T extends object = ArrayChangeItem<C>>(
   changes: C[] | undefined,
@@ -55,22 +71,22 @@ export const handleArrayChanges = async <C extends ArrayChange, T extends object
   }
   // `C` is the schema's output, an `ArrayChange<T>`
   const all = changes as ArrayChange<T>[];
-  for (const change of all) {
+  for (const [index, change] of all.entries()) {
     if (change.state === 'deleted') {
-      await handler.deleted(change.id);
+      await withIndex(index, () => handler.deleted(change.id));
     }
   }
-  for (const change of all) {
+  for (const [index, change] of all.entries()) {
     if (change.state === 'updated') {
       const updates = omit(change, ['state', 'id']) as Partial<T>;
       if (Object.keys(updates).length) {
-        await handler.updated(change.id, updates);
+        await withIndex(index, () => handler.updated(change.id, updates));
       }
     }
   }
-  for (const change of all) {
+  for (const [index, change] of all.entries()) {
     if (change.state === 'added') {
-      await handler.added(omit(change, ['state']) as T);
+      await withIndex(index, () => handler.added(omit(change, ['state']) as T));
     }
   }
 };
