@@ -54,11 +54,12 @@
     <Carousel bind:this={carousel} {images} label={name} {index} {onSelect} autofocus />
   </div>
   <div class="rest">
-    <div class="name">{image?.row.name}</div>
     {#if description}
       <div class="description">
         <Markdown source={description} />
       </div>
+    {:else}
+      <div class="name">{image?.row.name}</div>
     {/if}
     <div class="photos">
       <Grid {images} aspectRatio={gallery.aspectRatio} label="All photos" onSelect={onPick} />
