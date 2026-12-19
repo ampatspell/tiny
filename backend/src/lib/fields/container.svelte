@@ -99,7 +99,7 @@
         display: flex;
         flex-direction: row;
         align-items: center;
-        gap: 2px;
+        gap: 5px;
       }
     }
     > .content {
