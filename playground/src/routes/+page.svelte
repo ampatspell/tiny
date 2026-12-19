@@ -4,7 +4,6 @@
   import { getMessage } from '#tiny/resources/message/message.remote.js';
   import { useEvent } from '@ampatspell/tiny/events/events.svelte';
   import Markdown from '@ampatspell/tiny/markdown/markdown.svelte';
-  import '#lib/markdown.scss';
 
   let message = $derived(await getMessage());
   let label = $derived(message.label);

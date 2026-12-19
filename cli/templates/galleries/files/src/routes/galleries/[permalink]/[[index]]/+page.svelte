@@ -5,6 +5,7 @@
   import { page } from '$app/state';
   import Carousel from '@ampatspell/tiny-images/carousel/carousel.svelte';
   import Grid from '@ampatspell/tiny-images/grid/grid.svelte';
+  import Markdown from '@ampatspell/tiny/markdown/markdown.svelte';
   import { files } from '@ampatspell/tiny/files.svelte';
   import { scrollToTop } from '@ampatspell/tiny/utils/dom';
   import { getGalleryByPermalink } from '#tiny/resources/galleries/galleries.remote.js';
@@ -12,6 +13,7 @@
   let permalink = $derived(page.params.permalink!);
   let gallery = $derived(await getGalleryByPermalink(permalink));
   let name = $derived(gallery.name);
+  let description = $derived(gallery.description);
   let images = $derived.by(() => {
     return files.asImages(gallery.files, {
       thumbnails: ['400x400', '1024x1024', '2048x2048'],
@@ -53,6 +55,12 @@
   </div>
   <div class="rest">
     <div class="name">{image?.row.name}</div>
+    {#if description}
+      <div class="about">
+        <div class="title">{name}</div>
+        <Markdown source={description} />
+      </div>
+    {/if}
     <div class="photos">
       <Grid {images} aspectRatio={gallery.aspectRatio} label="All photos" onSelect={onPick} />
     </div>
@@ -75,6 +83,15 @@
       padding: 0 20px 20px;
       > .name {
         min-height: 1lh;
+      }
+      > .about {
+        max-width: 600px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        > .title {
+          font-weight: 600;
+        }
       }
       > .photos {
         --gap: 5px;

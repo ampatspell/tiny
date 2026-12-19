@@ -32,6 +32,7 @@ export class GalleriesList extends ResourceList<GallerySummary, Gallery> {
     name: '',
     permalink: '',
     aspectRatio: '3x2',
+    description: '',
     files: [],
   };
 
@@ -66,6 +67,12 @@ export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
       identifier: 'value',
     });
 
+    const description = string('description', {
+      description: 'Shown above the photos on the public page',
+      type: 'textarea',
+      format: 'markdown',
+    });
+
     let files;
     if (!this.isNew) {
       files = array('files', ({ file, string, number }) => {
@@ -88,6 +95,7 @@ export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
       name,
       permalink,
       aspectRatio,
+      description,
       files,
     };
   });

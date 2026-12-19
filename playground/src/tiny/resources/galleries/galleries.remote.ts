@@ -71,6 +71,7 @@ export const createGallery = command(
     name: v.string(),
     permalink: v.string(),
     aspectRatio: AspectRatioSchema,
+    description: v.string(),
   }),
   async (values) => {
     await assertRole('admin');
@@ -92,6 +93,7 @@ export const saveGallery = command(
     name: v.optional(v.string()),
     permalink: v.optional(v.string()),
     aspectRatio: v.optional(AspectRatioSchema),
+    description: v.optional(v.string()),
     files: v.optional(
       arrayChanges({
         name: v.string(),

@@ -9,6 +9,7 @@
   let name = $derived(editor.fields.record.name);
   let permalink = $derived(editor.fields.record.permalink);
   let aspectRatio = $derived(editor.fields.record.aspectRatio);
+  let description = $derived(editor.fields.record.description);
   let layout = $derived(editor.layout);
 </script>
 
@@ -17,6 +18,7 @@
     <Fields field={name} />
     <Fields field={permalink} />
     <Fields field={aspectRatio} />
+    <Fields field={description} />
   {/snippet}
 
   {#snippet item({ item, isSelected })}

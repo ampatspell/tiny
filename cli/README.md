@@ -195,9 +195,10 @@ thumbnails it uses that `src/tiny/thumbnails.ts` doesn't define:
 
 - `message`: a single resource, the message, the index page (`src/routes/+page.svelte`) that renders it over a
   background photo, and the admin's dashboard (`src/tiny/dashboard.svelte`) that shows it;
-- `galleries`: a list of photo galleries, each named, with a permalink, the aspect ratio most of its photos have, and its
-  public page, `src/routes/galleries/[permalink]/[[index]]/+page.svelte`, where its photos are swiped through, or
-  picked in a grid, each with an address of its own. It installs
+- `galleries`: a list of photo galleries, each named, with a permalink, the aspect ratio most of its photos have, an
+  optional description in markdown, and its public page,
+  `src/routes/galleries/[permalink]/[[index]]/+page.svelte`, where its photos are swiped through, or picked in a grid,
+  each with an address of its own. It installs
   [`@ampatspell/tiny-images`](https://github.com/ampatspell/tiny/blob/main/images/README.md), whose carousel and grid
   show them, with npm as a dependency, unless the app has it;
 - `users`: the app's users, their emails, full names and roles;
