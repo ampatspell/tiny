@@ -80,7 +80,14 @@
     }
   });
 
-  let focus = (element: HTMLElement) => element.focus({ preventScroll: true });
+  let focusElement = (element: HTMLElement) => element.focus({ preventScroll: true });
+
+  /** Gives it the focus, for the arrow keys to move it, without scrolling the page to it. */
+  export const focus = () => {
+    if (api) {
+      focusElement(api.rootNode());
+    }
+  };
 
   let move = (by: 1 | -1) => {
     let isInstant = prefersReducedMotion.current;
@@ -161,7 +168,7 @@
     {onpointerleave}
     {onpointermove}
     {@attach embla}
-    {@attach autofocus && focus}
+    {@attach autofocus && focusElement}
   >
     <!-- At its first image from the server on; Embla moves it from there -->
     <div class="slides" style:transform="translate3d({start * -100}%, 0, 0)">

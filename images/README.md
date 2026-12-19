@@ -41,6 +41,9 @@ It fills the element it's in, so give that a height:
 | `index`     | The image it's on, from 0: change it, and the carousel jumps there                                     |
 | `onSelect`  | Called with the index of each image it's moved to, for the page to follow, such as with its address    |
 
+Its `focus()`, called through `bind:this`, gives it the focus later on, for the arrow keys to move it, without scrolling
+the page to it: such as after a click in a [grid](#grid).
+
 The space around each image is the CSS variable `--padding`, none unless it's set: on the carousel, as in
 `<Carousel {images} label="Geese" --padding="20px 40px" />`, or in the styles of an element around it.
 
@@ -60,12 +63,18 @@ Clicking one can move the carousel to it:
 
   let { images } = $props();
   let index = $state(0);
+  let carousel = $state<Carousel>();
+
+  let onPick = (picked: number) => {
+    index = picked;
+    carousel?.focus();
+  };
 </script>
 
 <div style="height: 100dvh">
-  <Carousel {images} label="Geese" {index} onSelect={(selected) => (index = selected)} />
+  <Carousel bind:this={carousel} {images} label="Geese" {index} onSelect={(selected) => (index = selected)} />
 </div>
-<Grid {images} label="All geese" onSelect={(selected) => (index = selected)} />
+<Grid {images} label="All geese" onSelect={onPick} />
 ```
 
 | Prop          | What it is                                                                    |

@@ -33,9 +33,12 @@
     void goto(route, { shallow: true, replace: true });
   };
 
-  // One picked in the grid is shown in the carousel, at the top of the page
+  let carousel = $state<Carousel>();
+
+  // One picked in the grid is shown in the carousel, at the top of the page, where the arrow keys move on from it
   let onPick = (picked: number) => {
     onSelect(picked);
+    carousel?.focus();
     scrollToTop();
   };
 </script>
@@ -46,7 +49,7 @@
 
 <div class="page">
   <div class="gallery">
-    <Carousel {images} label={name} {index} {onSelect} autofocus />
+    <Carousel bind:this={carousel} {images} label={name} {index} {onSelect} autofocus />
   </div>
   <div class="rest">
     <div class="name">{image?.row.name}</div>
