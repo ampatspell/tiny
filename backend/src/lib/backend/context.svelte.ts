@@ -6,7 +6,9 @@ import { visibleResources } from '#lib/resources/registry.js';
 import { routeFor } from '#lib/resources/routes.js';
 import { createItem, equals, type NavigationItemOptions } from './navigation/model.svelte';
 import { getter, options } from '#lib/utils/options.svelte.js';
-import { createContext } from 'svelte';
+import { get, set } from './_context';
+
+export { isBackend } from './_context';
 
 /** Creates the admin's backend: its navigation, with the items the signed-in user may see. */
 const createBackend = () => {
@@ -57,8 +59,6 @@ const createBackend = () => {
 /** The admin's backend: its navigation's items, and the current one. */
 export type Backend = ReturnType<typeof createBackend>;
 
-const [get, set, has] = createContext<Backend>();
-
 /** Sets the admin's backend for everything below. */
 export const setBackend = () => {
   return set(createBackend());
@@ -67,9 +67,4 @@ export const setBackend = () => {
 /** The admin's backend. */
 export const useBackend = () => {
   return get();
-};
-
-/** Whether this is in the admin, whose `_admin/+layout.svelte` sets the backend. */
-export const isBackend = () => {
-  return has();
 };

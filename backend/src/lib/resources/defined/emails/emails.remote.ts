@@ -6,15 +6,20 @@ import { report } from '#lib/_report.js';
 import { ErrorCode } from '#lib/errors.js';
 import type { EmailDefinition } from '#lib/emails.js';
 
-// `Tiny.Emails` is typed by each email's own props: here any email, rendered with its own sample
-const all = emails as Record<string, EmailDefinition>;
-
-/** An email rendered with its sample props, by its name. */
-const renderSample = async (id: string) => {
-  const definition = all[id];
+/** One of the app's emails by its name; a 404 if there is none. */
+const getDefinition = (id: string) => {
+  // `Tiny.Emails` is typed by each email's own props: here any email, rendered with its own sample. Read when called, not
+  // as this loads: an email's component may import what imports this, and `emails` isn't set until it has loaded
+  const definition = (emails as Record<string, EmailDefinition | undefined>)[id];
   if (!definition) {
     error(404, 'Not found', { code: ErrorCode.notFound });
   }
+  return definition;
+};
+
+/** An email rendered with its sample props, by its name. */
+const renderSample = async (id: string) => {
+  const definition = getDefinition(id);
   const rendered = await renderEmail(definition.component, definition.sample);
   return { id, ...rendered };
 };
@@ -26,7 +31,7 @@ export type EmailSample = Awaited<ReturnType<typeof renderSample>>;
 export const getEmailList = query(async () => {
   await assertRole('admin');
   return await Promise.all(
-    Object.keys(all).map(async (id) => {
+    Object.keys(emails).map(async (id) => {
       const { subject } = await renderSample(id);
       return { id, subject };
     }),
@@ -48,10 +53,7 @@ export const getEmail = query(v.string(), async (id) => {
  */
 export const sendTestEmail = command(v.string(), async (id) => {
   const user = await assertRole('admin');
-  const definition = all[id];
-  if (!definition) {
-    error(404, 'Not found', { code: ErrorCode.notFound });
-  }
+  const definition = getDefinition(id);
   try {
     await sendEmail({ name: id, props: definition.sample, to: user.email });
   } catch (err) {
