@@ -1,0 +1,18 @@
+{
+  "name": "sveltekit-stack-traces",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "postinstall": "node -e \"fs.cpSync('some-package', 'node_modules/some-package', { recursive: true })\"",
+    "dev": "vite dev",
+    "build": "vite build",
+    "start": "node build"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-node": "latest",
+    "@sveltejs/kit": "latest",
+    "@sveltejs/vite-plugin-svelte": "latest",
+    "svelte": "latest",
+    "vite": "latest"
+  }
+}
