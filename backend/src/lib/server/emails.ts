@@ -112,6 +112,11 @@ const logUnsent = (name: string, email: OutgoingEmail, reason: string) => {
   }
 };
 
+/** Why an email can't be sent without a `deliverEmail`: `deliverWithResend()` is `undefined` without its settings. */
+const NO_DELIVER_EMAIL =
+  'deliverEmail in src/tiny/server.ts is missing or undefined. ' +
+  'If it is exported, check that the environment variables it needs are set, such as RESEND_API_KEY and EMAIL_FROM';
+
 /**
  * Renders the app's email `name` with `props`, and delivers it to `to` with the app's `deliverEmail`, exported from its
  * `src/tiny/server.ts`. Rejects if that throws. Without one, logs the email in dev, and rejects in production. Never
@@ -137,8 +142,8 @@ export const sendEmail = async <N extends keyof Tiny.Emails & string>({ name, pr
   if (deliver) {
     await deliver(email);
   } else if (dev) {
-    logUnsent(name, email, 'src/tiny/server.ts has no deliverEmail');
+    logUnsent(name, email, NO_DELIVER_EMAIL);
   } else {
-    throw new Error(`[tiny] Can't send ${name}: src/tiny/server.ts has no deliverEmail`);
+    throw new Error(`[tiny] Can't send ${name}: ${NO_DELIVER_EMAIL}`);
   }
 };
