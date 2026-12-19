@@ -51,8 +51,8 @@ export const handleError = tiny.handleError;
 ```
 
 - `handle` puts the `database`, `files`, `users`, `auth` and `events` services on `event.locals`.
-- `handleError` logs unknown errors, and remote functions' invalid arguments, with the request that failed, and gives
-  them to the app's [`onError`](#errors-module). It doesn't log `error()`s or 404s, and leaves the client
+- `handleError` logs unknown errors, with their stack, and remote functions' invalid arguments, with the request that
+  failed, and gives them to the app's [`onError`](#errors-module). It doesn't log `error()`s or 404s, and leaves the client
   SvelteKit's defaults.
 
 Every call to `createTiny()` resolves to the same services, so server code outside a request can use

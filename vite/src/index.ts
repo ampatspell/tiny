@@ -11,6 +11,7 @@ import { loadVirtualModule, resolveVirtualModule } from './modules/index.js';
 import { dropRequestLines } from './requests.js';
 import { getVirtualFile, resolveVirtualFile } from './routes.js';
 import { isServerOnly, SERVER_ONLY_MESSAGE } from './server-only.js';
+import { keepPackageStacks } from './stacks.js';
 import { watchFiles } from './watch.js';
 
 export type { TinyOptions } from './options.js';
@@ -73,7 +74,7 @@ export const tiny = (userOptions: TinyOptions = {}): PluginOption[] => {
     },
 
     transform(code, id) {
-      return injectEmailCss(code, id, root) ?? wrapRootLayout(code, id, root, options);
+      return injectEmailCss(code, id, root) ?? wrapRootLayout(code, id, root, options) ?? keepPackageStacks(code, id);
     },
 
     hotUpdate(options) {
