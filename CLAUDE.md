@@ -7,6 +7,8 @@
   release. They aren't the playground's files: change a template there, not in the playground.
 - Svelte styles: don't reach into a child component with `:global(...)`. Pass a prop (such as `isResizing`) and let the
   child style itself.
+- Before writing a helper, or a lookup or calculation inline, look for one that does it: in the file it would go in, then
+  `backend/src/lib/utils`, and `src/utils.ts` in `server` and `cli`. Use it, or extend it, instead of adding another.
 - TypeScript: don't add return type annotations or helper types where inference already does the job. Keep them where
   a published package's `.d.ts` would otherwise fix an app-defined type (such as `Tiny.Role`) to the package's own. A
   type for what a function returns is `ReturnType<typeof fn>`, not an interface written out beside it.
@@ -60,6 +62,9 @@
 - Database types are generated, never edited by hand: the server's (`server/src/database/schema.ts`) with
   `npm run types -w @ampatspell/tiny-server`, an app's (`src/tiny/database.ts`) with `tiny types`, which migrates
   first. In the playground: `npm run tiny -w playground -- generate migration <description>`, then `-- migrate` or `-- types`.
+- The playground is free to experiment in, its data included, without asking. When done, undo the experiment's own code
+  changes by hand, never with a blanket `git checkout` or `git clean`: the working tree may hold uncommitted work. Then
+  delete its data with `npm run tiny -w playground -- purge --yes`, and restart `npm run dev` if it's running.
 
 ## Writing
 

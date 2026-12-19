@@ -4,7 +4,9 @@
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import Carousel from '@ampatspell/tiny-images/carousel/carousel.svelte';
+  import Grid from '@ampatspell/tiny-images/grid/grid.svelte';
   import { files } from '@ampatspell/tiny/files.svelte';
+  import { scrollToTop } from '@ampatspell/tiny/utils/dom';
   import { getGalleryByPermalink } from '#tiny/resources/galleries/galleries.remote.js';
 
   let permalink = $derived(page.params.permalink!);
@@ -30,6 +32,12 @@
     let route = resolve('/galleries/[permalink]/[[index]]', { permalink, index: `${selected}` });
     void goto(route, { shallow: true, replace: true });
   };
+
+  // One picked in the grid is shown in the carousel, at the top of the page
+  let onPick = (picked: number) => {
+    onSelect(picked);
+    scrollToTop();
+  };
 </script>
 
 <svelte:head>
@@ -40,7 +48,12 @@
   <div class="gallery">
     <Carousel {images} label={name} {index} {onSelect} autofocus />
   </div>
-  <div class="rest">{image?.row.name}</div>
+  <div class="rest">
+    <div class="name">{image?.row.name}</div>
+    <div class="photos">
+      <Grid {images} aspectRatio={gallery.aspectRatio} label="All photos" onSelect={onPick} />
+    </div>
+  </div>
 </div>
 
 <style lang="scss">
@@ -49,11 +62,20 @@
     display: flex;
     flex-direction: column;
     > .gallery {
-      --padding: 50px;
-      height: calc(100vh - 50px);
+      --padding: 20px;
+      height: calc(100vh - 40px);
     }
     > .rest {
-      padding: 0 50px;
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+      padding: 0 20px 20px;
+      > .name {
+        min-height: 1lh;
+      }
+      > .photos {
+        --gap: 5px;
+      }
     }
   }
 </style>

@@ -11,15 +11,15 @@ import { createGallery, deleteGallery, saveGallery, type Gallery, type GallerySu
 import { notBlank, optionalPermalink } from '@ampatspell/tiny/fields/models/validator.svelte';
 import { slug } from '@ampatspell/tiny/utils/string';
 import { images, run } from '@ampatspell/tiny/utils/utils';
+import { aspectRatioItems } from '@ampatspell/tiny/utils/aspect-ratio';
 import { useAction } from '@ampatspell/tiny/utils/action.svelte';
 import { resolve } from '$app/paths';
 
 const transform = (data: ResourceEditorData<Gallery>) => {
   return {
     ...data,
-    // Only what a file added in the editor has too
-    files: data.files.map(({ id, name, position, file }) => {
-      return { id, name, position, file: files.asUniversal(file) };
+    files: data.files.map((row) => {
+      return { ...row, file: files.asUniversal(row.file) };
     }),
   };
 };
@@ -31,6 +31,7 @@ export class GalleriesList extends ResourceList<GallerySummary, Gallery> {
   readonly defaults: ResourceDefaults<Gallery> = {
     name: '',
     permalink: '',
+    aspectRatio: '3x2',
     files: [],
   };
 
@@ -44,7 +45,7 @@ export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
   readonly component = Page;
   readonly title = $derived(this.data.name);
 
-  readonly fields = this.define(({ string, array }) => {
+  readonly fields = this.define(({ string, dropdown, array }) => {
     const name = string('name', {
       label: 'Gallery name',
       autofocus: this.isNew,
@@ -57,6 +58,12 @@ export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
     const permalink = string('permalink', {
       description: 'Part after /galleries in public URL',
       validator: optionalPermalink,
+    });
+
+    const aspectRatio = dropdown('aspectRatio', {
+      description: 'The one most of the photos have',
+      items: aspectRatioItems,
+      identifier: 'value',
     });
 
     let files;
@@ -80,6 +87,7 @@ export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
     return {
       name,
       permalink,
+      aspectRatio,
       files,
     };
   });

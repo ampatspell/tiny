@@ -10,6 +10,10 @@
       "types": "./dist/carousel/carousel.svelte.d.ts",
       "svelte": "./dist/carousel/carousel.svelte"
     },
+    "./grid/grid.svelte": {
+      "types": "./dist/grid/grid.svelte.d.ts",
+      "svelte": "./dist/grid/grid.svelte"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -22,6 +26,7 @@
     "cloc": "cloc --vcs=git --not-match-f='package-lock\\.json' ."
   },
   "peerDependencies": {
+    "@ampatspell/tiny": "^0.48.0",
     "svelte": "^5.0.0"
   },
   "devDependencies": {

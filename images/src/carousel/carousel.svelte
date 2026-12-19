@@ -33,7 +33,7 @@
     label: string;
     // Whether it takes the focus as it's shown, for the arrow keys to move it right away
     autofocus?: boolean;
-    // The image it's on, from 0: changed, it moves there. The first if there's none with it
+    // The image it's on, from 0: changed, it jumps there. The first if there's none with it
     index?: number;
     // Called with the index of the image it moves to, as it starts to
     onSelect?: (index: number) => void;
@@ -75,7 +75,8 @@
   $effect(() => {
     let next = current;
     if (api && api.selectedScrollSnap() !== next) {
-      api.scrollTo(next, prefersReducedMotion.current);
+      // At once: it may be far, such as one picked in a grid, and the images on the way would load
+      api.scrollTo(next, true);
     }
   });
 

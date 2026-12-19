@@ -6,6 +6,7 @@ export const up = async (db: Kysely<unknown>) => {
     .addColumn('id', 'text', (column) => column.primaryKey().notNull())
     .addColumn('name', 'text', (column) => column.notNull())
     .addColumn('permalink', 'text', (column) => column.notNull())
+    .addColumn('aspect_ratio', 'text', (column) => column.notNull().defaultTo('3x2'))
     .execute();
 
   // A blank one is none, which any number of galleries may have

@@ -1,6 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
+import { aspectRatios, type AspectRatio } from '@ampatspell/tiny/utils/aspect-ratio';
 import { hasKeys } from '@ampatspell/tiny/utils/object';
 import {
   arrayChanges,
@@ -12,6 +13,8 @@ import {
   isUniqueViolation,
 } from '@ampatspell/tiny/server';
 import { ErrorCode } from '@ampatspell/tiny/errors';
+
+const AspectRatioSchema = v.pipe(v.string(), v.picklist(aspectRatios));
 
 export const getGalleriesList = query(async () => {
   await assertRole('admin');
@@ -32,7 +35,11 @@ const getGalleryBy = async (column: 'id' | 'permalink', value: string) => {
     .selectAll()
     .orderBy('position')
     .execute();
-  return { ...gallery, files: await getFiles().attach(galleryFiles, 'fileId') };
+  return {
+    ...gallery,
+    aspectRatio: gallery.aspectRatio as AspectRatio,
+    files: await getFiles().attach(galleryFiles, 'fileId'),
+  };
 };
 
 export type Gallery = Awaited<ReturnType<typeof getGalleryBy>>;
@@ -63,6 +70,7 @@ export const createGallery = command(
   v.object({
     name: v.string(),
     permalink: v.string(),
+    aspectRatio: AspectRatioSchema,
   }),
   async (values) => {
     await assertRole('admin');
@@ -83,6 +91,7 @@ export const saveGallery = command(
     id: v.string(),
     name: v.optional(v.string()),
     permalink: v.optional(v.string()),
+    aspectRatio: v.optional(AspectRatioSchema),
     files: v.optional(
       arrayChanges({
         name: v.string(),

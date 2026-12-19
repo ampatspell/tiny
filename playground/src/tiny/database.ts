@@ -19,6 +19,7 @@ export interface Daily {
 }
 
 export interface Galleries {
+  aspectRatio: Generated<string>;
   id: string;
   name: string;
   permalink: string;

@@ -20,8 +20,14 @@ export const aspectRatioLabels: AspectRatioMapping<string> = {
   '1x1': 'Square',
 } as const;
 
-export const aspectRatio = (value: AspectRatio) => {
-  return aspectRatioValues[value];
+/** The aspect ratios as a dropdown's items, each with its label: its `identifier` is `value`. */
+export const aspectRatioItems = aspectRatios.map((value) => {
+  return { value, label: aspectRatioLabels[value] };
+});
+
+/** An aspect ratio as a number, its width divided by its height: the default's if there's none, or no such one. */
+export const aspectRatio = (value: AspectRatio | undefined, defaultValue: AspectRatio = '1x1') => {
+  return (value && aspectRatioValues[value]) ?? aspectRatioValues[defaultValue];
 };
 
 export const sizeFor = (width: number, ratio: AspectRatio) => {

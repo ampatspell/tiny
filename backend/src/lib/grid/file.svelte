@@ -55,8 +55,7 @@
         background: var(--url);
         background-repeat: no-repeat;
         background-position: center;
-        background-size: cover;
-        border-radius: 3px;
+        background-size: contain;
       }
     }
     &.deleted {

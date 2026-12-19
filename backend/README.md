@@ -707,8 +707,8 @@ export default defineThumbnails({
 ### Images of files
 
 `files.asImages` makes images of rows with an `id` and a `file`, as `getFiles().attach` returns them, each with the sizes
-it's available in: what the carousel of
-[`@ampatspell/tiny-images`](https://github.com/ampatspell/tiny/blob/main/images/README.md) shows, swiped one at a time.
+it's available in: what the carousel and the grid of
+[`@ampatspell/tiny-images`](https://github.com/ampatspell/tiny/blob/main/images/README.md) show.
 
 ```ts
 import { files } from '@ampatspell/tiny/files.svelte';

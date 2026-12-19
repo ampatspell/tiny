@@ -2,18 +2,21 @@
   import Fields from '@ampatspell/tiny/form/content/fields.svelte';
   import File from '@ampatspell/tiny/grid/file.svelte';
   import FilesGrid from '@ampatspell/tiny/files-grid/files-grid.svelte';
+  import type { AspectRatio } from '@ampatspell/tiny/utils/aspect-ratio';
   import type { GalleryEdit } from './galleries.svelte';
 
   let { editor }: { editor: GalleryEdit } = $props();
   let name = $derived(editor.fields.record.name);
   let permalink = $derived(editor.fields.record.permalink);
+  let aspectRatio = $derived(editor.fields.record.aspectRatio);
   let layout = $derived(editor.layout);
 </script>
 
-<FilesGrid {layout}>
+<FilesGrid {layout} aspectRatio={aspectRatio.value as AspectRatio}>
   {#snippet general()}
     <Fields field={name} />
     <Fields field={permalink} />
+    <Fields field={aspectRatio} />
   {/snippet}
 
   {#snippet item({ item, isSelected })}

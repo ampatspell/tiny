@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from 'svelte/motion';
+
 export const elementContainsEventTarget = (el: HTMLElement | undefined, e: Event) => {
   if (el instanceof HTMLElement) {
     const target = e.target as Node;
@@ -28,4 +30,9 @@ export const getActiveInputElement = () => {
   if (el && isInputElement(el)) {
     return el;
   }
+};
+
+/** Scrolls the page to its top: smoothly, unless `isInstant`, by default whether reduced motion is preferred. */
+export const scrollToTop = (isInstant = prefersReducedMotion.current) => {
+  window.scrollTo({ top: 0, behavior: isInstant ? 'instant' : 'smooth' });
 };
