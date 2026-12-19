@@ -19,10 +19,10 @@
     "cloc": "cloc --vcs=git --not-match-f='package-lock\\.json' ."
   },
   "dependencies": {
-    "@ampatspell/tiny": "^0.48.0",
-    "@ampatspell/tiny-images": "^0.48.0",
-    "@ampatspell/tiny-resend": "^0.48.0",
-    "@ampatspell/tiny-sentry": "^0.48.0",
+    "@ampatspell/tiny": "^0.49.0",
+    "@ampatspell/tiny-images": "^0.49.0",
+    "@ampatspell/tiny-resend": "^0.49.0",
+    "@ampatspell/tiny-sentry": "^0.49.0",
     "valibot": "^1.6.0"
   },
   "devDependencies": {

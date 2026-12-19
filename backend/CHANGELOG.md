@@ -1,5 +1,21 @@
 # @ampatspell/tiny
 
+## 0.49.0
+
+### Minor Changes
+
+- 0b084be: Add `aspectRatioItems` to `@ampatspell/tiny/utils/aspect-ratio`: the aspect ratios as the items of a `dropdown` field, with `identifier: 'value'`. `aspectRatio` there takes a default as its second argument, for an aspect ratio that's `undefined` or not one of them: `aspectRatio(value, '3x2')`.
+- 0b084be: The photos in the admin's `FilesGrid` (`grid/file.svelte`) are shown whole, never cropped to the grid's aspect ratio.
+- 0b084be: Add `scrollToTop` to `@ampatspell/tiny/utils/dom`: it scrolls the page to its top, smoothly unless the user prefers reduced motion.
+
+### Patch Changes
+
+- Updated dependencies [37db936]
+- Updated dependencies [0b084be]
+  - @ampatspell/tiny-cli@0.49.0
+  - @ampatspell/tiny-server@0.49.0
+  - @ampatspell/tiny-vite@0.49.0
+
 ## 0.48.0
 
 ### Patch Changes
