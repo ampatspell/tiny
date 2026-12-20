@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { createAuth } from './auth/index.js';
 import { openDatabase, type DB, type Migration } from './database/index.js';
-import { createReport, type OnError } from './errors.js';
+import { createReport, type CaughtError, type OnError } from './errors.js';
 import { createEvents, type EventsMap } from './events/index.js';
 import { createFiles, type FileThumbnails, type FilesService } from './files/index.js';
 import { createLog, resolveLogging, type Log, type LoggingOption } from './log.js';
@@ -177,6 +177,14 @@ const TIDY_EVERY_MINUTES = 60;
 /** Logs an error the server caught, then gives it to the app's `onError`. */
 type Report = ReturnType<typeof createReport>;
 
+/** What `startJob()` takes: the job, given `S`, the services and a signal, and how its failure is reported. */
+export type JobOptions<S> = {
+  /** The work to run in the background. */
+  job: (services: S) => Promise<void>;
+  /** What it's reported with if it throws: `{ message: "Couldn't send a post", context: { postId } }`. */
+  error: Pick<CaughtError, 'message' | 'context'>;
+};
+
 /** Deletes the files nothing has, then the folders with no file; logs what it deleted, or reports that it failed. */
 const tidyFiles = async (files: FilesService, log: Log, report: Report) => {
   try {
@@ -306,6 +314,29 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
     });
   }
 
+  /** What a job of the app's is given, with its signal. */
+  const forJobs = { database, files, users, auth, events };
+
+  /**
+   * Runs `job` in the background, such as sending an email to each subscriber after the command that starts it has
+   * responded. It's given the services, and a `signal` that aborts once the app is asked to shut down: the job ends at
+   * the next step, and `close()` waits for it before closing the database. Once that's asked, a job isn't started. What
+   * it throws is reported with `error`'s `message` and `context`, unless the signal has aborted by then: a job stopped
+   * part way isn't a failure.
+   */
+  const startJob = ({ job, error: { message, context } }: JobOptions<typeof forJobs & { signal: AbortSignal }>) => {
+    const { signal } = stopping;
+    void runJob(async () => {
+      try {
+        await job({ ...forJobs, signal });
+      } catch (error) {
+        if (!signal.aborted) {
+          report({ message, error, context });
+        }
+      }
+    });
+  };
+
   const stop = () => {
     stopping.abort();
     events.stop();
@@ -328,6 +359,8 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
     auth,
     /** Pushes events to the browsers connected to this process, as Server-Sent Events. */
     events,
+    /** Runs a job of the app's in the background, which shutting down stops and waits for. */
+    startJob,
     /**
      * Ends the event streams and the background jobs, such as making missing thumbnails: for when the app is asked to
      * shut down. Requests still being handled can go on using the rest.

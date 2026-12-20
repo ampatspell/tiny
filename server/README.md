@@ -10,7 +10,7 @@ too.
 ```ts
 import { createTinyServer } from '@ampatspell/tiny-server';
 
-const { database, files, users, auth, events, stop, close } = await createTinyServer({
+const { database, files, users, auth, events, startJob, stop, close } = await createTinyServer({
   directory: '/path/to/app/.tiny', // database, files and the signing secret
   migrations, // the app's, keyed by file name
   thumbnails, // optional: made of each image saved
@@ -28,6 +28,11 @@ rejects and the app doesn't start. It also deletes unused files, at once and eve
 To shut down, call `stop()`, then `close()` once no request needs the database. `stop()` ends the event streams, which
 would keep their requests open, and the background jobs: making missing thumbnails stops after the image it's at, and a
 backup to S3 at once, and the next start goes on from there. `close()` waits for those jobs, then closes the database.
+
+`startJob({ job: ({ signal, database, events }) => …, error: { message, context } })` runs one of the app's own in the
+background, as one of those jobs, given the services above: `stop()` aborts its `signal`, and `close()` waits for it.
+Once `stop()` is called, a job isn't started. What it throws is reported with `error`'s `message` and `context`, as
+tiny's own errors are, unless `signal` has aborted by then.
 
 ## Exports
 

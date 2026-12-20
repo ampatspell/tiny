@@ -36,7 +36,7 @@ Route ids are the same standalone and embedded, so the backend links with plain
 ### Hooks
 
 `createTiny()` opens the database once, runs pending migrations, and resolves to
-`{ handle, handleError, database, files, users, auth, events }`. An app without its own `src/hooks.server.ts` gets one from the
+`{ handle, handleError, database, files, users, auth, events, startJob }`. An app without its own `src/hooks.server.ts` gets one from the
 plugin. An app with its own calls it there:
 
 ```ts
@@ -92,8 +92,10 @@ What an app puts before `tiny.handle` in `sequence()` isn't timed.
 
 In production, when the app is asked to stop (`SIGTERM`, as Docker does, or Ctrl+C), tiny ends its
 [event streams](#events), as adapter-node waits for every connection to close, for up to its `SHUTDOWN_TIMEOUT` of 30
-seconds. The browsers connect again by themselves. Once the last request is done, it closes the database: it's on
-adapter-node's `sveltekit:shutdown`, so an app's own listener for that can't count on the database.
+seconds. The browsers connect again by themselves. It also aborts the `signal` of each
+[job](#work-that-outlives-a-request) the app started. Once the last request is done, and the jobs have ended, it closes
+the database: it's on adapter-node's `sveltekit:shutdown`, so an app's own listener for that can't count on the
+database.
 
 The process then ends by itself, if nothing of the app's keeps it alive, such as a timer that isn't `unref()`ed.
 
@@ -138,6 +140,93 @@ export const getGalleries = query(async () => {
 A remote function is a public endpoint: anyone can call it, whatever page it's used on, so each starts with an assert,
 awaited. One that isn't awaited stops no one, and its rejection, which nothing handles, ends the server. Tiny
 checks neither.
+
+### Work that outlives a request
+
+What takes longer than a request should, such as sending an email to each subscriber, a command starts with
+`startJob()`, without waiting for it. `getDatabase()` and the others need a request, so the job is given the services:
+`{ signal, database, files, users, auth, events }`.
+
+```ts
+// src/tiny/resources/posts/sending.ts
+import '$app/server';
+import { setTimeout } from 'node:timers/promises';
+import { sendEmail, startJob, type JobServices } from '@ampatspell/tiny/server';
+
+type Post = { id: string; title: string };
+
+const sending = new Set<string>();
+
+/** Whether a post is being sent now. */
+export const isSending = (id: string) => sending.has(id);
+
+const send = async ({ signal, database, events }: JobServices, post: Post) => {
+  const { db } = database;
+  const deliveries = await db
+    .selectFrom('postDeliveries')
+    .select(['id', 'email'])
+    .where('postId', '=', post.id)
+    .where('isSent', '=', 0)
+    .execute();
+
+  const setSent = async (id: string, isSent: 0 | 1) => {
+    await db.updateTable('postDeliveries').set({ isSent }).where('id', '=', id).execute();
+  };
+
+  for (const { id, email } of deliveries) {
+    // Before it's sent: if the app stops in between, one email is lost, rather than sent twice
+    await setSent(id, 1);
+    try {
+      await sendEmail({ name: 'post', props: { title: post.title }, to: email });
+    } catch (error) {
+      await setSent(id, 0);
+      throw error;
+    }
+    events.sendToRole('admin', 'post-delivery', { id: post.id });
+    // Rejects at once when the app shuts down, which ends the job
+    await setTimeout(150, undefined, { signal });
+  }
+};
+
+/** Starts sending a post to those it wasn't sent to yet. */
+export const startSending = (post: Post) => {
+  sending.add(post.id);
+  startJob({
+    job: async (services) => {
+      try {
+        await send(services, post);
+      } finally {
+        sending.delete(post.id);
+      }
+    },
+    error: { message: "Couldn't send a post", context: { postId: post.id } },
+  });
+};
+```
+
+```ts
+// In posts.remote.ts
+export const sendPost = command(v.string(), async (id) => {
+  await assertRole('admin');
+  const post = await getPostRow(id);
+  // Nothing is awaited between this and starting it, so it can't be started twice
+  if (isSending(id)) {
+    error(409, 'Not sent', { reason: "It's already being sent" });
+  }
+  startSending(post);
+});
+```
+
+- When the app is asked to [shut down](#shutting-down), `signal` aborts, and the database is closed only once the job
+  has ended. Hand `signal` to what takes one, as `setTimeout` above, or check `signal.aborted` between steps, and return.
+  A job that doesn't holds up shutting down until it ends, or until Docker kills the app, 10 seconds after asking by
+  default.
+- Keep how far it is in a table, not in memory, so that starting it again goes on from there. Nothing starts it again by
+  itself. Once the app is shutting down, a job isn't started.
+- What it throws is reported with `error`'s `message` and `context`, as [`captureError`](#errors-module) does, unless
+  `signal` has aborted by then: a job stopped part way hasn't failed.
+- The command has responded by then, so a query it refreshes shows only the start. Send an [event](#events) as it goes,
+  for the page to refresh the query with `useEvent()`.
 
 ## What an app defines
 
@@ -796,6 +885,11 @@ hands `{ to, subject, html, text }` to `deliverEmail`, exported from `src/tiny/s
 [Hooks](#hooks)), and rejects if that throws. Without a `deliverEmail`, it logs the email in dev, and rejects in
 production.
 
+`to` takes several addresses, for one email that they all get, and all see who else did. To send to people who don't
+know each other, such as subscribers, call `sendEmail()` once for each: none sees the others' addresses, and each can
+have props of their own, such as a link to unsubscribe. Pause between them, as a service limits how many it takes a
+second, and do it [after the request](#work-that-outlives-a-request).
+
 Nothing is ever sent to an address at `example.com`, such as a user added to try the app with: it's logged instead, in
 dev with what it says, and `deliverEmail` is only given the other addresses, if there are any.
 
@@ -982,7 +1076,8 @@ It is given the errors tiny catches and carries on from, once they're logged, to
 
 - on the server, a request's unknown error, or a remote function's invalid arguments (`handleError` from
   `createTiny()`), an `onSignedUp` that threw, a test email that couldn't be sent, and the files and users services'
-  own, such as a thumbnail that couldn't be made, or deleting unused files failing in the background;
+  own, such as a thumbnail that couldn't be made, or deleting unused files failing in the background, and what an
+  app's [job](#work-that-outlives-a-request) throws;
 - in the browser, a page's unknown error (`handleError` from `@ampatspell/tiny/client`), and the events' own, such as a
   listener that threw.
 
@@ -1039,9 +1134,9 @@ getEvents().sendToRole('admin', 'order-paid', { id }); // to everyone with that 
 getEvents().broadcast('order-paid', { id }); // to everyone connected
 ```
 
-Outside a request, such as in a background job, `(await createTiny()).events`. A component listens with `useEvent()`
-from `@ampatspell/tiny/events/events.svelte`, in an `$effect` of its own, until it is destroyed; so does a resource
-list's or editor's `effect`, until the list or editor is gone:
+A [job](#work-that-outlives-a-request) is given `events`; elsewhere outside a request, `(await createTiny()).events`. A
+component listens with `useEvent()` from `@ampatspell/tiny/events/events.svelte`, in an `$effect` of its own, until it
+is destroyed; so does a resource list's or editor's `effect`, until the list or editor is gone:
 
 ```svelte
 <script lang="ts">

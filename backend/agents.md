@@ -7,10 +7,10 @@ What the app adds to tiny is in `src/tiny`. The admin is at `/_admin`.
 
 ## Where to look
 
-- `node_modules/@ampatspell/tiny/README.md`: resources, fields, remote functions, emails, markdown, events. The READMEs
-  of `tiny-cli` (commands), `tiny-server` (database, migrations, files, backups) and `tiny-vite` (options) are beside
-  it. Their links to each other go to GitHub's latest: read the installed one instead, so `…/main/server/README.md` is
-  `node_modules/@ampatspell/tiny-server/README.md`.
+- `node_modules/@ampatspell/tiny/README.md`: resources, fields, remote functions, work that outlives a request, emails,
+  markdown, events. The READMEs of `tiny-cli` (commands), `tiny-server` (database, migrations, files, backups) and
+  `tiny-vite` (options) are beside it. Their links to each other go to GitHub's latest: read the installed one instead,
+  so `…/main/server/README.md` is `node_modules/@ampatspell/tiny-server/README.md`.
 - `node_modules/@ampatspell/tiny-cli/templates/galleries`: a whole resource to follow, with validation, file uploads, an
   array of rows in a table of their own, and a public page.
 - `node_modules/@ampatspell/tiny/src/lib`: the source.
@@ -20,8 +20,11 @@ What the app adds to tiny is in `src/tiny`. The admin is at `/_admin`.
 1. Start with a generator: `npx tiny generate list <name>` for many rows, `single <name>` for one, or a ready-made one
    (`npx tiny generate --help`). It adds the table's migration, the resource in `src/tiny/resources/<name>` and its entry
    in `src/tiny/resources.ts`, then migrates.
-2. Add columns with a migration: `npx tiny generate migration <description>`, write its `up` and `down`, then run
-   `npx tiny types`, which migrates and writes `src/tiny/database.ts`.
+2. Add its columns: a new `list`'s or `single`'s table has only an `id`, and its migration has already run. Before
+   there's any data, undo it with `npx tiny rollback --yes`, write the columns into it, then run `npx tiny types`, which
+   migrates and writes `src/tiny/database.ts`. Do so before generating the next one, as `rollback` undoes only the
+   latest. Later, add columns with a migration of their own: `npx tiny generate migration <description>`, write its `up`
+   and `down`, then `types`.
 3. Follow each column through: the query that selects it and the valibot schemas of the create and save commands
    (`<name>.remote.ts`), the list's `defaults` and the editor's `fields` (`<name>.svelte.ts`), and the page
    (`page.svelte`). Which fields there are, and what each takes, is under Fields in tiny's README. An error the commands
@@ -41,6 +44,10 @@ Columns are snake_case in migrations (`gallery_id`) and camelCase in queries (`g
 - Always `await` an assert, never `void` it or leave it bare: what follows would run for anyone, and the failed check
   ends the server. Name a function of your own that wraps one `assert…`, such as `assertEditor`, and await it too.
 - The refreshes after a change aren't waited for: `void getPosts().refresh()`.
+- Work that outlives a request, such as an email to each subscriber, runs in `startJob()`, never a promise left to run:
+  it is given the services, and shutting down waits for it and aborts its `signal`, which it checks between steps.
+- In the browser, read what a query has after `await query.refresh()` with `await query`: a `$derived(await …)` of it may
+  still have the old value, such as in a confirmation opened right after.
 - A migration that has run doesn't run again, so editing it changes nothing. While developing, undo the latest with
   `npx tiny rollback --yes` (what its `down` drops goes with its data), edit it, then run `npx tiny types`. One that's
   already deployed stays as it is: add another.

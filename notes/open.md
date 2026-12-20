@@ -1,6 +1,6 @@
 # Open
 
-What's still to do or decide, as of 2026-12-18. Remove each once it's done.
+What's still to do or decide, as of 2026-12-21. Remove each once it's done.
 
 ## From building a blog with only what 0.43.0 ships
 
@@ -37,6 +37,18 @@ Names for now: `rejection`, and the `model` that `form/content/rejection.svelte`
 - A query whose `current` is read has to be held, or it may never show its result:
   https://github.com/sveltejs/kit/issues/17653. Once a release has https://github.com/sveltejs/kit/pull/17654, which
   fixes it here too, drop the README's advice.
+
+## Background jobs
+
+`startJob()` (2026-12-21) runs work that outlives a request, and shutting down stops it and waits for it. What it leaves
+to the app:
+
+- Keep how far it is in a table, not in memory, so that starting it again goes on from there.
+- Nothing starts it again by itself: a job stopped by a restart stays stopped until something starts it.
+- Once the app is shutting down, a job isn't started: the call does nothing, and nothing says so.
+- Jobs that run on a schedule aren't covered: the "Background jobs" item in `TODO.md` stays open for them.
+- There's no API to list the jobs running now: it would be nice to have one. Until then an app keeps its own, as the
+  README's `sending` set does, to tell whether one is already running.
 
 ## Sign-in and sign-up
 

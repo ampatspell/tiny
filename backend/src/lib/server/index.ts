@@ -11,6 +11,7 @@ import {
   readSettings,
   resolveLogging,
   type AuthService as ServerAuthService,
+  type JobOptions,
   type DatabaseService,
   type DB as ServerDB,
   type EventsService as ServerEventsService,
@@ -157,7 +158,12 @@ export type Tiny = {
    * browser connects to `/_public/events`.
    */
   events: EventsService;
+  /** Runs a job in the background, which shutting down stops and waits for: as `startJob()`. */
+  startJob: typeof startJob;
 };
+
+/** What a job started with `startJob()` is given: the services, and a `signal` that aborts as the app shuts down. */
+export type JobServices = Pick<Tiny, 'database' | 'files' | 'users' | 'auth' | 'events'> & { signal: AbortSignal };
 
 /**
  * The app's database (Kysely, typed with its tables), for the request being handled: call it in a remote function, a
@@ -187,13 +193,36 @@ export const getAuth = (): AuthService => {
 };
 
 /**
- * The events service, for the request being handled: as `getDatabase()`. Elsewhere on the server, such as in a
- * background job, `(await createTiny()).events`:
+ * The events service, for the request being handled: as `getDatabase()`. A job started with `startJob()` is given it;
+ * elsewhere on the server, `(await createTiny()).events`:
  *
  *   getEvents().sendToRole('admin', 'order-paid', { id });
  */
 export const getEvents = (): EventsService => {
   return getRequestEvent().locals.events;
+};
+
+/**
+ * Runs `job` in the background, anywhere on the server: work that would take longer than a request should, such as
+ * sending an email to each subscriber, which a command starts without waiting for it. It's given the services, as
+ * `getDatabase()` and the others need a request, and a `signal` that aborts once the app is asked to shut down: the
+ * database is closed only once the job has ended, so check it between steps, and return. Once the app is shutting
+ * down, a job isn't started. What it throws is reported with `error`'s `message` and `context`, as `captureError()`
+ * does, unless `signal` has aborted by then.
+ *
+ *   startJob({
+ *     job: async ({ signal, database, events }) => { … },
+ *     error: { message: "Couldn't send a post", context: { postId } },
+ *   });
+ */
+export const startJob = (options: JobOptions<JobServices>) => {
+  createTiny()
+    .then((opened) => {
+      opened.startJob(options);
+    })
+    .catch((error: unknown) => {
+      report({ ...options.error, error });
+    });
 };
 
 let tiny: Promise<Tiny> | undefined;
@@ -364,5 +393,5 @@ const open = async (): Promise<Tiny> => {
     // gets SvelteKit's defaults, `'Internal Error'` for an unknown error.
   };
 
-  return { handle, handleError, database, files, users, auth, events };
+  return { handle, handleError, database, files, users, auth, events, startJob: server.startJob };
 };
