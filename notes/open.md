@@ -67,6 +67,14 @@ one. `createTiny()` throws on a hook that isn't a function (2026-12-21), but onl
 - Emails aren't checked to be their user's, so with `onSignedUp` from `tiny generate resend`, whoever signs up with someone
   else's address has the app email them. Only how often is limited, by address.
 
+## A rate limiter for other commands
+
+Extract the rate limiter, so that other commands can use it too, such as an app's contact form or comments. It's
+`createLimit` in `server/src/auth/attempts.ts`, private to signing in and up: by key, a number of free attempts, then a
+wait that doubles up to a longest one, counted in memory. It throws `TooManyAttemptsError` with how long to wait, which
+`auth.remote.ts` turns into a 429 with `ErrorCode.tooManyAttempts`: a command of the app's would want that too, and to
+limit by the client's address (`networkOf`, which counts an IPv6 address by its network) or the signed-in user.
+
 ## Small things in the admin
 
 - Pressed with the keyboard, the file field opens its menu where the mouse last was, not by the field (`mouse()`).
