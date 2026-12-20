@@ -50,6 +50,18 @@ to the app:
 - There's no API to list the jobs running now: it would be nice to have one. Until then an app keeps its own, as the
   README's `sending` set does, to tell whether one is already running.
 
+## Hooks that show what they're given
+
+`export const onError = reportToSentry(…)` doesn't show what `onError` is given, nor does the type check catch a wrong
+one. `createTiny()` throws on a hook that isn't a function (2026-12-21), but only as the app starts. Left for later:
+
+- `tiny generate sentry` writing it as a typed function, with Sentry set up once at the top level:
+  `export const onError: OnError = ({ message, error, context }) => sentry?.({ message, error, context })`.
+- Not `deliverEmail` the same way: a wrapper is always defined, so without Resend's settings emails would be dropped,
+  where now `sendEmail()` logs them in dev and rejects in production.
+- Checking the hooks' types in `tiny.d.ts` (`server: Tiny.ServerModule<typeof import('./server')>`) doesn't work:
+  SvelteKit's tsconfig has `skipLibCheck`, which skips the app's `.d.ts` files too. It would need a `.ts` file.
+
 ## Sign-in and sign-up
 
 - Emails aren't checked to be their user's, so with `onSignedUp` from `tiny generate resend`, whoever signs up with someone

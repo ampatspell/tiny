@@ -13,6 +13,9 @@ What the app adds to tiny is in `src/tiny`. The admin is at `/_admin`.
   so `…/main/server/README.md` is `node_modules/@ampatspell/tiny-server/README.md`.
 - `node_modules/@ampatspell/tiny-cli/templates/galleries`: a whole resource to follow, with validation, file uploads, an
   array of rows in a table of their own, and a public page.
+- The hooks `src/tiny/server.ts` and `src/tiny/errors.ts` export (`onSignedUp`, `deliverEmail`, `onError`) and what
+  each is given: Server module and Errors module in tiny's README. Type each with its type, `OnSignedUp`,
+  `DeliverEmail` or `OnError`: one that isn't a function stops the app as it starts.
 - `node_modules/@ampatspell/tiny/src/lib`: the source.
 
 ## Adding what the admin edits

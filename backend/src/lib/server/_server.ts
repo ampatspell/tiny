@@ -2,6 +2,7 @@
 import '$app/server';
 import type { RequestEvent } from '@sveltejs/kit';
 import { server as module } from 'virtual:tiny/server';
+import { assertHooks } from '../_hooks';
 import type { OutgoingEmail } from './emails';
 import type { User } from './index';
 // `Tiny.Server`, which the app's `src/tiny/tiny.d.ts` fills in
@@ -38,3 +39,8 @@ type Hooks = {
 
 /** The hooks the app's `src/tiny/server.ts` exports: read when called, as that file imports the backend too. */
 export const hooks = module as Hooks;
+
+/** Throws if a hook `src/tiny/server.ts` exports isn't a function: called as `createTiny()` starts, once it's loaded. */
+export const assertServerHooks = () => {
+  assertHooks('server.ts', module, ['onSignedUp', 'deliverEmail'] satisfies (keyof Hooks)[]);
+};

@@ -1040,10 +1040,30 @@ await server.api.fetch(…);
 
 The backend calls the hooks `src/tiny/server.ts` exports, by name, as SvelteKit calls `hooks.server.ts`'s:
 
-| Export         | Type           | When                                                                       |
-| -------------- | -------------- | -------------------------------------------------------------------------- |
-| `onSignedUp`   | `OnSignedUp`   | A user has signed up themselves, and is signed in; given `{ user, event }` |
-| `deliverEmail` | `DeliverEmail` | `sendEmail()` has rendered an email; given `{ to, subject, html, text }`   |
+| Export         | Type           | When                                              |
+| -------------- | -------------- | ------------------------------------------------- |
+| `onSignedUp`   | `OnSignedUp`   | A user has signed up themselves, and is signed in |
+| `deliverEmail` | `DeliverEmail` | `sendEmail()` has rendered an email               |
+
+Their types are exported from `@ampatspell/tiny/server`, to type them with, as below. They are:
+
+```ts
+type OnSignedUp = (signedUp: {
+  user: User; // who signed up, signed in: `id`, `email`, `fullName`, `role`, …
+  event: RequestEvent; // SvelteKit's, of the request they signed up with: its `url` for links back to the app
+}) => void | Promise<void>;
+
+type DeliverEmail = (email: {
+  to: string | string[]; // who it's to, as `sendEmail()` was given, less any address at `example.com`
+  subject: string;
+  html: string; // with its CSS inlined
+  text: string;
+}) => void | Promise<void>;
+```
+
+An export that's `undefined`, such as `deliverWithResend()`'s without its settings, is as if there were none. One that's
+neither, such as `export const onSignedUp = {}`, stops `createTiny()`, so the app doesn't start. Typing it, as
+`onSignedUp` below, has the type check catch it first.
 
 Signing up waits for `onSignedUp`. If it throws, the error is logged and the user is signed up anyway. Users an admin
 adds don't call it.
@@ -1068,9 +1088,23 @@ export const onSignedUp: OnSignedUp = async ({ user, event }) => {
 `src/tiny/errors.ts` is what the app reports the errors it catches with. The backend loads it on the server and in the
 browser both, so it may not hold secrets, and calls the hook it exports:
 
-| Export    | Type      | When                                                                     |
-| --------- | --------- | ------------------------------------------------------------------------ |
-| `onError` | `OnError` | An error has been caught and logged; given `{ message, error, context }` |
+| Export    | Type      | When                                |
+| --------- | --------- | ----------------------------------- |
+| `onError` | `OnError` | An error has been caught and logged |
+
+`OnError` is exported from `@ampatspell/tiny/server` and `@ampatspell/tiny/client` both, and is:
+
+```ts
+type OnError = (caught: {
+  message: string; // what failed, as logged after `[tiny]`: `GET /posts failed`
+  error: unknown; // what was thrown
+  context?: Record<string, string>; // what it failed for, such as `{ request }` or `{ fileId }`
+}) => void | Promise<void>;
+```
+
+An `onError` that's `undefined`, such as `reportToSentry()`'s without a `dsn`, is as if there were none: errors are only
+logged. One that's neither stops `createTiny()`, so the app doesn't start. Typing it as `OnError` has the type check
+catch it first.
 
 It is given the errors tiny catches and carries on from, once they're logged, to report them, such as to Sentry:
 
@@ -1081,8 +1115,7 @@ It is given the errors tiny catches and carries on from, once they're logged, to
 - in the browser, a page's unknown error (`handleError` from `@ampatspell/tiny/client`), and the events' own, such as a
   listener that threw.
 
-`message` is what failed, as logged; `context` what it failed for, such as `{ request }` or `{ fileId }`. Nothing waits
-for it, and if it throws or rejects, that is only logged.
+Nothing waits for it, and if it throws or rejects, that is only logged.
 
 `reportToSentry({ dsn })`, from its own package,
 [`@ampatspell/tiny-sentry`](https://github.com/ampatspell/tiny/blob/main/sentry/README.md), is an `onError` that reports

@@ -28,8 +28,9 @@ import { logging } from 'virtual:tiny/logging';
 import { migrations } from 'virtual:tiny/migrations';
 import { thumbnails } from 'virtual:tiny/thumbnails';
 import { roles } from '../auth/roles';
-import { onError, report } from '../_report';
+import { assertErrorsHooks, onError, report } from '../_report';
 import { createRequestLog } from './_requests';
+import { assertServerHooks } from './_server';
 import { SIGNALS, waitUntilOpen } from './_wait';
 // `Tiny.Register`, which the app's `src/tiny/tiny.d.ts` fills in
 import type {} from '../index';
@@ -325,6 +326,9 @@ const closeOnShutdown = (directory: string, server: Pick<TinyServer, 'stop' | 'c
 
 const open = async (): Promise<Tiny> => {
   const started = performance.now();
+  // Before anything opens: a hook that isn't a function would fail only once it's called
+  assertServerHooks();
+  assertErrorsHooks();
   // The app's root in dev (Vite's root), wherever `node build` runs in production
   const root = path.resolve('.');
   const directory = path.join(root, '.tiny');
