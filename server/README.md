@@ -60,6 +60,9 @@ tiny's own errors are, unless `signal` has aborted by then.
 - `addMigration(directory, description)` adds a migration file.
 - `serverTables()` and `generateServerTypes()` work on an in-memory database with only the server's migrations.
 
+Columns are snake_case in the database, as migrations write them (`gallery_id`), and camelCase in queries, their
+results and the generated types (`galleryId`): `db` converts them with Kysely's `CamelCasePlugin`.
+
 ### Migrations
 
 The server has its own

@@ -136,6 +136,11 @@ export const getGalleries = query(async () => {
 ```
 
 `assertRole('admin', 'editor')` takes any of the roles it's given, and only those: name `admin` too, for admins.
+`assertUser()` takes anyone signed in, `visitor`s too, and anyone can sign up as one, unless `roles.ts` has
+[`signUp: false`](#signing-in-and-up): what's for some of them takes `assertRole`.
+
+The database's columns are camelCase here, `galleryId`, and snake_case in migrations, `gallery_id` (see
+[Database](https://github.com/ampatspell/tiny/blob/main/server/README.md#database)).
 
 A remote function is a public endpoint: anyone can call it, whatever page it's used on, so each starts with an assert,
 awaited. One that isn't awaited stops no one, and its rejection, which nothing handles, ends the server. Tiny

@@ -30,8 +30,9 @@ What the app adds to tiny is in `src/tiny`. The admin is at `/_admin`.
    and `down`, then `types`.
 3. Follow each column through: the query that selects it and the valibot schemas of the create and save commands
    (`<name>.remote.ts`), the list's `defaults` and the editor's `fields` (`<name>.svelte.ts`), and the page
-   (`page.svelte`). Which fields there are, and what each takes, is under Fields in tiny's README. An error the commands
-   throw about one field, such as a value that's taken, goes in the editor's `knownErrors`: see Errors there.
+   (`page.svelte`). Which fields there are, and what each takes, is under Fields in tiny's README; what an editor reads
+   only as it's made, and what has to be `$derived`, under Resources. An error the commands throw about one field, such
+   as a value that's taken, goes in the editor's `knownErrors`: see Errors there.
 
 Columns are snake_case in migrations (`gallery_id`) and camelCase in queries (`galleryId`).
 
@@ -46,6 +47,11 @@ Columns are snake_case in migrations (`gallery_id`) and camelCase in queries (`g
   anyone may see, and changes only what anyone may change.
 - Always `await` an assert, never `void` it or leave it bare: what follows would run for anyone, and the failed check
   ends the server. Name a function of your own that wraps one `assert…`, such as `assertEditor`, and await it too.
+- Anyone may load an uploaded file by its id: what's only for some can't be kept private by being in a file.
+- An app's own `src/hooks.server.ts` takes the place of the one tiny's plugin gives: it calls `createTiny()` and puts
+  `tiny.handle` first in `sequence()`, and exports tiny's `handleError` or calls it from its own. An app's own
+  `src/hooks.client.ts` exports `handleError` from `@ampatspell/tiny/client` the same way. See Hooks and Errors module in
+  tiny's README. Hooks that turn requests away let `/_public/health` through.
 - The refreshes after a change aren't waited for: `void getPosts().refresh()`.
 - Work that outlives a request, such as an email to each subscriber, runs in `startJob()`, never a promise left to run:
   it is given the services, and shutting down waits for it and aborts its `signal`, which it checks between steps.

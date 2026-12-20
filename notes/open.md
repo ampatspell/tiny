@@ -50,10 +50,14 @@ to the app:
 - There's no API to list the jobs running now: it would be nice to have one. Until then an app keeps its own, as the
   README's `sending` set does, to tell whether one is already running.
 
-## Hooks that show what they're given
+## Hooks
 
-`export const onError = reportToSentry(…)` doesn't show what `onError` is given, nor does the type check catch a wrong
-one. `createTiny()` throws on a hook that isn't a function (2026-12-21), but only as the app starts. Left for later:
+Of tiny's, which `src/tiny/server.ts` and `errors.ts` export, and SvelteKit's, in `src/hooks.server.ts` and
+`src/hooks.client.ts`.
+
+What a tiny hook is given doesn't show: `export const onError = reportToSentry(…)` doesn't say, nor does the type check
+catch a wrong one. `createTiny()` throws on a hook that isn't a function (2026-12-21), but only as the app starts. Left
+for later:
 
 - `tiny generate sentry` writing it as a typed function, with Sentry set up once at the top level:
   `export const onError: OnError = ({ message, error, context }) => sentry?.({ message, error, context })`.
@@ -61,6 +65,14 @@ one. `createTiny()` throws on a hook that isn't a function (2026-12-21), but onl
   where now `sendEmail()` logs them in dev and rejects in production.
 - Checking the hooks' types in `tiny.d.ts` (`server: Tiny.ServerModule<typeof import('./server')>`) doesn't work:
   SvelteKit's tsconfig has `skipLibCheck`, which skips the app's `.d.ts` files too. It would need a `.ts` file.
+
+SvelteKit's hooks files are too much magic: an app without one gets it from the Vite plugin, and one the app adds takes
+its place, dropping tiny's `handle` and `handleError` unless it calls them itself. An agent, or a person, adding a
+redirect doesn't know what they replaced. For now `backend/agents.md` warns of it (2026-12-21). Maybe
+`tiny generate bootstrap` should write both files, with tiny's hooks in them, so they're the app's from the start and
+editing one shows what's there. Then the plugin's would only be for apps bootstrapped before, or go, with a note to add
+the files. To decide: whether the plugin keeps providing them, and whether it should warn about an app's
+`hooks.server.ts` that never calls `createTiny()`.
 
 ## Sign-in and sign-up
 
