@@ -1,6 +1,6 @@
 {
   "name": "@ampatspell/tiny-images",
-  "version": "0.50.0",
+  "version": "0.51.0",
   "type": "module",
   "files": [
     "dist"
@@ -26,7 +26,7 @@
     "cloc": "cloc --vcs=git --not-match-f='package-lock\\.json' ."
   },
   "peerDependencies": {
-    "@ampatspell/tiny": "^0.50.0",
+    "@ampatspell/tiny": "^0.51.0",
     "svelte": "^5.0.0"
   },
   "devDependencies": {

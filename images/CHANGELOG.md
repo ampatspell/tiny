@@ -1,5 +1,15 @@
 # @ampatspell/tiny-images
 
+## 0.51.0
+
+### Patch Changes
+
+- Updated dependencies [ae629e1]
+- Updated dependencies [15da59e]
+- Updated dependencies [76f629a]
+- Updated dependencies [7b004fa]
+  - @ampatspell/tiny@0.51.0
+
 ## 0.50.0
 
 ### Minor Changes
