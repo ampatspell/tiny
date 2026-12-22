@@ -34,7 +34,8 @@ export const attributes = (properties: Properties) => {
 
 /**
  * The component a markdown tag renders, and its props: its attributes, checked against its schema. Gives `error` instead
- * for a tag `src/tiny/markdown.ts` doesn't define, or attributes it won't take; neither for a fragment (`<>…</>`).
+ * for a tag `src/tiny/markdown.ts` doesn't define, or attributes it won't take, `variant` among them, which is tiny's
+ * prop: the variant the component renders in. Neither for a fragment (`<>…</>`).
  */
 export const resolve = (element: MdxJsxFlowElementHast | MdxJsxTextElementHast) => {
   const { name } = element;
@@ -53,6 +54,9 @@ export const resolve = (element: MdxJsxFlowElementHast | MdxJsxTextElementHast) 
       (attribute.value !== null && typeof attribute.value === 'object')
     ) {
       return { error: `<${name}> takes text attributes only, such as name="value"` };
+    }
+    if (attribute.name === 'variant') {
+      return { error: `<${name}>: variant is the one markdown renders in, not an attribute` };
     }
     values[attribute.name] = attribute.value ?? true;
   }

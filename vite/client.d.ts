@@ -90,6 +90,11 @@ declare module 'virtual:tiny/markdown' {
    * `@ampatspell/tiny/markdown/define`), or none. Typed by the backend.
    */
   export const components: Record<string, unknown>;
+  /**
+   * The options of the variants markdown renders in, by name: the default export's `variants`, or without it, the
+   * options beside `components`, as `default`'s. Typed by the backend.
+   */
+  export const variants: Record<string, unknown>;
 }
 
 declare module 'virtual:tiny/dashboard' {

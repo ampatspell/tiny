@@ -1,10 +1,15 @@
 <script lang="ts">
+  import Button from '@ampatspell/tiny/button/button.svelte';
   import Markdown from '@ampatspell/tiny/markdown/markdown.svelte';
   import Page from '@ampatspell/tiny/page/page.svelte';
 
   // Everything markdown renders, to see `@ampatspell/tiny/markdown/markdown.scss` style it in the admin: CommonMark,
-  // and `~~strikethrough~~`, with no components. In this template literal a backtick is \`, and markdown's
-  // backslash \\.
+  // `~~strikethrough~~`, and fenced code highlighted in each of `src/tiny/markdown.ts`'s variants, picked in the header.
+  // In this template literal a backtick is \`, markdown's backslash \\, and a closing script tag </${'script'}>, as Svelte
+  // would end this script at a plain one.
+  const variants: Tiny.MarkdownVariant[] = ['backend', 'default', 'github', 'dark', 'nord', 'plain'];
+  let variant = $state<Tiny.MarkdownVariant>('backend');
+
   const source = `
 # Heading 1
 
@@ -100,6 +105,9 @@ Setext heading 2
 
 ## Code
 
+In the <Variant /> variant, picked in the header: \`backend\`, the admin's, has \`default\`'s theme. Inline code stays
+plain, as \`const a = 1\`.
+
 A fenced code block, with a language:
 
 \`\`\`ts
@@ -107,6 +115,53 @@ const greet = (name: string) => {
   // A comment, and a line long enough to scroll sideways rather than wrap, as code doesn't wrap: lorem ipsum dolor sit amet
   return \`Hello, \${name}!\`;
 };
+\`\`\`
+
+Svelte, with its script and style:
+
+\`\`\`svelte
+<script lang="ts">
+  let { name = 'Zeeba' }: { name?: string } = $props();
+  let count = $state(0);
+</${'script'}>
+
+<button onclick={() => count++}>{name} honked {count} times</button>
+
+<style lang="scss">
+  button {
+    color: #ff6660;
+  }
+</style>
+\`\`\`
+
+SCSS:
+
+\`\`\`scss
+.markdown {
+  --markdown-spacing: 1em;
+  h1 {
+    font-family: 'Raleway', sans-serif;
+  }
+}
+\`\`\`
+
+Shell, by its alias:
+
+\`\`\`sh
+npm run tiny -w playground -- generate migration add-geese
+echo "done" # a comment
+\`\`\`
+
+JSON, its language in capitals:
+
+\`\`\`JSON
+{ "name": "Zeeba", "honks": 3, "loud": true, "friends": null }
+\`\`\`
+
+A language Shiki doesn't have, in the theme's colors:
+
+\`\`\`goose
+honk honk
 \`\`\`
 
 A fenced code block without one:
@@ -155,8 +210,20 @@ The last paragraph, which has no space below it.
 </script>
 
 <Page label="Markdown">
+  {#snippet accessories()}
+    {#each variants as name (name)}
+      <Button
+        label={name}
+        size="small"
+        variant={name === variant ? 'regular' : 'light'}
+        onClick={() => {
+          variant = name;
+        }}
+      />
+    {/each}
+  {/snippet}
   <div class="markdown-page">
-    <Markdown {source} />
+    <Markdown {source} {variant} />
   </div>
 </Page>
 

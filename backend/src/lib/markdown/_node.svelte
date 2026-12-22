@@ -3,9 +3,13 @@
   import Node from './_node.svelte';
   import MarkdownError from './_error.svelte';
   import { attributes, resolve } from './_render';
+  import { getVariant } from './_context';
 
   // Rendered without whitespace of its own between nodes: an inline component sits in its text as markdown writes it
   let { node }: { node: Nodes } = $props();
+
+  // Given to each component, beside its props
+  const variant = $derived(getVariant()());
 </script>
 
 {#snippet content(children: Nodes[])}
@@ -31,9 +35,9 @@
   {:else if resolved.component}
     {@const Component = resolved.component}
     {#if node.children.length}
-      <Component {...resolved.props}>{@render content(node.children)}</Component>
+      <Component {...resolved.props} {variant}>{@render content(node.children)}</Component>
     {:else}
-      <Component {...resolved.props} />
+      <Component {...resolved.props} {variant} />
     {/if}
   {:else}
     {@render content(node.children)}

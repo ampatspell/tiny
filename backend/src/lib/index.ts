@@ -19,6 +19,8 @@ declare global {
      *     server: typeof import('./server');
      *     // `Events`: tiny's events and these
      *     events: typeof import('./events').default;
+     *     // `MarkdownVariant`: `default`, `backend` and these variants' names
+     *     markdown: typeof import('./markdown').default;
      *   }
      */
     // eslint-disable-next-line @typescript-eslint/no-empty-object-type
@@ -26,6 +28,14 @@ declare global {
 
     /** A file's variant: `original` or one of the app's thumbnails; any name until thumbnails are registered. */
     export type Thumbnail = Register extends { thumbnails: { types: infer T } } ? 'original' | (keyof T & string) : Any;
+
+    /**
+     * A variant markdown renders in: `default`, `backend` (the admin's) and the names of the app's `variants`
+     * (`defineMarkdown()`); any name until markdown is registered.
+     */
+    export type MarkdownVariant = Register extends { markdown: { variants?: infer V } }
+      ? 'default' | 'backend' | (keyof NonNullable<V> & string)
+      : string;
 
     /** The app's emails by name, each a component and sample props for it; any until they are registered. */
     export type Emails = Register extends { emails: infer E } ? E : Record<string, import('./emails').EmailDefinition>;

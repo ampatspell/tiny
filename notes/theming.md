@@ -4,9 +4,9 @@ A plan, as of 2026-12-22, for coloring the backend, the admin and its markdown w
 Shiki's bundled ones or an app's own. Once it's built, delete this file: what was decided goes in `decisions.md`, what's
 left in `open.md`.
 
-It goes with [syntax-highlighting.md](syntax-highlighting.md), which is built apart from it: the highlighter takes a
-theme for each markdown variant, in `defineMarkdown()`, and the admin's code is the `backend` variant's. See Code
-colors below.
+It goes with markdown's highlighted code, built apart from it
+([markdown.md](../backend/docs/markdown.md#variants-and-highlighted-code)): the highlighter takes a theme for each
+markdown variant, in `defineMarkdown()`, and the admin's code is the `backend` variant's. See Code colors below.
 
 ## Why VS Code themes
 
@@ -122,8 +122,8 @@ and `min-light`, and against one with an unusual palette.
 
 ### Code colors
 
-`theme` doesn't color code. In [syntax-highlighting.md](syntax-highlighting.md), markdown renders in variants, and
-each can have a highlighter theme, in `defineMarkdown()`:
+`theme` doesn't color code. Markdown renders in variants, and each can have a highlighter theme, in
+`defineMarkdown()`:
 
 ```ts
 // src/tiny/markdown.ts

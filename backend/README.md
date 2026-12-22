@@ -10,18 +10,18 @@ app with changes of its own, leave `--overwrite` out: it replaces the files the 
 The rest of the reference is in [docs](https://github.com/ampatspell/tiny/tree/main/backend/docs), a file for each
 topic, which ships with the package, in `node_modules/@ampatspell/tiny/docs`:
 
-| File                                                                                   | What it covers                                                                        |
-| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| [server.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/server.md)       | `createTiny()` and SvelteKit's hooks, what remote functions use, work after a request |
-| [resources.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/resources.md) | What the admin edits: list and single resources, their lists and editors              |
-| [fields.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/fields.md)       | An editor's fields, rendering and saving them, and why a save failed                  |
-| [access.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/access.md)       | Who may see which pages, and signing in and up                                        |
-| [files.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/files.md)         | Uploads, thumbnails, and images of files for an app's pages                           |
-| [emails.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/emails.md)       | Writing, sending and previewing emails                                                |
-| [markdown.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/markdown.md)   | Rendering markdown with the app's components, its styles, formatting it               |
-| [modules.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/modules.md)     | `src/tiny/server.ts` and `errors.ts`, and the hooks they export                       |
-| [events.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/events.md)       | Events the server pushes to browsers, and between a browser's tabs                    |
-| [running.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/running.md)     | Where the data is, request logging, the health check, shutting down                   |
+| File                                                                                   | What it covers                                                                            |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [server.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/server.md)       | `createTiny()` and SvelteKit's hooks, what remote functions use, work after a request     |
+| [resources.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/resources.md) | What the admin edits: list and single resources, their lists and editors                  |
+| [fields.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/fields.md)       | An editor's fields, rendering and saving them, and why a save failed                      |
+| [access.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/access.md)       | Who may see which pages, and signing in and up                                            |
+| [files.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/files.md)         | Uploads, thumbnails, and images of files for an app's pages                               |
+| [emails.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/emails.md)       | Writing, sending and previewing emails                                                    |
+| [markdown.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/markdown.md)   | Rendering markdown with the app's components, highlighted code, its styles, formatting it |
+| [modules.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/modules.md)     | `src/tiny/server.ts` and `errors.ts`, and the hooks they export                           |
+| [events.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/events.md)       | Events the server pushes to browsers, and between a browser's tabs                        |
+| [running.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/running.md)     | Where the data is, request logging, the health check, shutting down                       |
 
 This README has what an app defines in `src/tiny`, its types, Tailwind, and the package's exports.
 
@@ -54,7 +54,7 @@ An app describes itself to the backend in `src/tiny/`, through these helpers:
 | `validate.ts`      | `defineValidate()` from `@ampatspell/tiny/validate`          | Who may see which pages                                          |
 | `thumbnails.ts`    | `defineThumbnails()` from `@ampatspell/tiny/thumbnails`      | Thumbnails made of each uploaded image                           |
 | `emails.ts`        | `defineEmails()` from `@ampatspell/tiny/emails`              | The app's emails                                                 |
-| `markdown.ts`      | `defineMarkdown()` from `@ampatspell/tiny/markdown/define`   | Components markdown can use                                      |
+| `markdown.ts`      | `defineMarkdown()` from `@ampatspell/tiny/markdown/define`   | Components markdown can use, and its variants' themes for code   |
 | `server.ts`        | None: a plain module                                         | What the app's server code shares, and its hooks                 |
 | `errors.ts`        | None: a plain module                                         | What caught errors are reported with                             |
 | `dashboard.svelte` | None: a component                                            | The admin's dashboard, in place of its placeholder               |

@@ -11,8 +11,8 @@ resources, and generated API docs. To decide or do for it:
   `@ampatspell/tiny` it installs, so they match that release, with no copy to keep. Their links map to the site's
   pages: relative ones between the docs (`fields.md#arrays`), and `https://github.com/ampatspell/tiny/blob/main/…`
   ones to the other packages' READMEs.
-- tiny's markdown needs [tables and highlighted code](#tables-and-highlighted-code-in-markdown) to render the docs.
-  They have no bare tags, so they parse otherwise.
+- tiny's markdown needs [tables](#tables-in-markdown) to render the docs. They have no bare tags, so they parse
+  otherwise. Code is highlighted.
 - The docs are reference. Getting started and the task guides are new writing, for people: getting started is now in
   the root README, which doesn't ship. Decide whether guides are files in the repo, versioned with the code, or
   content edited in the site's admin.
@@ -20,16 +20,24 @@ resources, and generated API docs. To decide or do for it:
   Decide which modules are the API (`server`, `client`, `resources/define`, the fields, …) and generate only those,
   such as with TypeDoc over `dist`'s `.d.ts` files, which `svelte-package` writes for components too: try it first.
 
-## Tables and highlighted code in markdown
+## Tables in markdown
 
-Add GFM tables and syntax highlighting to tiny's markdown, for apps and for the website, whose docs have 9 tables and
-code in most sections. It parses CommonMark with components and `~~strikethrough~~`
-(`backend/src/lib/markdown/parse.ts`), loaded on first use, in a chunk of its own in the browser:
+Add GFM tables to tiny's markdown, for apps and for the website, whose docs have 9 tables. It parses CommonMark with
+components and `~~strikethrough~~` (`backend/src/lib/markdown/parse.ts`), loaded on first use, in a chunk of its own in
+the browser:
 
 - Tables: `micromark-extension-gfm-table` and `mdast-util-gfm-table`, loaded beside strikethrough's, and their styles in
   `markdown.scss`. `_node.svelte` renders any element, so tables need nothing of their own there.
-- Highlighting: with Shiki, as [syntax-highlighting.md](syntax-highlighting.md) plans.
 - `formatMarkdown()` (Prettier) already formats tables.
+
+## Highlighted code, later
+
+Highlighting is built (see `decisions.md`). Not yet:
+
+- A pair of themes, `theme: { light, dark }`, with `defaultColor: 'light-dark()'`, which follows `color-scheme`.
+- Languages of the app's own, a `.tmLanguage.json` named as a theme is, and limiting which of Shiki's load.
+- A copy button, line numbers, a block's file name: the `meta` after a fence's language (` ```ts title="a.ts" `) is on
+  the mdast node.
 
 ## Themes for the backend
 

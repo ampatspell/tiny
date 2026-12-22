@@ -1,8 +1,19 @@
-import type { Nodes, Root } from 'hast';
+import type { Element, Nodes, Root } from 'hast';
+import type { Code } from 'mdast';
 import type {} from 'mdast-util-mdx-jsx';
+import type { State } from 'mdast-util-to-hast';
+import { variants } from 'virtual:tiny/markdown';
+import type { MarkdownVariants } from './define';
 
-// An mdast node, as `unravel` and `strip` walk it
-type Tree = { type: string; value?: string; position?: unknown; children?: Tree[] };
+declare module 'hast' {
+  interface RootData {
+    /** The variant markdown was parsed in, which its tree renders in. */
+    variant?: Tiny.MarkdownVariant;
+  }
+}
+
+// An mdast node, as `unravel`, `strip` and `languages` walk it
+type Tree = { type: string; value?: string; lang?: string | null; position?: unknown; children?: Tree[] };
 
 const isWhitespace = (node: Tree) => {
   return node.type === 'text' && !node.value?.trim();
@@ -62,6 +73,39 @@ const sanitize = (node: Nodes) => {
   }
 };
 
+// The languages of the fenced blocks, lowercased, `''` for one without; none without a block
+const languages = (node: Tree): string[] => {
+  if (node.type === 'code') {
+    return [node.lang?.toLowerCase() ?? ''];
+  }
+  return node.children?.flatMap(languages) ?? [];
+};
+
+// A variant's options: `default`'s, and the variant's own over them, option by option
+const optionsOf = (variant: string) => {
+  const defined = variants as MarkdownVariants;
+  const own = Object.hasOwn(defined, variant) ? defined[variant] : undefined;
+  return { ...defined.default, ...own };
+};
+
+// What highlights the tree's fenced blocks in the variant, loaded first: nothing of Shiki loads without a theme in the
+// variant or a block in the tree. `undefined` if code is plain, as when highlighting fails to load: that never fails the
+// parse, and a later one tries again
+const highlighting = async (variant: string, tree: Tree) => {
+  const { highlight } = optionsOf(variant);
+  const names = languages(tree);
+  if (!highlight || !names.length) {
+    return undefined;
+  }
+  try {
+    const { prepare } = await import('./_highlight');
+    return await prepare(highlight.theme, names);
+  } catch (error) {
+    console.error('Markdown: the highlighter failed to load', error);
+    return undefined;
+  }
+};
+
 // Where a parse error is, and why
 const describe = (error: unknown) => {
   if (!(error instanceof Error)) {
@@ -81,7 +125,7 @@ const load = async () => {
     { mdxJsxFromMarkdown },
     { gfmStrikethrough },
     { gfmStrikethroughFromMarkdown },
-    { toHast },
+    { toHast, defaultHandlers },
   ] = await Promise.all([
     import('mdast-util-from-markdown'),
     import('micromark-extension-mdx-jsx'),
@@ -99,17 +143,33 @@ const load = async () => {
   };
 
   /**
-   * Parses markdown into a tree for `tree.svelte`, its components (`<Goose />`) kept as they are. Gives `error` instead
-   * when it can't, such as for a tag that isn't closed or a bare `<` before a letter. A link to a URL that could run a
-   * script, such as `javascript:…`, has no `href`.
+   * Parses markdown into a tree for `tree.svelte`, its components (`<Goose />`) kept as they are, in `variant`
+   * (`default` without one): its fenced code highlighted with the variant's theme, if it has one, and the tree renders
+   * in it. Gives `error` instead when it can't, such as for a tag that isn't closed or a bare `<` before a letter. A
+   * link to a URL that could run a script, such as `javascript:…`, has no `href`.
    */
-  const parse = (source: string) => {
+  const parse = async (source: string, { variant = 'default' }: { variant?: Tiny.MarkdownVariant } = {}) => {
     try {
       const mdast = fromMarkdown(source, options);
       unravel(mdast);
-      const tree = toHast(mdast, { passThrough: ['mdxJsxFlowElement', 'mdxJsxTextElement'] }) as Root;
+      const highlight = await highlighting(variant, mdast);
+      // The default `pre > code`, its text the highlighted lines, and the theme's background and foreground on the `pre`
+      const code = (state: State, node: Code) => {
+        const pre = defaultHandlers.code(state, node) as Element;
+        if (highlight) {
+          const { style, children } = highlight(node.value, node.lang);
+          pre.properties.style = style;
+          (pre.children[0] as Element).children = children;
+        }
+        return pre;
+      };
+      const tree = toHast(mdast, {
+        passThrough: ['mdxJsxFlowElement', 'mdxJsxTextElement'],
+        handlers: { code },
+      }) as Root;
       sanitize(tree);
       strip(tree);
+      tree.data = { variant };
       return { tree };
     } catch (error) {
       return { error: describe(error) };
@@ -122,8 +182,8 @@ const load = async () => {
 let loading: ReturnType<typeof load> | undefined;
 
 /**
- * Loads the markdown parser, once, on first use: in the browser, in a chunk of its own. Resolves to `{ parse }`, which
- * is synchronous.
+ * Loads the markdown parser, once, on first use: in the browser, in a chunk of its own. Resolves to `{ parse }`, which is
+ * async, as it loads what highlights a variant's code the first time it's needed.
  */
 export const loadMarkdown = () => {
   loading ??= load();
@@ -134,7 +194,7 @@ export const loadMarkdown = () => {
 export type Markdown = Awaited<ReturnType<typeof loadMarkdown>>;
 
 /** What `parse` gives: the tree, or why there is none. */
-export type MarkdownResult = ReturnType<Markdown['parse']>;
+export type MarkdownResult = Awaited<ReturnType<Markdown['parse']>>;
 
 /** A parsed markdown tree, for `tree.svelte`. */
 export type MarkdownTree = Root;

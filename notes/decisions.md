@@ -69,3 +69,32 @@ Decided 2026-12-18, after building the same gallery with both and trying them si
 on touch, but for clicks and keys it needed a scroll animation of our own: it counted "next" from where the scroll was,
 and the browser's smooth scrolling starts from a standstill at each click. Its stylesheet also went missing from
 production builds. Embla does the first two itself. A trackpad's swipes take a plugin, `embla-carousel-wheel-gestures`.
+
+## Highlighted code in markdown
+
+Decided 2026-12-22, and built: fenced code is highlighted with Shiki, in markdown's variants
+([markdown.md](../backend/docs/markdown.md#variants-and-highlighted-code)).
+
+- Shiki, not Prism or highlight.js: it has VS Code's TextMate grammars, so Svelte highlights as in the editor, with its
+  script and style, and themes are VS Code's. Its JavaScript regex engine needs no WASM, made with `forgiving: true`: all
+  of Shiki's languages, 375 names with the aliases, load and highlight with it.
+- Highlighted in `parse`, not as it renders: a tree parsed on the server comes highlighted, and the browser loads
+  nothing of Shiki for it. A tree is for its variant (`tree.data.variant`); another variant parses again. Highlighting
+  each token in every variant's theme, with CSS variables to pick from as it renders, would let one tree render in any
+  variant: decide that once an app needs it.
+- Off until a variant has a theme, and a language loads the first time a block names it: an app lists no languages.
+  `parse` is async for that.
+- Each token's color is inline (`style="color:#…"`), not a class: a 40-line block's tree is about 22 KB as JSON instead
+  of 2 KB, but 1.4 KB instead of 0.9 KB gzipped, as remote functions' responses are sent.
+- tiny resolves a theme itself and loads it under a name of its own, `tiny-1`, …, for one of the app's: Shiki keys
+  themes by `name`, and `loadTheme()` gives nothing back. A variant's theme is typed loosely, a bundled name or any
+  function resolving to an object: TypeScript types a JSON import's `type` as `string`, which Shiki's `ThemeInput`
+  refuses. Shiki reads it as it loads.
+- Highlighting never fails a parse: a language or theme that doesn't load, or a grammar that throws, leaves those
+  blocks plain, in the theme's colors, and logs it. What didn't load is tried again by a later parse.
+- `parse` reads the variants from `virtual:tiny/markdown`, so it runs only in code Vite builds: the browser, requests,
+  and the app's jobs, which are in the same build. Not in a script outside it.
+- `defineMarkdown()` takes an object, `{ components, variants }`, or `{ components, highlight }` for `default`'s, not
+  one and the other: a variant's options are in one place.
+- Measured in the playground's build: the highlighter's chunk is 68 KB gzipped (`shiki/core` 40, the engine 24, the
+  languages' and themes' names 6 and 2), a language 3 to 17 KB (`typescript` 16, `css` 13, `svelte` 3), a theme 2 to 5.
