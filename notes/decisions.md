@@ -52,6 +52,9 @@ Decided 2026-12-18:
 - The form's own is in the page's header. In the page, it pushed layouts that fill it, such as a gallery's, out of shape,
   and scrolled away with a long form.
 - A row's is a `Rejection` in the form's content, not a prop of `Form`: a resource has one form, with all of its rows.
+- It's called a rejection (2026-12-22): it's why the server rejected the save, not a field's own error. What
+  `form/content/rejection.svelte` shows it for is its `model`: a form's `Fields`, an array field or one of its items,
+  as `fields/models` calls them.
 
 ## No checks of remote functions
 

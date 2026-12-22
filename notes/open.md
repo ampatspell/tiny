@@ -30,8 +30,6 @@ What an error can't say yet:
 - More than one thing from a command. `withErrors` can give a list, but `error()` has one `code` and one `index`.
 - Which argument the command's schema turned down: a 400, "Bad Request", as the form's.
 
-Names for now: `rejection`, and the `model` that `form/content/rejection.svelte` takes.
-
 ## Waiting on SvelteKit
 
 - A query whose `current` is read has to be held, or it may never show its result:
