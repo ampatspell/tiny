@@ -1,5 +1,21 @@
 # @ampatspell/tiny-cli
 
+## 0.50.0
+
+### Minor Changes
+
+- bc9d758: Add `focus()` to the carousel, called through `bind:this`: it gives it the focus, for the arrow keys to move it.
+
+  `tiny generate galleries`: on the public page, the arrow keys move the carousel after a photo is clicked in the grid.
+
+- 1b99d43: `tiny generate galleries`: each gallery has an optional description, written in markdown, shown with the gallery's name above the grid on its public page, in place of the current photo's name. If you run it again in an app that has galleries, keep your migration, and add the column in a new one: `description`, `text`, not null, with `''` as its default.
+
+### Patch Changes
+
+- Updated dependencies [4f8c71e]
+- Updated dependencies [d1cd1f3]
+  - @ampatspell/tiny-server@0.50.0
+
 ## 0.49.0
 
 ### Minor Changes

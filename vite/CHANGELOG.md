@@ -1,5 +1,11 @@
 # @ampatspell/tiny-vite
 
+## 0.50.0
+
+### Minor Changes
+
+- 6fd63f4: Errors thrown only in packages, such as in one of the backend's remote functions, are logged and given to `onError` with their stack, in dev and in production: SvelteKit trimmed it to the app's own code, which left only the message.
+
 ## 0.49.0
 
 No changes in this release.

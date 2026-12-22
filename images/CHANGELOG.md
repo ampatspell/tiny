@@ -1,5 +1,24 @@
 # @ampatspell/tiny-images
 
+## 0.50.0
+
+### Minor Changes
+
+- bc9d758: Add `focus()` to the carousel, called through `bind:this`: it gives it the focus, for the arrow keys to move it.
+
+  `tiny generate galleries`: on the public page, the arrow keys move the carousel after a photo is clicked in the grid.
+
+### Patch Changes
+
+- Updated dependencies [d25cf26]
+- Updated dependencies [5de7546]
+- Updated dependencies [82ee826]
+- Updated dependencies [cd69ccc]
+- Updated dependencies [6fd63f4]
+- Updated dependencies [4f8c71e]
+- Updated dependencies [d1cd1f3]
+  - @ampatspell/tiny@0.50.0
+
 ## 0.49.0
 
 ### Minor Changes

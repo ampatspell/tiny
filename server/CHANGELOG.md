@@ -1,5 +1,12 @@
 # @ampatspell/tiny-server
 
+## 0.50.0
+
+### Minor Changes
+
+- 4f8c71e: The READMEs say that columns are snake_case in migrations and camelCase in queries, and that `assertUser()` lets in visitors. The guide for coding agents says that uploaded files are public by their id, what an app's own hooks have to do, and where an editor's reactivity is explained.
+- d1cd1f3: `startJob()` runs work that outlives a request, such as sending an email to each subscriber, and gives it the services: shutting down aborts its signal and waits for it before closing the database, and what it throws once stopped isn't reported. tiny's README says how to use it, and that `sendEmail()` to several addresses shows them to each other. The guide for coding agents says how to add a generated table's columns, and how to read a query right after refreshing it.
+
 ## 0.49.0
 
 No changes in this release.

@@ -1,5 +1,28 @@
 # @ampatspell/tiny
 
+## 0.50.0
+
+### Minor Changes
+
+- d25cf26: Fix the emails resource failing with "Cannot convert undefined or null to object" in an app with an email that renders `Markdown`. `Markdown` no longer imports the admin's code.
+- 5de7546: Fields: the accessories in a field's header, such as its buttons, are spaced 5px apart instead of 2px.
+- 82ee826: A hook that's neither a function nor `undefined`, such as `export const onError = {}`, stops `createTiny()` with an error that names it, instead of failing once it's called. The README gives the signatures of the hooks an app exports, `onSignedUp`, `deliverEmail` and `onError`.
+- cd69ccc: `sendEmail()`: without a `deliverEmail`, what it logs in dev, and its error in production, say that it may be exported but `undefined`, as `deliverWithResend()` is without `RESEND_API_KEY` or `EMAIL_FROM`, instead of only that `src/tiny/server.ts` has none.
+- 6fd63f4: Errors thrown only in packages, such as in one of the backend's remote functions, are logged and given to `onError` with their stack, in dev and in production: SvelteKit trimmed it to the app's own code, which left only the message.
+- 4f8c71e: The READMEs say that columns are snake_case in migrations and camelCase in queries, and that `assertUser()` lets in visitors. The guide for coding agents says that uploaded files are public by their id, what an app's own hooks have to do, and where an editor's reactivity is explained.
+- d1cd1f3: `startJob()` runs work that outlives a request, such as sending an email to each subscriber, and gives it the services: shutting down aborts its signal and waits for it before closing the database, and what it throws once stopped isn't reported. tiny's README says how to use it, and that `sendEmail()` to several addresses shows them to each other. The guide for coding agents says how to add a generated table's columns, and how to read a query right after refreshing it.
+
+### Patch Changes
+
+- Updated dependencies [bc9d758]
+- Updated dependencies [1b99d43]
+- Updated dependencies [6fd63f4]
+- Updated dependencies [4f8c71e]
+- Updated dependencies [d1cd1f3]
+  - @ampatspell/tiny-cli@0.50.0
+  - @ampatspell/tiny-vite@0.50.0
+  - @ampatspell/tiny-server@0.50.0
+
 ## 0.49.0
 
 ### Minor Changes
