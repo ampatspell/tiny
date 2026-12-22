@@ -31,15 +31,15 @@ Tables are a separate item in `open.md`.
 
 ## The design
 
-### Contexts
+### Variants
 
 Markdown renders in more than one place: the admin's Preview, and the app's pages, which may be of more than one kind,
-such as a blog and its docs. Each is a context, by name, and each can look different: its components know which they're
+such as a blog and its docs. Each is a variant, by name, and each can look different: its components know which they're
 in, and its code can have a theme of its own.
 
-- `default` and `backend`, the admin, always exist. `default` is the context markdown is in when none is chosen, such
-  as on the app's pages, and its options are every other context's too. An app sets them in `defineMarkdown()`'s
-  `contexts`, and adds contexts of its own there:
+- `default` and `backend`, the admin, always exist. `default` is the variant markdown is in when none is chosen, such
+  as on the app's pages, and its options are every other variant's too. An app sets them in `defineMarkdown()`'s
+  `variants`, and adds variants of its own there:
 
   ```ts
   // src/tiny/markdown.ts
@@ -47,7 +47,7 @@ in, and its code can have a theme of its own.
     components: {
       Goose: component({ component: Goose }),
     },
-    contexts: {
+    variants: {
       default: { highlight: { theme: 'github-light' } },
       docs: { highlight: { theme: 'nord' } },
       email: { highlight: false },
@@ -57,13 +57,13 @@ in, and its code can have a theme of its own.
 
   Here the app's pages and `backend` are `github-light`, `docs` is `nord`, and `email`'s code is plain.
 
-- A context's options are `{ ...contexts.default, ...contexts[name] }`, option by option: a context's `highlight`
+- A variant's options are `{ ...variants.default, ...variants[name] }`, option by option: a variant's `highlight`
   replaces `default`'s whole, and `highlight: false` turns it off. `backend` needs no entry: without one, it's
-  `default`. `docs: {}` only names a context, to be `default` too.
-- For the app's pages to look different from the rest, they're parsed in a context of their own, such as `site`:
-  `default` is the base, not a context to override on its own.
-- `contexts` is optional. Without it, a context's options, only `highlight` for now, can go beside `components`, and
-  are `default`'s, so every context's:
+  `default`. `docs: {}` only names a variant, to be `default` too.
+- For the app's pages to look different from the rest, they're parsed in a variant of their own, such as `site`:
+  `default` is the base, not a variant to override on its own.
+- `variants` is optional. Without it, a variant's options, only `highlight` for now, can go beside `components`, and
+  are `default`'s, so every variant's:
 
   ```ts
   export default defineMarkdown({
@@ -74,27 +74,29 @@ in, and its code can have a theme of its own.
   });
   ```
 
-  That's `contexts: { default: { highlight: … } }`, for an app that needs no contexts of its own. It's one or the
-  other: with `contexts`, options beside `components` are a type error, so `default`'s are only ever in one place.
+  That's `variants: { default: { highlight: … } }`, for an app that needs no variants of its own. It's one or the
+  other: with `variants`, options beside `components` are a type error, so `default`'s are only ever in one place.
   Without either, `default` and `backend` have no options: code is plain.
 
-- The names are typed: `Tiny.MarkdownContext` is `'default' | 'backend'` and the keys of `contexts`, if any, from
+- "Variant", not "context", which is Svelte's. Files have variants too, their thumbnails (`Tiny.Thumbnail`): in code and
+  docs, markdown's are always `MarkdownVariant` in types, and `variant` only inside `markdown/`.
+- The names are typed: `Tiny.MarkdownVariant` is `'default' | 'backend'` and the keys of `variants`, if any, from
   `Tiny.Register`'s `markdown: typeof import('./markdown').default`, which `tiny.d.ts` gains. Any string until it's
   registered, as `Tiny.Thumbnail` is.
-- A context is chosen where markdown is parsed: `parse(source, { context })`, `default` without one. The theme colors
-  the code as it's highlighted, so a tree is for its context, and keeps its name, in `tree.data.context`: `tree.svelte`
-  takes no `context`, and a tree parsed on the server for `docs` renders as `docs`. Another context parses again.
-- `markdown.svelte` takes `context`: by default `backend` in the admin (`isBackend()`), `default` elsewhere.
-- Each component gets `context` as a prop, beside its attributes and `children`. `tree.svelte` sets it with
+- A variant is chosen where markdown is parsed: `parse(source, { variant })`, `default` without one. The theme colors
+  the code as it's highlighted, so a tree is for its variant, and keeps its name, in `tree.data.variant`: `tree.svelte`
+  takes no `variant`, and a tree parsed on the server for `docs` renders as `docs`. Another variant parses again.
+- `markdown.svelte` takes `variant`: by default `backend` in the admin (`isBackend()`), `default` elsewhere.
+- Each component gets `variant` as a prop, beside its attributes and `children`. `tree.svelte` sets it with
   `createContext`, and `_node.svelte` passes it on. A component's `schema` gives its props without `children` and
-  `context`, and a tag's attribute named `context` is an error, as tiny's prop would hide it.
+  `variant`, and a tag's attribute named `variant` is an error, as tiny's prop would hide it.
 
-### Off unless a context picks a theme
+### Off unless a variant picks a theme
 
-Highlighting is a context's, and off by default: a context without `highlight`, its own or `default`'s, leaves code
-plain, as now. Nothing of Shiki loads until a context with a theme parses a fenced block.
+Highlighting is a variant's, and off by default: a variant without `highlight`, its own or `default`'s, leaves code
+plain, as now. Nothing of Shiki loads until a variant with a theme parses a fenced block.
 
-- One theme a context, for now: code looks the same in light and dark. A pair, `theme: { light, dark }`, can come
+- One theme a variant, for now: code looks the same in light and dark. A pair, `theme: { light, dark }`, can come
   later.
 - A theme is a name of Shiki's (`BundledTheme`), or a function that imports one of the app's own: see Themes below.
 - Not in the Vite plugin's options, for now: `tiny()` in `vite.config.ts` doesn't change.
@@ -113,7 +115,7 @@ A block without a language, or with one Shiki doesn't have, is highlighted as `t
 token colors, but the theme's background and foreground, so every block on a page looks the same. Inline code isn't
 highlighted, and keeps `--markdown-code-background`.
 
-So a tree parsed on the server comes highlighted, and only `context` is new in `_node.svelte` and `tree.svelte`.
+So a tree parsed on the server comes highlighted, and only `variant` is new in `_node.svelte` and `tree.svelte`.
 
 ### Languages, as markdown uses them
 
@@ -122,18 +124,18 @@ An app doesn't list its languages: a language loads the first time a fenced bloc
 So `parse` becomes async:
 
 1. `fromMarkdown`, as now.
-2. Without a theme in the context, or without a fenced block, straight on to 4, loading nothing. Otherwise the
+2. Without a theme in the variant, or without a fenced block, straight on to 4, loading nothing. Otherwise the
    languages of the tree's `code` nodes, lowercased, that Shiki has: the keys of `bundledLanguages` from `shiki/langs`,
    aliases included (`ts`, `sh`).
-3. The highlighter, made on first use, then the context's theme and each of those languages it hasn't loaded, with
+3. The highlighter, made on first use, then the variant's theme and each of those languages it hasn't loaded, with
    `highlighter.loadLanguage(bundledLanguages[name])`. Each is a dynamic import: the build has a chunk for each language
    Shiki has, and the browser loads those used. A language's promise is kept, so two parses that meet it at once load it
    once. A language loads what it embeds: `svelte` loads `javascript`, `typescript`, `css` and `postcss`.
 4. `toHast`, with the `code` handler, which is synchronous now that its languages are loaded.
 
 `loadMarkdown()` still loads the parser, once, and resolves to `{ parse }`. What changes for an app is `await`:
-`const { tree, error } = await parse(source, { context: 'docs' })`. `markdown.svelte` has
-`$derived(await markdown.parse(source, { context }))`.
+`const { tree, error } = await parse(source, { variant: 'docs' })`. `markdown.svelte` has
+`$derived(await markdown.parse(source, { variant }))`.
 
 Markdown decides which grammars load, in the browser and on the server, the users' markdown too. That's bounded by
 Shiki's own languages, each loaded once.
@@ -142,8 +144,8 @@ An app can't limit which languages highlight. If one needs to, an option can com
 
 ### defineMarkdown takes an object
 
-`defineMarkdown()` takes an object, `{ components, contexts? }` or `{ components, ...options }`, instead of a function
-that gives the components: `components` is the record the function gave, and `contexts` or the options as above. Its
+`defineMarkdown()` takes an object, `{ components, variants? }` or `{ components, ...options }`, instead of a function
+that gives the components: `components` is the record the function gave, and `variants` or the options as above. Its
 default export is that object, so `virtual:tiny/markdown` reads them from it, as Themes below says.
 
 An app's `markdown.ts` that passes a function has to pass `{ components: { … } }` instead. `tiny check` shows it, as a
@@ -151,17 +153,17 @@ type error in `markdown.ts`; without the check, markdown would just have no comp
 
 ### Themes
 
-`virtual:tiny/markdown` exports `contexts` beside `components`, both from `defineMarkdown()`'s object. Without
-`contexts`, the options beside `components` are `default`'s:
+`virtual:tiny/markdown` exports `variants` beside `components`, both from `defineMarkdown()`'s object. Without
+`variants`, the options beside `components` are `default`'s:
 
 ```js
-const { components = {}, contexts: named, ...options } = /* the default export of src/tiny/markdown.ts */ ?? {};
+const { components = {}, variants: named, ...options } = /* the default export of src/tiny/markdown.ts */ ?? {};
 
 export { components };
-export const contexts = named ?? { default: options };
+export const variants = named ?? { default: options };
 ```
 
-A context's theme loads with `highlighter.loadTheme()` the first time the context highlights, once:
+A variant's theme loads with `highlighter.loadTheme()` the first time the variant highlights, once:
 
 - A name loads with `bundledThemes[name]()` from `shiki/themes`.
 - A theme of the app's own is a function that imports it, `() => import('./themes/mine.json')`, typed with Shiki's
@@ -179,7 +181,7 @@ A theme is a TextMate theme, as VS Code's are: Shiki reads its rules from `setti
 
 ### Loading
 
-`shiki/langs`, the highlighter and a context's theme load when a tree first has a fenced block in a context with a
+`shiki/langs`, the highlighter and a variant's theme load when a tree first has a fenced block in a variant with a
 theme. The
 highlighter, from `shiki/core` and `shiki/engine/javascript`:
 
@@ -187,7 +189,7 @@ highlighter, from `shiki/core` and `shiki/engine/javascript`:
 createHighlighterCore({ langs: [], themes: [], engine: createJavaScriptRegexEngine() });
 ```
 
-Without a context with a theme, nothing of Shiki is imported.
+Without a variant with a theme, nothing of Shiki is imported.
 
 What the browser loads, gzipped, measured from the 4.7.0 packages' files, not a build:
 
@@ -202,7 +204,7 @@ What the browser loads, gzipped, measured from the 4.7.0 packages' files, not a 
 
 About 100 KB for the docs' languages, on top of the parser, and less for markdown that uses fewer. The admin's Preview
 loads them as they're typed; a public page that renders a tree parsed on the server loads none of it, whatever its
-context's theme.
+variant's theme.
 
 ### Colors
 
@@ -216,28 +218,28 @@ which follows `color-scheme`, still without `@media`.
 ## Changes, by file
 
 - `backend/package.json`: `shiki` in `dependencies`.
-- `backend/src/lib/markdown/parse.ts`: `parse(source, { context })`, async, the highlighter, the contexts' themes and
-  the languages loaded on first use, and the `code` handler. The tree's `data.context`. `MarkdownResult` is
+- `backend/src/lib/markdown/parse.ts`: `parse(source, { variant })`, async, the highlighter, the variants' themes and
+  the languages loaded on first use, and the `code` handler. The tree's `data.variant`. `MarkdownResult` is
   `Awaited<…>` of what `parse` gives.
-- `backend/src/lib/markdown/markdown.svelte`: `context`, its default, and `$derived(await markdown.parse(…))`.
-- `backend/src/lib/markdown/tree.svelte` and `_node.svelte`: the tree's context, set with `createContext` and passed to
-  each component. `_render.ts`: `resolve` refuses an attribute named `context`.
-- `backend/src/lib/markdown/define.ts`: `defineMarkdown()` takes `{ components, contexts? }` or
-  `{ components, ...options }`, a union, with a type for a context's options, `highlight: false` included, and its
-  doc's example. A `schema` gives props without `children` and `context`.
-- `backend/src/lib/index.ts`: `Tiny.MarkdownContext`, and `markdown` in `Register`'s doc.
-- `vite/src/modules/markdown.ts`: `components` and `contexts` from the default export's fields. `vite/client.d.ts`:
-  `contexts`' declaration.
+- `backend/src/lib/markdown/markdown.svelte`: `variant`, its default, and `$derived(await markdown.parse(…))`.
+- `backend/src/lib/markdown/tree.svelte` and `_node.svelte`: the tree's variant, set with `createContext` and passed to
+  each component. `_render.ts`: `resolve` refuses an attribute named `variant`.
+- `backend/src/lib/markdown/define.ts`: `defineMarkdown()` takes `{ components, variants? }` or
+  `{ components, ...options }`, a union, with a type for a variant's options, `highlight: false` included, and its
+  doc's example. A `schema` gives props without `children` and `variant`.
+- `backend/src/lib/index.ts`: `Tiny.MarkdownVariant`, and `markdown` in `Register`'s doc.
+- `vite/src/modules/markdown.ts`: `components` and `variants` from the default export's fields. `vite/client.d.ts`:
+  `variants`' declaration.
 - `vite/src/constants.ts`: `shiki/core` and `shiki/engine/javascript` in `BACKEND_CLIENT_DEPS`, for `optimizeDeps`.
   Whether `shiki/langs` and `@shikijs/themes`, whose imports are dynamic, need to be there too, see in dev.
-- `backend/docs/markdown.md`: `await parse(source, { context })`, `defineMarkdown()` with an object, contexts and
-  `default`, a component's `context` prop, and highlighting: turned on by a context's theme, and the languages, loaded
-  as they're used. `backend/agents.md`: a line on contexts, if it covers markdown.
-- `cli/templates/bootstrap`: `markdown.ts` with `defineMarkdown({ components: { … } })`. No `contexts`: new apps' code
+- `backend/docs/markdown.md`: `await parse(source, { variant })`, `defineMarkdown()` with an object, variants and
+  `default`, a component's `variant` prop, and highlighting: turned on by a variant's theme, and the languages, loaded
+  as they're used. `backend/agents.md`: a line on variants, if it covers markdown.
+- `cli/templates/bootstrap`: `markdown.ts` with `defineMarkdown({ components: { … } })`. No `variants`: new apps' code
   is plain. `tiny.d.ts`: `markdown` in `Register`. Its `README.md`'s line on `markdown.ts`, and `backend/README.md`'s
   table of `src/tiny` files.
-- `playground`: its `markdown.ts` with `components` and a few `contexts`, `tiny.d.ts` as the template's, a component
-  that shows its `context`, and fenced blocks in `_admin/(nav)/markdown/+page.svelte`, which shows everything markdown
+- `playground`: its `markdown.ts` with `components` and a few `variants`, `tiny.d.ts` as the template's, a component
+  that shows its `variant`, and fenced blocks in `_admin/(nav)/markdown/+page.svelte`, which shows everything markdown
   renders.
 - A changeset, `minor`, saying what changes for apps: `await parse(source)`, `defineMarkdown({ components })`, and
   `markdown` in `tiny.d.ts`, which `tiny generate bootstrap` copies again.
@@ -255,13 +257,11 @@ which follows `color-scheme`, still without `@media`.
 - **A JSON import as a `ThemeInput`.** TypeScript types a JSON import's `type` as `string`, not `'light' | 'dark'`, so
   `() => import('./mine.json')` may not type-check. If not, `defineMarkdown()`'s type takes a looser shape, or the doc
   shows a cast.
-- **Contexts at render instead.** Shiki can highlight with every context's theme at once, with
+- **Variants at render instead.** Shiki can highlight with every variant's theme at once, with
   `themes: { default, backend, docs }` and `defaultColor: false`: each token gets a `--shiki-docs:#…` for each
-  context, and `_render.ts` would pick the context's color as it renders. Then one tree renders in any context; but
-  each token carries a color per context. Parse-time is simpler: decide once an app needs one tree in two contexts.
-- **The name.** "Context" is also Svelte's, and `tree.svelte` sets the markdown context with a Svelte context. If that
-  reads badly in the code, `surface` or `place` are other names.
-- **A component's `context` without a registered `markdown`.** `Tiny.MarkdownContext` is any string, so a component's
+  variant, and `_render.ts` would pick the variant's color as it renders. Then one tree renders in any variant; but
+  each token carries a color per variant. Parse-time is simpler: decide once an app needs one tree in two variants.
+- **A component's `variant` without a registered `markdown`.** `Tiny.MarkdownVariant` is any string, so a component's
   prop is `string` until `tiny.d.ts` registers it.
 - **A copy button, line numbers, a block's file name.** Not now. The `meta` after a fence's language
   (` ```ts title="a.ts" `) is on the mdast node, for later.
@@ -275,11 +275,11 @@ No tests: `npm run flc`, then in the playground:
 - A markdown field's Preview: typing a fenced block with a language loads it, then highlights it, the last render shown
   meanwhile.
 - A dark theme on the playground's light pages, and a light one: each readable, its background on the block.
-- `highlight` beside `components`, without `contexts`: a page and the admin's Preview in its theme. Both it and
-  `contexts`: a type error.
-- Contexts: a page in `default`'s theme, and the admin's Preview too without a `backend` entry; one parsed on the server
-  for `docs` in its; a context with `highlight: false` plain. A component shows the context it's in.
-  `parse(source, { context: 'nope' })` and a tag with `context="…"` are errors, the first in `npm run check`.
+- `highlight` beside `components`, without `variants`: a page and the admin's Preview in its theme. Both it and
+  `variants`: a type error.
+- Variants: a page in `default`'s theme, and the admin's Preview too without a `backend` entry; one parsed on the server
+  for `docs` in its; a variant with `highlight: false` plain. A component shows the variant it's in.
+  `parse(source, { variant: 'nope' })` and a tag with `variant="…"` are errors, the first in `npm run check`.
 - A theme of the playground's own, imported from a JSON file: it loads.
-- Without any context's `highlight`: fenced blocks plain, as now, and the network tab shows nothing of Shiki loaded.
+- Without any variant's `highlight`: fenced blocks plain, as now, and the network tab shows nothing of Shiki loaded.
 - `npm run build -w playground`: the browser's chunks, to check the sizes above.
