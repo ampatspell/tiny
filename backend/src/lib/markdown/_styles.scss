@@ -11,7 +11,7 @@
   line-height: var(--markdown-line-height);
   overflow-wrap: break-word;
 
-  :is(p, ul, ol, blockquote, pre) {
+  :is(p, ul, ol, blockquote, pre, table) {
     margin: var(--markdown-spacing) 0;
   }
 
@@ -79,6 +79,51 @@
       font-size: inherit;
       font-size: 12px;
     }
+  }
+
+  // As wide as its content, up to the column's width, and scrolled sideways past it: a table can't scroll itself. Its
+  // corners rounded as a code block's: collapsed borders can't be, so the table has the outer one, and the cells the
+  // lines between them
+  table {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--markdown-border-color);
+    border-radius: 3px;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  // A column's alignment, from its delimiter row (`:--`, `:-:`, `--:`), comes as `align`, which any CSS's `text-align`
+  // would win over, a reset's too: so it's set from the attribute
+  :is(th, td) {
+    padding: 0.3em 0.6em;
+    border: 0 solid var(--markdown-border-color);
+    border-width: 0 1px 1px 0;
+    vertical-align: top;
+    text-align: start;
+    &:last-child {
+      border-right-width: 0;
+    }
+    &[align='left'] {
+      text-align: left;
+    }
+    &[align='center'] {
+      text-align: center;
+    }
+    &[align='right'] {
+      text-align: right;
+    }
+  }
+
+  // The last row's, in the body, or in the header of a table without one
+  :is(tbody, thead:last-child) > tr:last-child > :is(th, td) {
+    border-bottom-width: 0;
+  }
+
+  th {
+    font-weight: 600;
   }
 
   hr {

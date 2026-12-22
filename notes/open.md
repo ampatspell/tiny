@@ -11,24 +11,13 @@ resources, and generated API docs. To decide or do for it:
   `@ampatspell/tiny` it installs, so they match that release, with no copy to keep. Their links map to the site's
   pages: relative ones between the docs (`fields.md#arrays`), and `https://github.com/ampatspell/tiny/blob/main/…`
   ones to the other packages' READMEs.
-- tiny's markdown needs [tables](#tables-in-markdown) to render the docs. They have no bare tags, so they parse
-  otherwise. Code is highlighted.
+- tiny's markdown has what the docs use, tables and highlighted code, and they have no bare tags, so they parse.
 - The docs are reference. Getting started and the task guides are new writing, for people: getting started is now in
   the root README, which doesn't ship. Decide whether guides are files in the repo, versioned with the code, or
   content edited in the site's admin.
 - Every file in `backend/src/lib` is an export, 765 of them, so API docs of all of them would bury what apps use.
   Decide which modules are the API (`server`, `client`, `resources/define`, the fields, …) and generate only those,
   such as with TypeDoc over `dist`'s `.d.ts` files, which `svelte-package` writes for components too: try it first.
-
-## Tables in markdown
-
-Add GFM tables to tiny's markdown, for apps and for the website, whose docs have 9 tables. It parses CommonMark with
-components and `~~strikethrough~~` (`backend/src/lib/markdown/parse.ts`), loaded on first use, in a chunk of its own in
-the browser:
-
-- Tables: `micromark-extension-gfm-table` and `mdast-util-gfm-table`, loaded beside strikethrough's, and their styles in
-  `markdown.scss`. `_node.svelte` renders any element, so tables need nothing of their own there.
-- `formatMarkdown()` (Prettier) already formats tables.
 
 ## Highlighted code, later
 

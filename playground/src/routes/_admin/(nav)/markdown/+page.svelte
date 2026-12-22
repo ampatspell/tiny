@@ -4,7 +4,7 @@
   import Page from '@ampatspell/tiny/page/page.svelte';
 
   // Everything markdown renders, to see `@ampatspell/tiny/markdown/markdown.scss` style it in the admin: CommonMark,
-  // `~~strikethrough~~`, and fenced code highlighted in each of `src/tiny/markdown.ts`'s themes, picked in the header.
+  // `~~strikethrough~~`, tables, and fenced code highlighted in each of `src/tiny/markdown.ts`'s themes, picked in the header.
   // In this template literal a backtick is \`, markdown's backslash \\, and a closing script tag </${'script'}>, as Svelte
   // would end this script at a plain one.
   const themes: Tiny.MarkdownHighlight[] = ['backend', 'default', 'github', 'dark', 'nord', 'plain'];
@@ -177,6 +177,32 @@ An indented code block:
     and another line
 
 Inline code with backticks in it: \`\` a \` backtick \`\`, and a long run of it: \`const result = await fetch(url).then((response) => response.json())\`.
+
+## Tables
+
+A table, its columns aligned left, centered and right by their delimiter row:
+
+| Goose  |   Honks    |   Weight |
+| :----- | :--------: | -------: |
+| Zeeba  |     3      |  4.20 kg |
+| Bonnie | **loud**   |   3.9 kg |
+| Gus    | \`quiet()\` | 12.10 kg |
+
+Inline markdown in its cells: _emphasis_, ~~strikethrough~~, a [link](https://example.com), a component, a pipe
+escaped as \`\\|\`, and a row with a cell fewer than the others:
+
+| What        | In a cell                         |
+| ----------- | --------------------------------- |
+| A component | <Goose />                         |
+| A pipe      | one \\| two                         |
+| Short row   |
+| Long text   | A cell long enough to wrap onto another line, as a cell wraps once its table is as wide as the column |
+
+A wide one, wider than the column, to see it scroll sideways:
+
+| One | Two | Three | Four | Five | Six | Seven | Eight | Nine | Ten | Eleven | Twelve | Thirteen | Fourteen | Fifteen |
+| --- | --- | ----- | ---- | ---- | --- | ----- | ----- | ---- | --- | ------ | ------ | -------- | -------- | ------- |
+| \`const a = 1\` | \`const b = 2\` | \`const c = 3\` | \`const d = 4\` | \`const e = 5\` | \`const f = 6\` | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
 
 ## Rules
 

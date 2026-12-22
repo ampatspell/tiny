@@ -124,6 +124,8 @@ const load = async () => {
     { mdxJsxFromMarkdown },
     { gfmStrikethrough },
     { gfmStrikethroughFromMarkdown },
+    { gfmTable },
+    { gfmTableFromMarkdown },
     { toHast, defaultHandlers },
   ] = await Promise.all([
     import('mdast-util-from-markdown'),
@@ -131,14 +133,21 @@ const load = async () => {
     import('mdast-util-mdx-jsx'),
     import('micromark-extension-gfm-strikethrough'),
     import('mdast-util-gfm-strikethrough'),
+    import('micromark-extension-gfm-table'),
+    import('mdast-util-gfm-table'),
     import('mdast-util-to-hast'),
   ]);
 
-  // Components, and `~~strikethrough~~`: two tildes only, so prose such as `~5 to ~10` stays as it is. No HTML: a line
-  // with `<div>…</div>` would be parsed as it, not as a component, and left out
+  // Components, GitHub's tables, and `~~strikethrough~~`: two tildes only, so prose such as `~5 to ~10` stays as it is.
+  // No HTML: a line with `<div>…</div>` would be parsed as it, not as a component, and left out
   const options = {
-    extensions: [mdxJsx(), gfmStrikethrough({ singleTilde: false }), { disable: { null: ['htmlFlow', 'htmlText'] } }],
-    mdastExtensions: [mdxJsxFromMarkdown(), gfmStrikethroughFromMarkdown()],
+    extensions: [
+      mdxJsx(),
+      gfmTable(),
+      gfmStrikethrough({ singleTilde: false }),
+      { disable: { null: ['htmlFlow', 'htmlText'] } },
+    ],
+    mdastExtensions: [mdxJsxFromMarkdown(), gfmTableFromMarkdown(), gfmStrikethroughFromMarkdown()],
   };
 
   /**

@@ -17,12 +17,14 @@ A block, with _markdown_ and a list:
 </Note>
 ```
 
-Besides CommonMark, it has GitHub's `~~strikethrough~~`, with two tildes only, so `~5 to ~10` stays as written. Tags are
-parsed as MDX's JSX ([micromark-extension-mdx-jsx](https://github.com/micromark/micromark-extension-mdx-jsx)), without
-its expressions or imports: attributes are text, `name="value"`, or `true` without one (`<Goose loud />`). There's no
-HTML: `<div>` is a tag like any other, and a `<` followed by a letter that isn't one is escaped, `\<`. A tag the app
-doesn't define, or attributes its schema won't take, render as an error in their place; markdown that doesn't parse,
-such as a tag left open or a link written `<https://…>`, renders its error instead.
+Besides CommonMark, it has GitHub's tables and `~~strikethrough~~`, with two tildes only, so `~5 to ~10` stays as
+written. A table's delimiter row aligns its columns (`:--`, `:-:`, `--:`), its cells take inline markdown and inline
+components, and `\|` is a pipe in a cell; a table wider than its column scrolls sideways. Tags are parsed as MDX's JSX
+([micromark-extension-mdx-jsx](https://github.com/micromark/micromark-extension-mdx-jsx)), without its expressions or
+imports: attributes are text, `name="value"`, or `true` without one (`<Goose loud />`). There's no HTML: `<div>` is a
+tag like any other, and a `<` followed by a letter that isn't one is escaped, `\<`. A tag the app doesn't define, or
+attributes its schema won't take, render as an error in their place; markdown that doesn't parse, such as a tag left
+open or a link written `<https://…>`, renders its error instead.
 
 Markdown by someone you don't trust is safe to render: a link's URL has to be relative, `http:`, `https:`, `mailto:` or
 `tel:`, and an image's relative, `http:`, `https:` or `data:`. Any other, such as `javascript:`, is left out, and the
@@ -104,10 +106,10 @@ It's highlighted with [Shiki](https://shiki.style), which colors code as VS Code
   gzipped, a language 3 to 17 KB, a theme 2 to 5 KB. A page that renders a tree parsed on the server loads none of it.
 
 It renders in a `.markdown` element. The admin's previews style it with `@ampatspell/tiny/markdown/markdown.scss`'s
-rules: spacing between blocks, headings, lists, quotes, code and rules, none above the first block or below the last.
-In the admin it renders in `.tiny-markdown` instead, so the app's pages get none of the admin's styles, and the admin
-none of the app's `.markdown` rules, even with them loaded by the root layout, which wraps the admin too. An app's own
-styles can use the file, and change its custom properties or its rules after it:
+rules: spacing between blocks, headings, lists, quotes, code, tables and rules, none above the first block or below the
+last. In the admin it renders in `.tiny-markdown` instead, so the app's pages get none of the admin's styles, and the
+admin none of the app's `.markdown` rules, even with them loaded by the root layout, which wraps the admin too. An app's
+own styles can use the file, and change its custom properties or its rules after it:
 
 ```scss
 // src/lib/markdown.scss
