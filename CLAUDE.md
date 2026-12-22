@@ -78,6 +78,9 @@
 - Each package's README documents its behavior: when a change alters it, update that README in the same commit. It ships
   to npm, where relative links break: link to the rest of the repo, the package's own files included, with
   `https://github.com/ampatspell/tiny/blob/main/…` (`tree` for a folder).
+- `@ampatspell/tiny`'s reference is its README and `backend/docs`, a file for each topic, listed in the README's table.
+  A change to a topic goes in its file. The docs ship with the package and npm doesn't render them, so they link to
+  each other relatively (`fields.md#arrays`, `../README.md#types`); the rest of the repo is still linked to on GitHub.
 - `backend/agents.md` is the guide for coding agents that apps import from the installed package. Update it when a change
   alters how an app is built with tiny, and keep it short: it's read into each session.
 - When work finishes a `TODO.md` item, tick it off.

@@ -126,14 +126,15 @@ the app's own. Those set in the shell aren't passed on. `.dockerignore` keeps `.
 port (`ports: ['3000:3000']`), or put it behind a proxy.
 
 The `Dockerfile` sets `ADDRESS_HEADER` to `x-forwarded-for`, where a proxy such as Traefik gives the client's address:
-attempts to sign in are [limited](https://github.com/ampatspell/tiny/blob/main/backend/README.md#signing-in-and-up) by
-it. With the port published and no proxy, set an empty `ADDRESS_HEADER=` in the `.env`, or anyone could make theirs up.
+attempts to sign in are [limited](https://github.com/ampatspell/tiny/blob/main/backend/docs/access.md#signing-in-and-up)
+by it. With the port published and no proxy, set an empty `ADDRESS_HEADER=` in the `.env`, or anyone could make theirs
+up.
 
-A healthcheck asks [`/_public/health`](https://github.com/ampatspell/tiny/blob/main/backend/README.md#health) whether
-the app works, with the `curl` the `Dockerfile` installs, so update the two files together, and tiny to a release that
-has that route first: without either, a proxy that only routes to healthy containers, such as Traefik, doesn't route to
-the app. While the app starts, for up to 5 minutes, it's checked each second. The container's log is kept to 3 files of
-10 MB.
+A healthcheck asks [`/_public/health`](https://github.com/ampatspell/tiny/blob/main/backend/docs/running.md#health)
+whether the app works, with the `curl` the `Dockerfile` installs, so update the two files together, and tiny to a
+release that has that route first: without either, a proxy that only routes to healthy containers, such as Traefik,
+doesn't route to the app. While the app starts, for up to 5 minutes, it's checked each second. The container's log is
+kept to 3 files of 10 MB.
 
 The `Dockerfile` sets `TINY_WAIT_ON_ERROR`, so an app that can't open its database keeps its container up, for
 `npx tiny restore` to be run in its terminal (see [When the app can't
@@ -212,8 +213,8 @@ as `about` (and `About` where its template has `__Name__`). It adds:
 - `src/tiny/migrations/<timestamp>_create_<name>.ts`, timestamped now: its table, with only an `id`;
 - `src/tiny/resources/<name>/`: `<name>.remote.ts` (its query, which inserts the row the first time, and its save
   command), `<name>.svelte.ts` (its editor, with no fields yet, and a blank `knownErrors`, for [errors shown beside
-  their fields](https://github.com/ampatspell/tiny/blob/main/backend/README.md#why-a-save-failed)) and `page.svelte`
-  (its editor's page, a placeholder);
+  their fields](https://github.com/ampatspell/tiny/blob/main/backend/docs/fields.md#why-a-save-failed)) and
+  `page.svelte` (its editor's page, a placeholder);
 - its entry in `src/tiny/resources.ts`.
 
 Then it migrates and writes the types, as `types`. It stops before writing anything if the app already registers the

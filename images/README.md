@@ -91,4 +91,4 @@ The space between the images is the CSS variable `--gap`, `15px` unless it's set
 ## Images of files
 
 In an app with tiny, `files.asImages` makes the images of uploaded files' thumbnails: see
-[Images of files](https://github.com/ampatspell/tiny/blob/main/backend/README.md#images-of-files).
+[Images of files](https://github.com/ampatspell/tiny/blob/main/backend/docs/files.md#images-of-files).

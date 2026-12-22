@@ -41,7 +41,7 @@ files from the CLI's templates, `src/routes/+page.svelte` among them (replacing 
 migration, registers it in `src/tiny/resources.ts`, then migrates and writes the types.
 
 From there, add more with `npx tiny generate` (galleries, users, a list or single resource of your own, …), or write
-your own resources (see [backend](backend/README.md)), and add tables with `npx tiny generate migration` (see
+your own resources (see [resources](backend/docs/resources.md)), and add tables with `npx tiny generate migration` (see
 [cli](cli/README.md)).
 
 `vite.config.ts` then looks like this:

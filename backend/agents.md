@@ -7,10 +7,14 @@ What the app adds to tiny is in `src/tiny`. The admin is at `/_admin`.
 
 ## Where to look
 
-- `node_modules/@ampatspell/tiny/README.md`: resources, fields, remote functions, work that outlives a request, emails,
-  markdown, events and hooks. The READMEs of `tiny-cli` (commands), `tiny-server` (database, migrations, files,
-  backups) and `tiny-vite` (options) are in their folders beside it. Their links to each other go to GitHub's latest:
-  read the installed one instead, so `…/main/server/README.md` is `node_modules/@ampatspell/tiny-server/README.md`.
+- `node_modules/@ampatspell/tiny/README.md`: what an app defines in `src/tiny`, and Tailwind. Beside it,
+  `node_modules/@ampatspell/tiny/docs` (`docs/` below) has a file for each topic, which the README's table lists:
+  `server.md` (hooks, remote functions, work that outlives a request), `resources.md`, `fields.md`, `access.md`,
+  `files.md`, `emails.md`, `markdown.md`, `modules.md` (`server.ts` and `errors.ts`), `events.md` and `running.md`.
+- The READMEs of `tiny-cli` (commands), `tiny-server` (database, migrations, files, backups) and `tiny-vite` (options),
+  in their folders beside `tiny`'s. Links between the packages go to GitHub's latest: read the installed file instead,
+  so `…/main/server/README.md` is `node_modules/@ampatspell/tiny-server/README.md`, and `…/main/backend/docs/fields.md`
+  is `node_modules/@ampatspell/tiny/docs/fields.md`.
 - `node_modules/@ampatspell/tiny-cli/templates/galleries`: a whole resource to follow, with validation, file uploads, an
   array of rows in a table of their own, and a public page.
 - `node_modules/@ampatspell/tiny/src/lib`: the source.
@@ -25,9 +29,9 @@ What the app adds to tiny is in `src/tiny`. The admin is at `/_admin`.
    next one, as `rollback` undoes only the latest. See [Migrations](#migrations).
 3. Follow each column through: the query that selects it and the valibot schemas of the create and save commands
    (`<name>.remote.ts`), the list's `defaults` and the editor's `fields` (`<name>.svelte.ts`), and the page
-   (`page.svelte`). Which fields there are, and what each takes, is under Fields in tiny's README; what an editor reads
-   only as it's made, and what has to be `$derived`, under Resources. An error the commands throw about one field, such
-   as a value that's taken, goes in the editor's `knownErrors`: see Why a save failed there.
+   (`page.svelte`). Which fields there are, and what each takes, is in `docs/fields.md`; what an editor reads only as
+   it's made, and what has to be `$derived`, in `docs/resources.md`. An error the commands throw about one field, such
+   as a value that's taken, goes in the editor's `knownErrors`: see Why a save failed in `docs/fields.md`.
 
 ## Migrations
 
@@ -55,13 +59,13 @@ What the app adds to tiny is in `src/tiny`. The admin is at `/_admin`.
 
 ## Hooks
 
-- tiny's hooks are exported by `src/tiny/server.ts` (`onSignedUp`, `deliverEmail`) and `src/tiny/errors.ts`
-  (`onError`): see Server module and Errors module in tiny's README for what each is given. Type each with its type,
-  `OnSignedUp`, `DeliverEmail` or `OnError`: one that isn't a function stops the app as it starts.
+- tiny's hooks are exported by `src/tiny/server.ts` (`onSignedUp`, `deliverEmail`) and `src/tiny/errors.ts` (`onError`):
+  see `docs/modules.md` for what each is given. Type each with its type, `OnSignedUp`, `DeliverEmail` or `OnError`: one
+  that isn't a function stops the app as it starts.
 - An app's own `src/hooks.server.ts` takes the place of the one tiny's plugin gives: it calls `createTiny()`, puts
   `tiny.handle` first in `sequence()`, and exports tiny's `handleError` or calls it from its own. An app's own
-  `src/hooks.client.ts` exports `handleError` from `@ampatspell/tiny/client` the same way. See SvelteKit's hooks and
-  Errors module in tiny's README. Hooks that turn requests away let `/_public/health` through.
+  `src/hooks.client.ts` exports `handleError` from `@ampatspell/tiny/client` the same way. See SvelteKit's hooks in
+  `docs/server.md`, and Errors module in `docs/modules.md`. Hooks that turn requests away let `/_public/health` through.
 
 ## Other rules
 

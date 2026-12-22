@@ -1,9 +1,8 @@
 # @ampatspell/tiny-server
 
 tiny's server-side core, with no SvelteKit in it: the database, migrations, users, sign-in, files and events. Apps don't
-use it directly; [`@ampatspell/tiny/server`](https://github.com/ampatspell/tiny/blob/main/backend/README.md#server)
-wraps it for SvelteKit, and the [`tiny` command](https://github.com/ampatspell/tiny/blob/main/cli/README.md) uses it
-too.
+use it directly; [`@ampatspell/tiny/server`](https://github.com/ampatspell/tiny/blob/main/backend/docs/server.md) wraps
+it for SvelteKit, and the [`tiny` command](https://github.com/ampatspell/tiny/blob/main/cli/README.md) uses it too.
 
 ## createTinyServer()
 
@@ -189,9 +188,9 @@ The running app has the database open, so a backup is restored in two parts:
    `.tiny/replaced`, kept for a week or until the next restore: `tiny restore --undo` swaps it back, the same way.
 
 `tiny restore` asks whether to restart a production app right away. The app then shuts down, as when it's [asked to
-stop](https://github.com/ampatspell/tiny/blob/main/backend/README.md#shutting-down), and what runs it starts it again:
-Docker does, with the `restart: unless-stopped` that `tiny generate docker` sets; `node build` run by hand has to be
-started by hand. In dev, stop the dev server and start it again.
+stop](https://github.com/ampatspell/tiny/blob/main/backend/docs/running.md#shutting-down), and what runs it starts it
+again: Docker does, with the `restart: unless-stopped` that `tiny generate docker` sets; `node build` run by hand has to
+be started by hand. In dev, stop the dev server and start it again.
 
 - The signing secret stays, and so do the copies made before migrations.
 - Migrations then run as usual, so an older backup is brought up to date. One from a newer build, with migrations this
@@ -291,9 +290,10 @@ With `logging: true`, each query is logged with its SQL, parameters, how long it
 and any error, each file saved, read, deleted and swept, and each event sent: its type, who it's for and how many
 connections got it, not its data. `{ database: true }`, `{ files: true }` or `{ events: true }` logs only one of them. A
 fourth scope, `http`, is each request, which
-[`@ampatspell/tiny`](https://github.com/ampatspell/tiny/blob/main/backend/README.md#request-logging) logs. What backups
-to S3 and restores do is logged without `logging` too, in a scope of its own, `backup`. Migrations' queries aren't
-logged; each migration that runs is reported by name. Colors follow the console: none with `NO_COLOR`, or when piped.
+[`@ampatspell/tiny`](https://github.com/ampatspell/tiny/blob/main/backend/docs/running.md#request-logging) logs. What
+backups to S3 and restores do is logged without `logging` too, in a scope of its own, `backup`. Migrations' queries
+aren't logged; each migration that runs is reported by name. Colors follow the console: none with `NO_COLOR`, or when
+piped.
 
 ## Errors
 

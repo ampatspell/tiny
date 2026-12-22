@@ -34,7 +34,7 @@ What an error can't say yet:
 
 - A query whose `current` is read has to be held, or it may never show its result:
   https://github.com/sveltejs/kit/issues/17653. Once a release has https://github.com/sveltejs/kit/pull/17654, which
-  fixes it here too, drop the README's advice.
+  fixes it here too, drop the advice in `backend/docs/fields.md`.
 
 ## Background jobs
 
@@ -46,7 +46,7 @@ to the app:
 - Once the app is shutting down, a job isn't started: the call does nothing, and nothing says so.
 - Jobs that run on a schedule aren't covered: the "Background jobs" item in `TODO.md` stays open for them.
 - There's no API to list the jobs running now: it would be nice to have one. Until then an app keeps its own, as the
-  README's `sending` set does, to tell whether one is already running.
+  `sending` set in `backend/docs/server.md` does, to tell whether one is already running.
 
 ## Hooks
 

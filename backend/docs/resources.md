@@ -1,0 +1,93 @@
+# Resources
+
+A resource is a section of the admin: `single` (one record, such as a site's settings) or `list` (many, such as
+galleries), made with `list` or `single` from `@ampatspell/tiny/resources/define` and named by its key in
+`defineResources`' object, in sidebar order. Each has an icon, remote `query` functions that load it, and an editor: a
+`ResourceEditor` subclass, its `edit.model`, that defines its fields and how it saves. A list resource's sidebar is a
+`ResourceList` subclass, its `list.model`, from `@ampatspell/tiny/resources/list.svelte`.
+
+```ts
+// src/tiny/resources.ts
+import { defineResources, list, single } from '@ampatspell/tiny/resources/define';
+
+export default defineResources(() => ({
+  message: single({
+    icon: TablerBalloon,
+    edit: { load: getMessage, model: MessageEdit },
+  }),
+  galleries: list({
+    icon: TablerPhoto,
+    list: { load: getGalleriesList, model: GalleriesList },
+    edit: { load: getGallery, model: GalleryEdit },
+  }),
+}));
+```
+
+A list's `items` are what its `list.load` returns, and its `defaults` a new item's data, `D` in `ResourceList<I, D>`
+being what the resource's editor edits. Its `label` sets what each sidebar row shows for its item, a `label`
+and an optional `description`; its `component` renders the row itself, given `{ list, item }`. Its `frontend` is the
+resource's public page, for the list's header and for the preview while an item without a `frontend` of its own is
+open. Without a `label` or `component`, a row shows the item's `id`.
+
+```ts
+export class GalleriesList extends ResourceList<GallerySummary, Gallery> {
+  readonly defaults: ResourceDefaults<Gallery> = { name: '', permalink: '', files: [] };
+
+  readonly label = (item: GallerySummary) => {
+    return { label: item.name, description: item.permalink };
+  };
+}
+
+export class DailyList extends ResourceList<DailySummary> {
+  readonly component = Item;
+  readonly frontend = asAction(resolve('/daily'));
+}
+```
+
+A list resource's "Add new" button opens its editor in a floater, filled with its list's `defaults`, and creates the
+item with the editor's `create`. A list with an `add`, an `Action` whose `action` adds the item and returns its id,
+adds it at once instead, without `defaults`, then opens its screen; the button follows the action's `isDisabled` and
+`isHidden`. Without `defaults` or `add`, items can't be added.
+
+An editor's or a list's `effect`, if it has one, runs in an `$effect` for as long as the editor or list lives: again
+when what it reads changes, its returned function, if any, cleaning up. Such as a list refreshing its items each minute:
+
+```ts
+protected readonly effect = () => {
+  const interval = setInterval(() => {
+    void getUserList().refresh();
+  }, 60_000);
+  return () => {
+    clearInterval(interval);
+  };
+};
+```
+
+An editor is made once for its screen, or its "Add new" floater, and keeps the unsaved edits: what its class fields read
+as it's made stays as it was then. What has to follow a change is `$derived`, such as by who is signed in:
+
+```ts
+import { useCurrentUser } from '@ampatspell/tiny/auth/utils.svelte';
+
+private readonly account = useCurrentUser();
+readonly isAdmin = $derived(this.account.current?.role === 'admin');
+```
+
+An editor's `accessories`, an array of components each given `{ editor }` as its `component` is, adds buttons to its
+screen's header, in order, before Save.
+
+An editor's `fields` are what it edits: see [Fields](fields.md).
+
+`isHidden: true` leaves a resource out of the sidebar; its screens still open by URL.
+
+A resource can be defined in a file of its own and added to the object by its name, `galleries,`:
+
+```ts
+// src/tiny/resources/galleries.ts
+import { list } from '@ampatspell/tiny/resources/define';
+
+export const galleries = list({ … });
+```
+
+See [message](https://github.com/ampatspell/tiny/tree/main/playground/src/tiny/resources/message) in the playground for
+a whole resource.

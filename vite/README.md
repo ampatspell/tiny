@@ -43,7 +43,7 @@ For the virtual modules' types, add to `src/app.d.ts`:
 `tiny({ logging })` logs what the server does, in dev and in production both, as it's part of the build: `true` for all
 of it, or each scope on its own, `{ database, files, events, http }`. `database`, `files` and `events`, those sent to
 browsers, are the [server's](https://github.com/ampatspell/tiny/blob/main/server/README.md#logging), `http` is each
-[request](https://github.com/ampatspell/tiny/blob/main/backend/README.md#request-logging).
+[request](https://github.com/ampatspell/tiny/blob/main/backend/docs/running.md#request-logging).
 
 In dev, SvelteKit logs requests too. Its lines are dropped when `http` is set, on or off:
 
@@ -76,10 +76,10 @@ release of it changes that, they show again, beside tiny's.
   without one gets one.
 - **Error page.** An app without a root `+error.svelte` gets the backend's.
 - **Server hooks.** An app without `src/hooks.server.{ts,js}` gets one that calls `createTiny()`. An app with its own
-  hooks calls it itself (see [backend](https://github.com/ampatspell/tiny/blob/main/backend/README.md#server)).
+  hooks calls it itself (see [backend](https://github.com/ampatspell/tiny/blob/main/backend/docs/server.md)).
 - **Client hooks.** An app without `src/hooks.client.{ts,js}` gets one that exports the backend's `handleError`, from
   `@ampatspell/tiny/client`. An app with its own exports it, or calls it from its own (see
-  [backend](https://github.com/ampatspell/tiny/blob/main/backend/README.md#errors-module)).
+  [backend](https://github.com/ampatspell/tiny/blob/main/backend/docs/modules.md#errors-module)).
 - **Email components.** Every `.svelte` file in `src/tiny/emails` is compiled with `css="injected"`, so the server's
   `render()` gives its styles in `head`, for `renderEmail` to inline. They are only loaded on the server, so in dev an
   edit to them, or to `src/tiny/emails.ts`, sends the browser `tiny:emails`, and the backend refreshes its queries.
