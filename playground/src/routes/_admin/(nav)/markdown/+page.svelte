@@ -4,11 +4,11 @@
   import Page from '@ampatspell/tiny/page/page.svelte';
 
   // Everything markdown renders, to see `@ampatspell/tiny/markdown/markdown.scss` style it in the admin: CommonMark,
-  // `~~strikethrough~~`, and fenced code highlighted in each of `src/tiny/markdown.ts`'s variants, picked in the header.
+  // `~~strikethrough~~`, and fenced code highlighted in each of `src/tiny/markdown.ts`'s themes, picked in the header.
   // In this template literal a backtick is \`, markdown's backslash \\, and a closing script tag </${'script'}>, as Svelte
   // would end this script at a plain one.
-  const variants: Tiny.MarkdownVariant[] = ['backend', 'default', 'github', 'dark', 'nord', 'plain'];
-  let variant = $state<Tiny.MarkdownVariant>('backend');
+  const themes: Tiny.MarkdownHighlight[] = ['backend', 'default', 'github', 'dark', 'nord', 'plain'];
+  let highlight = $state<Tiny.MarkdownHighlight>('backend');
 
   const source = `
 # Heading 1
@@ -105,8 +105,8 @@ Setext heading 2
 
 ## Code
 
-In the <Variant /> variant, picked in the header: \`backend\`, the admin's, has \`default\`'s theme. Inline code stays
-plain, as \`const a = 1\`.
+In the theme picked in the header: \`backend\`, the admin's, is \`default\`, tiny's own. Inline code stays plain, as
+\`const a = 1\`.
 
 A fenced code block, with a language:
 
@@ -211,19 +211,19 @@ The last paragraph, which has no space below it.
 
 <Page label="Markdown">
   {#snippet accessories()}
-    {#each variants as name (name)}
+    {#each themes as name (name)}
       <Button
         label={name}
         size="small"
-        variant={name === variant ? 'regular' : 'light'}
+        variant={name === highlight ? 'regular' : 'light'}
         onClick={() => {
-          variant = name;
+          highlight = name;
         }}
       />
     {/each}
   {/snippet}
   <div class="markdown-page">
-    <Markdown {source} {variant} />
+    <Markdown {source} {highlight} />
   </div>
 </Page>
 

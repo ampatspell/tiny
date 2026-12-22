@@ -20,7 +20,7 @@ declare global {
       server: typeof import('./server');
       /** `Tiny.Events`: tiny's events and these. */
       events: typeof import('./events').default;
-      /** `Tiny.MarkdownVariant`: `default`, `backend` and these variants' names. */
+      /** `Tiny.MarkdownHighlight`: `default`, `backend` and these themes' names. */
       markdown: typeof import('./markdown').default;
     }
   }

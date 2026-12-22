@@ -72,29 +72,32 @@ production builds. Embla does the first two itself. A trackpad's swipes take a p
 
 ## Highlighted code in markdown
 
-Decided 2026-12-22, and built: fenced code is highlighted with Shiki, in markdown's variants
-([markdown.md](../backend/docs/markdown.md#variants-and-highlighted-code)).
+Decided 2026-12-22, and built: fenced code is highlighted with Shiki, in a default theme or one named where markdown is
+parsed ([markdown.md](../backend/docs/markdown.md#highlighted-code)).
 
 - Shiki, not Prism or highlight.js: it has VS Code's TextMate grammars, so Svelte highlights as in the editor, with its
   script and style, and themes are VS Code's. Its JavaScript regex engine needs no WASM, made with `forgiving: true`: all
   of Shiki's languages, 375 names with the aliases, load and highlight with it.
+- Themes by name, in `defineMarkdown({ highlight: { theme, themes } })`, not markdown "variants". Variants, by name,
+  each with its options (`variants: { docs: { highlight: { theme: 'nord' } } }`), and given to each component as a
+  `variant` prop, were built first and dropped the same day: highlighting was the only option they had, and no
+  component needed the prop. If a component ever needs to know where it renders, that's an option of its own.
 - Highlighted in `parse`, not as it renders: a tree parsed on the server comes highlighted, and the browser loads
-  nothing of Shiki for it. A tree is for its variant (`tree.data.variant`); another variant parses again. Highlighting
-  each token in every variant's theme, with CSS variables to pick from as it renders, would let one tree render in any
-  variant: decide that once an app needs it.
-- Off until a variant has a theme, and a language loads the first time a block names it: an app lists no languages.
-  `parse` is async for that.
+  nothing of Shiki for it. A tree is for its theme; another parses again. Highlighting each token in every theme, with
+  CSS variables to pick from as it renders, would let one tree render in any: decide that once an app needs it.
+- On by default, in tiny's theme, `backend/src/lib/markdown/themes/default.json`, the colors of ember-cli-zuglet's
+  website as a TextMate theme; `false` turns it off, everywhere or for a name. It was off until the app named a theme,
+  as first planned. Shiki still loads only for a fenced block.
+- A language loads the first time a block names it: an app lists no languages. `parse` is async for that.
 - Each token's color is inline (`style="color:#…"`), not a class: a 40-line block's tree is about 22 KB as JSON instead
   of 2 KB, but 1.4 KB instead of 0.9 KB gzipped, as remote functions' responses are sent.
 - tiny resolves a theme itself and loads it under a name of its own, `tiny-1`, …, for one of the app's: Shiki keys
-  themes by `name`, and `loadTheme()` gives nothing back. A variant's theme is typed loosely, a bundled name or any
-  function resolving to an object: TypeScript types a JSON import's `type` as `string`, which Shiki's `ThemeInput`
-  refuses. Shiki reads it as it loads.
+  themes by `name`, and `loadTheme()` gives nothing back. A theme is typed loosely, a bundled name or any function
+  resolving to an object: TypeScript types a JSON import's `type` as `string`, which Shiki's `ThemeInput` refuses. Shiki
+  reads it as it loads.
 - Highlighting never fails a parse: a language or theme that doesn't load, or a grammar that throws, leaves those
   blocks plain, in the theme's colors, and logs it. What didn't load is tried again by a later parse.
-- `parse` reads the variants from `virtual:tiny/markdown`, so it runs only in code Vite builds: the browser, requests,
+- `parse` reads the themes from `virtual:tiny/markdown`, so it runs only in code Vite builds: the browser, requests,
   and the app's jobs, which are in the same build. Not in a script outside it.
-- `defineMarkdown()` takes an object, `{ components, variants }`, or `{ components, highlight }` for `default`'s, not
-  one and the other: a variant's options are in one place.
 - Measured in the playground's build: the highlighter's chunk is 68 KB gzipped (`shiki/core` 40, the engine 24, the
   languages' and themes' names 6 and 2), a language 3 to 17 KB (`typescript` 16, `css` 13, `svelte` 3), a theme 2 to 5.

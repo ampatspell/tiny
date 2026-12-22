@@ -5,12 +5,12 @@
   import { isBackend } from '../backend/_context';
 
   // Markdown, rendered with the components of `src/tiny/markdown.ts`; parsed where it renders, the parser loaded first.
-  // In `variant`: `backend` in the admin without one, `default` elsewhere
-  let { source, variant }: { source: string; variant?: Tiny.MarkdownVariant } = $props();
+  // Its code highlighted with the theme named `highlight`: without one, `backend` in the admin, `default` elsewhere
+  let { source, highlight }: { source: string; highlight?: Tiny.MarkdownHighlight } = $props();
 
   const fallback = isBackend() ? 'backend' : 'default';
   const markdown = await loadMarkdown();
-  const result = $derived(await markdown.parse(source, { variant: variant ?? fallback }));
+  const result = $derived(await markdown.parse(source, { highlight: highlight ?? fallback }));
 </script>
 
 {#if result.tree}

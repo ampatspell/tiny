@@ -91,10 +91,10 @@ declare module 'virtual:tiny/markdown' {
    */
   export const components: Record<string, unknown>;
   /**
-   * The options of the variants markdown renders in, by name: the default export's `variants`, or without it, the
-   * options beside `components`, as `default`'s. Typed by the backend.
+   * How markdown highlights fenced code: the default export's `highlight`, its default theme and others by name, `false`
+   * for none, or `undefined` for tiny's theme. Typed by the backend.
    */
-  export const variants: Record<string, unknown>;
+  export const highlight: unknown;
 }
 
 declare module 'virtual:tiny/dashboard' {

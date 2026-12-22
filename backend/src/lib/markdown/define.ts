@@ -5,16 +5,13 @@ import type { Any } from '#lib/utils/utils.js';
 
 /** A component markdown can use: its Svelte component, and the schema its attributes are checked against. */
 export type MarkdownComponent<C extends Component<Any> = Component<Any>> = {
-  /**
-   * Renders the component. What markdown writes between its tags comes as `children`, and the variant it's rendered in
-   * as `variant`.
-   */
+  /** Renders the component. What markdown writes between its tags comes as `children`. */
   component: C;
   /**
-   * Checks the attributes, and gives the component's props, without `children` and `variant`: a string each, `true` for
-   * one without a value (`<Foo open />`). Without one, the attributes are passed as they are.
+   * Checks the attributes, and gives the component's props: a string each, `true` for one without a value
+   * (`<Foo open />`). Without one, the attributes are passed as they are.
    */
-  schema?: v.GenericSchema<Any, Omit<ComponentProps<C>, 'children' | 'variant'>>;
+  schema?: v.GenericSchema<Any, Omit<ComponentProps<C>, 'children'>>;
 };
 
 /** Defines a component markdown can use: its Svelte component, and a schema giving its props from the attributes. */
@@ -29,33 +26,24 @@ export type MarkdownComponentDefinition = ReturnType<typeof component>;
  * A theme for highlighted code: one of Shiki's by name, such as `github-light`, or a function that imports one of the
  * app's own, a TextMate theme as JSON, such as VS Code's: `() => import('./themes/mine.json')`. It resolves to the theme
  * or a module whose default export is one. Its shape isn't checked here, as TypeScript types a JSON file's `type` as any
- * string: Shiki reads it as it loads, and a theme that doesn't load leaves code plain.
+ * string: Shiki reads it as it loads, and a theme that doesn't load leaves code plain. `false` leaves code plain.
  */
-export type MarkdownTheme = BundledTheme | (() => Promise<object>);
+export type MarkdownTheme = BundledTheme | (() => Promise<object>) | false;
 
-/** How a variant highlights fenced code. */
-export type MarkdownHighlight = {
-  /** The colors of the code, and of its block's background. */
-  theme: MarkdownTheme;
-};
-
-/** A variant's options: markdown in it renders with them. */
-export type MarkdownOptions = {
-  /** Highlights fenced code with a theme; without one, or with `false`, code is plain. */
-  highlight?: MarkdownHighlight | false;
+/**
+ * How markdown highlights fenced code: with `theme`, or with one of `themes`, by the name markdown is parsed with.
+ * `default` is `theme`, and so is `backend`, the admin's, unless `themes` has it.
+ */
+export type MarkdownHighlightOptions<T> = {
+  /** The default theme. Without it, tiny's, which has the colors of ember-cli-zuglet's website. */
+  theme?: MarkdownTheme;
+  /** Themes by name, such as `docs: 'nord'`, for `<Markdown highlight="docs" />`. Not `default`, which is `theme`. */
+  themes?: T & { default?: never };
 };
 
 /**
- * What `src/tiny/markdown.ts` defines: the components, and either the variants' options, by name, or, without
- * `variants`, the options beside `components`, which are `default`'s.
- */
-export type MarkdownDefinition<C, V> = { components?: C } & (
-  ({ variants: V } & { [K in keyof MarkdownOptions]?: never }) | ({ variants?: never } & MarkdownOptions)
-);
-
-/**
- * The components markdown can use, by name: what a tag such as `<Goose name="Zeeba" />` renders, and the variants markdown
- * renders in, each with its options. The default export of `src/tiny/markdown.ts`:
+ * The components markdown can use, by name: what a tag such as `<Goose name="Zeeba" />` renders, and how it highlights
+ * fenced code. The default export of `src/tiny/markdown.ts`:
  *
  *   import { component, defineMarkdown } from '@ampatspell/tiny/markdown/define';
  *   import * as v from 'valibot';
@@ -65,23 +53,21 @@ export type MarkdownDefinition<C, V> = { components?: C } & (
  *     components: {
  *       Goose: component({ component: Goose, schema: v.object({ name: v.string() }) }),
  *     },
- *     variants: {
- *       default: { highlight: { theme: 'github-light' } },
- *       docs: { highlight: { theme: 'nord' } },
+ *     highlight: {
+ *       theme: 'github-light',
+ *       themes: { docs: 'nord', email: false },
  *     },
  *   });
  *
- * A variant's options are `default`'s, and its own over them, option by option. Without `variants`, the options beside
- * `components` are `default`'s. Without it, markdown has no components, and code is plain.
+ * Without `highlight`, code is highlighted in tiny's theme; `highlight: false` leaves it plain. Without the file,
+ * markdown has no components.
  */
 export const defineMarkdown = <
   C extends Record<string, MarkdownComponentDefinition> = Record<never, never>,
-  V extends Record<string, MarkdownOptions> = Record<never, never>,
->(
-  markdown: MarkdownDefinition<C, V>,
-) => {
-  return markdown as { components?: C; variants?: V } & MarkdownOptions;
+  T extends Record<string, MarkdownTheme> = Record<never, never>,
+>(markdown: {
+  components?: C;
+  highlight?: MarkdownHighlightOptions<T> | false;
+}) => {
+  return markdown;
 };
-
-/** A variant's options, by its name. */
-export type MarkdownVariants = Record<string, MarkdownOptions>;
