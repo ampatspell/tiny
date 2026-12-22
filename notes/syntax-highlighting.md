@@ -85,7 +85,9 @@ in, and its code can have a theme of its own.
   registered, as `Tiny.Thumbnail` is.
 - A variant is chosen where markdown is parsed: `parse(source, { variant })`, `default` without one. The theme colors
   the code as it's highlighted, so a tree is for its variant, and keeps its name, in `tree.data.variant`: `tree.svelte`
-  takes no `variant`, and a tree parsed on the server for `docs` renders as `docs`. Another variant parses again.
+  takes no `variant`, and a tree parsed on the server for `docs` renders as `docs`. Another variant parses again. A
+  tree without `data.variant`, such as one parsed before this and kept, renders as `default`. The field is typed by
+  extending hast's `RootData` (`declare module 'hast' { interface RootData { … } }`).
 - `markdown.svelte` takes `variant`: by default `backend` in the admin (`isBackend()`), `default` elsewhere.
 - Each component gets `variant` as a prop, beside its attributes and `children`. `tree.svelte` sets it with
   `createContext`, and `_node.svelte` passes it on. A component's `schema` gives its props without `children` and
@@ -126,7 +128,8 @@ So `parse` becomes async:
 1. `fromMarkdown`, as now.
 2. Without a theme in the variant, or without a fenced block, straight on to 4, loading nothing. Otherwise the
    languages of the tree's `code` nodes, lowercased, that Shiki has: the keys of `bundledLanguages` from `shiki/langs`,
-   aliases included (`ts`, `sh`).
+   aliases included (`ts`, `sh`). Looked up with `Object.hasOwn`, as `_render.ts` looks up components: the language is
+   the user's, and ` ```constructor ` would otherwise find `Object.prototype.constructor`.
 3. The highlighter, made on first use, then the variant's theme and each of those languages it hasn't loaded, with
    `highlighter.loadLanguage(bundledLanguages[name])`. Each is a dynamic import: the build has a chunk for each language
    Shiki has, and the browser loads those used. A language's promise is kept, so two parses that meet it at once load it
@@ -141,6 +144,30 @@ Markdown decides which grammars load, in the browser and on the server, the user
 Shiki's own languages, each loaded once.
 
 An app can't limit which languages highlight. If one needs to, an option can come later.
+
+### When highlighting fails
+
+Highlighting never fails a parse: a block it can't highlight is `text`, in the theme's background and foreground, as a
+block without a language is. Without that, `parse` would reject, and the whole document would be an error. It can fail:
+
+- A language's chunk doesn't load, such as in the Preview on a bad network. Its promise is dropped, not kept, so a later
+  parse tries again.
+- A grammar the JavaScript engine can't compile: it doesn't take every Oniguruma pattern, and the users' markdown can
+  name any of Shiki's languages. The engine is made with `forgiving: true`, which skips the patterns it can't take; a
+  grammar that still throws, in `loadLanguage` or `codeToHast`, leaves its block `text`.
+- The variant's theme doesn't load: the variant's blocks are plain, as without a theme, and a later parse tries again.
+
+Each failure is logged with `console.error`, once a language or theme, in the browser or on the server.
+
+### Where it runs
+
+`parse` reads the variants from `virtual:tiny/markdown`, so it runs in code Vite builds: the browser, the server's
+requests, and the app's jobs (`startJob()` from `@ampatspell/tiny/server`), which are the app's own code, in the same
+build and process. It needs no request, as `getRequestEvent()` would, so a job highlights as a request does. A plain Node
+script outside the build can't import it; if one needs to, `parse` could take a variant's options instead of a name.
+
+The highlighter is one for the process: on the server, languages and themes loaded by one request, or job, stay loaded
+for the next.
 
 ### defineMarkdown takes an object
 
@@ -163,11 +190,17 @@ export { components };
 export const variants = named ?? { default: options };
 ```
 
-A variant's theme loads with `highlighter.loadTheme()` the first time the variant highlights, once:
+A variant's theme loads the first time the variant highlights, once. tiny resolves it itself, then gives it to
+`highlighter.loadTheme()`, under a name it picks: Shiki keys the themes it has loaded by their `name`, and
+`loadTheme()` gives nothing back, so after an import there'd be no name to pass to `codeToHast`. Two of the app's
+themes with the same `name`, or none, or one named as a bundled theme is, would also be taken for one another.
 
-- A name loads with `bundledThemes[name]()` from `shiki/themes`.
+- A name loads with `bundledThemes[name]()` from `shiki/themes`, and keeps its name: bundled names are unique.
 - A theme of the app's own is a function that imports it, `() => import('./themes/mine.json')`, typed with Shiki's
-  `ThemeInput`, which takes such a function.
+  `ThemeInput`, which takes such a function. tiny calls it, takes the module's `default` (or the theme, if it gives
+  one), and loads it as `{ ...theme, name: 'tiny-1' }`, numbered in the order they load.
+- Each is kept by what the variant names, the name or the function, in a `Map` of promises of the name to highlight
+  with. `backend` without an entry has `default`'s options, the same function, so both use one loaded theme.
 
 A theme is a TextMate theme, as VS Code's are: Shiki reads its rules from `settings` (a `.tmTheme`'s key) or
 `tokenColors` (VS Code's), and its default colors from the rule without a `scope`, or from `editor.foreground` and
@@ -182,11 +215,10 @@ A theme is a TextMate theme, as VS Code's are: Shiki reads its rules from `setti
 ### Loading
 
 `shiki/langs`, the highlighter and a variant's theme load when a tree first has a fenced block in a variant with a
-theme. The
-highlighter, from `shiki/core` and `shiki/engine/javascript`:
+theme. The highlighter, from `shiki/core` and `shiki/engine/javascript`:
 
 ```ts
-createHighlighterCore({ langs: [], themes: [], engine: createJavaScriptRegexEngine() });
+createHighlighterCore({ langs: [], themes: [], engine: createJavaScriptRegexEngine({ forgiving: true }) });
 ```
 
 Without a variant with a theme, nothing of Shiki is imported.
@@ -204,7 +236,8 @@ What the browser loads, gzipped, measured from the 4.7.0 packages' files, not a 
 
 About 100 KB for the docs' languages, on top of the parser, and less for markdown that uses fewer. The admin's Preview
 loads them as they're typed; a public page that renders a tree parsed on the server loads none of it, whatever its
-variant's theme.
+variant's theme. A page with `markdown.svelte` parses again in the browser as it hydrates, so it loads Shiki and the
+block's languages before that part of the page is interactive, as it loads the parser now.
 
 ### Colors
 
@@ -218,9 +251,10 @@ which follows `color-scheme`, still without `@media`.
 ## Changes, by file
 
 - `backend/package.json`: `shiki` in `dependencies`.
-- `backend/src/lib/markdown/parse.ts`: `parse(source, { variant })`, async, the highlighter, the variants' themes and
-  the languages loaded on first use, and the `code` handler. The tree's `data.variant`. `MarkdownResult` is
-  `Awaited<…>` of what `parse` gives.
+- `backend/src/lib/markdown/parse.ts`: `parse(source, { variant })`, async, the highlighter, the variants' themes,
+  resolved and named by tiny, and the languages loaded on first use, and the `code` handler, a block that fails falling
+  back to `text`. The tree's `data.variant`, typed in hast's `RootData`. `MarkdownResult` is `Awaited<…>` of what
+  `parse` gives.
 - `backend/src/lib/markdown/markdown.svelte`: `variant`, its default, and `$derived(await markdown.parse(…))`.
 - `backend/src/lib/markdown/tree.svelte` and `_node.svelte`: the tree's variant, set with `createContext` and passed to
   each component. `_render.ts`: `resolve` refuses an attribute named `variant`.
@@ -263,6 +297,10 @@ which follows `color-scheme`, still without `@media`.
   each token carries a color per variant. Parse-time is simpler: decide once an app needs one tree in two variants.
 - **A component's `variant` without a registered `markdown`.** `Tiny.MarkdownVariant` is any string, so a component's
   prop is `string` until `tiny.d.ts` registers it.
+- **`Tiny.MarkdownVariant` from components that use it.** `markdown.ts` imports components whose props have
+  `variant: Tiny.MarkdownVariant`, which comes from `markdown.ts`'s default export. A model in plain TypeScript,
+  with a component with a `schema` and `Register`'s `markdown`, type-checks without a circular type, and rejects an
+  unknown variant. Svelte's components are typed a little differently: confirm with `npm run check` on the playground.
 - **A copy button, line numbers, a block's file name.** Not now. The `meta` after a fence's language
   (` ```ts title="a.ts" `) is on the mdast node, for later.
 
@@ -280,6 +318,10 @@ No tests: `npm run flc`, then in the playground:
 - Variants: a page in `default`'s theme, and the admin's Preview too without a `backend` entry; one parsed on the server
   for `docs` in its; a variant with `highlight: false` plain. A component shows the variant it's in.
   `parse(source, { variant: 'nope' })` and a tag with `variant="…"` are errors, the first in `npm run check`.
-- A theme of the playground's own, imported from a JSON file: it loads.
+- A theme of the playground's own, imported from a JSON file: it loads. Two of its own with the same `name`, in two
+  variants: each in its colors.
+- Failures: the Preview offline, typing a block in a language not yet loaded, and a theme whose import throws: the
+  document renders, those blocks plain, and once back online a later parse highlights them.
+- A job (`startJob()`) that parses markdown with a theme: highlighted, as in a request.
 - Without any variant's `highlight`: fenced blocks plain, as now, and the network tab shows nothing of Shiki loaded.
 - `npm run build -w playground`: the browser's chunks, to check the sizes above.
