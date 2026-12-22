@@ -26,12 +26,16 @@ Add GFM tables and syntax highlighting to tiny's markdown, for apps and for the 
 code in most sections. It parses CommonMark with components and `~~strikethrough~~`
 (`backend/src/lib/markdown/parse.ts`), loaded on first use, in a chunk of its own in the browser:
 
-- Tables: `micromark-extension-gfm-table` and `mdast-util-gfm-table`, loaded beside strikethrough's, a node for each in
-  the renderer, and their styles in `markdown.scss`.
-- Highlighting: a fenced block's language (` ```ts `), highlighted where it's parsed, such as on the server with the
-  tree rendered by `markdown/tree.svelte`, so a page doesn't load the highlighter. Which highlighter (Shiki, …), and
-  which languages, decide by its size in the browser's chunk.
+- Tables: `micromark-extension-gfm-table` and `mdast-util-gfm-table`, loaded beside strikethrough's, and their styles in
+  `markdown.scss`. `_node.svelte` renders any element, so tables need nothing of their own there.
+- Highlighting: with Shiki, as [syntax-highlighting.md](syntax-highlighting.md) plans.
 - `formatMarkdown()` (Prettier) already formats tables.
+
+## Themes for the backend
+
+Color the backend, the admin and its highlighted code, with a light and a dark VS Code theme, Shiki's bundled ones or
+an app's own, as [theming.md](theming.md) plans. First the colors written into components become tokens, then the Vite
+plugin fills the tokens from the themes.
 
 ## From building a blog with only what 0.43.0 ships
 
