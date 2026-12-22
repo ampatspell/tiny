@@ -162,9 +162,9 @@ made from the originals, nor is the signing secret: without it, everyone just si
 - **Shutting down** stops one that runs: the next start goes on from there.
 - **Only one at a time** runs, `tiny backup` included: `.tiny/backup.lock` sees to that.
 - **Each instance has a folder of its own,** such as `portfolio` and `portfolio-dev`: `.tiny` remembers the one it was
-  last backed up to, or restored from. If `S3_PREFIX` is another one, with backups in it, such as on a new server, the app doesn't back up
-  to it and reports that to `onError`: an empty database would become the latest, and push the others out. `tiny restore`
-  makes it this app's, or `tiny backup`, which asks first.
+  last backed up to, or restored from. If `S3_PREFIX` is another one, with backups in it, such as on a new server, the
+  app doesn't back up to it and reports that to `onError`: an empty database would become the latest, and push the
+  others out. `tiny restore` makes it this app's, or `tiny backup`, which asks first.
 
 What to mind:
 
@@ -240,8 +240,9 @@ has to be able to read the other's folder. The folder restored from stays the ot
 
 - [src/users](https://github.com/ampatspell/tiny/blob/main/server/src/users/index.ts): add, find, change and delete
   users, each with an email, a role and, if given, a `fullName`; passwords are hashed, and a new one is 4 to 250
-  characters (`passwordLength`), with no whitespace at either end (`validatePassword`). An email only has to look like one, 254 characters at most (`validateEmail`). The default roles
-  are `visitor` (a new user's) and `admin`. The first user added is always an admin.
+  characters (`passwordLength`), with no whitespace at either end (`validatePassword`). An email only has to look like
+  one, 254 characters at most (`validateEmail`). The default roles are `visitor` (a new user's) and `admin`. The first
+  user added is always an admin.
 - [src/auth](https://github.com/ampatspell/tiny/blob/main/server/src/auth/index.ts): sign up, in and out with email and
   password, as JWTs. The signing secret is in `<directory>/secret`, created on first use. Where a token is kept is up to
   the caller; the backend keeps it in a cookie.
@@ -278,8 +279,8 @@ Each event is one message, `data: {"type":"…","data":…}`, so a browser gets 
 seconds a connection is sent a `: ping` comment, so proxies don't close it as idle.
 
 When a user is changed or deleted, their connections are sent `user-did-change` (`{ id }`) and closed: the browser
-connects again, as the user is now. Signing out closes that session's. `events.stop()` closes every connection, and any made after it, for shutting down.
-`E`, the app's events by type, types `type` and `data`.
+connects again, as the user is now. Signing out closes that session's. `events.stop()` closes every connection, and any
+made after it, for shutting down. `E`, the app's events by type, types `type` and `data`.
 
 Connections are kept in memory, in one process: an event reaches only the browsers connected to the process that sends
 it. That fits one SQLite database behind one Node server; behind several, they would need a shared bus.

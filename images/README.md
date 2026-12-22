@@ -1,9 +1,9 @@
 # @ampatspell/tiny-images
 
 A carousel and a grid of images for an app's pages. The carousel, made with [Embla](https://www.embla-carousel.com),
-shows them one at a time. They're swiped on a phone or a trackpad, dragged with a mouse, clicked on their left or right half, or moved with the arrow keys.
-A package of its own, so that an app without a carousel doesn't install Embla. `npx tiny generate galleries` installs it
-in an app, with photo galleries whose public page shows them in it.
+shows them one at a time. They're swiped on a phone or a trackpad, dragged with a mouse, clicked on their left or right
+half, or moved with the arrow keys. A package of its own, so that an app without a carousel doesn't install Embla.
+`npx tiny generate galleries` installs it in an app, with photo galleries whose public page shows them in it.
 
 It ships uncompiled `.svelte` files, which the app's Vite compiles. The images can come from anywhere, not only from
 `@ampatspell/tiny`, which it uses the app's own of, for its aspect ratios.

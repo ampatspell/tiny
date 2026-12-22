@@ -1,9 +1,9 @@
-- [ ] Public routes for galleries
 - [ ] Organize cli commands
 - [ ] useBusy use
 - [ ] Background jobs
 - [ ] Compare with blank svelte project
 - [ ] Figure out what claude did with sidebars, pins
+- [x] Public routes for galleries
 - [x] Boolean field
 - [x] save messages doesn't assert role
 - [x] Direct backup support to s3-compat targets

@@ -27,11 +27,10 @@ Open http://localhost:5173/_admin and sign up: the first user becomes an admin. 
 page at http://localhost:5173 shows it.
 
 `npx tiny generate bootstrap` adds `tiny()` to `vite.config.ts`, with the options the backend needs, `vitePreprocess()`
-and adapter-node,
-and adds tiny's files to `src/tiny/`. It installs adapter-node and sass-embedded with npm, and uninstalls adapter-auto.
-It denies the install scripts of better-sqlite3, @parcel/watcher and fsevents in `allowScripts`, as each ships its
-binary prebuilt, so npm doesn't warn of them. `--overwrite` replaces `sv create`'s README and layout with tiny's, without
-asking: leave it out in an app that has changes of its own.
+and adapter-node, and adds tiny's files to `src/tiny/`. It installs adapter-node and sass-embedded with npm, and
+uninstalls adapter-auto. It denies the install scripts of better-sqlite3, @parcel/watcher and fsevents in
+`allowScripts`, as each ships its binary prebuilt, so npm doesn't warn of them. `--overwrite` replaces `sv create`'s
+README and layout with tiny's, without asking: leave it out in an app that has changes of its own.
 
 It also adds a section about tiny to `AGENTS.md`, and a `CLAUDE.md` that imports it, so that a coding agent such as Claude
 Code knows how to build with tiny, and where its docs are. Then it runs the migrations and writes the database's types.

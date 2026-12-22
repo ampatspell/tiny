@@ -211,9 +211,9 @@ as `about` (and `About` where its template has `__Name__`). It adds:
 
 - `src/tiny/migrations/<timestamp>_create_<name>.ts`, timestamped now: its table, with only an `id`;
 - `src/tiny/resources/<name>/`: `<name>.remote.ts` (its query, which inserts the row the first time, and its save
-  command), `<name>.svelte.ts` (its editor, with no fields yet, and a blank `knownErrors`, for
-  [errors shown beside their fields](https://github.com/ampatspell/tiny/blob/main/backend/README.md#errors)) and
-  `page.svelte` (its editor's page, a placeholder);
+  command), `<name>.svelte.ts` (its editor, with no fields yet, and a blank `knownErrors`, for [errors shown beside
+  their fields](https://github.com/ampatspell/tiny/blob/main/backend/README.md#why-a-save-failed)) and `page.svelte`
+  (its editor's page, a placeholder);
 - its entry in `src/tiny/resources.ts`.
 
 Then it migrates and writes the types, as `types`. It stops before writing anything if the app already registers the
@@ -246,9 +246,9 @@ Picked from the menu, it also runs `types`.
 ### rollback
 
 Undoes the app's latest migration, the one that ran last, once you confirm (or with `--yes`), by running its `down`: in
-a transaction, having backed up the database to `.tiny/backups`, as `migrate`. What `down` drops goes with its data.
-Run it again to undo the one before; the server's own migrations are never undone. It stops, with nothing undone, if the migration has no `down`, or if the
-app no longer has its file.
+a transaction, having backed up the database to `.tiny/backups`, as `migrate`. What `down` drops goes with its data. Run
+it again to undo the one before; the server's own migrations are never undone. It stops, with nothing undone, if the
+migration has no `down`, or if the app no longer has its file.
 
 It's for changing a migration while developing it: roll it back, edit it, then `migrate`. Once rolled back it's pending,
 so it runs again as the app starts or a running dev server reloads, and before `types`; to drop it for good, delete its
@@ -346,16 +346,16 @@ between instances](https://github.com/ampatspell/tiny/blob/main/server/README.md
 
 What a restore replaces is kept for a week, or until the next one. `--undo` swaps it back, and can itself be undone.
 
+### purge
+
+Deletes `.tiny/`, the database and its backups included, once you confirm (or with `--yes`). The migrations run from the
+start when the app starts again.
+
 ### In a production build
 
 Where the app has its `build` and `.tiny` but not its source (`src` and a Vite config), as in the Docker image, `tiny`
 offers only the commands that don't load the app through Vite: `db`, `backup` and `restore`, for the `.tiny` in the
 working directory.
-
-### purge
-
-Deletes `.tiny/`, the database and its backups included, once you confirm (or with `--yes`). The migrations run from the
-start when the app starts again.
 
 ## Adding a command
 

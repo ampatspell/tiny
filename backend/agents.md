@@ -8,66 +8,75 @@ What the app adds to tiny is in `src/tiny`. The admin is at `/_admin`.
 ## Where to look
 
 - `node_modules/@ampatspell/tiny/README.md`: resources, fields, remote functions, work that outlives a request, emails,
-  markdown, events. The READMEs of `tiny-cli` (commands), `tiny-server` (database, migrations, files, backups) and
-  `tiny-vite` (options) are beside it. Their links to each other go to GitHub's latest: read the installed one instead,
-  so `…/main/server/README.md` is `node_modules/@ampatspell/tiny-server/README.md`.
+  markdown, events and hooks. The READMEs of `tiny-cli` (commands), `tiny-server` (database, migrations, files,
+  backups) and `tiny-vite` (options) are in their folders beside it. Their links to each other go to GitHub's latest:
+  read the installed one instead, so `…/main/server/README.md` is `node_modules/@ampatspell/tiny-server/README.md`.
 - `node_modules/@ampatspell/tiny-cli/templates/galleries`: a whole resource to follow, with validation, file uploads, an
   array of rows in a table of their own, and a public page.
-- The hooks `src/tiny/server.ts` and `src/tiny/errors.ts` export (`onSignedUp`, `deliverEmail`, `onError`) and what
-  each is given: Server module and Errors module in tiny's README. Type each with its type, `OnSignedUp`,
-  `DeliverEmail` or `OnError`: one that isn't a function stops the app as it starts.
 - `node_modules/@ampatspell/tiny/src/lib`: the source.
 
 ## Adding what the admin edits
 
 1. Start with a generator: `npx tiny generate list <name>` for many rows, `single <name>` for one, or a ready-made one
-   (`npx tiny generate --help`). It adds the table's migration, the resource in `src/tiny/resources/<name>` and its entry
-   in `src/tiny/resources.ts`, then migrates.
-2. Add its columns: a new `list`'s or `single`'s table has only an `id`, and its migration has already run. Before
-   there's any data, undo it with `npx tiny rollback --yes`, write the columns into it, then run `npx tiny types`, which
-   migrates and writes `src/tiny/database.ts`. Do so before generating the next one, as `rollback` undoes only the
-   latest. Later, add columns with a migration of their own: `npx tiny generate migration <description>`, write its `up`
-   and `down`, then `types`.
+   (`npx tiny generate --help`). It adds the table's migration, the resource in `src/tiny/resources/<name>` and its
+   entry in `src/tiny/resources.ts`, then migrates.
+2. Add its columns. The new table has only an `id`, and its migration has already run: before there's any data, undo
+   it with `npx tiny rollback --yes`, write the columns into it, then run `npx tiny types`. Do so before generating the
+   next one, as `rollback` undoes only the latest. See [Migrations](#migrations).
 3. Follow each column through: the query that selects it and the valibot schemas of the create and save commands
    (`<name>.remote.ts`), the list's `defaults` and the editor's `fields` (`<name>.svelte.ts`), and the page
    (`page.svelte`). Which fields there are, and what each takes, is under Fields in tiny's README; what an editor reads
    only as it's made, and what has to be `$derived`, under Resources. An error the commands throw about one field, such
-   as a value that's taken, goes in the editor's `knownErrors`: see Errors there.
+   as a value that's taken, goes in the editor's `knownErrors`: see Why a save failed there.
 
-Columns are snake_case in migrations (`gallery_id`) and camelCase in queries (`galleryId`).
+## Migrations
 
-## Rules
+- A migration that has run doesn't run again, so editing it changes nothing. While developing, undo the latest with
+  `npx tiny rollback --yes` (what its `down` drops goes with its data), edit it, then run `npx tiny types`, which
+  migrates and writes `src/tiny/database.ts`.
+- One that's deployed, or whose table has data, stays as it is: add another with
+  `npx tiny generate migration <description>`, write its `up` and `down`, then run `npx tiny types`.
+- A running dev server runs a new migration as soon as it's written, so write `up` and `down` in one go.
+- Columns are snake_case in migrations (`gallery_id`) and camelCase in queries (`galleryId`).
+
+## Who may call what
 
 - A remote function (`*.remote.ts`) is a public endpoint: anyone can call it, whatever page it's used on. Start each
   with `await assertRole('admin')` from `@ampatspell/tiny/server`, or with each of the roles it's for,
-  `await assertRole('admin', 'editor')`. `assertUser()` lets in visitors, and anyone can sign up as one,
-  unless `src/tiny/roles.ts` has `signUp: false`.
-  `src/tiny/validate.ts` guards pages, not remote functions.
-- One that's public on purpose, such as a public page's query, says so in the comment above it. It returns only what
-  anyone may see, and changes only what anyone may change.
+  `await assertRole('admin', 'editor')`. `assertUser()` lets in visitors, and anyone can sign up as one, unless
+  `src/tiny/roles.ts` has `signUp: false`.
 - Always `await` an assert, never `void` it or leave it bare: what follows would run for anyone, and the failed check
   ends the server. Name a function of your own that wraps one `assert…`, such as `assertEditor`, and await it too.
+- One that's public on purpose, such as a public page's query, says so in the comment above it. It returns only what
+  anyone may see, and changes only what anyone may change.
+- `src/tiny/validate.ts` guards pages, not remote functions. A page's queries have to let in all who may see it, by
+  `validate.ts`.
 - Anyone may load an uploaded file by its id: what's only for some can't be kept private by being in a file.
-- An app's own `src/hooks.server.ts` takes the place of the one tiny's plugin gives: it calls `createTiny()` and puts
+
+## Hooks
+
+- tiny's hooks are exported by `src/tiny/server.ts` (`onSignedUp`, `deliverEmail`) and `src/tiny/errors.ts`
+  (`onError`): see Server module and Errors module in tiny's README for what each is given. Type each with its type,
+  `OnSignedUp`, `DeliverEmail` or `OnError`: one that isn't a function stops the app as it starts.
+- An app's own `src/hooks.server.ts` takes the place of the one tiny's plugin gives: it calls `createTiny()`, puts
   `tiny.handle` first in `sequence()`, and exports tiny's `handleError` or calls it from its own. An app's own
-  `src/hooks.client.ts` exports `handleError` from `@ampatspell/tiny/client` the same way. See Hooks and Errors module in
-  tiny's README. Hooks that turn requests away let `/_public/health` through.
+  `src/hooks.client.ts` exports `handleError` from `@ampatspell/tiny/client` the same way. See SvelteKit's hooks and
+  Errors module in tiny's README. Hooks that turn requests away let `/_public/health` through.
+
+## Other rules
+
 - The refreshes after a change aren't waited for: `void getPosts().refresh()`.
 - Work that outlives a request, such as an email to each subscriber, runs in `startJob()`, never a promise left to run:
   it is given the services, and shutting down waits for it and aborts its `signal`, which it checks between steps.
-- In the browser, read what a query has after `await query.refresh()` with `await query`: a `$derived(await …)` of it may
-  still have the old value, such as in a confirmation opened right after.
-- A migration that has run doesn't run again, so editing it changes nothing. While developing, undo the latest with
-  `npx tiny rollback --yes` (what its `down` drops goes with its data), edit it, then run `npx tiny types`. One that's
-  already deployed stays as it is: add another.
-- A running dev server runs a new migration as soon as it's written, so write `up` and `down` in one go.
+- In the browser, read what a query has after `await query.refresh()` with `await query`: a `$derived(await …)` of it
+  may still have the old value, such as in a confirmation opened right after.
 - Tailwind's classes are for the app's pages, not the admin, where they do nothing. In the root layout, Tailwind's
   stylesheet takes the place of `@ampatspell/tiny/reset.scss`, which overrides it: see Tailwind in tiny's README.
 - Don't edit `src/tiny/database.ts` (`npx tiny types` writes it), `src/tiny/tiny.d.ts` or anything in `.tiny`.
-- `npx tiny purge`, `restore` and `backup` delete, replace or upload the app's data: ask before running them.
 
 ## Running `npx tiny`
 
+- `npx tiny purge`, `restore` and `backup` delete, replace or upload the app's data: ask before running them.
 - Give a generator its name, and `npx tiny user` its email: without a terminal there's nothing to ask in, so they fail
   without.
 - Without a terminal, a generator keeps the files the app already has, and lists them at the end. `--overwrite` replaces
@@ -106,8 +115,6 @@ The data is the person's: try things on rows you add, and delete them after.
 Run `npx tiny check`: it formats the app, checks its types, lints and builds it, and fails if any of that does. It
 replaces `build`.
 
-It doesn't check who may call a remote function. Go through those you added or changed: each starts with an awaited
-assert, for the right roles, or is meant for anyone. A page's queries have to let in all who may see it, by
-`src/tiny/validate.ts`.
-
-If the app has no `lint` script, nothing finds a promise that isn't awaited, an assert's included.
+It doesn't check who may call a remote function: go through those you added or changed, by
+[Who may call what](#who-may-call-what). If the app has no `lint` script, nothing finds a promise that isn't awaited, an
+assert's included.

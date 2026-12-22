@@ -18,8 +18,8 @@ It has four sections:
 
 `docker compose up --build` here builds the playground as an app on its own and serves it at http://localhost:3000. It
 installs `@ampatspell/tiny` from npm, not from this repository, at the version in `package.json`, so the playground
-needs what that release offers. `npm run version` moves it with each release, and a rebuild then reinstalls. It keeps `.tiny` (the
-database, the signing secret and files) in the `tiny` volume.
+needs what that release offers. `npm run version` moves it with each release, and a rebuild then reinstalls. It keeps
+`.tiny` (the database, the signing secret and files) in the `tiny` volume.
 
 The app gets every variable in the `.env` beside [docker-compose.yml](docker-compose.yml), read as the container starts:
 `ORIGIN`, its URL, needed over plain `http`, as at http://localhost:3000, but not behind a proxy with `https`,

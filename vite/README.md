@@ -89,9 +89,9 @@ release of it changes that, they show again, beside tiny's.
   nothing of one thrown only in packages, such as in one of the backend's remote functions. The plugin has it keep the
   whole stack then, so it's logged, and reported by `onError`. It changes one line of SvelteKit's server for that: if a
   release of it changes that line, those errors are logged without a stack again.
-- **Vite config.** `@ampatspell/tiny` is compiled by the app's Vite (`ssr.noExternal`, excluded from `optimizeDeps`), as
-  it ships uncompiled `.svelte`. `@ampatspell/tiny-server` stays external in SSR, as better-sqlite3's native binding can't be
-  bundled. The backend's real directory is added to `server.fs.allow`, for when it is linked from a workspace.
+- **Vite config.** `@ampatspell/tiny` is compiled by the app's Vite (`ssr.noExternal`, excluded from `optimizeDeps`),
+  as it ships uncompiled `.svelte`. `@ampatspell/tiny-server` stays external in SSR, as better-sqlite3's native binding
+  can't be bundled. The backend's real directory is added to `server.fs.allow`, for when it is linked from a workspace.
 
 ### How the routes are mirrored
 

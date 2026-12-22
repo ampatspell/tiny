@@ -1,21 +1,24 @@
 # @ampatspell/tiny
 
-tiny's admin UI. It is two things at once:
-
-- **a SvelteKit app** you can run on its own, to work on the admin without an app around it;
-- **a library** that apps embed with the Vite plugin,
-  [`@ampatspell/tiny/vite`](https://github.com/ampatspell/tiny/blob/main/vite/README.md). It ships uncompiled `.svelte`
-  files (`svelte-package`), which the app's Vite compiles.
+The package an app installs to embed tiny: its admin UI, what the app's server code and pages import, and the `tiny`
+command. This README is the reference for building an app with it.
 
 To add it to an app just made with `sv create`, install it, then run `npx tiny generate bootstrap --overwrite`. In an
 app with changes of its own, leave `--overwrite` out: it replaces the files the app already has (see
 [cli](https://github.com/ampatspell/tiny/blob/main/cli/README.md#generate-bootstrap)).
 
-To work on it here:
+- [Server](#server): `createTiny()` and SvelteKit's hooks, what remote functions use, and work that outlives a request.
+- [What an app defines](#what-an-app-defines), in `src/tiny`: [resources](#resources) and their [fields](#fields),
+  [who may see which pages](#who-may-see-which-pages), [signing in and up](#signing-in-and-up), [uploads](#uploads),
+  [thumbnails](#thumbnails), [emails](#emails), [markdown](#markdown), the [server module](#server-module) and its
+  hooks, the [errors module](#errors-module), [events](#events) and [types](#types).
+- [Tailwind](#tailwind), for the app's pages.
+- [Running the app](#running-the-app): where its data is, request logging, its health check, and shutting down.
 
-```sh
-npm run dev:backend   # from the repository root: standalone, at http://localhost:5174
-```
+It is also a SvelteKit app of its own, to work on the admin without an app around it: see
+[Development](#development). Apps embed it with the Vite plugin,
+[`@ampatspell/tiny/vite`](https://github.com/ampatspell/tiny/blob/main/vite/README.md). It ships uncompiled `.svelte`
+files (`svelte-package`), which the app's Vite compiles.
 
 ## Routes
 
@@ -33,11 +36,11 @@ Route ids are the same standalone and embedded, so the backend links with plain
 
 `@ampatspell/tiny/server` sets up the server side and gives remote functions what they need.
 
-### Hooks
+### SvelteKit's hooks
 
 `createTiny()` opens the database once, runs pending migrations, and resolves to
-`{ handle, handleError, database, files, users, auth, events, startJob }`. An app without its own `src/hooks.server.ts` gets one from the
-plugin. An app with its own calls it there:
+`{ handle, handleError, database, files, users, auth, events, startJob }`. An app without its own
+`src/hooks.server.ts` gets one from the plugin. An app with its own calls it there:
 
 ```ts
 // src/hooks.server.ts
@@ -52,65 +55,13 @@ export const handleError = tiny.handleError;
 
 - `handle` puts the `database`, `files`, `users`, `auth` and `events` services on `event.locals`.
 - `handleError` logs unknown errors, with their stack, and remote functions' invalid arguments, with the request that
-  failed, and gives them to the app's [`onError`](#errors-module). It doesn't log `error()`s or 404s, and leaves the client
-  SvelteKit's defaults.
+  failed, and gives them to the app's [`onError`](#errors-module). It doesn't log `error()`s or 404s, and leaves the
+  client SvelteKit's defaults.
 
 Every call to `createTiny()` resolves to the same services, so server code outside a request can use
 `const { database } = await createTiny()`.
 
-The database and files are kept in `.tiny/` in the working directory: the app's root in dev, wherever `node build` runs
-in production. Set the bucket's variables there, `S3_ENDPOINT` and the
-[others](https://github.com/ampatspell/tiny/blob/main/server/README.md#settings), and the app backs them up to S3 each
-day, to restore with `npx tiny restore` (see [Backups to
-S3](https://github.com/ampatspell/tiny/blob/main/server/README.md#backups-to-s3)). They're read from the environment, so
-they aren't declared in `src/env.ts`.
-
-### Request logging
-
-With [`tiny({ logging })`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#logging)'s `http`, or `true`,
-each request is logged once it's responded to, in dev and in production:
-
-```
-[tiny] http    12.3ms   GET /about 200
-[tiny] http     1.8ms   query getCurrentUser 200
-[tiny] http     8.7ms ✗ command updateUser 500
-```
-
-- A remote function's request has its kind and name. One that fails is responded to with a 200 all the same, with the
-  error in the body: the line has the error's status instead, such as 400 for invalid arguments. So does a command's
-  when a query it refreshes fails. `handleError` notes those, so an app with its own calls tiny's from it.
-- Query strings aren't logged, as queries' arguments are in them, nor are bodies, IP addresses or users.
-- An event stream is logged as it opens, not how long it stays open. The [events](#events) sent on it are a scope of
-  their own, `events`: `did-save → everyone (3 connection(s))`, without their data.
-- `/_public/health` isn't logged. Nor is what never gets to `handle`: static files, and what SvelteKit turns down
-  before it, such as a cross-site remote call.
-- A page the browser has already is a 200, not the 304 it's sent: SvelteKit only finds that out after `handle`.
-
-What an app puts before `tiny.handle` in `sequence()` isn't timed.
-
-### Shutting down
-
-In production, when the app is asked to stop (`SIGTERM`, as Docker does, or Ctrl+C), tiny ends its
-[event streams](#events), as adapter-node waits for every connection to close, for up to its `SHUTDOWN_TIMEOUT` of 30
-seconds. The browsers connect again by themselves. It also aborts the `signal` of each
-[job](#work-that-outlives-a-request) the app started. Once the last request is done, and the jobs have ended, it closes
-the database: it's on adapter-node's `sveltekit:shutdown`, so an app's own listener for that can't count on the
-database.
-
-The process then ends by itself, if nothing of the app's keeps it alive, such as a timer that isn't `unref()`ed.
-
-It shuts down the same way when [`tiny restore`](https://github.com/ampatspell/tiny/blob/main/cli/README.md#restore)
-asks it to restart, for a backup to be swapped in as it starts. Then it doesn't wait for such a timer for longer than 10
-seconds.
-
-### Health
-
-`/_public/health` responds with 200 if the app can read its database, else 503: for what runs the app, such as the
-healthcheck in the `docker-compose.yml` that
-[`tiny generate docker`](https://github.com/ampatspell/tiny/blob/main/cli/README.md#generate-docker) adds. It checks
-nothing else, so the app's own pages or a service it uses can't make it fail. It goes to [`onError`](#errors-module)
-when it starts failing, not at each check, and the log says when it passes again. An app whose own hooks turn requests
-away, such as those of anyone not signed in, has to let it through.
+The browser's side, `src/hooks.client.ts`, is under [Errors module](#errors-module).
 
 ### In remote functions
 
@@ -244,8 +195,10 @@ An app describes itself to the backend in `src/tiny/`, through these helpers:
 | `events.ts`        | `defineEvents()` from `@ampatspell/tiny/events/define`       | Events the server pushes, and to whom                            |
 | `validate.ts`      | `defineValidate()` from `@ampatspell/tiny/validate`          | Who may see which pages                                          |
 | `thumbnails.ts`    | `defineThumbnails()` from `@ampatspell/tiny/thumbnails`      | Thumbnails made of each uploaded image                           |
+| `emails.ts`        | `defineEmails()` from `@ampatspell/tiny/emails`              | The app's emails                                                 |
 | `markdown.ts`      | `defineMarkdown()` from `@ampatspell/tiny/markdown/define`   | Components markdown can use                                      |
-| `server.ts`        | None: a plain module                                         | What the app's server code shares                                |
+| `server.ts`        | None: a plain module                                         | What the app's server code shares, and its hooks                 |
+| `errors.ts`        | None: a plain module                                         | What caught errors are reported with                             |
 | `dashboard.svelte` | None: a component                                            | The admin's dashboard, in place of its placeholder               |
 
 The [playground](https://github.com/ampatspell/tiny/tree/main/playground/src/tiny) has an example of each.
@@ -373,34 +326,6 @@ export class PostEdit extends ResourceEditor<Post, PostValues> {
 
 There's none for a number with decimals: use a `string` with a validator.
 
-When reactive state that `this.define()`'s function reads changes, it makes the fields again, without their unsaved
-edits. Give an option that follows such state as a `getter()`, which changes only the option:
-
-```ts
-import { getter } from '@ampatspell/tiny/utils/options.svelte';
-
-readonly fields = this.define(({ string }) => ({
-  name: string('name', { description: getter(() => (this.isAdmin ? undefined : 'Ask an admin to change it')) }),
-}));
-```
-
-A query that an editor, or any other class, reads the `current` of has to be held in a field of its own, such as one
-that fills a dropdown:
-
-```ts
-export class PostEdit extends ResourceEditor<Post> {
-  private readonly query = getAuthors();
-  private readonly authors = $derived(this.query.current ?? []);
-
-  readonly fields = this.define(({ dropdown }) => ({
-    authorId: dropdown('authorId', { items: getter(() => this.authors), identifier: 'id' }),
-  }));
-}
-```
-
-With `$derived(getAuthors().current ?? [])` nothing holds it: if the browser collects garbage before the result arrives,
-SvelteKit drops the query, and the dropdown stays empty. One that's awaited, as in a component, is kept.
-
 Every field takes `label` (its key, as a sentence, without one) and `description`, shown with it. All but `array` also
 take:
 
@@ -466,6 +391,36 @@ protected readonly save = async (id: string) => {
 };
 ```
 
+#### Options that follow state
+
+When reactive state that `this.define()`'s function reads changes, it makes the fields again, without their unsaved
+edits. Give an option that follows such state as a `getter()`, which changes only the option:
+
+```ts
+import { getter } from '@ampatspell/tiny/utils/options.svelte';
+
+readonly fields = this.define(({ string }) => ({
+  name: string('name', { description: getter(() => (this.isAdmin ? undefined : 'Ask an admin to change it')) }),
+}));
+```
+
+A query that an editor, or any other class, reads the `current` of has to be held in a field of its own, such as one
+that fills a dropdown:
+
+```ts
+export class PostEdit extends ResourceEditor<Post> {
+  private readonly query = getAuthors();
+  private readonly authors = $derived(this.query.current ?? []);
+
+  readonly fields = this.define(({ dropdown }) => ({
+    authorId: dropdown('authorId', { items: getter(() => this.authors), identifier: 'id' }),
+  }));
+}
+```
+
+With `$derived(getAuthors().current ?? [])` nothing holds it: if the browser collects garbage before the result arrives,
+SvelteKit drops the query, and the dropdown stays empty. One that's awaited, as in a component, is kept.
+
 #### Booleans
 
 SQLite stores a boolean as 0 or 1, in a column that's a `number` in the generated types, and refuses `true` and `false`.
@@ -496,7 +451,7 @@ export const savePost = command(
 );
 ```
 
-#### Errors
+#### Why a save failed
 
 When `create`, `save` or `destroy` throws, the editor stays as it is, and says why in its header, or in "Add new", above
 the fields. Of an `error()` from a remote function it shows the `reason`, if it has one, else the `message`:
@@ -674,7 +629,7 @@ export const savePost = command(
 
 An `error()` that `added`, `updated` or `deleted` throws gets the change's `index`, which tells the editor the row, new
 ones too. Throw one there as anywhere else, `error(409, 'Title is already used', { code: 'link-title-taken' })`, and
-[`knownErrors`](#errors) finds its row with the field's `itemForChange()`:
+[`knownErrors`](#why-a-save-failed) finds its row with the field's `itemForChange()`:
 
 ```ts
 protected readonly knownErrors: KnownErrors<PostEdit> = (error) => {
@@ -758,10 +713,11 @@ const verified = await getVerifiedToken();
 await getUsers().updateUser(id, { password }, { keepSession: verified?.sessionId });
 ```
 
-Too many attempts to sign in or up have to [wait](https://github.com/ampatspell/tiny/blob/main/server/README.md#users-and-auth),
-by the client's address among others. Behind a proxy, that's the proxy's, the same for everyone, unless adapter-node's
-`ADDRESS_HEADER` names the header the client's is in, such as `x-forwarded-for`, which the `Dockerfile` from `tiny
-generate docker` does. Set it only behind a proxy that sets the header itself: otherwise anyone could make theirs up.
+Too many attempts to sign in or up have to
+[wait](https://github.com/ampatspell/tiny/blob/main/server/README.md#users-and-auth), by the client's address among
+others. Behind a proxy, that's the proxy's, the same for everyone, unless adapter-node's `ADDRESS_HEADER` names the
+header the client's is in, such as `x-forwarded-for`, which the `Dockerfile` from `tiny generate docker` does. Set it
+only behind a proxy that sets the header itself: otherwise anyone could make theirs up.
 
 No one checks that an email is its user's. An `onSignedUp` that sends an email sends it to whatever address was given.
 
@@ -784,8 +740,8 @@ function that checks what it's given, and stores it with `getFiles().saveFile(fi
 
 `inside(width, height)` fits an image inside `width` × `height` as WebP, never enlarged. A thumbnail is made when an
 image is uploaded, or, wrapped in `lazy()`, when it's first read: its variant has its planned content type and
-dimensions from the upload on (a pixel off, at times, until it's made), and a `size` of `null` until it's made. Keep `preview`'s thumbnail eager, and make the
-large ones few pages show lazy:
+dimensions from the upload on (a pixel off, at times, until it's made), and a `size` of `null` until it's made. Keep
+`preview`'s thumbnail eager, and make the large ones few pages show lazy:
 
 ```ts
 // src/tiny/thumbnails.ts
@@ -873,22 +829,16 @@ export default defineEmails(() => ({
 }));
 ```
 
-`renderEmail(component, props)` from `@ampatspell/tiny/server` resolves to `{ subject, html, text }`: the `<title>`'s
-text, the HTML with its CSS inlined and its custom properties resolved (by
-[juice](https://github.com/Automattic/juice)), and the body as plain text (by
-[html-to-text](https://github.com/html-to-text/node-html-to-text)). `emails` from `@ampatspell/tiny/server` has the
-app's, typed with their props once `src/tiny/tiny.d.ts` registers them:
+`sendEmail({ name, props, to })` from `@ampatspell/tiny/server` renders the app's email by its name, its props checked
+against its component's, and hands `{ to, subject, html, text }` to `deliverEmail`, exported from `src/tiny/server.ts`
+(see [Hooks](#hooks)), and rejects if that throws. Without a `deliverEmail`, it logs the email in dev, and rejects in
+production.
 
 ```ts
-import { emails, renderEmail } from '@ampatspell/tiny/server';
+import { sendEmail } from '@ampatspell/tiny/server';
 
-const { subject, html, text } = await renderEmail(emails.welcome.component, { name, url });
+await sendEmail({ name: 'welcome', props: { name, url }, to: user.email });
 ```
-
-`sendEmail({ name, props, to })` renders the app's email by its name, its props checked against its component's, and
-hands `{ to, subject, html, text }` to `deliverEmail`, exported from `src/tiny/server.ts` (see
-[Hooks](#hooks)), and rejects if that throws. Without a `deliverEmail`, it logs the email in dev, and rejects in
-production.
 
 `to` takes several addresses, for one email that they all get, and all see who else did. To send to people who don't
 know each other, such as subscribers, call `sendEmail()` once for each: none sees the others' addresses, and each can
@@ -912,12 +862,6 @@ import { deliverWithResend } from '@ampatspell/tiny-resend';
 export const deliverEmail = deliverWithResend({ apiKey: RESEND_API_KEY, from: EMAIL_FROM });
 ```
 
-```ts
-import { sendEmail } from '@ampatspell/tiny/server';
-
-await sendEmail({ name: 'welcome', props: { name, url }, to: user.email });
-```
-
 To see them in the admin, add the emails resource to `src/tiny/resources.ts`: a list of the app's emails, each shown
 rendered with its `sample`. It takes the resource's options (`label`, `icon`, `isHidden`) too, and its
 name in the admin's URLs is its key. In dev, an edited email shows at once. Its mail button sends the email, with its
@@ -930,6 +874,18 @@ export default defineResources(() => ({
   // …
   emails: emails(),
 }));
+```
+
+To render one without sending it, `renderEmail(component, props)` from `@ampatspell/tiny/server` resolves to
+`{ subject, html, text }`: the `<title>`'s text, the HTML with its CSS inlined and its custom properties resolved (by
+[juice](https://github.com/Automattic/juice)), and the body as plain text (by
+[html-to-text](https://github.com/html-to-text/node-html-to-text)). `emails` from `@ampatspell/tiny/server` has the
+app's, typed with their props once `src/tiny/tiny.d.ts` registers them:
+
+```ts
+import { emails, renderEmail } from '@ampatspell/tiny/server';
+
+const { subject, html, text } = await renderEmail(emails.welcome.component, { name, url });
 ```
 
 ### Markdown
@@ -951,13 +907,12 @@ A block, with _markdown_ and a list:
 </Note>
 ```
 
-Besides CommonMark, it has GitHub's `~~strikethrough~~`, with two tildes only, so `~5 to ~10` stays as written.
-Tags are parsed as MDX's JSX ([micromark-extension-mdx-jsx](https://github.com/micromark/micromark-extension-mdx-jsx)),
-without its expressions or imports: attributes are text, `name="value"`, or `true` without one (`<Goose loud />`). There's no
+Besides CommonMark, it has GitHub's `~~strikethrough~~`, with two tildes only, so `~5 to ~10` stays as written. Tags are
+parsed as MDX's JSX ([micromark-extension-mdx-jsx](https://github.com/micromark/micromark-extension-mdx-jsx)), without
+its expressions or imports: attributes are text, `name="value"`, or `true` without one (`<Goose loud />`). There's no
 HTML: `<div>` is a tag like any other, and a `<` followed by a letter that isn't one is escaped, `\<`. A tag the app
-doesn't define,
-or attributes its schema won't take, render as an error in their place; markdown that doesn't parse, such as a tag
-left open or a link written `<https://…>`, renders its error instead.
+doesn't define, or attributes its schema won't take, render as an error in their place; markdown that doesn't parse,
+such as a tag left open or a link written `<https://…>`, renders its error instead.
 
 Markdown by someone you don't trust is safe to render: a link's URL has to be relative, `http:`, `https:`, `mailto:` or
 `tel:`, and an image's relative, `http:`, `https:` or `data:`. Any other, such as `javascript:`, is left out, and the
@@ -1161,8 +1116,19 @@ log `error()`s or 404s, and leaves the page SvelteKit's defaults.
 
 ### Events
 
-The server pushes events to the app's browsers as Server-Sent Events, from `/_public/events`. `getEvents()` sends
-them:
+The server pushes events to the app's browsers as Server-Sent Events, from `/_public/events`.
+
+The app's events are typed in `src/tiny/events.ts`, which also says who connects: signed-in users only, or anonymous
+visitors too, who get `broadcast` events only:
+
+```ts
+// src/tiny/events.ts
+import { defineEvents } from '@ampatspell/tiny/events/define';
+
+export default defineEvents<{ 'order-paid': { id: string } }>({ anonymous: true });
+```
+
+`getEvents()` sends them:
 
 ```ts
 import { getEvents } from '@ampatspell/tiny/server';
@@ -1185,6 +1151,16 @@ is destroyed; so does a resource list's or editor's `effect`, until the list or 
   });
 </script>
 ```
+
+tiny's own events:
+
+| Event              | Sent to                     | What the browser does                                                    |
+| ------------------ | --------------------------- | ------------------------------------------------------------------------ |
+| `user-did-change`  | The user changed or deleted | Refreshes who is signed in                                               |
+| `did-save`         | Everyone                    | Refreshes the page (`refreshAll()`), but in the saver's tab              |
+| `user-did-sign-up` | Admins                      | Nothing: for the app to listen for, such as to refresh its list of users |
+
+An editor's save sends `did-save` through the `didSave` command, so other devices refresh too, not only other tabs.
 
 To reach only this browser's tabs, such as the app's pages open beside `/_admin`, `useEvents().emit()` sends an event
 over the `tiny` `BroadcastChannel` instead of the server: no other browser or device gets it. The tab that emits gets it
@@ -1229,16 +1205,6 @@ readonly fields = this.define(({ string }) => ({
 </script>
 ```
 
-The app's events are typed in `src/tiny/events.ts`, which also says who connects: signed-in users only, or anonymous
-visitors too, who get `broadcast` events only:
-
-```ts
-// src/tiny/events.ts
-import { defineEvents } from '@ampatspell/tiny/events/define';
-
-export default defineEvents<{ 'order-paid': { id: string } }>({ anonymous: true });
-```
-
 One tab connects for all of the browser's tabs: the tabs take turns holding the `tiny-events` lock
 (`navigator.locks`), and the one holding it passes each event on to the others over the `tiny` `BroadcastChannel`. So
 many tabs don't use up HTTP/1.1's six connections to a host. When it closes, another tab takes over. Without
@@ -1248,26 +1214,16 @@ The connection is made for whoever is signed in when it opens. When that changes
 the tab connects again; when a user is changed or deleted, the server sends them `user-did-change` and closes
 their connections, so they connect again as they are now.
 
-tiny's own events:
-
-| Event              | Sent to                     | What the browser does                                                    |
-| ------------------ | --------------------------- | ------------------------------------------------------------------------ |
-| `user-did-change`  | The user changed or deleted | Refreshes who is signed in                                               |
-| `did-save`         | Everyone                    | Refreshes the page (`refreshAll()`), but in the saver's tab              |
-| `user-did-sign-up` | Admins                      | Nothing: for the app to listen for, such as to refresh its list of users |
-
-An editor's save sends `did-save` through the `didSave` command, so other devices refresh too, not only other tabs.
-
 The connections are kept in one Node process (see the
 [server](https://github.com/ampatspell/tiny/blob/main/server/README.md#events)); behind nginx, the route sets
 `x-accel-buffering: no` so events aren't held back.
 
 ### Types
 
-`tiny generate bootstrap` copies the app's `src/tiny/tiny.d.ts`, which fills in `Tiny.Register` with the app's tables, roles,
-thumbnails, emails, server module and events. From it, `getDatabase()` is typed with the app's tables, `Tiny.Role` lists its
-roles, `Tiny.Thumbnail` its thumbnails, `Tiny.Emails` its emails, with their props, `Tiny.Server` its server
-module's exports, and `Tiny.Events` its events, with their data, and tiny's.
+`tiny generate bootstrap` copies the app's `src/tiny/tiny.d.ts`, which fills in `Tiny.Register` with the app's tables,
+roles, thumbnails, emails, server module and events. From it, `getDatabase()` is typed with the app's tables,
+`Tiny.Role` lists its roles, `Tiny.Thumbnail` its thumbnails, `Tiny.Emails` its emails, with their props, `Tiny.Server`
+its server module's exports, and `Tiny.Events` its events, with their data, and tiny's.
 
 The server's tables' types are re-exported as `@ampatspell/tiny/database`.
 
@@ -1292,6 +1248,62 @@ import '#lib/markdown.scss';
 The admin looks the same with Tailwind in the app, as its own reset keeps it out. So Tailwind's classes don't work in the
 admin, an app's own components there included: style those with `<style>`.
 
+## Running the app
+
+The database and files are kept in `.tiny/` in the working directory: the app's root in dev, wherever `node build` runs
+in production. Set the bucket's variables there, `S3_ENDPOINT` and the
+[others](https://github.com/ampatspell/tiny/blob/main/server/README.md#settings), and the app backs them up to S3 each
+day, to restore with `npx tiny restore` (see [Backups to
+S3](https://github.com/ampatspell/tiny/blob/main/server/README.md#backups-to-s3)). They're read from the environment, so
+they aren't declared in `src/env.ts`.
+
+### Request logging
+
+With [`tiny({ logging })`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#logging)'s `http`, or `true`,
+each request is logged once it's responded to, in dev and in production:
+
+```
+[tiny] http    12.3ms   GET /about 200
+[tiny] http     1.8ms   query getCurrentUser 200
+[tiny] http     8.7ms ✗ command updateUser 500
+```
+
+- A remote function's request has its kind and name. One that fails is responded to with a 200 all the same, with the
+  error in the body: the line has the error's status instead, such as 400 for invalid arguments. So does a command's
+  when a query it refreshes fails. `handleError` notes those, so an app with its own calls tiny's from it.
+- Query strings aren't logged, as queries' arguments are in them, nor are bodies, IP addresses or users.
+- An event stream is logged as it opens, not how long it stays open. The [events](#events) sent on it are a scope of
+  their own, `events`: `did-save → everyone (3 connection(s))`, without their data.
+- `/_public/health` isn't logged. Nor is what never gets to `handle`: static files, and what SvelteKit turns down
+  before it, such as a cross-site remote call.
+- A page the browser has already is a 200, not the 304 it's sent: SvelteKit only finds that out after `handle`.
+
+What an app puts before `tiny.handle` in `sequence()` isn't timed.
+
+### Health
+
+`/_public/health` responds with 200 if the app can read its database, else 503: for what runs the app, such as the
+healthcheck in the `docker-compose.yml` that
+[`tiny generate docker`](https://github.com/ampatspell/tiny/blob/main/cli/README.md#generate-docker) adds. It checks
+nothing else, so the app's own pages or a service it uses can't make it fail. It goes to [`onError`](#errors-module)
+when it starts failing, not at each check, and the log says when it passes again. An app whose own hooks turn requests
+away, such as those of anyone not signed in, has to let it through.
+
+### Shutting down
+
+In production, when the app is asked to stop (`SIGTERM`, as Docker does, or Ctrl+C), tiny ends its
+[event streams](#events), as adapter-node waits for every connection to close, for up to its `SHUTDOWN_TIMEOUT` of 30
+seconds. The browsers connect again by themselves. It also aborts the `signal` of each
+[job](#work-that-outlives-a-request) the app started. Once the last request is done, and the jobs have ended, it closes
+the database: it's on adapter-node's `sveltekit:shutdown`, so an app's own listener for that can't count on the
+database.
+
+The process then ends by itself, if nothing of the app's keeps it alive, such as a timer that isn't `unref()`ed.
+
+It shuts down the same way when [`tiny restore`](https://github.com/ampatspell/tiny/blob/main/cli/README.md#restore)
+asks it to restart, for a backup to be swapped in as it starts. Then it doesn't wait for such a timer for longer than 10
+seconds.
+
 ## Exports
 
 Every file in `src/lib` is exported, by its path: `src/lib/card.svelte` is `@ampatspell/tiny/card.svelte`,
@@ -1303,6 +1315,9 @@ Each `.d.ts` in `dist` has a declaration map pointing to its file in `src/lib`, 
 go-to-definition on an import from `@ampatspell/tiny` opens the source instead.
 
 ## Development
+
+The backend runs as a SvelteKit app of its own, without an app around it: `npm run dev:backend` from the repository
+root serves it at http://localhost:5174. In its folder:
 
 ```sh
 npm run dev       # the standalone app

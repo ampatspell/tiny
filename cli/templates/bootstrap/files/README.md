@@ -14,7 +14,8 @@ This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database
   default, all but `visitor`
 - `events.ts`: the events the server pushes to the app's browsers (`defineEvents()`), and whether visitors who aren't
   signed in get them too
-- `validate.ts`: who may see which pages (`defineValidate()`, a tree of paths and their roles); by default, `/_admin` is for admins
+- `validate.ts`: who may see which pages (`defineValidate()`, a tree of paths and their roles); by default, `/_admin`
+  is for admins
 - `emails.ts`: the app's emails by name (`defineEmails()`), each with demo props, for `emails` and `renderEmail()` from
   `@ampatspell/tiny/server`
 - `emails/`: those emails, a Svelte component each, and the layout they share
