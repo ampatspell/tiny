@@ -1,6 +1,37 @@
 # Open
 
-What's still to do or decide, as of 2026-12-21. Remove each once it's done.
+What's still to do or decide, as of 2026-12-22. Remove each once it's done.
+
+## A website for tiny, soon
+
+To make soon, as an app built with tiny: a landing page, a getting started guide, guides for tasks such as emails and
+resources, and generated API docs. To decide or do for it:
+
+- The reference is `backend/docs`, which ships with the package: the site can render the docs of the
+  `@ampatspell/tiny` it installs, so they match that release, with no copy to keep. Their links map to the site's
+  pages: relative ones between the docs (`fields.md#arrays`), and `https://github.com/ampatspell/tiny/blob/main/…`
+  ones to the other packages' READMEs.
+- tiny's markdown needs [tables and highlighted code](#tables-and-highlighted-code-in-markdown) to render the docs.
+  They have no bare tags, so they parse otherwise.
+- The docs are reference. Getting started and the task guides are new writing, for people: getting started is now in
+  the root README, which doesn't ship. Decide whether guides are files in the repo, versioned with the code, or
+  content edited in the site's admin.
+- Every file in `backend/src/lib` is an export, 765 of them, so API docs of all of them would bury what apps use.
+  Decide which modules are the API (`server`, `client`, `resources/define`, the fields, …) and generate only those,
+  such as with TypeDoc over `dist`'s `.d.ts` files, which `svelte-package` writes for components too: try it first.
+
+## Tables and highlighted code in markdown
+
+Add GFM tables and syntax highlighting to tiny's markdown, for apps and for the website, whose docs have 9 tables and
+code in most sections. It parses CommonMark with components and `~~strikethrough~~`
+(`backend/src/lib/markdown/parse.ts`), loaded on first use, in a chunk of its own in the browser:
+
+- Tables: `micromark-extension-gfm-table` and `mdast-util-gfm-table`, loaded beside strikethrough's, a node for each in
+  the renderer, and their styles in `markdown.scss`.
+- Highlighting: a fenced block's language (` ```ts `), highlighted where it's parsed, such as on the server with the
+  tree rendered by `markdown/tree.svelte`, so a page doesn't load the highlighter. Which highlighter (Shiki, …), and
+  which languages, decide by its size in the browser's chunk.
+- `formatMarkdown()` (Prettier) already formats tables.
 
 ## From building a blog with only what 0.43.0 ships
 
