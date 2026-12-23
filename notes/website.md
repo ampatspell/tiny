@@ -5,7 +5,7 @@ built, delete this file: what was decided goes in `decisions.md`, what's left in
 
 ## Where it stands
 
-All of it is on the branch `website`: committed, not pushed or merged, and not deployed. The landing page, the docs with
+All of it is on the branch `website`, on GitHub too: not merged, and not deployed. The landing page, the docs with
 one guide, and the API docs work, on Node 26, the only version tried. `website/README.md` says how each part works, and
 what the build fails on.
 
