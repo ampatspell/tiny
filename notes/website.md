@@ -31,12 +31,11 @@ code highlighted, and neither the parser nor the highlighter reaches the browser
 
 ## The pages
 
-| Path        | From                                                                            |
-| ----------- | ------------------------------------------------------------------------------- |
-| `/`         | A page in `website`                                                             |
-| `/guides/…` | New markdown, first getting started, now in the root README                     |
-| `/docs/…`   | `backend/docs`, and the READMEs of cli, server, vite, images, sentry and resend |
-| `/api/…`    | The built `.d.ts` files, which have the sources' `/** … */` docs                |
+| Path      | From                                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------------------ |
+| `/`       | A page in `website`                                                                                    |
+| `/docs/…` | `backend/docs`, its `guides` included, and the READMEs of cli, server, vite, images, sentry and resend |
+| `/api/…`  | The built `.d.ts` files, which have the sources' `/** … */` docs                                       |
 
 Docs and declarations are read from the `@ampatspell/tiny` it installs: the working copy in this repo, the release from
 npm once deployed, as the playground is. So the site never describes what isn't released.
@@ -72,7 +71,8 @@ highlighted code, and their doc. Both were tried on 15 modules. TypeDoc leaves o
 
 1. Done: the tokens in a file of their own.
 2. Done: `website`, with its layout and `/docs`. To do: deploy it, once a release has `tokens.scss`.
-3. The landing page and getting started.
+3. Done: the landing page and getting started. Guides are among the docs, at `/docs/getting-started`, not `/guides`: one
+   navigation, and one route.
 4. `/api`, for the first list of modules.
 5. Guides for tasks (emails, resources, uploads), then search.
 

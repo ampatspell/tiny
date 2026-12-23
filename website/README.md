@@ -1,12 +1,18 @@
 # website
 
-tiny's website, an app built with tiny: so far, the docs, and a placeholder for the landing page.
+tiny's website, an app built with tiny: a landing page, and the docs.
 
 `npm run dev:website` at the repository root builds the libraries, then runs it at http://localhost:5175.
 
+## The landing page
+
+Its code samples are in [landing.remote.ts](src/lib/landing/landing.remote.ts), highlighted by the build. They, and its
+screenshots, are of the app the [getting started guide](../backend/docs/guides/getting-started.md) makes: change them
+together.
+
 ## Docs
 
-`/docs` has a page for each file of [backend/docs](../backend/docs) and each package's README, listed in
+`/docs` has a page for each file of [backend/docs](../backend/docs), its guides included, and each package's README, listed in
 [src/lib/docs/docs.ts](src/lib/docs/docs.ts), with its title and what it covers. A new file in `backend/docs` has to be
 added there.
 

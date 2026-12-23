@@ -3,9 +3,10 @@ import '$app/server';
 import { readdir, readFile } from 'node:fs/promises';
 import { findPackageJSON } from 'node:module';
 import path from 'node:path';
-import { loadMarkdown, type MarkdownTree } from '@ampatspell/tiny/markdown/parse';
+import type { MarkdownTree } from '@ampatspell/tiny/markdown/parse';
 import { docs, type Doc } from '#lib/docs/docs.js';
 import { REPOSITORY } from '#lib/site/repository.js';
+import { parseMarkdown } from './markdown.js';
 
 type Node = MarkdownTree | MarkdownTree['children'][number];
 type Element = Extract<Node, { type: 'element' }>;
@@ -97,11 +98,7 @@ export const loadDoc = async (name: string) => {
   if (!doc) {
     throw new Error(`No doc is named '${name}'`);
   }
-  const [{ parse }, markdown] = await Promise.all([loadMarkdown(), readFile(installedPath(doc.source), 'utf8')]);
-  const { tree, error } = await parse(markdown);
-  if (!tree) {
-    throw new Error(`${doc.source}:${error}`);
-  }
+  const tree = await parseMarkdown(await readFile(installedPath(doc.source), 'utf8'));
   const elements = elementsOf(tree);
   return { tree, headings: addIds(elements), links: rewriteLinks(elements, doc) };
 };
