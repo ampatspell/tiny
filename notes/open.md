@@ -1,23 +1,11 @@
 # Open
 
-What's still to do or decide, as of 2026-12-22. Remove each once it's done.
+What's still to do or decide, as of 2026-12-23. Remove each once it's done.
 
 ## A website for tiny, soon
 
-To make soon, as an app built with tiny: a landing page, a getting started guide, guides for tasks such as emails and
-resources, and generated API docs. To decide or do for it:
-
-- The reference is `backend/docs`, which ships with the package: the site can render the docs of the
-  `@ampatspell/tiny` it installs, so they match that release, with no copy to keep. Their links map to the site's
-  pages: relative ones between the docs (`fields.md#arrays`), and `https://github.com/ampatspell/tiny/blob/main/…`
-  ones to the other packages' READMEs.
-- tiny's markdown has what the docs use, tables and highlighted code, and they have no bare tags, so they parse.
-- The docs are reference. Getting started and the task guides are new writing, for people: getting started is now in
-  the root README, which doesn't ship. Decide whether guides are files in the repo, versioned with the code, or
-  content edited in the site's admin.
-- Every file in `backend/src/lib` is an export, 765 of them, so API docs of all of them would bury what apps use.
-  Decide which modules are the API (`server`, `client`, `resources/define`, the fields, …) and generate only those,
-  such as with TypeDoc over `dist`'s `.d.ts` files, which `svelte-package` writes for components too: try it first.
+A landing page, guides, the docs and generated API docs, with tiny's design: [website.md](website.md) has the
+plan, and what's left to decide.
 
 ## Highlighted code, later
 
