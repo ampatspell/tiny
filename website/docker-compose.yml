@@ -1,0 +1,32 @@
+# The website's service, its data in the tiny volume. Apps get the CLI's (`tiny generate docker`).
+
+services:
+  website:
+    build: .
+    pull_policy: build
+    # The app gets every variable in the .env: a new one needs no change here
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - tiny:/app/.tiny
+    restart: unless-stopped
+    # Longer than the 30 seconds the app gives its open requests
+    stop_grace_period: 35s
+    # A container that is up may still not serve the app: proxies such as Traefik only route to a healthy one
+    healthcheck:
+      test: curl -f localhost:3000/_public/health
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      # While it starts, such as for a long migration, it's checked each second, and failing doesn't count
+      start_period: 5m
+      start_interval: 1s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+
+volumes:
+  tiny:

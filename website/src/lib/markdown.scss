@@ -1,0 +1,21 @@
+@use '@ampatspell/tiny/markdown/markdown.scss';
+
+.markdown {
+  --markdown-line-height: 1.5;
+  --markdown-spacing: 1em;
+  --markdown-code-font-family: var(--tiny-font-family);
+
+  :is(h1, h2, h3, h4, h5, h6) {
+    font-weight: 700;
+    // Below the header, when a link goes to it
+    scroll-margin-top: calc(var(--site-header-height) + 20px);
+  }
+
+  code {
+    font-size: 1em;
+  }
+
+  pre > code {
+    font-size: var(--tiny-font-size-medium);
+  }
+}

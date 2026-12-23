@@ -1,0 +1,23 @@
+@use '@ampatspell/tiny/tokens.scss';
+
+:root {
+  --site-header-height: 48px;
+}
+
+body {
+  // As high as the page, not the window as the reset has it: the header is sticky only within it
+  height: auto;
+  min-height: 100%;
+  color: var(--tiny-color);
+  background: var(--tiny-white-color);
+  font-family: var(--tiny-font-family);
+  font-size: var(--tiny-font-size);
+  font-weight: var(--tiny-font-weight);
+  line-height: 1.3;
+}
+
+// The reset takes the focus outline off links
+:is(a, button):focus-visible {
+  outline: 1px solid var(--tiny-focus-border-color);
+  outline-offset: 1px;
+}

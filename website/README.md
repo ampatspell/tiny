@@ -1,0 +1,38 @@
+# website
+
+tiny's website, an app built with tiny: so far, the docs, and a placeholder for the landing page.
+
+`npm run dev:website` at the repository root builds the libraries, then runs it at http://localhost:5175.
+
+## Docs
+
+`/docs` has a page for each file of [backend/docs](../backend/docs) and each package's README, listed in
+[src/lib/docs/docs.ts](src/lib/docs/docs.ts), with its title and what it covers. A new file in `backend/docs` has to be
+added there.
+
+They're read from the packages installed: this repository's working copy, or the release from npm once it's deployed, so
+the site only describes what's released. To show a change while developing, load the page again.
+
+[src/lib/server/docs.ts](src/lib/server/docs.ts) parses each with tiny's markdown, gives its headings the ids GitHub does,
+and points its links to other docs to their pages. That's done by the build, for `getDoc()`, a `prerender` remote
+function. The pages themselves are rendered for each request, as tiny's root layout asks who is signed in.
+
+The build fails if a file in `backend/docs` isn't listed, or a link goes to a doc or a heading that isn't there.
+
+## The admin
+
+Nothing is edited in it, for now. Signing up is closed, but the first user still can, and becomes an admin: do that as
+soon as it's deployed.
+
+## Styles
+
+The pages have tiny's design tokens, `@ampatspell/tiny/tokens.scss`, and a layout of their own. It follows the window's
+width with CSS `@media`, not tiny's `compact`, which is `false` on the server: a phone would get the wide layout until the
+page hydrates.
+
+## Docker
+
+`docker compose up --build` here builds the website as an app on its own, as the playground's
+[README](../playground/README.md#docker) describes, and serves it on the container's port 3000. It installs tiny from npm,
+at the version in `package.json`, so it needs what that release offers. The app gets every variable in the `.env` beside
+[docker-compose.yml](docker-compose.yml). Without the bucket's (`S3_ENDPOINT`, …), it isn't backed up to S3.

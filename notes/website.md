@@ -66,12 +66,12 @@ highlighted code, and their doc. Both were tried on 15 modules. TypeDoc leaves o
   instead: it covers the window and turns zoom off.
 - The site has a layout of its own, and uses few of tiny's components, only ones that are in the API list.
 - `compact` is `false` on the server, so a page would show the wide layout on a phone until it hydrates. The site's
-  layout uses CSS `@media` instead, an exception to `CLAUDE.md`'s rule, to be written there.
+  layout uses CSS `@media` instead.
 
 ## Steps
 
 1. Done: the tokens in a file of their own.
-2. `website`, with its layout and `/docs`, deployed.
+2. Done: `website`, with its layout and `/docs`. To do: deploy it, once a release has `tokens.scss`.
 3. The landing page and getting started.
 4. `/api`, for the first list of modules.
 5. Guides for tasks (emails, resources, uploads), then search.

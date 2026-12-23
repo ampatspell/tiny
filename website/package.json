@@ -1,0 +1,41 @@
+{
+  "name": "website",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#lib/*": "./src/lib/*",
+    "#tiny/*": "./src/tiny/*"
+  },
+  "scripts": {
+    "tiny": "tiny",
+    "dev": "vite dev --port 5175",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "format": "prettier --write . --ignore-path ../.gitignore --ignore-path ../.prettierignore",
+    "lint": "eslint .",
+    "flc": "npm run format && npm run check && npm run lint",
+    "cloc": "cloc --vcs=git --not-match-f='package-lock\\.json' ."
+  },
+  "dependencies": {
+    "@ampatspell/tiny": "^0.51.0",
+    "valibot": "^1.6.0"
+  },
+  "devDependencies": {
+    "@ampatspell/tiny-cli": "^0.51.0",
+    "@ampatspell/tiny-images": "^0.51.0",
+    "@ampatspell/tiny-resend": "^0.51.0",
+    "@ampatspell/tiny-sentry": "^0.51.0",
+    "@ampatspell/tiny-server": "^0.51.0",
+    "@ampatspell/tiny-vite": "^0.51.0",
+    "@sveltejs/adapter-node": "^6.0.6",
+    "@sveltejs/kit": "^3.5.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "sass-embedded": "^1.109.0",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.1"
+  }
+}

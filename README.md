@@ -84,6 +84,7 @@ cross-site.
 | [sentry/](sentry/README.md)         | `@ampatspell/tiny-sentry` | Reports the app's errors to Sentry or rustrak: an `onError` for each side     |
 | [images/](images/README.md)         | `@ampatspell/tiny-images` | A swipeable carousel and a grid for an app's images                           |
 | [playground/](playground/README.md) | `playground`              | A sample app with the backend embedded, for working on tiny                   |
+| [website/](website/README.md)       | `website`                 | tiny's website, with the docs, itself an app built with tiny                  |
 
 How they depend on each other:
 
@@ -114,6 +115,7 @@ Run from the repository root:
 | ---------------------------- | --------------------------------------------------------------------------- |
 | `npm run dev`                | Build the libraries, then watch them all and run the playground (port 5173) |
 | `npm run dev:backend`        | Run the backend on its own, without an app around it (port 5174)            |
+| `npm run dev:website`        | Build the libraries, then run the website (port 5175)                       |
 | `npm run build`              | Build everything                                                            |
 | `npm run check`              | Build the libraries, then type-check every package                          |
 | `npm run format`             | Format with Prettier (`format:check` only checks)                           |
@@ -124,13 +126,13 @@ Run from the repository root:
 ## Releases
 
 Releases use [Changesets](https://github.com/changesets/changesets). All the packages (`@ampatspell/tiny` and
-`@ampatspell/tiny-*`) always share one version; the playground is never published.
+`@ampatspell/tiny-*`) always share one version; the playground and the website are never published.
 
 1. With a change, run `npm run changeset`, pick patch, minor or major and write a line for the changelog. Commit the
    file it adds to `.changeset/` along with the change.
 2. To release, run `npm run version` with everything committed. It bumps the versions, updates the internal dependency
    ranges and the lockfile, writes each package's `CHANGELOG.md`, and commits that as `Version packages <version>`. It
-   moves the playground's ranges too, but not its version: `privatePackages` doesn't version it.
+   moves the playground's and the website's ranges too, but not their versions: `privatePackages` doesn't version them.
 3. Run `npm run release`. It builds the libraries, publishes them to npm, and pushes the branch along with the new
    tags. If it fails halfway, run it again: what's already published is skipped.
 

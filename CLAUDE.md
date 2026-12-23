@@ -30,7 +30,7 @@
   `hello.svelte` renders the guard inside `{#if current}` for that. What renders inside such a gate needs no `undefined`
   checks of its own.
 - A query's refresh in a remote function isn't waited for: `void getPosts().refresh()`, not `await` or a bare call.
-  ESLint checks it only in `cli/templates` and `playground`.
+  ESLint checks it only in `cli/templates`, `playground` and `website`.
 - Braces around every `if`, `else` and loop body, even a single statement (ESLint `curly: all`).
 - Reactive state lives in classes with `$state` fields, in `*.svelte.ts` files (`busy.svelte.ts`,
   `auth/guard/model.svelte.ts`). A context is made with Svelte's `createContext`, not `setContext`/`getContext` with a
@@ -38,7 +38,8 @@
 - Component styles are `<style lang="scss">`, and only what's specific to the component: a reset of an element, such as a
   button's border or padding, goes in `backend/src/lib/tiny.scss`. Validation uses valibot, not zod.
 - Breakpoints live in `backend/src/lib/media-queries.ts` as Svelte `MediaQuery`s. A component follows one with
-  `class:compact={compact.current}`, never an `@media` query of its own (CSS `@media` can't read a variable).
+  `class:compact={compact.current}`, never an `@media` query of its own (CSS `@media` can't read a variable). Except
+  in `website`, whose pages render on the server, where `compact` is always `false`: its layout uses `@media`.
 - File and folder names are kebab-case, components included (`sign-in.svelte`).
 - Exported functions, types and their fields carry a `/** … */` doc saying what they are or do, in a plain sentence.
 - There are no tests: a change is checked with `npm run flc` and, when it shows in the UI, by running it.
@@ -58,7 +59,10 @@
   them first. A running `npm run dev` rebuilds `server` but keeps the code it started with: restart it to see a change
   there.
 - To see a change running: `npm run dev` serves the playground at http://localhost:5173 and its admin at `/_admin`;
-  `npm run dev:backend` runs the backend alone at :5174. The first user to sign up becomes an admin.
+  `npm run dev:backend` runs the backend alone at :5174, `npm run dev:website` the website at :5175. The first user to
+  sign up becomes an admin.
+- `npm install` deletes the `$app` that SvelteKit generates in each package's `node_modules`: run `npm run build:libs`
+  after it, or an app's build fails with "Tsconfig not found $app/tsconfig".
 - Database types are generated, never edited by hand: the server's (`server/src/database/schema.ts`) with
   `npm run types -w @ampatspell/tiny-server`, an app's (`src/tiny/database.ts`) with `tiny types`, which migrates
   first. In the playground: `npm run tiny -w playground -- generate migration <description>`, then `-- migrate` or `-- types`.
@@ -81,6 +85,8 @@
 - `@ampatspell/tiny`'s reference is its README and `backend/docs`, a file for each topic, listed in the README's table.
   A change to a topic goes in its file. The docs ship with the package and npm doesn't render them, so they link to
   each other relatively (`fields.md#arrays`, `../README.md#types`); the rest of the repo is still linked to on GitHub.
+- A new file in `backend/docs` is also listed in `website/src/lib/docs/docs.ts`, or the website's build fails, as it does
+  for a link between docs that goes nowhere.
 - `backend/agents.md` is the guide for coding agents that apps import from the installed package. Update it when a change
   alters how an app is built with tiny, and keep it short: it's read into each session.
 - When work finishes a `TODO.md` item, tick it off.
