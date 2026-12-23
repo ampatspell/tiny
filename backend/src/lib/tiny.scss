@@ -1,4 +1,5 @@
 @use './markdown/styles' as markdown;
+@use './_tokens' as design;
 
 // The backend's boundary. Everything here is scoped to `.tiny-backend`, so none of it reaches the host
 // app's pages, and the host's styles reach the backend as little as plain CSS allows:
@@ -9,22 +10,7 @@
 .tiny-backend {
   all: initial;
 
-  --tiny-font-family: 'Ubuntu Mono', monospace;
-  --tiny-font-size: 15px;
-  --tiny-font-size-medium: 14px;
-  --tiny-font-size-small: 13px;
-  --tiny-font-weight: 400;
-  --tiny-color: rgb(0 0 0 / 0.8);
-  --tiny-faded-color-1: rgb(0 0 0 / 0.5);
-  --tiny-white-color: #fff;
-  --tiny-border-color-1: rgb(0 0 0 / 0.1);
-  --tiny-border-color-2: rgb(0 0 0 / 0.06);
-  --tiny-focus-border-color: rgb(0 0 0 / 0.5);
-  --tiny-selected-background-color-1: rgb(0 0 0 / 0.04);
-  --tiny-selected-background-color-2: rgb(0 0 0 / 0.08);
-  --tiny-accent-color-1: #ffd2d0;
-  --tiny-accent-color-2: #ff6660;
-  --tiny-critical-color: #d92d20;
+  @include design.tokens;
   --tiny-z-index: 1000000;
 
   position: fixed;

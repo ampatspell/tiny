@@ -23,7 +23,8 @@ topic, which ships with the package, in `node_modules/@ampatspell/tiny/docs`:
 | [events.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/events.md)       | Events the server pushes to browsers, and between a browser's tabs                        |
 | [running.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/running.md)     | Where the data is, request logging, the health check, shutting down                       |
 
-This README has what an app defines in `src/tiny`, its types, Tailwind, and the package's exports.
+This README has what an app defines in `src/tiny`, its types, Tailwind, tiny's design on an app's pages, and the
+package's exports.
 
 It is also a SvelteKit app of its own, to work on the admin without an app around it: see
 [Development](#development). Apps embed it with the Vite plugin,
@@ -90,6 +91,26 @@ import '#lib/markdown.scss';
 
 The admin looks the same with Tailwind in the app, as its own reset keeps it out. So Tailwind's classes don't work in the
 admin, an app's own components there included: style those with `<style>`.
+
+## Tiny's design on an app's pages
+
+An app's pages can look as the admin does, or use its components, such as `button/button.svelte`, which take their colors
+and sizes from the admin's design tokens (`--tiny-color`, `--tiny-border-color-1`, `--tiny-font-size-small`, …). Those are
+the admin's own, unless the app's styles have them too:
+
+```scss
+// src/lib/global.scss
+@use '@ampatspell/tiny/tokens.scss';
+
+body {
+  color: var(--tiny-color);
+  font-family: var(--tiny-font-family);
+  font-size: var(--tiny-font-size);
+}
+```
+
+It sets them on `:root`, and nothing else. An app can change them after it, for its pages: the admin keeps its own. They
+are all in [\_tokens.scss](https://github.com/ampatspell/tiny/blob/main/backend/src/lib/_tokens.scss).
 
 ## Exports
 

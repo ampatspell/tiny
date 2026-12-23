@@ -19,9 +19,10 @@ name, in `defineMarkdown()`'s `highlight`, and the admin's code is in the one na
 
 ## How the backend is colored now
 
-- `backend/src/lib/tiny.scss` defines the tokens on `.tiny-backend`, light only: `--tiny-color`,
-  `--tiny-faded-color-1`, `--tiny-white-color`, `--tiny-border-color-1` and `-2`, `--tiny-focus-border-color`,
-  `--tiny-selected-background-color-1` and `-2`, `--tiny-accent-color-1` and `-2`, `--tiny-critical-color`.
+- `backend/src/lib/_tokens.scss` has the tokens, light only, which `tiny.scss` sets on `.tiny-backend`, and
+  `tokens.scss` on `:root`, for an app's pages: `--tiny-color`, `--tiny-faded-color-1`, `--tiny-white-color`,
+  `--tiny-border-color-1` and `-2`, `--tiny-focus-border-color`, `--tiny-selected-background-color-1` and `-2`,
+  `--tiny-accent-color-1` and `-2`, `--tiny-critical-color`.
 - Floating elements (dropdowns, tooltips, confirmations) render inside `.tiny-backend`, in `tiny.svelte`, so the tokens
   reach them.
 - Markdown's own variables are in `markdown/_styles.scss`: `--markdown-faded-color`, `--markdown-border-color`,
@@ -51,7 +52,7 @@ Worth doing on its own, and nothing looks different after it:
   `--tiny-tooltip-background-color`, `--tiny-tooltip-color`, `--tiny-overlay-color`, `--tiny-shadow` (the three-layer
   one, a single token used three times).
 - The `#eee` borders become `--tiny-border-color-1`.
-- Each new token's value in `tiny.scss` is the color the component has now.
+- Each new token's value in `_tokens.scss` is the color the component has now.
 
 ### Step two: themes fill the tokens
 
@@ -150,7 +151,7 @@ export default defineMarkdown({
 
 Step one:
 
-- `backend/src/lib/tiny.scss`: the new tokens, `--tiny-white-color` kept as an alias.
+- `backend/src/lib/_tokens.scss`: the new tokens, `--tiny-white-color` kept as an alias.
 - The components listed under "How the backend is colored now": their colors as tokens.
 - `backend/src/lib/markdown/_styles.scss`: unchanged, its variables are filled in step two.
 - `backend/docs`: the tokens, as an app can set them on `.tiny-backend` itself. Check which doc covers styling.
