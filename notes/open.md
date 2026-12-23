@@ -2,10 +2,10 @@
 
 What's still to do or decide, as of 2026-12-23. Remove each once it's done.
 
-## A website for tiny, soon
+## A website for tiny
 
-A landing page, guides, the docs and generated API docs, with tiny's design: [website.md](website.md) has the
-plan, and what's left to decide.
+A landing page, guides, the docs and generated API docs, with tiny's design. Most of it is built, on the branch
+`website`, and waits for a release: [website.md](website.md) has where it stands and what's next.
 
 ## Highlighted code, later
 
