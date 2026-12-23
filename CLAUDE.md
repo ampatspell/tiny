@@ -58,6 +58,9 @@
   `npm run build:libs` (or keep `npm run dev` running) before `backend` or `playground` sees it. `npm run check` builds
   them first. A running `npm run dev` rebuilds `server` but keeps the code it started with: restart it to see a change
   there.
+- `website` and `playground` don't import from `$app/types`: SvelteKit's types take the last `$app/types` loaded, and an
+  import loads the app's before the backend's, so `resolve()` then knows only the backend's routes. For
+  `ResolvedPathname`, use `ReturnType<typeof resolve>`.
 - To see a change running: `npm run dev` serves the playground at http://localhost:5173 and its admin at `/_admin`;
   `npm run dev:backend` runs the backend alone at :5174, `npm run dev:website` the website at :5175. The first user to
   sign up becomes an admin.

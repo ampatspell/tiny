@@ -1,6 +1,6 @@
 # website
 
-tiny's website, an app built with tiny: a landing page, and the docs.
+tiny's website, an app built with tiny: a landing page, the docs and the API docs.
 
 `npm run dev:website` at the repository root builds the libraries, then runs it at http://localhost:5175.
 
@@ -24,6 +24,18 @@ and points its links to other docs to their pages. That's done by the build, for
 function. The pages themselves are rendered for each request, as tiny's root layout asks who is signed in.
 
 The build fails if a file in `backend/docs` isn't listed, or a link goes to a doc or a heading that isn't there.
+
+## API docs
+
+`/api` has a page for each module listed in [src/lib/api/modules.ts](src/lib/api/modules.ts): those the docs, the
+generators' templates and the playground import, but for icons and styles. Its title is what follows `@ampatspell/tiny/`,
+and its description is in the list. The rest is read from the package installed, as the docs are:
+[src/lib/server/declarations.ts](src/lib/server/declarations.ts) finds what the module's `.d.ts` exports, with
+TypeScript's API, and formats each declaration with Prettier, its members' comments in it. A component's is its props'
+type. An export's own `/** … */` goes below it, so that is where to change what a page says.
+
+[src/lib/server/api.ts](src/lib/server/api.ts) writes that as markdown, which then goes the docs' way. The build does it
+all, for `getModule()`, and fails if a module isn't there. TypeScript and Prettier aren't in the server it makes.
 
 ## The admin
 

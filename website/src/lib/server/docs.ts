@@ -1,74 +1,21 @@
 // Throws if imported on the client
 import '$app/server';
 import { readdir, readFile } from 'node:fs/promises';
-import { findPackageJSON } from 'node:module';
 import path from 'node:path';
-import type { MarkdownTree } from '@ampatspell/tiny/markdown/parse';
 import { docs, type Doc } from '#lib/docs/docs.js';
 import { REPOSITORY } from '#lib/site/repository.js';
 import { parseMarkdown } from './markdown.js';
-
-type Node = MarkdownTree | MarkdownTree['children'][number];
-type Element = Extract<Node, { type: 'element' }>;
-
-/** A heading of a doc. */
-export type DocHeading = {
-  /** What a link to it ends with, after `#`: the same as on GitHub. */
-  id: string;
-  /** Its text. */
-  text: string;
-  /** 1 to 6, as in `h2`. */
-  level: number;
-};
+import { packageFolder } from './packages.js';
+import { addIds, elementsOf, type Element } from './tree.js';
 
 // Where the docs' links to the repository's files go, and what their relative ones are relative to
 const FILES = `${REPOSITORY}/blob/main/`;
-
-/** The folder of the package installed as `name`: in this repository, its working copy. */
-const packageFolder = (name: string) => {
-  const file = findPackageJSON(name, path.resolve('package.json'));
-  if (!file) {
-    throw new Error(`${name} isn't installed`);
-  }
-  return path.dirname(file);
-};
 
 /** Where a file of a package in the repository, such as `backend/docs/fields.md`, is installed. */
 const installedPath = (source: string) => {
   const [folder, ...rest] = source.split('/');
   const name = folder === 'backend' ? '@ampatspell/tiny' : `@ampatspell/tiny-${folder}`;
   return path.join(packageFolder(name), ...rest);
-};
-
-const elementsOf = (node: Node): Element[] => {
-  const children = 'children' in node ? node.children.flatMap(elementsOf) : [];
-  return node.type === 'element' ? [node, ...children] : children;
-};
-
-const textOf = (node: Node): string => {
-  if ('children' in node) {
-    return node.children.map(textOf).join('');
-  }
-  return node.type === 'text' ? node.value : '';
-};
-
-/** Gives each heading an `id`, as GitHub makes them, which the docs' links count on: `createTiny()` → `createtiny`. */
-const addIds = (elements: Element[]) => {
-  const counts = new Map<string, number>();
-  return elements
-    .filter((element) => /^h[1-6]$/.test(element.tagName))
-    .map((element): DocHeading => {
-      const text = textOf(element);
-      const base = text
-        .toLowerCase()
-        .replace(/[^\p{L}\p{N}\s_-]/gu, '')
-        .replace(/\s/g, '-');
-      const count = counts.get(base) ?? 0;
-      counts.set(base, count + 1);
-      const id = count ? `${base}-${count}` : base;
-      element.properties.id = id;
-      return { id, text, level: Number(element.tagName.slice(1)) };
-    });
 };
 
 /** Points the links to docs to their pages here, and the others to GitHub's files. Gives those that have to work. */

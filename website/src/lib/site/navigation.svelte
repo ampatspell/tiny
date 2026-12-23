@@ -1,22 +1,27 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
+  import { onMount } from 'svelte';
   import { page } from '$app/state';
-  import { groups } from './docs';
+  import type { PageGroup } from './links';
+
+  let { label, groups }: { label: string; groups: PageGroup[] } = $props();
+
+  let element = $state<HTMLElement>();
+
+  onMount(() => {
+    // A page far down the list, opened by its URL
+    element?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
+  });
 </script>
 
-<nav class="navigation" aria-label="Docs">
+<nav class="navigation" aria-label={label} bind:this={element}>
   {#each groups as group (group.title)}
     <div class="group">
       <div class="title">{group.title}</div>
-      {#each group.docs as doc (doc.name)}
-        {@const isCurrent = page.params.name === doc.name}
-        <a
-          class="item"
-          class:current={isCurrent}
-          href={resolve('/(site)/docs/[name=doc]', { name: doc.name })}
-          aria-current={isCurrent ? 'page' : undefined}
-        >
-          {doc.title}
+      {#each group.links as { name, title, href } (name)}
+        {@const isCurrent = page.params.name === name}
+        <a class="item" class:current={isCurrent} {href} aria-current={isCurrent ? 'page' : undefined}>
+          <!-- A module's long name breaks after a slash -->
+          {#each title.split(/(?<=\/)/) as part, index (index)}{part}<wbr />{/each}
         </a>
       {/each}
     </div>
@@ -40,6 +45,7 @@
       > .item {
         padding: 5px 20px;
         text-decoration: none;
+        overflow-wrap: anywhere;
         transition: 0.15s ease-in-out background-color;
         &:hover {
           background: var(--tiny-selected-background-color-1);

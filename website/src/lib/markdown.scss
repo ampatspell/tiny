@@ -9,6 +9,11 @@
     font-weight: 700;
     // Below the header, when a link goes to it
     scroll-margin-top: calc(var(--site-header-height) + 20px);
+
+    code {
+      padding: 0;
+      background: none;
+    }
   }
 
   code {

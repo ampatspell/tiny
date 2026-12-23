@@ -4,7 +4,8 @@
   import { version } from '@ampatspell/tiny/package.json';
   import { REPOSITORY } from './repository';
 
-  let isDocs = $derived(page.url.pathname.startsWith('/docs'));
+  let isDocs = $derived(page.route.id?.startsWith('/(site)/docs'));
+  let isApi = $derived(page.route.id?.startsWith('/(site)/api'));
 </script>
 
 <header class="header">
@@ -12,6 +13,7 @@
   <span class="version">{version}</span>
   <nav class="links" aria-label="Site">
     <a class:current={isDocs} href={resolve('/(site)/docs')}>Docs</a>
+    <a class:current={isApi} href={resolve('/(site)/api')}>API</a>
     <a href={REPOSITORY} rel="external">GitHub</a>
   </nav>
 </header>

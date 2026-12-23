@@ -55,9 +55,13 @@ A script of the site's, with TypeScript's API, not TypeDoc: for each module, its
 highlighted code, and their doc. Both were tried on 15 modules. TypeDoc leaves out components' props, as
 `svelte-package` doesn't export their type, and its types are a tree that would need a renderer of its own.
 
-- `backend` has 256 exports. The docs, templates and playground import about 60: the list to start from, and for making
-  the public API smaller, which is to be done later.
-- Of those 15 modules' 119 exports, 94 have a doc. None of the 8 props of their components do.
+- `backend` has 256 modules, and `/api` covers 47 of them, and 5 of the other packages': what the docs, templates and
+  playground import. It's the list to start from for making the public API smaller, which is to be done later.
+- Of the 317 exports of all of them, about 175 have a doc. Those that don't are mostly in `utils`, `button`,
+  `files.svelte` and `database`'s types, and the 15 components and their props, but for a `//` comment here and there,
+  which isn't in the `.d.ts`.
+- Types made with `ReturnType` of a function that isn't exported, such as `LocalFile`, say nothing of what's in them.
+- Links from a type's name to its page, in the declarations, would help.
 
 ## Design
 
@@ -73,7 +77,7 @@ highlighted code, and their doc. Both were tried on 15 modules. TypeDoc leaves o
 2. Done: `website`, with its layout and `/docs`. To do: deploy it, once a release has `tokens.scss`.
 3. Done: the landing page and getting started. Guides are among the docs, at `/docs/getting-started`, not `/guides`: one
    navigation, and one route.
-4. `/api`, for the first list of modules.
+4. Done: `/api`, for the first list of modules. To do: docs for what has none.
 5. Guides for tasks (emails, resources, uploads), then search.
 
 ## To decide

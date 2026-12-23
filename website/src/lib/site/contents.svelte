@@ -1,8 +1,8 @@
 <script lang="ts">
-  import type { DocHeading } from '#lib/server/docs.js';
+  import type { Heading } from '#lib/server/tree.js';
 
-  // A doc's table of contents: its sections, and theirs
-  let { headings }: { headings: DocHeading[] } = $props();
+  // A page's table of contents: its sections, and theirs
+  let { headings }: { headings: Heading[] } = $props();
 
   let sections = $derived(headings.filter(({ level }) => level === 2 || level === 3));
 </script>
