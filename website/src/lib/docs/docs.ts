@@ -21,6 +21,17 @@ export type DocsGroup = {
 /** The docs, in the order they're shown. The build fails if one of `backend/docs` isn't here. */
 export const groups: DocsGroup[] = [
   {
+    title: 'Guides',
+    docs: [
+      {
+        name: 'getting-started',
+        title: 'Getting started',
+        description: 'A new app with tiny in it, then posts of your own, in the admin and on the site',
+        source: 'backend/docs/guides/getting-started.md',
+      },
+    ],
+  },
+  {
     title: 'Building an app',
     docs: [
       {

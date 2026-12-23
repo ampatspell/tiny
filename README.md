@@ -40,7 +40,10 @@ files from the CLI's templates, `src/routes/+page.svelte` among them (replacing 
 `src/tiny/dashboard.svelte`, which shows the message on the admin's dashboard; adds its
 migration, registers it in `src/tiny/resources.ts`, then migrates and writes the types.
 
-From there, add more with `npx tiny generate` (galleries, users, a list or single resource of your own, …), or write
+[Getting started](backend/docs/guides/getting-started.md) goes on from here, with a list of posts, from its table to the
+site's page.
+
+Add more with `npx tiny generate` (galleries, users, a list or single resource of your own, …), or write
 your own resources (see [resources](backend/docs/resources.md)), and add tables with `npx tiny generate migration` (see
 [cli](cli/README.md)).
 

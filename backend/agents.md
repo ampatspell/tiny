@@ -21,6 +21,8 @@ What the app adds to tiny is in `src/tiny`. The admin is at `/_admin`.
 
 ## Adding what the admin edits
 
+`node_modules/@ampatspell/tiny/docs/guides/getting-started.md` does all of this for a list of posts, code included.
+
 1. Start with a generator: `npx tiny generate list <name>` for many rows, `single <name>` for one, or a ready-made one
    (`npx tiny generate --help`). It adds the table's migration, the resource in `src/tiny/resources/<name>` and its
    entry in `src/tiny/resources.ts`, then migrates.
