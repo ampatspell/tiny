@@ -23,8 +23,8 @@ const define = (name: string, description: string): Module => {
 };
 
 /**
- * The modules the API docs cover, in the order they're shown: those the docs, the generators' templates and the
- * playground import, but for icons and styles. The build fails if one isn't there.
+ * The modules the API docs cover, in the order they're shown: all that the packages an app imports export, but for icons
+ * and styles. The build fails if one of `@ampatspell/tiny`'s isn't here, or one that's here isn't there.
  */
 export const groups: ModulesGroup[] = [
   {
@@ -57,7 +57,8 @@ export const groups: ModulesGroup[] = [
         'tiny/server',
         "SvelteKit's hooks, and what remote functions use: the database, files, users, events and emails",
       ),
-      define('tiny/database', 'Opening and migrating the database, for scripts and migrations'),
+      define('tiny/database', "The types of the server's own tables, which the app's extend"),
+      define('tiny/env', 'Whether the backend is embedded in an app, or runs on its own'),
       define('tiny/errors', "The codes of the errors tiny's remote functions fail with"),
       define('tiny/client', "The backend's hook for errors in the browser"),
     ],
@@ -86,11 +87,14 @@ export const groups: ModulesGroup[] = [
       define('tiny/form/form.svelte', "The form an editor's page is in"),
       define('tiny/form/content/content.svelte', "A form's content, its fields one below another"),
       define('tiny/form/content/fields.svelte', 'A field with its label, or a few in a row'),
+      define('tiny/form/content/rejection.svelte', 'Why saving a part of a form was rejected'),
       define('tiny/list/item/label.svelte', 'A row of a list in the sidebar: a label, and a description under it'),
       define('tiny/files-grid/files-grid.svelte', 'The grid of files that a gallery is edited in'),
       define('tiny/grid/file.svelte', 'A file in a grid'),
       define('tiny/page/page.svelte', 'A page with a header, its title and buttons'),
       define('tiny/button/button.svelte', 'A button, or a link that looks as one'),
+      define('tiny/placeholder.svelte', 'An icon and a label, for a page with nothing to show'),
+      define('tiny/center.svelte', "Centers what's in it"),
     ],
   },
   {
@@ -99,9 +103,8 @@ export const groups: ModulesGroup[] = [
       define('tiny/markdown/markdown.svelte', 'Renders markdown'),
       define('tiny/markdown/tree.svelte', "Renders markdown that's already parsed"),
       define('tiny/markdown/parse', 'Parses markdown into the tree that markdown/tree.svelte renders'),
+      define('tiny/markdown/format', 'Formats markdown with Prettier'),
       define('tiny/fonts.svelte', "Loads a page's fonts from Google Fonts"),
-      define('tiny/center.svelte', "Centers what's in it"),
-      define('tiny/placeholder.svelte', 'An icon and a label, for a page with nothing to show'),
       define('tiny/auth/utils.svelte', 'Who is signed in, and signing in, up and out'),
       define('tiny/auth/roles', 'All the roles a user can have'),
       define('tiny/events/events.svelte', "Listening to the events the server pushes, and the browser's other tabs"),
@@ -111,15 +114,15 @@ export const groups: ModulesGroup[] = [
     title: 'Utilities',
     modules: [
       define('tiny/utils/action.svelte', "Actions, what buttons do: whether they're disabled, hidden or busy"),
-      define('tiny/utils/options.svelte', 'Objects and classes whose options stay reactive'),
-      define('tiny/utils/array', 'Sorting, adding to and removing from arrays'),
-      define('tiny/utils/object', "Picking and leaving out an object's keys"),
-      define('tiny/utils/string', 'Slugs, sentence case and plurals'),
-      define('tiny/utils/style', 'Values for inline styles'),
-      define('tiny/utils/dom', 'Focus, inputs and scrolling'),
+      define('tiny/utils/options.svelte', 'Options that stay reactive'),
+      define('tiny/utils/array', "Sorting, and leaving out what isn't set"),
+      define('tiny/utils/object', 'Whether an object has any keys'),
+      define('tiny/utils/string', 'Slugs and sentence case'),
+      define('tiny/utils/style', 'Images in inline styles'),
+      define('tiny/utils/dom', 'Scrolling to the top'),
       define('tiny/utils/time', "A clock that ticks while it's read"),
       define('tiny/utils/aspect-ratio', 'The aspect ratios images are shown in'),
-      define('tiny/utils/utils', 'run, the types of images, and types other modules use'),
+      define('tiny/utils/utils', 'A const with a condition, and the types of images'),
     ],
   },
   {

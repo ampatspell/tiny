@@ -115,10 +115,15 @@ are all in [\_tokens.scss](https://github.com/ampatspell/tiny/blob/main/backend/
 
 ## Exports
 
-Every file in `src/lib` is exported, by its path: `src/lib/card.svelte` is `@ampatspell/tiny/card.svelte`,
-`src/lib/utils/array.ts` is `@ampatspell/tiny/utils/array`.
+The modules listed in [scripts/public.ts](https://github.com/ampatspell/tiny/blob/main/backend/scripts/public.ts) are
+exported, each by its path in `src/lib`: `src/lib/form/form.svelte` is `@ampatspell/tiny/form/form.svelte`,
+`src/lib/utils/array.ts` is `@ampatspell/tiny/utils/array`. They're what the docs and the generators use, and what an
+app's own pages in the admin are made with, such as `page/page.svelte` and `button/button.svelte`; all of `icons` is too.
+The rest of `src/lib` is tiny's own, and can't be imported.
+
 [scripts/exports.ts](https://github.com/ampatspell/tiny/blob/main/backend/scripts/exports.ts) writes them into
-`package.json` on each build; files and folders starting with `_` are left out.
+`package.json` on each build. What a public module exports only for tiny itself is marked `@internal`: it may change
+without notice.
 
 Each `.d.ts` in `dist` has a declaration map pointing to its file in `src/lib`, which the package ships, so an editor's
 go-to-definition on an import from `@ampatspell/tiny` opens the source instead.
@@ -138,5 +143,4 @@ npm run check
 
 `build` empties `dist` first; `build:dev` and `watch` write over it instead. An editor's Svelte language server that
 looks up `@ampatspell/tiny` while `dist` is empty doesn't look again, and shows "Cannot find module" until it restarts.
-A new file in `src/lib` is a new export, which it doesn't see either: restart it then (Svelte: Restart Language
-Server).
+A new export it doesn't see either: restart it then (Svelte: Restart Language Server).

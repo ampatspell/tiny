@@ -3,6 +3,7 @@ import { recordToString } from './object';
 let _guid = 0;
 const _cache = new WeakMap<object, number>();
 
+/** @internal */
 export const guidFor = (object: object) => {
   let guid = _cache.get(object);
   if (!guid) {
@@ -15,6 +16,7 @@ export const guidFor = (object: object) => {
 // Global, so that a getter from one copy of this module is recognized by another (src and dist both loaded)
 const getterTag = Symbol.for('tiny:options-getter');
 
+/** An option that is read each time it's used, as `getter()` makes it. */
 export class OptionsGetter<T> {
   readonly [getterTag] = true;
   private _value: () => T;
@@ -28,14 +30,17 @@ export class OptionsGetter<T> {
   }
 }
 
+/** An option that follows what `fn` reads, such as `$state`, instead of the value it had at first. */
 export const getter = <T>(fn: () => T) => {
   return new OptionsGetter<T>(fn);
 };
 
+/** @internal */
 export const isGetter = (obj: unknown): obj is OptionsGetter<unknown> => {
   return typeof obj === 'object' && obj !== null && getterTag in obj;
 };
 
+/** Options as they're given: each a value, or a `getter()`. */
 export type OptionsInput<T> = {
   [K in keyof T]: T[K] | OptionsGetter<T[K]>;
 };
@@ -44,16 +49,19 @@ export type OptionsInput<T> = {
 const optionsTag = Symbol.for('tiny:options');
 const serializedTag = Symbol.for('tiny:options-serialized');
 
+/** @internal */
 export const isOptions = (obj: unknown) => {
   return typeof obj === 'object' && obj !== null && optionsTag in obj;
 };
 
+/** @internal */
 export const serialize = (obj: unknown) => {
   if (isOptions(obj)) {
     return (obj as unknown as { [serializedTag]: Record<string, unknown> })[serializedTag];
   }
 };
 
+/** @internal */
 export const options = <T extends object>(
   args: OptionsInput<T>,
   meta?: { name: string; serialized?: (keyof T)[] },
@@ -103,6 +111,7 @@ export const options = <T extends object>(
   return obj;
 };
 
+/** @internal */
 export class Model<O extends object = object> {
   protected readonly opts: O;
 

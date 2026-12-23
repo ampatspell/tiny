@@ -10,8 +10,11 @@
     isSelected,
     isDeleted,
   }: {
+    /** The file, shown as its image, or an icon if it isn't one. */
     file: UniversalFile | undefined;
+    /** Whether it's selected. */
     isSelected: boolean;
+    /** Whether it's deleted once saved: it shows faded. */
     isDeleted?: boolean;
   } = $props();
 

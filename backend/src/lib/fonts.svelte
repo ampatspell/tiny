@@ -12,7 +12,12 @@
 </script>
 
 <script lang="ts">
-  let { fonts }: { fonts: Fonts } = $props();
+  let {
+    fonts,
+  }: {
+    /** The fonts to load. */
+    fonts: Fonts;
+  } = $props();
 
   // Google's css2 API wants lowercase (registered) axis tags first, each group alphabetical.
   const compareTags = (a: string, b: string) => {

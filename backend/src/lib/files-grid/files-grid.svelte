@@ -18,10 +18,15 @@
     item,
     selected,
   }: {
+    /** The files, from the editor's array field. */
     layout: FilesGridLayout<T, R>;
+    /** The aspect ratio of the grid's cells. @default '3x2' */
     aspectRatio?: AspectRatio;
+    /** The form's other fields, shown beside the files. */
     general?: Snippet;
+    /** Renders a file in the grid, such as with `@ampatspell/tiny/grid/file.svelte`. */
     item: Snippet<[{ item: ArrayFieldItem<T, R>; isSelected: boolean }]>;
+    /** The fields of a file, shown when it's the one selected. */
     selected?: Snippet<[{ item: ArrayFieldItem<T, R> }]>;
   } = $props();
 

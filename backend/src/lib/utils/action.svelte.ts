@@ -1,25 +1,33 @@
 import { getter, Model } from './options.svelte.js';
 
+/** What an `Action` is made from. Each can be a `getter()`, to follow what it reads. */
 export type ActionOptions<T> = {
+  /** Whether its button is shown, but can't be pressed. */
   isDisabled?: boolean;
+  /** Whether its button isn't shown. */
   isHidden?: boolean;
+  /** What its button does: a function, or for a link, the path it goes to. */
   action: T;
 };
 
+/** What a button does, and whether it's disabled or hidden. */
 export class Action<T> extends Model<ActionOptions<T>> {
   readonly isDisabled = $derived(this.opts.isDisabled ?? false);
   readonly isHidden = $derived(this.opts.isHidden ?? false);
   readonly action = $derived(this.opts.action);
 }
 
+/** An action that is never disabled or hidden, such as a link to a page: `asAction(resolve('/daily'))`. */
 export const asAction = <T>(action: T) => {
   return new Action<T>({ action });
 };
+/** An action, with whether it's disabled or hidden: `useAction({ isDisabled: getter(() => …), action })`. */
 export const useAction = <T>(...args: ConstructorParameters<typeof Action<T>>) => {
   return new Action<T>(...args);
 };
 
 type Blank = 'hides' | 'disables';
+/** @internal */
 export const fromOptional = <T>(
   parent: Action<T | undefined> | undefined,
   parentBlank?: Blank,
@@ -50,6 +58,7 @@ export const fromOptional = <T>(
   });
 };
 
+/** @internal */
 export const asEnabled = <T>(action?: Action<T>) => {
   if (action && !action.isDisabled && !action.isHidden) {
     return action;

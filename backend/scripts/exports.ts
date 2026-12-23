@@ -1,4 +1,4 @@
-// Generates package.json "exports" from src/lib, matching svelte-package output in dist.
+// Generates package.json "exports" from the modules public.ts lists, matching svelte-package output in dist.
 //
 //   index.ts            -> "."               dist/index.js
 //   foo.ts              -> "./foo"           dist/foo.js
@@ -7,13 +7,14 @@
 //   dir/index.ts        -> "./dir"           dist/dir/index.js
 //   foo.scss            -> "./foo.scss"      dist/foo.scss
 //
-// Skipped: *.d.ts, *.test.ts, *.spec.ts, and files or folders starting with "_".
+// Fails if one that's listed has no file in src/lib.
 // Added: "./vite/client" -> vite-client.d.ts, the Vite plugin's ambient types.
 //
 // Usage: node scripts/exports.ts [--check | --watch]
 
 import { readdirSync, readFileSync, watch, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { folders, modules } from './public.ts';
 
 type Entry = { [condition: string]: string };
 
@@ -27,7 +28,6 @@ const generate = () => {
   const files = readdirSync(lib, { recursive: true, withFileTypes: true })
     .filter((d) => d.isFile())
     .map((d) => relative(lib, join(d.parentPath, d.name)).split(sep).join('/'))
-    .filter((p) => !p.split('/').some((part) => part.startsWith('_')))
     .filter((p) => !/\.(d|test|spec)\.ts$/.test(p))
     .filter((p) => p.endsWith('.ts') || p.endsWith('.svelte') || p.endsWith('.scss'));
 
@@ -67,7 +67,17 @@ const generate = () => {
     entries.set(key, entry);
   }
 
-  const sorted = [...entries.keys()].sort((a, b) => (a === '.' ? -1 : b === '.' ? 1 : a.localeCompare(b)));
+  const missing = modules.filter((key) => !entries.has(key));
+  if (missing.length) {
+    throw new Error(`Listed in scripts/public.ts, but not in src/lib: ${missing.join(', ')}`);
+  }
+
+  const isPublic = (key: string) => {
+    return modules.includes(key) || folders.some((folder) => key.startsWith(folder));
+  };
+  const sorted = [...entries.keys()]
+    .filter(isPublic)
+    .sort((a, b) => (a === '.' ? -1 : b === '.' ? 1 : a.localeCompare(b)));
 
   const exports: Record<string, Entry | string> = {};
   for (const key of sorted) {

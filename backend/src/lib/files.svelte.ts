@@ -9,8 +9,6 @@ import { preview } from 'virtual:tiny/thumbnails';
 import { resolve } from '$app/paths';
 import type { FileVariant, StoredFile } from '@ampatspell/tiny-server';
 
-export { hashCodeTag, noCloneTag };
-
 const createRemoteVariant = (
   _opts: OptionsInput<{
     data: FileVariant;
@@ -45,6 +43,7 @@ const createIsImage = (contentType: string) => {
   return contentType.startsWith('image/');
 };
 
+/** @internal */
 export const ORIGINAL = 'original';
 
 const createRemoteFile = (data: StoredFile) => {
@@ -151,6 +150,7 @@ const asUniversalFile = (data: StoredFile | undefined) => {
   }
 };
 
+/** @internal */
 export type CreateLocalFileOptions = { file: File };
 
 const createLocalFile = ({ file }: CreateLocalFileOptions) => {
@@ -198,16 +198,21 @@ const createLocalFile = ({ file }: CreateLocalFileOptions) => {
   );
 };
 
+/** What `files.pick` asks for. */
 export type PickFilesOptions = {
+  /** Whether more than one can be picked. */
   multiple?: boolean;
+  /** The types of files that can be picked, such as `images` from `@ampatspell/tiny/utils/utils`; any if left out. */
   accept?: string[];
 };
 
+/** The files that were picked. */
 export type Picked = {
   status: 'picked';
   models: LocalFile[];
 };
 
+/** Nothing was picked. */
 export type Cancelled = {
   status: 'cancelled';
 };
@@ -240,6 +245,7 @@ const pickFiles = (opts: PickFilesOptions): Promise<Picked | Cancelled> => {
   return deferred.promise;
 };
 
+/** What `files.pick.file` asks for. */
 export type PickFileOptions = Omit<PickFilesOptions, 'multiple'>;
 
 const pickFile = async (opts: PickFileOptions) => {
@@ -250,8 +256,17 @@ const pickFile = async (opts: PickFileOptions) => {
   }
 };
 
+/**
+ * A file on the server, as `files.asRemote()` makes it from what is stored: its `url`, `name`, `size` and
+ * `contentType`, and its thumbnails, by `variant.named()`.
+ */
 export type RemoteFile = ReturnType<typeof createRemoteFile>;
+/**
+ * A file picked in the browser, and not uploaded yet: its `url`, which only this page can show, its `name`, `size` and
+ * `contentType`, and the `file` itself, for `files.upload()`.
+ */
 export type LocalFile = ReturnType<typeof createLocalFile>;
+/** A file, uploaded or not, as file fields edit it: both have a `url`, a `name` and `isImage`. */
 export type UniversalFile = LocalFile | RemoteFile;
 
 /**
@@ -282,6 +297,10 @@ const uploadFile = async (file: File): Promise<StoredFile> => {
   return (await response.json()) as StoredFile;
 };
 
+/**
+ * Files in the browser: `upload()` sends one to the server, `pick` asks for some, and `asUniversal()`, `asRemote()` and
+ * `asImages()` turn stored ones into what fields and components take.
+ */
 export const files = options(
   {
     upload: uploadFile,
@@ -301,4 +320,5 @@ export const files = options(
   { name: 'Files' },
 );
 
+/** @internal */
 export type Files = typeof files;

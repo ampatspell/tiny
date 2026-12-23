@@ -37,7 +37,11 @@ export const signOut = async () => {
   useBroadcastChannel().notifyTokenDidChange();
 };
 
-/** What an `Account` is made from. */
+/**
+ * What an `Account` is made from.
+ *
+ * @internal
+ */
 export type AccountOptions = {
   /** Who is signed in: `await getCurrentUser()`, which only a component can await. */
   current: CurrentUser;
@@ -74,7 +78,11 @@ export const useCurrentUser = () => {
   return get();
 };
 
-/** Sets the account for those inside the guard, from `getCurrentUser()`'s tracked result. */
+/**
+ * Sets the account for those inside the guard, from `getCurrentUser()`'s tracked result.
+ *
+ * @internal
+ */
 export const setCurrentUser = (opts: OptionsInput<AccountOptions>) => {
   return set(new Account(opts));
 };

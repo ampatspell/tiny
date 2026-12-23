@@ -6,9 +6,13 @@ import type { SerializedFileField } from '../fields/fields/file.svelte.ts';
 import type { NumberFieldDefinition } from '../fields/fields/number.svelte.ts';
 import { images } from '../utils/utils.ts';
 
+/** A file in the grid: a row of the editor's array field. */
 export type FilesGridEntry = Entry & {
+  /** The file's name, without its extension. */
   name: string;
+  /** Where it is in the grid, from 0. */
   position: number;
+  /** The file itself, uploaded or just picked. */
   file: UniversalFile | undefined;
 };
 
@@ -33,16 +37,25 @@ const upload = async (file: globalThis.File) => {
   return stored.id;
 };
 
+/** What a `FilesGridLayout` is made from. */
 export type FilesGridLayoutOptions<T extends FilesGridEntry, R extends FilesGridDefinitions> = {
+  /** The editor's array field that has the files; `undefined` shows no grid, such as for a new item. */
   field: ArrayField<T, R> | undefined;
 };
 
+/**
+ * A grid of files, edited as an array field: it adds, orders, selects and deletes them, and uploads the new ones on
+ * save.
+ */
 export class FilesGridLayout<
   T extends FilesGridEntry = FilesGridEntry,
   R extends FilesGridDefinitions = FilesGridDefinitions,
 > extends Model<FilesGridLayoutOptions<T, R>> {
+  /** The array field that has the files. */
   readonly field = $derived.by(() => this.opts.field);
+  /** The files, deleted ones included until saved. */
   readonly items = $derived.by(() => this.field?.items ?? []);
+  /** The files that aren't deleted. */
   readonly existing = $derived.by(() => this.field?.existing ?? []);
 
   private _selection = $state.raw<ArrayFieldItem<T, R>[]>([]);
@@ -61,18 +74,22 @@ export class FilesGridLayout<
     return undefined;
   });
 
+  /** Selects these files. */
   readonly onSelect = (selection: ArrayFieldItem<T, R>[]) => {
     this._selection = selection;
   };
 
+  /** Deletes the selected files, once saved. */
   readonly deleteSelected = () => {
     this.selection.forEach((item) => item.delete());
   };
 
+  /** Takes back deleting the selected files. */
   readonly restoreSelected = () => {
     this.selection.forEach((item) => item.restore());
   };
 
+  /** Adds picked files at the end. */
   readonly onFiles = (added: LocalFile[]) => {
     const field = this.field;
     if (!field) {
@@ -96,6 +113,7 @@ export class FilesGridLayout<
     });
   };
 
+  /** Asks for images, and adds those that are picked. */
   readonly onAdd = $derived.by(() => {
     return async () => {
       const picked = await files.pick.files({ accept: images });
@@ -105,10 +123,12 @@ export class FilesGridLayout<
     };
   });
 
+  /** Deletes all the files, once saved. */
   readonly onClear = () => {
     this.field?.clear();
   };
 
+  /** Takes back deleting files. */
   readonly onRestore = () => {
     this.field?.restore();
   };

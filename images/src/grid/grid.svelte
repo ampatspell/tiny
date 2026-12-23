@@ -8,12 +8,13 @@
     aspectRatio,
     onSelect,
   }: {
+    /** The images, in order. */
     images: CarouselImage[];
-    // Its name for screen readers
+    /** Its name for screen readers. */
     label: string;
-    // Of the images' cells, `3x2` unless given. An image of another one is shown whole, in the middle of its cell
+    /** Of the images' cells. An image of another one is shown whole, in the middle of its cell. @default '3x2' */
     aspectRatio?: AspectRatio;
-    // Called with the index of the image that's clicked
+    /** Called with the index of the image that's clicked. */
     onSelect?: (index: number) => void;
   } = $props();
 

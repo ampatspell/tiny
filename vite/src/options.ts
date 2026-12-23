@@ -1,5 +1,6 @@
 import path from 'node:path';
 
+/** What the Vite plugin takes. */
 export type TinyOptions = {
   /**
    * Embed the backend. Nothing is written into the app; all of it happens through virtual files

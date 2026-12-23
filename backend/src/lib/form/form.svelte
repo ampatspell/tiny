@@ -1,4 +1,5 @@
 <script module lang="ts">
+  /** How wide a form is: up to 320, 450 or 710 pixels, or all there is. */
   export type Size = 'small' | 'regular' | 'wide' | 'fill';
 </script>
 
@@ -11,8 +12,11 @@
     onSubmit,
     children,
   }: {
+    /** @default 'small' */
     size?: Size;
+    /** Called when it's submitted. Without it, it isn't a `<form>`: an editor's page is saved from its header. */
     onSubmit?: () => void;
+    /** Its content, in a `Content`. */
     children?: Snippet;
   } = $props();
 

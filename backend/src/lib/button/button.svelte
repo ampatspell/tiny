@@ -1,6 +1,9 @@
 <script lang="ts" module>
+  /** @internal */
   export type ButtonType = 'button' | 'submit';
+  /** How a button looks: filled, outlined, or as a link in text. */
   export type ButtonVariant = 'regular' | 'light' | 'link';
+  /** How big a button is. */
   export type ButtonSize = 'regular' | 'small';
 
   class ButtonContext {
@@ -8,26 +11,38 @@
     icon = $state(false);
   }
 
-  let [getButtonContext, setButtonContext] = createContext<ButtonContext>();
+  const [get, set] = createContext<ButtonContext>();
 
-  export { getButtonContext, setButtonContext };
+  /** @internal */
+  export const getButtonContext = get;
 
+  /** @internal */
+  export const setButtonContext = set;
+
+  /** What every button takes. */
   export type BaseButtonProps = {
+    /** Whether it can't be pressed. */
     isDisabled?: boolean;
+    /** Whether what it does is running: it can't be pressed. It's also busy while the page around it is. */
     isBusy?: boolean;
-    // Its text; with `children`, such as an icon, its name for screen readers
+    /** Its text; with `children`, such as an icon, its name for screen readers. */
     label?: string;
+    /** What it shows in place of its text, such as an icon. */
     children?: Snippet;
+    /** @default 'regular' */
     variant?: ButtonVariant;
+    /** @default 'regular' */
     size?: ButtonSize;
   };
 
+  /** What a button takes, by its `type`: one that calls `onClick`, one that submits its form, or a link. */
   export type ButtonProps = BaseButtonProps &
     (
       | {
           type?: 'button' | undefined;
+          /** Called when it's pressed. */
           onClick: (e: MouseEvent) => void;
-          // Whether what it opens is open, if it opens something, such as a sidebar
+          /** Whether what it opens is open, if it opens something, such as a sidebar. */
           isExpanded?: boolean;
         }
       | {
@@ -35,6 +50,7 @@
         }
       | {
           type: 'link';
+          /** The path it goes to. */
           route: ResolvedPathname | undefined;
         }
     );

@@ -5,9 +5,11 @@
 
   type Props =
     | {
+        /** One of the editor's fields, such as `editor.fields.record.title`. */
         field: FieldType;
       }
     | {
+        /** Some of the editor's fields, in a row. */
         fields: FieldType[];
       };
 

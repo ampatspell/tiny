@@ -29,7 +29,11 @@ const MAX_RETRY_SECONDS = 60;
 /** Who the connection is for: a signed-in user's id and role, or `undefined` for no one. */
 type Identity = { id: string; role: string } | undefined;
 
-/** What `setEvents` follows. */
+/**
+ * What `setEvents` follows.
+ *
+ * @internal
+ */
 export type SetEventsOptions = {
   /** Who is signed in: `await getCurrentUser()`, `undefined` until it resolves. */
   current: CurrentUser | undefined;
@@ -228,6 +232,8 @@ export const useEvents = () => {
 /**
  * Keeps the events in step with the component's options, for as long as it lives: the leader connects again when who is
  * signed in changes. `hello.svelte` calls it.
+ *
+ * @internal
  */
 export const setEvents = (_opts: OptionsInput<SetEventsOptions>) => {
   const opts = options(_opts, { name: 'SetEventsOptions' });
@@ -251,7 +257,11 @@ export const useEvent = <K extends EventType>(type: K, listener: (data: Tiny.Eve
   });
 };
 
-/** Tells the app's other tabs, and other browsers, that an editor saved, so they refresh. */
+/**
+ * Tells the app's other tabs, and other browsers, that an editor saved, so they refresh.
+ *
+ * @internal
+ */
 export const notifyDidSave = () => {
   didSave({ tab: useEvents().tab }).catch((err: unknown) => {
     report({ message: 'Telling other browsers of a save failed', error: err });

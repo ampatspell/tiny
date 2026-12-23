@@ -1,3 +1,4 @@
+/** @internal */
 export const omit = <T extends object, K extends keyof T & string>(obj: T, keys: K[]): Omit<T, K> => {
   const result = { ...obj };
   for (const key of keys) {
@@ -6,20 +7,7 @@ export const omit = <T extends object, K extends keyof T & string>(obj: T, keys:
   return result;
 };
 
-export const pick = <T extends object, K extends keyof T & string>(obj: T, props: K[]): Pick<T, K> => {
-  const picked: Record<string, unknown> = {};
-  for (const prop of props) {
-    if (Object.hasOwn(obj, prop)) {
-      picked[prop] = obj[prop];
-    }
-  }
-  return picked as Pick<T, K>;
-};
-
-export const split = <T extends object, K extends keyof T & string>(obj: T, props: K[]): [Omit<T, K>, Pick<T, K>] => {
-  return [omit(obj, props), pick(obj, props)];
-};
-
+/** @internal */
 export const recordToString = (serialized: Record<PropertyKey, unknown>) => {
   return Object.keys(serialized)
     .map((key) => {
@@ -32,16 +20,7 @@ export const recordToString = (serialized: Record<PropertyKey, unknown>) => {
     .join(', ');
 };
 
+/** Whether an object has any keys, such as whether a save has changed fields: an update with none fails. */
 export const hasKeys = (arg: object) => {
   return Object.keys(arg).length > 0;
-};
-
-export const hasValues = (arg: Record<string, unknown>) => {
-  for (const key in arg) {
-    const value = arg[key];
-    if (value !== undefined) {
-      return true;
-    }
-  }
-  return false;
 };

@@ -28,14 +28,15 @@
     index = 0,
     onSelect,
   }: {
+    /** The images, in order. */
     images: CarouselImage[];
-    // Its name for screen readers
+    /** Its name for screen readers. */
     label: string;
-    // Whether it takes the focus as it's shown, for the arrow keys to move it right away
+    /** Whether it takes the focus as it's shown, for the arrow keys to move it right away. @default false */
     autofocus?: boolean;
-    // The image it's on, from 0: changed, it jumps there. The first if there's none with it
+    /** The image it's on, from 0: changed, it jumps there. The first if there's none with it. @default 0 */
     index?: number;
-    // Called with the index of the image it moves to, as it starts to
+    /** Called with the index of the image it moves to, as it starts to. */
     onSelect?: (index: number) => void;
   } = $props();
 

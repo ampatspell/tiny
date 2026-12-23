@@ -4,7 +4,15 @@
     placeholder: string | undefined;
   };
 
-  let { label, description: _description }: { label: string; description?: string | Description } = $props();
+  let {
+    label,
+    description: _description,
+  }: {
+    /** The row's first line. */
+    label: string;
+    /** The row's second line, or its value and what shows, faded, when that is blank. */
+    description?: string | { value: string | undefined; placeholder: string | undefined };
+  } = $props();
 
   let description = $derived.by<Description>(() => {
     if (typeof _description === 'object') {

@@ -132,6 +132,7 @@ declare global {
   }
 }
 
+/** What `createTiny()` returns: SvelteKit's hooks and the services they set up. */
 export type Tiny = {
   /**
    * The backend's server hook: puts the database, files, users, auth and events services on `event.locals.database`,

@@ -27,15 +27,15 @@ The build fails if a file in `backend/docs` isn't listed, or a link goes to a do
 
 ## API docs
 
-`/api` has a page for each module listed in [src/lib/api/modules.ts](src/lib/api/modules.ts): those the docs, the
-generators' templates and the playground import, but for icons and styles. Its title is what follows `@ampatspell/tiny/`,
+`/api` has a page for each module listed in [src/lib/api/modules.ts](src/lib/api/modules.ts): all that
+`@ampatspell/tiny` exports, but for icons and styles, and the other packages an app imports. Its title is what follows `@ampatspell/tiny/`,
 and its description is in the list. The rest is read from the package installed, as the docs are:
 [src/lib/server/declarations.ts](src/lib/server/declarations.ts) finds what the module's `.d.ts` exports, with
 TypeScript's API, and formats each declaration with Prettier, its members' comments in it. A component's is its props'
 type. An export's own `/** … */` goes below it, so that is where to change what a page says.
 
 [src/lib/server/api.ts](src/lib/server/api.ts) writes that as markdown, which then goes the docs' way. The build does it
-all, for `getModule()`, and fails if a module isn't there. TypeScript and Prettier aren't in the server it makes.
+all, for `getModule()`, and fails if a module isn't there, or one that's exported isn't listed. What's `@internal` is left out. TypeScript and Prettier aren't in the server it makes.
 
 ## The admin
 

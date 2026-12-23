@@ -1,5 +1,6 @@
 import { prefersReducedMotion } from 'svelte/motion';
 
+/** @internal */
 export const elementContainsEventTarget = (el: HTMLElement | undefined, e: Event) => {
   if (el instanceof HTMLElement) {
     const target = e.target as Node;
@@ -8,6 +9,7 @@ export const elementContainsEventTarget = (el: HTMLElement | undefined, e: Event
   return false;
 };
 
+/** @internal */
 export const getActiveHTMLElement = () => {
   const el = document.activeElement;
   if (el instanceof HTMLElement) {
@@ -15,6 +17,7 @@ export const getActiveHTMLElement = () => {
   }
 };
 
+/** @internal */
 export const isInputElement = (el: HTMLElement): el is HTMLInputElement | HTMLTextAreaElement => {
   if (el instanceof HTMLInputElement) {
     return true;
@@ -25,6 +28,7 @@ export const isInputElement = (el: HTMLElement): el is HTMLInputElement | HTMLTe
   return false;
 };
 
+/** @internal */
 export const getActiveInputElement = () => {
   const el = getActiveHTMLElement();
   if (el && isInputElement(el)) {

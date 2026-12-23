@@ -2,7 +2,18 @@
   import type { Component, Snippet } from 'svelte';
   import Icon from './icon.svelte';
 
-  let { icon, label, children }: { icon?: Component; label?: string; children?: Snippet } = $props();
+  let {
+    icon,
+    label,
+    children,
+  }: {
+    /** Shown large, such as one of `@ampatspell/tiny/icons`. */
+    icon?: Component;
+    /** Shown under the icon. */
+    label?: string;
+    /** Shown under the label, such as buttons. */
+    children?: Snippet;
+  } = $props();
 </script>
 
 <div class="placeholder">

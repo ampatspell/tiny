@@ -40,6 +40,7 @@ export type AttemptOptions = {
   address?: string;
 };
 
+/** An email and password to sign in with, and where from. */
 export type SignInOptions = AttemptOptions & {
   email: string;
   password: string;

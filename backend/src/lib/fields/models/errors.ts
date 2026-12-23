@@ -12,7 +12,11 @@ const isUnexpected = ({ status, message }: App.Error) => {
   return status === 500 && message === 'Internal Error';
 };
 
-/** The text to show for `error`: an `error()`'s `reason`, else its `message`, or a general one for any other error. */
+/**
+ * The text to show for `error`: an `error()`'s `reason`, else its `message`, or a general one for any other error.
+ *
+ * @internal
+ */
 export const messageFor = (error: unknown) => {
   if (!isHttpError(error)) {
     return UNKNOWN;
@@ -47,7 +51,11 @@ export type ToRejections<K extends string = string> = (error: unknown) => Reject
 /** An editor's `knownErrors`, `E` being the editor: which of its fields an error is about, by key or the `Field`. */
 export type KnownErrors<E extends { fields: Fields<Any, Any> }> = ToRejections<keyof E['fields']['record'] & string>;
 
-/** An error turned into what it says of the form and its fields, by `withErrors`, for `attempt` to show. */
+/**
+ * An error turned into what it says of the form and its fields, by `withErrors`, for `attempt` to show.
+ *
+ * @internal
+ */
 export class FieldsError extends Error {
   /** What it says of the form and its fields. */
   readonly rejections: Rejection[];

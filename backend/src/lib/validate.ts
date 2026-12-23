@@ -1,19 +1,24 @@
 import type { Page } from '$app/state';
 import type { User } from '#lib/server/index.js';
 
+/** What a page is checked with. */
 export type ValidateOptions = {
+  /** The page's URL. */
   url: Page['url'];
   /** The signed-in user, as they are now; `undefined` if no one is signed in. */
   user: User | undefined;
 };
 
+/** Whether a page shows, the sign-in form shows in its place, or that they may not see it. */
 export type ValidateResolution = 'allowed' | 'sign-in' | 'denied';
 
+/** Says whether someone may see a page. */
 export type ValidateFunction = (opts: ValidateOptions) => ValidateResolution;
 
 /** Who may see a path's pages: users with one of these roles, or `anyone`, signed in or not. */
 export type ValidateRoles = readonly Tiny.Role[] | 'anyone';
 
+/** What `path()` takes. */
 export type ValidatePathOptions = {
   /**
    * Who may see its pages, besides its parent's: a child of `/_admin` for admins, with `['editor']`, is for admins and
@@ -30,6 +35,7 @@ export type ValidatePath = {
   children: ValidatePath[];
 };
 
+/** What `defineValidate` gives its callback. */
 export type ValidateBuilders = {
   /** Adds `path`, with its pages for `roles`; `children` adds the paths under it, each relative to it. */
   path: (path: string, options?: ValidatePathOptions, children?: () => void) => void;

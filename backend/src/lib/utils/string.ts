@@ -4,6 +4,7 @@ import { isTruthy } from './array.ts';
 
 export { sentenceCase, slug };
 
+/** @internal */
 export const widow = (text: string) => {
   if (text === ' ') {
     return text;
@@ -22,31 +23,24 @@ export const widow = (text: string) => {
   return `${start}\u00A0${last}`;
 };
 
-export const capitalize = (string: string) => {
-  const first = string.charAt(0).toUpperCase();
-  const rest = string.slice(1).toLowerCase();
-  return `${first}${rest}`;
-};
-
-export const pluralize = (value: number, singular: string, plural: string) => {
-  if (value === 1) {
-    return singular;
-  }
-  return plural;
-};
-
-/** A control's name for screen readers: its label, such as a field's, and its value, as in `Status: Draft`. */
+/**
+ * A control's name for screen readers: its label, such as a field's, and its value, as in `Status: Draft`.
+ *
+ * @internal
+ */
 export const withValue = (label: string | undefined, value: string | undefined) => {
   return [label, value || 'None'].filter(isTruthy).join(': ');
 };
 
 const aeiou = ['a', 'e', 'i', 'o', 'u'];
 
+/** @internal */
 export const aan = (string: string) => {
   const an = aeiou.includes(string.toLowerCase()[0]);
   return an ? 'an' : 'a';
 };
 
+/** @internal */
 export const basename = (string: string) => {
   const idx = string.indexOf('.');
   if (idx !== -1) {

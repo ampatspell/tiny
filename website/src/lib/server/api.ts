@@ -12,11 +12,17 @@ const fence = (code: string) => {
   return ['```ts', code, '```'].join('\n');
 };
 
+/** A package's folder, and what its package.json exports. */
+const readPackage = async (name: string) => {
+  const folder = packageFolder(name);
+  const { exports } = JSON.parse(await readFile(path.join(folder, 'package.json'), 'utf8'));
+  return { folder, exports: exports as Record<string, { types?: string }> };
+};
+
 /** The `.d.ts` of the module imported as `specifier`, by its package's `exports`. */
 const typesOf = async (specifier: string) => {
   const [scope, name, ...rest] = specifier.split('/');
-  const folder = packageFolder(`${scope}/${name}`);
-  const { exports } = JSON.parse(await readFile(path.join(folder, 'package.json'), 'utf8'));
+  const { folder, exports } = await readPackage(`${scope}/${name}`);
   const types = exports[['.', ...rest].join('/')]?.types;
   if (!types) {
     throw new Error(`There is no ${specifier}, which src/lib/api/modules.ts lists`);
@@ -43,4 +49,19 @@ export const loadModule = async (name: string) => {
   }
   const tree = await parseMarkdown(pageOf(module, await readDeclarations(await typesOf(module.specifier))));
   return { tree, headings: addIds(elementsOf(tree)) };
+};
+
+// What tiny exports for the code its Vite plugin adds to an app, the `Tiny` types, and icons
+const UNLISTED = /^\.$|^\.\/(error\.svelte|hello\.svelte|tiny\.svelte|vite\/client|icons\/.+)$/;
+
+/** Throws if a module `@ampatspell/tiny` exports has no page. */
+export const checkModules = async () => {
+  const { exports } = await readPackage('@ampatspell/tiny');
+  const missing = Object.keys(exports)
+    .filter((key) => exports[key]?.types && !UNLISTED.test(key))
+    .map((key) => key.replace(/^\./, '@ampatspell/tiny'))
+    .filter((specifier) => !modules.some((module) => module.specifier === specifier));
+  if (missing.length) {
+    throw new Error(`Exported, but not in src/lib/api/modules.ts: ${missing.join(', ')}`);
+  }
 };

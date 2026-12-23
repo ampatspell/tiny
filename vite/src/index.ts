@@ -16,6 +16,7 @@ import { watchFiles } from './watch.js';
 
 export type { TinyOptions } from './options.js';
 
+/** The Vite plugin that embeds the backend into an app, before `sveltekit()` in its `plugins`. */
 export const tiny = (userOptions: TinyOptions = {}): PluginOption[] => {
   const options = resolveOptions(userOptions);
   let root = process.cwd();

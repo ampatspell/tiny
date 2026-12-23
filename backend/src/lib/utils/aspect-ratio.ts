@@ -1,9 +1,13 @@
+/** The aspect ratios there are, width by height. */
 export const aspectRatios = ['3x2', '4x3', '2x3', '3x4', '1x1'] as const;
 
+/** One of `aspectRatios`. */
 export type AspectRatio = (typeof aspectRatios)[number];
 
+/** @internal */
 export type AspectRatioMapping<T> = { [key in AspectRatio]: T };
 
+/** @internal */
 export const aspectRatioValues: AspectRatioMapping<number> = {
   '3x2': 3 / 2,
   '4x3': 4 / 3,
@@ -12,6 +16,7 @@ export const aspectRatioValues: AspectRatioMapping<number> = {
   '1x1': 1,
 } as const;
 
+/** @internal */
 export const aspectRatioLabels: AspectRatioMapping<string> = {
   '2x3': '3x2 (portrait)',
   '3x2': '3x2 (landscape)',
@@ -30,6 +35,7 @@ export const aspectRatio = (value: AspectRatio | undefined, defaultValue: Aspect
   return (value && aspectRatioValues[value]) ?? aspectRatioValues[defaultValue];
 };
 
+/** @internal */
 export const sizeFor = (width: number, ratio: AspectRatio) => {
   return {
     width,

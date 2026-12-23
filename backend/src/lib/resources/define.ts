@@ -87,6 +87,7 @@ export type ResourceEditOptions<
   model: ResourceOptionsEditor<D, E>;
 };
 
+/** What list and single resources both take. */
 export type BaseResourceOptions = {
   /** Shown in the sidebar's tooltip and the screens' headers; its name in sentence case if left out. */
   label?: string;
@@ -96,6 +97,7 @@ export type BaseResourceOptions = {
   isHidden?: boolean;
 };
 
+/** What `list` takes. */
 export type ListResourceOptions<
   I extends ResourceItem = ResourceItem,
   D extends ResourceData = ResourceData,
@@ -108,6 +110,7 @@ export type ListResourceOptions<
   edit: ResourceEditOptions<ResourceItemLoader<D>, D, E>;
 };
 
+/** What `single` takes. */
 export type SingleResourceOptions<
   D extends ResourceData = ResourceData,
   E extends AnyResourceEditor<D> = AnyResourceEditor<D>,
@@ -142,6 +145,7 @@ export type SingleResource<
   label: string;
 } & SingleResourceOptions<D, E>;
 
+/** A resource, list or single, as `defineResources` returns it. */
 export type Resource = ListResource | SingleResource;
 
 /** A resource as `list` or `single` makes it: named, and labelled, by its key in `defineResources`' object. */

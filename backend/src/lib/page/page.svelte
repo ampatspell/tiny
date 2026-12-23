@@ -13,10 +13,15 @@
     navigation,
     accessories: _accessories,
   }: {
+    /** The title in its header. */
     label: string | undefined;
+    /** Whether something on it is running. @default false */
     isBusy?: boolean;
+    /** The page itself, under the header, which scrolls. */
     children: Snippet;
+    /** Shown in the header before its title, such as a link back. */
     navigation?: Snippet;
+    /** Shown at the header's end, such as buttons. */
     accessories?: Snippet;
   } = $props();
 

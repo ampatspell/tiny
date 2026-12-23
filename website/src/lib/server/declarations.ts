@@ -54,7 +54,7 @@ const shorten = (code: string) => {
   );
 };
 
-/** Reads what `file`, a `.d.ts`, exports: components first, then values and types, each as they're written. */
+/** Reads what `file`, a `.d.ts`, exports, but for what's `@internal`: components first, then values and types, each as they're written. */
 export const readDeclarations = async (file: string) => {
   const { default: ts } = await importTool<{ default: typeof import('typescript') }>('typescript');
   const { format } = await importTool<typeof import('prettier')>('prettier');
@@ -71,6 +71,13 @@ export const readDeclarations = async (file: string) => {
   const formatCode = async (code: string) => {
     const formatted = await format(shorten(code), { parser: 'typescript', printWidth: 80, singleQuote: true });
     return formatted.trim().replace(/^(export )?(declare )?/gm, '');
+  };
+
+  /** Whether its comment says it's `@internal`: exported, but only for tiny itself. */
+  const isInternal = (exported: ts.Symbol) => {
+    const isAlias = exported.flags & ts.SymbolFlags.Alias;
+    const symbol = isAlias ? checker.getAliasedSymbol(exported) : exported;
+    return symbol.getJsDocTags(checker).some(({ name }) => name === 'internal');
   };
 
   const isPrivate = (member: ts.ClassElement) => {
@@ -155,7 +162,8 @@ export const readDeclarations = async (file: string) => {
   if (!module) {
     throw new Error(`${file} exports nothing`);
   }
-  const declarations = await Promise.all(checker.getExportsOfModule(module).map(readExport));
+  const exported = checker.getExportsOfModule(module).filter((symbol) => !isInternal(symbol));
+  const declarations = await Promise.all(exported.map(readExport));
   return (['component', 'value', 'type'] as const).flatMap((kind) => {
     return declarations.filter((declaration) => declaration.kind === kind);
   });

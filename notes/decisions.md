@@ -101,3 +101,15 @@ parsed ([markdown.md](../backend/docs/markdown.md#highlighted-code)).
   and the app's jobs, which are in the same build. Not in a script outside it.
 - Measured in the playground's build: the highlighter's chunk is 68 KB gzipped (`shiki/core` 40, the engine 24, the
   languages' and themes' names 6 and 2), a language 3 to 17 KB (`typescript` 16, `css` 13, `svelte` 3), a theme 2 to 5.
+
+## What's public is a list
+
+Decided 2026-12-23, for the website's API docs. Every file in `backend/src/lib` used to be exported, 256 modules, most of
+them parts of the admin that no app imports and any change to which was a breaking one. `backend/scripts/public.ts` now
+lists what is. A module is public if the docs tell apps to use it, a generator writes an import of it, or pages that an
+app adds to the admin are made with it, as `page/page.svelte`, `button/button.svelte` and `placeholder.svelte`. All of
+`icons` stays: an app picks its resources' icons from it, and an icon hardly changes.
+
+The files stay where they are: tiny's own code imports them with `#lib/…`, which needs no export, so making one public is
+a line in the list. Within a public module, what only tiny uses is marked `@internal`, not moved to a file of its own:
+the API docs leave it out, but an app can still import it. Splitting those modules is worth it only if apps do.
