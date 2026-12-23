@@ -9,33 +9,27 @@ import { createClock } from '@ampatspell/tiny/utils/time';
 import { asAction, useAction } from '@ampatspell/tiny/utils/action.svelte';
 import { resolve } from '$app/paths';
 import { getter } from '@ampatspell/tiny/utils/options.svelte';
-import Page from './page.svelte';
-import Item from './item.svelte';
-import {
-  create__Name__Item,
-  delete__Name__Item,
-  save__Name__Item,
-  type __Name__Item,
-  type __Name__Summary,
-} from './__name__.remote';
+import __Item__Page from './page.svelte';
+import __Item__ListItem from './item.svelte';
+import { create__Item__, delete__Item__, save__Item__, type __Item__, type __Item__Summary } from './__name__.remote';
 
-/** How many days back, today included, a new __name__ item may be for. */
+/** How many days back, today included, a new one may be for. */
 const DAYS = 7;
 
-/** The __name__'s first day: no __name__ item is added for a day before it. */
+/** The __name__'s first day: none is added for a day before it. */
 const START = '2026-09-12';
 
-/** Whose today a new __name__ item's days count back from. */
+/** Whose today a new one's days count back from. */
 const TIME_ZONE = 'Europe/Riga';
 
-const transform = (data: ResourceEditorData<__Name__Item>) => {
+const transform = (data: ResourceEditorData<__Item__>) => {
   return {
     ...data,
     file: files.asUniversal(data.file),
   };
 };
 
-type __Name__ItemValues = ReturnType<typeof transform>;
+type __Item__Values = ReturnType<typeof transform>;
 
 const subscribeToClock = createClock();
 
@@ -45,7 +39,7 @@ const getToday = () => {
   return Temporal.Now.plainDateISO(TIME_ZONE).toJSON();
 };
 
-/** The oldest of the last 7 days up to `today` with no __name__ item in `dates`, none before `START`. */
+/** The oldest of the last 7 days up to `today` that isn't in `dates`, none before `START`. */
 const oldestMissing = (dates: string[], today: string) => {
   const day = Temporal.PlainDate.from(today);
   let oldest: string | undefined;
@@ -62,14 +56,14 @@ const oldestMissing = (dates: string[], today: string) => {
 };
 
 /**
- * The __name__ items in the sidebar, each by its number, caption and date, and their public page. "Add new" adds an
- * item at once, for the oldest of the last 7 days that has none, and is disabled while none is missing.
+ * The __name__ in the sidebar, each by its number, caption and date, and the public page. "Add new" adds one
+ * at once, for the oldest of the last 7 days that has none, and is disabled while none is missing.
  */
-export class __Name__List extends ResourceList<__Name__Summary, __Name__Item> {
-  readonly component = Item;
+export class __Name__List extends ResourceList<__Item__Summary, __Item__> {
+  readonly component = __Item__ListItem;
   readonly frontend = asAction(resolve('/__name__'));
 
-  /** The oldest of the last 7 days with no __name__ item, if any. */
+  /** The oldest of the last 7 days that has none, if any. */
   private readonly missing = $derived.by(() => {
     const dates = this.items.map((item) => item.date);
     return oldestMissing(dates, getToday());
@@ -78,7 +72,7 @@ export class __Name__List extends ResourceList<__Name__Summary, __Name__Item> {
   private readonly addMissing = async () => {
     const date = this.missing;
     if (date) {
-      return await create__Name__Item({ date });
+      return await create__Item__({ date });
     }
   };
 
@@ -96,9 +90,9 @@ const upload = async (file: globalThis.File | undefined) => {
   return stored.id;
 };
 
-export class __Name__ItemEdit extends ResourceEditor<__Name__Item, __Name__ItemValues> {
+export class __Item__Edit extends ResourceEditor<__Item__, __Item__Values> {
   protected readonly transform = transform;
-  readonly component = Page;
+  readonly component = __Item__Page;
   readonly title = $derived(`#${this.data.number}`);
 
   readonly fields = this.define(({ string, number, date, file }) => ({
@@ -114,7 +108,7 @@ export class __Name__ItemEdit extends ResourceEditor<__Name__Item, __Name__ItemV
   }));
 
   /** Which field an error that `save` fails with is about, such as `{ field: 'date' }`. None yet. */
-  protected readonly knownErrors: KnownErrors<__Name__ItemEdit> = () => undefined;
+  protected readonly knownErrors: KnownErrors<__Item__Edit> = () => undefined;
 
   // Added at once by its list's `add`, not edited in the "Add new" floater first
   protected readonly create = undefined;
@@ -125,14 +119,14 @@ export class __Name__ItemEdit extends ResourceEditor<__Name__Item, __Name__ItemV
       const { file, ...rest } = dirty;
       if (file) {
         const fileId = await upload(file.file);
-        await this.withKnownErrors(() => save__Name__Item({ ...rest, id, fileId }));
+        await this.withKnownErrors(() => save__Item__({ ...rest, id, fileId }));
       } else {
-        await this.withKnownErrors(() => save__Name__Item({ ...rest, id }));
+        await this.withKnownErrors(() => save__Item__({ ...rest, id }));
       }
     }
   };
 
   protected readonly destroy = async (id: string) => {
-    await delete__Name__Item({ id });
+    await delete__Item__({ id });
   };
 }

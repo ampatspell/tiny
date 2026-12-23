@@ -7,6 +7,8 @@ const OPTIONS = {
   all: { type: 'boolean' },
   /** Takes another instance's folder in the bucket, its `S3_PREFIX`. */
   from: { type: 'string' },
+  /** What one of a list's items is called, such as `post`. */
+  item: { type: 'string' },
   /** Replaces the app's files that a generator would keep, or ask about. */
   overwrite: { type: 'boolean' },
   /** A user's password. */

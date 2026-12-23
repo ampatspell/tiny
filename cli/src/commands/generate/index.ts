@@ -55,6 +55,7 @@ const GENERATORS: Record<string, Generator> = {
       "item's query, its create, save and delete commands, its editor and its page.",
     ],
     placeholder: 'posts',
+    hasItems: true,
   }),
   daily: resource('daily', {
     hint: 'a daily resource: a photo a day, with its public page',
@@ -63,6 +64,7 @@ const GENERATORS: Record<string, Generator> = {
       'page, registered as its frontend. Its "Add new" adds the oldest of the last 7 days that has none, at once.',
     ],
     placeholder: 'journal',
+    hasItems: true,
     thumbnails: ['400x400', '2048x2048'],
   }),
 };

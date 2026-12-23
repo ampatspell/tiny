@@ -24,6 +24,8 @@ export type GeneratorContext = {
   workspace: Workspace;
   /** The name it's given or asked for; `undefined` for one that takes none. */
   name: string | undefined;
+  /** What one of its items is called, if `--item` says; `undefined` for one that doesn't take it. */
+  item: string | undefined;
 };
 
 /** A `tiny generate <name>` command. */
@@ -36,6 +38,8 @@ export type Generator = {
   name?: NameOption;
   /** Whether it copies files the app may already have: then it takes `--overwrite`, to replace them without asking. */
   overwrites?: boolean;
+  /** Whether it names its items, and takes `--item` for what one is called. */
+  hasItems?: boolean;
   /** Writes into the app. */
   run: (context: GeneratorContext) => Promise<void> | void;
 };
@@ -83,19 +87,21 @@ const OVERWRITE_HELP = [
  * formats the app.
  */
 export const generatorCommand = (command: string, generator: Generator): Command => {
-  const { hint, description, name: option, overwrites = false } = generator;
-  const args = [option && `[${option.label}]`, overwrites && '[--overwrite]'].filter(Boolean).join(' ');
+  const { hint, description, name: option, overwrites = false, hasItems = false } = generator;
+  const args = [option && `[${option.label}]`, hasItems && '[--item <name>]', overwrites && '[--overwrite]']
+    .filter(Boolean)
+    .join(' ');
   return {
     hint,
     args: args === '' ? undefined : args,
     description: overwrites ? `${description}\n\n${OVERWRITE_HELP}` : description,
-    options: overwrites ? ['overwrite'] : [],
+    options: ([overwrites && 'overwrite', hasItems && 'item'] as const).filter((name) => name !== false),
     // A migration's description may be many words
     positionals: option ? Infinity : 0,
-    run: async ({ positionals, overwrite }) => {
+    run: async ({ positionals, overwrite, item }) => {
       const name = await resolveName(command, option, positionals);
       const workspace = createWorkspace(process.cwd(), { overwrite });
-      await generator.run({ workspace, name });
+      await generator.run({ workspace, name, item });
       if (workspace.hasMigrations()) {
         // The app loaded now: with the migrations just added
         await writeTypes(workspace.root);

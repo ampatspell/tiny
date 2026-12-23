@@ -105,13 +105,6 @@ wait that doubles up to a longest one, counted in memory. It throws `TooManyAtte
 `auth.remote.ts` turns into a 429 with `ErrorCode.tooManyAttempts`: a command of the app's would want that too, and to
 limit by the client's address (`networkOf`, which counts an IPv6 address by its network) or the signed-in user.
 
-## The list generator's names
-
-Fix generator naming: `--item article`, so that a list called `articles` doesn't produce `getArticlesItem` and "A
-articles item". `cli/templates/list` names an item after the list, `__Name__Item` and `__name__ item`, in about 30
-places, and `cli/src/commands/generate/templates.ts` replaces only `__name__` and `__Name__`: the item's name would need
-placeholders of its own. "A" before it would then need to be "An" before a vowel.
-
 ## Small things in the admin
 
 - Pressed with the keyboard, the file field opens its menu where the mouse last was, not by the field (`mouse()`).

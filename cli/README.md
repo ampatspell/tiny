@@ -36,7 +36,7 @@ In this repository, run it in the playground with `npm run tiny -w playground`.
 | `generate users`             | Add the users' accounts and roles to the admin                   |
 | `generate emails`            | Add the app's emails to the admin, each rendered with its sample |
 | `generate single [name]`     | Add a single resource                                            |
-| `generate list [name]`       | Add a list resource                                              |
+| `generate list [name]`       | Add a list resource: `--item` names one of its items             |
 | `generate daily [name]`      | Add a daily resource: a photo a day, with its public page        |
 | `migrate`                    | Run pending migrations                                           |
 | `rollback [--yes]`           | Undo the app's latest migration                                  |
@@ -223,13 +223,21 @@ name, has one of its files, or has a migration that creates its table.
 #### generate list
 
 Adds a list resource, rows added, edited and deleted in the admin, as `generate single` adds a single one, named such as
-`posts` (`getPosts`, `getPostsItem`, `PostsList`, `PostsItemEdit`). Its `<name>.remote.ts` has its items' query (for the
-sidebar, which shows each item's `id`), an item's query, and its create, save and delete commands.
+`posts` (`getPosts`, `PostsList`). Its `<name>.remote.ts` has its items' query (for the sidebar, which shows each item's
+`id`), an item's query, and its create, save and delete commands.
+
+One of its items is called after the list, without its plural: a `post` (`Post`, `getPost`, `createPost`, `PostEdit`), a
+`category` of `categories`. A name that doesn't end as a plural keeps it, with `Item` after: `journalItem` (`JournalItem`,
+`getJournalItem`). `--item` calls it something else, as an irregular plural needs:
+
+```sh
+npx tiny generate list people --item person
+```
 
 #### generate daily
 
 Adds a list of photos, one a day, each numbered, dated and captioned, as `generate list` adds a list, named such as
-`journal`. On top of a list's files it adds `item.svelte`, its items in the sidebar, and its public page,
+`journal`, its items named the same way, or with `--item`. On top of a list's files it adds `item.svelte`, its items in the sidebar, and its public page,
 `src/routes/<name>/+page.svelte`, its list's `frontend`. Its list's "Add new" adds the oldest of the
 last 7 days that has no item yet, at once; `START` and `TIME_ZONE` in `<name>.svelte.ts` say from which day and in whose
 today. It uses the `400x400` and `2048x2048` thumbnails, and warns if the app's `src/tiny/thumbnails.ts` doesn't define

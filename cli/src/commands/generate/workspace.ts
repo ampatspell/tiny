@@ -76,12 +76,12 @@ export const createWorkspace = (root: string, { overwrite = false }: WorkspaceOp
   };
 
   /**
-   * Copies the template `template`'s files into the app, named `name`: its migrations first, timestamped now; then the
+   * Copies the template `template`'s files into the app, named `name`, its items `item`: its migrations first, timestamped now; then the
    * rest, asking before it overwrites one the app has with other content, unless it's to `overwrite` them. Without a
    * terminal to ask in, says which it kept, and how to get the template's.
    */
-  const copy = async (template: string, name?: string) => {
-    const files = templateFiles(template, name);
+  const copy = async (template: string, name?: string, item?: string) => {
+    const files = templateFiles(template, name, item);
     copyMigrations(files);
     const unasked: string[] = [];
     for (const each of files) {

@@ -78,23 +78,20 @@ export const getPosts = query(async () => {
   await assertRole('admin');
   return await getDatabase().selectFrom('posts').select(['id', 'title', 'date']).orderBy('date', 'desc').execute();
 });
-
-/** A post in the sidebar. */
-export type PostsSummary = Awaited<ReturnType<typeof getPosts>>[number];
 ```
 
 The commands take the new columns. Only their schemas change, not what's in them: all three for a new post, and for a
 saved one, those that were edited.
 
 ```ts
-export const createPostsItem = command(
+export const createPost = command(
   v.object({ title: v.string(), date: v.string(), body: v.string() }),
   async (values) => {
     // …
   },
 );
 
-export const savePostsItem = command(
+export const savePost = command(
   v.object({
     id: v.string(),
     title: v.optional(v.string()),
@@ -117,18 +114,17 @@ post has:
 ```ts
 // src/tiny/resources/posts/posts.svelte.ts
 import { notBlank } from '@ampatspell/tiny/fields/models/validator.svelte';
-import { createPostsItem, deletePostsItem, savePostsItem, type PostsItem, type PostsSummary } from './posts.remote';
 
-export class PostsList extends ResourceList<PostsSummary, PostsItem> {
-  readonly defaults: ResourceDefaults<PostsItem> = { title: '', date: '', body: '' };
+export class PostsList extends ResourceList<PostSummary, Post> {
+  readonly defaults: ResourceDefaults<Post> = { title: '', date: '', body: '' };
 
-  readonly label = (post: PostsSummary) => {
+  readonly label = (post: PostSummary) => {
     return { label: post.title, description: post.date };
   };
 }
 
-export class PostsItemEdit extends ResourceEditor<PostsItem> {
-  readonly component = Page;
+export class PostEdit extends ResourceEditor<Post> {
+  readonly component = PostPage;
   readonly title = $derived(this.data.title || this.resource.label);
 
   readonly fields = this.define(({ string, date }) => ({
@@ -141,8 +137,6 @@ export class PostsItemEdit extends ResourceEditor<PostsItem> {
 }
 ```
 
-`ResourceItem` isn't used any more: take it out of the imports.
-
 ### The form
 
 `page.svelte` lays the fields out:
@@ -153,9 +147,9 @@ export class PostsItemEdit extends ResourceEditor<PostsItem> {
   import Form from '@ampatspell/tiny/form/form.svelte';
   import Content from '@ampatspell/tiny/form/content/content.svelte';
   import Fields from '@ampatspell/tiny/form/content/fields.svelte';
-  import type { PostsItemEdit } from './posts.svelte';
+  import type { PostEdit } from './posts.svelte';
 
-  let { editor }: { editor: PostsItemEdit } = $props();
+  let { editor }: { editor: PostEdit } = $props();
   let record = $derived(editor.fields.record);
 </script>
 

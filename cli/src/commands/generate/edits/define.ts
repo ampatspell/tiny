@@ -74,11 +74,11 @@ export const checkFree = (root: string, define: Define, template: string, name: 
 /**
  * Adds the entry of `template`, named `name` if it's given one, else as the template, to the app's `define.file`, last,
  * and the imports it needs (merged into the app's: `list` beside its `defineResources`), as the template writes them.
- * Without the file, the template's itself. Kept if the app already has the entry.
+ * Without the file, the template's itself. A list's items are called `item`. Kept if the app already has the entry.
  */
-export const addEntry = (workspace: Workspace, define: Define, template: string, name?: string) => {
+export const addEntry = (workspace: Workspace, define: Define, template: string, name?: string, item?: string) => {
   const key = name ?? template;
-  const text = readTemplate(template, path.posix.basename(define.file), name);
+  const text = readTemplate(template, path.posix.basename(define.file), name, item);
   const parsed = parseSource(text);
   const entry = findEntry(parsed, define, key);
   if (!entry) {
