@@ -24,3 +24,18 @@
     font-size: var(--tiny-font-size-medium);
   }
 }
+
+// The landing page's, whose headings are each the first in a `<Section>`, which has the space above them
+.landing .markdown {
+  :is(h1, h2) {
+    margin-top: 0;
+  }
+
+  h1 {
+    font-size: 21px;
+  }
+
+  h2 {
+    font-size: 18px;
+  }
+}

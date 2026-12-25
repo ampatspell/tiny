@@ -1,13 +1,14 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
+  import type { Snippet } from 'svelte';
 
-  // One of the landing page's features: `doc` is the name of the doc about it
-  let { title, description, doc }: { title: string; description: string; doc: string } = $props();
+  // One of the landing page's features, described by its `children`: `doc` is the name of the doc about it
+  let { title, doc, children }: { title: string; doc: string; children?: Snippet } = $props();
 </script>
 
 <a class="feature" href={resolve('/(site)/docs/[name=doc]', { name: doc })}>
   <span class="title">{title}</span>
-  <span class="description">{description}</span>
+  <span class="description">{@render children?.()}</span>
 </a>
 
 <style lang="scss">

@@ -67,7 +67,7 @@ code highlighted, and neither the parser nor the highlighter reaches the browser
 
 | Path      | From                                                                                                   |
 | --------- | ------------------------------------------------------------------------------------------------------ |
-| `/`       | A page in `website`                                                                                    |
+| `/`       | `website/src/lib/landing/index.md`                                                                     |
 | `/docs/…` | `backend/docs`, its `guides` included, and the READMEs of cli, server, vite, images, sentry and resend |
 | `/api/…`  | The built `.d.ts` files, which have the sources' `/** … */` docs                                       |
 

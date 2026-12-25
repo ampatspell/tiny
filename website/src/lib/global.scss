@@ -21,3 +21,8 @@ body {
   outline: 1px solid var(--tiny-focus-border-color);
   outline-offset: 1px;
 }
+
+h1,
+h2 {
+  font-size: var(--tiny-font-size);
+}

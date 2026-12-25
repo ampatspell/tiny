@@ -5,5 +5,9 @@ export default {
   singleQuote: true,
   trailingComma: 'all',
   plugins: ['prettier-plugin-svelte'],
-  overrides: [{ files: '*.svelte', options: { parser: 'svelte' } }],
+  overrides: [
+    { files: '*.svelte', options: { parser: 'svelte' } },
+    // Its code is wrapped for half the page's width
+    { files: 'website/src/lib/landing/index.md', options: { embeddedLanguageFormatting: 'off' } },
+  ],
 };
