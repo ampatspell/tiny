@@ -36,7 +36,7 @@ export type MarkdownHighlightOptions = {
   theme?: MarkdownTheme;
 };
 
-/** What a variant of markdown has of its own. */
+/** A variant of markdown. */
 export type MarkdownOptions = {
   /** The components it can use, by name: what a tag such as `<Goose name="Zeeba" />` renders. */
   components?: Record<string, MarkdownComponentDefinition>;
@@ -49,36 +49,36 @@ export type MarkdownOptions = {
   theme?: Component<{ children: Snippet }>;
 };
 
+/** Defines a variant of markdown: its components, how it highlights fenced code, and its theme, each optional. */
+export const markdown = (options: MarkdownOptions) => {
+  return options;
+};
+
 /**
- * The components markdown can use, by name, how it highlights fenced code, and its theme; and, in `variants`, other
- * kinds of markdown by name, each with its own. The default export of `src/tiny/markdown.ts`:
+ * The variants of markdown, by name, each with its components, how it highlights fenced code, and its theme. The default
+ * export of `src/tiny/markdown.ts`:
  *
- *   import { component, defineMarkdown } from '@ampatspell/tiny/markdown/define';
+ *   import { component, defineMarkdown, markdown } from '@ampatspell/tiny/markdown/define';
  *   import * as v from 'valibot';
  *   import Docs from './markdown/docs.svelte';
  *   import Goose from './markdown/goose.svelte';
  *
- *   export default defineMarkdown({
- *     components: {
- *       Goose: component({ component: Goose, schema: v.object({ name: v.string() }) }),
- *     },
- *     highlight: { theme: 'github-light' },
- *     variants: {
- *       docs: { highlight: { theme: 'nord' }, theme: Docs },
- *       comments: { components: {}, highlight: false },
- *     },
- *   });
+ *   export default defineMarkdown(() => ({
+ *     default: markdown({
+ *       components: {
+ *         Goose: component({ component: Goose, schema: v.object({ name: v.string() }) }),
+ *       },
+ *       highlight: { theme: 'github-light' },
+ *     }),
+ *     docs: markdown({ highlight: { theme: 'nord' }, theme: Docs }),
+ *     comments: markdown({ components: {}, highlight: false }),
+ *   }));
  *
- * `<Markdown variant="docs" />` renders in one. What's beside `variants` is the `default` variant's. An option a variant
- * doesn't have is `default`'s, and one it has replaces it, whole. In the admin, a variant has only its components: the
- * styles are the admin's, and code is highlighted in tiny's theme. Without the file, markdown has no components, and code is
+ * `<Markdown variant="docs" />` renders in one, and `<Markdown />` in `default`. An option a variant doesn't have is
+ * `default`'s, and one it has replaces it, whole. Without `default`, or the file, markdown has no components, and code is
+ * highlighted in tiny's theme. In the admin, a variant has only its components: the styles are the admin's, and code is
  * highlighted in tiny's theme.
  */
-export const defineMarkdown = <V extends Record<string, MarkdownOptions> = Record<never, never>>(
-  markdown: MarkdownOptions & {
-    /** The other variants, by name. Not `default`. */
-    variants?: V & { default?: never };
-  },
-) => {
-  return markdown;
+export const defineMarkdown = <V extends Record<string, MarkdownOptions>>(cb: () => V) => {
+  return cb();
 };

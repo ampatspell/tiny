@@ -116,7 +116,7 @@ The backend imports these. Most are generated from the app's `src/tiny/` directo
 | `virtual:tiny/thumbnails` | `src/tiny/thumbnails.ts`    | The thumbnails made, and which previews a file |
 | `virtual:tiny/migrations` | `src/tiny/migrations/*.ts`  | The app's migrations                           |
 | `virtual:tiny/emails`     | `src/tiny/emails.ts`        | The app's emails, by name                      |
-| `virtual:tiny/markdown`   | `src/tiny/markdown.ts`      | Markdown's components, themes and variants     |
+| `virtual:tiny/markdown`   | `src/tiny/markdown.ts`      | Markdown's variants                            |
 | `virtual:tiny/dashboard`  | `src/tiny/dashboard.svelte` | The admin's dashboard                          |
 | `virtual:tiny/server`     | `src/tiny/server.ts`        | The app's server-only module, all its exports  |
 | `virtual:tiny/errors`     | `src/tiny/errors.ts`        | What caught errors are reported with           |

@@ -30,12 +30,10 @@ declare global {
     export type Thumbnail = Register extends { thumbnails: { types: infer T } } ? 'original' | (keyof T & string) : Any;
 
     /**
-     * A variant markdown renders in: `default` and the names of the app's `variants` (`defineMarkdown()`);
-     * any name until markdown is registered.
+     * A variant markdown renders in: `default` and the names the app defines (`defineMarkdown()`); any name until
+     * markdown is registered.
      */
-    export type MarkdownVariant = Register extends { markdown: { variants?: infer V } }
-      ? 'default' | Exclude<keyof NonNullable<V> & string, 'default'>
-      : string;
+    export type MarkdownVariant = Register extends { markdown: infer V } ? 'default' | (keyof V & string) : string;
 
     /** The app's emails by name, each a component and sample props for it; any until they are registered. */
     export type Emails = Register extends { emails: infer E } ? E : Record<string, import('./emails').EmailDefinition>;

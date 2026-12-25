@@ -31,24 +31,26 @@ Markdown by someone you don't trust is safe to render: a link's URL has to be re
 link's text stays. That's for markdown's own links and images: a component that takes a URL has to check it, in its
 `schema`.
 
-The components are `components` in the default export of `src/tiny/markdown.ts`: each defined with `component()`,
+The components are `default`'s in the default export of `src/tiny/markdown.ts`: each defined with `component()`,
 named by its key, with a valibot `schema` that checks its attributes and gives its props, checked against the
 component's. Without a schema, the attributes are its props as they are.
 
 ```ts
 // src/tiny/markdown.ts
-import { component, defineMarkdown } from '@ampatspell/tiny/markdown/define';
+import { component, defineMarkdown, markdown } from '@ampatspell/tiny/markdown/define';
 import * as v from 'valibot';
 import Goose from './markdown/goose.svelte';
 
-export default defineMarkdown({
-  components: {
-    Goose: component({
-      component: Goose,
-      schema: v.object({ name: v.optional(v.string()), loud: v.optional(v.literal(true)) }),
-    }),
-  },
-});
+export default defineMarkdown(() => ({
+  default: markdown({
+    components: {
+      Goose: component({
+        component: Goose,
+        schema: v.object({ name: v.optional(v.string()), loud: v.optional(v.literal(true)) }),
+      }),
+    },
+  }),
+}));
 ```
 
 `src/tiny/tiny.d.ts` registers it (`markdown: typeof import('./markdown').default`), for the names of its
@@ -56,27 +58,26 @@ export default defineMarkdown({
 
 ## Variants
 
-An app can have several kinds of markdown, `variants`, each with its own components, highlighted code and theme:
+`default` is a variant of markdown, defined with `markdown()`, and an app can have others, by name, each with its own
+components, highlighted code and theme:
 
 ```ts
 import Landing from './markdown/landing.svelte';
 
-export default defineMarkdown({
-  components: { … },
-  highlight: { theme: 'github-light' },
-  variants: {
-    landing: { components: { … }, theme: Landing },
-    docs: { highlight: { theme: 'nord' } },
-    comments: { components: {}, highlight: false },
-  },
-});
+export default defineMarkdown(() => ({
+  default: markdown({ components: { … }, highlight: { theme: 'github-light' } }),
+  landing: markdown({ components: { … }, theme: Landing }),
+  docs: markdown({ highlight: { theme: 'nord' } }),
+  comments: markdown({ components: {}, highlight: false }),
+}));
 ```
 
 ```svelte
 <Markdown {source} variant="landing" />
 ```
 
-- What's beside `variants` is the `default` variant's, which markdown renders in without a `variant`.
+- Without a `variant`, markdown renders in `default`. It can be left out: then it has no components, and code is in
+  tiny's theme.
 - An option a variant doesn't have is `default`'s. One it has replaces `default`'s, whole: `comments` has no components,
   and `landing` only its own. To share some, spread them: `{ ...shared, Section: component({ … }) }`.
 - The variant is given where markdown is parsed: `<Markdown {source} variant="docs" />` or
@@ -84,15 +85,16 @@ export default defineMarkdown({
 - A name that isn't defined renders an error. The names are typed, `Tiny.MarkdownVariant`, once `tiny.d.ts` registers
   `markdown`.
 - `theme` is a variant's styles, a component its markdown renders in, see [Styles](#styles).
-- In the admin, a variant has only its components: the styles are the admin's, and code is always highlighted in tiny's theme. A field
-  whose text a page renders in a variant names it, for its Preview:
+- In the admin, a variant has only its components: the styles are the admin's, and code is always highlighted in
+  tiny's theme. A field whose text a page renders in a variant names it, for its Preview:
   `string('body', { type: 'textarea', format: 'markdown', variant: 'landing' })`.
 
 ## Highlighted code
 
 Fenced code is highlighted, by default in tiny's theme, a light one with the colors of
-[ember-cli-zuglet's website](https://ember-cli-zuglet.web.app). `highlight: { theme: 'github-light' }` sets another, and
-`highlight: false` leaves code plain, for all markdown or in a [variant](#variants). When it's plain, nothing of the
+[ember-cli-zuglet's website](https://ember-cli-zuglet.web.app). A [variant](#variants)'s
+`highlight: { theme: 'github-light' }` sets another, and `highlight: false` leaves its code plain; `default`'s is for every
+variant without one of its own. When it's plain, nothing of the
 highlighter loads; nor does it for markdown without a fenced block. A tree is highlighted as it's parsed, so
 `tree.svelte` renders it as it is.
 
@@ -167,7 +169,7 @@ A [variant](#variants)'s own styles are in its `theme`, a component that markdow
   custom properties are set on `:global(.markdown)`, as it has values of its own for them.
 - Markdown's elements aren't the component's own, so Svelte needs `:global(…)` for them, under a class of the theme's:
   then its rules reach no other markdown.
-- `default` can have one as well, beside `variants`.
+- `default` can have one as well, which is then every variant's without a `theme`.
 
 ## Parsing it on the server
 

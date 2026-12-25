@@ -105,10 +105,13 @@ parsed ([markdown.md](../backend/docs/markdown.md#highlighted-code)).
 
 ## Markdown variants
 
-Decided 2026-12-26, and built: `variants` in `defineMarkdown()`, each with its own `components`, `highlight` and `theme`
-([markdown.md](../backend/docs/markdown.md#variants)). Variants were dropped on 2026-12-22, as highlighting was the only
-option they had. The website then needed components and styles for its landing page alone.
+Decided 2026-12-26, and built: `defineMarkdown()` takes variants by name, each with its `components`, `highlight` and
+`theme` ([markdown.md](../backend/docs/markdown.md#variants)). Variants were dropped on 2026-12-22, as
+highlighting was the only option they had. The website then needed components and styles for its landing page alone.
 
+- `default` is a variant among the others, `defineMarkdown(() => ({ default: markdown({ … }), docs: markdown({ … }) }))`,
+  written as emails are, with `defineEmails()` and `email()`. At first its options were beside a `variants` option, so
+  the same thing was written in two ways.
 - A variant's option replaces `default`'s, whole, `components` too: they aren't added to it. So a variant can leave a
   component out, or have none, such as for markdown written by visitors.
 - `highlight.themes` went: a name for a theme alone is a variant with only `highlight`.

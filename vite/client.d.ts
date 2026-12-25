@@ -86,18 +86,9 @@ declare module 'virtual:tiny/emails' {
 
 declare module 'virtual:tiny/markdown' {
   /**
-   * The components markdown can use, by name: the default export of `<dir>/markdown.ts` (`defineMarkdown()` from
+   * The variants of markdown, by name: the default export of `<dir>/markdown.ts` (`defineMarkdown()` from
    * `@ampatspell/tiny/markdown/define`), or none. Typed by the backend.
    */
-  export const components: Record<string, unknown>;
-  /**
-   * How markdown highlights fenced code: the default export's `highlight`, with its theme, `false` for none, or
-   * `undefined` for tiny's theme. Typed by the backend.
-   */
-  export const highlight: unknown;
-  /** The component markdown renders in: the default export's `theme`, or `undefined`. Typed by the backend. */
-  export const theme: unknown;
-  /** The other variants of markdown, by name, each with its own of these, or none. Typed by the backend. */
   export const variants: Record<string, unknown>;
 }
 
