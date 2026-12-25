@@ -10,7 +10,7 @@
 {#if message}
   <Center>
     <div class="message">
-      <Markdown source={message.label} />
+      <Markdown source={message.label} variant="message" />
     </div>
   </Center>
 {/if}

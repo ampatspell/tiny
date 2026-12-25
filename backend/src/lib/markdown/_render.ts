@@ -1,10 +1,7 @@
 import * as v from 'valibot';
 import type { Properties } from 'hast';
 import type { MdxJsxFlowElementHast, MdxJsxTextElementHast } from 'mdast-util-mdx-jsx';
-import { components } from 'virtual:tiny/markdown';
-import type { MarkdownComponentDefinition } from './define';
-
-const definitions = components as Record<string, MarkdownComponentDefinition>;
+import type { MarkdownOptions } from './define';
 
 // A hast property's HTML attribute name: `className` → `class`, `dataFoo` → `data-foo`, `colSpan` → `colspan`
 const attributeName = (property: string) => {
@@ -33,15 +30,19 @@ export const attributes = (properties: Properties) => {
 };
 
 /**
- * The component a markdown tag renders, and its props: its attributes, checked against its schema. Gives `error` instead
- * for a tag `src/tiny/markdown.ts` doesn't define, or attributes it won't take; neither for a fragment (`<>…</>`).
+ * The component a markdown tag renders, one of `components`, its variant's, and its props: its attributes, checked
+ * against its schema. Gives `error` instead for a tag that isn't one of them, or attributes it won't take; neither for a
+ * fragment (`<>…</>`).
  */
-export const resolve = (element: MdxJsxFlowElementHast | MdxJsxTextElementHast) => {
+export const resolve = (
+  element: MdxJsxFlowElementHast | MdxJsxTextElementHast,
+  components: MarkdownOptions['components'] = {},
+) => {
   const { name } = element;
   if (name === null) {
     return {};
   }
-  const definition = Object.hasOwn(definitions, name) ? definitions[name] : undefined;
+  const definition = Object.hasOwn(components, name) ? components[name] : undefined;
   if (!definition) {
     return { error: `Unknown component <${name}>` };
   }

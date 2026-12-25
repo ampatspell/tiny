@@ -20,7 +20,8 @@ This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database
   `@ampatspell/tiny/server`
 - `emails/`: those emails, a Svelte component each, and the layout they share
 - `markdown.ts`: the components markdown can use by name (`defineMarkdown()`), such as `<Goose />`, for
-  `@ampatspell/tiny/markdown/markdown.svelte`, and the themes it highlights fenced code in
+  `@ampatspell/tiny/markdown/markdown.svelte`, the theme it highlights fenced code in, and variants
+  of it, each with its own components, highlighting and theme
 - `markdown/`: those components, a Svelte component each; markdown's styles are `src/lib/markdown.scss`, the backend's
   defaults with the app's changes
 - `server.ts`: what the app's server code shares, such as an API client with its key, as `server` from

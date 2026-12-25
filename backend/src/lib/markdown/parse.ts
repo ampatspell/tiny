@@ -2,8 +2,22 @@ import type { Element, Nodes, Root } from 'hast';
 import type { Code } from 'mdast';
 import type {} from 'mdast-util-mdx-jsx';
 import type { State } from 'mdast-util-to-hast';
-import { highlight as options } from 'virtual:tiny/markdown';
-import type { MarkdownHighlightOptions, MarkdownTheme } from './define';
+import { optionsOf } from './_variants';
+import type { MarkdownOptions } from './define';
+
+type ParseOptions = {
+  /** One of `src/tiny/markdown.ts`'s variants. @default `default` */
+  variant?: Tiny.MarkdownVariant;
+  /** Whether it's for the admin, whose code is always in tiny's theme, whatever the app's. */
+  isBackend?: boolean;
+};
+
+declare module 'hast' {
+  interface RootData {
+    /** The variant markdown was parsed in, which its tree renders in. */
+    variant?: Tiny.MarkdownVariant;
+  }
+}
 
 // An mdast node, as `unravel`, `strip` and `languages` walk it
 type Tree = { type: string; value?: string; lang?: string | null; position?: unknown; children?: Tree[] };
@@ -74,31 +88,20 @@ const languages = (node: Tree): string[] => {
   return node.children?.flatMap(languages) ?? [];
 };
 
-// tiny's theme, without `highlight.theme`: one function, so it loads once
+// tiny's theme, without the app's: one function, so it loads once
 const defaultTheme = () => import('./themes/default.json');
 
-// The theme for a name: `themes`' own, or `theme`, tiny's without one; `false` for code left plain
-const themeOf = (name: string) => {
-  const highlight = options as MarkdownHighlightOptions<Record<string, MarkdownTheme>> | false | undefined;
-  if (highlight === false) {
-    return false;
-  }
-  const { theme = defaultTheme, themes = {} } = highlight ?? {};
-  return name !== 'default' && Object.hasOwn(themes, name) ? themes[name] : theme;
-};
-
-// What highlights the tree's fenced blocks with the named theme, loaded first: nothing of Shiki loads without a block in
-// the tree, or for a theme that's `false`. `undefined` if code is plain, as when highlighting fails to load: that never
-// fails the parse, and a later one tries again
-const highlighting = async (name: string, tree: Tree) => {
-  const theme = themeOf(name);
+// What highlights the tree's fenced blocks as `options` say, its theme loaded first: nothing of Shiki loads without a
+// block in the tree, or for `false`. `undefined` if code is plain, as when highlighting fails to load: that never fails
+// the parse, and a later one tries again
+const highlighting = async (options: MarkdownOptions['highlight'], tree: Tree) => {
   const names = languages(tree);
-  if (!theme || !names.length) {
+  if (options === false || !names.length) {
     return undefined;
   }
   try {
     const { prepare } = await import('./_highlight');
-    return await prepare(theme, names);
+    return await prepare(options?.theme ?? defaultTheme, names);
   } catch (error) {
     console.error('Markdown: the highlighter failed to load', error);
     return undefined;
@@ -151,11 +154,18 @@ const load = async () => {
   };
 
   /**
-   * Parses markdown into a tree for `tree.svelte`, its components (`<Goose />`) kept as they are, its fenced code
-   * highlighted with the theme named `highlight` in `src/tiny/markdown.ts`, `default` without one. Gives `error` instead when it can't, such as for a tag that isn't closed or a bare `<` before a letter. A
-   * link to a URL that could run a script, such as `javascript:…`, has no `href`.
+   * Parses markdown into a tree for `tree.svelte`, its components (`<Goose />`) kept as they are, in `variant`, one of
+   * `src/tiny/markdown.ts`'s, `default` without one: its fenced code is highlighted with the variant's theme, or
+   * tiny's in the admin (`isBackend`), and the tree renders in the variant. Gives `error`
+   * instead when it can't, such as for a tag that isn't closed, a bare `<` before a letter, or a variant that isn't
+   * defined. A link to a URL that could run a script, such as `javascript:…`, has no `href`.
    */
-  const parse = async (source: string, { highlight = 'default' }: { highlight?: Tiny.MarkdownHighlight } = {}) => {
+  const parse = async (source: string, { variant = 'default', isBackend = false }: ParseOptions = {}) => {
+    const { options: own, error } = optionsOf(variant);
+    if (!own) {
+      return { error };
+    }
+    const highlight = isBackend ? {} : own.highlight;
     try {
       const mdast = fromMarkdown(source, options);
       unravel(mdast);
@@ -176,6 +186,7 @@ const load = async () => {
       }) as Root;
       sanitize(tree);
       strip(tree);
+      tree.data = { variant };
       return { tree };
     } catch (error) {
       return { error: describe(error) };

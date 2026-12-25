@@ -48,18 +48,18 @@ Route ids are the same standalone and embedded, so the backend links with plain
 
 An app describes itself to the backend in `src/tiny/`, through these helpers:
 
-| File               | Helper                                                       | What it defines                                                   |
-| ------------------ | ------------------------------------------------------------ | ----------------------------------------------------------------- |
-| `resources.ts`     | `defineResources()` from `@ampatspell/tiny/resources/define` | What the admin edits                                              |
-| `roles.ts`         | `defineRoles()` from `@ampatspell/tiny/roles`                | Roles besides `visitor` and `admin`; who may upload, and sign up  |
-| `events.ts`        | `defineEvents()` from `@ampatspell/tiny/events/define`       | Events the server pushes, and to whom                             |
-| `validate.ts`      | `defineValidate()` from `@ampatspell/tiny/validate`          | Who may see which pages                                           |
-| `thumbnails.ts`    | `defineThumbnails()` from `@ampatspell/tiny/thumbnails`      | Thumbnails made of each uploaded image                            |
-| `emails.ts`        | `defineEmails()` from `@ampatspell/tiny/emails`              | The app's emails                                                  |
-| `markdown.ts`      | `defineMarkdown()` from `@ampatspell/tiny/markdown/define`   | Components markdown can use, and the themes it highlights code in |
-| `server.ts`        | None: a plain module                                         | What the app's server code shares, and its hooks                  |
-| `errors.ts`        | None: a plain module                                         | What caught errors are reported with                              |
-| `dashboard.svelte` | None: a component                                            | The admin's dashboard, in place of its placeholder                |
+| File               | Helper                                                       | What it defines                                                    |
+| ------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------ |
+| `resources.ts`     | `defineResources()` from `@ampatspell/tiny/resources/define` | What the admin edits                                               |
+| `roles.ts`         | `defineRoles()` from `@ampatspell/tiny/roles`                | Roles besides `visitor` and `admin`; who may upload, and sign up   |
+| `events.ts`        | `defineEvents()` from `@ampatspell/tiny/events/define`       | Events the server pushes, and to whom                              |
+| `validate.ts`      | `defineValidate()` from `@ampatspell/tiny/validate`          | Who may see which pages                                            |
+| `thumbnails.ts`    | `defineThumbnails()` from `@ampatspell/tiny/thumbnails`      | Thumbnails made of each uploaded image                             |
+| `emails.ts`        | `defineEmails()` from `@ampatspell/tiny/emails`              | The app's emails                                                   |
+| `markdown.ts`      | `defineMarkdown()` from `@ampatspell/tiny/markdown/define`   | Components markdown can use, its highlight theme, and its variants |
+| `server.ts`        | None: a plain module                                         | What the app's server code shares, and its hooks                   |
+| `errors.ts`        | None: a plain module                                         | What caught errors are reported with                               |
+| `dashboard.svelte` | None: a component                                            | The admin's dashboard, in place of its placeholder                 |
 
 The [playground](https://github.com/ampatspell/tiny/tree/main/playground/src/tiny) has an example of each.
 

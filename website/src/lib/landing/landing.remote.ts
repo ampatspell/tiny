@@ -12,5 +12,5 @@ const schema = v.object({ title: v.string(), description: v.string() });
 export const getLanding = prerender(async () => {
   const { values, body } = splitFrontMatter(source);
   const { title, description } = v.parse(schema, values);
-  return { title, description, tree: await parseMarkdown(body) };
+  return { title, description, tree: await parseMarkdown(body, 'landing') };
 });

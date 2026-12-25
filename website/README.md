@@ -9,7 +9,8 @@ tiny's website, an app built with tiny: a landing page, the docs and the API doc
 Its content is in [index.md](src/lib/landing/index.md), with the page's title and description as front matter, parsed
 and its code highlighted by the build. What markdown has no layout for is a component, such as `<Section>` and
 `<Split>`: they're in [src/lib/landing](src/lib/landing), and [src/tiny/markdown.ts](src/tiny/markdown.ts) lists them,
-with the attributes each takes. A wrong one, such as a `doc` that isn't there, doesn't fail the build: the page shows the
+with the attributes each takes, in the `landing` variant, which the docs don't have, with its styles,
+[theme.svelte](src/lib/landing/theme.svelte). A wrong one, such as a `doc` that isn't there, doesn't fail the build: the page shows the
 error in its place.
 
 Its code samples and screenshots are of the app the [getting started guide](../backend/docs/guides/getting-started.md)

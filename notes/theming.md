@@ -5,8 +5,9 @@ Shiki's bundled ones or an app's own. Once it's built, delete this file: what wa
 left in `open.md`.
 
 It goes with markdown's highlighted code, built apart from it
-([markdown.md](../backend/docs/markdown.md#highlighted-code)): the highlighter takes a default theme and others by
-name, in `defineMarkdown()`'s `highlight`, and the admin's code is in the one named `backend`. See Code colors below.
+([markdown.md](../backend/docs/markdown.md#highlighted-code)): the admin's code is
+always in tiny's own theme, whatever the app's `highlight`. See Code colors
+below.
 
 ## Why VS Code themes
 
@@ -14,8 +15,8 @@ name, in `defineMarkdown()`'s `highlight`, and the admin's code is in the one na
   interface: `editor.background`, `button.background`, `focusBorder`, `input.background`, `errorForeground`, ….
 - Shiki's 66 bundled themes keep both (`@shikijs/themes` 4.7.0: `github-light`, `github-dark`, `one-dark-pro`,
   `min-light` and `nord` checked). So does a theme exported from VS Code, or taken from an extension.
-- An app picks a familiar look by name, in pairs that are made to match (`github-light` and `github-dark`), and with the
-  same theme as `highlight.themes.backend`, code in the admin's markdown matches the admin around it.
+- An app picks a familiar look by name, in pairs that are made to match (`github-light` and `github-dark`), and code in
+  the admin's markdown can take the same theme as the admin around it.
 
 ## How the backend is colored now
 
@@ -123,29 +124,15 @@ and `min-light`, and against one with an unusual palette.
 
 ### Code colors
 
-The plugin's `theme` doesn't color code. Markdown highlights it with a default theme, or one by name, in
-`defineMarkdown()`:
+Code in the admin is always in tiny's own theme, a light one, whatever `highlight` an app sets in `defineMarkdown()`,
+which is for its pages (decided 2026-12-26). So it won't match the admin once the plugin's `theme` colors that:
 
-```ts
-// src/tiny/markdown.ts
-export default defineMarkdown({
-  components: { … },
-  highlight: {
-    theme: 'nord',
-    themes: { backend: 'github-light' },
-  },
-});
-```
-
-- The admin's Preview highlights with `backend`, which is the default theme unless `themes` has it: for its code to
-  match the admin, an app names the same theme there as in the plugin's `theme`.
-- The highlighter takes one theme a name for now, so code in the admin doesn't follow `color-scheme` as the rest does:
-  with the plugin's `theme: { light, dark }`, code stays in `backend`'s one theme. Once the highlighter takes a pair,
-  `backend` names the same pair.
+- With the plugin's `theme`, the admin's code should take it too, instead of tiny's. The highlighter loads a theme in the
+  page, so the plugin would pass it the names, or the imports of the app's own.
+- The highlighter takes one theme for now, so for `theme: { light, dark }` it first has to take a pair
+  (`defaultColor: 'light-dark()'`), for code to follow `color-scheme` as the rest does.
 - A highlighted block takes its theme's background. `--markdown-code-background`, from the plugin's `theme`, colors
   inline code, and blocks left plain with `false`.
-- The two read themes apart: the plugin reads `theme`'s files while it builds; the highlighter loads its theme in the
-  page, by Shiki's name or an import. They share no code.
 
 ## Changes, by file
 
@@ -182,9 +169,6 @@ Step two:
   own.
 - **The app's own pages.** They aren't in `.tiny-backend`, so the theme doesn't reach them. An app could want the same
   colors on its `.markdown`: maybe export the tokens as a second selector, or leave it to the app.
-- **`backend`'s code from the plugin's `theme`.** Without `highlight.themes.backend`, code in the admin could take the
-  plugin's themes before `highlight.theme`, so it matches the admin without naming them twice.
-  That ties the two plans together again: decide once the highlighter takes a pair.
 - **A switch in the admin.** Light, dark, or the system's, kept in `localStorage` and set as `color-scheme` on
   `.tiny-backend`. Not now.
 - **tiny's own dark colors.** Without `theme`, the backend is light only. tiny could have a dark set of its own, in
@@ -199,8 +183,8 @@ No tests: `npm run flc`, then in the playground:
 - After step one: nothing looks different, the admin's pages compared before and after.
 - After step two: each bundled pair above, with the system light and dark: text, borders, focus, the navigation,
   dropdowns, tooltips, confirmations, grids, the calendar, forms and a markdown field's Preview, with inline code and a
-  fenced block left plain. With `highlight.themes.backend` naming the plugin's light theme, code in the Preview matches
-  the admin in light.
+  fenced block left plain. Code in the Preview takes the plugin's themes too, and
+  matches the admin in both.
 - A theme of the playground's own, as JSON with comments: it loads, and a change to it shows without a restart.
 - Without `theme`: the admin as now, and `virtual:tiny/theme.css` empty.
 - `npm run build -w playground`: the CSS holds only the colors, and `theme` puts no theme file in the browser's chunks.

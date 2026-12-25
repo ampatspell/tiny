@@ -9,7 +9,7 @@ declare global {
     interface Register {
       /** `Tiny.Role`: the default roles. */
       roles: typeof import('./roles').default;
-      /** `Tiny.MarkdownHighlight`: `default` and `backend`. */
+      /** `Tiny.MarkdownVariant`: `default` and these variants' names. */
       markdown: typeof import('./markdown').default;
     }
   }

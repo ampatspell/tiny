@@ -12,6 +12,7 @@ export type StringFormat = 'plain' | 'markdown';
 export class StringField extends ValueField<T, T, StringFieldDefinition> {
   readonly type = $derived(this.definition.type);
   readonly format = $derived(this.definition.format);
+  readonly variant = $derived(this.definition.variant);
   readonly rows = $derived(this.definition.rows);
   readonly autofocus = $derived(this.definition.autofocus);
   readonly autocomplete = $derived(this.definition.autocomplete);
@@ -52,17 +53,21 @@ export type StringFieldDefinitionOptions = ValueFieldDefinitionOptions<T, String
         type?: 'text' | 'textarea';
         /** How its text is written: `plain`, the default, or `markdown`. */
         format?: StringFormat;
+        /** The markdown variant whose components its Preview has, of `src/tiny/markdown.ts`. @default `default` */
+        variant?: Tiny.MarkdownVariant;
       }
     | {
-        /** A `password`, which takes no `format`. */
+        /** A `password`, which takes no `format` or `variant`. */
         type: 'password';
         format?: never;
+        variant?: never;
       }
   );
 
 export class StringFieldDefinition extends ValueFieldDefinition<T, StringField, StringFieldDefinitionOptions> {
   readonly type = $derived(this.opts.type);
   readonly format = $derived(this.opts.type === 'password' ? 'plain' : (this.opts.format ?? 'plain'));
+  readonly variant = $derived(this.opts.variant);
   readonly rows = $derived(this.opts.rows ?? 6);
   readonly autofocus = $derived(this.opts.autofocus ?? false);
   readonly autocomplete = $derived(this.opts.autocomplete);

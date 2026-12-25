@@ -3,13 +3,15 @@
   import Node from './_node.svelte';
   import MarkdownError from './_error.svelte';
   import { attributes, resolve } from './_render';
+  import type { MarkdownOptions } from './define';
 
-  // Rendered without whitespace of its own between nodes: an inline component sits in its text as markdown writes it
-  let { node }: { node: Nodes } = $props();
+  // Rendered without whitespace of its own between nodes: an inline component sits in its text as markdown writes it.
+  // `components` are its variant's
+  let { node, components }: { node: Nodes; components: MarkdownOptions['components'] } = $props();
 </script>
 
 {#snippet content(children: Nodes[])}
-  {#each children as child, index (index)}<Node node={child} />{/each}
+  {#each children as child, index (index)}<Node node={child} {components} />{/each}
 {/snippet}
 
 {#if node.type === 'root'}
@@ -25,7 +27,7 @@
     <svelte:element this={node.tagName} {...attributes(node.properties)} />
   {/if}
 {:else if node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement'}
-  {@const resolved = resolve(node)}
+  {@const resolved = resolve(node, components)}
   {#if resolved.error}
     <MarkdownError message={resolved.error} />
   {:else if resolved.component}

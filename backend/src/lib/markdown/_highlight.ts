@@ -18,7 +18,7 @@ const highlighter = createHighlighterCore({
 
 // A theme of Shiki's or the app's, the name or the function, by the promise of the name it's loaded as; `undefined` if it
 // didn't load, which is dropped, so a later parse tries again
-const themes = new Map<Exclude<MarkdownTheme, false>, Promise<string | undefined>>();
+const themes = new Map<MarkdownTheme, Promise<string | undefined>>();
 // The themes of the app's own loaded so far, for their names
 let ownThemes = 0;
 
@@ -30,7 +30,7 @@ const broken = new Set<string>();
 
 // Loads a theme once, under a name of tiny's for one of the app's own: Shiki keys themes by their `name`, which two of
 // the app's could share, or a bundled theme's
-const loadTheme = (shiki: HighlighterCore, theme: Exclude<MarkdownTheme, false>) => {
+const loadTheme = (shiki: HighlighterCore, theme: MarkdownTheme) => {
   const loading = themes.get(theme);
   if (loading) {
     return loading;
@@ -93,7 +93,7 @@ export const isLanguage = (language: string) => {
  * foreground. A block in a language that didn't load, or that Shiki doesn't have, is `text`, in those colors. Resolves to
  * `undefined` if the theme didn't load: code is plain then.
  */
-export const prepare = async (theme: Exclude<MarkdownTheme, false>, names: string[]) => {
+export const prepare = async (theme: MarkdownTheme, names: string[]) => {
   const shiki = await highlighter;
   const [name, loaded] = await Promise.all([
     loadTheme(shiki, theme),

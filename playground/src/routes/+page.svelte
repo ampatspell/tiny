@@ -27,7 +27,7 @@
 
 <div class="page" style:--background={background} style:--text-color={textColor}>
   <div class="label">
-    <Markdown source={label} />
+    <Markdown source={label} variant="message" />
   </div>
 </div>
 

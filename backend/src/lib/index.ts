@@ -19,7 +19,7 @@ declare global {
      *     server: typeof import('./server');
      *     // `Events`: tiny's events and these
      *     events: typeof import('./events').default;
-     *     // `MarkdownHighlight`: `default`, `backend` and these themes' names
+     *     // `MarkdownVariant`: `default` and these variants' names
      *     markdown: typeof import('./markdown').default;
      *   }
      */
@@ -30,11 +30,11 @@ declare global {
     export type Thumbnail = Register extends { thumbnails: { types: infer T } } ? 'original' | (keyof T & string) : Any;
 
     /**
-     * The name of a theme markdown highlights code with: `default`, `backend` (the admin's) and those of the app's
-     * `highlight.themes` (`defineMarkdown()`); any name until markdown is registered.
+     * A variant markdown renders in: `default` and the names of the app's `variants` (`defineMarkdown()`);
+     * any name until markdown is registered.
      */
-    export type MarkdownHighlight = Register extends { markdown: { highlight?: infer H } }
-      ? 'default' | 'backend' | (H extends { themes?: infer T } ? keyof NonNullable<T> & string : never)
+    export type MarkdownVariant = Register extends { markdown: { variants?: infer V } }
+      ? 'default' | Exclude<keyof NonNullable<V> & string, 'default'>
       : string;
 
     /** The app's emails by name, each a component and sample props for it; any until they are registered. */

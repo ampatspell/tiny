@@ -3,7 +3,7 @@
 @use '@ampatspell/tiny/markdown/markdown.scss';
 
 .markdown {
-  // Its custom properties: --markdown-line-height, --markdown-list-line-height, --markdown-spacing,
-  // --markdown-faded-color, --markdown-border-color, --markdown-code-background and --markdown-code-font-family
+  // Its custom properties: --markdown-line-height, --markdown-spacing, --markdown-faded-color,
+  // --markdown-border-color, --markdown-code-background and --markdown-code-font-family
   --markdown-spacing: 0.75em;
 }

@@ -39,8 +39,9 @@ What each is:
 
 - `string`: a line of text; a `textarea`, of `rows` lines (6); or a `password`. `format` is how its text is written:
   `plain`, the default, or `markdown`, whose header has a Format button, which formats it as `formatMarkdown` does, and a
-  Preview, which renders it with the app's [markdown](markdown.md) components in place of the input until Edit. A
-  `password` takes no `format`. `autofocus` is for the first field of a new item, `autofocus: this.isNew`.
+  Preview, which renders it with the app's [markdown](markdown.md) components in place of the input until Edit: those
+  of `variant`, for text a page renders in [one](markdown.md#variants). A `password` takes neither.
+  `autofocus` is for the first field of a new item, `autofocus: this.isNew`.
 - `number`: left blank, it becomes its `fallback`, 0 without one.
 - `boolean`: a checkbox. SQLite has no booleans: see [below](#booleans) for storing one.
 - `date`: a day, such as `2026-12-16`, or `''` once cleared.

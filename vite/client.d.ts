@@ -91,10 +91,14 @@ declare module 'virtual:tiny/markdown' {
    */
   export const components: Record<string, unknown>;
   /**
-   * How markdown highlights fenced code: the default export's `highlight`, its default theme and others by name, `false`
-   * for none, or `undefined` for tiny's theme. Typed by the backend.
+   * How markdown highlights fenced code: the default export's `highlight`, with its theme, `false` for none, or
+   * `undefined` for tiny's theme. Typed by the backend.
    */
   export const highlight: unknown;
+  /** The component markdown renders in: the default export's `theme`, or `undefined`. Typed by the backend. */
+  export const theme: unknown;
+  /** The other variants of markdown, by name, each with its own of these, or none. Typed by the backend. */
+  export const variants: Record<string, unknown>;
 }
 
 declare module 'virtual:tiny/dashboard' {

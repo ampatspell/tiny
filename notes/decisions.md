@@ -78,7 +78,8 @@ parsed ([markdown.md](../backend/docs/markdown.md#highlighted-code)).
 - Shiki, not Prism or highlight.js: it has VS Code's TextMate grammars, so Svelte highlights as in the editor, with its
   script and style, and themes are VS Code's. Its JavaScript regex engine needs no WASM, made with `forgiving: true`: all
   of Shiki's languages, 375 names with the aliases, load and highlight with it.
-- Themes by name, in `defineMarkdown({ highlight: { theme, themes } })`, not markdown "variants". Variants, by name,
+- Replaced on 2026-12-26, see [Markdown variants](#markdown-variants): themes by name, in
+  `defineMarkdown({ highlight: { theme, themes } })`, not markdown "variants". Variants, by name,
   each with its options (`variants: { docs: { highlight: { theme: 'nord' } } }`), and given to each component as a
   `variant` prop, were built first and dropped the same day: highlighting was the only option they had, and no
   component needed the prop. If a component ever needs to know where it renders, that's an option of its own.
@@ -86,7 +87,7 @@ parsed ([markdown.md](../backend/docs/markdown.md#highlighted-code)).
   nothing of Shiki for it. A tree is for its theme; another parses again. Highlighting each token in every theme, with
   CSS variables to pick from as it renders, would let one tree render in any: decide that once an app needs it.
 - On by default, in tiny's theme, `backend/src/lib/markdown/themes/default.json`, the colors of ember-cli-zuglet's
-  website as a TextMate theme; `false` turns it off, everywhere or for a name. It was off until the app named a theme,
+  website as a TextMate theme; `false` turns it off, everywhere or for a variant. It was off until the app named a theme,
   as first planned. Shiki still loads only for a fenced block.
 - A language loads the first time a block names it: an app lists no languages. `parse` is async for that.
 - Each token's color is inline (`style="color:#…"`), not a class: a 40-line block's tree is about 22 KB as JSON instead
@@ -101,6 +102,29 @@ parsed ([markdown.md](../backend/docs/markdown.md#highlighted-code)).
   and the app's jobs, which are in the same build. Not in a script outside it.
 - Measured in the playground's build: the highlighter's chunk is 68 KB gzipped (`shiki/core` 40, the engine 24, the
   languages' and themes' names 6 and 2), a language 3 to 17 KB (`typescript` 16, `css` 13, `svelte` 3), a theme 2 to 5.
+
+## Markdown variants
+
+Decided 2026-12-26, and built: `variants` in `defineMarkdown()`, each with its own `components`, `highlight` and `theme`
+([markdown.md](../backend/docs/markdown.md#variants)). Variants were dropped on 2026-12-22, as highlighting was the only
+option they had. The website then needed components and styles for its landing page alone.
+
+- A variant's option replaces `default`'s, whole, `components` too: they aren't added to it. So a variant can leave a
+  component out, or have none, such as for markdown written by visitors.
+- `highlight.themes` went: a name for a theme alone is a variant with only `highlight`.
+- The tree keeps its variant's name, in `data`, as it's often parsed on the server and rendered elsewhere, and a tree, as
+  JSON, can't hold components.
+- In the admin, a variant has only its components. The styles are the admin's, and code is always in tiny's
+  theme, whatever the app's `highlight`, `false` included, so there's no `backend` variant or theme.
+- `theme` is a component that markdown renders inside, so its styles are a Svelte component's, scoped by its class: they
+  win over `.markdown`'s rules wherever the bundler puts them. It needs `:global(…)` for markdown's elements, which no
+  component of the app's renders. A `css` option, a stylesheet imported as text (`?inline`) and rendered in a `<style>`,
+  was built first and dropped the same day.
+- tiny renders `.markdown` inside the theme, rather than the theme having that class on its own element: a theme has only
+  what's different about it, and can't lose the base styles by leaving the class out. The price is that custom
+  properties are set on `:global(.markdown)`, and that a theme can't start from nothing.
+- An unknown variant is an error, not `default`: its tags would each be an "Unknown component", which hides the mistake.
+- Components aren't told their variant: none needs it.
 
 ## What's public is a list
 

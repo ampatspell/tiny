@@ -6,17 +6,17 @@
 
   let {
     source,
-    highlight,
+    variant,
   }: {
-    /** The markdown. It's parsed where it renders, and may use the components of `src/tiny/markdown.ts`. */
+    /** The markdown. It's parsed where it renders, and may use the components of its variant. */
     source: string;
-    /** The theme its code is highlighted with. @default `backend` in the admin, `default` elsewhere */
-    highlight?: Tiny.MarkdownHighlight;
+    /** The variant it renders in, of `src/tiny/markdown.ts`: in the admin, only its components. @default `default` */
+    variant?: Tiny.MarkdownVariant;
   } = $props();
 
-  const fallback = isBackend() ? 'backend' : 'default';
+  const inBackend = isBackend();
   const markdown = await loadMarkdown();
-  const result = $derived(await markdown.parse(source, { highlight: highlight ?? fallback }));
+  const result = $derived(await markdown.parse(source, { variant, isBackend: inBackend }));
 </script>
 
 {#if result.tree}

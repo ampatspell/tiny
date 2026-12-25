@@ -51,47 +51,55 @@ export default defineMarkdown({
 });
 ```
 
-`src/tiny/tiny.d.ts` registers it (`markdown: typeof import('./markdown').default`), for the themes' names below.
+`src/tiny/tiny.d.ts` registers it (`markdown: typeof import('./markdown').default`), for the names of its
+[variants](#variants).
 
-## Highlighted code
+## Variants
 
-Fenced code is highlighted, by default in tiny's theme, a light one with the colors of
-[ember-cli-zuglet's website](https://ember-cli-zuglet.web.app). `highlight` sets the default theme, and others by
-name, for markdown that's parsed with one:
+An app can have several kinds of markdown, `variants`, each with its own components, highlighted code and theme:
 
 ```ts
+import Landing from './markdown/landing.svelte';
+
 export default defineMarkdown({
   components: { … },
-  highlight: {
-    theme: 'github-light',
-    themes: {
-      docs: 'nord',
-      email: false,
-    },
+  highlight: { theme: 'github-light' },
+  variants: {
+    landing: { components: { … }, theme: Landing },
+    docs: { highlight: { theme: 'nord' } },
+    comments: { components: {}, highlight: false },
   },
 });
 ```
 
 ```svelte
-<Markdown {source} highlight="docs" />
+<Markdown {source} variant="landing" />
 ```
 
-Here the app's pages and the admin are `github-light`, markdown parsed with `docs` is `nord`, and with `email` plain.
+- What's beside `variants` is the `default` variant's, which markdown renders in without a `variant`.
+- An option a variant doesn't have is `default`'s. One it has replaces `default`'s, whole: `comments` has no components,
+  and `landing` only its own. To share some, spread them: `{ ...shared, Section: component({ … }) }`.
+- The variant is given where markdown is parsed: `<Markdown {source} variant="docs" />` or
+  `parse(source, { variant: 'docs' })`. The tree keeps its name, so `tree.svelte` renders it in the same one.
+- A name that isn't defined renders an error. The names are typed, `Tiny.MarkdownVariant`, once `tiny.d.ts` registers
+  `markdown`.
+- `theme` is a variant's styles, a component its markdown renders in, see [Styles](#styles).
+- In the admin, a variant has only its components: the styles are the admin's, and code is always highlighted in tiny's theme. A field
+  whose text a page renders in a variant names it, for its Preview:
+  `string('body', { type: 'textarea', format: 'markdown', variant: 'landing' })`.
 
-- Markdown is parsed with a theme's name: `<Markdown {source} highlight="docs" />`, which without one is `backend` in
-  the admin and `default` elsewhere, or `parse(source, { highlight: 'docs' })`. A tree is highlighted as it's parsed,
-  so `tree.svelte` renders it as it is.
-- `default` is `theme`, and so is `backend`, the admin's, unless `themes` has it, for code in the admin's previews to
-  look different from the app's pages. A name `themes` doesn't have is `theme` too. The names are typed,
-  `Tiny.MarkdownHighlight`, once `tiny.d.ts` registers `markdown`.
-- `false` leaves code plain: `highlight: false` everywhere, `email: false` for a name, and `theme: false` for `default`
-  and every name `themes` doesn't have. Without a theme, nothing of the highlighter loads; nor does it for markdown
-  without a fenced block.
+## Highlighted code
+
+Fenced code is highlighted, by default in tiny's theme, a light one with the colors of
+[ember-cli-zuglet's website](https://ember-cli-zuglet.web.app). `highlight: { theme: 'github-light' }` sets another, and
+`highlight: false` leaves code plain, for all markdown or in a [variant](#variants). When it's plain, nothing of the
+highlighter loads; nor does it for markdown without a fenced block. A tree is highlighted as it's parsed, so
+`tree.svelte` renders it as it is.
 
 It's highlighted with [Shiki](https://shiki.style), which colors code as VS Code does, with its grammars:
 
 - A theme is one of [Shiki's](https://shiki.style/themes) by name, or one of the app's own, a function that imports
-  it: `docs: () => import('./markdown/themes/mine.json')`. That's a TextMate theme as JSON, as VS Code's are, its
+  it: `theme: () => import('./markdown/themes/mine.json')`. That's a TextMate theme as JSON, as VS Code's are, its
   `tokenColors` (or a `.tmTheme`'s `settings`) and its `colors`' `editor.background` and `editor.foreground`. Vite's
   JSON import doesn't take comments, so take them out; a `.tmTheme` is a plist, to convert to JSON once.
 - A block takes its theme's background and foreground, as its colors are made for them, inside a border of
@@ -105,6 +113,8 @@ It's highlighted with [Shiki](https://shiki.style), which colors code as VS Code
 - In the browser, the highlighter, each language and each theme are a chunk of their own: the highlighter about 70 KB
   gzipped, a language 3 to 17 KB, a theme 2 to 5 KB. A page that renders a tree parsed on the server loads none of it.
 
+## Styles
+
 It renders in a `.markdown` element. The admin's previews style it with `@ampatspell/tiny/markdown/markdown.scss`'s
 rules: spacing between blocks, headings, lists, quotes, code, tables and rules, none above the first block or below the
 last. In the admin it renders in `.tiny-markdown` instead, so the app's pages get none of the admin's styles, and the
@@ -116,7 +126,7 @@ own styles can use the file, and change its custom properties or its rules after
 @use '@ampatspell/tiny/markdown/markdown.scss';
 
 .markdown {
-  // Also --markdown-line-height, -list-line-height, -faded-color, -border-color, -code-background, -code-font-family
+  // Also --markdown-line-height, -faded-color, -border-color, -code-background, -code-font-family
   --markdown-spacing: 1em;
   h1 {
     font-family: 'Raleway', sans-serif;
@@ -127,6 +137,40 @@ own styles can use the file, and change its custom properties or its rules after
 Its rules are `.markdown <element>`, so an app's rule with the same selector wins as it comes later; one written
 `.markdown :where(…)` loses.
 
+A [variant](#variants)'s own styles are in its `theme`, a component that markdown renders inside, as its `children`:
+
+```svelte
+<!-- src/tiny/markdown/landing.svelte -->
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+
+  let { children }: { children: Snippet } = $props();
+</script>
+
+<div class="landing">
+  {@render children()}
+</div>
+
+<style lang="scss">
+  .landing {
+    :global(.markdown) {
+      --markdown-spacing: 1.5em;
+    }
+    :global(h1) {
+      font-size: 3em;
+    }
+  }
+</style>
+```
+
+- `children` is the `.markdown` element, so the app's `.markdown` rules apply too, and the theme's own win over them. The
+  custom properties are set on `:global(.markdown)`, as it has values of its own for them.
+- Markdown's elements aren't the component's own, so Svelte needs `:global(…)` for them, under a class of the theme's:
+  then its rules reach no other markdown.
+- `default` can have one as well, beside `variants`.
+
+## Parsing it on the server
+
 The parser loads on first use (`loadMarkdown()` from `@ampatspell/tiny/markdown/parse`), in the browser in a chunk of
 its own; then `markdown.svelte` parses as `source` changes, as typed, the last render shown while a language loads. To
 keep the parser and the highlighter out of a page's browser code, parse on the server, in a remote function, and render
@@ -136,11 +180,14 @@ the tree with `markdown/tree.svelte`:
 import { loadMarkdown } from '@ampatspell/tiny/markdown/parse';
 
 const { parse } = await loadMarkdown();
-const { tree, error } = await parse(source, { highlight: 'docs' }); // <Tree {tree} />
+const { tree, error } = await parse(source, { variant: 'docs' }); // <Tree {tree} />
 ```
 
 `parse` runs in the app's code, in the browser, a request, or a [job](server.md#work-that-outlives-a-request): it
-reads the themes from `src/tiny/markdown.ts` through the Vite plugin, so not in a script outside the app's build.
+reads the variants from `src/tiny/markdown.ts` through the Vite plugin, so not in a script outside the app's build. For
+a page in the admin, give it `isBackend: true` too, for code in tiny's theme, as `markdown.svelte` does there.
+
+## Formatting it
 
 `formatMarkdown(source)` from `@ampatspell/tiny/markdown/format` resolves to the markdown formatted by
 [Prettier](https://prettier.io): its headings, lists, emphasis and spacing, as Prettier writes them, such as for a

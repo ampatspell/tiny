@@ -2,10 +2,13 @@
 import '$app/server';
 import { loadMarkdown } from '@ampatspell/tiny/markdown/parse';
 
-/** Parses markdown of the site's own into its tree: throws if it can't, as the build should fail then. */
-export const parseMarkdown = async (source: string) => {
+/**
+ * Parses markdown of the site's own into its tree, in `variant`, `default` without one: throws if it can't, as the build
+ * should fail then.
+ */
+export const parseMarkdown = async (source: string, variant?: Tiny.MarkdownVariant) => {
   const { parse } = await loadMarkdown();
-  const { tree, error } = await parse(source);
+  const { tree, error } = await parse(source, { variant });
   if (!tree) {
     throw new Error(error);
   }

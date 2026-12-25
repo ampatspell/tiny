@@ -6,7 +6,8 @@
 - `tiny generate`'s templates are in `cli/templates` and ship with the CLI: a change reaches apps with the CLI's next
   release. They aren't the playground's files: change a template there, not in the playground.
 - Svelte styles: don't reach into a child component with `:global(...)`. Pass a prop (such as `isResizing`) and let the
-  child style itself.
+  child style itself. Except in a markdown variant's `theme`, whose elements tiny renders: there, always under a class of
+  the theme's own.
 - Before writing a helper, or a lookup or calculation inline, look for one that does it: in the file it would go in, then
   `backend/src/lib/utils`, and `src/utils.ts` in `server` and `cli`. Use it, or extend it, instead of adding another.
 - TypeScript: don't add return type annotations or helper types where inference already does the job. Keep them where

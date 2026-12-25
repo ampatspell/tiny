@@ -10,7 +10,7 @@
 </script>
 
 <div class="preview" style:--rows={rows}>
-  <Markdown {source} />
+  <Markdown {source} variant={field.variant} />
 </div>
 
 <style lang="scss">
