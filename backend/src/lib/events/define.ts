@@ -18,15 +18,16 @@ export type EventsOptions = {
  * The events the server pushes to the app's browsers, besides tiny's own (`TinyEvents`): the default export of
  * `src/tiny/events.ts`. Its type argument is the app's events, by type, each with its data:
  *
- *   export default defineEvents<{ 'order-paid': { id: string } }>({ anonymous: true });
+ *   export default defineEvents<{ 'order-paid': { id: string } }>(() => ({ anonymous: true }));
  *
  * `tiny generate bootstrap` sets it up, and registers its events, so `Tiny.Events` has them. Without it, only signed-in
  * users connect, and any type is allowed.
  */
-export const defineEvents = <E extends object = Record<never, never>>(options: EventsOptions = {}) => {
+export const defineEvents = <E extends object = Record<never, never>>(cb: () => EventsOptions = () => ({})) => {
+  const { anonymous = false } = cb();
   return {
     /** Whether visitors who aren't signed in connect too. */
-    anonymous: options.anonymous ?? false,
+    anonymous,
     /** Never set: it carries the app's events' types, for `Tiny.Events`. */
     types: undefined as E | undefined,
   };

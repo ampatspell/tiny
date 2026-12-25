@@ -11,7 +11,7 @@ which always may:
 
 ```ts
 // src/tiny/roles.ts
-export default defineRoles(['editor', 'member'], { uploads: ['visitor', 'editor'] });
+export default defineRoles(() => ({ roles: ['editor', 'member'], uploads: ['visitor', 'editor'] }));
 ```
 
 Anyone may load a file that's uploaded, by its id. For uploads by anyone, such as with a public form, write a remote
@@ -26,13 +26,13 @@ dimensions from the upload on (a pixel off, at times, until it's made), and a `s
 
 ```ts
 // src/tiny/thumbnails.ts
-export default defineThumbnails({
+export default defineThumbnails(() => ({
   types: {
     '400x400': inside(400, 400),
     '2048x2048': lazy(inside(2048, 2048)),
   },
   preview: '400x400',
-});
+}));
 ```
 
 ## Images of files

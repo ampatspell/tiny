@@ -9,7 +9,7 @@ visitors too, who get `broadcast` events only:
 // src/tiny/events.ts
 import { defineEvents } from '@ampatspell/tiny/events/define';
 
-export default defineEvents<{ 'order-paid': { id: string } }>({ anonymous: true });
+export default defineEvents<{ 'order-paid': { id: string } }>(() => ({ anonymous: true }));
 ```
 
 `getEvents()` sends them:

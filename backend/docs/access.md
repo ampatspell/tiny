@@ -41,7 +41,7 @@ sign up, as a `visitor`. `signUp: false` in `roles.ts` closes that, for an app w
 
 ```ts
 // src/tiny/roles.ts
-export default defineRoles(['editor'], { signUp: false });
+export default defineRoles(() => ({ roles: ['editor'], signUp: false }));
 ```
 
 The app's first user signs up either way, and becomes an admin: do that as soon as it's deployed, before someone else

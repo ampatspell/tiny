@@ -103,6 +103,12 @@ parsed ([markdown.md](../backend/docs/markdown.md#highlighted-code)).
 - Measured in the playground's build: the highlighter's chunk is 68 KB gzipped (`shiki/core` 40, the engine 24, the
   languages' and themes' names 6 and 2), a language 3 to 17 KB (`typescript` 16, `css` 13, `svelte` 3), a theme 2 to 5.
 
+## What src/tiny defines, it defines with functions
+
+Decided 2026-12-26: each `define…()` takes a function giving what it defines, `defineRoles(() => ({ roles: ['editor'] }))`,
+so that `src/tiny`'s files are all written alike. Resources, emails and `validate.ts` were already; markdown, roles,
+thumbnails and events took objects or lists. Roles are in one object with their options, not a list before them.
+
 ## Markdown variants
 
 Decided 2026-12-26, and built: `defineMarkdown()` takes variants by name, each with its `components`, `highlight` and

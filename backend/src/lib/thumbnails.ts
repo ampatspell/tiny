@@ -1,6 +1,6 @@
 import type { FileThumbnail, FileThumbnails } from '@ampatspell/tiny-server';
 
-/** What `defineThumbnails()` takes: the thumbnails, and the one a file's `url` is of. */
+/** What the function `defineThumbnails()` takes gives: the thumbnails, and the one a file's `url` is of. */
 export type ThumbnailsOptions<T extends FileThumbnails> = {
   /** The thumbnails made of each image uploaded, keyed by variant name (letters, digits, `-` and `_`; not `original`). */
   types: T;
@@ -11,17 +11,18 @@ export type ThumbnailsOptions<T extends FileThumbnails> = {
 /**
  * The app's thumbnails, made of each image uploaded. The default export of `src/tiny/thumbnails.ts`:
  *
- *   export default defineThumbnails({
+ *   export default defineThumbnails(() => ({
  *     types: {
  *       '400x400': inside(400, 400),
  *     },
  *     preview: '400x400',
- *   });
+ *   }));
  *
  * `tiny generate bootstrap` sets it up: adds the file if there is none, and registers its thumbnails, so `Tiny.Thumbnail` has
  * their names.
  */
-export const defineThumbnails = <const T extends FileThumbnails>({ types, preview }: ThumbnailsOptions<T>) => {
+export const defineThumbnails = <const T extends FileThumbnails>(cb: () => ThumbnailsOptions<T>) => {
+  const { types, preview } = cb();
   return {
     /** Made of each image uploaded (on the server). */
     types,

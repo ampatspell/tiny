@@ -50,7 +50,7 @@ The branch also changes the packages, with changesets, none of it released:
 
 ## With the backend on
 
-- Sign-up is closed with `defineRoles([], { signUp: false })`. The first user signs up either way and becomes an admin,
+- Sign-up is closed with `defineRoles(() => ({ signUp: false }))`. The first user signs up either way and becomes an admin,
   so do that as soon as it's deployed.
 - Backups to S3 are off as long as the bucket's variables (`S3_ENDPOINT`, …) aren't set. The copies made before
   migrations stay on, locally.
