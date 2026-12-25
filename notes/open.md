@@ -1,6 +1,6 @@
 # Open
 
-What's still to do or decide, as of 2026-12-23. Remove each once it's done.
+What's still to do or decide, as of 2026-12-25. Remove each once it's done.
 
 ## A website for tiny
 
@@ -15,6 +15,21 @@ Highlighting is built (see `decisions.md`). Not yet:
 - Languages of the app's own, a `.tmLanguage.json` named as a theme is, and limiting which of Shiki's load.
 - A copy button, line numbers, a block's file name: the `meta` after a fence's language (` ```ts title="a.ts" `) is on
   the mdast node.
+
+## Markdown variants
+
+`defineMarkdown()` needs some rework, so that an app can have several variants of markdown, each with its own:
+
+- Components. There's one list for all of an app's markdown: in the website, `Section`, `Split`, `Screenshot`, `Button`,
+  `Features` and `Feature` are only for the landing page, but the docs could use them too.
+- CSS. A variant's styles are now global, told apart by a class around it: the landing page's are `.landing .markdown`
+  in `website/src/lib/markdown.scss`, which the root layout loads for every page.
+- Highlight theme, one for each variant. Now `highlight` has a default theme and others by name, picked where markdown is
+  parsed.
+
+Variants were built once and dropped, as highlighting was the only option they had (see `decisions.md`, "Highlighted
+code in markdown"): now there are two more. To decide: whether `highlight.themes` goes, with a variant's name given to
+`parse` instead of a theme's.
 
 ## Themes for the backend
 
