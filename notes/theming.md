@@ -47,7 +47,7 @@ below.
 Worth doing on its own, and nothing looks different after it:
 
 - Split `--tiny-white-color` into `--tiny-background-color` (the page, cards, inputs) and `--tiny-on-accent-color` (text
-  on a filled color). Keep `--tiny-white-color` as an alias of the first for a release, as apps may use it.
+  on a filled color). `--tiny-white-color` goes.
 - New tokens for what's written into components: `--tiny-navigation-background-color`, `--tiny-navigation-color`,
   `--tiny-navigation-hover-background-color`, `--tiny-navigation-active-background-color`,
   `--tiny-tooltip-background-color`, `--tiny-tooltip-color`, `--tiny-overlay-color`, `--tiny-shadow` (the three-layer
@@ -138,7 +138,7 @@ which is for its pages (decided 2026-12-26). So it won't match the admin once th
 
 Step one:
 
-- `backend/src/lib/_tokens.scss`: the new tokens, `--tiny-white-color` kept as an alias.
+- `backend/src/lib/_tokens.scss`: the new tokens, without `--tiny-white-color`.
 - The components listed under "How the backend is colored now": their colors as tokens.
 - `backend/src/lib/markdown/_styles.scss`: unchanged, its variables are filled in step two.
 - `backend/docs`: the tokens, as an app can set them on `.tiny-backend` itself. Check which doc covers styling.

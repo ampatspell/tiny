@@ -1,6 +1,8 @@
 # Notes for Claude
 
 - Changesets: for now, mark every changeset `minor`, fixes included, never `patch`. See Releases in README.md.
+- No backward compatibility: nobody uses tiny yet. Change or remove what's there, without aliases, deprecations, support
+  for old forms, or migration steps in changesets and docs.
 - Before committing, run `npm run flc` (format, check, lint) at the root.
 - `npm run version` commits by itself, as `Version packages <version>`: commit everything else first.
 - `tiny generate`'s templates are in `cli/templates` and ship with the CLI: a change reaches apps with the CLI's next
