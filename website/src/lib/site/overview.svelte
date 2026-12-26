@@ -24,7 +24,7 @@
 
 <style lang="scss">
   .overview {
-    max-width: 760px;
+    max-width: 1024px;
     padding: 25px 20px 80px;
     display: flex;
     flex-direction: column;
@@ -33,14 +33,16 @@
       display: flex;
       flex-direction: column;
       > h2 {
-        padding-bottom: 10px;
+        padding: 0 20px 10px 20px;
         font-size: 1.25em;
+        margin: 0 -20px;
         border-bottom: 1px solid var(--tiny-border-color-1);
       }
       > .link {
         flex-direction: column;
         gap: 2px;
-        padding: 10px;
+        margin: 0 -20px;
+        padding: 10px 20px;
         text-decoration: none;
         border-bottom: 1px solid var(--tiny-border-color-2);
         transition: 0.15s ease-in-out background-color;

@@ -29,7 +29,7 @@
     > .article {
       flex: 1;
       min-width: 0;
-      max-width: 800px;
+      max-width: 1024px;
       padding: 25px 20px 80px;
       > .footer {
         margin-top: 40px;
