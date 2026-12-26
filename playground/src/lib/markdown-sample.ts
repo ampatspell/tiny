@@ -1,7 +1,7 @@
 // Everything markdown renders, for the Markdown pages of the app and the admin: CommonMark, `~~strikethrough~~`, tables,
 // components and fenced code. In this template literal a backtick is \`, and markdown's backslash \\
 
-/** The variants to pick from, of `src/tiny/markdown.ts`. `plain` has no components, so a `<Goose />` is an error in it. */
+/** The variants to pick from on `/markdown`. `plain` has no components, so a `<Goose />` is an error in it. */
 export const variants: Tiny.MarkdownVariant[] = ['default', 'message', 'github', 'dark', 'nord', 'plain'];
 
 /** The sample. */

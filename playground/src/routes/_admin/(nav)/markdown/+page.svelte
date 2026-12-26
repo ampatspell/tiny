@@ -2,10 +2,11 @@
   import Button from '@ampatspell/tiny/button/button.svelte';
   import Markdown from '@ampatspell/tiny/markdown/markdown.svelte';
   import Page from '@ampatspell/tiny/page/page.svelte';
-  import { source, variants } from '#lib/markdown-sample.js';
+  import { source } from '#lib/markdown-sample.js';
 
-  // The sample in the admin: its styles and theme are the same in each variant, picked in the header, only the components
-  // differ. `/markdown` has it as the app renders it
+  // The sample in the admin, where a variant has only its components: the ones to pick from in the header are those whose
+  // components differ. `/markdown` has them all, as the app renders them
+  const variants: Tiny.MarkdownVariant[] = ['default', 'message', 'plain'];
   let variant = $state<Tiny.MarkdownVariant>('default');
 </script>
 
