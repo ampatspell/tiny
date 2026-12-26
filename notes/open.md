@@ -7,6 +7,21 @@ What's still to do or decide, as of 2026-12-26. Remove each once it's done.
 A landing page, guides, the docs and generated API docs, with tiny's design. Most of it is built, and
 waits for a release: [website.md](website.md) has where it stands and what's next.
 
+## Which modules and components apps get
+
+Figure out which modules and components have to be exported for apps, and which not. `backend/scripts/public.ts` has a
+first list, 55 besides the icons and what the Vite plugin imports, and "What's public is a list" in `decisions.md` has
+the rule it was made by. Go through it before the next release: making more private after it breaks apps again, while
+adding one later doesn't.
+
+- What's in it that apps don't need, such as some of the `utils` and the parts of a form.
+- What's not in it that an app's own admin pages could need: `useBusy`, the floaters with their dropdown, confirmation
+  and tooltip, `input.svelte`, `checkbox.svelte`, `card.svelte`, `split-view.svelte`.
+- Types that public modules show, but whose own modules are private, so an app can't import them by name: `Fields`,
+  `Factory` and `Busy` in `ResourceEditor`, `ArrayField` and `ArrayFieldItem` in `FilesGridLayout`.
+
+A module that's added or removed also changes in `website/src/lib/api/modules.ts`, or the website's build fails.
+
 ## Types to clean up
 
 Mostly the fields' and the resources', with some quick fixes: [types.md](types.md) lists them, and the order to go in.
