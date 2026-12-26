@@ -12,7 +12,9 @@
 <style lang="scss">
   .message {
     :global(.markdown) {
-      --markdown-spacing: 0.5em;
+      --markdown-spacing: 0.75em;
+      --markdown-code-border-size: 0px;
+      --markdown-table-border-size: 1px;
     }
 
     :global(a) {

@@ -7,6 +7,8 @@
   --markdown-border-color: rgb(0 0 0 / 0.1);
   --markdown-code-background: rgb(0 0 0 / 0.02);
   --markdown-code-font-family: ui-monospace, monospace;
+  --markdown-code-border-size: 1px;
+  --markdown-table-border-size: 1px;
 
   line-height: var(--markdown-line-height);
   overflow-wrap: break-word;
@@ -68,7 +70,7 @@
 
   pre {
     padding: 0.75em 1em;
-    border: 1px solid var(--markdown-border-color);
+    border: var(--markdown-code-border-size) solid var(--markdown-border-color);
     border-radius: 3px;
     background: var(--markdown-code-background);
     overflow-x: auto;
@@ -89,7 +91,7 @@
     width: max-content;
     max-width: 100%;
     overflow-x: auto;
-    border: 1px solid var(--markdown-border-color);
+    border: var(--markdown-table-border-size) solid var(--markdown-border-color);
     border-radius: 3px;
     border-collapse: separate;
     border-spacing: 0;
@@ -100,7 +102,7 @@
   :is(th, td) {
     padding: 0.3em 0.6em;
     border: 0 solid var(--markdown-border-color);
-    border-width: 0 1px 1px 0;
+    border-width: 0 var(--markdown-table-border-size) var(--markdown-table-border-size) 0;
     vertical-align: top;
     text-align: start;
     &:last-child {

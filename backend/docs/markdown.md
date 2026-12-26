@@ -128,7 +128,8 @@ own styles can use the file, and change its custom properties or its rules after
 @use '@ampatspell/tiny/markdown/markdown.scss';
 
 .markdown {
-  // Also --markdown-line-height, -faded-color, -border-color, -code-background, -code-font-family
+  // Also --markdown-line-height, -faded-color, -border-color, -code-background, -code-font-family, -code-border-size,
+  // -table-border-size
   --markdown-spacing: 1em;
   h1 {
     font-family: 'Raleway', sans-serif;

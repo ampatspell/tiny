@@ -20,6 +20,7 @@ export default defineMarkdown(() => ({
   message: markdown({
     components: { Goose: component({ component: Goose }) },
     theme: Message,
+    highlight: { theme: 'github-dark' },
   }),
   github: markdown({ highlight: { theme: 'github-light' } }),
   dark: markdown({ highlight: { theme: 'github-dark' } }),
