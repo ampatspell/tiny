@@ -8,7 +8,7 @@
 
   let items = $derived.by(() => {
     return rows.map(({ id, date, caption, file }) => {
-      let url = files.asRemote(file)?.variant.named('2048x2048')?.url;
+      let url = files.asRemote(file)?.variant.named('2048x2048').url;
       let formatted = Temporal.PlainDate.from(date).toLocaleString();
       return { id, url, caption, date: formatted };
     });

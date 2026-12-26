@@ -1,114 +1,131 @@
 import { noCloneTag } from './utils/clone';
 import { hashCodeTag } from './utils/equals';
-import { getter, options, type OptionsInput } from './utils/options.svelte.ts';
 import { defer } from './utils/promise';
-import { basename as _basename } from './utils/string';
+import { basename } from './utils/string';
 import type { Size } from './utils/utils';
 import type { ResolvedPathname } from '$app/types';
 import { preview } from 'virtual:tiny/thumbnails';
 import { resolve } from '$app/paths';
 import type { FileVariant, StoredFile } from '@ampatspell/tiny-server';
 
-const createRemoteVariant = (
-  _opts: OptionsInput<{
-    data: FileVariant;
-  }>,
-) => {
-  const opts = options(_opts);
-  const data = $derived(opts.data);
+/** @internal */
+export const ORIGINAL = 'original';
 
-  const identifier = $derived(data.variant);
-  const contentType = $derived(data.contentType);
-  const size = $derived(data.size);
+const isImageType = (contentType: string) => {
+  return contentType.startsWith('image/');
+};
 
-  const dimensions = $derived.by(() => {
-    const { width, height } = data;
+/** A remote file's variant: the file as uploaded (`original`), or one of its thumbnails. */
+export class RemoteFileVariant {
+  constructor(private readonly data: FileVariant) {}
+
+  /** Its name: `original`, or a thumbnail's. */
+  readonly identifier = $derived.by(() => this.data.variant);
+  readonly contentType = $derived.by(() => this.data.contentType);
+  /** In bytes; `null` for a lazy thumbnail not made yet. */
+  readonly size = $derived.by(() => this.data.size);
+  /** In pixels, for images. */
+  readonly dimensions = $derived.by<Size | undefined>(() => {
+    const { width, height } = this.data;
     if (width && height) {
       return { width, height };
     }
   });
+  /** Where it's served. */
+  readonly url: ResolvedPathname = $derived.by(() => resolveVariant(this.data.id));
+}
 
-  const url = $derived(resolveVariant(data.id));
+/** A file on the server, as `files.asRemote()` makes it from what is stored. */
+export class RemoteFile {
+  readonly type = 'remote';
+  /** Only a local file has one. */
+  readonly file = undefined;
 
-  return options({
-    identifier: getter(() => identifier),
-    contentType: getter(() => contentType),
-    size: getter(() => size),
-    dimensions: getter(() => dimensions),
-    url: getter(() => url),
-  });
-};
+  constructor(
+    /** What is stored. */
+    readonly data: StoredFile,
+  ) {}
 
-const createIsImage = (contentType: string) => {
-  return contentType.startsWith('image/');
-};
+  // Read only when needed: a file attached with some of its variants may not have it
+  private readonly original = $derived.by(() => this.data.variants.find(({ variant }) => variant === ORIGINAL)!);
+  private readonly variants = $derived.by(() => this.data.variants.map((data) => new RemoteFileVariant(data)));
 
-/** @internal */
-export const ORIGINAL = 'original';
-
-const createRemoteFile = (data: StoredFile) => {
-  const id = $derived(data.id);
-  const original = $derived(data.variants.find((variant) => variant.variant === 'original')!);
-  const name = $derived(original.filename);
-  const basename = $derived(_basename(name));
-
-  const variants = $derived.by(() => {
-    return data.variants.map((data) => {
-      return createRemoteVariant({ data });
-    });
-  });
-
-  const named = (identifier: Tiny.Thumbnail, optional = false) => {
-    const variant = variants.find((variant) => variant.identifier === identifier);
-    if (!variant && !optional) {
-      throw new Error(`Variant '${identifier}' not found`);
-    }
-    return variant;
+  readonly variant = {
+    /** The variant with this name, or `undefined` if the file doesn't have it. */
+    find: (identifier: Tiny.Thumbnail) => {
+      return this.variants.find((variant) => variant.identifier === identifier);
+    },
+    /** The variant with this name; throws if the file doesn't have it. */
+    named: (identifier: Tiny.Thumbnail) => {
+      const variant = this.variant.find(identifier);
+      if (!variant) {
+        throw new Error(`Variant '${identifier}' not found`);
+      }
+      return variant;
+    },
   };
 
-  const variant = {
-    named,
-  };
-
-  const contentType = $derived(original.contentType);
+  readonly id = $derived.by(() => this.data.id);
+  /** Its name, with the extension. */
+  readonly name = $derived.by(() => this.original.filename);
+  /** Its name, without the extension. */
+  readonly basename = $derived(basename(this.name));
+  readonly contentType = $derived.by(() => this.original.contentType);
+  /** The original's, in bytes. */
   // Only a lazy thumbnail has no size yet, never an original
-  const size = $derived(original.size!);
-  const isImage = $derived(createIsImage(contentType));
-
-  // The app's preview variant (`thumbnails.ts`), or the original where there is none (e.g. not an image)
-  const url = $derived.by(() => {
-    const variant = named(preview, true) ?? named(ORIGINAL, true);
+  readonly size = $derived.by(() => this.original.size!);
+  readonly isImage = $derived(isImageType(this.contentType));
+  /** Where its preview is served, the variant `thumbnails.ts` names, or the original without one. */
+  readonly url: ResolvedPathname | undefined = $derived.by(() => {
+    const variant = this.variant.find(preview) ?? this.variant.find(ORIGINAL);
     return variant?.url;
   });
 
-  const hashCode = $derived(`remote-file-${id}`);
+  private readonly [noCloneTag] = true;
+  private get [hashCodeTag]() {
+    return `remote-file-${this.id}`;
+  }
+}
 
-  return options(
-    {
-      type: 'remote' as const,
-      data,
-      file: undefined,
-      variant,
-      id: getter(() => id),
-      name: getter(() => name),
-      basename: getter(() => basename),
-      contentType: getter(() => contentType),
-      size: getter(() => size),
-      isImage: getter(() => isImage),
-      url: getter(() => url),
-      [hashCodeTag]: getter(() => hashCode),
-      [noCloneTag]: true,
+/** A file picked in the browser, and not uploaded yet. */
+export class LocalFile {
+  readonly type = 'local';
+  /** Only a remote file has it. */
+  readonly data = undefined;
+
+  constructor(
+    /** The file itself, for `files.upload()`. */
+    readonly file: File,
+  ) {}
+
+  readonly variant = {
+    /** The file itself, whichever variant is asked for: it has no thumbnails yet. */
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    named: (identifier: Tiny.Thumbnail) => {
+      return { url: this.url };
     },
-    {
-      name: 'RemoteFile',
-      serialized: ['id', 'name', 'contentType'],
-    },
-  );
-};
+  };
+
+  /** Its name, with the extension. */
+  readonly name = $derived.by(() => this.file.name);
+  /** Its name, without the extension. */
+  readonly basename = $derived(basename(this.name));
+  readonly contentType = $derived.by(() => this.file.type);
+  /** In bytes. */
+  readonly size = $derived.by(() => this.file.size);
+  readonly isImage = $derived(isImageType(this.contentType));
+  /** An object URL, which only this page can show. */
+  readonly url = $derived.by(() => URL.createObjectURL(this.file));
+
+  private readonly [noCloneTag] = true;
+}
+
+/** A file, uploaded or not, as file fields edit it. */
+export type UniversalFile = LocalFile | RemoteFile;
 
 const asRemoteFile = (data: StoredFile | undefined) => {
   if (data) {
-    return createRemoteFile(data);
+    return new RemoteFile(data);
   }
 };
 
@@ -126,76 +143,29 @@ export type ImagesOptions<T extends ImageRow> = {
   alt: (row: T) => string;
 };
 
-/**
- * The images of `rows`, for `@ampatspell/tiny-images`'s carousel: each with its thumbnails, for the browser to choose
- * from, and the `row` it's of. A row whose file has none of the thumbnails is left out.
- */
+/** A row's image, as `files.asImages()` makes it. */
+export type RowImage<T extends ImageRow> = {
+  /** The row's. */
+  id: string;
+  /** What it shows, for screen readers. */
+  alt: string;
+  /** Its thumbnails, narrowest first, for the browser to choose from. */
+  sources: ({ url: ResolvedPathname } & Size)[];
+  /** The row it's of. */
+  row: T;
+};
+
 const asImages = <T extends ImageRow>(rows: T[], { thumbnails, alt }: ImagesOptions<T>) => {
   return rows.flatMap((row) => {
     const remote = asRemoteFile(row.file);
     const sources = thumbnails
       .flatMap((thumbnail) => {
-        const variant = remote?.variant.named(thumbnail, true);
+        const variant = remote?.variant.find(thumbnail);
         return variant?.dimensions ? { url: variant.url, ...variant.dimensions } : [];
       })
       .sort((a, b) => a.width - b.width);
     return sources.length ? { id: row.id, alt: alt(row), sources, row } : [];
   });
-};
-
-const asUniversalFile = (data: StoredFile | undefined) => {
-  const file = asRemoteFile(data);
-  if (file) {
-    return file as UniversalFile;
-  }
-};
-
-/** @internal */
-export type CreateLocalFileOptions = { file: File };
-
-const createLocalFile = ({ file }: CreateLocalFileOptions) => {
-  const name = file.name;
-  const basename = _basename(name);
-  const contentType = file.type;
-  const size = file.size;
-
-  const url = $derived(URL.createObjectURL(file));
-  const isImage = $derived(createIsImage(contentType));
-
-  const variant = {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    named: (identifier: Tiny.Thumbnail) => {
-      return options({
-        url: getter(() => url),
-      });
-    },
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    forSize: (size: Size | undefined) => {
-      return options({
-        url: getter(() => url),
-      });
-    },
-  };
-
-  return options(
-    {
-      type: 'local' as const,
-      file,
-      data: undefined,
-      variant,
-      name,
-      basename,
-      contentType,
-      size,
-      url: getter(() => url),
-      isImage: getter(() => isImage),
-      [noCloneTag]: true,
-    },
-    {
-      name: 'LocalFile',
-      serialized: ['name', 'contentType'],
-    },
-  );
 };
 
 /** What `files.pick` asks for. */
@@ -217,7 +187,7 @@ export type Cancelled = {
   status: 'cancelled';
 };
 
-const pickFiles = (opts: PickFilesOptions): Promise<Picked | Cancelled> => {
+const pickFiles = (opts: PickFilesOptions) => {
   const deferred = defer<Picked | Cancelled>();
 
   const input = document.createElement('input');
@@ -229,7 +199,7 @@ const pickFiles = (opts: PickFilesOptions): Promise<Picked | Cancelled> => {
 
   const change = () => {
     const arr = [...(input.files ?? [])];
-    const models = arr.map((file) => createLocalFile({ file }));
+    const models = arr.map((file) => new LocalFile(file));
     deferred.resolve({ status: 'picked', models });
     input.value = '';
   };
@@ -256,23 +226,6 @@ const pickFile = async (opts: PickFileOptions) => {
   }
 };
 
-/**
- * A file on the server, as `files.asRemote()` makes it from what is stored: its `url`, `name`, `size` and
- * `contentType`, and its thumbnails, by `variant.named()`.
- */
-export type RemoteFile = ReturnType<typeof createRemoteFile>;
-/**
- * A file picked in the browser, and not uploaded yet: its `url`, which only this page can show, its `name`, `size` and
- * `contentType`, and the `file` itself, for `files.upload()`.
- */
-export type LocalFile = ReturnType<typeof createLocalFile>;
-/** A file, uploaded or not, as file fields edit it: both have a `url`, a `name` and `isImage`. */
-export type UniversalFile = LocalFile | RemoteFile;
-
-/**
- * The URL of a file's variant, served by the backend's `_public/files/[id]` route; with `download`, one that downloads it
- * instead of showing it.
- */
 const resolveVariant = (id: string, opts: { download?: boolean } = {}): ResolvedPathname => {
   const url = resolve('/_public/files/[id]', { id });
   if (opts.download) {
@@ -281,8 +234,7 @@ const resolveVariant = (id: string, opts: { download?: boolean } = {}): Resolved
   return url;
 };
 
-/** Uploads `file` to the backend's `_public/files` route, its bytes as they are; resolves with it stored, and its variants. */
-const uploadFile = async (file: File): Promise<StoredFile> => {
+const uploadFile = async (file: File) => {
   const response = await fetch(resolve('/_public/files'), {
     method: 'POST',
     headers: {
@@ -297,28 +249,54 @@ const uploadFile = async (file: File): Promise<StoredFile> => {
   return (await response.json()) as StoredFile;
 };
 
+/** What `files` does. */
+export type Files = {
+  /** Uploads a file to the backend's `_public/files` route, its bytes as they are; resolves with it stored, and its variants. */
+  upload: (file: File) => Promise<StoredFile>;
+  /** A stored file, for its URLs and thumbnails. */
+  asRemote: (data: StoredFile | undefined) => RemoteFile | undefined;
+  /**
+   * The images of `rows`, for `@ampatspell/tiny-images`'s carousel. A row whose file has none of the thumbnails is left
+   * out.
+   */
+  asImages: <T extends ImageRow>(rows: T[], options: ImagesOptions<T>) => RowImage<T>[];
+  /** A stored file, for a file field to edit: a picked one can take its place. */
+  asUniversal: (data: StoredFile | undefined) => UniversalFile | undefined;
+  create: {
+    /** A file the browser has, such as a dropped one, as picking it makes it. */
+    local: (options: { file: File }) => LocalFile;
+    /** As `asRemote()`, for a file there is. */
+    remote: (data: StoredFile) => RemoteFile;
+  };
+  pick: {
+    /** Asks for a file: `undefined` if none was picked. */
+    file: (options: PickFileOptions) => Promise<LocalFile | undefined>;
+    /** Asks for files: more than one can be picked, unless `multiple` is `false`. */
+    files: (options: PickFilesOptions) => Promise<Picked | Cancelled>;
+  };
+  /**
+   * The URL of a file's variant by the variant's `id`, served by the backend's `_public/files/[id]` route; with
+   * `download`, one that downloads it instead of showing it.
+   */
+  resolve: (id: string, options?: { download?: boolean }) => ResolvedPathname;
+};
+
 /**
  * Files in the browser: `upload()` sends one to the server, `pick` asks for some, and `asUniversal()`, `asRemote()` and
  * `asImages()` turn stored ones into what fields and components take.
  */
-export const files = options(
-  {
-    upload: uploadFile,
-    asRemote: asRemoteFile,
-    asImages,
-    asUniversal: asUniversalFile,
-    create: {
-      local: createLocalFile,
-      remote: createRemoteFile,
-    },
-    pick: {
-      file: pickFile,
-      files: (opts: PickFilesOptions) => pickFiles({ multiple: true, ...opts }),
-    },
-    resolve: resolveVariant,
+export const files: Files = {
+  upload: uploadFile,
+  asRemote: asRemoteFile,
+  asImages,
+  asUniversal: asRemoteFile,
+  create: {
+    local: ({ file }) => new LocalFile(file),
+    remote: (data) => new RemoteFile(data),
   },
-  { name: 'Files' },
-);
-
-/** @internal */
-export type Files = typeof files;
+  pick: {
+    file: pickFile,
+    files: (opts) => pickFiles({ multiple: true, ...opts }),
+  },
+  resolve: resolveVariant,
+};

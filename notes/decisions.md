@@ -146,3 +146,16 @@ app adds to the admin are made with it, as `page/page.svelte`, `button/button.sv
 The files stay where they are: tiny's own code imports them with `#lib/…`, which needs no export, so making one public is
 a line in the list. Within a public module, what only tiny uses is marked `@internal`, not moved to a file of its own:
 the API docs leave it out, but an app can still import it. Splitting those modules is worth it only if apps do.
+
+## Files are classes, and the type of `files` is written by hand
+
+Decided 2026-12-27, for the website's API page: with functions, `files.svelte.ts` showed `files` as over a hundred
+lines, a remote file's shape repeated in it, and `RemoteFile` and `LocalFile` as `ReturnType` of functions that aren't
+exported.
+
+- `RemoteFile`, `RemoteFileVariant` and `LocalFile` are classes: a field, its doc and how it's worked out are in one
+  place, and the class is the type. Their fields are `$derived`, not set as they're made: a file attached with only some
+  of its variants has no original, so reading its `name` throws. The tags `clone` and `equals` look for are private.
+- `files` stays an object of functions, as it has no state. `Files`, its type, is written out, for each function's doc:
+  an exception to the `ReturnType` rule in `CLAUDE.md`, which is to be revisited. See [types.md](types.md), also for the
+  other modules that could do either.

@@ -14,7 +14,7 @@
     isBusy?: boolean;
   } = $props();
 
-  let image = $derived(file.variant.named(variant)?.url);
+  let image = $derived(file.variant.named(variant).url);
   let imageUrl = $derived(url(image));
 </script>
 
