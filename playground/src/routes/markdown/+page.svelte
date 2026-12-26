@@ -11,21 +11,51 @@
 </svelte:head>
 
 <div class="page">
-  <select bind:value={variant} aria-label="Variant">
+  <div class="variants" role="group" aria-label="Variant">
     {#each variants as name (name)}
-      <option value={name}>{name}</option>
+      <button
+        type="button"
+        class="variant"
+        class:selected={name === variant}
+        aria-pressed={name === variant}
+        onclick={() => {
+          variant = name;
+        }}
+      >
+        {name}
+      </button>
     {/each}
-  </select>
+  </div>
   <Markdown {source} {variant} />
 </div>
 
 <style lang="scss">
   .page {
+    width: 100%;
     max-width: 720px;
     margin: 0 auto;
     padding: 30px 20px;
-    > select {
-      margin-bottom: 20px;
+    > .variants {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 30px;
+      > .variant {
+        appearance: none;
+        padding: 4px 8px;
+        border: 1px solid rgb(0 0 0 / 0.12);
+        border-radius: 6px;
+        background: none;
+        color: rgb(0 0 0 / 0.6);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        &.selected {
+          border-color: transparent;
+          background: rgb(0 0 0 / 0.8);
+          color: #fff;
+        }
+      }
     }
   }
 </style>
