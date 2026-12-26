@@ -120,6 +120,18 @@ to the app:
 - There's no API to list the jobs running now: it would be nice to have one. Until then an app keeps its own, as the
   `sending` set in `backend/docs/server.md` does, to tell whether one is already running.
 
+## Timestamps in the log
+
+An optional timestamp for each log message, with an optional time zone for it. Off without it, as now: Docker and the
+like can add their own.
+
+- Lines are written by `createLog` in `server/src/log.ts`, but not all of them: errors go to `console.error` in
+  `errors.ts` and `s3/schedule.ts`, and the backend logs an email that isn't sent by itself. They'd need it too.
+- To decide: where it's set. `tiny({ logging })` is either a boolean or an object of scopes, and is part of the build,
+  while a time zone may be better set where the app runs, in the environment.
+- To decide: the time zone without one set, UTC or the server's own, and the format, such as ISO 8601 with its offset.
+- A time zone that doesn't exist should fail as the app starts, not at the first message.
+
 ## Hooks
 
 Of tiny's, which `src/tiny/server.ts` and `errors.ts` export, and SvelteKit's, in `src/hooks.server.ts` and
