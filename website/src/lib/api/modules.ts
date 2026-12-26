@@ -117,7 +117,7 @@ export const groups: ModulesGroup[] = [
       define('tiny/utils/options.svelte', 'Options that stay reactive'),
       define('tiny/utils/array', "Sorting, and leaving out what isn't set"),
       define('tiny/utils/object', 'Whether an object has any keys'),
-      define('tiny/utils/string', 'Slugs and sentence case'),
+      define('tiny/utils/string', 'Slugs, sentence case, and template literals without their indentation'),
       define('tiny/utils/style', 'Images in inline styles'),
       define('tiny/utils/dom', 'Scrolling to the top'),
       define('tiny/utils/time', "A clock that ticks while it's read"),

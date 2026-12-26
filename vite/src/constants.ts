@@ -26,6 +26,7 @@ export const BACKEND_CLIENT_DEPS = [
   '@dnd-kit/dom/sortable',
   '@dnd-kit/helpers',
   '@floating-ui/dom',
+  'dedent',
   'mdast-util-from-markdown',
   'mdast-util-gfm-strikethrough',
   'mdast-util-gfm-table',

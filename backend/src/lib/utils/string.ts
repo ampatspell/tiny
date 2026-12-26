@@ -1,8 +1,9 @@
+import dedent from 'dedent';
 import slug from 'slug';
 import { sentenceCase } from 'text-sentence-case';
 import { isTruthy } from './array.ts';
 
-export { sentenceCase, slug };
+export { dedent, sentenceCase, slug };
 
 /** @internal */
 export const widow = (text: string) => {
