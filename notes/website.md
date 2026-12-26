@@ -5,11 +5,11 @@ built, delete this file: what was decided goes in `decisions.md`, what's left in
 
 ## Where it stands
 
-All of it is on the branch `website`, on GitHub too: not merged, and not deployed. The landing page, the docs with
+All of it is on `main`, merged from the branch `website` on 2026-12-27, and not deployed. The landing page, the docs with
 one guide, and the API docs work, on Node 26, the only version tried. `website/README.md` says how each part works, and
 what the build fails on.
 
-The branch also changes the packages, with changesets, none of it released:
+It also came with changes to the packages, with changesets, none of it released:
 
 - `tokens.scss`, which the website needs. 0.51.0 doesn't have it.
 - `tiny generate list` and `daily` name an item after the list, `Post` of `posts`, with `--item` for another name. The
@@ -19,7 +19,7 @@ The branch also changes the packages, with changesets, none of it released:
 ## Next
 
 1. The user looks through `backend/scripts/public.ts` before a release: making more private after it breaks apps again.
-2. Merge the branch and release, when the user says to. See Releases in the root README.
+2. Release, when the user says to. See Releases in the root README.
 3. Deploy the website, which installs tiny from npm, so only after that release. Its Docker build hasn't been tried. Sign
    up at once: the first user becomes an admin. Its domain isn't decided.
 4. Guides for tasks: emails, resources and uploads. `backend/docs/guides/getting-started.md` is the one to go by: made
@@ -92,12 +92,10 @@ highlighted code, and their doc. Both were tried on 15 modules. TypeDoc leaves o
 - `/api` covers every module `@ampatspell/tiny` exports, `backend/scripts/public.ts`'s list, but for icons and styles,
   and 5 of the other packages'. See "What's public is a list" in `decisions.md`.
 - All that's public has a doc, but for the types of the server's tables, which are generated.
-- `files.svelte`'s types are inferred: `files` is written out in full, over a hundred lines, and `LocalFile` and
-  `RemoteFile` as `ReturnType` of functions that aren't exported. Their docs say what they are; types written by hand
-  would show it.
 - Links from a type's name to its page, in the declarations, would help.
-- TypeScript writes SvelteKit's `ResolvedPathname` out as each of tiny's routes. `declarations.ts` puts the name back with
-  a regular expression that starts at `/`: if routes show up on `/api/tiny/files.svelte`, look there.
+- Where a type is inferred, TypeScript writes SvelteKit's `ResolvedPathname` out as each of tiny's routes.
+  `declarations.ts` puts the name back with a regular expression, but misses `ResourceEditor`'s `backend`, whose routes
+  are in another order. Once that one names its type (see [types.md](types.md)), no page needs it: it can go.
 - TypeScript and Prettier are imported by a name Vite doesn't see. Imported as usual, the server has a copy of both, 35 MB
   more.
 
