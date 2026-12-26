@@ -101,7 +101,7 @@ to the app:
 - Keep how far it is in a table, not in memory, so that starting it again goes on from there.
 - Nothing starts it again by itself: a job stopped by a restart stays stopped until something starts it.
 - Once the app is shutting down, a job isn't started: the call does nothing, and nothing says so.
-- Jobs that run on a schedule aren't covered: the "Background jobs" item in `TODO.md` stays open for them.
+- Jobs that run on a schedule aren't covered, and are still to do.
 - There's no API to list the jobs running now: it would be nice to have one. Until then an app keeps its own, as the
   `sending` set in `backend/docs/server.md` does, to tell whether one is already running.
 
@@ -156,3 +156,12 @@ limit by the client's address (`networkOf`, which counts an IPv6 address by its 
   `aria-describedby`, `aria-required`).
 - The keyboard can't reach the cells of a files grid, or the days of the large calendar (`calendar/month/grid`), which
   aren't buttons.
+
+## Short items
+
+Moved from `TODO.md` as they were written there:
+
+- Organize cli commands
+- useBusy use
+- Compare with blank svelte project
+- Figure out what claude did with sidebars, pins

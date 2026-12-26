@@ -82,8 +82,8 @@
 - Arrows are `→` and `←`, not drawn ones like `──►` or `◄──`, in diagrams too.
 - Commit subjects start with a Conventional Commits prefix when one fits: `feat:` (new behavior), `fix:` (a bug),
   `refactor:` (same behavior, different code), `docs:` (READMEs, CLAUDE.md, comments), `style:` (formatting only),
-  `test:`, `perf:`, `build:` (packaging, dependencies, scripts), `chore:` (changesets, TODO.md, upkeep). After the
-  prefix, the subject is imperative and sentence case: `fix: Load scaffolds from main's latest commit`. Version
+  `test:`, `perf:`, `build:` (packaging, dependencies, scripts), `chore:` (changesets, `notes/open.md`, upkeep). After
+  the prefix, the subject is imperative and sentence case: `fix: Load scaffolds from main's latest commit`. Version
   commits stay `Version packages <version>`. A body, wrapped at 120 columns and in bullets when there are several
   points, only when the change needs explaining.
 - Each package's README documents its behavior: when a change alters it, update that README in the same commit. It ships
@@ -96,7 +96,7 @@
   for a link between docs that goes nowhere.
 - `backend/agents.md` is the guide for coding agents that apps import from the installed package. Update it when a change
   alters how an app is built with tiny, and keep it short: it's read into each session.
-- When work finishes a `TODO.md` item, tick it off.
+- When work finishes an item in `notes/open.md`, remove it.
 - What a later session should know goes in `notes/`, not in Claude's own memory: `notes/open.md` has what's unfinished,
   `notes/decisions.md` what was decided and why. Read them before releasing or proposing a change of direction. The repo
   is public: no secrets or personal details.
