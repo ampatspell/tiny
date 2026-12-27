@@ -74,7 +74,7 @@ export const markdown = (definition: MarkdownDefinition) => {
  * `<Markdown variant="docs" />` renders in one, and `<Markdown />` in `default`. An option a variant doesn't have is
  * `default`'s, and one it has replaces it, whole. Without `default`, or the file, markdown has no components, and code is
  * highlighted in tiny's theme. In the admin, a variant has only its components: the styles are the admin's, and code is
- * highlighted in tiny's theme.
+ * highlighted in the admin's themes.
  */
 export const defineMarkdown = <V extends Record<string, MarkdownDefinition>>(cb: () => V) => {
   return cb();

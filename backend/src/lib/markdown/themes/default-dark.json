@@ -1,0 +1,73 @@
+{
+  "name": "default-dark",
+  "type": "dark",
+  "colors": {
+    "editor.background": "#1f1f1f",
+    "editor.foreground": "#c5c8c6"
+  },
+  "tokenColors": [
+    {
+      "scope": ["comment", "punctuation.definition.comment", "markup.quote"],
+      "settings": { "foreground": "#969896" }
+    },
+    {
+      "scope": [
+        "keyword",
+        "storage",
+        "storage.type",
+        "storage.modifier",
+        "entity.name.tag.css",
+        "entity.name.tag.scss"
+      ],
+      "settings": { "foreground": "#b5bd68" }
+    },
+    {
+      "scope": ["keyword.operator", "keyword.operator.type.annotation"],
+      "settings": { "foreground": "#c5c8c6" }
+    },
+    {
+      "scope": [
+        "string",
+        "punctuation.definition.string",
+        "constant.numeric",
+        "constant.language",
+        "constant.other.symbol",
+        "constant.other.color",
+        "variable.parameter",
+        "entity.name.type",
+        "support.type",
+        "support.class",
+        "support.function",
+        "support.constant",
+        "meta.preprocessor",
+        "markup.inserted",
+        "markup.list",
+        "markup.underline.link"
+      ],
+      "settings": { "foreground": "#de935f" }
+    },
+    {
+      "scope": ["support.type.property-name.css", "support.type.property-name.scss"],
+      "settings": { "foreground": "#f0c674" }
+    },
+    {
+      "scope": ["entity.name.function", "entity.name.class", "entity.name.section", "markup.heading"],
+      "settings": { "foreground": "#81a2be" }
+    },
+    {
+      "scope": [
+        "entity.name.tag",
+        "punctuation.definition.tag",
+        "variable.language",
+        "variable.other.env",
+        "string.regexp",
+        "entity.other.attribute-name.class.css",
+        "entity.other.attribute-name.id.css",
+        "markup.deleted"
+      ],
+      "settings": { "foreground": "#cc6666" }
+    },
+    { "scope": "markup.italic", "settings": { "fontStyle": "italic" } },
+    { "scope": "markup.bold", "settings": { "fontStyle": "bold" } }
+  ]
+}

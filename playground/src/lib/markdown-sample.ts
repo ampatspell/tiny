@@ -100,7 +100,7 @@ Setext heading 2
 
 ## Code
 
-In the theme of the variant picked above, or in the admin always in tiny's own. Inline code stays plain, as
+In the theme of the variant picked above, or in the admin always in the admin's own. Inline code stays plain, as
 \`const a = 1\`.
 
 A fenced code block, with a language:

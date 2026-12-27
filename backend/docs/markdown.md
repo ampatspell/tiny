@@ -86,7 +86,7 @@ export default defineMarkdown(() => ({
   `markdown`.
 - `theme` is a variant's styles, a component its markdown renders in, see [Styles](#styles).
 - In the admin, a variant has only its components: the styles are the admin's, and code is always highlighted in
-  tiny's theme. A field whose text a page renders in a variant names it, for its Preview:
+  the admin's themes. A field whose text a page renders in a variant names it, for its Preview:
   `string('body', { type: 'textarea', format: 'markdown', variant: 'landing' })`.
 
 ## Highlighted code
@@ -107,6 +107,8 @@ It's highlighted with [Shiki](https://shiki.style), which colors code as VS Code
 - A block takes its theme's background and foreground, as its colors are made for them, inside a border of
   `--markdown-border-color`, so a white theme's blocks show on a white page. Inline code isn't highlighted, and keeps
   `--markdown-code-background`. A theme is one for light and dark, for now.
+- In the admin, code is in the themes of [`tiny({ theme })`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#theme),
+  whatever a variant's `highlight`, or in tiny's, a light and a dark one, and follows the admin's switch between the two.
 - A language loads the first time a block names it, any of [Shiki's](https://shiki.style/languages), by name or alias
   (` ```ts `, ` ```sh `), case ignored. A block without one, or in one Shiki doesn't have, is in the theme's colors,
   without highlighting.
@@ -188,7 +190,7 @@ const { tree, error } = await parse(source, { variant: 'docs' }); // <Tree {tree
 
 `parse` runs in the app's code, in the browser, a request, or a [job](server.md#work-that-outlives-a-request): it
 reads the variants from `src/tiny/markdown.ts` through the Vite plugin, so not in a script outside the app's build. For
-a page in the admin, give it `isBackend: true` too, for code in tiny's theme, as `markdown.svelte` does there.
+a page in the admin, give it `isBackend: true` too, for code in the admin's themes, as `markdown.svelte` does there.
 
 ## Formatting it
 

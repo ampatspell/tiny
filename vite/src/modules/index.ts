@@ -12,7 +12,8 @@
  * - `virtual:tiny/server`, the app's server-only module;
  * - `virtual:tiny/errors`, what the app reports caught errors with, on the server and in the browser;
  * - `virtual:tiny/logging`, what the server logs;
- * - `virtual:tiny/theme`, which of light and dark the admin has, and `virtual:tiny/theme.css`, its colors.
+ * - `virtual:tiny/theme`, which of light and dark the admin has, and its code's themes, `virtual:tiny/theme.css`, its colors,
+ *   and `virtual:tiny/theme/light` and `/dark`, a theme of the app's own.
  */
 import { dashboardModule } from './dashboard.js';
 import type { VirtualModule } from './define.js';
@@ -25,7 +26,7 @@ import { migrationsModule } from './migrations.js';
 import { resourcesModule } from './resources.js';
 import { rolesModule } from './roles.js';
 import { serverModule } from './server.js';
-import { themeCssModule, themeModule } from './theme.js';
+import { ownThemeModules, themeCssModule, themeModule } from './theme.js';
 import { thumbnailsModule } from './thumbnails.js';
 import { validateModule } from './validate.js';
 import type { ResolvedOptions } from '../options.js';
@@ -45,6 +46,7 @@ const modules = [
   loggingModule,
   themeModule,
   themeCssModule,
+  ...ownThemeModules,
 ];
 
 /** The first module's answer that isn't `undefined`. */

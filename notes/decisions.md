@@ -124,8 +124,8 @@ highlighting was the only option they had. The website then needed components an
 - `highlight.themes` went: a name for a theme alone is a variant with only `highlight`.
 - The tree keeps its variant's name, in `data`, as it's often parsed on the server and rendered elsewhere, and a tree, as
   JSON, can't hold components.
-- In the admin, a variant has only its components. The styles are the admin's, and code is always in tiny's
-  theme, whatever the app's `highlight`, `false` included, so there's no `backend` variant or theme.
+- In the admin, a variant has only its components. The styles are the admin's, and code is always in the
+  admin's themes, whatever the app's `highlight`, `false` included, so there's no `backend` variant or theme.
 - `theme` is a component that markdown renders inside, so its styles are a Svelte component's, scoped by its class: they
   win over `.markdown`'s rules wherever the bundler puts them. It needs `:global(…)` for markdown's elements, which no
   component of the app's renders. A `css` option, a stylesheet imported as text (`?inline`) and rendered in a `<style>`,
@@ -135,6 +135,36 @@ highlighting was the only option they had. The website then needed components an
   properties are set on `:global(.markdown)`, and that a theme can't start from nothing.
 - An unknown variant is an error, not `default`: its tags would each be an "Unknown component", which hides the mistake.
 - Components aren't told their variant: none needs it.
+
+## Themes for the backend
+
+Decided 2026-12-27, and built: the admin is light or dark, with a switch in the dashboard, and `tiny({ theme })` colors it
+with VS Code themes ([vite/README.md](../vite/README.md#theme)). Only colors: not the font, nor sizes.
+
+- VS Code's themes, as Shiki has 65 of them, in pairs made to match, and as they color code and the interface both, so
+  the admin's code matches what's around it.
+- The app's developer picks the theme, and who uses the admin only light or dark. A picker in the admin could be added, as
+  a theme is only a few colors, but code would have to load the one picked too.
+- In the Vite plugin's options, not in `src/tiny`: the plugin reads the themes as it builds, and it doesn't run the
+  app's `src/tiny` files.
+- Only a few colors are a theme's, and `_tokens.scss` derives the rest from them. A VS Code key for each token, as first
+  planned, doesn't work: of the 65, 34 have no color for faded text, borders hardly show in 17, and hovers in 10. A regular
+  button is filled with the text's color, on which `button.foreground` can't be read.
+- The accent and the errors' color are the first of a few keys that has a contrast of 3 with the background. culori
+  measures it, only while building.
+- The navigation follows the theme too, so it's light in many light ones. In 44 of the 65 its background is the page's, or
+  close, so there's a line between them, which tiny's own colors don't need.
+- tiny has dark colors of its own, so that the switch works without a theme.
+- The scheme is a class on `.tiny-backend`, whose `color-scheme` is in `tiny.scss`, not an inline style: for older browsers
+  a build turns `light-dark()` into variables, set only where a stylesheet has a `color-scheme`, so in production, and
+  only there, an inline one changes nothing.
+- What's picked is in `localStorage`, the browser's and not the user's. `/_admin` renders only in the browser, so its first
+  render has it.
+- Code is highlighted with both themes at once, each token's color a `light-dark()`, so that the switch needs no new
+  parse. A tree of a pair is about an eighth larger. The spans are tiny's, made of Shiki's tokens: its `codeToHast` leaves
+  out bold and italic for a pair, or adds two variables to each token.
+- tiny's dark theme for code is Tomorrow Night, as the light one's colors are Tomorrow's.
+- An email's preview stays white, as emails are made for it.
 
 ## What's public is a list
 

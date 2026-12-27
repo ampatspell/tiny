@@ -11,7 +11,8 @@ waits for a release: [website.md](website.md) has where it stands and what's nex
 
 Highlighting is built (see `decisions.md`). Not yet:
 
-- A pair of themes, `theme: { light, dark }`, with `defaultColor: 'light-dark()'`, which follows `color-scheme`.
+- A pair of themes for an app's own pages, `highlight: { theme: { light, dark } }`. The highlighter takes one, as the
+  admin's code has, so it's only the option, and what a page has to do for `color-scheme`.
 - Languages of the app's own, a `.tmLanguage.json` named as a theme is, and limiting which of Shiki's load.
 - A copy button, line numbers, a block's file name: the `meta` after a fence's language (` ```ts title="a.ts" `) is on
   the mdast node.
@@ -26,9 +27,14 @@ Variants are built (see `decisions.md`). Not yet, until something needs it:
 
 ## Themes for the backend
 
-Color the backend, the admin and its highlighted code, with a light and a dark VS Code theme, Shiki's bundled ones or
-an app's own, as [theming.md](theming.md) plans. The admin has dark colors of its own and a switch, and
-`tiny({ theme })` takes them from VS Code themes. Next is highlighted code that follows it.
+The admin is light and dark, with a switch, and takes its colors from VS Code themes (see `decisions.md`). Left:
+
+- Seen in Chrome only. Check Safari and Firefox, above all `rgb(from …)` in `calendar/month/grid/content.svelte` and
+  `hwb(from …)` in its pills, of a `color-mix()` of a `light-dark()`. The playground has that month grid nowhere.
+- The sign-in page that one of an app's own pages shows renders on the server, which doesn't know what's picked: it may
+  flash if that isn't the system's.
+- `tiny({ theme })` doesn't reach an app's own pages. Maybe one wants the same colors on them, for `tokens.scss`.
+- A theme's `include`, another file it builds on, isn't read.
 
 ## Errors in forms
 

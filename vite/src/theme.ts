@@ -10,9 +10,9 @@ import jsonc from 'jsonc-parser';
 import { bundledThemes, type BundledTheme } from 'shiki/themes';
 import type { ResolvedOptions, TinyTheme } from './options.js';
 
-const SCHEMES = ['light', 'dark'] as const;
+export const SCHEMES = ['light', 'dark'] as const;
 
-type Scheme = (typeof SCHEMES)[number];
+export type Scheme = (typeof SCHEMES)[number];
 
 /** How much a color has to differ from what it's on, as WCAG asks of text, and of what isn't text, such as an icon. */
 const TEXT_CONTRAST = 4.5;
@@ -45,7 +45,7 @@ const toHex = (color: Color) => {
   return (color.alpha ?? 1) < 1 ? formatHex8(color) : formatHex(color);
 };
 
-const isFile = (theme: TinyTheme) => {
+export const isFile = (theme: TinyTheme) => {
   return theme.endsWith('.json');
 };
 
@@ -60,6 +60,12 @@ export const themeFiles = (options: ResolvedOptions, root: string) => {
 export const themeSchemes = (options: ResolvedOptions) => {
   const schemes = SCHEMES.filter((scheme) => options.theme?.[scheme]);
   return schemes.length ? schemes : [...SCHEMES];
+};
+
+/** The theme for `scheme`, if it's one of the app's own files: Shiki's are loaded by name. */
+export const ownTheme = async (options: ResolvedOptions, root: string, scheme: Scheme) => {
+  const theme = options.theme?.[scheme];
+  return theme && isFile(theme) ? await readFile(path.resolve(root, theme)) : undefined;
 };
 
 const readFile = async (file: string): Promise<unknown> => {

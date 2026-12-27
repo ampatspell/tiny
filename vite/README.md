@@ -63,7 +63,8 @@ faded text, for one, from the text's.
 | Errors               | `errorForeground`, `editorError.foreground` or `terminal.ansiRed`, the first that stands out                                    |
 | Navigation           | `activityBar.background` and `activityBar.foreground`, or `sideBar.background` and `sideBarTitle.foreground`, or the page's     |
 
-They are read as the app builds: only the colors reach the browser, not the themes.
+The admin's highlighted code is in the same themes. They are read as the app builds: only the colors reach the browser,
+and a whole theme only once there's code to highlight. In dev, code has an edited theme's colors after a reload.
 
 ### Logging
 
@@ -133,22 +134,23 @@ This relies on SvelteKit's internals: test again after upgrading SvelteKit.
 
 The backend imports these. Most are generated from the app's `src/tiny/` directory:
 
-| Module                    | From                        | What it is                                     |
-| ------------------------- | --------------------------- | ---------------------------------------------- |
-| `virtual:tiny/resources`  | `src/tiny/resources.ts`     | What the admin edits                           |
-| `virtual:tiny/roles`      | `src/tiny/roles.ts`         | Users' roles, and which may upload files       |
-| `virtual:tiny/events`     | `src/tiny/events.ts`        | Whether visitors not signed in get events      |
-| `virtual:tiny/validate`   | `src/tiny/validate.ts`      | Who may see which pages                        |
-| `virtual:tiny/thumbnails` | `src/tiny/thumbnails.ts`    | The thumbnails made, and which previews a file |
-| `virtual:tiny/migrations` | `src/tiny/migrations/*.ts`  | The app's migrations                           |
-| `virtual:tiny/emails`     | `src/tiny/emails.ts`        | The app's emails, by name                      |
-| `virtual:tiny/markdown`   | `src/tiny/markdown.ts`      | Markdown's variants                            |
-| `virtual:tiny/dashboard`  | `src/tiny/dashboard.svelte` | The admin's dashboard                          |
-| `virtual:tiny/server`     | `src/tiny/server.ts`        | The app's server-only module, all its exports  |
-| `virtual:tiny/errors`     | `src/tiny/errors.ts`        | What caught errors are reported with           |
-| `virtual:tiny/logging`    | `tiny({ logging })`         | What the server logs                           |
-| `virtual:tiny/theme`      | `tiny({ theme })`           | Which of light and dark the admin has          |
-| `virtual:tiny/theme.css`  | `tiny({ theme })`           | The admin's colors, from the themes            |
+| Module                               | From                        | What it is                                                   |
+| ------------------------------------ | --------------------------- | ------------------------------------------------------------ |
+| `virtual:tiny/resources`             | `src/tiny/resources.ts`     | What the admin edits                                         |
+| `virtual:tiny/roles`                 | `src/tiny/roles.ts`         | Users' roles, and which may upload files                     |
+| `virtual:tiny/events`                | `src/tiny/events.ts`        | Whether visitors not signed in get events                    |
+| `virtual:tiny/validate`              | `src/tiny/validate.ts`      | Who may see which pages                                      |
+| `virtual:tiny/thumbnails`            | `src/tiny/thumbnails.ts`    | The thumbnails made, and which previews a file               |
+| `virtual:tiny/migrations`            | `src/tiny/migrations/*.ts`  | The app's migrations                                         |
+| `virtual:tiny/emails`                | `src/tiny/emails.ts`        | The app's emails, by name                                    |
+| `virtual:tiny/markdown`              | `src/tiny/markdown.ts`      | Markdown's variants                                          |
+| `virtual:tiny/dashboard`             | `src/tiny/dashboard.svelte` | The admin's dashboard                                        |
+| `virtual:tiny/server`                | `src/tiny/server.ts`        | The app's server-only module, all its exports                |
+| `virtual:tiny/errors`                | `src/tiny/errors.ts`        | What caught errors are reported with                         |
+| `virtual:tiny/logging`               | `tiny({ logging })`         | What the server logs                                         |
+| `virtual:tiny/theme`                 | `tiny({ theme })`           | Which of light and dark the admin has, and its code's themes |
+| `virtual:tiny/theme.css`             | `tiny({ theme })`           | The admin's colors, from the themes                          |
+| `virtual:tiny/theme/light`, `…/dark` | `tiny({ theme })`           | A theme that's a file of the app's own                       |
 
 Each is a module of its own: the app's resources and `validate.ts` import the backend's modules, so a module those
 import can't also import them without a cycle. They are compiled in the app's build, so they can import the app's

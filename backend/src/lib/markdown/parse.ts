@@ -2,14 +2,15 @@ import type { Element, Nodes, Root } from 'hast';
 import type { Code } from 'mdast';
 import type {} from 'mdast-util-mdx-jsx';
 import type { State } from 'mdast-util-to-hast';
+import { code as backendCode } from 'virtual:tiny/theme';
 import { optionsOf } from './_variants';
-import type { MarkdownDefinition } from './define';
+import type { MarkdownDefinition, MarkdownTheme } from './define';
 
 /** How `parse` parses markdown. */
 export type ParseOptions = {
   /** The variant it's in, one of `src/tiny/markdown.ts`'s. @default `default` */
   variant?: Tiny.MarkdownVariant;
-  /** Whether it's for the admin, whose code is always in tiny's theme, whatever the app's. */
+  /** Whether it's for the admin, whose code is in the admin's themes, light and dark, whatever the variant's. */
   isBackend?: boolean;
 };
 
@@ -23,7 +24,7 @@ export type MarkdownResult = { tree: MarkdownTree; error?: undefined } | { tree?
 export type Markdown = {
   /**
    * Parses markdown into a tree for `tree.svelte`, its components (`<Goose />`) kept as they are. Its fenced code is
-   * highlighted with the variant's theme, or tiny's in the admin, and the tree renders in the variant. Gives `error`
+   * highlighted with the variant's theme, or the admin's in the admin, and the tree renders in the variant. Gives `error`
    * instead when it can't, such as for a tag that isn't closed, a bare `<` before a letter, or a variant that isn't
    * defined. A link to a URL that could run a script, such as `javascript:…`, has no `href`.
    */
@@ -109,21 +110,29 @@ const languages = (node: Tree): string[] => {
 // tiny's theme, without the app's: one function, so it loads once
 const defaultTheme = () => import('./themes/default.json');
 
-// What highlights the tree's fenced blocks as `options` say, its theme loaded first: nothing of Shiki loads without a
-// block in the tree, or for `false`. `undefined` if code is plain, as when highlighting fails to load: that never fails
+// The admin's, the light one first: those in `tiny({ theme })`, or tiny's. Functions made once, too
+const backendThemes = (backendCode ?? [defaultTheme, () => import('./themes/default-dark.json')]) as MarkdownTheme[];
+
+// What highlights the tree's fenced blocks with `themes`, loaded first: nothing of Shiki loads without a block in the
+// tree, or without `themes`. `undefined` if code is plain, as when highlighting fails to load: that never fails
 // the parse, and a later one tries again
-const highlighting = async (options: MarkdownDefinition['highlight'], tree: Tree) => {
+const highlighting = async (themes: MarkdownTheme[] | undefined, tree: Tree) => {
   const names = languages(tree);
-  if (options === false || !names.length) {
+  if (!themes || !names.length) {
     return undefined;
   }
   try {
     const { prepare } = await import('./_highlight');
-    return await prepare(options?.theme ?? defaultTheme, names);
+    return await prepare(themes, names);
   } catch (error) {
     console.error('Markdown: the highlighter failed to load', error);
     return undefined;
   }
+};
+
+// A variant's theme, as `prepare` takes it; `undefined` for code left plain
+const themesOf = (highlight: MarkdownDefinition['highlight']) => {
+  return highlight === false ? undefined : [highlight?.theme ?? defaultTheme];
 };
 
 // Where a parse error is, and why
@@ -176,11 +185,11 @@ const load = async () => {
     if (!own) {
       return { error };
     }
-    const highlight = isBackend ? {} : own.highlight;
+    const themes = isBackend ? backendThemes : themesOf(own.highlight);
     try {
       const mdast = fromMarkdown(source, options);
       unravel(mdast);
-      const highlighter = await highlighting(highlight, mdast);
+      const highlighter = await highlighting(themes, mdast);
       // The default `pre > code`, its text the highlighted lines, and the theme's background and foreground on the `pre`
       const code = (state: State, node: Code) => {
         const pre = defaultHandlers.code(state, node) as Element;

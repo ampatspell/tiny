@@ -116,6 +116,11 @@ declare module 'virtual:tiny/logging' {
 declare module 'virtual:tiny/theme' {
   /** Which of light and dark the admin has: those `tiny({ theme })` names, or both without it. */
   export const schemes: readonly ('light' | 'dark')[];
+  /**
+   * The themes of the admin's highlighted code, the light one first: a name of Shiki's, or a function that imports one of
+   * the app's own. `undefined` for tiny's. Typed by the backend.
+   */
+  export const code: readonly unknown[] | undefined;
 }
 
 declare module 'virtual:tiny/theme.css' {

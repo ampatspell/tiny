@@ -6,7 +6,7 @@ import { isMirroredRouteFile } from './mounts/backend-routes.js';
 import { rootError } from './mounts/root-error.js';
 import { rootLayout } from './mounts/root-layout.js';
 import { hooksEntry } from './mounts/hooks.js';
-import { themeCssModule } from './modules/theme.js';
+import { ownThemeModules, themeCssModule } from './modules/theme.js';
 
 /**
  * Keeps the virtual files in step with the disk while the dev server runs. `remount` registers
@@ -74,10 +74,20 @@ export const watchFiles = (
   server.watcher.on('unlink', onDistFile);
 };
 
-/** The modules to update when `files`, the app's own themes, change: the admin's colors. `undefined` for any other file. */
+/**
+ * The modules to update when `files`, the app's own themes, change: the admin's colors, right away. Its
+ * highlighted code has them once the page is reloaded, as the highlighter keeps the themes it has loaded. `undefined`
+ * for any other file.
+ */
 export const hotTheme = ({ file }: HotUpdateOptions, environment: DevEnvironment, files: string[]) => {
   if (!files.includes(file)) {
     return undefined;
+  }
+  for (const { resolvedId } of ownThemeModules) {
+    const theme = environment.moduleGraph.getModuleById(resolvedId);
+    if (theme) {
+      environment.moduleGraph.invalidateModule(theme);
+    }
   }
   const module = environment.moduleGraph.getModuleById(themeCssModule.resolvedId);
   return module ? [module] : [];

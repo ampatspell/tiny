@@ -1,5 +1,12 @@
-import type { Element, ElementContent } from 'hast';
-import { createHighlighterCore, type HighlighterCore, type ThemeRegistrationAny } from 'shiki/core';
+import type { ElementContent } from 'hast';
+import {
+  createHighlighterCore,
+  getTokenStyleObject,
+  stringifyTokenStyle,
+  type HighlighterCore,
+  type ThemeRegistrationAny,
+  type ThemedTokenWithVariants,
+} from 'shiki/core';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 import { bundledLanguages } from 'shiki/langs';
 import { bundledThemes } from 'shiki/themes';
@@ -87,31 +94,70 @@ const isLanguage = (language: string) => {
   return Object.hasOwn(bundledLanguages, language);
 };
 
+// As CSS has a color of one theme, or of a light and a dark one, which then follows `color-scheme`
+const toColor = (colors: (string | undefined)[]) => {
+  const [light, dark] = colors;
+  if (colors.length < 2 || light === dark) {
+    return light;
+  }
+  return `light-dark(${light ?? 'inherit'}, ${dark ?? 'inherit'})`;
+};
+
+// A token as a `span` in its color. Of two themes, it's bold or italic only if it is in both: CSS has no `light-dark()`
+// for that. Not Shiki's own `codeToHast`, which leaves that out, or adds variables for it to each token
+const toSpan = ({ content, variants }: ThemedTokenWithVariants): ElementContent => {
+  const text = { type: 'text', value: content } as const;
+  if (!content.trim()) {
+    return text;
+  }
+  const styles = Object.values(variants);
+  const color = toColor(styles.map((style) => style.color));
+  const fontStyle = styles.map((style) => style.fontStyle ?? 0).reduce((shared, style) => shared & style);
+  const style = stringifyTokenStyle(getTokenStyleObject({ color, fontStyle }));
+  return style ? { type: 'element', tagName: 'span', properties: { style }, children: [text] } : text;
+};
+
 /**
- * Loads the highlighter, `theme` and `languages`, those Shiki has, and resolves to a function that highlights a block
+ * Loads the highlighter, `themes` and `languages`, those Shiki has, and resolves to a function that highlights a block
  * of code with them, synchronously: its lines, and the `style` of the block's `pre`, the theme's background and
- * foreground. A block in a language that didn't load, or that Shiki doesn't have, is `text`, in those colors. Resolves to
- * `undefined` if the theme didn't load: code is plain then.
+ * foreground. `themes` is one, or a light and a dark one, between which `color-scheme` picks as the code renders. A block
+ * in a language that didn't load, or that Shiki doesn't have, is `text`, in those colors. Resolves to `undefined` if a
+ * theme didn't load: code is plain then.
  */
-export const prepare = async (theme: MarkdownTheme, names: string[]) => {
+export const prepare = async (themes: MarkdownTheme[], names: string[]) => {
   const shiki = await highlighter;
-  const [name, loaded] = await Promise.all([
-    loadTheme(shiki, theme),
+  const [loadedThemes, loaded] = await Promise.all([
+    Promise.all(themes.map((theme) => loadTheme(shiki, theme))),
     Promise.all(
       names.filter(isLanguage).map(async (language) => ({ language, isLoaded: await loadLanguage(shiki, language) })),
     ),
   ]);
-  if (name === undefined) {
+  const registered = loadedThemes.filter((name) => name !== undefined);
+  if (registered.length < themes.length) {
     return undefined;
   }
   const available = new Set(loaded.filter(({ isLoaded }) => isLoaded).map(({ language }) => language));
 
-  // Shiki's `pre > code > span.line…`, as the block's `pre`'s style and the code's children
-  const toBlock = (code: string, language: string) => {
-    const root = shiki.codeToHast(code, { lang: language, theme: name });
-    const pre = root.children[0] as Element;
-    const element = pre.children[0] as Element;
-    return { style: String(pre.properties.style ?? ''), children: element.children as ElementContent[] };
+  const resolved = registered.map((name) => shiki.getTheme(name));
+  const background = toColor(resolved.map((theme) => theme.bg));
+  const foreground = toColor(resolved.map((theme) => theme.fg));
+  const style = `background-color:${background};color:${foreground}`;
+  // By what `variants` has each token's style as, in this order
+  const byIndex = Object.fromEntries(registered.map((name, idx) => [idx, name]));
+
+  // The block's `pre`'s style and the code's children, `span.line…`
+  const toBlock = (code: string, lang: string) => {
+    const lines = shiki.codeToTokensWithThemes(code, { lang, themes: byIndex });
+    const children = lines.flatMap((tokens, idx): ElementContent[] => {
+      const line: ElementContent = {
+        type: 'element',
+        tagName: 'span',
+        properties: { class: 'line' },
+        children: tokens.map(toSpan),
+      };
+      return idx > 0 ? [{ type: 'text', value: '\n' }, line] : [line];
+    });
+    return { style, children };
   };
 
   const highlight = (code: string, language: string | null | undefined) => {
