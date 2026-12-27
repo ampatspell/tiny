@@ -8,8 +8,13 @@
   import Sidebar from './sidebar/sidebar.svelte';
   import type { AspectRatio } from '../utils/aspect-ratio.ts';
   import { valueFrom, type MaybeValueField } from '../fields/fields/value.svelte.ts';
-  import type { ArrayFieldItem } from '../fields/fields/array.svelte.ts';
-  import type { FilesGridLayout, FilesGridEntry, FilesGridDefinitions } from './layout.svelte.ts';
+  import type {
+    FilesGridLayout,
+    FilesGridEntry,
+    FilesGridDefinitions,
+    FilesGridItem,
+    FilesGridSelected,
+  } from './layout.svelte.ts';
   import type { Snippet } from 'svelte';
 
   let {
@@ -26,9 +31,9 @@
     /** The form's other fields, shown beside the files while none is selected. */
     general?: Snippet;
     /** Renders a file in the grid, such as with `@ampatspell/tiny/grid/file.svelte`. */
-    item: Snippet<[{ item: ArrayFieldItem<T, R>; isSelected: boolean }]>;
+    item: Snippet<[FilesGridItem<T, R>]>;
     /** The fields of a file, shown in place of `general` when it's the one selected. */
-    selected?: Snippet<[{ item: ArrayFieldItem<T, R> }]>;
+    selected?: Snippet<[FilesGridSelected<T, R>]>;
   } = $props();
 
   let preview = usePreview();

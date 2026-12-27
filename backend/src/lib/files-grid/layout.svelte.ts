@@ -4,7 +4,7 @@ import { files, type LocalFile, type UniversalFile } from '../files.svelte.ts';
 import type { ArrayField, ArrayFieldItem, Entry } from '../fields/fields/array.svelte.ts';
 import { Field } from '../fields/models/field.svelte.ts';
 import type { Fields } from '../fields/models/fields.svelte.ts';
-import type { Data } from '../fields/models/types.svelte.ts';
+import type { Data, InferFields } from '../fields/models/types.svelte.ts';
 import type { SerializedFileField } from '../fields/fields/file.svelte.ts';
 import type { NumberFieldDefinition } from '../fields/fields/number.svelte.ts';
 import { isTruthy } from '../utils/array.ts';
@@ -23,6 +23,24 @@ export type FilesGridEntry = Entry & {
 /** An item's field definitions: `position` is set from the item's index when the grid is reordered. */
 export type FilesGridDefinitions = Data & {
   position: NumberFieldDefinition;
+};
+
+/** What `FilesGrid`'s `selected` snippet is given, to render the selected file's fields. */
+export type FilesGridSelected<T extends FilesGridEntry, R extends FilesGridDefinitions> = {
+  /** The file's row in the array field. */
+  item: ArrayFieldItem<T, R>;
+  /** The row's fields, each by its key: `record.name`. */
+  record: InferFields<R>;
+};
+
+/** What `FilesGrid`'s `item` snippet is given, to render a file in the grid. */
+export type FilesGridItem<T extends FilesGridEntry, R extends FilesGridDefinitions> = FilesGridSelected<T, R> & {
+  /** Whether it's selected. */
+  isSelected: boolean;
+  /** Whether it's deleted once saved. */
+  isDeleted: boolean;
+  /** Whether it shows an error: it couldn't be saved, or one of its fields isn't valid. */
+  hasError: boolean;
 };
 
 /** An array item's change, as the field's `serialized.dirty` gives it, with its file field's value as `file`. */

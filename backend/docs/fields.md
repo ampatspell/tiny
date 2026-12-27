@@ -358,8 +358,8 @@ A row's field shows its own error. One about the row as a whole, an `{ item }`, 
 all of them, `{ field: 'links' }`, the array's. `FilesGrid` shows both, a photo's while it's selected, in place of the
 form's other fields: when a save fails for something that isn't shown, it selects the first photo with an error, or none
 if it's the form's, and where the sidebar they're in is closed, as on a narrow screen, it opens it. `grid/file.svelte`
-tints each one red given `hasError={item.hasError}`. For other rows, `page.svelte` shows them with a `Rejection`, from
-`@ampatspell/tiny/form/content/rejection.svelte`, which is nothing without one:
+tints each one red given the `hasError` of the `item` snippet. For other rows, `page.svelte` shows them with a
+`Rejection`, from `@ampatspell/tiny/form/content/rejection.svelte`, which is nothing without one:
 
 ```svelte
 <Form>

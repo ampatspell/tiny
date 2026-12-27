@@ -2,8 +2,7 @@
   import General from './general.svelte';
   import Item from './item.svelte';
   import Items from './items.svelte';
-  import type { ArrayFieldItem } from '../../fields/fields/array.svelte.ts';
-  import type { FilesGridLayout, FilesGridEntry, FilesGridDefinitions } from '../layout.svelte.ts';
+  import type { FilesGridLayout, FilesGridEntry, FilesGridDefinitions, FilesGridSelected } from '../layout.svelte.ts';
   import type { Snippet } from 'svelte';
 
   // The selected file's fields, or the form's own while none is
@@ -14,7 +13,7 @@
   }: {
     layout: FilesGridLayout<T, R>;
     general?: Snippet;
-    selected?: Snippet<[{ item: ArrayFieldItem<T, R> }]>;
+    selected?: Snippet<[FilesGridSelected<T, R>]>;
   } = $props();
 
   let item = $derived(layout.selected);

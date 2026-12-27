@@ -20,12 +20,12 @@
     <Fields field={description} />
   {/snippet}
 
-  {#snippet item({ item, isSelected })}
-    <File file={item.record.file} {isSelected} isDeleted={item.isDeleted} hasError={item.hasError} />
+  {#snippet item({ record, ...state })}
+    <File file={record.file} {...state} />
   {/snippet}
 
-  {#snippet selected({ item })}
-    <Fields field={item.record.file} />
-    <Fields field={item.record.name} />
+  {#snippet selected({ record })}
+    <Fields field={record.file} />
+    <Fields field={record.name} />
   {/snippet}
 </FilesGrid>

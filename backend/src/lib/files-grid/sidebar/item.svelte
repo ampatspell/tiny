@@ -5,7 +5,7 @@
   import Header from '../../header/header.svelte';
   import Title from '../../header/title.svelte';
   import type { ArrayFieldItem } from '../../fields/fields/array.svelte.ts';
-  import type { FilesGridEntry, FilesGridDefinitions } from '../layout.svelte.ts';
+  import type { FilesGridEntry, FilesGridDefinitions, FilesGridSelected } from '../layout.svelte.ts';
   import type { Snippet } from 'svelte';
 
   // One file is selected: its fields
@@ -14,7 +14,7 @@
     selected,
   }: {
     item: ArrayFieldItem<T, R>;
-    selected?: Snippet<[{ item: ArrayFieldItem<T, R> }]>;
+    selected?: Snippet<[FilesGridSelected<T, R>]>;
   } = $props();
 </script>
 
@@ -25,6 +25,6 @@
 <Form size="fill">
   <Content>
     <Rejection model={item} />
-    {@render selected?.({ item })}
+    {@render selected?.({ item, record: item.record })}
   </Content>
 </Form>

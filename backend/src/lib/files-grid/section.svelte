@@ -3,7 +3,7 @@
   import { images } from '../utils/utils.ts';
   import type { AspectRatio } from '../utils/aspect-ratio.ts';
   import type { ArrayFieldItem } from '../fields/fields/array.svelte.ts';
-  import type { FilesGridLayout, FilesGridEntry, FilesGridDefinitions } from './layout.svelte.ts';
+  import type { FilesGridLayout, FilesGridEntry, FilesGridDefinitions, FilesGridItem } from './layout.svelte.ts';
   import type { Snippet } from 'svelte';
 
   // The files themselves, beside the sidebar
@@ -14,7 +14,7 @@
   }: {
     layout: FilesGridLayout<T, R>;
     aspectRatio: AspectRatio;
-    item: Snippet<[{ item: ArrayFieldItem<T, R>; isSelected: boolean }]>;
+    item: Snippet<[FilesGridItem<T, R>]>;
   } = $props();
 
   let models = $derived(layout.items);
@@ -35,6 +35,7 @@
 
 <Grid bind:this={grid} {models} {aspectRatio} {selection} {onSelect} {accept} {onDrop} {onReorder}>
   {#snippet children({ model, isSelected })}
-    {@render item({ item: model, isSelected })}
+    {const { record, isDeleted, hasError } = $derived(model)}
+    {@render item({ item: model, record, isSelected, isDeleted, hasError })}
   {/snippet}
 </Grid>
