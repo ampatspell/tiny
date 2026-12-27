@@ -110,8 +110,7 @@
           if (next) {
             e.preventDefault();
             selector.select(next);
-            let cell = cells.find((cell) => cell.matches(next));
-            cell?.scrollIntoView();
+            scrollTo(next);
           }
         }
       }
@@ -119,6 +118,12 @@
   };
 
   let cells = $state<Cell<T>[]>([]);
+
+  const scrollTo = (model: T) => {
+    cells.find((cell) => cell?.matches(model))?.scrollIntoView();
+  };
+
+  export { scrollTo };
 
   let onDrop = (selected: File[]) => {
     if (busy.isBusy) {

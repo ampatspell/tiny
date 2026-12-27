@@ -86,6 +86,8 @@ export class ArrayFieldItem<T extends Entry = Entry, R extends Data = Data> exte
   readonly isDirty = $derived(this.fields.isDirty || this.isNew || this.isDeleted);
   /** Whether all of its fields are valid. */
   readonly isValid = $derived(this.fields.isValid);
+  /** Whether it shows an error: its own `rejection`, or, unless it's deleted, one of its fields'. */
+  readonly hasError = $derived(!!this.rejection || (!this.isDeleted && this.fields.hasError));
 
   /** What to save: `all` of its values, or, as `dirty`, what changed about it. */
   readonly serialized = new SerializedArrayFieldItem(this);
@@ -251,6 +253,8 @@ export class ArrayField<T extends Entry = Entry, R extends Data = Data> extends 
   readonly existing = $derived(this.items.filter((item) => !item.isDeleted));
   /** Whether all of its items are valid, but for the deleted ones: nothing of what's in those is saved. */
   readonly isValid = $derived(this.existing.every((item) => item.isValid));
+  /** Whether it, or any of its items, shows an error. */
+  readonly hasError = $derived(!!this.touched.error || this.items.some((item) => item.hasError));
 
   // Its rows, in order: not what's in them, which their own fields are about
   protected readonly subject = $derived(this.existing);

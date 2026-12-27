@@ -37,6 +37,18 @@
   let onDrop = $derived(layout.onFiles);
   let onReorder = $derived(layout.onReorder);
   let accept = $derived(images);
+
+  let grid = $state<Grid<ArrayFieldItem<T, R>>>();
+
+  // Only the selected file's errors are shown: a save that fails for another's would seem to do nothing
+  $effect(() => {
+    return layout.field?.context.onFailed(() => {
+      const item = layout.selectError();
+      if (item) {
+        grid?.scrollTo(item);
+      }
+    });
+  });
 </script>
 
 {#snippet form()}
@@ -59,7 +71,7 @@
       <Selection {layout} {selected} />
     {/snippet}
     <Section title="Files" height="fill">
-      <Grid {models} {aspectRatio} {selection} {onSelect} {accept} {onDrop} {onReorder}>
+      <Grid bind:this={grid} {models} {aspectRatio} {selection} {onSelect} {accept} {onDrop} {onReorder}>
         {#snippet children({ model, isSelected })}
           {@render item({ item: model, isSelected })}
         {/snippet}

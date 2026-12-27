@@ -79,6 +79,21 @@ export class FilesGridLayout<
     this._selection = selection;
   };
 
+  /**
+   * Selects the first file that shows an error, for its form to say what's wrong, and returns it. Nothing if there's
+   * none, or if the one selected has an error too.
+   */
+  readonly selectError = () => {
+    if (this.selected?.hasError) {
+      return;
+    }
+    const item = this.items.find((item) => item.hasError);
+    if (item) {
+      this.onSelect([item]);
+    }
+    return item;
+  };
+
   /** Deletes the selected files, once saved. */
   readonly deleteSelected = () => {
     this.selection.forEach((item) => item.delete());

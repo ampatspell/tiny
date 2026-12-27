@@ -48,9 +48,6 @@ Errors that stay hidden, to do apart (decided 2026-12-18):
 
 - A list's `add`, without a form to show an error in: a failed one only reaches the console
   (`backend/src/lib/resources/list/add.svelte`).
-- A photo in a `FilesGrid` that isn't selected: if one of its fields is invalid, saving stops and nothing says why. The
-  same for what a save was rejected for: then the form doesn't show it either. The grid could outline it, and select the
-  first, so that its message shows. Galleries need that before they give a photo an error of its own.
 - All of a grid's errors on a narrow screen: they're in its sidebar, which is hidden there until it's opened.
 
 What an error can't say yet:

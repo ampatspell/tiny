@@ -1,15 +1,20 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
-  let { children, isSelected }: { children?: Snippet; isSelected: boolean } = $props();
+  let {
+    children,
+    isSelected,
+    hasError = false,
+  }: { children?: Snippet; isSelected: boolean; hasError?: boolean } = $props();
 </script>
 
-<div class={['item', { selected: isSelected }]}>
+<div class={['item', { selected: isSelected, error: hasError }]}>
   {@render children?.()}
 </div>
 
 <style lang="scss">
   .item {
+    position: relative;
     width: 100%;
     height: 100%;
     display: flex;
@@ -20,6 +25,21 @@
     padding: 1px;
     &.selected {
       border-color: var(--tiny-accent-color-2);
+    }
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 1px;
+      border-radius: 2px;
+      opacity: 0.2;
+      pointer-events: none;
+      z-index: 1;
+      transition: 0.15s ease-in-out background-color;
+    }
+    &.error {
+      &::before {
+        background: var(--tiny-critical-color);
+      }
     }
   }
 </style>

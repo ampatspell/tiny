@@ -115,12 +115,17 @@ export class Fields<D extends Data = Data, R extends Data = Data> {
   readonly isDirty = $derived(!!this.all.find((field) => field.isDirty));
   /** Whether all of them are valid, an array's deleted items aside. */
   readonly isValid = $derived(Object.values(this.fieldsRecord).every((field) => field.isValid));
+  /** Whether any of them shows an error, an array's deleted items aside. */
+  readonly hasError = $derived(Object.values(this.fieldsRecord).some((field) => field.hasError));
   /** Whether their errors are shown: once `touch` was called, as saving does. */
   readonly isTouched = $derived(this.context.isTouched);
 
   /** Has the fields show their errors, and returns whether they're all valid. */
   readonly touch = () => {
     this.context.touch();
+    if (!this.isValid) {
+      this.context.failed();
+    }
     return this.isValid;
   };
 
@@ -176,6 +181,7 @@ export class Fields<D extends Data = Data, R extends Data = Data> {
     if (messages.length) {
       this._rejection = messages.join(', ');
     }
+    this.context.failed();
   };
 
   /** Runs `cb` with the fields holding on to which changes they had as it started. */

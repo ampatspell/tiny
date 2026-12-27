@@ -9,6 +9,7 @@
     file,
     isSelected,
     isDeleted,
+    hasError,
   }: {
     /** The file, shown as its image, or an icon if it isn't one. */
     file: UniversalFile | undefined;
@@ -16,6 +17,8 @@
     isSelected: boolean;
     /** Whether it's deleted once saved: it shows faded. */
     isDeleted?: boolean;
+    /** Whether it has an error, such as an invalid field: it's tinted red. */
+    hasError?: boolean;
   } = $props();
 
   let image = $derived.by(() => {
@@ -25,7 +28,7 @@
   });
 </script>
 
-<Item {isSelected}>
+<Item {isSelected} {hasError}>
   {#if file}
     <div class={['file', { deleted: isDeleted }]}>
       <div class="preview">

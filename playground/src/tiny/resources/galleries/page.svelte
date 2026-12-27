@@ -22,7 +22,7 @@
   {/snippet}
 
   {#snippet item({ item, isSelected })}
-    <File file={item.record.file.value} {isSelected} isDeleted={item.isDeleted} />
+    <File file={item.record.file.value} {isSelected} isDeleted={item.isDeleted} hasError={item.hasError} />
   {/snippet}
 
   {#snippet selected({ item })}

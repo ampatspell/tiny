@@ -40,6 +40,8 @@ export abstract class Field<T = unknown, FD extends FieldDefinition = FieldDefin
   readonly description = $derived.by(() => this.definition.description);
   readonly isValid = $derived.by(() => !this.error);
   readonly touched = new TouchedField(this);
+  /** Whether it shows an error. */
+  readonly hasError = $derived.by(() => !!this.touched.error);
 
   abstract readonly isRequired: boolean;
   abstract readonly isDirty: boolean;
