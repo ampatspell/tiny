@@ -2,18 +2,6 @@
 
 What's still to do or decide, as of 2026-12-27. Remove each once it's done.
 
-## Unsaved photos are lost when something else is saved
-
-A gallery's added photos disappear, and its deleted ones come back, when anything is saved in another tab, even a new
-user. By the code, a save on another device does it too, and any array field is affected, its order included. A plain
-field, such as the gallery's name, keeps what was typed.
-
-- `did-save` calls `refreshAll()` in the other tabs, so the editor's `data` is a new object, the same or not, and
-  `ArrayField`'s `_items` (`fields/fields/array.svelte.ts`), a `$derived` of it, are made again without the edits.
-- Making them again only when what's in the data differs would fix it. To decide: what happens to the edits when the
-  item was changed elsewhere. Saving, a rollback and opening another item still have to make them again.
-- To see it: add photos to a gallery in the playground, don't save, and add a user in another tab.
-
 ## A website for tiny
 
 A landing page, guides, the docs and generated API docs, with tiny's design. Most of it is built, and
@@ -137,6 +125,13 @@ limit by the client's address (`networkOf`, which counts an IPv6 address by its 
 - A page with a split view in it has two buttons named "Open sidebar" on a narrow screen: the list's and its own.
 - The keyboard can't reach the cells of a files grid, or the days of the large calendar (`calendar/month/grid`), which
   aren't buttons.
+
+## An array field changed elsewhere
+
+A field whose saved value has changed takes that one, without the unsaved edits. For an array that's all of it: when a
+gallery's photos are saved in another tab or on another device, those added here and not saved yet are lost. Merging
+them item by item, by `id`, would keep them. It has to tell the ones just saved here, which come back with an `id`, from
+those still to be saved.
 
 ## Short items
 

@@ -1,4 +1,5 @@
 import { clone } from '#lib/utils/clone.js';
+import { equals } from '#lib/utils/equals.js';
 import type { Any } from '#lib/utils/utils.js';
 import type { Component } from 'svelte';
 import type { FieldDefinition } from './field-definition.svelte.ts';
@@ -33,7 +34,20 @@ export abstract class Field<T = unknown, FD extends FieldDefinition = FieldDefin
   FieldOptions<FD>
 > {
   private readonly parent = $derived.by(() => this.opts.data);
-  readonly data = $derived.by(() => clone(this.parent[this.key] as T));
+
+  private saved: { value: T; data: T } | undefined;
+
+  /**
+   * Its value as saved: the same object while it's the same value. A refresh gives lists and files as new objects, and
+   * one that differs drops the edits.
+   */
+  readonly data = $derived.by(() => {
+    const value = this.parent[this.key] as T;
+    if (!this.saved || !equals(this.saved.value, value)) {
+      this.saved = { value, data: clone(value) };
+    }
+    return this.saved.data;
+  });
 
   readonly definition = $derived.by(() => this.opts.definition);
   readonly context = $derived.by(() => this.definition.context);
