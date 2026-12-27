@@ -58,14 +58,17 @@ export const isTruthy = <T>(value?: T | undefined | null | false): value is T =>
   return !!value;
 };
 
-/** @internal */
-export const lastObject = <T>(arr: readonly T[]): T | undefined => {
-  return arr[arr.length - 1];
+/** The last one in `array`, `undefined` if it's empty. */
+export const lastObject = <T>(array: readonly T[]): T | undefined => {
+  return array[array.length - 1];
 };
 
-/** @internal */
-export const nextObject = <T>(array: readonly T[], item: T, wrap: boolean = false) => {
-  const idx = array.indexOf(item);
+/**
+ * The one after `object`: after the last one it's `undefined`, or with `wrap` the first. `undefined` too if `object`
+ * isn't in `array`.
+ */
+export const nextObject = <T>(array: readonly T[], object: T, wrap: boolean = false) => {
+  const idx = array.indexOf(object);
   if (idx === -1) {
     return;
   } else if (wrap && idx === array.length - 1) {
@@ -74,7 +77,10 @@ export const nextObject = <T>(array: readonly T[], item: T, wrap: boolean = fals
   return array[idx + 1];
 };
 
-/** @internal */
+/**
+ * The one before `object`: before the first one it's `undefined`, or with `wrap` the last. `undefined` too if `object`
+ * isn't in `array`.
+ */
 export const prevObject = <T>(array: readonly T[], object: T, wrap: boolean = false) => {
   const idx = array.indexOf(object);
   if (idx === -1) {
@@ -89,23 +95,23 @@ export const prevObject = <T>(array: readonly T[], object: T, wrap: boolean = fa
   return array[idx - 1];
 };
 
-/** @internal */
+/** Removes the one at `index` from `array` itself, unless it's -1, as `indexOf` gives for one that isn't there. */
 export const removeObjectAt = <T>(array: T[], index: number) => {
   if (index > -1) {
     array.splice(index, 1);
   }
 };
 
-/** @internal */
-export const addObject = <T>(array: T[], entry: T) => {
-  if (array.includes(entry)) {
+/** Adds `object` at the end of `array` itself, unless it's in it already. */
+export const addObject = <T>(array: T[], object: T) => {
+  if (array.includes(object)) {
     return;
   }
-  array.push(entry);
+  array.push(object);
 };
 
-/** @internal */
-export const removeObject = <T>(array: T[], entry: T) => {
-  const index = array.indexOf(entry);
+/** Removes `object` from `array` itself, if it's in it. */
+export const removeObject = <T>(array: T[], object: T) => {
+  const index = array.indexOf(object);
   removeObjectAt(array, index);
 };

@@ -5,7 +5,7 @@ import { isTruthy } from './array.ts';
 
 export { dedent, sentenceCase, slug };
 
-/** @internal */
+/** `text` with a non-breaking space before its last word, which then doesn't wrap onto a line of its own. */
 export const widow = (text: string) => {
   if (text === ' ') {
     return text;
@@ -25,17 +25,24 @@ export const widow = (text: string) => {
 };
 
 /**
- * A control's name for screen readers: its label, such as a field's, and its value, as in `Status: Draft`.
- *
- * @internal
+ * A control's name for screen readers: its label, such as a field's, and its value, as in `Status: Draft`, or
+ * `Status: None` without one.
  */
 export const withValue = (label: string | undefined, value: string | undefined) => {
   return [label, value || 'None'].filter(isTruthy).join(': ');
 };
 
+/** `singular` if `value` is 1, and otherwise `plural`: `pluralize(count, 'image', 'images')`. */
+export const pluralize = (value: number, singular: string, plural: string) => {
+  if (value === 1) {
+    return singular;
+  }
+  return plural;
+};
+
 const aeiou = ['a', 'e', 'i', 'o', 'u'];
 
-/** @internal */
+/** The article that goes before `string`, by its first letter: `an` before a vowel, and otherwise `a`. */
 export const aan = (string: string) => {
   const an = aeiou.includes(string.toLowerCase()[0]);
   return an ? 'an' : 'a';

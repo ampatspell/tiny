@@ -1,15 +1,15 @@
 import { prefersReducedMotion } from 'svelte/motion';
 
-/** @internal */
+/** Whether an event, such as a click on the window, happened in `el`, or on it. */
 export const elementContainsEventTarget = (el: HTMLElement | undefined, e: Event) => {
-  if (el instanceof HTMLElement) {
-    const target = e.target as Node;
-    return el.contains(target);
+  // The window, which an event can be on too, isn't a `Node`
+  if (el instanceof HTMLElement && e.target instanceof Node) {
+    return el.contains(e.target);
   }
   return false;
 };
 
-/** @internal */
+/** The element that has the focus: `document.body` when none does, `undefined` if it isn't HTML's, such as an SVG's. */
 export const getActiveHTMLElement = () => {
   const el = document.activeElement;
   if (el instanceof HTMLElement) {
@@ -17,7 +17,7 @@ export const getActiveHTMLElement = () => {
   }
 };
 
-/** @internal */
+/** Whether `el` is an input, of any type, or a textarea. */
 export const isInputElement = (el: HTMLElement): el is HTMLInputElement | HTMLTextAreaElement => {
   if (el instanceof HTMLInputElement) {
     return true;
@@ -28,7 +28,7 @@ export const isInputElement = (el: HTMLElement): el is HTMLInputElement | HTMLTe
   return false;
 };
 
-/** @internal */
+/** The input or textarea that has the focus, if one does. */
 export const getActiveInputElement = () => {
   const el = getActiveHTMLElement();
   if (el && isInputElement(el)) {
@@ -36,11 +36,7 @@ export const getActiveInputElement = () => {
   }
 };
 
-/**
- * Whether Escape was pressed for the page to close or clear something: in a focused input, it's the input's.
- *
- * @internal
- */
+/** Whether Escape was pressed for the page to close or clear something: in a focused input, it's the input's. */
 export const isEscape = (e: KeyboardEvent) => {
   return e.key === 'Escape' && !getActiveInputElement();
 };
