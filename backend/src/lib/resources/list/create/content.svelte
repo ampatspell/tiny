@@ -3,6 +3,7 @@
   import Button from '#lib/button/button.svelte';
   import Card from '#lib/card.svelte';
   import Actions from '#lib/form/actions.svelte';
+  import Content from '#lib/form/content/content.svelte';
   import Rejection from '#lib/form/content/rejection.svelte';
   import Form from '#lib/form/form.svelte';
   import Header from '#lib/form/header.svelte';
@@ -31,6 +32,7 @@
   });
 
   let Editor = $derived(editor.component);
+  let Add = $derived(editor.addComponent);
   let title = $derived(editor.title || 'Add new');
   let create = $derived(editor.withBusy.create);
 
@@ -46,9 +48,15 @@
   <Form {onSubmit}>
     <Header {title} />
     <Rejection model={editor.fields} />
-    <div class="editor">
-      <Editor {editor} />
-    </div>
+    {#if Add}
+      <Content>
+        <Add {editor} />
+      </Content>
+    {:else}
+      <div class="editor">
+        <Editor {editor} />
+      </div>
+    {/if}
     <Actions>
       <Button label="Cancel" onClick={onCancel} />
       <Button type="submit" label="Add" />

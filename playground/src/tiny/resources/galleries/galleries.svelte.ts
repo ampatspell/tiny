@@ -6,6 +6,7 @@ import type { KnownErrors } from '@ampatspell/tiny/fields/models/errors';
 import { files } from '@ampatspell/tiny/files.svelte';
 import { getter } from '@ampatspell/tiny/utils/options';
 import Page from './page.svelte';
+import Add from './add.svelte';
 import { createFilesGridLayout } from '@ampatspell/tiny/files-grid/layout.svelte';
 import { createGallery, deleteGallery, saveGallery, type Gallery, type GallerySummary } from './galleries.remote';
 import { notBlank, optionalPermalink } from '@ampatspell/tiny/fields/models/validator.svelte';
@@ -44,6 +45,7 @@ export class GalleriesList extends ResourceList<GallerySummary, Gallery> {
 export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
   protected readonly transform = transform;
   readonly component = Page;
+  readonly addComponent = Add;
   readonly title = $derived(this.data.name);
 
   readonly fields = this.define(({ string, dropdown, array }) => {

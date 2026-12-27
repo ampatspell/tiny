@@ -104,6 +104,17 @@ export abstract class ResourceEditor<D extends ResourceData = ResourceData, V ex
   abstract readonly component: Component<ResourceEditorProps<this>, {}, ''>;
 
   /**
+   * The fields of a new item in "Add new", in place of `component`, given the editor as it is: such as only those that
+   * are needed to add it. "Add new" is the form they're in, so it's only the `Fields`, one below another. Those it
+   * leaves out keep the list's `defaults`, which have to be valid, as "Add" checks them too:
+   *
+   *   readonly component = Page;
+   *   readonly addComponent = Add;
+   */
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+  declare readonly addComponent?: Component<ResourceEditorProps<this>, {}, ''>;
+
+  /**
    * More buttons for its screen's header, in order before Save, each given the editor as `component` is, and made with
    * `header/button.svelte`. Left out, it has only the resource's own:
    *
