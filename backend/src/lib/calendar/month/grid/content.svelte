@@ -114,8 +114,8 @@
             --color: var(--tiny-color);
           }
           &.selected {
-            --background: var(--tiny-color);
-            --color: var(--tiny-background-color);
+            --background: var(--tiny-checked-background-color);
+            --color: var(--tiny-checked-color);
           }
           border-bottom: 1px solid var(--border);
           border-right: 1px solid var(--border);

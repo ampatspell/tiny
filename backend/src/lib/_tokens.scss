@@ -22,7 +22,6 @@
   // Beside the page: tiny's own differ enough without a line
   --tiny-navigation-border-color: transparent;
 
-  // The text's on what's filled with `--tiny-color`, such as a checkbox, is `--tiny-background-color`
   --tiny-faded-color: color-mix(in srgb, var(--tiny-color) 62%, transparent);
   --tiny-focus-border-color: color-mix(in srgb, var(--tiny-color) 62%, transparent);
   --tiny-border-color: color-mix(in srgb, var(--tiny-color) 12.5%, transparent);
@@ -44,6 +43,12 @@
     color-mix(in srgb, var(--tiny-color) 16%, var(--tiny-background-color))
   );
   --tiny-button-color: light-dark(var(--tiny-background-color), var(--tiny-color));
+  // A checked checkbox's, and a calendar's selected day's: as a button's, but further from today's in the dark
+  --tiny-checked-background-color: light-dark(
+    var(--tiny-color),
+    color-mix(in srgb, var(--tiny-color) 28%, var(--tiny-background-color))
+  );
+  --tiny-checked-color: var(--tiny-button-color);
   --tiny-tooltip-background-color: var(--tiny-button-background-color);
   --tiny-tooltip-color: var(--tiny-button-color);
   // Over a file, behind what shows on hover

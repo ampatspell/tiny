@@ -71,7 +71,7 @@
         0.1s ease-in-out background-color;
       &:is(:checked, :indeterminate) {
         border-color: transparent;
-        background: var(--tiny-color);
+        background: var(--tiny-checked-background-color);
         /* Apart from the background */
         &:focus-visible {
           outline-offset: 1px;
@@ -84,7 +84,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--tiny-background-color);
+      color: var(--tiny-checked-color);
       opacity: 0;
       pointer-events: none;
       transition: 0.1s ease-in-out opacity;
@@ -99,6 +99,10 @@
       pointer-events: none;
       > .input:is(:checked, :indeterminate) {
         opacity: 0.25;
+      }
+      /* In the dark it's lighter than what it's on, and would stand out on the faded background */
+      > .mark {
+        color: light-dark(var(--tiny-checked-color), var(--tiny-faded-color));
       }
       /* Filled, not faded: its border alone is too light to still show */
       > .input:not(:checked, :indeterminate) {

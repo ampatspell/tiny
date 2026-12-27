@@ -152,7 +152,8 @@ with VS Code themes ([vite/README.md](../vite/README.md#theme)). Only colors: no
   button is filled with the text's color in light, on which `button.foreground` can't be read.
 - In the dark, a regular button and a tooltip are a little lighter than the page, not filled with the text's color, which
   was a pale block, beige in `ayu-mirage`. Nor with `button.background`: it hardly shows in 12 of the 65, and in others
-  every button, Cancel too, would stand out.
+  every button, Cancel too, would stand out. A checked checkbox and a selected day are lighter than a button, 28% of the
+  text's color to its 16%, or the day would look as today does.
 - The accent and the errors' color are the first of a few keys that has a contrast of 3 with the background. culori
   measures it, only while building.
 - The navigation follows the theme too, so it's light in many light ones. In 44 of the 65 its background is the page's, or

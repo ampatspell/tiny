@@ -58,8 +58,8 @@
           --color: var(--tiny-color);
         }
         &.selected {
-          --background: var(--tiny-color);
-          --color: var(--tiny-background-color);
+          --background: var(--tiny-checked-background-color);
+          --color: var(--tiny-checked-color);
         }
 
         font-size: var(--tiny-font-size-medium);
