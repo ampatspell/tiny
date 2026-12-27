@@ -63,6 +63,7 @@
     border-radius: 3px;
     position: relative;
     box-shadow: inset 0 0 0 1px var(--tiny-border-color);
+    background: var(--tiny-input-background-color);
     padding: 2px;
     > .content {
       width: 100%;

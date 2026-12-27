@@ -45,10 +45,14 @@
     &.variant-regular {
       --border: none;
       --padding: 10px;
+      --background: none;
+      --hover-background: var(--tiny-selected-background-color);
     }
     &.variant-bordered {
       --border: 1px solid var(--tiny-border-color);
       --padding: 6px;
+      --background: var(--tiny-input-background-color);
+      --hover-background: color-mix(in srgb, var(--tiny-color) 5%, var(--tiny-input-background-color));
     }
     &.state-critical {
       --hover-color: var(--tiny-critical-color);
@@ -60,6 +64,7 @@
     height: var(--height);
     min-height: var(--height);
     border: var(--border);
+    background: var(--background);
     padding: 0 var(--padding);
     min-width: 0;
     width: 100%;
@@ -82,7 +87,7 @@
     &.selected,
     &:hover {
       color: var(--hover-color);
-      background: var(--tiny-selected-background-color);
+      background: var(--hover-background);
     }
   }
 </style>

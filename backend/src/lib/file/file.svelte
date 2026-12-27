@@ -149,6 +149,7 @@
     user-select: none;
     width: 100%;
     border: 1px solid var(--tiny-border-color);
+    background: var(--tiny-input-background-color);
     border-radius: 3px;
     overflow: hidden;
     height: var(--height);

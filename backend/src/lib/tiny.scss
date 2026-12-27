@@ -91,7 +91,7 @@
 
 // Not the browser's own colors, which in the dark aren't the page's
 .tiny-backend :where(input, textarea, select) {
-  background: var(--tiny-background-color);
+  background: var(--tiny-input-background-color);
   color: inherit;
 }
 

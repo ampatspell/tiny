@@ -32,6 +32,11 @@
   --tiny-today-background-color: color-mix(in srgb, var(--tiny-color) 10%, transparent);
   --tiny-faded-accent-color: color-mix(in srgb, var(--tiny-accent-color) 30%, var(--tiny-background-color));
   --tiny-navigation-focus-border-color: color-mix(in srgb, var(--tiny-navigation-color) 50%, transparent);
+  // An input's, and of what looks like one, such as a dropdown or a file: in the dark a little lighter than the page
+  --tiny-input-background-color: light-dark(
+    var(--tiny-background-color),
+    color-mix(in srgb, var(--tiny-color) 5%, var(--tiny-background-color))
+  );
   // A regular button's, and a tooltip's: filled with the text's color in light. In the dark that's a pale block, so there
   // they are only a little lighter than the page
   --tiny-button-background-color: light-dark(
