@@ -87,7 +87,13 @@
     if (busy.isBusy) {
       return;
     }
-    selector.select(model, selectModeFor(e));
+    let mode = selectModeFor(e);
+    // A second click on the only one selected: a full grid has nowhere else to click, and a touch screen no Escape
+    if (mode === 'replace' && selection.length === 1 && selector.isSelected(model)) {
+      selector.clear();
+    } else {
+      selector.select(model, mode);
+    }
   };
 
   let onKey = (e: KeyboardEvent) => {
