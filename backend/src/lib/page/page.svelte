@@ -60,8 +60,6 @@
     display: flex;
     flex-direction: column;
     > .content {
-      /* A sidebar open over it would cover the header's tooltips */
-      isolation: isolate;
       flex: 1;
       display: flex;
       flex-direction: column;

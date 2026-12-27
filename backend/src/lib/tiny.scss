@@ -59,15 +59,14 @@
   margin: 0;
 }
 
-// dnd-kit lifts a dragged element into the top layer as a popover, and resets the browser's popover styles in its
-// own `@layer`, which the revert above wins over: without this, a dragged cell gets the popover's border, padding
-// and background back.
-.tiny-backend :where([data-dnd-dragging][popover]) {
+// A popover, such as a tooltip, has no look or place of its own, only what its component's styles give it. dnd-kit lifts
+// a dragged element into the top layer as one too: its own reset, in a `@layer`, loses to the revert above.
+.tiny-backend :where([popover]) {
+  inset: auto;
+  padding: 0;
+  border: none;
   overflow: visible;
-  background: unset;
-  border: unset;
-  margin: unset;
-  padding: unset;
+  background: none;
   color: inherit;
 }
 

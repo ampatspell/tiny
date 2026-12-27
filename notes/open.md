@@ -123,9 +123,6 @@ limit by the client's address (`networkOf`, which counts an IPv6 address by its 
 - "Add new"'s popup isn't a `dialog` to screen readers, as a confirmation is, and doesn't give the focus back when it
   closes.
 - A page with a split view in it has two buttons named "Open sidebar" on a narrow screen: the list's and its own.
-- Tooltips don't open on tap, so on a phone a field's description, behind its info icon, can't be read, nor can all of
-  an error that's cut off beside its label, or in a page's header, where little of a form's fits on a phone.
-  `floating/tooltip.svelte` opens on `mouseover`, and any click closes it.
 - A field's error, its description and that it's required aren't tied to its input for screen readers (`aria-invalid`,
   `aria-describedby`, `aria-required`).
 - The keyboard can't reach the cells of a files grid, or the days of the large calendar (`calendar/month/grid`), which

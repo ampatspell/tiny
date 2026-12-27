@@ -9,6 +9,8 @@
     type Placement,
   } from '@floating-ui/dom';
   import type { Snippet } from 'svelte';
+  import { on } from 'svelte/events';
+  import { elementContainsEventTarget } from '../utils/dom.ts';
   import { px, recordToStyle } from '../utils/style';
 
   let {
@@ -60,24 +62,58 @@
       });
     }
   });
+
+  // In the browser's top layer: over whatever it's beside, such as a sidebar open over the content
+  let showPopover = (element: HTMLElement) => {
+    element.showPopover();
+  };
+
+  let hide = () => {
+    show = { reference: false, tooltip: false };
+  };
+
+  // Only a mouse's: a finger enters as it touches, and leaves as it lifts
+  let onHover = (key: keyof typeof show, isOver: boolean) => (e: PointerEvent) => {
+    if (e.pointerType === 'mouse') {
+      show[key] = isOver;
+    }
+  };
+
+  // A tap shows it, and the next one hides it, unless it's on a button, which has something else to do. After a click, it's
+  // shown again only once the mouse has left and is back
+  let onClick = (e: MouseEvent) => {
+    const isControl = !!(e.target as Element).closest('button, a');
+    const isTapped = !isShown && !isControl;
+    hide();
+    show.reference = isTapped;
+  };
+
+  // On the element itself, where Svelte's `onclick` isn't: iOS sends no click for a tap on what doesn't listen for it
+  let clickable = (element: HTMLElement) => {
+    return on(element, 'click', onClick);
+  };
+
+  // Not one on the tooltip: hidden already, its click would be on what's under it
+  let onWindowPointerDown = (e: PointerEvent) => {
+    if (![reference, tooltip].some((element) => elementContainsEventTarget(element, e))) {
+      hide();
+    }
+  };
 </script>
 
-<svelte:window
-  onclick={() => {
-    show.reference = false;
-    show.tooltip = false;
-  }}
-/>
+<svelte:window onpointerdowncapture={onWindowPointerDown} />
 
 {#if isShown}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <!-- svelte-ignore a11y_mouse_events_have_key_events -->
   <div
     class="tooltip"
+    popover="manual"
     style={tooltipStyle}
     bind:this={tooltip}
-    onmouseover={() => (show.tooltip = true)}
-    onmouseout={() => (show.tooltip = false)}
+    onpointerenter={onHover('tooltip', true)}
+    onpointerleave={onHover('tooltip', false)}
+    {@attach showPopover}
+    {@attach clickable}
   >
     <div class="content">
       <div class="label">{label}</div>
@@ -87,12 +123,12 @@
 {/if}
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<!-- svelte-ignore a11y_mouse_events_have_key_events -->
 <div
   class={['reference', `variant-${variant}`]}
   bind:this={reference}
-  onmouseover={() => (show.reference = true)}
-  onmouseout={() => (show.reference = false)}
+  onpointerenter={onHover('reference', true)}
+  onpointerleave={onHover('reference', false)}
+  {@attach clickable}
 >
   {@render children?.()}
 </div>
@@ -102,7 +138,6 @@
     --color: #fff;
     --background: #333;
     position: fixed;
-    z-index: 1;
     width: max-content;
     display: flex;
     flex-direction: row;
