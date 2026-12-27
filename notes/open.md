@@ -51,6 +51,9 @@ What an error can't say yet:
 - A query whose `current` is read has to be held, or it may never show its result:
   https://github.com/sveltejs/kit/issues/17653. Once a release has https://github.com/sveltejs/kit/pull/17654, which
   fixes it here too, drop the advice in `backend/docs/fields.md`.
+- The website's build can fail with "Cannot add tasks to a queue that has ended", as it did once on 2026-12-27, of many:
+  build it again. `core/postbuild/prerender.js` waits for each remote function's `inputs` while its queue runs, and the
+  queue ends if it's empty meanwhile. Not reported yet.
 
 ## Background jobs
 
