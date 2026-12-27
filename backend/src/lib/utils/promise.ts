@@ -1,5 +1,3 @@
-export type Deferred<T> = ReturnType<typeof defer<T>>;
-
 export const defer = <T>() => {
   let resolve: (value: T | Promise<T>) => void;
   let reject: (error: unknown) => void;

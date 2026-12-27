@@ -1,4 +1,4 @@
-import { getter, options, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { getter, OptionsModel } from '#lib/utils/options.svelte.js';
 import { run } from '#lib/utils/utils.js';
 import { FieldsError, messageFor, reportUnexpected, type Rejection, type ToRejections } from './errors.ts';
 import type { Factory } from './factory.svelte.ts';
@@ -59,13 +59,7 @@ export type FieldsOptions<D extends Data, R extends Data> = {
 };
 
 /** The fields that edit `data`, `D`, `R` being their definitions, as `define` is given them. */
-export class Fields<D extends Data = Data, R extends Data = Data> {
-  private readonly opts: FieldsOptions<D, R>;
-
-  constructor(opts: OptionsInput<FieldsOptions<D, R>>) {
-    this.opts = options(opts);
-  }
-
+export class Fields<D extends Data = Data, R extends Data = Data> extends OptionsModel<FieldsOptions<D, R>> {
   /** What they edit, as it was given: without the edits. */
   readonly data = $derived.by(() => this.opts.data);
   /** Whether they're touched, shared with the fields of their arrays' items. */

@@ -1,4 +1,4 @@
-import { getter, options, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { getter, options, OptionsModel, type OptionsInput } from '#lib/utils/options.svelte.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
@@ -17,12 +17,8 @@ type DateModelOptions = {
   isFocusable: boolean;
 };
 
-export class DateModel {
-  private readonly opts: DateModelOptions;
-
-  constructor(opts: OptionsInput<DateModelOptions>) {
-    this.opts = options(opts);
-  }
+export class DateModel extends OptionsModel<DateModelOptions> {
+  protected readonly meta = { name: 'DateModel', serialized: ['formattedDate'] };
 
   readonly date = $derived.by(() => this.opts.date);
   readonly formattedDate = $derived.by(() => this.date.toJSON());
@@ -44,13 +40,7 @@ export class DateModel {
   readonly onSelect = () => this.opts.onSelect();
 }
 
-export class MonthModel {
-  private readonly opts: MonthModelOptions;
-
-  constructor(opts: OptionsInput<MonthModelOptions>) {
-    this.opts = options(opts);
-  }
-
+export class MonthModel extends OptionsModel<MonthModelOptions> {
   private readonly today = $derived(Temporal.Now.plainDateISO());
   private readonly selected = $derived.by(() => this.opts.date);
   private readonly date = $derived.by(() => this.selected ?? this.today);

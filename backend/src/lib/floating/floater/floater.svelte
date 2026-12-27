@@ -14,7 +14,7 @@
 
   let reference = $derived(floater.reference);
   let snippet = $derived(floater.snippet);
-  let opts = $derived(floater.opts);
+  let args = $derived(floater.args);
 
   let element = $state<HTMLDivElement>();
 
@@ -54,7 +54,7 @@
 <svelte:window onclickcapture={onWindowClick} onkeydown={onKey} />
 
 <div class="floater" style:--x={x} style:--y={y} bind:this={element}>
-  {@render snippet(opts)}
+  {@render snippet(args)}
 </div>
 
 <style lang="scss">

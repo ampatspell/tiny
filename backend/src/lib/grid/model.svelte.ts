@@ -1,4 +1,4 @@
-import { options, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { OptionsModel, type OptionsInput } from '#lib/utils/options.svelte.js';
 import { createContext } from 'svelte';
 import { nextObject, prevObject } from '../utils/array.ts';
 import { sizeFor, type AspectRatio } from '../utils/aspect-ratio.ts';
@@ -15,18 +15,13 @@ type GridContextOptions<T> = {
   aspectRatio?: AspectRatio;
 };
 
-class GridContext<T = unknown> {
-  private readonly opts: GridContextOptions<T>;
+class GridContext<T = unknown> extends OptionsModel<GridContextOptions<T>> {
   readonly width = $derived.by(() => this.opts.width);
   readonly models = $derived.by(() => this.opts.models);
   readonly padding = $derived.by(() => this.opts.padding ?? 5);
   readonly gap = $derived.by(() => this.opts.gap ?? 3);
   readonly aspectRatio = $derived.by(() => this.opts.aspectRatio ?? '1x1');
   readonly active = $derived.by(() => this.opts.active);
-
-  constructor(opts: OptionsInput<GridContextOptions<T>>) {
-    this.opts = options(opts);
-  }
 
   readonly columns = $derived.by(() => {
     const width = this.width;

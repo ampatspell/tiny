@@ -1,5 +1,5 @@
 import type { ItemData } from '#lib/dropdown/basic/items.svelte';
-import { getter, options, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { getter, OptionsModel, type OptionsInput } from '#lib/utils/options.svelte.js';
 import type { ArrayKey, BooleanKey, FileKey, NumberKey, OptionalId, StringKey } from '#lib/utils/utils.js';
 import { ArrayFieldDefinition, type ArrayFieldDefinitionOptions, type Entry } from '../fields/array.svelte.ts';
 import { BooleanFieldDefinition, type BooleanFieldDefinitionOptions } from '../fields/boolean.svelte.ts';
@@ -23,13 +23,8 @@ type FactoryOptions<D extends Data = Data, R extends Data = Data> = {
 // Distributes over a union of options, such as a string field's, which `Omit` would narrow to the keys all share
 type Opts<O> = O extends unknown ? OptionsInput<Omit<O, 'context' | 'key'>> : never;
 
-export class Factory<D extends Data = Data, R extends Data = Data> {
-  private readonly opts: FactoryOptions<D, R>;
+export class Factory<D extends Data = Data, R extends Data = Data> extends OptionsModel<FactoryOptions<D, R>> {
   readonly context = $derived.by(() => this.opts.context);
-
-  constructor(opts: OptionsInput<FactoryOptions<D, R>>) {
-    this.opts = options(opts);
-  }
 
   readonly record = $derived.by(() => this.opts.cb(this));
 

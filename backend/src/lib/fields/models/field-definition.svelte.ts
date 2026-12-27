@@ -1,4 +1,4 @@
-import { options, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { OptionsModel, type OptionsInput } from '#lib/utils/options.svelte.js';
 import { sentenceCase } from 'text-sentence-case';
 import type { FieldsContext } from './context.svelte.ts';
 import type { Field } from './field.svelte.ts';
@@ -16,17 +16,13 @@ export type FieldDefinitionOptions = {
 
 export type CreateFieldOptions = OptionsInput<{ data: Data }>;
 
-export abstract class FieldDefinition<O extends FieldDefinitionOptions = FieldDefinitionOptions> {
-  protected readonly opts: O;
-
+export abstract class FieldDefinition<
+  O extends FieldDefinitionOptions = FieldDefinitionOptions,
+> extends OptionsModel<O> {
   readonly context = $derived.by(() => this.opts.context);
   readonly key = $derived.by(() => this.opts.key);
   readonly label = $derived.by(() => this.opts.label ?? sentenceCase(this.key));
   readonly description = $derived.by(() => this.opts.description);
-
-  constructor(opts: OptionsInput<O>) {
-    this.opts = options(opts);
-  }
 
   abstract field(opts: CreateFieldOptions): Field;
 }
