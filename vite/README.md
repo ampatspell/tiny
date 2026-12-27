@@ -53,15 +53,21 @@ tiny({ theme: { light: 'github-light', dark: 'github-dark' } });
 - With only `light`, or only `dark`, the admin is always that, and the dashboard has no switch. Without `theme`, it has
   tiny's own colors, light and dark.
 
-Only a few of a theme's colors are taken, as themes leave out many, and the rest derived from them: the borders and the
-faded text, for one, from the text's.
+Themes leave out many colors, and have some that hardly show or that text can't be read on. So each of the admin's is the
+first of these that works, and otherwise a mix of the theme's background and text, or for the accent and errors, tiny's
+own. The rest, such as borders and faded text, are always mixed from the text's.
 
-| Color                | From the theme's `colors`                                                                                                       |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Background, and text | `editor.background` and `editor.foreground`, which it has to have                                                               |
-| Accent               | `textLink.foreground`, `button.background`, `focusBorder`, `badge.background` or `terminal.ansiBlue`, the first that stands out |
-| Errors               | `errorForeground`, `editorError.foreground` or `terminal.ansiRed`, the first that stands out                                    |
-| Navigation           | `activityBar.background` and `activityBar.foreground`, or `sideBar.background` and `sideBarTitle.foreground`, or the page's     |
+| Color                                                     | From the theme's `colors`                                                                                                   |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Background, and text                                      | `editor.background` and `editor.foreground`, which it has to have                                                           |
+| Accent, checked checkboxes, and a calendar's selected day | `textLink.foreground`, `button.background`, `focusBorder`, `badge.background` or `terminal.ansiBlue`                        |
+| Focus                                                     | `focusBorder`, or as the accent                                                                                             |
+| Errors                                                    | `errorForeground`, `editorError.foreground` or `terminal.ansiRed`                                                           |
+| Buttons                                                   | `button.secondaryBackground`                                                                                                |
+| Popups, and tooltips                                      | `editorHoverWidget.background`, `editorWidget.background` or `menu.background`                                              |
+| Inputs                                                    | `input.background` or `dropdown.background`                                                                                 |
+| Selected, and what's hovered                              | `list.activeSelectionBackground`, `list.inactiveSelectionBackground` or `list.hoverBackground`                              |
+| Navigation                                                | `activityBar.background` and `activityBar.foreground`, or `sideBar.background` and `sideBarTitle.foreground`, or the page's |
 
 The admin's highlighted code is in the same themes. They are read as the app builds: only the colors reach the browser,
 and a whole theme only once there's code to highlight. In dev, code has an edited theme's colors after a reload.

@@ -100,9 +100,9 @@
       > .input:is(:checked, :indeterminate) {
         opacity: 0.25;
       }
-      /* In the dark it's lighter than what it's on, and would stand out on the faded background */
+      /* The page's text, faded: the mark's own color is for a background that isn't */
       > .mark {
-        color: light-dark(var(--tiny-checked-color), var(--tiny-faded-color));
+        color: var(--tiny-faded-color);
       }
       /* Filled, not faded: its border alone is too light to still show */
       > .input:not(:checked, :indeterminate) {

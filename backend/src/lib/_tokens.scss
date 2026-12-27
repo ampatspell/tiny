@@ -49,6 +49,8 @@
     color-mix(in srgb, var(--tiny-color) 28%, var(--tiny-background-color))
   );
   --tiny-checked-color: var(--tiny-button-color);
+  // A popup's, such as a dropdown's or a dialog's
+  --tiny-card-background-color: var(--tiny-background-color);
   --tiny-tooltip-background-color: var(--tiny-button-background-color);
   --tiny-tooltip-color: var(--tiny-button-color);
   // Over a file, behind what shows on hover

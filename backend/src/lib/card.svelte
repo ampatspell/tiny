@@ -39,7 +39,7 @@
     width: 100%;
     width: var(--width);
     overflow: hidden;
-    background: var(--tiny-background-color);
+    background: var(--tiny-card-background-color);
     border-radius: var(--border-radius);
     box-shadow: var(--tiny-shadow);
   }

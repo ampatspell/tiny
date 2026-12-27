@@ -147,12 +147,16 @@ with VS Code themes ([vite/README.md](../vite/README.md#theme)). Only colors: no
   a theme is only a few colors, but code would have to load the one picked too.
 - In the Vite plugin's options, not in `src/tiny`: the plugin reads the themes as it builds, and it doesn't run the
   app's `src/tiny` files.
-- Only a few colors are a theme's, and `_tokens.scss` derives the rest from them. A VS Code key for each token, as first
-  planned, doesn't work: of the 65, 34 have no color for faded text, borders hardly show in 17, and hovers in 10. A regular
-  button is filled with the text's color in light, on which `button.foreground` can't be read.
-- In the dark, a regular button and a tooltip are a little lighter than the page, not filled with the text's color, which
-  was a pale block, beige in `ayu-mirage`. Nor with `button.background`: it hardly shows in 12 of the 65, and in others
-  every button, Cancel too, would stand out. A checked checkbox and a selected day are lighter than a button, 28% of the
+- A theme's colors are used where they work, measured by contrast, and mixed from its background and text where they
+  don't. At first only the page's, the accent, the errors' and the navigation's were a theme's, and the rest mixed, which
+  looked gray. Borders and faded text still are: of the 65, 34 have no color for faded text, and borders hardly show
+  in 17.
+- What's checked or selected in a calendar has the accent. In a theme whose accents are all pale, such as `ayu-light`'s
+  orange, it's still the theme's, not tiny's coral.
+- A theme's regular button has `button.secondaryBackground`, not `button.background`: all of the admin's are regular, so
+  Cancel would be as loud as Delete.
+- In tiny's own dark colors, a regular button and a tooltip are a little lighter than the page, not filled with the text's color, which
+  was a pale block. A checked checkbox and a selected day are lighter than a button, 28% of the
   text's color to its 16%, or the day would look as today does.
 - The accent and the errors' color are the first of a few keys that has a contrast of 3 with the background. culori
   measures it, only while building.

@@ -17,8 +17,16 @@ export type Scheme = (typeof SCHEMES)[number];
 /** How much a color has to differ from what it's on, as WCAG asks of text, and of what isn't text, such as an icon. */
 const TEXT_CONTRAST = 4.5;
 const MARK_CONTRAST = 3;
+/** Enough for a fill, such as a checked checkbox's, whose mark is what has to be read. */
+const FILL_CONTRAST = 2;
 /** Below this, two backgrounds beside each other look the same. */
 const EDGE_CONTRAST = 1.1;
+/** A hint of a difference, as an input's background has from the page's. */
+const HINT_CONTRAST = 1.04;
+/** The most an input's has. */
+const INPUT_MAX_CONTRAST = 1.3;
+/** The least a button's background has, from what it's on. */
+const BUTTON_CONTRAST = 1.2;
 
 const WHITE = parse('#fff')!;
 const BLACK = parse('#000')!;
@@ -109,15 +117,52 @@ const toTokens = async (theme: TinyTheme, scheme: Scheme, root: string) => {
   const color = over(foreground, background);
 
   // The first that shows on the page
-  const pick = (keys: string[], fallback: Color) => {
+  const pick = (keys: string[], contrast: number) => {
     const found = colors(...keys).map((color) => over(color, background));
-    return found.find((color) => wcagContrast(color, background) >= MARK_CONTRAST) ?? fallback;
+    return found.find((color) => wcagContrast(color, background) >= contrast);
   };
-  const accent = pick(
-    ['textLink.foreground', 'button.background', 'focusBorder', 'badge.background', 'terminal.ansiBlue'],
-    ACCENT,
+  const accents = ['textLink.foreground', 'button.background', 'focusBorder', 'badge.background', 'terminal.ansiBlue'];
+  // A paler one of the theme's rather than tiny's own: `ayu-light`'s orange, for one
+  const accent = pick(accents, MARK_CONTRAST) ?? pick(accents, FILL_CONTRAST) ?? ACCENT;
+  const onAccent = mostContrasting(accent, [WHITE, BLACK]);
+  const critical =
+    pick(['errorForeground', 'editorError.foreground', 'terminal.ansiRed'], MARK_CONTRAST) ?? CRITICAL[scheme];
+
+  // The first that text can be read on, and that `shows` as it should. As the theme has it, so one that's translucent
+  // still is
+  const surface = (keys: string[], shows: (color: Color) => boolean, fallback: Color) => {
+    const found = colors(...keys).find((candidate) => {
+      const shown = over(candidate, background);
+      return wcagContrast(color, shown) >= TEXT_CONTRAST && shows(shown);
+    });
+    return found ?? fallback;
+  };
+  const faded = (alpha: number) => ({ ...color, alpha });
+
+  const popup = over(
+    surface(['editorHoverWidget.background', 'editorWidget.background', 'menu.background'], () => true, background),
+    background,
   );
-  const critical = pick(['errorForeground', 'editorError.foreground', 'terminal.ansiRed'], CRITICAL[scheme]);
+  // On the page and in a popup
+  const button = surface(
+    ['button.secondaryBackground'],
+    (shown) => [background, popup].every((behind) => wcagContrast(shown, behind) >= BUTTON_CONTRAST),
+    faded(0.16),
+  );
+  // Not much of a difference either: a file's is large. In light, it's often as the page is, with only a border
+  const input = surface(
+    ['input.background', 'dropdown.background'],
+    (shown) => {
+      const contrast = wcagContrast(shown, background);
+      return contrast <= INPUT_MAX_CONTRAST && (scheme === 'light' || contrast >= HINT_CONTRAST);
+    },
+    scheme === 'light' ? background : faded(0.05),
+  );
+  const selected = surface(
+    ['list.activeSelectionBackground', 'list.inactiveSelectionBackground', 'list.hoverBackground'],
+    (shown) => wcagContrast(shown, background) >= HINT_CONTRAST,
+    faded(0.05),
+  );
 
   const bar = over(colors('activityBar.background', 'sideBar.background')[0] ?? background, background);
   const labels = [...colors('activityBar.foreground', 'sideBarTitle.foreground'), color].map((color) =>
@@ -132,8 +177,18 @@ const toTokens = async (theme: TinyTheme, scheme: Scheme, root: string) => {
     '--tiny-background-color': background,
     '--tiny-color': color,
     '--tiny-accent-color': accent,
-    '--tiny-on-accent-color': mostContrasting(accent, [WHITE, BLACK]),
+    '--tiny-on-accent-color': onAccent,
     '--tiny-critical-color': critical,
+    '--tiny-focus-border-color': pick(['focusBorder', ...accents], MARK_CONTRAST) ?? over(faded(0.62), background),
+    '--tiny-checked-background-color': accent,
+    '--tiny-checked-color': onAccent,
+    '--tiny-button-background-color': over(button, background),
+    '--tiny-button-color': color,
+    '--tiny-card-background-color': popup,
+    '--tiny-tooltip-background-color': popup,
+    '--tiny-tooltip-color': color,
+    '--tiny-input-background-color': over(input, background),
+    '--tiny-selected-background-color': selected,
     '--tiny-navigation-background-color': bar,
     '--tiny-navigation-color': label,
     '--tiny-navigation-hover-background-color': mixed(0.08),
