@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Content from '@ampatspell/tiny/form/content/content.svelte';
+  import Form from '@ampatspell/tiny/form/form.svelte';
   import Fields from '@ampatspell/tiny/form/content/fields.svelte';
   import File from '@ampatspell/tiny/grid/file.svelte';
   import FilesGrid from '@ampatspell/tiny/files-grid/files-grid.svelte';
@@ -13,22 +15,30 @@
   let layout = $derived(editor.layout);
 </script>
 
-<FilesGrid {layout} aspectRatio={aspectRatio.value as AspectRatio}>
-  {#snippet general()}
-    <Fields field={name} />
-    <Fields field={permalink} />
-    {#if !editor.isNew}
+<!-- A new gallery has only what's needed to add it: the rest, its photos included, is edited once it's there -->
+{#if editor.isNew}
+  <Form>
+    <Content>
+      <Fields field={name} />
+      <Fields field={permalink} />
+    </Content>
+  </Form>
+{:else}
+  <FilesGrid {layout} aspectRatio={aspectRatio.value as AspectRatio}>
+    {#snippet general()}
+      <Fields field={name} />
+      <Fields field={permalink} />
       <Fields field={aspectRatio} />
       <Fields field={description} />
-    {/if}
-  {/snippet}
+    {/snippet}
 
-  {#snippet item({ item, isSelected })}
-    <File file={item.record.file.value} {isSelected} isDeleted={item.isDeleted} hasError={item.hasError} />
-  {/snippet}
+    {#snippet item({ item, isSelected })}
+      <File file={item.record.file.value} {isSelected} isDeleted={item.isDeleted} hasError={item.hasError} />
+    {/snippet}
 
-  {#snippet selected({ item })}
-    <Fields field={item.record.file} />
-    <Fields field={item.record.name} />
-  {/snippet}
-</FilesGrid>
+    {#snippet selected({ item })}
+      <Fields field={item.record.file} />
+      <Fields field={item.record.name} />
+    {/snippet}
+  </FilesGrid>
+{/if}

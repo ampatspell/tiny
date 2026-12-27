@@ -284,7 +284,7 @@ readonly fields = this.define(({ string, array }) => ({
 }));
 ```
 
-Leave it out of a new item's fields (`this.isNew`): its rows are stored with the item, which isn't there yet.
+A new item has no rows yet, as they're stored with it: in its component, show them unless `editor.isNew`.
 
 The field has its `items`, each with its fields as `record`, and `delete()`, `restore()`, `isNew`, `isDeleted`,
 `isValid` and `hasError`, whether it shows an error; and `add(data)`, `reorder(items)`, `clear()` and `restore()`. A

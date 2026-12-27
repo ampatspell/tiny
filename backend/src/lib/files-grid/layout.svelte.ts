@@ -43,8 +43,8 @@ const upload = async (file: globalThis.File) => {
 
 /** What a `FilesGridLayout` is made from. */
 export type FilesGridLayoutOptions<T extends FilesGridEntry, R extends FilesGridDefinitions> = {
-  /** The editor's array field that has the files; `undefined` shows no grid, such as for a new item. */
-  field: ArrayField<T, R> | undefined;
+  /** The editor's array field that has the files. */
+  field: ArrayField<T, R>;
 };
 
 /**
@@ -58,9 +58,9 @@ export class FilesGridLayout<
   /** The array field that has the files. */
   readonly field = $derived.by(() => this.opts.field);
   /** The files, deleted ones included until saved. */
-  readonly items = $derived.by(() => this.field?.items ?? []);
+  readonly items = $derived.by(() => this.field.items);
   /** The files that aren't deleted. */
-  readonly existing = $derived.by(() => this.field?.existing ?? []);
+  readonly existing = $derived.by(() => this.field.existing);
 
   private _selection = $state.raw<ArrayFieldItem<T, R>[]>([]);
 
@@ -114,7 +114,7 @@ export class FilesGridLayout<
   readonly showError = (fields: Fields<Any, Any>) => {
     const isOwn = Object.values(fields.record).some((field) => {
       if (field === this.field) {
-        return !!this.field?.touched.error;
+        return !!this.field.touched.error;
       }
       return field instanceof Field && field.hasError;
     });
@@ -141,10 +141,7 @@ export class FilesGridLayout<
 
   /** Adds picked files at the end. */
   readonly onFiles = (added: LocalFile[]) => {
-    const field = this.field;
-    if (!field) {
-      return;
-    }
+    const { field } = this;
     let position = field.items.length;
     for (const file of added) {
       field.add({ name: file.basename, position: position++, file } as T);
@@ -153,10 +150,7 @@ export class FilesGridLayout<
 
   /** Sets the items' order, and each item's position to its index. */
   readonly onReorder = (items: ArrayFieldItem<T, R>[]) => {
-    const field = this.field;
-    if (!field) {
-      return;
-    }
+    const { field } = this;
     field.reorder(items);
     items.forEach((item, position) => {
       item.record.position.update(position);

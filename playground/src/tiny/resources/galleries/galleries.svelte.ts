@@ -74,23 +74,20 @@ export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
       format: 'markdown',
     });
 
-    let files;
-    if (!this.isNew) {
-      files = array('files', ({ file, string, number }) => {
-        return {
-          name: string('name'),
-          position: number('position'),
-          file: file('file', {
-            accept: images,
-            variant: '400x400',
-            isRequired: true,
-            didUpdate: ({ field, after }) => {
-              this.fields.record.files?.itemForField(field)?.record.name.update(after?.basename ?? '');
-            },
-          }),
-        };
-      });
-    }
+    const files = array('files', ({ file, string, number }) => {
+      return {
+        name: string('name'),
+        position: number('position'),
+        file: file('file', {
+          accept: images,
+          variant: '400x400',
+          isRequired: true,
+          didUpdate: ({ field, after }) => {
+            this.fields.record.files.itemForField(field)?.record.name.update(after?.basename ?? '');
+          },
+        }),
+      };
+    });
 
     return {
       name,
@@ -112,7 +109,8 @@ export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
   };
 
   protected readonly create = async (id: string) => {
-    await this.withKnownErrors(() => createGallery({ ...this.fields.serialized.all, id }));
+    const { name, permalink, aspectRatio, description } = this.fields.serialized.all;
+    await this.withKnownErrors(() => createGallery({ id, name, permalink, aspectRatio, description }));
   };
 
   protected readonly save = async (id: string) => {
