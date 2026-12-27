@@ -54,20 +54,44 @@ tiny({ theme: { light: 'github-light', dark: 'github-dark' } });
   tiny's own colors, light and dark.
 
 Themes leave out many colors, and have some that hardly show or that text can't be read on. So each of the admin's is the
-first of these that works, and otherwise a mix of the theme's background and text, or for the accent and errors, tiny's
-own. The rest, such as borders and faded text, are always mixed from the text's.
+first of these that works, and otherwise mixed from the theme's background and text, or for the accent and errors, tiny's
+own:
 
-| Color                                                     | From the theme's `colors`                                                                                                   |
-| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Background, and text                                      | `editor.background` and `editor.foreground`, which it has to have                                                           |
-| Accent, checked checkboxes, and a calendar's selected day | `textLink.foreground`, `button.background`, `focusBorder`, `badge.background` or `terminal.ansiBlue`                        |
-| Focus                                                     | `focusBorder`, or as the accent                                                                                             |
-| Errors                                                    | `errorForeground`, `editorError.foreground` or `terminal.ansiRed`                                                           |
-| Buttons                                                   | `button.secondaryBackground`                                                                                                |
-| Popups, and tooltips                                      | `editorHoverWidget.background`, `editorWidget.background` or `menu.background`                                              |
-| Inputs                                                    | `input.background` or `dropdown.background`                                                                                 |
-| Selected, and what's hovered                              | `list.activeSelectionBackground`, `list.inactiveSelectionBackground` or `list.hoverBackground`                              |
-| Navigation                                                | `activityBar.background` and `activityBar.foreground`, or `sideBar.background` and `sideBarTitle.foreground`, or the page's |
+| The admin's                                                                                                                                                          | From the theme's `colors`                                                                                                   |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `background-color`, `color`                                                                                                                                          | `editor.background` and `editor.foreground`, which it has to have                                                           |
+| `accent-color`, `checked-background-color`                                                                                                                           | `textLink.foreground`, `button.background`, `focusBorder`, `badge.background` or `terminal.ansiBlue`                        |
+| `focus-border-color`                                                                                                                                                 | `focusBorder`, or as the accent                                                                                             |
+| `critical-color`                                                                                                                                                     | `errorForeground`, `editorError.foreground` or `terminal.ansiRed`                                                           |
+| `button-background-color`                                                                                                                                            | `button.secondaryBackground`                                                                                                |
+| `card-background-color`, `tooltip-background-color`                                                                                                                  | `editorHoverWidget.background`, `editorWidget.background` or `menu.background`                                              |
+| `input-background-color`                                                                                                                                             | `input.background` or `dropdown.background`                                                                                 |
+| `selected-background-color`, what's hovered too                                                                                                                      | `list.activeSelectionBackground`, `list.inactiveSelectionBackground` or `list.hoverBackground`                              |
+| `navigation-background-color`, `navigation-color`                                                                                                                    | `activityBar.background` and `activityBar.foreground`, or `sideBar.background` and `sideBarTitle.foreground`, or the page's |
+| `on-accent-color`, `checked-color`, `button-color`, `tooltip-color`                                                                                                  | None: what can be read on it                                                                                                |
+| `border-color`, `faded-border-color`, `today-background-color`, `navigation-hover-background-color`, `navigation-active-background-color`, `navigation-border-color` | None: a little lighter, or in light darker, than what it's on                                                               |
+| `faded-color`, `faded-accent-color`, `overlay-color`, `navigation-focus-border-color`                                                                                | None: the text, the accent, the page and the navigation's text, faded                                                       |
+
+To pick some of them yourself, for one theme, give it as `{ name, colors }`:
+
+```ts
+tiny({
+  theme: {
+    light: 'ayu-light',
+    dark: {
+      name: 'ayu-mirage',
+      colors: {
+        'button-background-color': 'button.background',
+        'card-background-color': '#1c212c',
+      },
+    },
+  },
+});
+```
+
+Each is a key of the theme's `colors`, or a CSS color, but not a `var()`. They are taken as they are, even if they hardly
+show, and the rest are picked to go with them: with a yellow button, its label is black. A name is that of the admin's
+token, `--tiny-button-background-color`, without the `--tiny-`.
 
 The admin's highlighted code is in the same themes. They are read as the app builds: only the colors reach the browser,
 and a whole theme only once there's code to highlight. In dev, code has an edited theme's colors after a reload.

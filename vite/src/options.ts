@@ -5,7 +5,50 @@ import type { BundledTheme } from 'shiki/themes';
  * A VS Code theme: the name of one of [Shiki's](https://shiki.style/themes), or the path of one of the app's own, a
  * `.json` file, from the app's root.
  */
-export type TinyTheme = BundledTheme | `${string}.json`;
+export type TinyThemeName = BundledTheme | `${string}.json`;
+
+/** A color of the admin's: the name of its token, `--tiny-…`, without the `--tiny-`. */
+export type TinyThemeColor =
+  | 'background-color'
+  | 'color'
+  | 'faded-color'
+  | 'accent-color'
+  | 'on-accent-color'
+  | 'faded-accent-color'
+  | 'critical-color'
+  | 'border-color'
+  | 'faded-border-color'
+  | 'focus-border-color'
+  | 'selected-background-color'
+  | 'today-background-color'
+  | 'input-background-color'
+  | 'button-background-color'
+  | 'button-color'
+  | 'checked-background-color'
+  | 'checked-color'
+  | 'card-background-color'
+  | 'tooltip-background-color'
+  | 'tooltip-color'
+  | 'overlay-color'
+  | 'navigation-background-color'
+  | 'navigation-color'
+  | 'navigation-hover-background-color'
+  | 'navigation-active-background-color'
+  | 'navigation-border-color'
+  | 'navigation-focus-border-color';
+
+/** A theme's name, or that and the colors that the admin shouldn't pick from it by itself. */
+export type TinyTheme =
+  | TinyThemeName
+  | {
+      /** The theme. */
+      name: TinyThemeName;
+      /**
+       * The admin's colors, each a key of the theme's `colors`, such as `button.background`, or a CSS color, such as
+       * `#ffcc66`. The ones left out are picked as without it, to go with these.
+       */
+      colors?: Partial<Record<TinyThemeColor, string>>;
+    };
 
 /** What the Vite plugin takes. */
 export type TinyOptions = {
@@ -45,15 +88,29 @@ export type TinyOptions = {
   /**
    * The VS Code themes that the admin takes its colors from, for light and for dark. With only one of them, the admin is
    * always that, and has no switch between the two. Without any, it has tiny's own colors, light and dark.
+   *
+   * With `{ name, colors }` instead of a theme's name, some of the colors are the app's to say, for that theme.
    */
   theme?: { light?: TinyTheme; dark?: TinyTheme };
 };
 
+const resolveTheme = (theme: TinyTheme | undefined) => {
+  return typeof theme === 'string' ? { name: theme } : theme;
+};
+
 export const resolveOptions = (options: TinyOptions) => {
-  return { ...options, backend: options.backend ?? true, devtools: options.devtools ?? true };
+  return {
+    ...options,
+    backend: options.backend ?? true,
+    devtools: options.devtools ?? true,
+    theme: { light: resolveTheme(options.theme?.light), dark: resolveTheme(options.theme?.dark) },
+  };
 };
 
 export type ResolvedOptions = ReturnType<typeof resolveOptions>;
+
+/** A theme, and the colors that the app maps itself. */
+export type ResolvedTheme = NonNullable<ResolvedOptions['theme']['light']>;
 
 /** The app's routes directory, absolute. */
 export const routesDir = (root: string, options: TinyOptions) => {

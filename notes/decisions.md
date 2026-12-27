@@ -151,6 +151,11 @@ with VS Code themes ([vite/README.md](../vite/README.md#theme)). Only colors: no
   don't. At first only the page's, the accent, the errors' and the navigation's were a theme's, and the rest mixed, which
   looked gray. Borders and faded text still are: of the 65, 34 have no color for faded text, and borders hardly show
   in 17.
+- In the dark, what's mixed is as light as the text but in the page's hue, as the themes' own surfaces are. Mixed from the
+  text itself, `ayu-mirage`'s cream on blue, buttons and borders were a muddy gray.
+- `{ name, colors }` maps some of the colors by hand, for light and dark apart, as no rule picks well in all 65 themes. Its
+  names are the tokens', so there's one vocabulary, and its values VS Code's keys or CSS colors. They aren't measured:
+  what the app says goes.
 - What's checked or selected in a calendar has the accent. In a theme whose accents are all pale, such as `ayu-light`'s
   orange, it's still the theme's, not tiny's coral.
 - A theme's regular button has `button.secondaryBackground`, not `button.background`: all of the admin's are regular, so

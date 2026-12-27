@@ -16,11 +16,11 @@ const ownThemeId = (scheme: Scheme) => {
 /** Code for the list of the themes, the light one first: a name of Shiki's, or a function that imports the app's own. */
 const codeThemes = (options: ResolvedOptions) => {
   const themes = SCHEMES.flatMap((scheme) => {
-    const theme = options.theme?.[scheme];
+    const theme = options.theme[scheme];
     if (!theme) {
       return [];
     }
-    return [isFile(theme) ? `() => import(${JSON.stringify(ownThemeId(scheme))})` : JSON.stringify(theme)];
+    return [isFile(theme.name) ? `() => import(${JSON.stringify(ownThemeId(scheme))})` : JSON.stringify(theme.name)];
   });
   return themes.length ? `[${themes.join(', ')}]` : 'undefined';
 };
