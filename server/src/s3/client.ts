@@ -10,7 +10,11 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { createGunzip } from 'node:zlib';
 import { run } from '../utils.js';
 
-/** A bucket, and the key that can use it. */
+/**
+ * A bucket, and the key that can use it.
+ *
+ * @internal
+ */
 export type S3Options = {
   /** The service's URL, such as `https://s3.eu-central-1.amazonaws.com`. */
   endpoint: string;
@@ -183,7 +187,11 @@ export const signRequest = (
   };
 };
 
-/** A client for the bucket in `options`. What it does rejects once its `signal` aborts. */
+/**
+ * A client for the bucket in `options`. What it does rejects once its `signal` aborts.
+ *
+ * @internal
+ */
 export const createS3Client = (options: S3Options) => {
   const root = `${options.endpoint.replace(/\/+$/, '')}/${encode(options.bucket)}`;
 
@@ -318,5 +326,9 @@ export const createS3Client = (options: S3Options) => {
   };
 };
 
-/** A client for a bucket. */
+/**
+ * A client for a bucket.
+ *
+ * @internal
+ */
 export type S3Client = ReturnType<typeof createS3Client>;

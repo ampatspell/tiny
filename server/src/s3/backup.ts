@@ -21,6 +21,11 @@ const uploadDirectory = (directory: string) => {
   return path.join(directory, 'upload');
 };
 
+/**
+ * Options of `backUp()`.
+ *
+ * @internal
+ */
 export type BackUpOptions = {
   /** The app's data: `<app>/.tiny`. */
   directory: string;
@@ -136,6 +141,8 @@ const prune = async (
  * Backs the app's data up to its folder in a bucket, which it then belongs to (`belongsTo()`), and deletes the backups
  * there that are too old. The database is uploaded last, so one in the bucket has all its files there. Rejects with a
  * `LockedError` if another backup or a restore is running.
+ *
+ * @internal
  */
 export const backUp = async (options: BackUpOptions) => {
   const { directory, folder, signal, onProgress } = options;
@@ -192,7 +199,11 @@ export const backUp = async (options: BackUpOptions) => {
   });
 };
 
-/** What `backUp()` did. `pruneError` is why the old backups, or the files only they had, weren't deleted. */
+/**
+ * What `backUp()` did. `pruneError` is why the old backups, or the files only they had, weren't deleted.
+ *
+ * @internal
+ */
 export type BackUpResult = Awaited<ReturnType<typeof backUp>>;
 
 /** Deletes what a backup cut short by a crash left in `directory`: only to be called with it locked. */

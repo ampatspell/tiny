@@ -109,7 +109,11 @@ const discardPending = (directory: string) => {
   }
 };
 
-/** How many users and files a database has. */
+/**
+ * How many users and files a database has.
+ *
+ * @internal
+ */
 export type DataCounts = {
   users: number;
   files: number;
@@ -127,12 +131,20 @@ const countData = (file: string): DataCounts | undefined => {
   }
 };
 
-/** How many users and files the app's data in `directory` has; `undefined` without any. Throws if it's damaged. */
+/**
+ * How many users and files the app's data in `directory` has; `undefined` without any. Throws if it's damaged.
+ *
+ * @internal
+ */
 export const readCounts = (directory: string) => {
   return countData(databaseFile(directory));
 };
 
-/** What the last restore in `directory` replaced, if it's still kept: when, and until when. */
+/**
+ * What the last restore in `directory` replaced, if it's still kept: when, and until when.
+ *
+ * @internal
+ */
 export const readReplaced = (directory: string) => {
   const info = readJson<ReplacedInfo>(path.join(directory, REPLACED, INFO_FILE));
   if (!info) {
@@ -182,6 +194,11 @@ const linkFile = (source: string, target: string) => {
   }
 };
 
+/**
+ * Options of `prepareRestore()`.
+ *
+ * @internal
+ */
 export type PrepareRestoreOptions = {
   /** The app's data: `<app>/.tiny`. Made if it isn't there. */
   directory: string;
@@ -213,6 +230,8 @@ const assertRoom = (directory: string, size: number) => {
  * Downloads a backup beside the app's data in `directory` and checks it, for the app to swap in when it next starts,
  * within a day. Files the app has already are linked, not downloaded. If it rejects, nothing is swapped in. Rejects with
  * a `LockedError` if a backup or another restore is running.
+ *
+ * @internal
  */
 export const prepareRestore = async (options: PrepareRestoreOptions) => {
   const { directory, folder, name, isOwner, signal, onProgress } = options;
@@ -280,6 +299,8 @@ export const prepareRestore = async (options: PrepareRestoreOptions) => {
 /**
  * Has the app swap what the last restore in `directory` replaced back in, when it next starts, within a day. Rejects if
  * there's none, or with a `LockedError` if a backup or a restore is running.
+ *
+ * @internal
  */
 export const requestUndo = async (directory: string) => {
   await withLock(directory, async () => {
@@ -471,12 +492,20 @@ export const tidyRestores = async (directory: string, report: Report) => {
   }
 };
 
-/** Asks the app that runs on `directory` to restart, if one does: see `onRestartRequest()`. */
+/**
+ * Asks the app that runs on `directory` to restart, if one does: see `onRestartRequest()`.
+ *
+ * @internal
+ */
 export const requestRestart = (directory: string) => {
   fs.writeFileSync(path.join(directory, RESTART_FILE), '');
 };
 
-/** Whether `requestRestart()` was called and no app has seen it yet. */
+/**
+ * Whether `requestRestart()` was called and no app has seen it yet.
+ *
+ * @internal
+ */
 export const isRestartRequested = (directory: string) => {
   return fs.existsSync(path.join(directory, RESTART_FILE));
 };
@@ -487,6 +516,8 @@ const LOOK_EVERY_MS = 1000;
 /**
  * Calls `fn` once the app is asked to restart (`requestRestart()`). The process is kept alive meanwhile only with
  * `isAlive`. Returns what stops looking.
+ *
+ * @internal
  */
 export const onRestartRequest = (directory: string, fn: () => void, { isAlive = false } = {}) => {
   const timer = setInterval(() => {

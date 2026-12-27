@@ -38,6 +38,8 @@ const S3_VARIABLES = ['S3_ENDPOINT', 'S3_BUCKET', 'S3_PREFIX', 'S3_ACCESS_KEY_ID
 /**
  * `prefix`, a folder in a bucket, without slashes around it. Throws, naming it as `name`, if it has other than letters,
  * digits, `-`, `_` and `.`, and `/` for a folder in another.
+ *
+ * @internal
  */
 export const readPrefix = (name: string, prefix: string) => {
   const folders = prefix.replace(/^\/+|\/+$/g, '').split('/');

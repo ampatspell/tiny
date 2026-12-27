@@ -18,7 +18,11 @@ export type ScheduleOptions = Required<Pick<BackUpOptions, 'directory' | 'folder
   signal: AbortSignal;
 };
 
-/** What `backUp()` did, in a line. */
+/**
+ * What `backUp()` did, in a line.
+ *
+ * @internal
+ */
 export const describeBackup = ({ name, size, files, uploaded, deleted }: BackUpResult) => {
   const parts = [`${name}, the database ${formatSize(size)}`, `${files} file(s), ${uploaded} of them uploaded`];
   if (deleted.backups > 0 || deleted.files > 0) {

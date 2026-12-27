@@ -17,7 +17,11 @@ export type Logging = {
 /** `true` logs everything, `false` nothing. */
 export type LoggingOption = boolean | Logging;
 
-/** `option` with each scope `true` or `false`. */
+/**
+ * `option` with each scope `true` or `false`.
+ *
+ * @internal
+ */
 export const resolveLogging = (option: LoggingOption = false): Required<Logging> => {
   if (typeof option === 'boolean') {
     return { database: option, files: option, events: option, http: option };
@@ -32,7 +36,11 @@ export const resolveLogging = (option: LoggingOption = false): Required<Logging>
 
 type Color = Parameters<typeof styleText>[0];
 
-/** `text` in `color`, if the console shows colors (not with `NO_COLOR`, or piped). */
+/**
+ * `text` in `color`, if the console shows colors (not with `NO_COLOR`, or piped).
+ *
+ * @internal
+ */
 export const paint = (color: Color, text: string) => {
   return styleText(color, text, { stream: process.stdout });
 };
@@ -42,7 +50,11 @@ export type Log = (message: string) => void;
 
 const SCOPE_WIDTH = 6;
 
-/** A log for `scope`, in `color`; one that writes nothing unless `enabled`. */
+/**
+ * A log for `scope`, in `color`; one that writes nothing unless `enabled`.
+ *
+ * @internal
+ */
 export const createLog = (scope: string, color: Color, enabled: boolean): Log => {
   if (!enabled) {
     return () => {};
@@ -53,7 +65,11 @@ export const createLog = (scope: string, color: Color, enabled: boolean): Log =>
   };
 };
 
-/** Logs what backups to S3 and restores do, whatever `logging` is: they're rare, and worth knowing of. */
+/**
+ * Logs what backups to S3 and restores do, whatever `logging` is: they're rare, and worth knowing of.
+ *
+ * @internal
+ */
 export const logBackup = createLog('backup', 'green', true);
 
 /** `bytes` for people: `512 B`, `34.2 KB`, `2.4 MB`. */
@@ -73,7 +89,11 @@ const SLOW = 10;
 /** … and from this long red. */
 const VERY_SLOW = 100;
 
-/** `milliseconds`, right-aligned, colored by how slow it is. */
+/**
+ * `milliseconds`, right-aligned, colored by how slow it is.
+ *
+ * @internal
+ */
 export const formatDuration = (milliseconds: number) => {
   const text = `${milliseconds.toFixed(1)}ms`.padStart(7);
   if (milliseconds >= VERY_SLOW) {

@@ -21,7 +21,11 @@ export { currentTimestamp } from './sql.js';
 /** Kysely's own tables (migration bookkeeping), left out of generated types. */
 const KYSELY_TABLES = ['kysely_migration', 'kysely_migration_lock'];
 
-/** The database file in `directory`. */
+/**
+ * The database file in `directory`.
+ *
+ * @internal
+ */
 export const databaseFile = (directory: string) => {
   return path.join(directory, 'database.sqlite');
 };
@@ -57,7 +61,7 @@ export const isUniqueViolation = (error: unknown) => {
   return (error as { code?: unknown } | undefined)?.code === 'SQLITE_CONSTRAINT_UNIQUE';
 };
 
-/** Opens the database service, without migrating: see `openDatabase()`. */
+/** Opens the database service, without migrating it: `createTinyServer()` does both. */
 export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {}) => {
   if (options.directory) {
     fs.mkdirSync(options.directory, { recursive: true });
@@ -361,7 +365,11 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
  */
 export type DatabaseService<T extends DB = DB> = ReturnType<typeof createDatabase<T>>;
 
-/** Options of what opens a database and changes its tables: a `DatabaseOptions`, and where it logs what it did. */
+/**
+ * Options of what opens a database and changes its tables: a `DatabaseOptions`, and where it logs what it did.
+ *
+ * @internal
+ */
 export type MigrateOptions = DatabaseOptions & {
   /** How many backups are kept: the latest. @default 5 */
   keepBackups?: number;
@@ -404,6 +412,8 @@ const withBackup = async <R>(
  * Opens the database and runs pending migrations; closes it again if one fails. Logs the migrations run, and those
  * that have run but aren't in `migrations`. A database in a `directory` is backed up before it's migrated, unless it's
  * new: if the backup fails, it isn't migrated.
+ *
+ * @internal
  */
 export const openDatabase = async <T extends DB = DB>(options: MigrateOptions = {}) => {
   const { log = console.log } = options;
@@ -432,6 +442,11 @@ export const openDatabase = async <T extends DB = DB>(options: MigrateOptions = 
   return database;
 };
 
+/**
+ * Options of `rollbackDatabase()`.
+ *
+ * @internal
+ */
 export type RollbackOptions = MigrateOptions & {
   directory: string;
   /** Called with the migration's name before anything is changed: if it rejects, nothing is. */
@@ -441,6 +456,8 @@ export type RollbackOptions = MigrateOptions & {
 /**
  * Undoes the app's latest migration (`rollback()`) in the database in `directory`, backing it up first, without running
  * those pending. Resolves to the migration's name, or `undefined` if there's none to undo.
+ *
+ * @internal
  */
 export const rollbackDatabase = async (options: RollbackOptions) => {
   // Opening it would create it
@@ -460,7 +477,11 @@ export const rollbackDatabase = async (options: RollbackOptions) => {
   }
 };
 
-/** Names of the server's own tables, from an in-memory database with only its migrations. */
+/**
+ * Names of the server's own tables, from an in-memory database with only its migrations.
+ *
+ * @internal
+ */
 export const serverTables = async () => {
   const database = await openDatabase({ log: () => {} });
   try {
@@ -486,6 +507,8 @@ export const generateServerTypes = async () => {
  * `create_posts`). Its `up` throws until written: a running dev server runs new migrations as
  * they appear, and an empty one would be recorded as done. Its `down`, which undoes `up`, throws
  * until written too. Returns the file's path.
+ *
+ * @internal
  */
 export const addMigration = (directory: string, description: string) => {
   const slug = description

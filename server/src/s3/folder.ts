@@ -8,14 +8,22 @@ import path from 'node:path';
 import type { S3Settings } from '../settings.js';
 import { createS3Client } from './client.js';
 
-/** A file a backup needs: its original. */
+/**
+ * A file a backup needs: its original.
+ *
+ * @internal
+ */
 export type BackupFile = {
   id: string;
   /** In bytes. */
   size: number;
 };
 
-/** What a backup has, kept beside its database. */
+/**
+ * What a backup has, kept beside its database.
+ *
+ * @internal
+ */
 export type BackupContents = {
   /** The database's size, uncompressed, in bytes. */
   databaseSize: number;
@@ -25,7 +33,11 @@ export type BackupContents = {
   files: BackupFile[];
 };
 
-/** A backup in a bucket. */
+/**
+ * A backup in a bucket.
+ *
+ * @internal
+ */
 export type Backup = {
   /** When it was made, as `YYYYMMDDHHMMSSmmm` (UTC). */
   name: string;
@@ -70,7 +82,11 @@ const parseContents = (text: string) => {
   return contents as BackupContents;
 };
 
-/** The folder `settings` name, `prefix`, in their bucket. */
+/**
+ * The folder `settings` name, `prefix`, in their bucket.
+ *
+ * @internal
+ */
 export const createBackupFolder = (settings: S3Settings) => {
   const client = createS3Client(settings);
   const filesPrefix = `${settings.prefix}/files/`;
@@ -186,7 +202,11 @@ export const createBackupFolder = (settings: S3Settings) => {
   };
 };
 
-/** An app's folder in a bucket. */
+/**
+ * An app's folder in a bucket.
+ *
+ * @internal
+ */
 export type BackupFolder = ReturnType<typeof createBackupFolder>;
 
 /** In the app's data: the location of the folder it belongs to. */
@@ -195,6 +215,8 @@ export const OWNER_FILE = 'backup-folder';
 /**
  * Whether the data in `directory` belongs to `folder`: it was last backed up there, or restored from there. Another
  * instance's data would push this one's backups out, and the other way round.
+ *
+ * @internal
  */
 export const belongsTo = (directory: string, folder: Pick<BackupFolder, 'location'>) => {
   const file = path.join(directory, OWNER_FILE);

@@ -2,7 +2,11 @@
 import SQLite, { type Database } from 'better-sqlite3';
 import path from 'node:path';
 
-/** What `withLock()` rejects with when another backup or restore is running. */
+/**
+ * What `withLock()` rejects with when another backup or restore is running.
+ *
+ * @internal
+ */
 export class LockedError extends Error {
   constructor() {
     super('[tiny] A backup or a restore is running already: try again once it has ended');
