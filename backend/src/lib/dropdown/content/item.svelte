@@ -65,6 +65,17 @@
     width: 100%;
     border-radius: 3px;
     cursor: default;
+    /* As the card's they're in, which would cut off their focus ring */
+    &.variant-regular {
+      &:first-child {
+        border-top-left-radius: var(--border-radius);
+        border-top-right-radius: var(--border-radius);
+      }
+      &:last-child {
+        border-bottom-left-radius: var(--border-radius);
+        border-bottom-right-radius: var(--border-radius);
+      }
+    }
     transition:
       0.15s ease-in-out background-color,
       0.15s ease-in-out color;
