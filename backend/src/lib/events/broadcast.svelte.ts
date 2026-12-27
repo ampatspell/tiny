@@ -4,7 +4,7 @@ import { report } from '#lib/_report.js';
 import { createListeners } from '#lib/utils/listeners.js';
 
 /** A message to or from the app's other tabs: its type, and what goes with it. */
-export type BroadcastMessage = { type: string; [key: string]: unknown };
+type BroadcastMessage = { type: string; [key: string]: unknown };
 
 const createBroadcastChannel = () => {
   const listeners = createListeners<BroadcastMessage>();

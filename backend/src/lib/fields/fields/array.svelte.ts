@@ -11,7 +11,7 @@ import { Fields } from '../models/fields.svelte.ts';
 import { Rejectable, rejectablesIn } from '../models/rejectable.svelte.ts';
 import type { Data, SerializedDirtyArrayItem } from '../models/types.svelte.ts';
 
-export class SerializedArrayFieldItem<T extends Entry, R extends Data> {
+class SerializedArrayFieldItem<T extends Entry, R extends Data> {
   private readonly item: ArrayFieldItem<T, R>;
 
   constructor(item: ArrayFieldItem<T, R>) {
@@ -56,7 +56,7 @@ export class SerializedArrayFieldItem<T extends Entry, R extends Data> {
 
 export type Entry = Data & { id?: string | undefined };
 
-export type ArrayFieldItemOptions<T extends Entry = Entry, R extends Data = Data> = {
+type ArrayFieldItemOptions<T extends Entry = Entry, R extends Data = Data> = {
   isNew: boolean;
   data: T;
   factory: Factory<T, R>;
@@ -107,7 +107,7 @@ export class ArrayFieldItem<T extends Entry = Entry, R extends Data = Data> exte
   }
 }
 
-export class SerializedArrayField<T extends Entry = Entry, R extends Data = Data> {
+class SerializedArrayField<T extends Entry = Entry, R extends Data = Data> {
   private readonly field: ArrayField<T, R>;
 
   constructor(field: ArrayField<T, R>) {

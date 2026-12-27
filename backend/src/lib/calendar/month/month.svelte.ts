@@ -8,7 +8,7 @@ type MonthModelOptions = {
   onUpdate: (date: Temporal.PlainDate) => void;
 };
 
-export type DateModelOptions = {
+type DateModelOptions = {
   date: Temporal.PlainDate;
   today: Temporal.PlainDate;
   selected: Temporal.PlainDate | undefined;

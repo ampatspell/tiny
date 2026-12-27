@@ -1,5 +1,5 @@
 <script module lang="ts">
-  export type ItemProps = {
+  type ItemProps = {
     isCurrent?: boolean;
     name?: string;
     icon: Component;

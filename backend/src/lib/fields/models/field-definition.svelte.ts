@@ -4,7 +4,7 @@ import type { FieldsContext } from './context.svelte.ts';
 import type { Field } from './field.svelte.ts';
 import type { Data } from './types.svelte.ts';
 
-export type BaseFieldDefinitionOptions = {
+type BaseFieldDefinitionOptions = {
   label?: string;
   description?: string;
 };

@@ -43,7 +43,7 @@ export class Sidebar {
 }
 
 /** The sidebars of the split views below, for a header above them to show their kebab buttons. */
-export class Sidebars {
+class Sidebars {
   readonly all = $state<Sidebar[]>([]);
 
   readonly add = (sidebar: Sidebar) => {

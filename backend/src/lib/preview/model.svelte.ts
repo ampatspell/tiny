@@ -23,7 +23,7 @@ const StoredSchema = v.object({
 type Stored = v.InferOutput<typeof StoredSchema>;
 
 /** The sidebar on the backend's right which shows the app's site, kept open and at its width across reloads and tabs. */
-export type PreviewOptions = {
+type PreviewOptions = {
   /** The backend's whole width, the preview's included, once it's measured. */
   backendWidth: number | undefined;
 };
@@ -143,7 +143,7 @@ const canTraverse = (navigation: Navigation) => {
 };
 
 /** The preview's iframe, browsed from its header: its path, and going back, forward, reloading and to a typed URL. */
-export class PreviewFrame {
+class PreviewFrame {
   private readonly preview: Preview;
 
   iframe = $state<HTMLIFrameElement>();

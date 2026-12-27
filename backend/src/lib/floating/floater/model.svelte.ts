@@ -3,7 +3,7 @@ import { defer, type Deferred } from '#lib/utils/promise.js';
 import { type Any } from '#lib/utils/utils.js';
 import type { FloaterOpenOptions } from '../floaters/model.svelte.ts';
 
-export type FloaterOptions<Req, Res> = FloaterOpenOptions<Req, Res> & {
+type FloaterOptions<Req, Res> = FloaterOpenOptions<Req, Res> & {
   onClosed: (floater: Floater<Req, Res>) => void;
 };
 

@@ -8,7 +8,7 @@ import * as v from 'valibot';
  * or `fallback` while there is none, it is unreadable or it does not pass the schema.
  * Reading `current` in an effect or a derived also follows changes from the app's other tabs.
  */
-export class LocalStorage<T> {
+class LocalStorage<T> {
   readonly key: string;
   private readonly schema: v.GenericSchema<unknown, T>;
   private readonly fallback: T;

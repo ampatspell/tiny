@@ -2,7 +2,7 @@ import { lastObject } from '../utils/array.ts';
 import { getter, options, type OptionsInput } from '../utils/options.svelte.ts';
 
 /** How a click changes the selection: `replace` selects only the model, `toggle` adds or removes it, `range` selects from the anchor to it. */
-export type GridSelectMode = 'replace' | 'toggle' | 'range';
+type GridSelectMode = 'replace' | 'toggle' | 'range';
 
 export const selectModeFor = (e: MouseEvent | KeyboardEvent): GridSelectMode => {
   if (e.shiftKey) {
@@ -14,7 +14,7 @@ export const selectModeFor = (e: MouseEvent | KeyboardEvent): GridSelectMode => 
   return 'replace';
 };
 
-export type GridSelectionOptions<T> = {
+type GridSelectionOptions<T> = {
   models: T[];
   selection: T[];
   onSelect?: (selection: T[]) => void;

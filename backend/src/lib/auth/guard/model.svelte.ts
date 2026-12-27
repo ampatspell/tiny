@@ -8,7 +8,7 @@ import { SvelteURL } from 'svelte/reactivity';
 import { getCurrentUser } from '../auth.remote';
 import { useCurrentUser } from '../utils.svelte';
 
-export type GuardOptions = {
+type GuardOptions = {
   /** Who may see which pages; anyone, if left out. */
   validate: ValidateFunction | undefined;
 };

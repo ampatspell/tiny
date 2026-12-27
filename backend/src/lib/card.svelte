@@ -1,6 +1,6 @@
 <script module lang="ts">
-  export type CardWidth = 'fit' | 'flex';
-  export type CardVariant = 'regular' | 'smaller';
+  type CardWidth = 'fit' | 'flex';
+  type CardVariant = 'regular' | 'smaller';
 </script>
 
 <script lang="ts">

@@ -1,6 +1,6 @@
 export const noCloneTag = '_tiny-no-clone' as const;
 
-export const hasNoCloneTag = (obj: unknown) => {
+const hasNoCloneTag = (obj: unknown) => {
   return typeof obj === 'object' && obj !== null && noCloneTag in obj;
 };
 

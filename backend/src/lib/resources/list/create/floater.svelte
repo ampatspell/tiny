@@ -4,7 +4,7 @@
   import type { AnyResourceList } from '../../define';
   import Content from './content.svelte';
 
-  export type CreateOptions = {
+  type CreateOptions = {
     floaters: Floaters;
     /** Where the floater opens: the "Add new" button. */
     reference: HTMLElement;

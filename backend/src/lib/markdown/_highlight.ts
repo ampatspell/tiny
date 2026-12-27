@@ -83,7 +83,7 @@ const loadLanguage = (shiki: HighlighterCore, language: string) => {
 };
 
 /** Whether Shiki has a language by this name, an alias included, such as `ts`; lowercased. */
-export const isLanguage = (language: string) => {
+const isLanguage = (language: string) => {
   return Object.hasOwn(bundledLanguages, language);
 };
 

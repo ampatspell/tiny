@@ -15,7 +15,7 @@ import { notBlank } from './validator.svelte.ts';
 
 export type FactoryCallback<D extends Data, R extends Data> = (factory: Omit<Factory<D>, 'context' | 'record'>) => R;
 
-export type FactoryOptions<D extends Data = Data, R extends Data = Data> = {
+type FactoryOptions<D extends Data = Data, R extends Data = Data> = {
   context: FieldsContext;
   cb: FactoryCallback<D, R>;
 };
@@ -79,4 +79,4 @@ export class Factory<D extends Data = Data, R extends Data = Data> {
   };
 }
 
-export type InferArrayFieldType<T> = T extends (infer E)[] ? (E extends Entry ? E : never) : never;
+type InferArrayFieldType<T> = T extends (infer E)[] ? (E extends Entry ? E : never) : never;

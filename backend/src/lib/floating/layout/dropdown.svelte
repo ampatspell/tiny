@@ -13,7 +13,7 @@
     state?: ItemState;
   };
 
-  export type DropdownOptions<I extends DropdownItem = DropdownItem> = {
+  type DropdownOptions<I extends DropdownItem = DropdownItem> = {
     floaters: Floaters;
     reference: HTMLElement;
     items: I[];

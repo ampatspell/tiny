@@ -5,9 +5,9 @@ import { FieldDefinition, type FieldDefinitionOptions } from '../models/field-de
 import { Field } from '../models/field.svelte.ts';
 import type { Validator } from '../models/validator.svelte.ts';
 
-export type SerializedValueFieldOptions<V> = { isDirty: boolean; value: V };
+type SerializedValueFieldOptions<V> = { isDirty: boolean; value: V };
 
-export class SerializedValueField<V = unknown> {
+class SerializedValueField<V = unknown> {
   private readonly opts: SerializedValueFieldOptions<V>;
   constructor(opts: OptionsInput<SerializedValueFieldOptions<V>>) {
     this.opts = options(opts);

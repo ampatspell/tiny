@@ -1,6 +1,6 @@
 <script lang="ts" module>
-  export type IconSize = 'tiny' | 'small' | 'regular' | 'medium' | 'large';
-  export const iconSizes: { [key in IconSize]: number } = {
+  type IconSize = 'tiny' | 'small' | 'regular' | 'medium' | 'large';
+  const iconSizes: { [key in IconSize]: number } = {
     tiny: 11,
     small: 14,
     regular: 16,

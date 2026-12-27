@@ -5,7 +5,7 @@ import { sizeFor, type AspectRatio } from '../utils/aspect-ratio.ts';
 
 export type Direction = 'left' | 'right' | 'up' | 'down';
 
-export type GridContextOptions<T> = {
+type GridContextOptions<T> = {
   /** The model arrow keys move from. */
   active: T | undefined;
   models: T[];
@@ -15,7 +15,7 @@ export type GridContextOptions<T> = {
   aspectRatio?: AspectRatio;
 };
 
-export class GridContext<T = unknown> {
+class GridContext<T = unknown> {
   private readonly opts: GridContextOptions<T>;
   readonly width = $derived.by(() => this.opts.width);
   readonly models = $derived.by(() => this.opts.models);

@@ -14,7 +14,7 @@ import { untrack } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
 import { getter, guidFor, options, type OptionsInput } from '../utils/options.svelte.ts';
 
-export type GridSortableOptions<T> = {
+type GridSortableOptions<T> = {
   models: T[];
   /** Dragging a selected model drags all of them. */
   selection: T[];

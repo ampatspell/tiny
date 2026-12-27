@@ -1,6 +1,6 @@
 <script module lang="ts">
-  export type InputType = 'text' | 'textarea' | 'password';
-  export type InputVariant = 'regular' | 'borderless';
+  type InputType = 'text' | 'textarea' | 'password';
+  type InputVariant = 'regular' | 'borderless';
   export type InputAutocomplete = 'off' | 'email' | 'current-password' | 'new-password';
 </script>
 

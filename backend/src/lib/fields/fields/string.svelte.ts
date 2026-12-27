@@ -7,7 +7,7 @@ import { ValueField, ValueFieldDefinition, type ValueFieldDefinitionOptions } fr
 type T = string;
 
 /** How a string field's text is written: `plain`, as it is, or `markdown`, which its editor previews and formats. */
-export type StringFormat = 'plain' | 'markdown';
+type StringFormat = 'plain' | 'markdown';
 
 export class StringField extends ValueField<T, T, StringFieldDefinition> {
   readonly type = $derived(this.definition.type);

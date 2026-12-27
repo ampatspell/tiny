@@ -3,7 +3,7 @@ import { page } from '$app/state';
 import type { ResolvedPathname } from '$app/types';
 import type { Component } from 'svelte';
 
-export type Comparator = (current: string, route: string) => boolean;
+type Comparator = (current: string, route: string) => boolean;
 
 /** The route or one below it: `/messages` matches `/messages/1`, not `/messages2`. */
 export const startsWith: Comparator = (current, route) =>

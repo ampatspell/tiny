@@ -1,6 +1,6 @@
 export const hashCodeTag = '_tiny-hash-code' as const;
 
-export const hasHashCodeTag = (obj: unknown) => {
+const hasHashCodeTag = (obj: unknown) => {
   return typeof obj === 'object' && obj !== null && hashCodeTag in obj;
 };
 

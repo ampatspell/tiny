@@ -20,7 +20,7 @@ class TouchedField {
   });
 }
 
-export type FieldOptions<FD extends FieldDefinition> = {
+type FieldOptions<FD extends FieldDefinition> = {
   definition: FD;
   data: Data;
 };
