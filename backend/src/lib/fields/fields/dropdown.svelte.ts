@@ -23,7 +23,6 @@ export class DropdownField<I extends ItemData> extends ValueField<T, T, Dropdown
       this.update('');
     }
   };
-  readonly isRequired = $derived(this.validator?.isRequired ?? false);
   protected readonly _serialized = $derived(this.value);
   protected editor = Dropdown<ItemData>;
 }

@@ -77,12 +77,12 @@ export type ResourceListOptions<I extends ResourceItem = ResourceItem, L extends
 
 /** How a resource's data is loaded and edited on its screen. */
 export type ResourceEditOptions<
-  L,
+  Loader,
   D extends ResourceData = ResourceData,
   E extends AnyResourceEditor<D> = AnyResourceEditor<D>,
 > = {
   /** Its data, for its editor. */
-  load: L;
+  load: Loader;
   /** Edits the data on its screen: a `ResourceEditor` subclass, such as `MessageEdit`. */
   model: ResourceOptionsEditor<D, E>;
 };

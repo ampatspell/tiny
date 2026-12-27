@@ -68,7 +68,6 @@ of functions over private values, as `CLAUDE.md` has services; and `markdown/par
 `resources/define.ts`:
 
 - The constraints and defaults of `I`, `D`, `E` and `L` are repeated across the options' types.
-- `L` is the loader in `ResourceEditOptions`, and the list class everywhere else.
 
 ## Fine as they are
 
