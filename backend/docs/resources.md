@@ -64,8 +64,8 @@ protected readonly effect = () => {
 };
 ```
 
-An editor is made once for its screen, or its "Add new" floater, and keeps the unsaved edits: what its class fields read
-as it's made stays as it was then. What has to follow a change is `$derived`, such as by who is signed in:
+An editor is made once for each item opened, or its "Add new" floater, and keeps the unsaved edits: what its class
+fields read as it's made stays as it was then. What has to follow a change is `$derived`, such as by who is signed in:
 
 ```ts
 import { useCurrentUser } from '@ampatspell/tiny/auth/utils.svelte';

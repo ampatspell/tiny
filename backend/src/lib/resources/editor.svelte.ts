@@ -1,6 +1,6 @@
 import { OptionsModel } from '#lib/utils/models.js';
 import { getter, type OptionsInput } from '#lib/utils/options.js';
-import { tick, untrack, type Component } from 'svelte';
+import { tick, type Component } from 'svelte';
 import type { ResourceData, ResourceEditorData, ResourceEditorOptions } from './define';
 import type { ResolvedPathname } from '$app/types';
 import type { Action } from '#lib/utils/action.svelte.js';
@@ -95,15 +95,6 @@ export abstract class ResourceEditor<
     super(opts);
     $effect(() => {
       return this.effect?.();
-    });
-    // The same editor goes on to the next of a list's items that's opened: why the last one wasn't saved isn't about it
-    let edited = untrack(() => this.id);
-    $effect.pre(() => {
-      const { id } = this;
-      if (id !== edited) {
-        edited = id;
-        untrack(() => this.fields.clearRejections());
-      }
     });
   }
 

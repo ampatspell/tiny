@@ -25,10 +25,13 @@
   let resources = useResources();
   let data = $derived(await query);
 
-  // A new one only for another resource: what the app's fields read as they're made is untracked, as a new editor loses
-  // the unsaved edits
+  let id = $derived(data.id);
+
+  // A new one only for another item, without the last one's edits: what the app's fields read as they're made is
+  // untracked, as a new editor loses the unsaved edits
   let editor = $derived.by(() => {
     const { edit } = resource;
+    void id;
     return untrack(() => {
       return new edit.model({
         resource,
