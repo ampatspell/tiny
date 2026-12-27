@@ -113,40 +113,8 @@ export type { ExpressionBuilder, OperandExpression, SqlBool } from '@ampatspell/
  */
 export type TinyDB = Tiny.Register extends { db: infer DB extends ServerDB } ? DB : ServerDB;
 
-declare global {
-  // SvelteKit's way of typing `event.locals`
-  // eslint-disable-next-line @typescript-eslint/no-namespace
-  namespace App {
-    interface Locals {
-      /** The database service, from `createTiny()`'s `handle`; typed with the app's tables. */
-      database: DatabaseService<TinyDB>;
-      /** The files service, from `createTiny()`'s `handle`. */
-      files: FilesService;
-      /** The users service, from `createTiny()`'s `handle`. */
-      users: UsersService;
-      /** The auth service, from `createTiny()`'s `handle`. */
-      auth: AuthService;
-      /** The events service, from `createTiny()`'s `handle`. */
-      events: EventsService;
-    }
-  }
-}
-
-/** What `createTiny()` returns: SvelteKit's hooks and the services they set up. */
-export type Tiny = {
-  /**
-   * The backend's server hook: puts the database, files, users, auth and events services on `event.locals.database`,
-   * `event.locals.files`, `event.locals.users`, `event.locals.auth` and `event.locals.events`. Compose
-   * with your own hooks using `sequence()`, before those that use it. It also logs each request, with
-   * `tiny({ logging })`'s `http`: those before it aren't timed.
-   */
-  handle: Handle;
-  /**
-   * The backend's server error hook: logs unknown errors and remote functions' invalid arguments with the request
-   * they failed, gives them to the app's `onError`, and leaves the client SvelteKit's defaults. Export it as
-   * `handleError`, or call it from your own.
-   */
-  handleError: HandleServerError;
+/** The services: what `createTiny()` sets up, a request has on `event.locals`, and a job is given. */
+export type Services = {
   /** The database service (`.tiny/database.sqlite`), migrated; typed with the app's tables. */
   database: DatabaseService<TinyDB>;
   /** Files (`.tiny/files`). */
@@ -160,12 +128,39 @@ export type Tiny = {
    * browser connects to `/_public/events`.
    */
   events: EventsService;
+};
+
+declare global {
+  // SvelteKit's way of typing `event.locals`
+  // eslint-disable-next-line @typescript-eslint/no-namespace
+  namespace App {
+    /** The services, from `createTiny()`'s `handle`. */
+    // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+    interface Locals extends Services {}
+  }
+}
+
+/** What `createTiny()` returns: SvelteKit's hooks and the services they set up. */
+export type Tiny = Services & {
+  /**
+   * The backend's server hook: puts the database, files, users, auth and events services on `event.locals.database`,
+   * `event.locals.files`, `event.locals.users`, `event.locals.auth` and `event.locals.events`. Compose
+   * with your own hooks using `sequence()`, before those that use it. It also logs each request, with
+   * `tiny({ logging })`'s `http`: those before it aren't timed.
+   */
+  handle: Handle;
+  /**
+   * The backend's server error hook: logs unknown errors and remote functions' invalid arguments with the request
+   * they failed, gives them to the app's `onError`, and leaves the client SvelteKit's defaults. Export it as
+   * `handleError`, or call it from your own.
+   */
+  handleError: HandleServerError;
   /** Runs a job in the background, which shutting down stops and waits for: as `startJob()`. */
   startJob: typeof startJob;
 };
 
 /** What a job started with `startJob()` is given: the services, and a `signal` that aborts as the app shuts down. */
-export type JobServices = Pick<Tiny, 'database' | 'files' | 'users' | 'auth' | 'events'> & { signal: AbortSignal };
+export type JobServices = Services & { signal: AbortSignal };
 
 /**
  * The app's database (Kysely, typed with its tables), for the request being handled: call it in a remote function, a

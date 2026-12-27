@@ -1,21 +1,9 @@
 # Types to clean up
 
 From reading the code on 2026-12-26. None of the ideas are type-checked. Remove each once it's done. The order to go in:
-the quick fixes, then `Fields<D, R>` in a commit of its own, then the rest of the fields and the resources.
+`Fields<D, R>` in a commit of its own, then the rest of the fields and the resources.
 
 Paths are in `backend/src/lib`, unless they start with a package's folder.
-
-## Quick fixes
-
-- `utils/mark.ts`: nothing uses it. Delete the file.
-- `fields/models/types.svelte.ts`: nothing uses `InferFieldsRecordFromFactory` or `InferArrayFieldItem`.
-- `server/array.ts`: `ArrayChange` is nearly the same type as `SerializedDirtyArrayItemRecord` in
-  `fields/models/types.svelte.ts`, which also takes an added item's values apart from an updated one's. One could go.
-- `server/index.ts`: `App.Locals`, `Tiny` and `JobServices` each list the same five services by hand.
-- `utils/utils.ts`: `InferPropsFromComponent` does the job of Svelte's `ComponentProps`, which `markdown/define.ts` uses.
-  There's a commented-out import at the top too.
-- `server/src`'s `users`, `files` and `auth` each cast `database.db as unknown as Kysely<DB>`. The cast is needed, as
-  Kysely's types are invariant, but could be in one helper.
 
 ## Types to write by hand, for the API docs
 
@@ -83,7 +71,7 @@ of functions over private values, as `CLAUDE.md` has services; and `markdown/par
   being the definitions, looks to be enough, and `InferFieldsDefinitionRecordFromFactory` would go. `ResourceEditor`'s
   `fields` and `define` name the type, and change with it. The risk is assignability: `withErrors` is a method because,
   as a property, fields with other keys wouldn't be assignable to `Fields`.
-- `fields/models/types.svelte.ts`: ten `Infer…` types, chained. See what's left of them after `Fields<D, R>`.
+- `fields/models/types.svelte.ts`: nine `Infer…` types, chained. See what's left of them after `Fields<D, R>`.
 - `fields/fields/value.svelte.ts`: `ValueField` and `ValueFieldDefinition` are generic over each other, held together
   with `Any`, and each kind of value field repeats it.
 

@@ -1,7 +1,10 @@
 import '$app/server'; // throws if imported on the client
 import { isHttpError } from '@sveltejs/kit';
 import * as v from 'valibot';
+import type { ArrayChange } from '../fields/models/types.svelte.ts';
 import { omit } from '../utils/object';
+
+export type { ArrayChange };
 
 /**
  * A remote function's schema for an array field's changes (its `serialized.dirty`), given its items' own entries:
@@ -19,10 +22,6 @@ export const arrayChanges = <E extends v.ObjectEntries>(entries: E) => {
     ]),
   );
 };
-
-/** An array field's change: an item added, updated or deleted. */
-export type ArrayChange<T extends object = object> =
-  ({ state: 'added' } & T) | ({ state: 'updated'; id: string } & Partial<T>) | { state: 'deleted'; id: string };
 
 /** An added item's values, from its change. */
 type ArrayChangeItem<C> = C extends { state: 'added' } ? Omit<C, 'state'> : never;

@@ -24,7 +24,7 @@ A module that's added or removed also changes in `website/src/lib/api/modules.ts
 
 ## Types to clean up
 
-Mostly the fields' and the resources', with some quick fixes: [types.md](types.md) lists them, and the order to go in.
+Mostly the fields' and the resources', and those the API docs show: [types.md](types.md) lists them, and the order to go in.
 
 ## Split create* from use*
 

@@ -1,4 +1,3 @@
-import type { ArrayField, ArrayFieldItem } from '../fields/array.svelte.ts';
 import type { Factory } from './factory.svelte.ts';
 import type { FieldDefinition } from './field-definition.svelte.ts';
 import type { Field } from './field.svelte.ts';
@@ -12,10 +11,6 @@ export type InferFieldsRecordFromDefinitionRecord<R extends Data> = {
 };
 
 export type InferFieldFromDefinition<T> = T extends FieldDefinition ? ReturnType<T['field']> : T;
-
-export type InferFieldsRecordFromFactory<F> = InferFieldsRecordFromDefinitionRecord<
-  InferFieldsDefinitionRecordFromFactory<F>
->;
 
 export type InferSerializedAllFromFieldsRecord<R extends Data> = {
   [K in keyof R]: InferSerializedAllFromField<R[K]>;
@@ -36,23 +31,13 @@ export type InferSerializedDirtyFromDefinitionRecord<R extends Data> = InferSeri
   InferFieldsRecordFromDefinitionRecord<R>
 >;
 
-/** An array item's changes: `D`, its changed values, when updated; `A`, all of them, when added. */
-export type SerializedDirtyArrayItemRecord<D, A = D> =
-  | {
-      state: 'deleted';
-      id: string;
-    }
-  | ({
-      state: 'updated';
-      id: string;
-    } & Partial<D>)
-  | ({
-      state: 'added';
-    } & A);
+/**
+ * An array field's change: an item added, with all its values, `T`; updated, with those of `D` that changed; or deleted.
+ */
+export type ArrayChange<T extends object = object, D extends object = T> =
+  ({ state: 'added' } & T) | ({ state: 'updated'; id: string } & Partial<D>) | { state: 'deleted'; id: string };
 
-export type SerializedDirtyArrayItem<R extends Data> = SerializedDirtyArrayItemRecord<
-  InferSerializedDirtyFromDefinitionRecord<R>,
-  InferSerializedAllFromDefinitionRecord<R>
+export type SerializedDirtyArrayItem<R extends Data> = ArrayChange<
+  InferSerializedAllFromDefinitionRecord<R>,
+  InferSerializedDirtyFromDefinitionRecord<R>
 >;
-
-export type InferArrayFieldItem<A> = A extends ArrayField<infer T, infer R> ? ArrayFieldItem<T, R> : never;

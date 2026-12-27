@@ -1,11 +1,12 @@
 // Auth: signing up, in and out with email and password, as JWTs. Where a token is kept (a cookie, …) is up to the caller.
 import { jwtVerify, SignJWT } from 'jose';
-import { sql, type Kysely } from 'kysely';
+import { sql } from 'kysely';
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
+import { serverTablesOf } from '../database/sql.js';
 import { createId } from '../id.js';
 import type { AddUserOptions, User, UsersService } from '../users/index.js';
 import { createAttempts, TooManyAttemptsError } from './attempts.js';
@@ -98,8 +99,7 @@ export const createAuth = <T extends DB, R extends string>(
   options: AuthOptions,
 ) => {
   const secret = readSecret(options.directory);
-  // As in the users service: only the server's tables are used, which `T` extends
-  const db = database.db as unknown as Kysely<DB>;
+  const db = serverTablesOf(database);
   const attempts = createAttempts();
 
   const createToken = async (user: User<R>, sessionId: string, expires: Date): Promise<Session<R>> => {

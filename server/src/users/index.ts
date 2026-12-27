@@ -1,6 +1,7 @@
-import { sql, type Kysely, type Selectable, type Updateable } from 'kysely';
+import { sql, type Selectable, type Updateable } from 'kysely';
 import { currentTimestamp, isUniqueViolation, type DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
+import { serverTablesOf } from '../database/sql.js';
 import { createReport, type OnError } from '../errors.js';
 import { createId } from '../id.js';
 import { maxEmailLength, passwordLength, validateEmail, validatePassword } from './validation.js';
@@ -125,9 +126,7 @@ export const createUsers = <T extends DB, R extends string = string>(
     return { id, email, fullName, role, createdAt, updatedAt };
   };
 
-  // Only the server's tables are used, which `T` extends; Kysely's types are invariant, so it
-  // doesn't take a `Kysely<T>` as a `Kysely<DB>` by itself
-  const db = database.db as unknown as Kysely<DB>;
+  const db = serverTablesOf(database);
   const dummyHash = hashPassword(createId());
 
   const report = createReport(options.onError);

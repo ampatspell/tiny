@@ -1,11 +1,11 @@
 // Files: their contents in the files directory, `<id>/<variant>`, and a row per file and variant in the database.
-import { sql, type Kysely } from 'kysely';
+import { sql } from 'kysely';
 import fs, { type FileHandle } from 'node:fs/promises';
 import path from 'node:path';
 import sharp, { type Sharp } from 'sharp';
 import type { DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
-import { currentTimestamp } from '../database/sql.js';
+import { currentTimestamp, serverTablesOf } from '../database/sql.js';
 import { createReport, type OnError } from '../errors.js';
 import { createLog, formatDuration, formatSize, paint } from '../log.js';
 import { createId } from '../id.js';
@@ -250,8 +250,7 @@ export const createFiles = <T extends DB, V extends string = string>(
   database: DatabaseService<T>,
   options: FilesOptions,
 ) => {
-  // Only the server's tables are used, which `T` extends: see `createUsers()`
-  const db = database.db as unknown as Kysely<DB>;
+  const db = serverTablesOf(database);
   const directory = filesDirectory(options.directory);
   const definitions = checkThumbnails(options.thumbnails ?? {});
   const log = createLog('files', 'magenta', options.logging ?? false);

@@ -1,6 +1,4 @@
 import type { UniversalFile } from '#lib/files.svelte.js';
-import type { Component } from 'svelte';
-// import type { UniversalFile } from '../files.svelte.ts';
 
 /** The images browsers are asked for: a file field's `accept`, for one that takes only images. */
 export const images = ['image/png', 'image/jpeg'];
@@ -43,9 +41,6 @@ export type FileKey<T> = {
 export type ArrayKey<T, V> = {
   [K in keyof T]: T[K] extends V[] ? K & string : never;
 }[keyof T];
-
-/** @internal */
-export type InferPropsFromComponent<C> = C extends Component<infer P> ? P : never;
 
 /** @internal */
 export type OptionalId<T> = Omit<T, 'id'> & { id?: string | undefined };
