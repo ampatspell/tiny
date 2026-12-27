@@ -18,8 +18,8 @@ export const run = <T>(cb: () => T): T => {
 export type Any = any;
 
 /** @internal */
-export type StringKey<T> = {
-  [K in keyof T]: T[K] extends string ? K & string : never;
+export type StringKey<T, V extends string = string> = {
+  [K in keyof T]: T[K] extends V ? K & string : never;
 }[keyof T];
 
 /** @internal */

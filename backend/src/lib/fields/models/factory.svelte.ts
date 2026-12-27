@@ -61,9 +61,9 @@ export class Factory<D extends Data = Data, R extends Data = Data> extends Optio
 
   readonly dropdown = <K extends StringKey<D>, I extends ItemData>(
     key: K,
-    opts: Opts<DropdownFieldDefinitionOptions<I>>,
+    opts: Opts<DropdownFieldDefinitionOptions<D[K] & string, I>>,
   ) => {
-    return createDropdownFieldDefinition<I>({ key, ...this.base, validator: notBlank, ...opts });
+    return createDropdownFieldDefinition<D[K] & string, I>({ key, ...this.base, validator: notBlank, ...opts });
   };
 
   readonly array = <K extends ArrayKey<D, Entry>, N extends OptionalId<InferArrayFieldType<D[K]>>, NR extends Data>(

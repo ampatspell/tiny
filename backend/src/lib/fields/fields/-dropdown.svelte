@@ -4,7 +4,7 @@
   import type { DropdownField } from './dropdown.svelte.ts';
   import type { ItemData } from '#lib/dropdown/basic/items.svelte';
 
-  let { field }: { field: DropdownField<I> } = $props();
+  let { field }: { field: DropdownField<string, I> } = $props();
   let items = $derived(field.items);
   let selected = $derived(field.selected);
   let onSelect = $derived(field.onSelect);

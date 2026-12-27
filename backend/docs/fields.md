@@ -50,6 +50,7 @@ What each is:
 - `dropdown`: one of `items`, an array of `{ label, … }`, whose `identifier` key is the value: with
   `identifier: 'value'`, the item `{ value: 'draft', label: 'Draft' }` is stored as `draft`. It may not be blank, unless
   given a `validator` that isn't required: then it has a blank item too, which stores `''`.
+  Its `value` has the type of the data, such as `'draft' | 'published'`, and the items' values have to be of it.
 - `file`: a file picked or dropped, `accept` listing its MIME types (`images` from `@ampatspell/tiny/utils/utils` for
   images), previewed as the [thumbnail](files.md#thumbnails) `variant`. See [below](#files).
 - `array`: rows of a table of their own, each with fields. See [below](#arrays).

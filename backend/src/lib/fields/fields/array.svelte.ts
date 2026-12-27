@@ -160,7 +160,7 @@ export class ArrayField<T extends Entry = Entry, R extends Data = Data> extends 
     return this.data.map((data) => this.item(data, false));
   }
 
-  private deleteItem(item: ArrayFieldItem) {
+  private deleteItem(item: ArrayFieldItem<T, R>) {
     this._items = this._items.filter((curr) => curr !== item);
   }
 

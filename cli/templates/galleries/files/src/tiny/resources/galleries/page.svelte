@@ -4,7 +4,6 @@
   import Fields from '@ampatspell/tiny/form/content/fields.svelte';
   import File from '@ampatspell/tiny/grid/file.svelte';
   import FilesGrid from '@ampatspell/tiny/files-grid/files-grid.svelte';
-  import type { AspectRatio } from '@ampatspell/tiny/utils/aspect-ratio';
   import type { GalleryEdit } from './galleries.svelte';
 
   let { editor }: { editor: GalleryEdit } = $props();
@@ -24,7 +23,7 @@
     </Content>
   </Form>
 {:else}
-  <FilesGrid {layout} aspectRatio={aspectRatio.value as AspectRatio}>
+  <FilesGrid {layout} aspectRatio={aspectRatio.value}>
     {#snippet general()}
       <Fields field={name} />
       <Fields field={permalink} />
