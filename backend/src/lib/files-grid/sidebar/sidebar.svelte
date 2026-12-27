@@ -1,15 +1,4 @@
 <script lang="ts" generics="T extends FilesGridEntry, R extends FilesGridDefinitions">
-  import Content from '../../form/content/content.svelte';
-  import Form from '../../form/form.svelte';
-  import Section from '../../page/section.svelte';
-  import Button from '../../button/button.svelte';
-  import Placeholder from '../../placeholder.svelte';
-  import Row from '../../form/content/row.svelte';
-  import Rejection from '../../form/content/rejection.svelte';
-  import Icon from '../../button/icon.svelte';
-  import ButtonLabel from '../../button/label.svelte';
-  import TablerPhoto from '../../icons/tabler--photo.svelte';
-  import TablerSquareRoundedPlus from '../../icons/tabler--square-rounded-plus.svelte';
   import General from './general.svelte';
   import Item from './item.svelte';
   import Items from './items.svelte';
@@ -17,7 +6,7 @@
   import type { FilesGridLayout, FilesGridEntry, FilesGridDefinitions } from '../layout.svelte.ts';
   import type { Snippet } from 'svelte';
 
-  // The selected file's fields, or the form's own while none is, and below them what's for all of the files
+  // The selected file's fields, or the form's own while none is
   let {
     layout,
     general,
@@ -28,46 +17,14 @@
     selected?: Snippet<[{ item: ArrayFieldItem<T, R> }]>;
   } = $props();
 
-  let onAdd = $derived(layout.onAdd);
-  let onClear = $derived(layout.onClear);
-  let onRestore = $derived(layout.onRestore);
-  let hasItems = $derived(layout.items.length > 0);
-  let hasExisting = $derived(layout.existing.length > 0);
-  let field = $derived(layout.field);
   let item = $derived(layout.selected);
   let hasSelection = $derived(layout.selection.length > 0);
 </script>
 
-<Section height="fill">
-  {#if item}
-    <Item {item} {selected} />
-  {:else if hasSelection}
-    <Items {layout} />
-  {:else if general}
-    <General children={general} />
-  {:else}
-    <Placeholder icon={TablerPhoto} label="No selection" />
-  {/if}
-</Section>
-<Section>
-  <Form>
-    <Content>
-      <Rejection model={field} />
-      <Row>
-        {#if onAdd}
-          <Button onClick={onAdd}>
-            <Icon icon={TablerSquareRoundedPlus} />
-            <ButtonLabel>Add files</ButtonLabel>
-          </Button>
-        {/if}
-        {#if hasItems}
-          {#if hasExisting}
-            <Button variant="light" label="Delete all" onClick={onClear} />
-          {:else}
-            <Button variant="light" label="Restore" onClick={onRestore} />
-          {/if}
-        {/if}
-      </Row>
-    </Content>
-  </Form>
-</Section>
+{#if item}
+  <Item {layout} {item} {selected} />
+{:else if hasSelection}
+  <Items {layout} />
+{:else}
+  <General {layout} {general} />
+{/if}

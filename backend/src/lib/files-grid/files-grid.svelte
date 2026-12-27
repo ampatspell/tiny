@@ -1,7 +1,8 @@
 <script lang="ts" generics="T extends FilesGridEntry, R extends FilesGridDefinitions">
+  import Content from '../form/content/content.svelte';
+  import Form from '../form/form.svelte';
   import SplitView from '../split-view.svelte';
   import Section from './section.svelte';
-  import General from './sidebar/general.svelte';
   import Sidebar from './sidebar/sidebar.svelte';
   import type { AspectRatio } from '../utils/aspect-ratio.ts';
   import type { ArrayFieldItem } from '../fields/fields/array.svelte.ts';
@@ -34,12 +35,11 @@
   // Only the selected file's errors are shown, or the form's: a save that fails for others would seem to do nothing
   $effect(() => {
     return layout.field?.context.onFailed((fields) => {
-      const item = layout.showError(fields);
-      if (item) {
-        section?.scrollTo(item);
-      }
-      // What isn't about a field is in the page's header
-      if (fields.hasError) {
+      if (layout.showError(fields)) {
+        const { selected } = layout;
+        if (selected) {
+          section?.scrollTo(selected);
+        }
         splitView?.openSidebar();
       }
     });
@@ -55,5 +55,9 @@
     <Section bind:this={section} {layout} {aspectRatio} {item} />
   </SplitView>
 {:else if general}
-  <General children={general} />
+  <Form size="fill">
+    <Content>
+      {@render general()}
+    </Content>
+  </Form>
 {/if}

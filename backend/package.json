@@ -140,6 +140,10 @@
       "types": "./dist/icons/tabler--align-left.svelte.d.ts",
       "svelte": "./dist/icons/tabler--align-left.svelte"
     },
+    "./icons/tabler--arrow-back-up.svelte": {
+      "types": "./dist/icons/tabler--arrow-back-up.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--arrow-back-up.svelte"
+    },
     "./icons/tabler--arrow-left.svelte": {
       "types": "./dist/icons/tabler--arrow-left.svelte.d.ts",
       "svelte": "./dist/icons/tabler--arrow-left.svelte"
@@ -247,6 +251,14 @@
     "./icons/tabler--refresh.svelte": {
       "types": "./dist/icons/tabler--refresh.svelte.d.ts",
       "svelte": "./dist/icons/tabler--refresh.svelte"
+    },
+    "./icons/tabler--square-rounded-check.svelte": {
+      "types": "./dist/icons/tabler--square-rounded-check.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--square-rounded-check.svelte"
+    },
+    "./icons/tabler--square-rounded-minus.svelte": {
+      "types": "./dist/icons/tabler--square-rounded-minus.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--square-rounded-minus.svelte"
     },
     "./icons/tabler--square-rounded-plus-filled.svelte": {
       "types": "./dist/icons/tabler--square-rounded-plus-filled.svelte.d.ts",

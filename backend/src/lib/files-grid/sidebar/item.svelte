@@ -1,33 +1,40 @@
 <script lang="ts" generics="T extends FilesGridEntry, R extends FilesGridDefinitions">
-  import Button from '../../button/button.svelte';
   import Content from '../../form/content/content.svelte';
   import Rejection from '../../form/content/rejection.svelte';
-  import Row from '../../form/content/row.svelte';
   import Form from '../../form/form.svelte';
+  import Button from '../../header/button.svelte';
+  import Header from '../../header/header.svelte';
+  import Title from '../../header/title.svelte';
+  import TablerSquareRoundedMinus from '../../icons/tabler--square-rounded-minus.svelte';
   import type { ArrayFieldItem } from '../../fields/fields/array.svelte.ts';
-  import type { FilesGridEntry, FilesGridDefinitions } from '../layout.svelte.ts';
+  import type { FilesGridLayout, FilesGridEntry, FilesGridDefinitions } from '../layout.svelte.ts';
   import type { Snippet } from 'svelte';
+  import Delete from './delete.svelte';
 
   // One file is selected: its fields
   let {
+    layout,
     item,
     selected,
   }: {
+    layout: FilesGridLayout<T, R>;
     item: ArrayFieldItem<T, R>;
     selected?: Snippet<[{ item: ArrayFieldItem<T, R> }]>;
   } = $props();
+
+  let onDeselect = $derived(layout.deselect);
 </script>
 
+<Header>
+  <Title label="Image" />
+  {#snippet accessories()}
+    <Button label="Deselect" icon={TablerSquareRoundedMinus} onClick={onDeselect} />
+    <Delete isDeleted={item.isDeleted} onDelete={() => item.delete()} onRestore={() => item.restore()} />
+  {/snippet}
+</Header>
 <Form size="fill">
   <Content>
     <Rejection model={item} />
     {@render selected?.({ item })}
-    <Row>
-      {#if item.isDeleted}
-        <Button variant="light" label="Restore" onClick={() => item.restore()} />
-      {:else}
-        <Button variant="light" label="Delete" onClick={() => item.delete()} />
-      {/if}
-    </Row>
   </Content>
 </Form>

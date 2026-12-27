@@ -1,5 +1,4 @@
 <script lang="ts" generics="T extends FilesGridEntry, R extends FilesGridDefinitions">
-  import PageSection from '../page/section.svelte';
   import Grid from '../grid/grid.svelte';
   import { images } from '../utils/utils.ts';
   import type { AspectRatio } from '../utils/aspect-ratio.ts';
@@ -34,10 +33,8 @@
   export { scrollTo };
 </script>
 
-<PageSection title="Files" height="fill">
-  <Grid bind:this={grid} {models} {aspectRatio} {selection} {onSelect} {accept} {onDrop} {onReorder}>
-    {#snippet children({ model, isSelected })}
-      {@render item({ item: model, isSelected })}
-    {/snippet}
-  </Grid>
-</PageSection>
+<Grid bind:this={grid} {models} {aspectRatio} {selection} {onSelect} {accept} {onDrop} {onReorder}>
+  {#snippet children({ model, isSelected })}
+    {@render item({ item: model, isSelected })}
+  {/snippet}
+</Grid>

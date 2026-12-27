@@ -81,26 +81,38 @@ export class FilesGridLayout<
     this._selection = selection;
   };
 
+  /** Selects all the files. */
+  readonly selectAll = () => {
+    this.onSelect(this.items);
+  };
+
+  /** Clears the selection. */
+  readonly deselect = () => {
+    this.onSelect([]);
+  };
+
   /**
    * Shows why saving `fields`, the form's, failed, where the selected file's fields, or without one the form's own, are
-   * all that's shown. Unless those have an error, selects the first file that has one, and returns it, or none if it's
-   * the form's own that do.
+   * all that's shown. Unless those have an error, selects the first file that has one, or none if it's the form's own
+   * that do, or the one about all of the files. Returns whether there was one to show: not for one about the form as a
+   * whole.
    */
   readonly showError = (fields: Fields<Any, Any>) => {
     const isOwn = Object.values(fields.record).some((field) => {
-      return field instanceof Field && field !== this.field && field.hasError;
+      if (field === this.field) {
+        return !!this.field?.touched.error;
+      }
+      return field instanceof Field && field.hasError;
     });
-    const isShown = this.selection.length ? this.selected?.hasError : isOwn;
-    if (isShown) {
-      return;
-    }
     const item = this.items.find((item) => item.hasError);
-    if (item) {
-      this.onSelect([item]);
-    } else if (isOwn) {
-      this.onSelect([]);
+    if (!isOwn && !item) {
+      return false;
     }
-    return item;
+    const isShown = this.selection.length ? this.selected?.hasError : isOwn;
+    if (!isShown) {
+      this.onSelect(item ? [item] : []);
+    }
+    return true;
   };
 
   /** Deletes the selected files, once saved. */
@@ -146,16 +158,6 @@ export class FilesGridLayout<
       }
     };
   });
-
-  /** Deletes all the files, once saved. */
-  readonly onClear = () => {
-    this.field?.clear();
-  };
-
-  /** Takes back deleting files. */
-  readonly onRestore = () => {
-    this.field?.restore();
-  };
 
   /**
    * Uploads the files picked for added and changed items, and returns their changes with each file's id as `fileId`
