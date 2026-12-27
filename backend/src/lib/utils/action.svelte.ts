@@ -1,4 +1,4 @@
-import { getter, Model } from './options.svelte.js';
+import { getter, Model, type OptionsInput } from './options.svelte.js';
 
 /** What an `Action` is made from. Each can be a `getter()`, to follow what it reads. */
 export type ActionOptions<T> = {
@@ -21,9 +21,10 @@ export class Action<T> extends Model<ActionOptions<T>> {
 export const asAction = <T>(action: T) => {
   return new Action<T>({ action });
 };
+
 /** An action, with whether it's disabled or hidden: `createAction({ isDisabled: getter(() => …), action })`. */
-export const createAction = <T>(...args: ConstructorParameters<typeof Action<T>>) => {
-  return new Action<T>(...args);
+export const createAction = <T>(opts: OptionsInput<ActionOptions<T>>) => {
+  return new Action<T>(opts);
 };
 
 type Blank = 'hides' | 'disables';

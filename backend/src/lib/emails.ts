@@ -2,7 +2,7 @@ import type { Component, ComponentProps } from 'svelte';
 import type { Any } from '#lib/utils/utils.js';
 
 /** One of the app's emails: its component, and sample props to show it with. */
-export type Email<C extends Component<Any> = Component<Any>> = {
+export type EmailDefinition<C extends Component<Any> = Component<Any>> = {
   /** Renders the email: its subject as a `<title>` in `<svelte:head>`, its body as the rest. */
   component: C;
   /** Demo props for the component, for showing the email without sending it. */
@@ -10,12 +10,9 @@ export type Email<C extends Component<Any> = Component<Any>> = {
 };
 
 /** Defines an email: its component, with sample props checked against the component's. */
-export const email = <C extends Component<Any>>(options: Email<C>) => {
-  return options;
+export const email = <C extends Component<Any>>(definition: EmailDefinition<C>) => {
+  return definition;
 };
-
-/** An email as `email()` defines it: its component and sample props. */
-export type EmailDefinition = ReturnType<typeof email>;
 
 /**
  * The app's emails, by name: each a Svelte component, and sample props it is shown with, by its key. The default

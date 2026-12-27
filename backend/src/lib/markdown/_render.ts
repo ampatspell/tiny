@@ -1,7 +1,7 @@
 import * as v from 'valibot';
 import type { Properties } from 'hast';
 import type { MdxJsxFlowElementHast, MdxJsxTextElementHast } from 'mdast-util-mdx-jsx';
-import type { MarkdownOptions } from './define';
+import type { MarkdownDefinition } from './define';
 
 // A hast property's HTML attribute name: `className` → `class`, `dataFoo` → `data-foo`, `colSpan` → `colspan`
 const attributeName = (property: string) => {
@@ -36,7 +36,7 @@ export const attributes = (properties: Properties) => {
  */
 export const resolve = (
   element: MdxJsxFlowElementHast | MdxJsxTextElementHast,
-  components: MarkdownOptions['components'] = {},
+  components: MarkdownDefinition['components'] = {},
 ) => {
   const { name } = element;
   if (name === null) {

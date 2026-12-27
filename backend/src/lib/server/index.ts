@@ -49,13 +49,16 @@ export { TooManyAttemptsError } from '@ampatspell/tiny-server';
 
 /** A user, with one of the app's roles (`Tiny.Role`). */
 export type User = ServerUser<Tiny.Role>;
-/** The users service, with the app's roles (`Tiny.Role`). */
+/** The users service, `UsersService` of `@ampatspell/tiny-server`, with the app's roles (`Tiny.Role`). */
 export type UsersService = ServerUsersService<Tiny.Role>;
-/** The auth service, with the app's roles (`Tiny.Role`). */
+/** The auth service, `AuthService` of `@ampatspell/tiny-server`, with the app's roles (`Tiny.Role`). */
 export type AuthService = ServerAuthService<Tiny.Role>;
-/** The files service, with the app's variants (`Tiny.Thumbnail`). */
+/** The files service, `FilesService` of `@ampatspell/tiny-server`, with the app's variants (`Tiny.Thumbnail`). */
 export type FilesService = ServerFilesService<Tiny.Thumbnail>;
-/** The events service, with tiny's events and the app's (`Tiny.Events`), and its roles (`Tiny.Role`). */
+/**
+ * The events service, `EventsService` of `@ampatspell/tiny-server`, with tiny's events and the app's (`Tiny.Events`), and
+ * its roles (`Tiny.Role`).
+ */
 export type EventsService = ServerEventsService<Tiny.Events, Tiny.Role>;
 
 /** A signed-in user with their token, and how to sign in. */
@@ -156,7 +159,7 @@ export type Tiny = Services & {
    */
   handleError: HandleServerError;
   /** Runs a job in the background, which shutting down stops and waits for: as `startJob()`. */
-  startJob: typeof startJob;
+  startJob: (options: JobOptions<JobServices>) => void;
 };
 
 /** What a job started with `startJob()` is given: the services, and a `signal` that aborts as the app shuts down. */

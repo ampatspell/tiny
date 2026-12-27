@@ -3,11 +3,11 @@
   import Node from './_node.svelte';
   import MarkdownError from './_error.svelte';
   import { attributes, resolve } from './_render';
-  import type { MarkdownOptions } from './define';
+  import type { MarkdownDefinition } from './define';
 
   // Rendered without whitespace of its own between nodes: an inline component sits in its text as markdown writes it.
   // `components` are its variant's
-  let { node, components }: { node: Nodes; components: MarkdownOptions['components'] } = $props();
+  let { node, components }: { node: Nodes; components: MarkdownDefinition['components'] } = $props();
 </script>
 
 {#snippet content(children: Nodes[])}

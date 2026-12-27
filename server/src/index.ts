@@ -1,9 +1,9 @@
 // Server-side core of tiny: database (Kysely), files, users, …
 import { readFileSync } from 'node:fs';
-import { createAuth } from './auth/index.js';
-import { openDatabase, type DB, type Migration } from './database/index.js';
+import { createAuth, type AuthService } from './auth/index.js';
+import { openDatabase, type DatabaseService, type DB, type Migration } from './database/index.js';
 import { createReport, type CaughtError, type OnError } from './errors.js';
-import { createEvents, type EventsMap } from './events/index.js';
+import { createEvents, type EventsMap, type EventsService } from './events/index.js';
 import { createFiles, type FileThumbnails, type FilesService } from './files/index.js';
 import { createLog, resolveLogging, type Log, type LoggingOption } from './log.js';
 import { createBackupFolder } from './s3/folder.js';
@@ -11,7 +11,7 @@ import { swapRestored, tidyRestores } from './s3/restore.js';
 import { scheduleBackups } from './s3/schedule.js';
 import type { Settings } from './settings.js';
 import { repeat, run } from './utils.js';
-import { createUsers } from './users/index.js';
+import { createUsers, type UsersService } from './users/index.js';
 
 export {
   createAuth,
@@ -177,12 +177,56 @@ const TIDY_EVERY_MINUTES = 60;
 /** Logs an error the server caught, then gives it to the app's `onError`. */
 type Report = ReturnType<typeof createReport>;
 
+/**
+ * The services of `createTinyServer()`. `T`: the database's tables' types, the server's (`DB`) or an app's that extend
+ * them. `R`: the app's roles. `E`: the app's events, by type.
+ */
+export type TinyServices<T extends DB = DB, R extends string = string, E extends object = EventsMap> = {
+  /** The database (`database.db` is Kysely), migrated. */
+  database: DatabaseService<T>;
+  /** Files. */
+  files: FilesService;
+  /** Adds, finds, changes and authenticates users. */
+  users: UsersService<R>;
+  /** Signs users up, in and out, as JWTs. */
+  auth: AuthService<R>;
+  /** Pushes events to the browsers connected to this process, as Server-Sent Events. */
+  events: EventsService<E, R>;
+};
+
 /** What `startJob()` takes: the job, given `S`, the services and a signal, and how its failure is reported. */
 export type JobOptions<S> = {
   /** The work to run in the background. */
   job: (services: S) => Promise<void>;
   /** What it's reported with if it throws: `{ message: "Couldn't send a post", context: { postId } }`. */
   error: Pick<CaughtError, 'message' | 'context'>;
+};
+
+/**
+ * What `createTinyServer()` resolves to: the services, and what runs and stops them. `T`: the database's tables' types,
+ * the server's (`DB`) or an app's that extend them. `R`: the app's roles, `options.roles`. `E`: the app's events, by
+ * type.
+ */
+export type TinyServer<T extends DB = DB, R extends string = string, E extends object = EventsMap> = TinyServices<
+  T,
+  R,
+  E
+> & {
+  /**
+   * Runs `job` in the background, such as sending an email to each subscriber after the command that starts it has
+   * responded. It's given the services, and a `signal` that aborts once the app is asked to shut down: the job ends at
+   * the next step, and `close()` waits for it before closing the database. Once that's asked, a job isn't started. What
+   * it throws is reported with `error`'s `message` and `context`, unless the signal has aborted by then: a job stopped
+   * part way isn't a failure.
+   */
+  startJob: (options: JobOptions<TinyServices<T, R, E> & { signal: AbortSignal }>) => void;
+  /**
+   * Ends the event streams and the background jobs, such as making missing thumbnails: for when the app is asked to
+   * shut down. Requests still being handled can go on using the rest.
+   */
+  stop: () => void;
+  /** Stops, waits for the background jobs to end, and closes the database: once no request needs it any more. */
+  close: () => Promise<void>;
 };
 
 /** Deletes the files nothing has, then the folders with no file; logs what it deleted, or reports that it failed. */
@@ -235,7 +279,7 @@ const opened = ((globalThis as Record<symbol, unknown>)[Symbol.for('@ampatspell/
  */
 export const createTinyServer = async <T extends DB = DB, R extends string = string, E extends object = EventsMap>(
   options: TinyServerOptions,
-) => {
+): Promise<TinyServer<T, R, E>> => {
   const { directory, migrations } = options;
   const logging = resolveLogging(options.logging);
   const report = createReport(options.onError);
@@ -317,14 +361,7 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
   /** What a job of the app's is given, with its signal. */
   const forJobs = { database, files, users, auth, events };
 
-  /**
-   * Runs `job` in the background, such as sending an email to each subscriber after the command that starts it has
-   * responded. It's given the services, and a `signal` that aborts once the app is asked to shut down: the job ends at
-   * the next step, and `close()` waits for it before closing the database. Once that's asked, a job isn't started. What
-   * it throws is reported with `error`'s `message` and `context`, unless the signal has aborted by then: a job stopped
-   * part way isn't a failure.
-   */
-  const startJob = ({ job, error: { message, context } }: JobOptions<typeof forJobs & { signal: AbortSignal }>) => {
+  const startJob: TinyServer<T, R, E>['startJob'] = ({ job, error: { message, context } }) => {
     const { signal } = stopping;
     void runJob(async () => {
       try {
@@ -349,32 +386,13 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
   };
 
   return {
-    /** The database (`database.db` is Kysely), migrated. */
     database,
-    /** Files. */
     files,
-    /** Adds, finds, changes and authenticates users. */
     users,
-    /** Signs users up, in and out, as JWTs. */
     auth,
-    /** Pushes events to the browsers connected to this process, as Server-Sent Events. */
     events,
-    /** Runs a job of the app's in the background, which shutting down stops and waits for. */
     startJob,
-    /**
-     * Ends the event streams and the background jobs, such as making missing thumbnails: for when the app is asked to
-     * shut down. Requests still being handled can go on using the rest.
-     */
     stop,
-    /** Stops, waits for the background jobs to end, and closes the database: once no request needs it any more. */
     close,
   };
 };
-
-/**
- * `T`: the database's tables' types, the server's (`DB`) or an app's that extend them. `R`: the app's roles,
- * `options.roles`. `E`: the app's events, by type.
- */
-export type TinyServer<T extends DB = DB, R extends string = string, E extends object = EventsMap> = Awaited<
-  ReturnType<typeof createTinyServer<T, R, E>>
->;

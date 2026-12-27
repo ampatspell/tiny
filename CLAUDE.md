@@ -13,8 +13,10 @@
 - Before writing a helper, or a lookup or calculation inline, look for one that does it: in the file it would go in, then
   `backend/src/lib/utils`, and `src/utils.ts` in `server` and `cli`. Use it, or extend it, instead of adding another.
 - TypeScript: don't add return type annotations or helper types where inference already does the job. Keep them where
-  a published package's `.d.ts` would otherwise fix an app-defined type (such as `Tiny.Role`) to the package's own. A
-  type for what a function returns is `ReturnType<typeof fn>`, not an interface written out beside it.
+  a published package's `.d.ts` would otherwise fix an app-defined type (such as `Tiny.Role`) to the package's own. In
+  private code, a type for what a function returns is `ReturnType<typeof fn>`, not a type written out beside it.
+- A type that a public module exports is written out, never a `ReturnType`, unless it's `@internal`: the website's API
+  docs show it as it's written. The docs of its fields and methods are on it, and a function that returns it says so.
 - Type parameters: take the type that varies, not the object it's in. One that's only used to `infer` something out of
   it should be that something (`Fields<D, R>`, not `Fields<D, Factory<D, R>>`). One that's only passed along, or that
   nothing gives, goes.
@@ -33,7 +35,8 @@
 - A call that would run past 120 columns, such as a long template literal Prettier can't wrap, is split: name its parts
   with `const`s first, or with `run(() => { … })` when a part takes a condition.
 - An object a function returns (such as a service from `createFiles()`) doesn't hold function bodies: define each one
-  as a `const` above the `return`, and return them by shorthand (`return { byId, attach }`), their docs on those.
+  as a `const` above the `return`, and return them by shorthand (`return { byId, attach }`), their docs on those, or on
+  the type if it's written out.
 - Functions are arrows, `const fn = () => {}`, not `function fn() {}`; generators, which can't be arrows, excepted.
 - Types are `type X = { … }`, not `interface X { … }`, unless merging needs an interface (`App.Locals`, `Tiny.Register`).
   kysely-codegen's generated `DB` types stay as it writes them.

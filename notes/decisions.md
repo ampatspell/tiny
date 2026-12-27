@@ -162,6 +162,21 @@ exported.
 - `RemoteFile`, `RemoteFileVariant` and `LocalFile` are classes: a field, its doc and how it's worked out are in one
   place, and the class is the type. Their fields are `$derived`, not set as they're made: a file attached with only some
   of its variants has no original, so reading its `name` throws. The tags `clone` and `equals` look for are private.
-- `files` stays an object of functions, as it has no state. `Files`, its type, is written out, for each function's doc:
-  an exception to the `ReturnType` rule in `CLAUDE.md`, which is to be revisited. See [types.md](types.md), also for the
-  other modules that could do either.
+- `files` stays an object of functions, as it has no state. `Files`, its type, is written out, for each function's doc.
+  See [types.md](types.md) for the other modules that could be classes.
+
+## A public module's types are written out
+
+Decided 2026-12-27, for the website's API pages, which show a type as it's written: `type FilesService = ReturnType<…>`
+said nothing, and its methods and their docs were under `createFiles`. The services, `TinyServer`, `Settings`, what the
+`define…()`s return and the markdown parser's types are written out now, their docs on them. Private code keeps
+`ReturnType<typeof fn>`, and so do types that are `@internal`, which the API docs leave out.
+
+A class's `$derived` field that's a `ResolvedPathname` is annotated, `readonly backend: ResolvedPathname = $derived…`:
+inferred, or given to `$derived.by` as its type argument, its declaration lists each of tiny's routes.
+
+What an app defines in `src/tiny` is a `*Definition` (`EmailDefinition`, `MarkdownDefinition`), one type for what the
+`define…()` or its helper takes and returns. There's an `*Options` beside it only where tiny changes what it's given:
+`defineRoles` adds the default roles, `defineEvents` a field that carries the events' types, `list` and `single` a
+resource's `kind`. A default is applied where the definition is read, not in the `define…()`, if that's enough to keep
+one type, as with `defineThumbnails`' `preview`.

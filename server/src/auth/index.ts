@@ -92,12 +92,35 @@ const readSecret = (directory: string) => {
   return Buffer.from(fs.readFileSync(file, 'utf8').trim(), 'base64');
 };
 
+/** The auth service. `R`: the app's roles. */
+export type AuthService<R extends string = string> = {
+  /**
+   * Adds a user and signs them in: the first one an `admin`, as the users service's `addUser`. Rejects as `addUser`,
+   * and with `TooManyAttemptsError` if `address` has signed up, or tried to, too often.
+   */
+  signUp: (options: SignUpOptions<R>) => Promise<Session<R>>;
+  /**
+   * Signs a user in, if `password` is theirs; else `undefined`. Rejects with `TooManyAttemptsError`, whatever the
+   * password, if it was tried too often with others: with this email, from this `address`, or both.
+   */
+  signIn: (options: SignInOptions) => Promise<Session<R> | undefined>;
+  /**
+   * Signs out of `token`'s session: neither it nor any copy of it is valid from then on. The user's other sessions
+   * stay. Does nothing if it isn't valid.
+   */
+  signOut: (token: string) => Promise<void>;
+  /** The user `token` is for, if it is valid, not signed out of, and they still exist; else `undefined`. */
+  verify: (token: string) => Promise<User<R> | undefined>;
+  /** As `verify`, with the id of `token`'s session. */
+  verifyToken: (token: string) => Promise<VerifiedToken<R> | undefined>;
+};
+
 /** The auth service, over the database service (migrated: the server's `user_sessions` table) and the users service. */
 export const createAuth = <T extends DB, R extends string>(
   database: DatabaseService<T>,
   users: UsersService<R>,
   options: AuthOptions,
-) => {
+): AuthService<R> => {
   const secret = readSecret(options.directory);
   const db = serverTablesOf(database);
   const attempts = createAttempts();
@@ -187,31 +210,10 @@ export const createAuth = <T extends DB, R extends string>(
   };
 
   return {
-    /**
-     * Adds a user and signs them in: the first one an `admin`, as the users service's `addUser`. Rejects as `addUser`,
-     * and with `TooManyAttemptsError` if `address` has signed up, or tried to, too often.
-     */
     signUp,
-
-    /**
-     * Signs a user in, if `password` is theirs; else `undefined`. Rejects with `TooManyAttemptsError`, whatever the
-     * password, if it was tried too often with others: with this email, from this `address`, or both.
-     */
     signIn,
-
-    /**
-     * Signs out of `token`'s session: neither it nor any copy of it is valid from then on. The user's other sessions
-     * stay. Does nothing if it isn't valid.
-     */
     signOut,
-
-    /** The user `token` is for, if it is valid, not signed out of, and they still exist; else `undefined`. */
     verify,
-
-    /** As `verify`, with the id of `token`'s session. */
     verifyToken,
   };
 };
-
-/** `R`: the app's roles. */
-export type AuthService<R extends string = string> = ReturnType<typeof createAuth<DB, R>>;

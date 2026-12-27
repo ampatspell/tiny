@@ -95,11 +95,51 @@ const checkPassword = (password: string) => {
   return password;
 };
 
+/** The users service. `R`: the app's roles. */
+export type UsersService<R extends string = string> = {
+  /** All roles a user can have. */
+  roles: readonly R[];
+  /** Whether `value` is one of `roles`. */
+  isRole: (value: unknown) => value is R;
+  /**
+   * Adds a user: the first one an `admin`, whatever their `role`. Rejects with `EmailTakenError` if the email is
+   * used, and if `validateEmail` doesn't take the email, `validatePassword` the password, or the role isn't one of
+   * `roles`.
+   */
+  addUser: (options: AddUserOptions<R>) => Promise<User<R>>;
+  /** The user with `id`, if any. */
+  getUser: (id: string) => Promise<User<R> | undefined>;
+  /** The user with `email` (regardless of case), if any. */
+  getUserByEmail: (email: string) => Promise<User<R> | undefined>;
+  /** Whether there are any users: the first one added is an admin. */
+  hasUsers: () => Promise<boolean>;
+  /** All users, oldest first. */
+  listUsers: () => Promise<User<R>[]>;
+  /**
+   * Changes a user's email, full name, password or role. Resolves to the user, or `undefined` if there is none.
+   * Rejects as `addUser`. A new password signs them out everywhere, but for the session `keepSession`, if given.
+   */
+  updateUser: (
+    id: string,
+    options: UpdateUserOptions<R>,
+    settings?: UpdateUserSettings,
+  ) => Promise<User<R> | undefined>;
+  /** Deletes a user, and signs them out everywhere. Resolves to whether there was one. */
+  deleteUser: (id: string) => Promise<boolean>;
+  /** The user with `email` if `password` is theirs, else `undefined`. */
+  authenticate: (email: string, password: string) => Promise<User<R> | undefined>;
+  /**
+   * Calls `listener` with a user's id after they are changed (`updateUser`) or deleted (`deleteUser`), in this
+   * process. Returns a function that stops calling it.
+   */
+  onDidChange: (listener: (id: string) => void) => () => void;
+};
+
 /** The users service, over the database service (migrated: the server's `users` table). */
 export const createUsers = <T extends DB, R extends string = string>(
   database: DatabaseService<T>,
   options: UsersOptions<R> = {},
-) => {
+): UsersService<R> => {
   // Without the app's roles, `R` is its default: any string
   const roles = options.roles ?? (defaultRoles as readonly string[] as readonly R[]);
   for (const role of defaultRoles) {
@@ -266,49 +306,16 @@ export const createUsers = <T extends DB, R extends string = string>(
   };
 
   return {
-    /** All roles a user can have. */
     roles,
-    /** Whether `value` is one of `roles`. */
     isRole,
-
-    /**
-     * Adds a user: the first one an `admin`, whatever their `role`. Rejects with `EmailTakenError` if the email is
-     * used, and if `validateEmail` doesn't take the email, `validatePassword` the password, or the role isn't one of
-     * `roles`.
-     */
     addUser,
-
-    /** The user with `id`, if any. */
     getUser,
-
-    /** The user with `email` (regardless of case), if any. */
     getUserByEmail,
-
-    /** Whether there are any users: the first one added is an admin. */
     hasUsers,
-
-    /** All users, oldest first. */
     listUsers,
-
-    /**
-     * Changes a user's email, full name, password or role. Resolves to the user, or `undefined` if there is none.
-     * Rejects as `addUser`. A new password signs them out everywhere, but for the session `keepSession`, if given.
-     */
     updateUser,
-
-    /** Deletes a user, and signs them out everywhere. Resolves to whether there was one. */
     deleteUser,
-
-    /** The user with `email` if `password` is theirs, else `undefined`. */
     authenticate,
-
-    /**
-     * Calls `listener` with a user's id after they are changed (`updateUser`) or deleted (`deleteUser`), in this
-     * process. Returns a function that stops calling it.
-     */
     onDidChange,
   };
 };
-
-/** `R`: the app's roles. */
-export type UsersService<R extends string = string> = ReturnType<typeof createUsers<DB, R>>;

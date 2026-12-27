@@ -45,13 +45,26 @@ const toText = (html: string) => {
   });
 };
 
+/** An email rendered by `renderEmail`. */
+export type RenderedEmail = {
+  /** The text of the `<title>` that the component sets in `<svelte:head>`; empty without one. */
+  subject: string;
+  /** The body, as an HTML document with its CSS inlined. */
+  html: string;
+  /** The body as plain text. */
+  text: string;
+};
+
 /**
  * Renders an email component with its props to a subject, an HTML body with its CSS inlined and custom properties
  * resolved (email clients support neither `<style>` well nor `var()`), and a plain-text body. The subject is the
  * `<title>` it sets in `<svelte:head>`. Its styles are inlined only if it, and each component it renders, is compiled
  * with `css="injected"`, as tiny's Vite plugin compiles those in `src/tiny/emails`.
  */
-export const renderEmail = async <Props extends Record<string, Any>>(component: Component<Props>, props: Props) => {
+export const renderEmail = async <Props extends Record<string, Any>>(
+  component: Component<Props>,
+  props: Props,
+): Promise<RenderedEmail> => {
   // `render`'s overloads, conditional on the props, don't resolve for a generic component
   const { head, body } = await render(component as Component<Any>, { props });
   const parsed = { head: parse(head), body: parse(body) };
@@ -78,9 +91,6 @@ export const renderEmail = async <Props extends Record<string, Any>>(component: 
     text: toText(html),
   };
 };
-
-/** An email rendered by `renderEmail`: its subject, its HTML with the CSS inlined, and its plain text. */
-export type RenderedEmail = Awaited<ReturnType<typeof renderEmail>>;
 
 /** An email to deliver: who it's to, and what `renderEmail` made of it. What the app's `deliverEmail` is given. */
 export type OutgoingEmail = RenderedEmail & {

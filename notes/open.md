@@ -9,7 +9,7 @@ waits for a release: [website.md](website.md) has where it stands and what's nex
 
 ## Types to clean up
 
-Mostly the resources', and those the API docs show: [types.md](types.md) lists them.
+Functions with state to turn into classes, and the resources' options: [types.md](types.md) lists them.
 
 ## Highlighted code, later
 

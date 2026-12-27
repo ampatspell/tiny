@@ -1,7 +1,7 @@
 import { variants } from 'virtual:tiny/markdown';
-import type { MarkdownOptions } from './define';
+import type { MarkdownDefinition } from './define';
 
-const named = variants as Record<string, MarkdownOptions>;
+const named = variants as Record<string, MarkdownDefinition>;
 
 /**
  * A variant's options: `default`'s, and the variant's own in place of them, option by option. Gives `error` instead for a

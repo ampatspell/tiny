@@ -57,6 +57,31 @@ const format = (type: string, data: unknown) => {
   return `data: ${JSON.stringify({ type, data })}\n\n`;
 };
 
+/** The events service. `E`: the app's events, by type; `R`: its roles. */
+export type EventsService<E extends object = EventsMap, R extends string = string> = {
+  /**
+   * A new connection, for `options.userId` if given: a Server-Sent Events stream to respond with
+   * (`content-type: text/event-stream`). It ends when it is cancelled, `options.signal` aborts, its user is changed
+   * or deleted, or the service is stopped.
+   */
+  connect: (options?: ConnectOptions<R>) => ReadableStream<Uint8Array>;
+  /** Sends an event to each connection of the user `userId`. */
+  send: <K extends keyof E & string>(userId: string, type: K, data: E[K]) => void;
+  /** Sends an event to each connection of a user whose role is `role`, such as all admins. */
+  sendToRole: <K extends keyof E & string>(role: R, type: K, data: E[K]) => void;
+  /** Sends an event to each connection, anonymous ones included. */
+  broadcast: <K extends keyof E & string>(type: K, data: E[K]) => void;
+  /** Closes each connection of the user `userId`: their browser connects again, as they are now. */
+  disconnect: (userId: string) => void;
+  /** Closes each connection made with the session `sessionId`: for when it's signed out of. */
+  disconnectSession: (sessionId: string) => void;
+  /**
+   * Closes all connections, and any made from now on at once: for shutting down, which open ones would hold up. The
+   * browsers connect again by themselves, to the process that starts next.
+   */
+  stop: () => void;
+};
+
 /**
  * The events service: pushes events to the browsers connected to it, as Server-Sent Events. Its connections are kept
  * in this process, so it only reaches the browsers connected to it. `E`: the app's events, by type; `R`: its roles.
@@ -64,7 +89,7 @@ const format = (type: string, data: unknown) => {
 export const createEvents = <E extends object = EventsMap, R extends string = string>(
   users: Pick<UsersService, 'onDidChange'>,
   options: EventsOptions = {},
-) => {
+): EventsService<E, R> => {
   const log = createLog('events', 'yellow', options.logging ?? false);
   const connections = new Set<Connection>();
   let isStopped = false;
@@ -182,37 +207,12 @@ export const createEvents = <E extends object = EventsMap, R extends string = st
   });
 
   return {
-    /**
-     * A new connection, for `options.userId` if given: a Server-Sent Events stream to respond with
-     * (`content-type: text/event-stream`). It ends when it is cancelled, `options.signal` aborts, its user is changed
-     * or deleted, or the service is stopped.
-     */
     connect,
-
-    /** Sends an event to each connection of the user `userId`. */
     send,
-
-    /** Sends an event to each connection of a user whose role is `role`, such as all admins. */
     sendToRole,
-
-    /** Sends an event to each connection, anonymous ones included. */
     broadcast,
-
-    /** Closes each connection of the user `userId`: their browser connects again, as they are now. */
     disconnect,
-
-    /** Closes each connection made with the session `sessionId`: for when it's signed out of. */
     disconnectSession,
-
-    /**
-     * Closes all connections, and any made from now on at once: for shutting down, which open ones would hold up. The
-     * browsers connect again by themselves, to the process that starts next.
-     */
     stop,
   };
 };
-
-/** The events service. `E`: the app's events, by type; `R`: its roles. */
-export type EventsService<E extends object = EventsMap, R extends string = string> = ReturnType<
-  typeof createEvents<E, R>
->;

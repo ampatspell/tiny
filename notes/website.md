@@ -95,9 +95,6 @@ highlighted code, and their doc. Both were tried on 15 modules. TypeDoc leaves o
   and 5 of the other packages'. See "What's public is a list" in `decisions.md`.
 - All that's public has a doc, but for the types of the server's tables, which are generated.
 - Links from a type's name to its page, in the declarations, would help.
-- Where a type is inferred, TypeScript writes SvelteKit's `ResolvedPathname` out as each of tiny's routes.
-  `declarations.ts` puts the name back with a regular expression, but misses `ResourceEditor`'s `backend`, whose routes
-  are in another order. Once that one names its type (see [types.md](types.md)), no page needs it: it can go.
 - TypeScript and Prettier are imported by a name Vite doesn't see. Imported as usual, the server has a copy of both, 35 MB
   more.
 

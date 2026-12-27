@@ -1,7 +1,7 @@
 import type { FileThumbnail, FileThumbnails } from '@ampatspell/tiny-server';
 
-/** What the function `defineThumbnails()` takes gives: the thumbnails, and the one a file's `url` is of. */
-export type ThumbnailsOptions<T extends FileThumbnails> = {
+/** The app's thumbnails, and the one a file's `url` is of: what the function `defineThumbnails()` takes gives. */
+export type ThumbnailsDefinition<T extends FileThumbnails = FileThumbnails> = {
   /** The thumbnails made of each image uploaded, keyed by variant name (letters, digits, `-` and `_`; not `original`). */
   types: T;
   /** The variant a file's `url` is of: `original` or one of `types`. Files without it use `original`. @default 'original' */
@@ -21,18 +21,9 @@ export type ThumbnailsOptions<T extends FileThumbnails> = {
  * `tiny generate bootstrap` sets it up: adds the file if there is none, and registers its thumbnails, so `Tiny.Thumbnail` has
  * their names.
  */
-export const defineThumbnails = <const T extends FileThumbnails>(cb: () => ThumbnailsOptions<T>) => {
-  const { types, preview } = cb();
-  return {
-    /** Made of each image uploaded (on the server). */
-    types,
-    /** The variant a file's `url` is of (in the backend). */
-    preview: preview ?? 'original',
-  };
+export const defineThumbnails = <const T extends FileThumbnails>(cb: () => ThumbnailsDefinition<T>) => {
+  return cb();
 };
-
-/** The app's thumbnails, as `defineThumbnails()` returns them. */
-export type ThumbnailsDefinition<T extends FileThumbnails = FileThumbnails> = ReturnType<typeof defineThumbnails<T>>;
 
 /**
  * A thumbnail that fits the image inside `width` × `height`, keeping its proportions and never enlarging it, as WebP:

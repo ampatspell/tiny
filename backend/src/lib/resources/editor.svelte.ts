@@ -311,7 +311,8 @@ export abstract class ResourceEditor<
   /** Its public page, if it has one. Left out, the preview shows its resource's. */
   declare readonly frontend?: Action<ResolvedPathname | undefined>;
 
-  readonly backend = $derived.by(() => {
+  /** Its resource's screen in the admin. */
+  readonly backend: ResolvedPathname = $derived.by(() => {
     return routeFor(this.resource);
   });
 }

@@ -4,41 +4,6 @@ From reading the code on 2026-12-26. None of the ideas are type-checked. Remove 
 
 Paths are in `backend/src/lib`, unless they start with a package's folder.
 
-## Types to write by hand, for the API docs
-
-As `Files` is, in `files.svelte.ts` (see `decisions.md`): what these pages of `/api` show is an inferred type, or says nothing.
-From all 55 pages, on 2026-12-27. The worst first:
-
-- `server/src`'s `FilesService`, `UsersService`, `AuthService`, `EventsService` and `DatabaseService`: each is the
-  `ReturnType` of its `create…()`. `tiny/server`'s page, where an app finds `getFiles()` and the others, only shows
-  `type FilesService = ServerFilesService<Tiny.Thumbnail>`, and `tiny-server`'s has their methods, with docs, under
-  `createFiles` and the others, not under the types. The docs would move to the types. `createTinyServer` is the worst
-  on that page: TypeScript spells each service out in it twice, without docs, for 270 lines. `TinyServer` is a
-  `ReturnType` too.
-- `markdown/parse.ts`: `Markdown` and `MarkdownResult` are the `ReturnType` of `loadMarkdown` and `parse`, and
-  `loadMarkdown` shows the whole shape, without `parse`'s doc.
-- `resources/editor.svelte.ts`: `ResourceEditor`'s `backend` lists each of tiny's routes. It only needs its type named:
-  `$derived.by<ResolvedPathname>`. `backend/navigation/model.svelte.ts`, `preview/model.svelte.ts` and
-  `resources/context.svelte.ts` have the same, but no page.
-- `server/emails.ts`: `RenderedEmail` is the `ReturnType` of `renderEmail`, three strings without a doc.
-- `roles.ts`, `thumbnails.ts` and `events/define.ts`: `RolesDefinition`, `ThumbnailsDefinition` and `EventsDefinition`
-  are the `ReturnType` of their `define…()`, which shows the shape, with docs. Written by hand, the shape would be under
-  the type's own name. `Tiny.Register` infers the app's names from them: check that it still does.
-- `emails.ts` and `markdown/define.ts`: `EmailDefinition` and `MarkdownComponentDefinition` are the `ReturnType` of
-  functions that return what they're given, so they're `Email` and `MarkdownComponent` with their defaults. Use those.
-- `utils/action.svelte.ts`: `createAction` takes `ConstructorParameters<typeof Action<T>>`:
-  `OptionsInput<ActionOptions<T>>` says what that is.
-
-Revisit the `ReturnType` rule in `CLAUDE.md` first: "A type for what a function returns is `ReturnType<typeof fn>`, not
-an interface written out beside it". Each of these goes against it, as `Files` does, and 0.27.0 moved the
-services, `RolesDefinition` and `ThumbnailsDefinition` to `ReturnType`. It could stay for what's private, with
-types a public module exports written by hand, their docs on their fields. The rule before it, on return type
-annotations, would then need the same exception: a function returning such a type names it.
-
-Hard to read too, but not for this: `utils/schema.ts`'s schemas and `server/array.ts`'s `arrayChanges` are valibot's
-types, written out. Remote functions infer their arguments from them, so they'd have to keep that.
-`sentrySourceMaps`' `ReturnType` is of another package's function.
-
 ## Functions to turn into classes
 
 As `files.svelte.ts`'s were (see `decisions.md`). These keep state in a function, return it through `options()` with a
@@ -72,5 +37,8 @@ of functions over private values, as `CLAUDE.md` has services; and `markdown/par
 ## Fine as they are
 
 - The `as unknown as` casts in `list` and `single`, in `resources/define.ts`: on purpose, as the comment above them says.
+- `utils/schema.ts`'s schemas and `server/array.ts`'s `arrayChanges` are hard to read in the API docs, as valibot's types
+  written out. Remote functions infer their arguments from them, so they have to keep that.
+- `sentrySourceMaps`' `ReturnType` is of another package's function.
 - `vite/src/routes.ts` has the most `any`, but it wraps `node:fs`'s overloaded functions.
 - `server/src/index.ts` has many types only because it exports the package's.

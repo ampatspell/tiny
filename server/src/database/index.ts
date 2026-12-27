@@ -61,8 +61,66 @@ export const isUniqueViolation = (error: unknown) => {
   return (error as { code?: unknown } | undefined)?.code === 'SQLITE_CONSTRAINT_UNIQUE';
 };
 
+/**
+ * The database service: Kysely and its migrations. `T` is its tables' types: the server's (`DB`), or an app's that
+ * extend them (`tiny types`).
+ */
+export type DatabaseService<T extends DB = DB> = {
+  /** The database file, or `:memory:`. */
+  file: string;
+  /** All migrations, the server's own and the app's, keyed by name. */
+  migrations: Record<string, Migration>;
+  /** Kysely over the database, typed with `T`. */
+  db: Kysely<T>;
+  /** Runs `migrations` against `db`, with foreign keys enforced: `migrate()` runs them without. */
+  migrator: Migrator;
+  /**
+   * Runs pending migrations, in name order and in one transaction. Resolves to the names of those run; rejects
+   * naming the one that failed, with none of them applied. Foreign keys aren't enforced meanwhile, but it also
+   * rejects if the migrations leave rows that reference missing ones.
+   */
+  migrate: () => Promise<string[]>;
+  /** Names of the migrations that have run, in name order: none if the database is new. */
+  executedMigrations: () => string[];
+  /** Names of the migrations `migrate()` would run, in name order. */
+  pendingMigrations: () => string[];
+  /**
+   * Names of the migrations that have run but aren't in `migrations`: a newer build's, if this one was deployed
+   * again after it, or those of files since renamed or deleted. `migrate()` leaves them alone.
+   */
+  unknownMigrations: () => string[];
+  /** Name of the app's migration that ran last, the server's own aside; `undefined` if none has. */
+  latestMigration: () => string | undefined;
+  /**
+   * Undoes `latestMigration()` with its `down`, as `migrate()` runs migrations: in a transaction, with foreign keys
+   * not enforced. It's then pending again. Resolves to its name, or `undefined` if there's none; rejects, with
+   * nothing undone, if it isn't in `migrations`, has no `down` or fails, or if it isn't `name`, when given.
+   */
+  rollback: (name?: string) => Promise<string | undefined>;
+  /** Copies the database, as it is now, to `backups/<timestamp>-<random>.sqlite` in `directory`. Resolves to its path. */
+  backup: () => Promise<string>;
+  /** Copies the database, as it is now, to the file `target`, with no requests held up meanwhile. */
+  copy: (target: string) => Promise<void>;
+  /** Names of the tables, without Kysely's own. */
+  tables: () => Promise<string[]>;
+  /** Kysely types (`DB` and an interface per table) for the tables as they are now. */
+  generateTypes: (options?: GenerateTypesOptions) => Promise<string>;
+  /**
+   * Runs `fn` with its queries not logged (`logging`): those of the server's own housekeeping, e.g. deleting unused
+   * files. Queries run meanwhile outside `fn` (e.g. other requests') still are.
+   */
+  quietly: <R>(fn: () => Promise<R>) => Promise<R>;
+  /**
+   * Throws if the database's file can't be read, such as when it's damaged or gone. It only reads the start of it, so
+   * it's quick, but damage further in passes. Never logged by `logging`.
+   */
+  check: () => void;
+  /** Closes the database. */
+  close: () => Promise<void>;
+};
+
 /** Opens the database service, without migrating it: `createTinyServer()` does both. */
-export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {}) => {
+export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {}): DatabaseService<T> => {
   if (options.directory) {
     fs.mkdirSync(options.directory, { recursive: true });
   }
@@ -292,78 +350,25 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
   };
 
   return {
-    /** The database file, or `:memory:`. */
     file,
-    /** All migrations, the server's own and the app's, keyed by name. */
     migrations,
-    /** Kysely over the database, typed with `T`. */
     db,
-    /** Runs `migrations` against `db`, with foreign keys enforced: `migrate()` runs them without. */
     migrator,
-
-    /**
-     * Runs pending migrations, in name order and in one transaction. Resolves to the names of those run; rejects
-     * naming the one that failed, with none of them applied. Foreign keys aren't enforced meanwhile, but it also
-     * rejects if the migrations leave rows that reference missing ones.
-     */
     migrate,
-
-    /** Names of the migrations that have run, in name order: none if the database is new. */
     executedMigrations,
-
-    /** Names of the migrations `migrate()` would run, in name order. */
     pendingMigrations,
-
-    /**
-     * Names of the migrations that have run but aren't in `migrations`: a newer build's, if this one was deployed
-     * again after it, or those of files since renamed or deleted. `migrate()` leaves them alone.
-     */
     unknownMigrations,
-
-    /** Name of the app's migration that ran last, the server's own aside; `undefined` if none has. */
     latestMigration,
-
-    /**
-     * Undoes `latestMigration()` with its `down`, as `migrate()` runs migrations: in a transaction, with foreign keys
-     * not enforced. It's then pending again. Resolves to its name, or `undefined` if there's none; rejects, with
-     * nothing undone, if it isn't in `migrations`, has no `down` or fails, or if it isn't `name`, when given.
-     */
     rollback,
-
-    /** Copies the database, as it is now, to `backups/<timestamp>-<random>.sqlite` in `directory`. Resolves to its path. */
     backup,
-
-    /** Copies the database, as it is now, to the file `target`, with no requests held up meanwhile. */
     copy,
-
-    /** Names of the tables, without Kysely's own. */
     tables,
-
-    /** Kysely types (`DB` and an interface per table) for the tables as they are now. */
     generateTypes,
-
-    /**
-     * Runs `fn` with its queries not logged (`logging`): those of the server's own housekeeping, e.g. deleting unused
-     * files. Queries run meanwhile outside `fn` (e.g. other requests') still are.
-     */
     quietly,
-
-    /**
-     * Throws if the database's file can't be read, such as when it's damaged or gone. It only reads the start of it, so
-     * it's quick, but damage further in passes. Never logged by `logging`.
-     */
     check,
-
-    /** Closes the database. */
     close,
   };
 };
-
-/**
- * The database: Kysely and its migrations. `T` is its tables' types: the server's (`DB`), or an
- * app's that extend them (`tiny types`).
- */
-export type DatabaseService<T extends DB = DB> = ReturnType<typeof createDatabase<T>>;
 
 /**
  * Options of what opens a database and changes its tables: a `DatabaseOptions`, and where it logs what it did.
@@ -415,7 +420,7 @@ const withBackup = async <R>(
  *
  * @internal
  */
-export const openDatabase = async <T extends DB = DB>(options: MigrateOptions = {}) => {
+export const openDatabase = async <T extends DB = DB>(options: MigrateOptions = {}): Promise<DatabaseService<T>> => {
   const { log = console.log } = options;
   const database = createDatabase<T>(options);
 

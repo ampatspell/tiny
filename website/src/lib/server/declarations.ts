@@ -45,13 +45,8 @@ const otherPackageOf = (file: string) => {
 
 /** Undoes what TypeScript spells out as it writes a declaration. */
 const shorten = (code: string) => {
-  return (
-    code
-      // `import('./define').Resource`
-      .replace(/\bimport\((["'])[^"']+\1\)\./g, '')
-      // SvelteKit's `ResolvedPathname`, as each of tiny's own routes
-      .replace(/"\/" \| `\/\$\{string\}\/`(?: \| (?:"[^"]*"|`(?:\$\{`[^`]*`[^}]*\}|[^`])*`))+/g, 'ResolvedPathname')
-  );
+  // `import('./define').Resource`
+  return code.replace(/\bimport\((["'])[^"']+\1\)\./g, '');
 };
 
 /** Reads what `file`, a `.d.ts`, exports, but for what's `@internal`: components first, then values and types, each as they're written. */

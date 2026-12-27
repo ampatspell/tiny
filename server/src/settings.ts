@@ -49,8 +49,38 @@ export const readPrefix = (name: string, prefix: string) => {
   return folders.join('/');
 };
 
+/** A bucket, the key that can use it, and the app's folder in it. */
+export type S3Settings = {
+  /** The service's URL: `S3_ENDPOINT`. */
+  endpoint: string;
+  /** `S3_REGION`; `us-east-1` without it. */
+  region: string;
+  /** `S3_BUCKET`. */
+  bucket: string;
+  /** The app's folder in the bucket: `S3_PREFIX`. */
+  prefix: string;
+  /** `S3_ACCESS_KEY_ID`. */
+  accessKeyId: string;
+  /** `S3_SECRET_ACCESS_KEY`. */
+  secretAccessKey: string;
+};
+
+/** What's set with environment variables. */
+export type Settings = {
+  /** The bucket the app is backed up to, and the app's folder in it: `S3_…`. `undefined` if it isn't. */
+  s3: S3Settings | undefined;
+  /** Hours between backups to S3: `BACKUP_EVERY_HOURS`. */
+  everyHours: number;
+  /** Days a backup in S3 is kept: `BACKUP_KEEP_DAYS`. */
+  keepDays: number;
+  /** How many of the database's copies made before migrations are kept: `BACKUP_KEEP_MIGRATIONS`. */
+  keepMigrations: number;
+  /** Whether an app that can't open its database waits for `tiny restore`, instead of exiting: `TINY_WAIT_ON_ERROR`. */
+  waitOnError: boolean;
+};
+
 /** The bucket backups go to, and the app's folder in it; `undefined` if none is set. Throws if only some of it is. */
-const readS3 = (environment: Environment) => {
+const readS3 = (environment: Environment): S3Settings | undefined => {
   const values = S3_VARIABLES.map((name) => environment[name]?.trim() ?? '');
   const missing = S3_VARIABLES.filter((_, index) => values[index] === '');
   if (missing.length === S3_VARIABLES.length) {
@@ -69,7 +99,6 @@ const readS3 = (environment: Environment) => {
     endpoint: endpoint.replace(/\/+$/, ''),
     region: environment['S3_REGION']?.trim() || 'us-east-1',
     bucket,
-    /** The app's folder in the bucket. */
     prefix: readPrefix('S3_PREFIX', prefix),
     accessKeyId,
     secretAccessKey,
@@ -86,25 +115,12 @@ const readFlag = (environment: Environment, name: string) => {
 };
 
 /** The settings in `environment`. Throws, naming the variable, if one makes no sense. */
-export const readSettings = (environment: Environment) => {
+export const readSettings = (environment: Environment): Settings => {
   return {
-    /** The bucket the app is backed up to, and the app's folder in it: `S3_…`. `undefined` if it isn't. */
     s3: readS3(environment),
-    /** Hours between backups to S3: `BACKUP_EVERY_HOURS`. */
     everyHours: readCount(environment, 'BACKUP_EVERY_HOURS', 24),
-    /** Days a backup in S3 is kept: `BACKUP_KEEP_DAYS`. */
     keepDays: readCount(environment, 'BACKUP_KEEP_DAYS', 30),
-    /** How many of the database's copies made before migrations are kept: `BACKUP_KEEP_MIGRATIONS`. */
     keepMigrations: readCount(environment, 'BACKUP_KEEP_MIGRATIONS', 5),
-    /**
-     * Whether an app that can't open its database waits for `tiny restore`, instead of exiting: `TINY_WAIT_ON_ERROR`.
-     */
     waitOnError: readFlag(environment, 'TINY_WAIT_ON_ERROR'),
   };
 };
-
-/** What's set with environment variables. */
-export type Settings = ReturnType<typeof readSettings>;
-
-/** A bucket, the key that can use it, and the app's folder in it. */
-export type S3Settings = NonNullable<Settings['s3']>;

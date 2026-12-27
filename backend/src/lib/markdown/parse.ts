@@ -3,13 +3,31 @@ import type { Code } from 'mdast';
 import type {} from 'mdast-util-mdx-jsx';
 import type { State } from 'mdast-util-to-hast';
 import { optionsOf } from './_variants';
-import type { MarkdownOptions } from './define';
+import type { MarkdownDefinition } from './define';
 
-type ParseOptions = {
-  /** One of `src/tiny/markdown.ts`'s variants. @default `default` */
+/** How `parse` parses markdown. */
+export type ParseOptions = {
+  /** The variant it's in, one of `src/tiny/markdown.ts`'s. @default `default` */
   variant?: Tiny.MarkdownVariant;
   /** Whether it's for the admin, whose code is always in tiny's theme, whatever the app's. */
   isBackend?: boolean;
+};
+
+/** A parsed markdown tree, for `tree.svelte`. */
+export type MarkdownTree = Root;
+
+/** What `parse` gives: the tree, or why there is none. */
+export type MarkdownResult = { tree: MarkdownTree; error?: undefined } | { tree?: undefined; error: string };
+
+/** The markdown parser `loadMarkdown()` resolves to. */
+export type Markdown = {
+  /**
+   * Parses markdown into a tree for `tree.svelte`, its components (`<Goose />`) kept as they are. Its fenced code is
+   * highlighted with the variant's theme, or tiny's in the admin, and the tree renders in the variant. Gives `error`
+   * instead when it can't, such as for a tag that isn't closed, a bare `<` before a letter, or a variant that isn't
+   * defined. A link to a URL that could run a script, such as `javascript:…`, has no `href`.
+   */
+  parse: (source: string, options?: ParseOptions) => Promise<MarkdownResult>;
 };
 
 declare module 'hast' {
@@ -94,7 +112,7 @@ const defaultTheme = () => import('./themes/default.json');
 // What highlights the tree's fenced blocks as `options` say, its theme loaded first: nothing of Shiki loads without a
 // block in the tree, or for `false`. `undefined` if code is plain, as when highlighting fails to load: that never fails
 // the parse, and a later one tries again
-const highlighting = async (options: MarkdownOptions['highlight'], tree: Tree) => {
+const highlighting = async (options: MarkdownDefinition['highlight'], tree: Tree) => {
   const names = languages(tree);
   if (options === false || !names.length) {
     return undefined;
@@ -153,14 +171,7 @@ const load = async () => {
     mdastExtensions: [mdxJsxFromMarkdown(), gfmTableFromMarkdown(), gfmStrikethroughFromMarkdown()],
   };
 
-  /**
-   * Parses markdown into a tree for `tree.svelte`, its components (`<Goose />`) kept as they are, in `variant`, one of
-   * `src/tiny/markdown.ts`'s, `default` without one: its fenced code is highlighted with the variant's theme, or
-   * tiny's in the admin (`isBackend`), and the tree renders in the variant. Gives `error`
-   * instead when it can't, such as for a tag that isn't closed, a bare `<` before a letter, or a variant that isn't
-   * defined. A link to a URL that could run a script, such as `javascript:…`, has no `href`.
-   */
-  const parse = async (source: string, { variant = 'default', isBackend = false }: ParseOptions = {}) => {
+  const parse: Markdown['parse'] = async (source, { variant = 'default', isBackend = false } = {}) => {
     const { options: own, error } = optionsOf(variant);
     if (!own) {
       return { error };
@@ -202,16 +213,7 @@ let loading: ReturnType<typeof load> | undefined;
  * Loads the markdown parser, once, on first use: in the browser, in a chunk of its own. Resolves to `{ parse }`, which is
  * async, as it loads what highlights code the first time it's needed.
  */
-export const loadMarkdown = () => {
+export const loadMarkdown = (): Promise<Markdown> => {
   loading ??= load();
   return loading;
 };
-
-/** The markdown parser `loadMarkdown()` resolves to. */
-export type Markdown = Awaited<ReturnType<typeof loadMarkdown>>;
-
-/** What `parse` gives: the tree, or why there is none. */
-export type MarkdownResult = Awaited<ReturnType<Markdown['parse']>>;
-
-/** A parsed markdown tree, for `tree.svelte`. */
-export type MarkdownTree = Root;

@@ -242,6 +242,67 @@ const checkThumbnails = (thumbnails: FileThumbnails) => {
   return thumbnails;
 };
 
+/** The files service. `V` names the variants: `original` and the thumbnails'. */
+export type FilesService<V extends string = string> = {
+  /**
+   * Stores `file` as a new file: its `original` variant and, for an image, a variant per thumbnail, a lazy one
+   * planned but not made. An image's content type and dimensions are read from the image itself. Leaves nothing
+   * behind if it fails.
+   */
+  saveFile: (file: File) => Promise<StoredFile>;
+  /**
+   * Stores `blob` as a new file named `filename`, as `saveFile` does: its content type is `blob`'s, if it isn't an
+   * image (an image's is read from the image).
+   */
+  saveBlob: (blob: Blob, filename: string) => Promise<StoredFile>;
+  /** The file with `id`, or `undefined` if there is none. */
+  byId: (id: string) => Promise<StoredFile | undefined>;
+  /** The files with `ids`, in their order, each once; ids with no file are skipped. */
+  byIds: (ids: string[]) => Promise<StoredFile[]>;
+  /**
+   * `rows`, each with the file its `key` names, as `key` without `Id`: `attach(items, 'fileId')` gives each item its
+   * `file`, `undefined` where there is none. In one query, for a query's rows:
+   *
+   *   const items = await files.attach(await db.selectFrom('galleryFiles').selectAll().execute(), 'fileId');
+   *
+   * With `variants`, each file has only those of its variants, and its type names only those (e.g. `['400x400']`, to
+   * not give out its `original`).
+   */
+  attach: <R extends object, K extends FileKey<R>, S extends V = V>(
+    rows: R[],
+    key: K,
+    variants?: readonly S[],
+  ) => Promise<WithFile<R, K, S>[]>;
+  /**
+   * The variant with `id` and its contents, or `undefined` if there is none or its contents can't be read (logged).
+   * A lazy thumbnail not made yet is made first, once however many read it at the same time.
+   */
+  variant: (id: string) => Promise<OpenedVariant | undefined>;
+  /** Deletes the file with `id`, its variants and their contents. Resolves to whether there was one. */
+  destroy: (id: string) => Promise<boolean>;
+  /**
+   * Deletes the files nothing has: those no column that references `files.id` (a foreign key, e.g.
+   * `references('files.id')`) holds the id of. A file's id kept anywhere else (e.g. in JSON) doesn't count. Files
+   * saved in the last hour are kept, as they are uploaded before what has them is saved. Resolves to the ids of the
+   * files deleted.
+   */
+  collect: () => Promise<string[]>;
+  /**
+   * Deletes the folders in the files directory with no file's row: left behind by a `destroy()` that failed after
+   * deleting the row, or by a row deleted some other way. Folders changed in the last hour are kept, as a
+   * `saveFile()` writes its folder before its row. Resolves to the ids of the folders deleted.
+   */
+  sweep: () => Promise<string[]>;
+  /**
+   * Brings images' thumbnails in line with `thumbnails`: makes those an image is missing (from its `original`), plans
+   * the lazy ones, makes those planned that are no longer lazy, and deletes the variants no thumbnail names any more. A
+   * thumbnail whose `process` changed under the same name is kept: rename it to remake it. One file failing is logged,
+   * and the rest go on. Once `signal` aborts, the files left are skipped: a later call goes on from there. Resolves to
+   * the variants made, planned and deleted.
+   */
+  thumbnails: (options?: UpdateThumbnailsOptions) => Promise<ThumbnailsResult>;
+};
+
 /**
  * The files service, over the database service (migrated: the server's `files` and `file_variants` tables). `V` names
  * the variants: `original` and the thumbnails'.
@@ -249,7 +310,7 @@ const checkThumbnails = (thumbnails: FileThumbnails) => {
 export const createFiles = <T extends DB, V extends string = string>(
   database: DatabaseService<T>,
   options: FilesOptions,
-) => {
+): FilesService<V> => {
   const db = serverTablesOf(database);
   const directory = filesDirectory(options.directory);
   const definitions = checkThumbnails(options.thumbnails ?? {});
@@ -806,68 +867,15 @@ export const createFiles = <T extends DB, V extends string = string>(
   };
 
   return {
-    /**
-     * Stores `file` as a new file: its `original` variant and, for an image, a variant per thumbnail, a lazy one
-     * planned but not made. An image's content type and dimensions are read from the image itself. Leaves nothing
-     * behind if it fails.
-     */
     saveFile,
-    /**
-     * Stores `blob` as a new file named `filename`, as `saveFile` does: its content type is `blob`'s, if it isn't an
-     * image (an image's is read from the image).
-     */
     saveBlob,
-
-    /** The file with `id`, or `undefined` if there is none. */
     byId,
-
-    /** The files with `ids`, in their order, each once; ids with no file are skipped. */
     byIds,
-
-    /**
-     * `rows`, each with the file its `key` names, as `key` without `Id`: `attach(items, 'fileId')` gives each item its
-     * `file`, `undefined` where there is none. In one query, for a query's rows:
-     *
-     *   const items = await files.attach(await db.selectFrom('galleryFiles').selectAll().execute(), 'fileId');
-     *
-     * With `variants`, each file has only those of its variants, and its type names only those (e.g. `['400x400']`, to
-     * not give out its `original`).
-     */
     attach,
-
-    /**
-     * The variant with `id` and its contents, or `undefined` if there is none or its contents can't be read (logged).
-     * A lazy thumbnail not made yet is made first, once however many read it at the same time.
-     */
     variant,
-
-    /** Deletes the file with `id`, its variants and their contents. Resolves to whether there was one. */
     destroy,
-
-    /**
-     * Deletes the files nothing has: those no column that references `files.id` (a foreign key, e.g.
-     * `references('files.id')`) holds the id of. A file's id kept anywhere else (e.g. in JSON) doesn't count. Files
-     * saved in the last hour are kept, as they are uploaded before what has them is saved. Resolves to the ids of the
-     * files deleted.
-     */
     collect,
-
-    /**
-     * Deletes the folders in the files directory with no file's row: left behind by a `destroy()` that failed after
-     * deleting the row, or by a row deleted some other way. Folders changed in the last hour are kept, as a
-     * `saveFile()` writes its folder before its row. Resolves to the ids of the folders deleted.
-     */
     sweep,
-
-    /**
-     * Brings images' thumbnails in line with `thumbnails`: makes those an image is missing (from its `original`), plans
-     * the lazy ones, makes those planned that are no longer lazy, and deletes the variants no thumbnail names any more. A thumbnail whose `process` changed under the same name is
-     * kept: rename it to remake it. One file failing is logged, and the rest go on. Once `signal` aborts, the files
-     * left are skipped: a later call goes on from there. Resolves to the variants made and deleted.
-     */
     thumbnails,
   };
 };
-
-/** Files, their variants named by `V`. */
-export type FilesService<V extends string = string> = ReturnType<typeof createFiles<DB, V>>;

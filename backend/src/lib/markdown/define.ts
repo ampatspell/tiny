@@ -4,7 +4,7 @@ import type * as v from 'valibot';
 import type { Any } from '#lib/utils/utils.js';
 
 /** A component markdown can use: its Svelte component, and the schema its attributes are checked against. */
-export type MarkdownComponent<C extends Component<Any> = Component<Any>> = {
+export type MarkdownComponentDefinition<C extends Component<Any> = Component<Any>> = {
   /** Renders the component. What markdown writes between its tags comes as `children`. */
   component: C;
   /**
@@ -15,12 +15,9 @@ export type MarkdownComponent<C extends Component<Any> = Component<Any>> = {
 };
 
 /** Defines a component markdown can use: its Svelte component, and a schema giving its props from the attributes. */
-export const component = <C extends Component<Any>>(options: MarkdownComponent<C>) => {
-  return options;
+export const component = <C extends Component<Any>>(definition: MarkdownComponentDefinition<C>) => {
+  return definition;
 };
-
-/** A component as `component()` defines it. */
-export type MarkdownComponentDefinition = ReturnType<typeof component>;
 
 /**
  * A theme for highlighted code: one of Shiki's by name, such as `github-light`, or a function that imports one of the
@@ -37,7 +34,7 @@ export type MarkdownHighlightOptions = {
 };
 
 /** A variant of markdown. */
-export type MarkdownOptions = {
+export type MarkdownDefinition = {
   /** The components it can use, by name: what a tag such as `<Goose name="Zeeba" />` renders. */
   components?: Record<string, MarkdownComponentDefinition>;
   /** How it highlights fenced code: in tiny's theme without it; `false` leaves code plain. */
@@ -50,8 +47,8 @@ export type MarkdownOptions = {
 };
 
 /** Defines a variant of markdown: its components, how it highlights fenced code, and its theme, each optional. */
-export const markdown = (options: MarkdownOptions) => {
-  return options;
+export const markdown = (definition: MarkdownDefinition) => {
+  return definition;
 };
 
 /**
@@ -79,6 +76,6 @@ export const markdown = (options: MarkdownOptions) => {
  * highlighted in tiny's theme. In the admin, a variant has only its components: the styles are the admin's, and code is
  * highlighted in tiny's theme.
  */
-export const defineMarkdown = <V extends Record<string, MarkdownOptions>>(cb: () => V) => {
+export const defineMarkdown = <V extends Record<string, MarkdownDefinition>>(cb: () => V) => {
   return cb();
 };
