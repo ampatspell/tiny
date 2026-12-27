@@ -1,8 +1,9 @@
 import { createListeners } from '#lib/utils/listeners.js';
+import { Model } from '#lib/utils/options.svelte.js';
 import type { Any } from '#lib/utils/utils.js';
 import type { Fields } from './fields.svelte.ts';
 
-export class FieldsContext {
+export class FieldsContext extends Model {
   private readonly listeners = createListeners<Fields<Any, Any>>();
 
   isTouched = $state(false);

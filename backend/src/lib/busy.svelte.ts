@@ -1,7 +1,8 @@
 import { createContext } from 'svelte';
+import { Model } from './utils/options.svelte.js';
 
 /** Whether something is running, such as a save: the buttons around it can't be pressed meanwhile. */
-export class Busy {
+export class Busy extends Model {
   private count = $state(0);
   /** Whether anything run `with` it is still running. */
   readonly isBusy = $derived(this.count > 0);

@@ -1,5 +1,5 @@
 import { addObject, lastObject, removeObject } from '#lib/utils/array.js';
-import { getter, options, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { getter, Model, options, type OptionsInput } from '#lib/utils/options.svelte.js';
 import type { ComputePositionConfig } from '@floating-ui/dom';
 import { createContext, tick, type Snippet } from 'svelte';
 import { Floater } from '../floater/model.svelte.ts';
@@ -20,7 +20,7 @@ export type FloaterOpenOptions<Req, Res> = {
   close?: Res | undefined;
 };
 
-export class Floaters {
+export class Floaters extends Model {
   readonly all = $state<Floater[]>([]);
 
   /**

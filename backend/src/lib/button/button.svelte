@@ -6,7 +6,7 @@
   /** How big a button is. */
   export type ButtonSize = 'regular' | 'small';
 
-  class ButtonContext {
+  class ButtonContext extends Model {
     label = $state(false);
     icon = $state(false);
   }
@@ -61,6 +61,7 @@
   import { createContext, type Snippet } from 'svelte';
   import Label from './label.svelte';
   import { useBusy } from '../busy.svelte.ts';
+  import { Model } from '../utils/options.svelte.ts';
 
   let props: ButtonProps = $props();
 

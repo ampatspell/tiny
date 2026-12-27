@@ -1,5 +1,6 @@
 import { noCloneTag } from './utils/clone';
 import { hashCodeTag } from './utils/equals';
+import { Model } from './utils/options.svelte';
 import { defer } from './utils/promise';
 import { basename } from './utils/string';
 import type { Size } from './utils/utils';
@@ -16,8 +17,12 @@ const isImageType = (contentType: string) => {
 };
 
 /** A remote file's variant: the file as uploaded (`original`), or one of its thumbnails. */
-export class RemoteFileVariant {
-  constructor(private readonly data: FileVariant) {}
+export class RemoteFileVariant extends Model {
+  protected readonly meta = { name: 'RemoteFileVariant', serialized: ['identifier'] };
+
+  constructor(private readonly data: FileVariant) {
+    super();
+  }
 
   /** Its name: `original`, or a thumbnail's. */
   readonly identifier = $derived.by(() => this.data.variant);
@@ -36,7 +41,10 @@ export class RemoteFileVariant {
 }
 
 /** A file on the server, as `files.asRemote()` makes it from what is stored. */
-export class RemoteFile {
+export class RemoteFile extends Model {
+  // Not its `name`, which throws without the original
+  protected readonly meta = { name: 'RemoteFile', serialized: ['id'] };
+
   readonly type = 'remote';
   /** Only a local file has one. */
   readonly file = undefined;
@@ -44,7 +52,9 @@ export class RemoteFile {
   constructor(
     /** What is stored. */
     readonly data: StoredFile,
-  ) {}
+  ) {
+    super();
+  }
 
   // Read only when needed: a file attached with some of its variants may not have it
   private readonly original = $derived.by(() => this.data.variants.find(({ variant }) => variant === ORIGINAL)!);
@@ -88,7 +98,9 @@ export class RemoteFile {
 }
 
 /** A file picked in the browser, and not uploaded yet. */
-export class LocalFile {
+export class LocalFile extends Model {
+  protected readonly meta = { name: 'LocalFile', serialized: ['name'] };
+
   readonly type = 'local';
   /** Only a remote file has it. */
   readonly data = undefined;
@@ -96,7 +108,9 @@ export class LocalFile {
   constructor(
     /** The file itself, for `files.upload()`. */
     readonly file: File,
-  ) {}
+  ) {
+    super();
+  }
 
   readonly variant = {
     /** The file itself, whichever variant is asked for: it has no thumbnails yet. */

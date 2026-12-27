@@ -2,13 +2,16 @@ import { browser } from '$app/env';
 import { on } from 'svelte/events';
 import { createSubscriber } from 'svelte/reactivity';
 import * as v from 'valibot';
+import { Model } from './options.svelte.js';
 
 /**
  * A JSON value in localStorage under `key`, validated with `schema`,
  * or `fallback` while there is none, it is unreadable or it does not pass the schema.
  * Reading `current` in an effect or a derived also follows changes from the app's other tabs.
  */
-class LocalStorage<T> {
+class LocalStorage<T> extends Model {
+  protected readonly meta = { name: 'LocalStorage', serialized: ['key'] };
+
   readonly key: string;
   private readonly schema: v.GenericSchema<unknown, T>;
   private readonly fallback: T;
@@ -22,6 +25,7 @@ class LocalStorage<T> {
   private value: T;
 
   constructor(key: string, schema: v.GenericSchema<unknown, T>, fallback: T) {
+    super();
     this.key = key;
     this.schema = schema;
     this.fallback = fallback;

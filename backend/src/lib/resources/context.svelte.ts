@@ -1,8 +1,9 @@
 import { createContext } from 'svelte';
 import type { AnyResourceEditor, AnyResourceList } from './define';
 import { asEnabled } from '#lib/utils/action.svelte.js';
+import { Model } from '#lib/utils/options.svelte.js';
 
-export class Resources {
+export class Resources extends Model {
   private _list = $state.raw<AnyResourceList>();
   private _editor = $state.raw<AnyResourceEditor>();
 

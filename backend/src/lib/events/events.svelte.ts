@@ -4,7 +4,7 @@ import { refreshAll } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { getCurrentUser, type CurrentUser } from '#lib/auth/auth.remote.js';
 import { report } from '#lib/_report.js';
-import { options, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { Model, options, type OptionsInput } from '#lib/utils/options.svelte.js';
 import { getBroadcastChannel } from './broadcast.svelte';
 import { createListeners } from '#lib/utils/listeners.js';
 import { isAnonymousAllowed } from './_options';
@@ -40,7 +40,7 @@ type EventsIdentityOptions = {
  * `tiny-events` lock, the leader, which passes each event on to the others over the broadcast channel. When it closes,
  * another tab takes the lock and connects.
  */
-class Events {
+class Events extends Model {
   /** This tab's id: `did-save`'s `tab`, so the tab that saved doesn't refresh again. */
   readonly tab = createId();
 
@@ -59,6 +59,7 @@ class Events {
   private readonly channel = getBroadcastChannel();
 
   constructor() {
+    super();
     if (!browser) {
       return;
     }

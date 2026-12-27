@@ -2,7 +2,7 @@ import { useResources } from '#lib/resources/context.svelte.js';
 import { createLocalStorage } from '#lib/utils/local-storage.svelte.js';
 import type { ResolvedPathname } from '$app/types';
 import { createContext, untrack } from 'svelte';
-import { OptionsModel, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { Model, OptionsModel, type OptionsInput } from '#lib/utils/options.svelte.js';
 import * as v from 'valibot';
 
 const minPreviewWidth = 240;
@@ -143,7 +143,9 @@ const canTraverse = (navigation: Navigation) => {
 };
 
 /** The preview's iframe, browsed from its header: its path, and going back, forward, reloading and to a typed URL. */
-class PreviewFrame {
+class PreviewFrame extends Model {
+  protected readonly meta = { name: 'PreviewFrame', serialized: ['path'] };
+
   private readonly preview: Preview;
 
   iframe = $state<HTMLIFrameElement>();
@@ -163,6 +165,7 @@ class PreviewFrame {
   private unlisten?: () => void;
 
   constructor(preview: Preview) {
+    super();
     this.preview = preview;
     this.src = untrack(() => this.followed) ?? '/';
 
