@@ -41,6 +41,13 @@
     model.close();
   });
 
+  // Beside the content again: it was open over it, and would be once more as soon as it's compact
+  $effect(() => {
+    if (!isCompact) {
+      model.close();
+    }
+  });
+
   // For what its content has to show there. On a wide screen it's always open, and stays closed if that gets narrow
   const openSidebar = () => {
     if (isCompact) {

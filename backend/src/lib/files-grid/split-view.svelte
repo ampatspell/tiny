@@ -1,8 +1,8 @@
 <script lang="ts" generics="T extends FilesGridEntry, R extends FilesGridDefinitions">
-  import { usePreview } from '../preview/model.svelte.ts';
   import SplitView from '../split-view.svelte';
   import Section from './section.svelte';
   import Sidebar from './sidebar/sidebar.svelte';
+  import { useFilesGridSidebar } from './sidebar/model.svelte.ts';
   import type { AspectRatio } from '../utils/aspect-ratio.ts';
   import type { ArrayFieldItem } from '../fields/fields/array.svelte.ts';
   import type { FilesGridLayout, FilesGridEntry, FilesGridDefinitions } from './layout.svelte.ts';
@@ -23,9 +23,8 @@
     selected?: Snippet<[{ item: ArrayFieldItem<T, R> }]>;
   } = $props();
 
-  // The preview leaves little room for both
-  let preview = usePreview();
-  let isCompact = $derived(preview.isOpen);
+  let model = useFilesGridSidebar();
+  let isCompact = $derived(model.isCompact);
 
   let splitView = $state<SplitView>();
   let section = $state<Section<T, R>>();
@@ -46,7 +45,7 @@
 
 <SplitView bind:this={splitView} variant="reverse" {isCompact}>
   {#snippet sidebar()}
-    <Sidebar {layout} {general} {selected} />
+    <Sidebar {model} {layout} {general} {selected} />
   {/snippet}
   <Section bind:this={section} {layout} {aspectRatio} {item} />
 </SplitView>

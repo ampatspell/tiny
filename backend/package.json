@@ -240,6 +240,14 @@
       "types": "./dist/icons/tabler--photo.svelte.d.ts",
       "svelte": "./dist/icons/tabler--photo.svelte"
     },
+    "./icons/tabler--pin.svelte": {
+      "types": "./dist/icons/tabler--pin.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--pin.svelte"
+    },
+    "./icons/tabler--pinned.svelte": {
+      "types": "./dist/icons/tabler--pinned.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--pinned.svelte"
+    },
     "./icons/tabler--plus-filled.svelte": {
       "types": "./dist/icons/tabler--plus-filled.svelte.d.ts",
       "svelte": "./dist/icons/tabler--plus-filled.svelte"

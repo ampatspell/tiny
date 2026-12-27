@@ -8,15 +8,19 @@
   import TablerSquareRoundedMinus from '../../icons/tabler--square-rounded-minus.svelte';
   import type { ArrayFieldItem } from '../../fields/fields/array.svelte.ts';
   import type { FilesGridLayout, FilesGridEntry, FilesGridDefinitions } from '../layout.svelte.ts';
+  import type { FilesGridSidebar } from './model.svelte.ts';
   import type { Snippet } from 'svelte';
   import Delete from './delete.svelte';
+  import Pin from './pin.svelte';
 
   // One file is selected: its fields
   let {
+    model,
     layout,
     item,
     selected,
   }: {
+    model: FilesGridSidebar;
     layout: FilesGridLayout<T, R>;
     item: ArrayFieldItem<T, R>;
     selected?: Snippet<[{ item: ArrayFieldItem<T, R> }]>;
@@ -26,6 +30,7 @@
 </script>
 
 <Header>
+  <Pin {model} />
   <Title label="Image" />
   {#snippet accessories()}
     <Button label="Deselect" icon={TablerSquareRoundedMinus} onClick={onDeselect} />

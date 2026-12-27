@@ -8,10 +8,13 @@
   import TablerSquareRoundedCheck from '../../icons/tabler--square-rounded-check.svelte';
   import TablerSquareRoundedPlus from '../../icons/tabler--square-rounded-plus.svelte';
   import type { FilesGridLayout, FilesGridEntry, FilesGridDefinitions } from '../layout.svelte.ts';
+  import type { FilesGridSidebar } from './model.svelte.ts';
+  import Pin from './pin.svelte';
   import type { Snippet } from 'svelte';
 
   // No file is selected: the form's own fields, why the files as a whole couldn't be saved, and adding or selecting them
-  let { layout, general }: { layout: FilesGridLayout<T, R>; general?: Snippet } = $props();
+  let { model, layout, general }: { model: FilesGridSidebar; layout: FilesGridLayout<T, R>; general?: Snippet } =
+    $props();
 
   let field = $derived(layout.field);
   let hasItems = $derived(layout.items.length > 0);
@@ -20,6 +23,7 @@
 </script>
 
 <Header>
+  <Pin {model} />
   <Title label="Details" />
   {#snippet accessories()}
     {#if hasItems}
