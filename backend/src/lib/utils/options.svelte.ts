@@ -50,14 +50,14 @@ const optionsTag = Symbol.for('tiny:options');
 const serializedTag = Symbol.for('tiny:options-serialized');
 
 /** @internal */
-export const isOptions = (obj: unknown) => {
-  return typeof obj === 'object' && obj !== null && optionsTag in obj;
+export const isSerializable = (obj: unknown): obj is { [serializedTag]: Record<string, unknown> } => {
+  return typeof obj === 'object' && obj !== null && serializedTag in obj;
 };
 
 /** @internal */
 export const serialize = (obj: unknown) => {
-  if (isOptions(obj)) {
-    return (obj as unknown as { [serializedTag]: Record<string, unknown> })[serializedTag];
+  if (isSerializable(obj)) {
+    return obj[serializedTag];
   }
 };
 
@@ -66,7 +66,7 @@ export const options = <T extends object>(
   args: OptionsInput<T>,
   meta?: { name: string; serialized?: (keyof T)[] },
 ): T => {
-  if (isOptions(args)) {
+  if (optionsTag in args) {
     return args as T;
   }
 
