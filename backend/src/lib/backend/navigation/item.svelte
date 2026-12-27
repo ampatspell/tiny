@@ -50,6 +50,7 @@
 <style lang="scss">
   .item {
     --tiny-focus-border-color: rgb(255 255 255 / 0.5);
+    position: relative;
     display: flex;
     flex-direction: row;
     padding: 10px;
@@ -62,6 +63,18 @@
     }
     &.current {
       background: #111;
+    }
+    /* Its own ring, apart from the item's edges: an outline is only as round as the item, whose background is square */
+    &:focus-visible {
+      outline: none;
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 4px;
+        border: 1px solid var(--tiny-focus-border-color);
+        border-radius: 3px;
+        pointer-events: none;
+      }
     }
   }
 </style>
