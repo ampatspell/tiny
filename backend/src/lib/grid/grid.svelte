@@ -12,7 +12,7 @@
   import { files, type LocalFile } from '../files.svelte.ts';
   import { isAcceptingImages } from '../utils/utils.ts';
   import { useBusy } from '../busy.svelte.ts';
-  import { useGridSortable } from './sortable.svelte.ts';
+  import { GridSortable } from './sortable.svelte.ts';
   import { GridSelection, selectModeFor } from './selection.svelte.ts';
 
   let {
@@ -66,7 +66,7 @@
     }
   };
 
-  let sortable = useGridSortable<T>({
+  let sortable = new GridSortable<T>({
     models: getter(() => models),
     selection: getter(() => selection),
     isEnabled: getter(() => !busy.isBusy),
