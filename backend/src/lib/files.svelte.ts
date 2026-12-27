@@ -18,7 +18,7 @@ const isImageType = (contentType: string) => {
 
 /** A remote file's variant: the file as uploaded (`original`), or one of its thumbnails. */
 export class RemoteFileVariant extends Model {
-  protected readonly meta = { name: 'RemoteFileVariant', serialized: ['identifier'] };
+  protected readonly meta = this.defineMeta({ serialized: ['identifier'] });
 
   constructor(private readonly data: FileVariant) {
     super();
@@ -43,7 +43,7 @@ export class RemoteFileVariant extends Model {
 /** A file on the server, as `files.asRemote()` makes it from what is stored. */
 export class RemoteFile extends Model {
   // Not its `name`, which throws without the original
-  protected readonly meta = { name: 'RemoteFile', serialized: ['id'] };
+  protected readonly meta = this.defineMeta({ serialized: ['id'] });
 
   readonly type = 'remote';
   /** Only a local file has one. */
@@ -99,7 +99,7 @@ export class RemoteFile extends Model {
 
 /** A file picked in the browser, and not uploaded yet. */
 export class LocalFile extends Model {
-  protected readonly meta = { name: 'LocalFile', serialized: ['name'] };
+  protected readonly meta = this.defineMeta({ serialized: ['name'] });
 
   readonly type = 'local';
   /** Only a remote file has it. */

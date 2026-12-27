@@ -19,6 +19,8 @@ export type CreateFieldOptions = OptionsInput<{ data: Data }>;
 export abstract class FieldDefinition<
   O extends FieldDefinitionOptions = FieldDefinitionOptions,
 > extends OptionsModel<O> {
+  protected readonly meta = this.defineMeta({ serialized: ['key'] });
+
   readonly context = $derived.by(() => this.opts.context);
   readonly key = $derived.by(() => this.opts.key);
   readonly label = $derived.by(() => this.opts.label ?? sentenceCase(this.key));

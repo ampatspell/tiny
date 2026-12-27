@@ -10,7 +10,7 @@ import { Model } from './options.svelte.js';
  * Reading `current` in an effect or a derived also follows changes from the app's other tabs.
  */
 class LocalStorage<T> extends Model {
-  protected readonly meta = { name: 'LocalStorage', serialized: ['key'] };
+  protected readonly meta = this.defineMeta({ serialized: ['key'] });
 
   readonly key: string;
   private readonly schema: v.GenericSchema<unknown, T>;

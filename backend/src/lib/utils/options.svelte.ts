@@ -64,8 +64,8 @@ export const serialize = (obj: unknown) => {
 
 /** What an object says it is, as a string: `<Item:12 {name=messages}>`. */
 export type ModelMeta<K extends PropertyKey = string> = {
-  /** What it's called. */
-  name: string;
+  /** What it's called. @default its class's name in dev, and `Model` in a build, which shortens it */
+  name?: string;
   /** Which of its fields it shows. @default none */
   serialized?: K[];
 };
@@ -122,18 +122,20 @@ export const options = <T extends object>(args: OptionsInput<T>, meta?: ModelMet
  * A class that says what it is as a string, such as in a log, as its `meta` has it:
  *
  *   class Counter extends Model {
- *     protected readonly meta: ModelMeta = { name: 'Counter', serialized: ['count'] };
+ *     protected readonly meta = this.defineMeta({ serialized: ['count'] });
  *     count = $state(0);
  *   }
  *
  *   console.log(`${new Counter()}`); // <Counter:1 {count=0}>
  */
 export class Model {
-  /**
-   * Its name, and which of its fields it shows. Without it, it shows none, and is called what its class is in dev, and
-   * `Model` in a build, which shortens a class's name.
-   */
+  /** Its name, and which of its fields it shows, as `defineMeta` gives it. */
   declare protected readonly meta?: ModelMeta;
+
+  /** A `meta` whose `serialized` is checked to be the model's public fields. */
+  protected defineMeta(meta: ModelMeta<keyof this>) {
+    return meta as ModelMeta;
+  }
 
   /** @internal */
   get [serializedTag]() {

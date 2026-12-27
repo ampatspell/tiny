@@ -172,10 +172,10 @@ logs. `OptionsModel` is a `Model` made with options.
 
 - It has a `meta` of its own, as `options()` takes one, `{ name: 'Item', serialized: ['name'] }`: not a `name` and a
   `serialized`, which models have for themselves, as a file's `name` and a field's `serialized`.
-- The name is written in it, as a build shortens `constructor.name`. Without a `meta` it's that in dev, and `Model` in a
-  build.
-- Its `serialized` is a list of strings, not of `keyof this`: with that, a subclass can't be used as its base class, such
-  as a `StringField` as a `Field`. `options()` checks its own.
+- Without a `name` in it, a model is called what its class is in dev, and `Model` in a build, which shortens
+  `constructor.name`. None of tiny's has one, until a build's log needs it.
+- `this.defineMeta({ … })` checks `serialized` against the model's public fields. In the type of `meta`, `keyof this` would
+  stop a subclass from being used as its base class, such as a `StringField` as a `Field`; a method's argument doesn't.
 - `meta` is only declared in `Model`: a field there would hide a subclass's `$derived` one.
 - A model has no `optionsTag`: `options()` returns what has it as it is, and a model isn't options.
 

@@ -144,7 +144,7 @@ const canTraverse = (navigation: Navigation) => {
 
 /** The preview's iframe, browsed from its header: its path, and going back, forward, reloading and to a typed URL. */
 class PreviewFrame extends Model {
-  protected readonly meta = { name: 'PreviewFrame', serialized: ['path'] };
+  protected readonly meta = this.defineMeta({ serialized: ['path'] });
 
   private readonly preview: Preview;
 

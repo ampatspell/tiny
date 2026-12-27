@@ -18,7 +18,7 @@ type DateModelOptions = {
 };
 
 export class DateModel extends OptionsModel<DateModelOptions> {
-  protected readonly meta = { name: 'DateModel', serialized: ['formattedDate'] };
+  protected readonly meta = this.defineMeta({ serialized: ['formattedDate'] });
 
   readonly date = $derived.by(() => this.opts.date);
   readonly formattedDate = $derived.by(() => this.date.toJSON());
