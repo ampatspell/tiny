@@ -15,19 +15,19 @@ export type ResourceData = Data & { id: string };
 export type ResourceItem = { id: string };
 
 /** Loads a list resource's items: a remote `query` with no argument. */
-export type ResourceListLoader<I extends ResourceItem = ResourceItem> = RemoteQueryFunction<void, I[]>;
+export type ResourceListLoader<I> = RemoteQueryFunction<void, I[]>;
 
 /** Loads one of a list resource's items by its `id`, for its editor: a remote `query` taking a string. */
-export type ResourceItemLoader<D extends ResourceData = ResourceData> = RemoteQueryFunction<string, D>;
+export type ResourceItemLoader<D> = RemoteQueryFunction<string, D>;
 
 /** Loads a single resource's data, for its editor: a remote `query` with no argument. */
-export type ResourceSingleLoader<D extends ResourceData = ResourceData> = RemoteQueryFunction<void, D>;
+export type ResourceSingleLoader<D> = RemoteQueryFunction<void, D>;
 
 /** A list resource's `ResourceList` `defaults`: a new item's data, without the `id` it's given. */
-export type ResourceDefaults<D extends ResourceData = ResourceData> = Omit<D, 'id'>;
+export type ResourceDefaults<D extends ResourceData> = Omit<D, 'id'>;
 
 /** What a resource's editor is created with. */
-export type ResourceEditorOptions<D extends ResourceData = ResourceData> = {
+export type ResourceEditorOptions<D> = {
   /** The resource whose data it edits. */
   resource: Resource;
   /** The data it edits, from the resource's loader, or a new item's `defaults` with its new `id`. */
@@ -42,13 +42,10 @@ export type ResourceEditorOptions<D extends ResourceData = ResourceData> = {
 export type AnyResourceEditor<D extends ResourceData = ResourceData> = ResourceEditor<D, Any>;
 
 /** A resource's editor class: a `ResourceEditor` subclass for its data. */
-export type ResourceOptionsEditor<
-  D extends ResourceData = ResourceData,
-  E extends AnyResourceEditor<D> = AnyResourceEditor<D>,
-> = new (opts: OptionsInput<ResourceEditorOptions<D>>) => E;
+export type ResourceOptionsEditor<D, E> = new (opts: OptionsInput<ResourceEditorOptions<D>>) => E;
 
 /** What a list resource's `ResourceList` is created with. */
-export type ResourceListModelOptions<I extends ResourceItem = ResourceItem> = {
+export type ResourceListModelOptions<I> = {
   /** The resource whose items it holds. */
   resource: ListResource;
   /** Its items, from the resource's `list.load`. */
@@ -59,13 +56,10 @@ export type ResourceListModelOptions<I extends ResourceItem = ResourceItem> = {
 export type AnyResourceList = ResourceList<Any, Any>;
 
 /** A list resource's list class: a `ResourceList` subclass for its items. */
-export type ResourceOptionsList<
-  I extends ResourceItem = ResourceItem,
-  L extends AnyResourceList = ResourceList<I>,
-> = new (opts: OptionsInput<ResourceListModelOptions<I>>) => L;
+export type ResourceOptionsList<I, L> = new (opts: OptionsInput<ResourceListModelOptions<I>>) => L;
 
 /** How a list resource's items are loaded and shown in the sidebar. */
-export type ResourceListOptions<I extends ResourceItem = ResourceItem, L extends AnyResourceList = ResourceList<I>> = {
+export type ResourceListOptions<I, L> = {
   /** Its items, for the sidebar. */
   load: ResourceListLoader<I>;
   /** Shows its items in the sidebar: a `ResourceList` subclass, such as `GalleriesList`. */
@@ -73,11 +67,7 @@ export type ResourceListOptions<I extends ResourceItem = ResourceItem, L extends
 };
 
 /** How a resource's data is loaded and edited on its screen. */
-export type ResourceEditOptions<
-  Loader,
-  D extends ResourceData = ResourceData,
-  E extends AnyResourceEditor<D> = AnyResourceEditor<D>,
-> = {
+export type ResourceEditOptions<Loader, D, E> = {
   /** Its data, for its editor. */
   load: Loader;
   /** Edits the data on its screen: a `ResourceEditor` subclass, such as `MessageEditor`. */
@@ -155,7 +145,7 @@ export const list = <
   I extends ResourceItem,
   D extends ResourceData,
   E extends AnyResourceEditor<D>,
-  L extends ResourceList<Any, D> = ResourceList<I, D>,
+  L extends ResourceList<Any, D>,
 >(
   opts: ListResourceOptions<I, D, E, L>,
 ): ResourceDefinition => {

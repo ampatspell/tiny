@@ -18,12 +18,6 @@ These could be, for less:
 Not these: the server's services and what's under them (`createAttempts`, `createLog`, `createRequestLog`, …), objects
 of functions over private values, as `CLAUDE.md` has services; and `markdown/parse.ts`, which has no state.
 
-## Resources
-
-`resources/define.ts`:
-
-- The constraints and defaults of `I`, `D`, `E` and `L` are repeated across the options' types.
-
 ## Fine as they are
 
 - The `as unknown as` casts in `list` and `single`, in `resources/define.ts`: on purpose, as the comment above them says.
