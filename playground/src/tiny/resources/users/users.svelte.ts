@@ -50,7 +50,7 @@ export class UsersList extends ResourceList<User, User> {
 
 export class UserEdit extends ResourceEditor<User, UserValues> {
   protected readonly transform = transform;
-  readonly component = Page;
+  readonly page = Page;
   readonly title = $derived(this.data.email);
   readonly accessories = [SendWelcome];
 

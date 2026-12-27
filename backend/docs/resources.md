@@ -50,25 +50,25 @@ adds it at once instead, without `defaults`, then opens its screen, or says in a
 failed](fields.md#why-a-save-failed); the button follows the action's `isDisabled` and `isHidden`. Without `defaults` or
 `add`, items can't be added.
 
-The floater shows the editor's `component`, or its `addComponent`, if it has one: a form of only what's needed to add
-the item, the rest being edited on its screen. It's given `{ editor }`, as the `component` is, and has only the
-`Fields`, without a `Form` and its `Content`:
+The floater shows the editor's `page`, or its own `add`, if it has one: a component with only what's needed to add the
+item, the rest being edited on its screen. It's given `{ editor }`, as the `page` is, and has only the `Fields`, without
+a `Form` and its `Content`:
 
 ```ts
 import Page from './page.svelte';
 import Add from './add.svelte';
 
 export class GalleryEdit extends ResourceEditor<Gallery> {
-  readonly component = Page;
-  readonly addComponent = Add;
+  readonly page = Page;
+  readonly add = Add;
 }
 ```
 
 A field that it leaves out keeps its value from `defaults`, and is still checked: if that one isn't valid, "Add" does
 nothing, with no field there to say why.
 
-A new item's id is made in the browser. `create` is given it, for the remote function to store the item with, and an
-`add` makes its own with `createId()` from `@ampatspell/tiny/utils/id`. The function takes it as `IdSchema`, and first
+A new item's id is made in the browser. `create` is given it, for the remote function to store the item with, and a
+list's `add` makes its own with `createId()` from `@ampatspell/tiny/utils/id`. The function takes it as `IdSchema`, and first
 checks that it's new:
 
 ```ts
@@ -113,7 +113,7 @@ private readonly account = useCurrentUser();
 readonly isAdmin = $derived(this.account.current?.role === 'admin');
 ```
 
-An editor's `accessories`, an array of components each given `{ editor }` as its `component` is, adds buttons to its
+An editor's `accessories`, an array of components each given `{ editor }` as its `page` is, adds buttons to its
 screen's header, in order, before Save. Make one with what tiny's own are made with: the header's `Button`, an icon with
 its label in a tooltip; `useConfirm()`, which asks first; and `useBusy()`, which keeps the page's other buttons from
 being pressed while it runs:

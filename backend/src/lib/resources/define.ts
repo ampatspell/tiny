@@ -147,7 +147,7 @@ const labelFor = (name: string, label: string | undefined) => {
 };
 
 // Typed by their own loaders, editor and list; only ever used with those loaders' data and those classes' components.
-// The editor and list are type parameters so that their `component`, typed by `this`, is checked against the
+// The editor and list are type parameters so that their components, typed by `this`, are checked against the
 // subclass: against `AnyResourceEditor<D>` itself it would have to take any editor, not just its own.
 
 /** A list resource: its items in the sidebar and a screen for each. */

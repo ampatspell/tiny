@@ -31,8 +31,8 @@
     return untrack(() => createEditor(current, busy));
   });
 
-  let Editor = $derived(editor.component);
-  let Add = $derived(editor.addComponent);
+  let Editor = $derived(editor.page);
+  let Add = $derived(editor.add);
   let title = $derived(editor.title || 'Add new');
   let create = $derived(editor.withBusy.create);
 

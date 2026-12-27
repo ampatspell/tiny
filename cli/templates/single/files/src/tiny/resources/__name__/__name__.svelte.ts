@@ -4,7 +4,7 @@ import Page from './page.svelte';
 import { save__Name__, type __Name__ } from './__name__.remote';
 
 export class __Name__Edit extends ResourceEditor<__Name__> {
-  readonly component = Page;
+  readonly page = Page;
   readonly title = $derived(this.resource.label);
 
   readonly fields = this.define(() => ({}));

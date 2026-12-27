@@ -124,7 +124,7 @@ export class PostsList extends ResourceList<PostSummary, Post> {
 }
 
 export class PostEdit extends ResourceEditor<Post> {
-  readonly component = PostPage;
+  readonly page = PostPage;
   readonly title = $derived(this.data.title || this.resource.label);
 
   readonly fields = this.define(({ string, date }) => ({

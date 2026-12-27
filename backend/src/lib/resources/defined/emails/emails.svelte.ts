@@ -16,7 +16,7 @@ export class EmailsList extends ResourceList<EmailSummary, EmailSample> {
  * button that sends it to the signed-in admin.
  */
 export class EmailEdit extends ResourceEditor<EmailSample> {
-  readonly component = Page;
+  readonly page = Page;
   readonly accessories = [Send];
   readonly title = $derived(this.data.subject || this.data.id);
 

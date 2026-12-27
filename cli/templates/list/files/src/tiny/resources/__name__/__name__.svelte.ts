@@ -11,7 +11,7 @@ export class __Name__List extends ResourceList<__Item__Summary, __Item__> {
 }
 
 export class __Item__Edit extends ResourceEditor<__Item__> {
-  readonly component = __Item__Page;
+  readonly page = __Item__Page;
   readonly title = $derived(this.isNew ? this.resource.label : this.data.id);
 
   readonly fields = this.define(() => ({}));

@@ -18,7 +18,7 @@ import { refreshAll } from '$app/navigation';
 export type { ArrayField, ArrayFieldItem } from '#lib/fields/fields/array.svelte.js';
 export type { Fields };
 
-/** The props of a resource's edit component. */
+/** The props of an editor's `page`, `add` and `accessories`. */
 export type ResourceEditorProps<E> = {
   /** The editor that is being rendered. */
   editor: E;
@@ -26,11 +26,11 @@ export type ResourceEditorProps<E> = {
 
 /**
  * A resource's editor, given to `defineResources` as its `edit.model`. It edits `data`, as the resource's loader
- * returns it, or a new item's `defaults`. Subclasses name the component that edits it, their `component`, which gets
+ * returns it, or a new item's `defaults`. Subclasses name the component that edits it, their `page`, which gets
  * the editor back as its `editor` prop, define its fields, and create, save and delete it:
  *
  *   export class MessagesEdit extends ResourceEditor<Message> {
- *     readonly component = Edit;
+ *     readonly page = Page;
  *
  *     readonly fields = this.define(({ string }) => ({
  *       message: string('message'),
@@ -99,23 +99,24 @@ export abstract class ResourceEditor<D extends ResourceData = ResourceData, V ex
     });
   }
 
-  // No exports and no bindable props: what Svelte types an edit component as
+  /** Edits the item on its screen, and a new one in "Add new", unless there's an `add`. */
+  // No exports and no bindable props: what Svelte types a page as
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-  abstract readonly component: Component<ResourceEditorProps<this>, {}, ''>;
+  abstract readonly page: Component<ResourceEditorProps<this>, {}, ''>;
 
   /**
-   * The fields of a new item in "Add new", in place of `component`, given the editor as it is: such as only those that
+   * The fields of a new item in "Add new", in place of `page`, given the editor as it is: such as only those that
    * are needed to add it. "Add new" is the form they're in, so it's only the `Fields`, one below another. Those it
    * leaves out keep the list's `defaults`, which have to be valid, as "Add" checks them too:
    *
-   *   readonly component = Page;
-   *   readonly addComponent = Add;
+   *   readonly page = Page;
+   *   readonly add = Add;
    */
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-  declare readonly addComponent?: Component<ResourceEditorProps<this>, {}, ''>;
+  declare readonly add?: Component<ResourceEditorProps<this>, {}, ''>;
 
   /**
-   * More buttons for its screen's header, in order before Save, each given the editor as `component` is, and made with
+   * More buttons for its screen's header, in order before Save, each given the editor as `page` is, and made with
    * `header/button.svelte`. Left out, it has only the resource's own:
    *
    *   readonly accessories = [Preview, SendTest];

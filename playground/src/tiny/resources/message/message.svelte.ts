@@ -26,7 +26,7 @@ const upload = async (file: globalThis.File | undefined) => {
 
 export class MessageEdit extends ResourceEditor<Message, MessageValues> {
   protected readonly transform = transform;
-  readonly component = Page;
+  readonly page = Page;
   readonly title = $derived(this.resource.label);
 
   readonly fields = this.define(({ string, color, file }) => ({

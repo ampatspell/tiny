@@ -44,7 +44,7 @@
 
   resources.editor(() => editor);
 
-  let Editor = $derived(editor.component);
+  let Editor = $derived(editor.page);
   let extras = $derived(editor.accessories ?? []);
   let isBusy = $derived(editor.isSaving);
   let title = $derived(editor.title);

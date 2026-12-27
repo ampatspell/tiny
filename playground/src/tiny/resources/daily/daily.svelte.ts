@@ -93,7 +93,7 @@ const upload = async (file: globalThis.File | undefined) => {
 
 export class DailyItemEdit extends ResourceEditor<DailyItem, DailyItemValues> {
   protected readonly transform = transform;
-  readonly component = Page;
+  readonly page = Page;
   readonly title = $derived(`#${this.data.number}`);
 
   readonly fields = this.define(({ string, number, date, file }) => ({

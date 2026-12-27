@@ -44,8 +44,8 @@ export class GalleriesList extends ResourceList<GallerySummary, Gallery> {
 
 export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
   protected readonly transform = transform;
-  readonly component = Page;
-  readonly addComponent = Add;
+  readonly page = Page;
+  readonly add = Add;
   readonly title = $derived(this.data.name);
 
   readonly fields = this.define(({ string, dropdown, array }) => {

@@ -94,7 +94,7 @@ const upload = async (file: globalThis.File | undefined) => {
 
 export class __Item__Edit extends ResourceEditor<__Item__, __Item__Values> {
   protected readonly transform = transform;
-  readonly component = __Item__Page;
+  readonly page = __Item__Page;
   readonly title = $derived(`#${this.data.number}`);
 
   readonly fields = this.define(({ string, number, date, file }) => ({
