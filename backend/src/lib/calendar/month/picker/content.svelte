@@ -50,11 +50,11 @@
         --width: var(--size);
         --height: var(--size);
         &:hover {
-          --background: var(--tiny-selected-background-color-1);
+          --background: var(--tiny-selected-background-color);
           --color: var(--tiny-color);
         }
         &.today {
-          --background: var(--tiny-selected-background-color-2);
+          --background: var(--tiny-today-background-color);
           --color: var(--tiny-color);
         }
         &.selected {

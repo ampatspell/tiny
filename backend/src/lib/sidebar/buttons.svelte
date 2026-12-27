@@ -40,7 +40,7 @@
     &.separate {
       margin-left: 5px;
       padding-left: 10px;
-      border-left: 1px solid var(--tiny-border-color-1);
+      border-left: 1px solid var(--tiny-border-color);
     }
   }
 </style>

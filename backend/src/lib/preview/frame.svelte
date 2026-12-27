@@ -69,7 +69,7 @@
     flex-direction: column;
     border-radius: 12px;
     overflow: hidden;
-    border: 1px solid var(--tiny-border-color-2);
+    border: 1px solid var(--tiny-faded-border-color);
     > .header {
       height: 29px;
       display: flex;

@@ -24,7 +24,7 @@
     padding: 25px 20px;
     font-size: var(--tiny-font-size-small);
     > .title {
-      color: var(--tiny-faded-color-1);
+      color: var(--tiny-faded-color);
     }
     > .item {
       text-decoration: none;

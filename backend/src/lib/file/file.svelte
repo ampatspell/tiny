@@ -148,7 +148,7 @@
   .file {
     user-select: none;
     width: 100%;
-    border: 1px solid var(--tiny-border-color-1);
+    border: 1px solid var(--tiny-border-color);
     border-radius: 3px;
     overflow: hidden;
     height: var(--height);

@@ -145,7 +145,7 @@
 <style lang="scss">
   .input {
     &.variant-regular {
-      --border: var(--tiny-border-color-1);
+      --border: var(--tiny-border-color);
     }
     &.variant-borderless {
       --border: transparent;
@@ -156,7 +156,7 @@
     border-radius: 3px;
     font-size: var(--tiny-font-size-medium);
     &::placeholder {
-      color: var(--tiny-faded-color-1);
+      color: var(--tiny-faded-color);
     }
     &.textarea {
       resize: vertical;

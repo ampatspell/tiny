@@ -170,7 +170,7 @@
     }
     &.variant-light {
       --background: var(--tiny-background-color);
-      --outline: var(--tiny-border-color-1);
+      --outline: var(--tiny-border-color);
       &:focus-visible {
         --outline: var(--tiny-focus-border-color);
       }

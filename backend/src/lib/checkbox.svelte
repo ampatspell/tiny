@@ -63,7 +63,7 @@
       display: block;
       width: 100%;
       height: 100%;
-      border: 1px solid var(--tiny-border-color-1);
+      border: 1px solid var(--tiny-border-color);
       border-radius: 3px;
       background: var(--tiny-background-color);
       transition:
@@ -102,7 +102,7 @@
       }
       /* Filled, not faded: its border alone is too light to still show */
       > .input:not(:checked, :indeterminate) {
-        background: var(--tiny-selected-background-color-1);
+        background: var(--tiny-selected-background-color);
       }
     }
   }

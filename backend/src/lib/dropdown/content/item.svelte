@@ -47,7 +47,7 @@
       --padding: 10px;
     }
     &.variant-bordered {
-      --border: 1px solid var(--tiny-border-color-1);
+      --border: 1px solid var(--tiny-border-color);
       --padding: 6px;
     }
     &.state-critical {
@@ -82,7 +82,7 @@
     &.selected,
     &:hover {
       color: var(--hover-color);
-      background: var(--tiny-selected-background-color-1);
+      background: var(--tiny-selected-background-color);
     }
   }
 </style>

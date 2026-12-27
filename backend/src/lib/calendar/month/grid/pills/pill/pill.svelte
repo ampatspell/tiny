@@ -29,7 +29,7 @@
 
 <style lang="scss">
   .pill {
-    --base: var(--tiny-accent-color-1);
+    --base: var(--tiny-faded-accent-color);
     --background: hwb(from var(--base) calc(h + var(--deg)) w b);
     font-size: var(--tiny-font-size-small);
     background: var(--background);

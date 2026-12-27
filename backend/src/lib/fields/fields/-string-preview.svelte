@@ -18,7 +18,7 @@
 
 <style lang="scss">
   .preview {
-    border: 1px solid var(--tiny-border-color-1);
+    border: 1px solid var(--tiny-border-color);
     border-radius: 3px;
     padding: 3px 6px;
     --height: calc(var(--lines) * 1lh + 12px);

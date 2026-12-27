@@ -46,7 +46,7 @@
       height: calc(100dvh - var(--site-header-height));
       flex-shrink: 0;
       overflow-y: auto;
-      border-right: 1px solid var(--tiny-border-color-1);
+      border-right: 1px solid var(--tiny-border-color);
     }
     > .content {
       flex: 1;
@@ -64,7 +64,7 @@
         appearance: none;
         padding: 12px 20px;
         border: none;
-        border-bottom: 1px solid var(--tiny-border-color-1);
+        border-bottom: 1px solid var(--tiny-border-color);
         background: none;
         color: inherit;
         text-align: left;
@@ -76,7 +76,7 @@
         width: auto;
         height: auto;
         border-right: none;
-        border-bottom: 1px solid var(--tiny-border-color-1);
+        border-bottom: 1px solid var(--tiny-border-color);
         &.open {
           display: block;
         }

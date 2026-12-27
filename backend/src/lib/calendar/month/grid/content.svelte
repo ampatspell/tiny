@@ -108,9 +108,9 @@
           --padding: 5px;
           --background: var(--tiny-background-color);
           --color: var(--tiny-color);
-          --border: var(--tiny-border-color-2);
+          --border: var(--tiny-faded-border-color);
           &.today {
-            --background: var(--tiny-selected-background-color-2);
+            --background: var(--tiny-today-background-color);
             --color: var(--tiny-color);
           }
           &.selected {
@@ -126,7 +126,7 @@
             border-bottom: none;
           }
           &:hover {
-            background: rgb(from var(--tiny-selected-background-color-1) r g b / 1.5%);
+            background: rgb(from var(--tiny-selected-background-color) r g b / 1.5%);
           }
           > .header {
             width: 100%;

@@ -36,7 +36,7 @@
         padding: 0 20px 10px 20px;
         font-size: 1.25em;
         margin: 0 -20px;
-        border-bottom: 1px solid var(--tiny-border-color-1);
+        border-bottom: 1px solid var(--tiny-border-color);
       }
       > .link {
         flex-direction: column;
@@ -44,10 +44,10 @@
         margin: 0 -20px;
         padding: 10px 20px;
         text-decoration: none;
-        border-bottom: 1px solid var(--tiny-border-color-2);
+        border-bottom: 1px solid var(--tiny-faded-border-color);
         transition: 0.15s ease-in-out background-color;
         &:hover {
-          background: var(--tiny-selected-background-color-1);
+          background: var(--tiny-selected-background-color);
         }
         > .title {
           font-weight: 700;

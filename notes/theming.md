@@ -42,7 +42,9 @@ Built. The tokens are in `backend/src/lib/_tokens.scss`, which `tiny.scss` sets 
   `--tiny-background-color` and `--tiny-on-accent-color`.
 - The text on what's filled with `--tiny-color` (a regular button, a checkbox's mark, a calendar's selected day) is
   `--tiny-background-color`, not `--tiny-on-accent-color`: in a dark theme that fill is light.
-- `screen.svelte`'s and `preview/frame.svelte`'s `#eee` borders are `--tiny-border-color-2`, `#f0f0f0` on white. All
+- No token is numbered: `--tiny-border-color-1` and `-2`, for one, are `--tiny-border-color` and
+  `--tiny-faded-border-color`.
+- `screen.svelte`'s and `preview/frame.svelte`'s `#eee` borders are `--tiny-faded-border-color`, `#f0f0f0` on white. All
   else has the color it had.
 - Left as they are: the emails page's `#fff`, as an email's own background is white whatever the admin's, and
   `markdown/_error.svelte`'s fallback for `--tiny-critical-color`.
@@ -51,25 +53,26 @@ Built. The tokens are in `backend/src/lib/_tokens.scss`, which `tiny.scss` sets 
 
 ### The tokens
 
-Seven are given, each a `light-dark(…)` pair: `--tiny-background-color`, `--tiny-color`, `--tiny-accent-color-2`,
+Seven are given, each a `light-dark(…)` pair: `--tiny-background-color`, `--tiny-color`, `--tiny-accent-color`,
 `--tiny-on-accent-color`, `--tiny-critical-color`, `--tiny-navigation-background-color` and `--tiny-navigation-color`.
 The rest derive from them in `_tokens.scss`, so a theme sets only those seven:
 
-| Token                                | Derived                                                    |
-| ------------------------------------ | ---------------------------------------------------------- |
-| `--tiny-faded-color-1`               | 60% of `--tiny-color`, over nothing                        |
-| `--tiny-focus-border-color`          | 60%                                                        |
-| `--tiny-border-color-1` and `-2`     | 12% and 7%                                                 |
-| `--tiny-selected-background-color-1` | 5%                                                         |
-| `--tiny-selected-background-color-2` | 10%                                                        |
-| `--tiny-accent-color-1`              | 30% of `--tiny-accent-color-2`, over the background        |
-| `--tiny-navigation-…`                | the hover's, active and focus, from the navigation's two   |
-| `--tiny-tooltip-background-color`    | `--tiny-color`                                             |
-| `--tiny-tooltip-color`               | `--tiny-background-color`                                  |
-| `--tiny-overlay-color`               | 70% of `--tiny-background-color`                           |
-| `--tiny-backdrop-color`              | black in both                                              |
-| `--tiny-shadow`                      | black in both, stronger in the dark                        |
-| `--markdown-…`, in the admin only    | from `--tiny-color`, in `tiny.scss`, not in `_styles.scss` |
+| Token                              | Derived                                                    |
+| ---------------------------------- | ---------------------------------------------------------- |
+| `--tiny-faded-color`               | 60% of `--tiny-color`, over nothing                        |
+| `--tiny-focus-border-color`        | 60%                                                        |
+| `--tiny-border-color`              | 12%                                                        |
+| `--tiny-faded-border-color`        | 7%                                                         |
+| `--tiny-selected-background-color` | 5%                                                         |
+| `--tiny-today-background-color`    | 10%                                                        |
+| `--tiny-faded-accent-color`        | 30% of `--tiny-accent-color`, over the background          |
+| `--tiny-navigation-…`              | the hover's, active and focus, from the navigation's two   |
+| `--tiny-tooltip-background-color`  | `--tiny-color`                                             |
+| `--tiny-tooltip-color`             | `--tiny-background-color`                                  |
+| `--tiny-overlay-color`             | 70% of `--tiny-background-color`                           |
+| `--tiny-backdrop-color`            | black in both                                              |
+| `--tiny-shadow`                    | black in both, stronger in the dark                        |
+| `--markdown-…`, in the admin only  | from `--tiny-color`, in `tiny.scss`, not in `_styles.scss` |
 
 - "Over nothing" is `color-mix(in srgb, var(--tiny-color) 60%, transparent)`.
 - The percentages are of `--tiny-color` as `#333`, which is what `rgb(0 0 0 / 0.8)` looks like on white. With them tiny's
@@ -129,7 +132,7 @@ The plugin reads each theme, takes the seven colors, and makes `virtual:tiny/the
 | ------------------------------------ | -------------------------------------------------------------------------------------------------- |
 | `--tiny-background-color`            | `editor.background`                                                                                |
 | `--tiny-color`                       | `editor.foreground`, `foreground`                                                                  |
-| `--tiny-accent-color-2`              | `textLink.foreground`, `button.background`, `focusBorder`, `badge.background`, `terminal.ansiBlue` |
+| `--tiny-accent-color`                | `textLink.foreground`, `button.background`, `focusBorder`, `badge.background`, `terminal.ansiBlue` |
 | `--tiny-on-accent-color`             | white or black, whichever has more contrast with the accent                                        |
 | `--tiny-critical-color`              | `errorForeground`, `editorError.foreground`, `terminal.ansiRed`                                    |
 | `--tiny-navigation-background-color` | `activityBar.background`, `sideBar.background`                                                     |
@@ -207,7 +210,7 @@ Step four: `backend/src/lib/markdown/_highlight.ts` and `parse.ts`, a dark theme
 - **The navigation's text.** 6 themes have `activityBar.foreground` below a contrast of 3, `ayu-light` and `min-light`
   among them. Taking the theme's text there isn't checked yet.
 - **Relative colors.** `calendar/month/grid/content.svelte` uses
-  `rgb(from var(--tiny-selected-background-color-1) r g b / 1.5%)`, and its pills `hwb(from …)`. Check them in Safari,
+  `rgb(from var(--tiny-selected-background-color) r g b / 1.5%)`, and its pills `hwb(from …)`. Check them in Safari,
   Chrome and Firefox once the variables are a `color-mix()` of a `light-dark()`.
 - **The app's own pages.** They aren't in `.tiny-backend`, so `theme` doesn't reach them. Maybe an app wants the same
   colors on them: export them for `:root` too, or leave it to the app.

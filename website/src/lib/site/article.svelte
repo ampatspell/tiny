@@ -34,7 +34,7 @@
       > .footer {
         margin-top: 40px;
         padding-top: 15px;
-        border-top: 1px solid var(--tiny-border-color-1);
+        border-top: 1px solid var(--tiny-border-color);
         font-size: var(--tiny-font-size-small);
       }
     }

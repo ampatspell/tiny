@@ -17,12 +17,12 @@
     flex-direction: column;
     gap: 5px;
     padding: 15px;
-    border: 1px solid var(--tiny-border-color-1);
+    border: 1px solid var(--tiny-border-color);
     border-radius: 3px;
     text-decoration: none;
     transition: 0.15s ease-in-out background-color;
     &:hover {
-      background: var(--tiny-selected-background-color-1);
+      background: var(--tiny-selected-background-color);
     }
     > .title {
       font-weight: 700;

@@ -26,7 +26,7 @@
     border: 2px solid transparent;
     padding: 1px;
     &.selected {
-      border-color: var(--tiny-accent-color-2);
+      border-color: var(--tiny-accent-color);
     }
     &::before {
       content: '';

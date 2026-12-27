@@ -30,14 +30,14 @@
     gap: 8px;
     padding: 0 20px;
     background: var(--tiny-background-color);
-    border-bottom: 1px solid var(--tiny-border-color-1);
+    border-bottom: 1px solid var(--tiny-border-color);
     > .name {
       font-weight: 700;
       text-decoration: none;
     }
     > .version {
       font-size: var(--tiny-font-size-small);
-      color: var(--tiny-faded-color-1);
+      color: var(--tiny-faded-color);
     }
     > .links {
       flex: 1;
@@ -50,7 +50,7 @@
         &:hover,
         &.current {
           text-decoration: underline;
-          text-decoration-color: var(--tiny-accent-color-2);
+          text-decoration-color: var(--tiny-accent-color);
           text-decoration-thickness: 2px;
           text-underline-offset: 5px;
         }

@@ -14,7 +14,7 @@
     width: 100%;
     max-width: 1024px;
     max-height: 576px;
-    border: 1px solid var(--tiny-border-color-2);
+    border: 1px solid var(--tiny-faded-border-color);
     border-radius: 6px;
     display: flex;
     flex-direction: column;

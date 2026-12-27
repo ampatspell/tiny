@@ -40,7 +40,7 @@
       > .title {
         padding: 5px 20px;
         font-size: var(--tiny-font-size-small);
-        color: var(--tiny-faded-color-1);
+        color: var(--tiny-faded-color);
       }
       > .item {
         padding: 5px 20px;
@@ -48,10 +48,10 @@
         overflow-wrap: anywhere;
         transition: 0.15s ease-in-out background-color;
         &:hover {
-          background: var(--tiny-selected-background-color-1);
+          background: var(--tiny-selected-background-color);
         }
         &.current {
-          background: var(--tiny-selected-background-color-1);
+          background: var(--tiny-selected-background-color);
           font-weight: 700;
         }
       }

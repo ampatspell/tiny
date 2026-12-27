@@ -84,7 +84,7 @@
 <style lang="scss">
   .split-view {
     --direction: row;
-    --border: 1px solid var(--tiny-border-color-1);
+    --border: 1px solid var(--tiny-border-color);
     /* Its own: a split view in another one's content would have the other's */
     --border-left: none;
     --border-right: none;

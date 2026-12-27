@@ -96,7 +96,7 @@ admin, an app's own components there included: style those with `<style>`.
 ## Tiny's design on an app's pages
 
 An app's pages can look as the admin does, or use its components, such as `button/button.svelte`, which take their colors
-and sizes from the admin's design tokens (`--tiny-color`, `--tiny-border-color-1`, `--tiny-font-size-small`, …). Those are
+and sizes from the admin's design tokens (`--tiny-color`, `--tiny-border-color`, `--tiny-font-size-small`, …). Those are
 the admin's own, unless the app's styles have them too:
 
 ```scss

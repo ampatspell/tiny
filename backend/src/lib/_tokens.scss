@@ -9,15 +9,16 @@
   // The page's, a card's and an input's, and the text's on what's filled with `--tiny-color`, such as a button
   --tiny-background-color: #fff;
   --tiny-color: rgb(0 0 0 / 0.8);
-  --tiny-faded-color-1: rgb(0 0 0 / 0.5);
-  --tiny-border-color-1: rgb(0 0 0 / 0.1);
-  --tiny-border-color-2: rgb(0 0 0 / 0.06);
+  --tiny-faded-color: rgb(0 0 0 / 0.5);
+  --tiny-border-color: rgb(0 0 0 / 0.1);
+  --tiny-faded-border-color: rgb(0 0 0 / 0.06);
   --tiny-focus-border-color: rgb(0 0 0 / 0.5);
-  --tiny-selected-background-color-1: rgb(0 0 0 / 0.04);
-  --tiny-selected-background-color-2: rgb(0 0 0 / 0.08);
-  --tiny-accent-color-1: #ffd2d0;
-  --tiny-accent-color-2: #ff6660;
-  // The text's on what's filled with `--tiny-accent-color-2`
+  --tiny-selected-background-color: rgb(0 0 0 / 0.04);
+  // A calendar's today
+  --tiny-today-background-color: rgb(0 0 0 / 0.08);
+  --tiny-faded-accent-color: #ffd2d0;
+  --tiny-accent-color: #ff6660;
+  // The text's on what's filled with `--tiny-accent-color`
   --tiny-on-accent-color: #fff;
   --tiny-critical-color: #d92d20;
   --tiny-navigation-background-color: #333;

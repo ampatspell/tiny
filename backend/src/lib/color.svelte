@@ -62,7 +62,7 @@
     height: 26px;
     border-radius: 3px;
     position: relative;
-    box-shadow: inset 0 0 0 1px var(--tiny-border-color-1);
+    box-shadow: inset 0 0 0 1px var(--tiny-border-color);
     padding: 2px;
     > .content {
       width: 100%;
