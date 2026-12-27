@@ -116,6 +116,22 @@ wait that doubles up to a longest one, counted in memory. It throws `TooManyAtte
 `auth.remote.ts` turns into a 429 with `ErrorCode.tooManyAttempts`: a command of the app's would want that too, and to
 limit by the client's address (`networkOf`, which counts an IPv6 address by its network) or the signed-in user.
 
+## Closing what's on top
+
+What closes on Escape or a click outside it listens to the window by itself, and has to know what's above it. The split
+view asks `floaters.isEmpty` before it closes its sidebar, though floaters shouldn't be its concern. The grid doesn't
+ask, so Escape in a confirmation opened over it, such as "Delete"'s, also clears its selection.
+
+One API for all of them, as a proposal: what's open is in one stack, in a context, with the only window listeners, which
+tell just the topmost. A component adds itself with what it does then:
+`useLayer({ isOpen, elements, onEscape, onClickOutside })`. `Floaters` would no longer need `isTopmost` and `isEmpty`.
+
+To decide:
+
+- A click outside a floater goes no further, while one outside the sidebar also does what it's on.
+- The grid only takes Escape, while it has a selection. A click outside it has to reach what's under it.
+- Escape in a focused input is the input's, as `getActiveInputElement()` checks in each of them now.
+
 ## Small things in the admin
 
 - Pressed with the keyboard, the file field opens its menu where the mouse last was, not by the field (`mouse()`).
