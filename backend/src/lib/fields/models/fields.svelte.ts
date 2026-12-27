@@ -1,4 +1,5 @@
-import { getter, OptionsModel } from '#lib/utils/options.svelte.js';
+import { OptionsModel } from '#lib/utils/models.js';
+import { getter } from '#lib/utils/options.js';
 import { run } from '#lib/utils/utils.js';
 import { FieldsError, messageFor, reportUnexpected, type Rejection, type ToRejections } from './errors.ts';
 import type { Factory } from './factory.svelte.ts';

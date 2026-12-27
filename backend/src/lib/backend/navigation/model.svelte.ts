@@ -1,4 +1,4 @@
-import { getter, options, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { OptionsModel } from '#lib/utils/models.js';
 import { page } from '$app/state';
 import type { ResolvedPathname } from '$app/types';
 import type { Component } from 'svelte';
@@ -18,33 +18,22 @@ export type NavigationItemOptions = {
   select?: (id: string) => ResolvedPathname;
 };
 
-export const createItem = (_opts: OptionsInput<NavigationItemOptions>) => {
-  const opts = options(_opts);
+/** One of the navigation's links. */
+export class Item extends OptionsModel<NavigationItemOptions> {
+  protected readonly meta = this.defineMeta({ serialized: ['name', 'isCurrent'] });
 
-  const icon = $derived(opts.icon);
-  const name = $derived(opts.name);
-  const select = $derived(opts.select);
-  const route = $derived(opts.route);
+  readonly icon = $derived(this.opts.icon);
+  readonly name = $derived(this.opts.name);
+  readonly route = $derived(this.opts.route);
+  readonly select = $derived(this.opts.select);
 
-  const isCurrent = $derived.by(() => {
-    const pathname = page.url.pathname;
+  /** Whether the page is the one it links to or below it, unless its `cmp` says otherwise. */
+  readonly isCurrent = $derived.by(() => {
+    const { pathname } = page.url;
     if (pathname) {
-      const cmp = opts.cmp ?? startsWith;
-      return cmp(pathname, route);
+      const cmp = this.opts.cmp ?? startsWith;
+      return cmp(pathname, this.route);
     }
     return false;
   });
-
-  return options(
-    {
-      icon: getter(() => icon),
-      name: getter(() => name),
-      route: getter(() => route),
-      select: getter(() => select),
-      isCurrent: getter(() => isCurrent),
-    },
-    { name: 'Item', serialized: ['name', 'isCurrent'] },
-  );
-};
-
-export type Item = ReturnType<typeof createItem>;
+}

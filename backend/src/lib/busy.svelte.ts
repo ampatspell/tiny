@@ -1,5 +1,5 @@
 import { createContext } from 'svelte';
-import { Model } from './utils/options.svelte.js';
+import { Model } from './utils/models.js';
 
 /** Whether something is running, such as a save: the buttons around it can't be pressed meanwhile. */
 export class Busy extends Model {

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { defaultValidate as _default, type ValidateFunction } from '../../validate';
   import { validate as _app } from 'virtual:tiny/validate';
-  import { getter } from '#lib/utils/options.svelte.js';
+  import { getter } from '#lib/utils/options.js';
   import Tiny from '#lib/tiny.svelte';
   import type { Snippet } from 'svelte';
   import Denied from './denied.svelte';

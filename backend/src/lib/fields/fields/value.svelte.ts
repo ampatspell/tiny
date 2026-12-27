@@ -1,5 +1,5 @@
 import { equals } from '#lib/utils/equals.js';
-import { getter, options, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { getter, options, type OptionsInput } from '#lib/utils/options.js';
 import type { Any } from '#lib/utils/utils.js';
 import { FieldDefinition, type FieldDefinitionOptions } from '../models/field-definition.svelte.ts';
 import { Field } from '../models/field.svelte.ts';

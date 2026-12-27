@@ -61,7 +61,7 @@
   import { createContext, type Snippet } from 'svelte';
   import Label from './label.svelte';
   import { useBusy } from '../busy.svelte.ts';
-  import { Model } from '../utils/options.svelte.ts';
+  import { Model } from '../utils/models.ts';
 
   let props: ButtonProps = $props();
 

@@ -1,4 +1,5 @@
-import { OptionsModel, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { OptionsModel } from '#lib/utils/models.js';
+import { type OptionsInput } from '#lib/utils/options.js';
 import type { Component } from 'svelte';
 import type { ResolvedPathname } from '$app/types';
 import type { Action } from '#lib/utils/action.svelte.js';

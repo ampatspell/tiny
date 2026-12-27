@@ -1,4 +1,5 @@
-import { getter, OptionsModel, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { OptionsModel } from '#lib/utils/models.js';
+import { getter, type OptionsInput } from '#lib/utils/options.js';
 import { tick, untrack, type Component } from 'svelte';
 import type { ResourceData, ResourceEditorData, ResourceEditorOptions } from './define';
 import type { ResolvedPathname } from '$app/types';

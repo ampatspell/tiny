@@ -1,7 +1,7 @@
 <script lang="ts" generics="T extends object">
   import TablerPhoto from '#lib/icons/tabler--photo.svelte';
   import Placeholder from '#lib/placeholder.svelte';
-  import { getter } from '#lib/utils/options.svelte.js';
+  import { getter } from '#lib/utils/options.js';
   import { px } from '#lib/utils/style.js';
   import type { Snippet } from 'svelte';
   import type { AspectRatio } from '../utils/aspect-ratio.ts';

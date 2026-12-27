@@ -2,7 +2,7 @@ import { browser } from '$app/env';
 import { on } from 'svelte/events';
 import { createSubscriber } from 'svelte/reactivity';
 import * as v from 'valibot';
-import { Model } from './options.svelte.js';
+import { Model } from './models.js';
 
 /**
  * A JSON value in localStorage under `key`, validated with `schema`,

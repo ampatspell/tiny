@@ -1,4 +1,4 @@
-import { OptionsModel } from '../utils/options.svelte.ts';
+import { OptionsModel } from '../utils/models.ts';
 import { files, type LocalFile, type UniversalFile } from '../files.svelte.ts';
 import type { ArrayField, ArrayFieldItem, Entry } from '../fields/fields/array.svelte.ts';
 import { Field } from '../fields/models/field.svelte.ts';

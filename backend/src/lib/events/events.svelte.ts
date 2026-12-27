@@ -4,7 +4,8 @@ import { refreshAll } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { getCurrentUser, type CurrentUser } from '#lib/auth/auth.remote.js';
 import { report } from '#lib/_report.js';
-import { Model, options, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { Model } from '#lib/utils/models.js';
+import { options, type OptionsInput } from '#lib/utils/options.js';
 import { getBroadcastChannel } from './broadcast.svelte';
 import { createListeners } from '#lib/utils/listeners.js';
 import { isAnonymousAllowed } from './_options';
@@ -233,7 +234,7 @@ const getBrowserEvents = () => {
  * @internal
  */
 export const useEventsIdentity = (_opts: OptionsInput<EventsIdentityOptions>) => {
-  const opts = options(_opts, { name: 'EventsIdentityOptions' });
+  const opts = options(_opts);
   const events = getBrowserEvents();
   $effect(() => {
     const { current } = opts;

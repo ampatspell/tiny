@@ -2,7 +2,7 @@ import type { Attachment } from 'svelte/attachments';
 import { elementContainsEventTarget } from './utils/dom';
 import { isTruthy } from './utils/array';
 import { on } from 'svelte/events';
-import { OptionsModel } from './utils/options.svelte.ts';
+import { OptionsModel } from './utils/models.ts';
 
 type FileDropOptions = {
   /** Takes the files dropped, those of the types in `accept`. */

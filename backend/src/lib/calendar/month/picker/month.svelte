@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getter } from '#lib/utils/options.svelte.js';
+  import { getter } from '#lib/utils/options.js';
   import Content from './content.svelte';
   import Header from '../header.svelte';
   import { createMonth } from '../month.svelte.ts';

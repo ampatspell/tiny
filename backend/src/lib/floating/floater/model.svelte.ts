@@ -1,4 +1,5 @@
-import { getter, options, OptionsModel } from '#lib/utils/options.svelte.js';
+import { OptionsModel } from '#lib/utils/models.js';
+import { getter, options } from '#lib/utils/options.js';
 import { defer } from '#lib/utils/promise.js';
 import { type Any } from '#lib/utils/utils.js';
 import type { FloaterOpenOptions } from '../floaters/model.svelte.ts';

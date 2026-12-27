@@ -119,7 +119,8 @@ export const groups: ModulesGroup[] = [
     title: 'Utilities',
     modules: [
       define('tiny/utils/action.svelte', "Actions, what buttons do: whether they're disabled, hidden or busy"),
-      define('tiny/utils/options.svelte', 'Options that stay reactive'),
+      define('tiny/utils/models', "Classes for an app's own models, which say what they are in a log"),
+      define('tiny/utils/options', 'Options that stay reactive'),
       define('tiny/utils/array', "Sorting, and leaving out what isn't set"),
       define('tiny/utils/object', 'Whether an object has any keys'),
       define('tiny/utils/string', 'Slugs, sentence case, and template literals without their indentation'),

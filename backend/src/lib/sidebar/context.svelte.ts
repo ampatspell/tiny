@@ -1,6 +1,6 @@
 import { compact } from '#lib/media-queries.js';
 import { addObject, removeObject } from '#lib/utils/array.js';
-import { Model } from '#lib/utils/options.svelte.js';
+import { Model } from '#lib/utils/models.js';
 import { createContext, untrack } from 'svelte';
 
 /** A split view's sidebar, which on a narrow screen opens and closes from a kebab button. */

@@ -1,5 +1,5 @@
 import { isTruthy, nextObject, prevObject } from '#lib/utils/array.js';
-import { getter } from '#lib/utils/options.svelte.js';
+import { getter } from '#lib/utils/options.js';
 import { Factory, type FactoryCallback } from '../models/factory.svelte.ts';
 import {
   FieldDefinition,

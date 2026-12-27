@@ -1,4 +1,5 @@
-import { OptionsModel, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { OptionsModel } from '#lib/utils/models.js';
+import { type OptionsInput } from '#lib/utils/options.js';
 import { sentenceCase } from 'text-sentence-case';
 import type { FieldsContext } from './context.svelte.ts';
 import type { Field } from './field.svelte.ts';

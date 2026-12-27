@@ -1,4 +1,5 @@
-import { OptionsModel, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { OptionsModel } from '#lib/utils/models.js';
+import { type OptionsInput } from '#lib/utils/options.js';
 import { createContext } from 'svelte';
 import { nextObject, prevObject } from '../utils/array.ts';
 import { sizeFor, type AspectRatio } from '../utils/aspect-ratio.ts';

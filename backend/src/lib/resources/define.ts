@@ -1,6 +1,6 @@
 import type { Busy } from '#lib/busy.svelte.js';
 import type { Data } from '#lib/fields/models/types.svelte.js';
-import type { OptionsInput } from '#lib/utils/options.svelte.js';
+import type { OptionsInput } from '#lib/utils/options.js';
 import type { RemoteQueryFunction } from '$app/server';
 import type { Component } from 'svelte';
 import { sentenceCase } from 'text-sentence-case';

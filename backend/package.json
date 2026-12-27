@@ -377,13 +377,17 @@
       "types": "./dist/utils/dom.d.ts",
       "default": "./dist/utils/dom.js"
     },
+    "./utils/models": {
+      "types": "./dist/utils/models.d.ts",
+      "default": "./dist/utils/models.js"
+    },
     "./utils/object": {
       "types": "./dist/utils/object.d.ts",
       "default": "./dist/utils/object.js"
     },
-    "./utils/options.svelte": {
-      "types": "./dist/utils/options.svelte.d.ts",
-      "default": "./dist/utils/options.svelte.js"
+    "./utils/options": {
+      "types": "./dist/utils/options.d.ts",
+      "default": "./dist/utils/options.js"
     },
     "./utils/schema": {
       "types": "./dist/utils/schema.d.ts",

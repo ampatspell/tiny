@@ -2,7 +2,7 @@
   import { useBusy } from '#lib/busy.svelte.js';
   import Page from '#lib/page/page.svelte';
   import { useNavigationConfirmation } from '#lib/utils/navigation.js';
-  import { getter } from '#lib/utils/options.svelte.js';
+  import { getter } from '#lib/utils/options.js';
   import type { RemoteQuery } from '$app/server';
   import { untrack } from 'svelte';
   import { useResources } from '../context.svelte';

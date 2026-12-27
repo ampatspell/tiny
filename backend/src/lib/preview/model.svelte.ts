@@ -2,7 +2,8 @@ import { useResources } from '#lib/resources/context.svelte.js';
 import { createLocalStorage } from '#lib/utils/local-storage.svelte.js';
 import type { ResolvedPathname } from '$app/types';
 import { createContext, untrack } from 'svelte';
-import { Model, OptionsModel, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { Model, OptionsModel } from '#lib/utils/models.js';
+import { type OptionsInput } from '#lib/utils/options.js';
 import * as v from 'valibot';
 
 const minPreviewWidth = 240;

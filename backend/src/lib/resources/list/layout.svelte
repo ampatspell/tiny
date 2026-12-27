@@ -1,6 +1,6 @@
 <script lang="ts">
   import List from '#lib/list/list.svelte';
-  import { getter } from '#lib/utils/options.svelte.js';
+  import { getter } from '#lib/utils/options.js';
   import { useResources } from '../context.svelte';
   import type { ListResource } from '../define';
   import { routeFor } from '../routes';

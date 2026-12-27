@@ -1,6 +1,7 @@
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
-import { OptionsModel, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { OptionsModel } from '#lib/utils/models.js';
+import { type OptionsInput } from '#lib/utils/options.js';
 import { ErrorCode, hasErrorCode } from '#lib/errors.js';
 import type { ValidateFunction } from '#lib/validate.js';
 import { createContext, untrack } from 'svelte';

@@ -3,7 +3,7 @@
   import Fonts from './fonts.svelte';
   import type { Snippet } from 'svelte';
   import { setCurrentUser } from './auth/utils.svelte';
-  import { getter } from './utils/options.svelte';
+  import { getter } from './utils/options';
   import { getCurrentUser } from './auth/auth.remote';
   import { useBusy } from './busy.svelte';
   import { useHotReload } from './resources/defined/emails/hot-reload.svelte';

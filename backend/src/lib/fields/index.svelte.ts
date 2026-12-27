@@ -1,4 +1,4 @@
-import type { OptionsInput } from '#lib/utils/options.svelte.js';
+import type { OptionsInput } from '#lib/utils/options.js';
 import { FieldsContext } from './models/context.svelte.ts';
 import { Factory, type FactoryCallback } from './models/factory.svelte.ts';
 import { Fields } from './models/fields.svelte.ts';

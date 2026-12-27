@@ -1,5 +1,6 @@
 import { addObject, lastObject, removeObject } from '#lib/utils/array.js';
-import { getter, Model, options, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { Model } from '#lib/utils/models.js';
+import { getter, options, type OptionsInput } from '#lib/utils/options.js';
 import type { ComputePositionConfig } from '@floating-ui/dom';
 import { createContext, tick, type Snippet } from 'svelte';
 import { Floater } from '../floater/model.svelte.ts';

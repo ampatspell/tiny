@@ -4,7 +4,7 @@ import type { ResourceDefaults, ResourceEditorData } from '@ampatspell/tiny/reso
 import { isErrorCode } from '@ampatspell/tiny/errors';
 import type { KnownErrors } from '@ampatspell/tiny/fields/models/errors';
 import { files } from '@ampatspell/tiny/files.svelte';
-import { getter } from '@ampatspell/tiny/utils/options.svelte';
+import { getter } from '@ampatspell/tiny/utils/options';
 import Page from './page.svelte';
 import { FilesGridLayout } from '@ampatspell/tiny/files-grid/layout.svelte';
 import { createGallery, deleteGallery, saveGallery, type Gallery, type GallerySummary } from './galleries.remote';

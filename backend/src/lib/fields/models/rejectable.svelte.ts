@@ -1,5 +1,5 @@
 import { equals } from '#lib/utils/equals.js';
-import { OptionsModel } from '#lib/utils/options.svelte.js';
+import { OptionsModel } from '#lib/utils/models.js';
 
 /** What a save can be rejected for: a field, or an item of an array field's. */
 export abstract class Rejectable<O extends object = object> extends OptionsModel<O> {

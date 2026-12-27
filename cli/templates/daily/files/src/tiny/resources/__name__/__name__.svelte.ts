@@ -8,7 +8,7 @@ import { images } from '@ampatspell/tiny/utils/utils';
 import { createClock } from '@ampatspell/tiny/utils/time';
 import { asAction, createAction } from '@ampatspell/tiny/utils/action.svelte';
 import { resolve } from '$app/paths';
-import { getter } from '@ampatspell/tiny/utils/options.svelte';
+import { getter } from '@ampatspell/tiny/utils/options';
 import __Item__Page from './page.svelte';
 import __Item__ListItem from './item.svelte';
 import { create__Item__, delete__Item__, save__Item__, type __Item__, type __Item__Summary } from './__name__.remote';

@@ -7,7 +7,7 @@ import { images } from '@ampatspell/tiny/utils/utils';
 import { createClock } from '@ampatspell/tiny/utils/time';
 import { asAction, createAction } from '@ampatspell/tiny/utils/action.svelte';
 import { resolve } from '$app/paths';
-import { getter } from '@ampatspell/tiny/utils/options.svelte';
+import { getter } from '@ampatspell/tiny/utils/options';
 import Page from './page.svelte';
 import Item from './item.svelte';
 import { createDailyItem, deleteDailyItem, saveDailyItem, type DailyItem, type DailySummary } from './daily.remote';

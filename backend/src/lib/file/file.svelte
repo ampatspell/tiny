@@ -8,7 +8,7 @@
   import TablerPhoto from '../icons/tabler--photo.svelte';
   import { isTruthy } from '../utils/array';
   import { round } from '../utils/number';
-  import { getter } from '../utils/options.svelte.ts';
+  import { getter } from '../utils/options.ts';
   import { aan, withValue } from '../utils/string';
   import { px } from '../utils/style';
   import { isAcceptingImages } from '../utils/utils';

@@ -1,5 +1,5 @@
 import { createListeners } from '#lib/utils/listeners.js';
-import { Model } from '#lib/utils/options.svelte.js';
+import { Model } from '#lib/utils/models.js';
 import type { Any } from '#lib/utils/utils.js';
 import type { Fields } from './fields.svelte.ts';
 

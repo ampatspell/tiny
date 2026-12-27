@@ -101,7 +101,7 @@ When reactive state that `this.define()`'s function reads changes, it makes the 
 edits. Give an option that follows such state as a `getter()`, which changes only the option:
 
 ```ts
-import { getter } from '@ampatspell/tiny/utils/options.svelte';
+import { getter } from '@ampatspell/tiny/utils/options';
 
 readonly fields = this.define(({ string }) => ({
   name: string('name', { description: getter(() => (this.isAdmin ? undefined : 'Ask an admin to change it')) }),

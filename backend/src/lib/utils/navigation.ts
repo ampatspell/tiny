@@ -1,6 +1,6 @@
 import { beforeNavigate, goto, type BeforeNavigate } from '$app/navigation';
 import { useConfirm } from '../confirm.ts';
-import { options, type OptionsInput } from './options.svelte.ts';
+import { options, type OptionsInput } from './options.ts';
 
 export const useNavigationConfirmation = (
   _opts: OptionsInput<{

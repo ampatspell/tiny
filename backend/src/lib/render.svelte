@@ -1,11 +1,11 @@
 <script lang="ts" module>
   import type { Component, ComponentProps } from 'svelte';
   import type { Any } from './utils/utils';
-  import { options, type OptionsInput } from './utils/options.svelte';
+  import { options, type OptionsInput } from './utils/options';
 
   export class Renderable<C extends Component<Any> = Component<Any>> {
     readonly component: C;
-    readonly props: ComponentProps<C>;
+    readonly props: Readonly<ComponentProps<C>>;
 
     constructor(opts: { component: C; props: OptionsInput<ComponentProps<C>> }) {
       this.component = opts.component;

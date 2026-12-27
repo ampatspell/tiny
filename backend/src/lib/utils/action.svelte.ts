@@ -1,4 +1,5 @@
-import { getter, OptionsModel, type OptionsInput } from './options.svelte.js';
+import { OptionsModel } from './models.js';
+import { getter, type OptionsInput } from './options.js';
 
 /** What an `Action` is made from. Each can be a `getter()`, to follow what it reads. */
 export type ActionOptions<T> = {

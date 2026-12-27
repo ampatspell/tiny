@@ -1,5 +1,6 @@
 import type { ItemData } from '#lib/dropdown/basic/items.svelte';
-import { getter, OptionsModel, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { OptionsModel } from '#lib/utils/models.js';
+import { getter, type OptionsInput } from '#lib/utils/options.js';
 import type { ArrayKey, BooleanKey, FileKey, NumberKey, OptionalId, StringKey } from '#lib/utils/utils.js';
 import { ArrayFieldDefinition, type ArrayFieldDefinitionOptions, type Entry } from '../fields/array.svelte.ts';
 import { BooleanFieldDefinition, type BooleanFieldDefinitionOptions } from '../fields/boolean.svelte.ts';

@@ -1,5 +1,5 @@
 import { lastObject } from '../utils/array.ts';
-import { getter, options, type OptionsInput } from '../utils/options.svelte.ts';
+import { getter, options, type OptionsInput } from '../utils/options.ts';
 
 /** How a click changes the selection: `replace` selects only the model, `toggle` adds or removes it, `range` selects from the anchor to it. */
 type GridSelectMode = 'replace' | 'toggle' | 'range';

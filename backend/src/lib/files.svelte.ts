@@ -1,6 +1,6 @@
 import { noCloneTag } from './utils/clone';
 import { hashCodeTag } from './utils/equals';
-import { Model } from './utils/options.svelte';
+import { Model } from './utils/models';
 import { defer } from './utils/promise';
 import { basename } from './utils/string';
 import type { Size } from './utils/utils';

@@ -12,7 +12,8 @@ import { Sortable } from '@dnd-kit/dom/sortable';
 import { move } from '@dnd-kit/helpers';
 import { untrack } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
-import { getter, guidFor, options, type OptionsInput } from '../utils/options.svelte.ts';
+import { guidFor } from '../utils/object.ts';
+import { getter, options, type OptionsInput } from '../utils/options.ts';
 
 type GridSortableOptions<T> = {
   models: T[];

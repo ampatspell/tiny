@@ -5,7 +5,7 @@
   import Preview from '#lib/preview/preview.svelte';
   import { setSidebars } from '../sidebar/context.svelte.ts';
   import { setPreview } from '#lib/preview/model.svelte.js';
-  import { getter } from '#lib/utils/options.svelte.js';
+  import { getter } from '#lib/utils/options.js';
 
   let { children }: { children: Snippet } = $props();
 

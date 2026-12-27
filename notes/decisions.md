@@ -167,11 +167,11 @@ exported.
 
 ## Models say what they are
 
-Decided 2026-12-27: `Model` gives a class what `options()` gives an object, `<Item:12 {name=messages}>` as a string, for
-logs. `OptionsModel` is a `Model` made with options.
+Decided 2026-12-27: a `Model` is `<Item:12 {name=messages}>` as a string, for logs. `OptionsModel` is a `Model` made with
+options. What `options()` returns is only a model's `opts`, and doesn't say what it is.
 
-- It has a `meta` of its own, as `options()` takes one, `{ name: 'Item', serialized: ['name'] }`: not a `name` and a
-  `serialized`, which models have for themselves, as a file's `name` and a field's `serialized`.
+- It has a `meta`, `{ name: 'Item', serialized: ['name'] }`: not a `name` and a `serialized`, which models have for
+  themselves, as a file's `name` and a field's `serialized`.
 - Without a `name` in it, a model is called what its class is in dev, and `Model` in a build, which shortens
   `constructor.name`. None of tiny's has one, until a build's log needs it.
 - `this.defineMeta({ … })` checks `serialized` against the model's public fields. In the type of `meta`, `keyof this` would

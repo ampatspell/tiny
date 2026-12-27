@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { getter } from '#lib/utils/options.svelte.js';
+  import { getter } from '#lib/utils/options.js';
   import type { ComputePositionConfig } from '@floating-ui/dom';
   import type { Component } from 'svelte';
   import type { Floaters } from '../floaters/model.svelte.ts';

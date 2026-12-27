@@ -24,3 +24,16 @@ export const recordToString = (serialized: Record<PropertyKey, unknown>) => {
 export const hasKeys = (arg: object) => {
   return Object.keys(arg).length > 0;
 };
+
+let _guid = 0;
+const _cache = new WeakMap<object, number>();
+
+/** @internal */
+export const guidFor = (object: object) => {
+  let guid = _cache.get(object);
+  if (!guid) {
+    guid = ++_guid;
+    _cache.set(object, guid);
+  }
+  return `${guid}`;
+};
