@@ -139,4 +139,4 @@ Moved from `TODO.md` as they were written there:
 - Organize cli commands
 - useBusy use
 - Compare with blank svelte project
-- Figure out what claude did with sidebars, pins
+- Figure out what claude did with sidebars

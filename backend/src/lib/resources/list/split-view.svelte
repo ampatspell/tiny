@@ -6,14 +6,16 @@
 
   let {
     resource,
+    isSidebarPinned,
     children,
   }: {
     resource: ListResource;
+    isSidebarPinned: boolean;
     children: Snippet;
   } = $props();
 </script>
 
-<SplitView>
+<SplitView {isSidebarPinned}>
   {#snippet sidebar()}
     <Layout {resource} />
   {/snippet}

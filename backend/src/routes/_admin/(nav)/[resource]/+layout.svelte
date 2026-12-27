@@ -5,8 +5,9 @@
 
   let { children }: { children: Snippet } = $props();
   let resource = $derived(page.params.resource!);
+  let id = $derived(page.params.id);
 </script>
 
-<Layout {resource}>
+<Layout {resource} {id}>
   {@render children()}
 </Layout>

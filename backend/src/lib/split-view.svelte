@@ -3,20 +3,24 @@
   import { useClickOutside } from '#lib/floating/utils.svelte.js';
   import { createSidebar, useSidebars } from '#lib/sidebar/context.svelte.js';
   import { isEscape } from '#lib/utils/dom.js';
+  import { getter } from '#lib/utils/options.js';
   import type { Snippet } from 'svelte';
 
   let {
     variant = 'regular',
+    isSidebarPinned = false,
     sidebar,
     children,
   }: {
     variant?: 'regular' | 'reverse';
+    /** Keeps the sidebar open on a narrow screen, over the content. @default false */
+    isSidebarPinned?: boolean;
     sidebar?: Snippet;
     children?: Snippet;
   } = $props();
 
   let sidebars = useSidebars();
-  let model = createSidebar();
+  let model = createSidebar({ isPinned: getter(() => isSidebarPinned) });
 
   let isCompact = $derived(model.isCompact);
   let isOpen = $derived(model.isOpen);
