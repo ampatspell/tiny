@@ -17,8 +17,10 @@
   {#snippet general()}
     <Fields field={name} />
     <Fields field={permalink} />
-    <Fields field={aspectRatio} />
-    <Fields field={description} />
+    {#if !editor.isNew}
+      <Fields field={aspectRatio} />
+      <Fields field={description} />
+    {/if}
   {/snippet}
 
   {#snippet item({ item, isSelected })}
