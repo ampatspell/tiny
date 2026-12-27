@@ -19,7 +19,7 @@
 </script>
 
 <Tooltip {label}>
-  <div class="accessory" class:disabled={isDisabled}>
+  <div class={['accessory', { disabled: isDisabled }]}>
     <Icon {icon} size="tiny" {label} {isDisabled} {onClick} />
   </div>
 </Tooltip>

@@ -33,8 +33,7 @@
 
 <button
   type="button"
-  class={['item', `state-${state}`, `variant-${variant}`]}
-  class:selected={isSelected}
+  class={['item', `state-${state}`, `variant-${variant}`, { selected: isSelected }]}
   aria-label={label}
   aria-expanded={isExpanded}
   aria-current={isSelected ? 'true' : undefined}

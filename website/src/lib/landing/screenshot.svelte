@@ -13,7 +13,7 @@
   let { src, width, height, wide } = $derived(screenshots[name]);
 </script>
 
-<img class="screenshot" class:wide {src} {width} {height} {alt} />
+<img class={['screenshot', { wide }]} {src} {width} {height} {alt} />
 
 <style lang="scss">
   .screenshot {

@@ -36,10 +36,7 @@
   {#each month.grid as date, idx (idx)}
     <button
       type="button"
-      class="cell date"
-      class:current={date.isCurrent}
-      class:today={date.isToday}
-      class:selected={date.isSelected}
+      class={['cell', 'date', { current: date.isCurrent, today: date.isToday, selected: date.isSelected }]}
       aria-label={date.formattedDate}
       aria-pressed={date.isSelected}
       aria-current={date.isToday ? 'date' : undefined}

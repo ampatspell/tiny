@@ -35,7 +35,7 @@
   };
 </script>
 
-<div class="checkbox" class:disabled={isDisabled} class:busy={isBusy}>
+<div class={['checkbox', { disabled: isDisabled, busy: isBusy }]}>
   <input
     {id}
     class="input"

@@ -29,11 +29,11 @@
 </script>
 
 {#if onSubmit}
-  <form class={classes} class:compact={compact.current} {onsubmit}>
+  <form class={[classes, { compact: compact.current }]} {onsubmit}>
     {@render children?.()}
   </form>
 {:else}
-  <div class={classes} class:compact={compact.current}>
+  <div class={[classes, { compact: compact.current }]}>
     {@render children?.()}
   </div>
 {/if}

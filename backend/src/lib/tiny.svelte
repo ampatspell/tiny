@@ -28,7 +28,7 @@
 
 <DisableZoom />
 
-<div class="tiny-backend" class:keyboard={isKeyboard}>
+<div class={['tiny-backend', { keyboard: isKeyboard }]}>
   {@render children?.()}
   <Floaters />
 </div>

@@ -99,8 +99,7 @@
   <textarea
     bind:this={element}
     {id}
-    class={['input', 'textarea', `variant-${variant}`]}
-    class:busy={isBusy}
+    class={['input', 'textarea', `variant-${variant}`, { busy: isBusy }]}
     {rows}
     {placeholder}
     {disabled}
@@ -115,8 +114,7 @@
     bind:this={element}
     {id}
     {type}
-    class={['input', `variant-${variant}`]}
-    class:busy={isBusy}
+    class={['input', `variant-${variant}`, { busy: isBusy }]}
     {placeholder}
     {disabled}
     aria-label={label}

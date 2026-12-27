@@ -146,8 +146,7 @@
 <svelte:window onkeydown={onKey} />
 
 <div
-  class="grid"
-  class:busy={busy.isBusy}
+  class={['grid', { busy: busy.isBusy }]}
   style:--gap={px(context.gap)}
   style:--padding={px(context.padding)}
   {@attach fileDrop(drop)}

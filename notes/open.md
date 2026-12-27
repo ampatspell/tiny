@@ -11,12 +11,6 @@ waits for a release: [website.md](website.md) has where it stands and what's nex
 
 Mostly the resources', and those the API docs show: [types.md](types.md) lists them.
 
-## Svelte deprecates class directives
-
-Svelte 5.63 warns of `class:foo={isFoo}` (`class_directive_deprecated`), for a `class` attribute with an object or array.
-The repo has 5.60, which doesn't, but a new app gets the latest: `tiny generate daily`'s page warns in it, in dev and in
-`tiny check`, seen on 2026-12-27. `CLAUDE.md` asks for the directive, so the rule changes along with the 35 uses.
-
 ## Highlighted code, later
 
 Highlighting is built (see `decisions.md`). Not yet:

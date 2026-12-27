@@ -32,7 +32,7 @@
   let trailing = $derived(inner.all);
 </script>
 
-<div class="page" class:busy={isBusy}>
+<div class={['page', { busy: isBusy }]}>
   <Header>
     {#each leading as sidebar (sidebar)}
       <Toggle {sidebar} icon={TablerChevronLeft} />

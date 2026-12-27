@@ -5,7 +5,7 @@
   let { even = false, children }: { even?: boolean; children?: Snippet } = $props();
 </script>
 
-<div class="split" class:even>
+<div class={['split', { even }]}>
   {@render children?.()}
 </div>
 

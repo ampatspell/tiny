@@ -48,13 +48,7 @@
 </script>
 
 {#if isVisible}
-  <div
-    class="preview"
-    class:resizing={isResizing}
-    class:collapsed={!isOpen}
-    style:--width="{width}px"
-    {@attach onRemove}
-  >
+  <div class={['preview', { resizing: isResizing, collapsed: !isOpen }]} style:--width="{width}px" {@attach onRemove}>
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="handle" {onpointerdown} {onpointermove} {onpointerup} {onpointercancel}></div>
     {#if isOpen}

@@ -154,7 +154,7 @@
 </script>
 
 <!-- Fills the element it's in, which sets its height. `--padding` is the space around each image -->
-<section class="carousel" class:has-cursor={Cursor} aria-roledescription="carousel" aria-label={label}>
+<section class={['carousel', { 'has-cursor': Cursor }]} aria-roledescription="carousel" aria-label={label}>
   <!-- It takes the focus for the arrow keys -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->

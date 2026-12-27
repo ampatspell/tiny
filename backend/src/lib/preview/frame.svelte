@@ -41,7 +41,7 @@
   </Button>
 {/snippet}
 
-<div class="frame" class:resizing={isResizing}>
+<div class={['frame', { resizing: isResizing }]}>
   <div class="header">
     {@render action('Back', TablerArrowLeft, frame.back, !canGoBack)}
     {@render action('Forward', TablerArrowRight, frame.forward, !canGoForward)}

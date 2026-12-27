@@ -7,7 +7,7 @@
 </script>
 
 {#snippet content()}
-  <div class="rejection" class:truncated={isTruncated} role="alert">{label}</div>
+  <div class={['rejection', { truncated: isTruncated }]} role="alert">{label}</div>
 {/snippet}
 
 {#if isTruncated}

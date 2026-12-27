@@ -12,8 +12,8 @@
   <a class="name" href={resolve('/(site)')}>tiny</a>
   <span class="version">{version}</span>
   <nav class="links" aria-label="Site">
-    <a class:current={isDocs} href={resolve('/(site)/docs')}>Docs</a>
-    <a class:current={isApi} href={resolve('/(site)/api')}>API</a>
+    <a class={{ current: isDocs }} href={resolve('/(site)/docs')}>Docs</a>
+    <a class={{ current: isApi }} href={resolve('/(site)/api')}>API</a>
     <a href={REPOSITORY} rel="external">GitHub</a>
   </nav>
 </header>

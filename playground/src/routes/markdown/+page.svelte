@@ -15,8 +15,7 @@
     {#each variants as name (name)}
       <button
         type="button"
-        class="variant"
-        class:selected={name === variant}
+        class={['variant', { selected: name === variant }]}
         aria-pressed={name === variant}
         onclick={() => {
           variant = name;

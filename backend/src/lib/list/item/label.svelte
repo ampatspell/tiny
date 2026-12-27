@@ -28,7 +28,7 @@
 
 <div class="label">
   <div class="value">{label}</div>
-  <div class="description" class:blank={!description.value}>{description.value || description.placeholder}</div>
+  <div class={['description', { blank: !description.value }]}>{description.value || description.placeholder}</div>
 </div>
 
 <style lang="scss">

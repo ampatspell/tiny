@@ -11,7 +11,7 @@
   <nav class="contents" aria-label="On this page">
     <div class="title">On this page</div>
     {#each sections as { id, text, level } (id)}
-      <a class="item" class:nested={level === 3} href="#{id}">{text}</a>
+      <a class={['item', { nested: level === 3 }]} href="#{id}">{text}</a>
     {/each}
   </nav>
 {/if}

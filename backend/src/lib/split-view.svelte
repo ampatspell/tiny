@@ -55,7 +55,7 @@
 <svelte:window onclickcapture={onWindowClick} onkeydown={onKey} />
 
 <div class={['split-view', `variant-${variant}`]}>
-  <div class="sidebar" class:compact={isCompact} class:open={isOpen} bind:this={element}>
+  <div class={['sidebar', { compact: isCompact, open: isOpen }]} bind:this={element}>
     {@render sidebar?.()}
   </div>
   <div class="content">

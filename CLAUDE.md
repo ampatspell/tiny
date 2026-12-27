@@ -37,7 +37,8 @@
 - Functions are arrows, `const fn = () => {}`, not `function fn() {}`; generators, which can't be arrows, excepted.
 - Types are `type X = { … }`, not `interface X { … }`, unless merging needs an interface (`App.Locals`, `Tiny.Register`).
   kysely-codegen's generated `DB` types stay as it writes them.
-- Svelte classes: toggle a class with `class:foo={isFoo}`, not a class array like `class={['a', isFoo && 'foo']}`.
+- Svelte classes: toggle a class with an object in the `class` attribute, `class={['item', { selected: isSelected }]}`,
+  not with `class:selected={isSelected}`, which Svelte deprecates, or `isSelected && 'selected'`.
 - Svelte is runes only (`$props`, `$state`, `$derived`), never `export let`. Data goes through SvelteKit remote
   functions (`*.remote.ts`, with `experimental.async`), not `+page.server.ts` or `+layout.server.ts` loads.
 - A `$derived(await query())` is `undefined` until the query's first result, even when the query always yields a value:
@@ -55,8 +56,9 @@
 - Component styles are `<style lang="scss">`, and only what's specific to the component: a reset of an element, such as a
   button's border or padding, goes in `backend/src/lib/tiny.scss`. Validation uses valibot, not zod.
 - Breakpoints live in `backend/src/lib/media-queries.ts` as Svelte `MediaQuery`s. A component follows one with
-  `class:compact={compact.current}`, never an `@media` query of its own (CSS `@media` can't read a variable). Except
-  in `website`, whose pages render on the server, where `compact` is always `false`: its layout uses `@media`.
+  `class={['sidebar', { compact: compact.current }]}`, never an `@media` query of its own (CSS `@media` can't read a
+  variable). Except in `website`, whose pages render on the server, where `compact` is always `false`: its layout uses
+  `@media`.
 - File and folder names are kebab-case, components included (`sign-in.svelte`).
 - Exported functions, types and their fields carry a `/** … */` doc saying what they are or do, in a plain sentence.
 - There are no tests: a change is checked with `npm run flc` and, when it shows in the UI, by running it.

@@ -81,7 +81,7 @@
   </div>
 {/snippet}
 
-<div class="page" class:landscape={landscape.current} class:portrait={!landscape.current}>
+<div class={['page', { landscape: landscape.current, portrait: !landscape.current }]}>
   {@render main()}
   <div class="blocks">
     {#each items as item, i (item.id)}

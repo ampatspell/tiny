@@ -23,7 +23,7 @@
   <button class="toggle" type="button" aria-expanded={isOpen} aria-controls="section-navigation" {onclick}>
     {isOpen ? 'Close' : `All ${label}`}
   </button>
-  <div class="sidebar" class:open={isOpen} id="section-navigation">
+  <div class={['sidebar', { open: isOpen }]} id="section-navigation">
     <Navigation {label} {groups} />
   </div>
   <main class="content">

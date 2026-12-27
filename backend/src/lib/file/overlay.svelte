@@ -15,7 +15,7 @@
   } = $props();
 </script>
 
-<div class="overlay" class:on-hover={hover} class:is-busy={isBusy}>
+<div class={['overlay', { 'on-hover': hover, 'is-busy': isBusy }]}>
   <Icon {icon} size="medium" />
   <div class="label">{label}</div>
 </div>

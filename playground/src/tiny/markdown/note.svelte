@@ -5,7 +5,7 @@
   let { kind = 'info', children }: { kind?: 'info' | 'warning'; children?: Snippet } = $props();
 </script>
 
-<div class="note" class:warning={kind === 'warning'}>
+<div class={['note', { warning: kind === 'warning' }]}>
   {@render children?.()}
 </div>
 
