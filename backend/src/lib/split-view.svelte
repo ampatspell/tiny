@@ -44,7 +44,7 @@
   let element = $state<HTMLDivElement>();
 
   // A floater opened from the sidebar (a dropdown, a confirmation) closes first
-  let isTopmost = $derived(floaters.isTopmost());
+  let isTopmost = $derived(floaters.isEmpty);
 
   let onWindowClick = (e: MouseEvent) => {
     if (isOpen && isTopmost) {
