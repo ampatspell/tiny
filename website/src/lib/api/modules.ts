@@ -92,6 +92,7 @@ export const groups: ModulesGroup[] = [
       define('tiny/files-grid/files-grid.svelte', 'The grid of files that a gallery is edited in'),
       define('tiny/grid/file.svelte', 'A file in a grid'),
       define('tiny/page/page.svelte', 'A page with a header, its title and buttons'),
+      define('tiny/page/section.svelte', 'A part of a page, with a title, and a line under it'),
       define('tiny/button/button.svelte', 'A button, or a link that looks as one'),
       define('tiny/header/button.svelte', "A button in a page's header: an icon, with its label in a tooltip"),
       define('tiny/confirm', 'Asks to confirm something, in a popup'),

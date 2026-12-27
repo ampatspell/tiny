@@ -311,6 +311,10 @@
       "types": "./dist/page/page.svelte.d.ts",
       "svelte": "./dist/page/page.svelte"
     },
+    "./page/section.svelte": {
+      "types": "./dist/page/section.svelte.d.ts",
+      "svelte": "./dist/page/section.svelte"
+    },
     "./placeholder.svelte": {
       "types": "./dist/placeholder.svelte.d.ts",
       "svelte": "./dist/placeholder.svelte"

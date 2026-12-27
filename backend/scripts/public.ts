@@ -55,6 +55,7 @@ export const modules = [
   './header/button.svelte',
   './list/item/label.svelte',
   './page/page.svelte',
+  './page/section.svelte',
   './placeholder.svelte',
 
   // For any page

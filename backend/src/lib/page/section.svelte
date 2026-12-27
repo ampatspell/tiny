@@ -6,8 +6,11 @@
     height = 'regular',
     children,
   }: {
+    /** Shown above it. */
     title?: string;
+    /** `fill` takes up the height that the page has left, `regular` only what it needs. @default 'regular' */
     height?: 'regular' | 'fill';
+    /** What's in it. */
     children?: Snippet;
   } = $props();
 </script>
