@@ -1,4 +1,4 @@
-import { getter, Model, type OptionsInput } from './options.svelte.js';
+import { getter, OptionsModel, type OptionsInput } from './options.svelte.js';
 
 /** What an `Action` is made from. Each can be a `getter()`, to follow what it reads. */
 export type ActionOptions<T> = {
@@ -11,7 +11,7 @@ export type ActionOptions<T> = {
 };
 
 /** What a button does, and whether it's disabled or hidden. */
-export class Action<T> extends Model<ActionOptions<T>> {
+export class Action<T> extends OptionsModel<ActionOptions<T>> {
   readonly isDisabled = $derived(this.opts.isDisabled ?? false);
   readonly isHidden = $derived(this.opts.isHidden ?? false);
   readonly action = $derived(this.opts.action);

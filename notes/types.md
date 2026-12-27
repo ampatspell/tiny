@@ -11,7 +11,8 @@ As `files.svelte.ts`'s were (see `decisions.md`). These keep state in a function
 for it too: reactive state lives in classes. None has a page in the API docs, so it's for the code alone:
 
 - `grid/selection.svelte.ts`: `createGridSelection`, `GridSelection`.
-- `backend/navigation/model.svelte.ts`: `createItem`, `Item`.
+- `backend/navigation/model.svelte.ts`: `createItem`, `Item`. It's the only one that gives `options()` a
+  `meta`, which becomes the class's.
 - `backend/context.svelte.ts`: `createBackend`, `Backend`.
 - `grid/sortable.svelte.ts`: `useGridSortable`, `GridSortable`. The largest: it adds listeners and an `$effect` as
   it's made, which go in the constructor, as `ResourceEditor`'s does. Try dragging one cell and a selection after.

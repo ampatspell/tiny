@@ -1,4 +1,4 @@
-import { Model, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { OptionsModel, type OptionsInput } from '#lib/utils/options.svelte.js';
 import type { Component } from 'svelte';
 import type { ResolvedPathname } from '$app/types';
 import type { Action } from '#lib/utils/action.svelte.js';
@@ -42,7 +42,7 @@ export type ResourceListItemLabel = {
 export abstract class ResourceList<
   I extends ResourceItem = ResourceItem,
   D extends ResourceData = ResourceData,
-> extends Model<ResourceListModelOptions<I>> {
+> extends OptionsModel<ResourceListModelOptions<I>> {
   readonly resource = $derived(this.opts.resource);
   /** The resource's items, from its `list.load`. */
   readonly items = $derived(this.opts.items);

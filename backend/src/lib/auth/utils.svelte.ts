@@ -1,6 +1,6 @@
 import { getBroadcastChannel } from '#lib/events/broadcast.svelte.js';
 import { type Busy } from '#lib/busy.svelte.js';
-import { Model, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { OptionsModel, type OptionsInput } from '#lib/utils/options.svelte.js';
 import { createContext } from 'svelte';
 import {
   signIn as signInCommand,
@@ -50,7 +50,7 @@ export type AccountOptions = {
 };
 
 /** The signed-in user, and signing in and out. Created by `hello.svelte`, with `setCurrentUser()`. */
-export class Account extends Model<AccountOptions> {
+export class Account extends OptionsModel<AccountOptions> {
   /** The signed-in user, as they are now; `undefined` if no one is signed in. */
   readonly current = $derived(this.opts.current.user);
 

@@ -2,7 +2,7 @@ import { useResources } from '#lib/resources/context.svelte.js';
 import { createLocalStorage } from '#lib/utils/local-storage.svelte.js';
 import type { ResolvedPathname } from '$app/types';
 import { createContext, untrack } from 'svelte';
-import { Model, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { OptionsModel, type OptionsInput } from '#lib/utils/options.svelte.js';
 import * as v from 'valibot';
 
 const minPreviewWidth = 240;
@@ -28,7 +28,7 @@ type PreviewOptions = {
   backendWidth: number | undefined;
 };
 
-export class Preview extends Model<PreviewOptions> {
+export class Preview extends OptionsModel<PreviewOptions> {
   private readonly storage = createLocalStorage('tiny:backend:preview', StoredSchema, {
     isOpen: false,
     width: defaultPreviewWidth,

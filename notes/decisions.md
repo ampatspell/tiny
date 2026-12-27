@@ -165,6 +165,20 @@ exported.
 - `files` stays an object of functions, as it has no state. `Files`, its type, is written out, for each function's doc.
   See [types.md](types.md) for the other modules that could be classes.
 
+## Models say what they are
+
+Decided 2026-12-27: `Model` gives a class what `options()` gives an object, `<Item:12 {name=messages}>` as a string, for
+logs. `OptionsModel` is a `Model` made with options.
+
+- It has a `meta` of its own, as `options()` takes one, `{ name: 'Item', serialized: ['name'] }`: not a `name` and a
+  `serialized`, which models have for themselves, as a file's `name` and a field's `serialized`.
+- The name is written in it, as a build shortens `constructor.name`. Without a `meta` it's that in dev, and `Model` in a
+  build.
+- Its `serialized` is a list of strings, not of `keyof this`: with that, a subclass can't be used as its base class, such
+  as a `StringField` as a `Field`. `options()` checks its own.
+- `meta` is only declared in `Model`: a field there would hide a subclass's `$derived` one.
+- A model has no `optionsTag`: `options()` returns what has it as it is, and a model isn't options.
+
 ## A public module's types are written out
 
 Decided 2026-12-27, for the website's API pages, which show a type as it's written: `type FilesService = ReturnType<…>`

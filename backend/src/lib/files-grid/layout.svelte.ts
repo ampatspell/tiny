@@ -1,4 +1,4 @@
-import { Model } from '../utils/options.svelte.ts';
+import { OptionsModel } from '../utils/options.svelte.ts';
 import { files, type LocalFile, type UniversalFile } from '../files.svelte.ts';
 import type { ArrayField, ArrayFieldItem, Entry } from '../fields/fields/array.svelte.ts';
 import { Field } from '../fields/models/field.svelte.ts';
@@ -52,7 +52,7 @@ export type FilesGridLayoutOptions<T extends FilesGridEntry, R extends FilesGrid
 export class FilesGridLayout<
   T extends FilesGridEntry = FilesGridEntry,
   R extends FilesGridDefinitions = FilesGridDefinitions,
-> extends Model<FilesGridLayoutOptions<T, R>> {
+> extends OptionsModel<FilesGridLayoutOptions<T, R>> {
   /** The array field that has the files. */
   readonly field = $derived.by(() => this.opts.field);
   /** The files, deleted ones included until saved. */

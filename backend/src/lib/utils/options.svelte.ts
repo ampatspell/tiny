@@ -1,3 +1,4 @@
+import { dev } from '$app/env';
 import { recordToString } from './object';
 
 let _guid = 0;
@@ -61,17 +62,39 @@ export const serialize = (obj: unknown) => {
   }
 };
 
+/** What an object says it is, as a string: `<Item:12 {name=messages}>`. */
+export type ModelMeta<K extends PropertyKey = string> = {
+  /** What it's called. */
+  name: string;
+  /** Which of its fields it shows. @default none */
+  serialized?: K[];
+};
+
+// The fields `meta` names, but for those that are `undefined`
+const toSerialized = (obj: object, meta: ModelMeta<PropertyKey> | undefined) => {
+  const hash: Record<PropertyKey, unknown> = {};
+  for (const key of meta?.serialized ?? []) {
+    const value = (obj as Record<PropertyKey, unknown>)[key];
+    if (value !== undefined) {
+      hash[key] = value;
+    }
+  }
+  return hash;
+};
+
+const toLabel = (obj: object, name: string, serialized: Record<PropertyKey, unknown>) => {
+  const props = recordToString(serialized);
+  const rest = props ? ` {${props}}` : '';
+  return `<${name}:${guidFor(obj)}${rest}>`;
+};
+
 /** @internal */
-export const options = <T extends object>(
-  args: OptionsInput<T>,
-  meta?: { name: string; serialized?: (keyof T)[] },
-): T => {
+export const options = <T extends object>(args: OptionsInput<T>, meta?: ModelMeta<keyof T>): T => {
   if (optionsTag in args) {
     return args as T;
   }
 
-  meta = meta ?? { name: 'Options', serialized: [] };
-  const name = meta.name;
+  const name = meta?.name ?? 'Options';
 
   const obj = Object.create(null) as T;
 
@@ -84,24 +107,8 @@ export const options = <T extends object>(
     }
   }
 
-  const serialized = $derived.by(() => {
-    const hash: Record<PropertyKey, unknown> = {};
-    (meta.serialized ?? []).forEach((key) => {
-      const value = obj[key];
-      if (value !== undefined) {
-        hash[key] = value;
-      }
-    });
-    return hash;
-  });
-
-  const props = $derived(recordToString(serialized));
-
-  const toPrimitive = () => {
-    const id = guidFor(obj);
-    const rest = Object.keys(props).length > 0 ? ` {${props}}` : '';
-    return `<${name}:${id}${rest}>`;
-  };
+  const serialized = $derived(toSerialized(obj, meta));
+  const toPrimitive = () => toLabel(obj, name, serialized);
 
   Object.defineProperty(obj, optionsTag, { value: true, enumerable: false, writable: false });
   Object.defineProperty(obj, serializedTag, { get: () => serialized, enumerable: true });
@@ -112,20 +119,55 @@ export const options = <T extends object>(
 };
 
 /**
- * A class made with options, each a value or a `getter()`. Its fields read them from `this.opts`, `$derived` to follow
- * the getters:
+ * A class that says what it is as a string, such as in a log, as its `meta` has it:
  *
- *   class Greeting extends Model<{ name: string }> {
+ *   class Counter extends Model {
+ *     protected readonly meta: ModelMeta = { name: 'Counter', serialized: ['count'] };
+ *     count = $state(0);
+ *   }
+ *
+ *   console.log(`${new Counter()}`); // <Counter:1 {count=0}>
+ */
+export class Model {
+  /**
+   * Its name, and which of its fields it shows. Without it, it shows none, and is called what its class is in dev, and
+   * `Model` in a build, which shortens a class's name.
+   */
+  declare protected readonly meta?: ModelMeta;
+
+  /** @internal */
+  get [serializedTag]() {
+    return toSerialized(this, this.meta);
+  }
+
+  /** @internal */
+  get [Symbol.toStringTag]() {
+    // A build shortens a class's own name
+    return this.meta?.name ?? (dev ? this.constructor.name : 'Model');
+  }
+
+  /** @internal */
+  [Symbol.toPrimitive]() {
+    return toLabel(this, this[Symbol.toStringTag], this[serializedTag]);
+  }
+}
+
+/**
+ * A `Model` made with options, each a value or a `getter()`. Its fields read them from `this.opts`, `$derived` to
+ * follow the getters:
+ *
+ *   class Greeting extends OptionsModel<{ name: string }> {
  *     readonly text = $derived(`Hello, ${this.opts.name}`);
  *   }
  *
  *   const greeting = new Greeting({ name: getter(() => user.name) });
  */
-export class Model<O extends object = object> {
+export class OptionsModel<O extends object = object> extends Model {
   /** The options, each read as the value it has now. */
   protected readonly opts: O;
 
   constructor(opts: OptionsInput<O>) {
+    super();
     this.opts = options(opts);
   }
 }

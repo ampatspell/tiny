@@ -1,4 +1,4 @@
-import { getter, Model, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { getter, OptionsModel, type OptionsInput } from '#lib/utils/options.svelte.js';
 import { tick, untrack, type Component } from 'svelte';
 import type { ResourceData, ResourceEditorData, ResourceEditorOptions } from './define';
 import type { ResolvedPathname } from '$app/types';
@@ -51,7 +51,7 @@ export type ResourceEditorProps<E> = {
 export abstract class ResourceEditor<
   D extends ResourceData = ResourceData,
   V extends Data = ResourceEditorData<D>,
-> extends Model<ResourceEditorOptions<D>> {
+> extends OptionsModel<ResourceEditorOptions<D>> {
   readonly resource = $derived(this.opts.resource);
   protected readonly data = $derived<ResourceEditorData<D>>(this.opts.data);
 

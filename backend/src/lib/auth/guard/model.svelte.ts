@@ -1,6 +1,6 @@
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
-import { Model, type OptionsInput } from '#lib/utils/options.svelte.js';
+import { OptionsModel, type OptionsInput } from '#lib/utils/options.svelte.js';
 import { ErrorCode, hasErrorCode } from '#lib/errors.js';
 import type { ValidateFunction } from '#lib/validate.js';
 import { createContext, untrack } from 'svelte';
@@ -18,7 +18,7 @@ type GuardOptions = {
  * `hello.svelte`, which sets the user with `setCurrentUser()`: it runs effects. For what the guard renders, with
  * `useGuard()`.
  */
-export class Guard extends Model<GuardOptions> {
+export class Guard extends OptionsModel<GuardOptions> {
   /** Who is signed in, from `useCurrentUser()`. */
   private readonly account = useCurrentUser();
 

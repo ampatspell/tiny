@@ -1,8 +1,8 @@
 import { equals } from '#lib/utils/equals.js';
-import { Model } from '#lib/utils/options.svelte.js';
+import { OptionsModel } from '#lib/utils/options.svelte.js';
 
 /** What a save can be rejected for: a field, or an item of an array field's. */
-export abstract class Rejectable<O extends object = object> extends Model<O> {
+export abstract class Rejectable<O extends object = object> extends OptionsModel<O> {
   private _rejection = $state.raw<{ message: string; subject: unknown[] }>();
 
   /** What a rejection is about, such as the field's value: it's shown only while this is what was rejected. */

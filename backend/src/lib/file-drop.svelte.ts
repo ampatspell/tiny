@@ -2,7 +2,7 @@ import type { Attachment } from 'svelte/attachments';
 import { elementContainsEventTarget } from './utils/dom';
 import { isTruthy } from './utils/array';
 import { on } from 'svelte/events';
-import { Model } from './utils/options.svelte.ts';
+import { OptionsModel } from './utils/options.svelte.ts';
 
 type FileDropOptions = {
   /** Takes the files dropped, those of the types in `accept`. */
@@ -16,7 +16,7 @@ type FileDropOptions = {
 };
 
 /** What an element takes files dropped on it with, by `fileDrop`, and whether some are over it. */
-export class FileDropModel extends Model<FileDropOptions> {
+export class FileDropModel extends OptionsModel<FileDropOptions> {
   readonly onDrop = $derived(this.opts.onDrop);
   readonly accept = $derived(this.opts.accept);
   readonly multiple = $derived(this.opts.multiple ?? false);
