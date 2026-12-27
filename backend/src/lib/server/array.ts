@@ -3,11 +3,9 @@ import { isHttpError } from '@sveltejs/kit';
 import * as v from 'valibot';
 import type { ArrayChange } from '../fields/models/types.svelte.ts';
 import { omit } from '../utils/object';
+import { IdSchema } from '../utils/schema';
 
 export type { ArrayChange };
-
-// An added item's, which the browser makes: only as `createId` makes them, for one that's stored
-const AddedIdSchema = v.pipe(v.string(), v.regex(/^[A-Za-z0-9]{20}$/, 'Not an id'));
 
 /**
  * A remote function's schema for an array field's changes (its `serialized.dirty`), given its items' own entries:
@@ -19,7 +17,7 @@ export const arrayChanges = <E extends v.ObjectEntries>(entries: E) => {
   const partial = v.partial(v.object(entries));
   return v.array(
     v.variant('state', [
-      v.object({ ...entries, state: v.literal('added'), id: AddedIdSchema }),
+      v.object({ ...entries, state: v.literal('added'), id: IdSchema }),
       v.object({ ...partial.entries, state: v.literal('updated'), id: v.string() }),
       v.object({ state: v.literal('deleted'), id: v.string() }),
     ]),
@@ -31,7 +29,10 @@ type ArrayChangeItem<C> = C extends { state: 'added' } ? Omit<C, 'state' | 'id'>
 
 /** What `handleArrayChanges` does with each change. */
 export type ArrayChangesHandler<T> = {
-  /** Inserts an added item, with the `id` it has: the editor knows it by that once it's saved. */
+  /**
+   * Inserts an added item, with the `id` it has: the editor knows it by that once it's saved. Updates the one that's
+   * there already, from a save whose reply got lost.
+   */
   added: (item: T & { id: string }) => Promise<void>;
   /** Updates the item `id` with what changed: only called with some. */
   updated: (id: string, changes: Partial<T>) => Promise<void>;

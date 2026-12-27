@@ -9,6 +9,8 @@ export const NotBlankSchema = v.pipe(
 );
 /** @internal */
 export const EmptyStringSchema = v.pipe(v.string(), v.empty());
+/** A new item's id, which the browser makes: only as `createId` makes them, as it's stored. */
+export const IdSchema = v.pipe(v.string(), v.regex(/^[A-Za-z0-9]{20}$/, 'Not an id'));
 /** A permalink: only `a-z`, `0-9` and `-`, and not blank. */
 export const PermalinkSchema = v.pipe(v.string(), NotBlankSchema, v.regex(/^[a-z0-9-]+$/));
 /** A permalink or a blank string: as `optionalPermalink` checks a field. */

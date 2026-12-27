@@ -1,4 +1,5 @@
 import type { Busy } from '#lib/busy.svelte.js';
+import { createId } from '#lib/utils/id.js';
 import type { AnyResourceList } from '../../define';
 
 /** An editor for a new item of `list`'s resource, from the list's `defaults`: the "Add new" button's and floater's. */
@@ -11,8 +12,9 @@ export const createEditor = (list: AnyResourceList, busy: Busy) => {
     resource,
     data: {
       ...defaults,
-      id: undefined,
+      id: createId(),
     },
+    isNew: true,
     busy,
   });
 };

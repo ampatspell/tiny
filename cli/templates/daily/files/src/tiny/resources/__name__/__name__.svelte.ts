@@ -1,6 +1,5 @@
 import { ResourceEditor } from '@ampatspell/tiny/resources/editor.svelte';
 import { ResourceList } from '@ampatspell/tiny/resources/list.svelte';
-import type { ResourceEditorData } from '@ampatspell/tiny/resources/define';
 import type { KnownErrors } from '@ampatspell/tiny/fields/models/errors';
 import { files } from '@ampatspell/tiny/files.svelte';
 import { notBlank } from '@ampatspell/tiny/fields/models/validator.svelte';
@@ -8,6 +7,7 @@ import { images } from '@ampatspell/tiny/utils/utils';
 import { createClock } from '@ampatspell/tiny/utils/time';
 import { asAction, createAction } from '@ampatspell/tiny/utils/action.svelte';
 import { resolve } from '$app/paths';
+import { createId } from '@ampatspell/tiny/utils/id';
 import { getter } from '@ampatspell/tiny/utils/options';
 import __Item__Page from './page.svelte';
 import __Item__ListItem from './item.svelte';
@@ -22,7 +22,7 @@ const START = '2026-09-12';
 /** Whose today a new one's days count back from. */
 const TIME_ZONE = 'Europe/Riga';
 
-const transform = (data: ResourceEditorData<__Item__>) => {
+const transform = (data: __Item__) => {
   return {
     ...data,
     file: files.asUniversal(data.file),
@@ -72,7 +72,9 @@ export class __Name__List extends ResourceList<__Item__Summary, __Item__> {
   private readonly addMissing = async () => {
     const date = this.missing;
     if (date) {
-      return await create__Item__({ date });
+      const id = createId();
+      await create__Item__({ id, date });
+      return id;
     }
   };
 

@@ -85,7 +85,7 @@ saved one, those that were edited.
 
 ```ts
 export const createPost = command(
-  v.object({ title: v.string(), date: v.string(), body: v.string() }),
+  v.object({ id: IdSchema, title: v.string(), date: v.string(), body: v.string() }),
   async (values) => {
     // …
   },

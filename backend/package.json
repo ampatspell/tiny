@@ -365,6 +365,10 @@
       "types": "./dist/utils/dom.d.ts",
       "default": "./dist/utils/dom.js"
     },
+    "./utils/id": {
+      "types": "./dist/utils/id.d.ts",
+      "default": "./dist/utils/id.js"
+    },
     "./utils/models": {
       "types": "./dist/utils/models.d.ts",
       "default": "./dist/utils/models.js"

@@ -30,6 +30,8 @@ export type User<R extends string = string> = {
 };
 
 export type AddUserOptions<R extends string = string> = {
+  /** As `createId()` makes them. @default a new one */
+  id?: string;
   email: string;
   password: string;
   /** The whitespace around it is trimmed; blank is none. @default none */
@@ -209,7 +211,7 @@ export const createUsers = <T extends DB, R extends string = string>(
     const row = await withEmailTaken(email, () =>
       db
         .insertInto('users')
-        .values({ id: createId(), email, fullName, passwordHash, role: value })
+        .values({ id: options.id ?? createId(), email, fullName, passwordHash, role: value })
         .returning(columns)
         .executeTakeFirstOrThrow(),
     );

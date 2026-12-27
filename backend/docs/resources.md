@@ -50,6 +50,26 @@ adds it at once instead, without `defaults`, then opens its screen, or says in a
 failed](fields.md#why-a-save-failed); the button follows the action's `isDisabled` and `isHidden`. Without `defaults` or
 `add`, items can't be added.
 
+A new item's id is made in the browser. `create` is given it, for the remote function to store the item with, and an
+`add` makes its own with `createId()` from `@ampatspell/tiny/utils/id`. The function takes it as `IdSchema`, and first
+checks that it's new:
+
+```ts
+import { assertNewId, assertRole, getDatabase } from '@ampatspell/tiny/server';
+import { IdSchema } from '@ampatspell/tiny/utils/schema';
+
+export const createPost = command(v.object({ id: IdSchema, title: v.string() }), async (values) => {
+  await assertRole('admin');
+  await assertNewId('posts', values.id);
+  await getDatabase().insertInto('posts').values(values).execute();
+  void getPosts().refresh();
+});
+```
+
+It isn't when the network went down after the item was stored, but before the browser heard of it, and "Add" is pressed
+again. `assertNewId()` then rejects with `ErrorCode.idTaken`: "Add new" says that the item was already added, and the
+list shows it. Without it, a second try would fail as "Something went wrong", or as a permalink that's taken.
+
 An editor's or a list's `effect`, if it has one, runs in an `$effect` for as long as the editor or list lives: again
 when what it reads changes, its returned function, if any, cleaning up. Such as a list refreshing its items each minute:
 
@@ -98,9 +118,8 @@ being pressed while it runs:
   let confirm = useConfirm();
 
   let onClick = async (reference: HTMLElement) => {
-    let id = editor.id;
-    if (id && (await confirm({ reference, title: 'Publish?', confirm: 'Publish' }))) {
-      await busy.with(() => publishPost({ id }));
+    if (await confirm({ reference, title: 'Publish?', confirm: 'Publish' })) {
+      await busy.with(() => publishPost({ id: editor.id }));
       notifyDidSave();
     }
   };

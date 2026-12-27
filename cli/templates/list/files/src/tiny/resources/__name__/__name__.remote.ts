@@ -2,8 +2,9 @@ import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
 import { hasKeys } from '@ampatspell/tiny/utils/object';
-import { assertRole, createId, getDatabase } from '@ampatspell/tiny/server';
+import { assertNewId, assertRole, getDatabase } from '@ampatspell/tiny/server';
 import { ErrorCode } from '@ampatspell/tiny/errors';
+import { IdSchema } from '@ampatspell/tiny/utils/schema';
 
 /** The __name__, for the sidebar. */
 export const get__Name__ = query(async () => {
@@ -32,16 +33,12 @@ export const get__Item__ = query(v.string(), async (id) => {
   return await get__Item__Row(id);
 });
 
-/** Adds __an_item__, refreshes the list, and returns its id. */
-export const create__Item__ = command(v.object({}), async (values) => {
+/** Adds __an_item__, and refreshes the list. */
+export const create__Item__ = command(v.object({ id: IdSchema }), async (values) => {
   await assertRole('admin');
-  const id = createId();
-  await getDatabase()
-    .insertInto('__name__')
-    .values({ ...values, id })
-    .execute();
+  await assertNewId('__name__', values.id);
+  await getDatabase().insertInto('__name__').values(values).execute();
   void get__Name__().refresh();
-  return id;
 });
 
 /** Saves __an_item__'s changed fields, and refreshes it and the list. */

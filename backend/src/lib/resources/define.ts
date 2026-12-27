@@ -23,20 +23,17 @@ export type ResourceItemLoader<D extends ResourceData = ResourceData> = RemoteQu
 /** Loads a single resource's data, for its editor: a remote `query` with no argument. */
 export type ResourceSingleLoader<D extends ResourceData = ResourceData> = RemoteQueryFunction<void, D>;
 
-/** A list resource's `ResourceList` `defaults`: a new item's data, without the `id` it gets when it is created. */
+/** A list resource's `ResourceList` `defaults`: a new item's data, without the `id` it's given. */
 export type ResourceDefaults<D extends ResourceData = ResourceData> = Omit<D, 'id'>;
-
-/** What a resource's editor edits: its loader's data, or a new item's `defaults` with no `id` yet. */
-export type ResourceEditorData<D extends ResourceData = ResourceData> = ResourceDefaults<D> & {
-  id: string | undefined;
-};
 
 /** What a resource's editor is created with. */
 export type ResourceEditorOptions<D extends ResourceData = ResourceData> = {
   /** The resource whose data it edits. */
   resource: Resource;
-  /** The data it edits, from the resource's loader, or a new item's `defaults` with an `undefined` `id`. */
-  data: ResourceEditorData<D>;
+  /** The data it edits, from the resource's loader, or a new item's `defaults` with its new `id`. */
+  data: D;
+  /** Whether `data` is a new item's, yet to be created. */
+  isNew: boolean;
   /** Busy while it saves or deletes. */
   busy: Busy;
 };

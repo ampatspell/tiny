@@ -2,8 +2,9 @@ import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
 import { hasKeys } from '@ampatspell/tiny/utils/object';
-import { assertRole, createId, getDatabase, getFiles } from '@ampatspell/tiny/server';
+import { assertRole, getDatabase, getFiles } from '@ampatspell/tiny/server';
 import { ErrorCode } from '@ampatspell/tiny/errors';
+import { IdSchema } from '@ampatspell/tiny/utils/schema';
 
 /** The __name__, newest first, for the sidebar. */
 export const get__Name__ = query(async () => {
@@ -54,14 +55,14 @@ const refresh__Name__ = () => {
   void get__Name__Photos().refresh();
 };
 
-/** Adds __an_item__ for `date`, with no caption or photo yet, numbered after the last one, and returns its id. */
+/** Adds __an_item__ for `date`, with no caption or photo yet, numbered after the last one. */
 export const create__Item__ = command(
   v.object({
+    id: IdSchema,
     date: v.string(),
   }),
-  async ({ date }) => {
+  async ({ id, date }) => {
     await assertRole('admin');
-    const id = createId();
     await getDatabase()
       .transaction()
       .execute(async (db) => {
@@ -75,7 +76,6 @@ export const create__Item__ = command(
           .execute();
       });
     refresh__Name__();
-    return id;
   },
 );
 

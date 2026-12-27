@@ -33,14 +33,15 @@ The browser's side, `src/hooks.client.ts`, is under [Errors module](modules.md#e
 
 In a remote function, a `load` or a `+server.ts` handler:
 
-| Function                                               | What it gives                                         |
-| ------------------------------------------------------ | ----------------------------------------------------- |
-| `getDatabase()`                                        | The database (Kysely), typed with the app's tables    |
-| `getFiles()`                                           | The files service: `files.attach(rows, 'fileId')`, …  |
-| `getUsers()`                                           | The users service                                     |
-| `getAuth()`                                            | The auth service                                      |
-| `getEvents()`                                          | The events service: `events.send(userId, type, data)` |
-| `assertUser()`, `assertRole(...roles)`, `assertId(id)` | The signed-in user, or an error                       |
+| Function                                               | What it gives                                                   |
+| ------------------------------------------------------ | --------------------------------------------------------------- |
+| `getDatabase()`                                        | The database (Kysely), typed with the app's tables              |
+| `getFiles()`                                           | The files service: `files.attach(rows, 'fileId')`, …            |
+| `getUsers()`                                           | The users service                                               |
+| `getAuth()`                                            | The auth service                                                |
+| `getEvents()`                                          | The events service: `events.send(userId, type, data)`           |
+| `assertUser()`, `assertRole(...roles)`, `assertId(id)` | The signed-in user, or an error                                 |
+| `assertNewId(table, id)`                               | An error if the table has the id: see [Resources](resources.md) |
 
 ```ts
 import { query } from '$app/server';

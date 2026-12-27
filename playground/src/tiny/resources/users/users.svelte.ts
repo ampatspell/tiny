@@ -1,6 +1,6 @@
 import { ResourceEditor } from '@ampatspell/tiny/resources/editor.svelte';
 import { ResourceList } from '@ampatspell/tiny/resources/list.svelte';
-import type { ResourceDefaults, ResourceEditorData } from '@ampatspell/tiny/resources/define';
+import type { ResourceDefaults } from '@ampatspell/tiny/resources/define';
 import { optionalPassword, requiredEmail, requiredPassword } from '@ampatspell/tiny/fields/models/validator.svelte';
 import { ErrorCode, isErrorCode } from '@ampatspell/tiny/errors';
 import type { KnownErrors } from '@ampatspell/tiny/fields/models/errors';
@@ -16,7 +16,7 @@ const roleItems = roles.map((value) => {
   return { value, label: sentenceCase(value) };
 });
 
-const transform = (data: ResourceEditorData<User>) => {
+const transform = (data: User) => {
   return {
     ...data,
     // The field edits a string: blank is none
@@ -90,9 +90,9 @@ export class UserEdit extends ResourceEditor<User, UserValues> {
     }
   };
 
-  protected readonly create = async () => {
+  protected readonly create = async (id: string) => {
     const { email, fullName, password, role } = this.fields.serialized.all;
-    return await this.withKnownErrors(() => createUser({ email, fullName, password, role }));
+    await this.withKnownErrors(() => createUser({ id, email, fullName, password, role }));
   };
 
   protected readonly save = async (id: string) => {

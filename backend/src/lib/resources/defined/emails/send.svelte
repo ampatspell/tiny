@@ -43,11 +43,10 @@
   };
 
   let onClick = async (reference: HTMLElement) => {
-    let id = editor.id;
-    if (!id || busy.isBusy) {
+    if (busy.isBusy) {
       return;
     }
-    let result = await busy.with(() => send(id));
+    let result = await busy.with(() => send(editor.id));
     await confirm({
       reference,
       ...result,

@@ -77,6 +77,7 @@ export const modules = [
   './utils/array',
   './utils/aspect-ratio',
   './utils/dom',
+  './utils/id',
   './utils/object',
   './utils/models',
   './utils/options',

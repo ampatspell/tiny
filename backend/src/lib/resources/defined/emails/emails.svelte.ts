@@ -18,7 +18,7 @@ export class EmailsList extends ResourceList<EmailSummary, EmailSample> {
 export class EmailEdit extends ResourceEditor<EmailSample> {
   readonly component = Page;
   readonly accessories = [Send];
-  readonly title = $derived(this.data.subject || this.data.id || '');
+  readonly title = $derived(this.data.subject || this.data.id);
 
   /** The email, as rendered on the server. */
   readonly email = $derived(this.data);

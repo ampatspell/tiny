@@ -34,6 +34,8 @@ What the app adds to tiny is in `src/tiny`. The admin is at `/_admin`.
    (`page.svelte`). Which fields there are, and what each takes, is in `docs/fields.md`; what an editor reads only as
    it's made, and what has to be `$derived`, in `docs/resources.md`. An error the commands throw about one field, such
    as a value that's taken, goes in the editor's `knownErrors`: see Why a save failed in `docs/fields.md`.
+4. A new item's id comes from the browser: the create command takes it as `IdSchema`, calls `assertNewId()` before the
+   insert, and stores it, as the generated one does. See `docs/resources.md`.
 
 ## Migrations
 

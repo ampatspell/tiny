@@ -1,5 +1,4 @@
 import { ResourceEditor } from '@ampatspell/tiny/resources/editor.svelte';
-import type { ResourceEditorData } from '@ampatspell/tiny/resources/define';
 import { files } from '@ampatspell/tiny/files.svelte';
 import { images, run } from '@ampatspell/tiny/utils/utils';
 import Page from './page.svelte';
@@ -8,7 +7,7 @@ import { createAction } from '@ampatspell/tiny/utils/action.svelte';
 import { resolve } from '$app/paths';
 import { emitEvent } from '@ampatspell/tiny/events/events.svelte';
 
-const transform = (data: ResourceEditorData<Message>) => {
+const transform = (data: Message) => {
   return {
     ...data,
     background: files.asUniversal(data.background),

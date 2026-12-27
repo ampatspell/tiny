@@ -3,10 +3,11 @@ import { command, query } from '$app/server';
 import * as v from 'valibot';
 import { aspectRatios, type AspectRatio } from '@ampatspell/tiny/utils/aspect-ratio';
 import { hasKeys } from '@ampatspell/tiny/utils/object';
+import { IdSchema } from '@ampatspell/tiny/utils/schema';
 import {
   arrayChanges,
+  assertNewId,
   assertRole,
-  createId,
   getDatabase,
   getFiles,
   handleArrayChanges,
@@ -68,6 +69,7 @@ const withPermalinkTaken = async <T>(run: () => Promise<T>) => {
 
 export const createGallery = command(
   v.object({
+    id: IdSchema,
     name: v.string(),
     permalink: v.string(),
     aspectRatio: AspectRatioSchema,
@@ -75,15 +77,11 @@ export const createGallery = command(
   }),
   async (values) => {
     await assertRole('admin');
-    const id = createId();
+    await assertNewId('galleries', values.id);
     await withPermalinkTaken(() => {
-      return getDatabase()
-        .insertInto('galleries')
-        .values({ ...values, id })
-        .execute();
+      return getDatabase().insertInto('galleries').values(values).execute();
     });
     void getGalleriesList().refresh();
-    return id;
   },
 );
 
@@ -120,6 +118,8 @@ export const saveGallery = command(
             await db
               .insertInto('galleryFiles')
               .values({ ...file, galleryId: id })
+              // Added already by a save whose reply got lost
+              .onConflict((oc) => oc.column('id').doUpdateSet(file).where('galleryFiles.galleryId', '=', id))
               .execute();
           },
           updated: async (itemId, updates) => {

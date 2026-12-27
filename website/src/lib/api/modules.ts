@@ -123,6 +123,7 @@ export const groups: ModulesGroup[] = [
       define('tiny/utils/options', 'Options that stay reactive'),
       define('tiny/utils/array', "Sorting, adding and removing, finding the next one, and leaving out what isn't set"),
       define('tiny/utils/object', 'Whether an object has any keys'),
+      define('tiny/utils/id', 'Ids for what an app adds'),
       define('tiny/utils/string', 'Slugs, plurals, sentence case, and template literals without their indentation'),
       define('tiny/utils/style', 'Images, pixels and objects in inline styles'),
       define('tiny/utils/dom', 'What has the focus, where an event happened, and scrolling to the top'),

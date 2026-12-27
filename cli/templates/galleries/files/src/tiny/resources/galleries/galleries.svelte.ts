@@ -1,6 +1,6 @@
 import { ResourceEditor } from '@ampatspell/tiny/resources/editor.svelte';
 import { ResourceList } from '@ampatspell/tiny/resources/list.svelte';
-import type { ResourceDefaults, ResourceEditorData } from '@ampatspell/tiny/resources/define';
+import type { ResourceDefaults } from '@ampatspell/tiny/resources/define';
 import { isErrorCode } from '@ampatspell/tiny/errors';
 import type { KnownErrors } from '@ampatspell/tiny/fields/models/errors';
 import { files } from '@ampatspell/tiny/files.svelte';
@@ -15,7 +15,7 @@ import { aspectRatioItems } from '@ampatspell/tiny/utils/aspect-ratio';
 import { createAction } from '@ampatspell/tiny/utils/action.svelte';
 import { resolve } from '$app/paths';
 
-const transform = (data: ResourceEditorData<Gallery>) => {
+const transform = (data: Gallery) => {
   return {
     ...data,
     files: data.files.map((row) => {
@@ -111,8 +111,8 @@ export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
     }
   };
 
-  protected readonly create = async () => {
-    return await this.withKnownErrors(() => createGallery(this.fields.serialized.all));
+  protected readonly create = async (id: string) => {
+    await this.withKnownErrors(() => createGallery({ ...this.fields.serialized.all, id }));
   };
 
   protected readonly save = async (id: string) => {

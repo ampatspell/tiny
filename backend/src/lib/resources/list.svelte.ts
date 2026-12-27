@@ -84,7 +84,9 @@ export abstract class ResourceList<
    *
    *   readonly add = createAction({
    *     action: async () => {
-   *       return await createMessage({ message: '' });
+   *       const id = createId();
+   *       await createMessage({ id, message: '' });
+   *       return id;
    *     },
    *   });
    */

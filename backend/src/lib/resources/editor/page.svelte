@@ -36,6 +36,7 @@
       return new edit.model({
         resource,
         data: getter(() => data),
+        isNew: false,
         busy,
       });
     });

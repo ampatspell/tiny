@@ -35,9 +35,6 @@ import { SIGNALS, waitUntilOpen } from './_wait';
 // `Tiny.Register`, which the app's `src/tiny/tiny.d.ts` fills in
 import type {} from '../index';
 
-/** A new random id, as the server's own (`GZzHgqNYEZMNPaZq8xi1`): for an item an editor's `create` adds. */
-export { createId } from '@ampatspell/tiny-server';
-
 /** Whether an error is a unique constraint or index failing, such as when inserting a permalink that's already used. */
 export { isUniqueViolation } from '@ampatspell/tiny-server';
 
@@ -75,6 +72,9 @@ export {
   getVerifiedToken,
   type AssertResult,
 } from './auth';
+
+/** Asserts that a new item's id isn't used yet, for a remote function that adds it. */
+export { assertNewId } from './ids';
 
 /** An array field's changes: their schema for a remote function, and a handler for each. */
 export { arrayChanges, handleArrayChanges, type ArrayChange, type ArrayChangesHandler } from './array';

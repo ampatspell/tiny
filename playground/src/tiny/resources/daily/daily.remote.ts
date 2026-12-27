@@ -2,8 +2,9 @@ import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
 import { hasKeys } from '@ampatspell/tiny/utils/object';
-import { assertRole, createId, getDatabase, getFiles } from '@ampatspell/tiny/server';
+import { assertRole, getDatabase, getFiles } from '@ampatspell/tiny/server';
 import { ErrorCode } from '@ampatspell/tiny/errors';
+import { IdSchema } from '@ampatspell/tiny/utils/schema';
 
 /** The daily items, newest first, for the sidebar. */
 export const getDaily = query(async () => {
@@ -54,14 +55,14 @@ const refreshDaily = () => {
   void getDailyPhotos().refresh();
 };
 
-/** Adds a daily item for `date`, with no caption or photo yet, numbered after the last one, and returns its id. */
+/** Adds a daily item for `date`, with no caption or photo yet, numbered after the last one. */
 export const createDailyItem = command(
   v.object({
+    id: IdSchema,
     date: v.string(),
   }),
-  async ({ date }) => {
+  async ({ id, date }) => {
     await assertRole('admin');
-    const id = createId();
     await getDatabase()
       .transaction()
       .execute(async (db) => {
@@ -75,7 +76,6 @@ export const createDailyItem = command(
           .execute();
       });
     refreshDaily();
-    return id;
   },
 );
 

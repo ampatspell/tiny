@@ -21,6 +21,8 @@ export const ErrorCode = {
   userMismatch: 'user-mismatch',
   /** 404: no such thing. */
   notFound: 'not-found',
+  /** 409: an item with the id was already added, by an earlier try whose reply got lost (`assertNewId`). */
+  idTaken: 'id-taken',
   /** 409: the email is already used by another user. */
   emailTaken: 'email-taken',
   /** 429: signing in or up was tried too often, and may be again in a while. */

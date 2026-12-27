@@ -1,10 +1,17 @@
 import { error } from '@sveltejs/kit';
 import { command, getRequestEvent, query } from '$app/server';
 import * as v from 'valibot';
-import { assertRole, EmailTakenError, getUsers, getVerifiedToken, sendEmail } from '@ampatspell/tiny/server';
+import {
+  assertNewId,
+  assertRole,
+  EmailTakenError,
+  getUsers,
+  getVerifiedToken,
+  sendEmail,
+} from '@ampatspell/tiny/server';
 import { roles } from '@ampatspell/tiny/auth/roles';
 import { ErrorCode } from '@ampatspell/tiny/errors';
-import { EmailSchema, PasswordSchema } from '@ampatspell/tiny/utils/schema';
+import { EmailSchema, IdSchema, PasswordSchema } from '@ampatspell/tiny/utils/schema';
 
 type Role = Tiny.Role;
 
@@ -49,9 +56,10 @@ const withEmailTaken = async <T>(cb: () => Promise<T>) => {
   }
 };
 
-/** Adds a user, refreshes the list, and returns its id. */
+/** Adds a user, and refreshes the list. */
 export const createUser = command(
   v.object({
+    id: IdSchema,
     email: EmailSchema,
     fullName: v.string(),
     password: PasswordSchema,
@@ -59,9 +67,9 @@ export const createUser = command(
   }),
   async (values) => {
     await assertRole('admin');
-    const user = await withEmailTaken(() => getUsers().addUser(values));
+    await assertNewId('users', values.id);
+    await withEmailTaken(() => getUsers().addUser(values));
     void getUserList().refresh();
-    return user.id;
   },
 );
 

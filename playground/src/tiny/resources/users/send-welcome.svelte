@@ -12,10 +12,6 @@
   let confirm = useConfirm();
 
   let onClick = async (reference: HTMLElement) => {
-    let id = editor.id;
-    if (!id) {
-      return;
-    }
     let ok = await confirm({
       reference,
       title: 'Send the welcome email?',
@@ -23,7 +19,7 @@
       confirm: 'Send',
     });
     if (ok) {
-      let to = await busy.with(() => sendWelcome({ id }));
+      let to = await busy.with(() => sendWelcome({ id: editor.id }));
       await confirm({ reference, title: 'Sent', description: `To ${to}.`, confirm: 'Done', cancel: false });
     }
   };

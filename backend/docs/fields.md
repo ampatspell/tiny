@@ -83,8 +83,8 @@ item, or those that changed in `dirty`, `undefined` if none did. A field has its
 `error`, and `update(value)` sets it.
 
 ```ts
-protected readonly create = async () => {
-  return await createPost(this.fields.serialized.all);
+protected readonly create = async (id: string) => {
+  await createPost({ ...this.fields.serialized.all, id });
 };
 
 protected readonly save = async (id: string) => {
@@ -242,7 +242,7 @@ without one if the file was removed:
 ```ts
 import { files } from '@ampatspell/tiny/files.svelte';
 
-const transform = (data: ResourceEditorData<Post>) => {
+const transform = (data: Post) => {
   return { ...data, file: files.asUniversal(data.file) };
 };
 
@@ -284,7 +284,7 @@ readonly fields = this.define(({ string, array }) => ({
 }));
 ```
 
-Leave it out of a new item's fields (`this.isNew`): its rows are stored with the item's id, which it doesn't have yet.
+Leave it out of a new item's fields (`this.isNew`): its rows are stored with the item, which isn't there yet.
 
 The field has its `items`, each with its fields as `record`, and `delete()`, `restore()`, `isNew`, `isDeleted`,
 `isValid` and `hasError`, whether it shows an error; and `add(data)`, `reorder(items)`, `clear()` and `restore()`. A
@@ -296,8 +296,9 @@ item's `record` in `page.svelte`, with buttons for the rest.
 Its `serialized.dirty` is a list of changes, rows added, updated and deleted. `arrayChanges()` from
 `@ampatspell/tiny/server` is their schema, given a row's own, and `handleArrayChanges()` hands each to what stores it.
 A row that's added has an `id` already, made in the browser by `add()`: store it, so that the editor knows the row once
-it's saved, such as to keep a photo selected. Do it in a transaction: if one fails, the next save sends them all again,
-and the rows added before it, there already, would fail.
+it's saved, such as to keep a photo selected. When a save's reply gets lost, as the network goes down, the next one sends
+them all again: `onConflict` updates the rows it added already, instead of failing. Do it in a transaction, so that a
+save is stored as a whole or not at all.
 
 ```ts
 export const savePost = command(
@@ -319,6 +320,7 @@ export const savePost = command(
             await db
               .insertInto('postLinks')
               .values({ ...link, postId: id })
+              .onConflict((oc) => oc.column('id').doUpdateSet(link).where('postLinks.postId', '=', id))
               .execute();
           },
           updated: async (linkId, updates) => {

@@ -1,7 +1,7 @@
 import { OptionsModel } from '#lib/utils/models.js';
 import { getter, type OptionsInput } from '#lib/utils/options.js';
 import { tick, type Component } from 'svelte';
-import type { ResourceData, ResourceEditorData, ResourceEditorOptions } from './define';
+import type { ResourceData, ResourceEditorOptions } from './define';
 import type { ResolvedPathname } from '$app/types';
 import type { Action } from '#lib/utils/action.svelte.js';
 import { createFields } from '#lib/fields/index.svelte.js';
@@ -12,6 +12,8 @@ import type { Data } from '#lib/fields/models/types.svelte.js';
 import { asMutable, type Any } from '#lib/utils/utils.js';
 import { routeFor } from './routes';
 import { notifyDidSave } from '#lib/events/events.svelte.js';
+import { ErrorCode, isErrorCode } from '#lib/errors.js';
+import { refreshAll } from '$app/navigation';
 
 export type { ArrayField, ArrayFieldItem } from '#lib/fields/fields/array.svelte.js';
 export type { Fields };
@@ -34,8 +36,8 @@ export type ResourceEditorProps<E> = {
  *       message: string('message'),
  *     }));
  *
- *     protected readonly create = async () => {
- *       return await createMessage(this.fields.serialized.all);
+ *     protected readonly create = async (id: string) => {
+ *       await createMessage({ ...this.fields.serialized.all, id });
  *     };
  *
  *     protected readonly save = async (id: string) => {
@@ -49,22 +51,21 @@ export type ResourceEditorProps<E> = {
  *
  * Its fields edit `data` as it is, or `V`, what its `transform` returns from it.
  */
-export abstract class ResourceEditor<
-  D extends ResourceData = ResourceData,
-  V extends Data = ResourceEditorData<D>,
-> extends OptionsModel<ResourceEditorOptions<D>> {
+export abstract class ResourceEditor<D extends ResourceData = ResourceData, V extends Data = D> extends OptionsModel<
+  ResourceEditorOptions<D>
+> {
   readonly resource = $derived(this.opts.resource);
-  protected readonly data = $derived<ResourceEditorData<D>>(this.opts.data);
+  protected readonly data = $derived<D>(this.opts.data);
 
   /**
    * Turns `data` into what the fields edit, when they don't edit it as it is; given with `V`. Such as the stored
    * files a loader returns, as the `UniversalFile`s that file fields edit:
    *
-   *   protected readonly transform = (data: ResourceEditorData<Gallery>) => {
+   *   protected readonly transform = (data: Gallery) => {
    *     return { ...data, cover: files.asUniversal(data.cover) };
    *   };
    */
-  protected readonly transform?: (data: ResourceEditorData<D>) => V;
+  protected readonly transform?: (data: D) => V;
 
   /** What the fields edit: `data`, through `transform` if there is one. */
   protected readonly values = $derived.by<V>(() => {
@@ -75,10 +76,10 @@ export abstract class ResourceEditor<
     // Without a `transform`, `V` is its default: `data`'s own type
     return data as unknown as V;
   });
-  /** `undefined` until a new item is created. */
+  /** The item's id; a new one has it before it's created. */
   readonly id = $derived(this.data.id);
   /** Whether it edits a new item's `defaults`, yet to be created. */
-  readonly isNew = $derived(this.id === undefined);
+  readonly isNew = $derived(this.opts.isNew);
   protected readonly busy = $derived(this.opts.busy);
 
   /**
@@ -132,15 +133,15 @@ export abstract class ResourceEditor<
   readonly isDestroyed = $state<boolean>(false);
 
   /**
-   * Creates a new item from the fields' values (`this.fields.serialized.all`), typically with the app's own remote
-   * `command`, which makes its id (`createId()` from `@ampatspell/tiny/server`) and refreshes the list, and returns its
-   * id. Only called when every field is valid. `undefined` if items can't be created, as a single resource's:
+   * Creates the new item `id` from the fields' values (`this.fields.serialized.all`), typically with the app's own
+   * remote `command`, which stores it with that id and refreshes the list. Only called when every field is valid, and
+   * again with the same id if it failed. `undefined` if items can't be created, as a single resource's:
    *
-   *   protected readonly create = async () => {
-   *     return await createMessage(this.fields.serialized.all);
+   *   protected readonly create = async (id: string) => {
+   *     await createMessage({ ...this.fields.serialized.all, id });
    *   };
    */
-  protected abstract readonly create: (() => Promise<string>) | undefined;
+  protected abstract readonly create: ((id: string) => Promise<void>) | undefined;
 
   /**
    * Saves the fields' values (`this.fields.serialized`) to the item `id`, typically with the app's own remote
@@ -179,8 +180,8 @@ export abstract class ResourceEditor<
   /**
    * Calls `run`, typically with the app's own remote `command`, showing what `knownErrors` knows beside its field:
    *
-   *   protected readonly create = async () => {
-   *     return await this.withKnownErrors(() => createUser(this.fields.serialized.all));
+   *   protected readonly create = async (id: string) => {
+   *     await this.withKnownErrors(() => createUser({ ...this.fields.serialized.all, id }));
    *   };
    *
    * It still throws, so what comes after it in `create` or `save` doesn't run.
@@ -253,20 +254,32 @@ export abstract class ResourceEditor<
    * show why one failed. `create` then resolves to `undefined`, and `destroy` to `false`, not `true`.
    */
   readonly withBusy = $derived.by(() => {
-    const { id } = this;
+    const { id, isNew } = this;
 
     let create;
     const _create = this.create;
-    if (id === undefined && _create) {
+    if (isNew && _create) {
       // The new item's id
       create = () => {
-        return this.saving(_create);
+        return this.saving(async () => {
+          try {
+            await _create(id);
+          } catch (error) {
+            if (isErrorCode(error, ErrorCode.idTaken)) {
+              // Added by an earlier try, whose reply got lost, and the refreshed list with it
+              void refreshAll();
+              notifyDidSave();
+            }
+            throw error;
+          }
+          return id;
+        });
       };
     }
 
     let save;
     let destroy;
-    if (id !== undefined) {
+    if (!isNew) {
       save = async () => {
         await this.saving(() => this.save(id));
       };

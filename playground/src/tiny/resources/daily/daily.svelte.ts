@@ -1,12 +1,12 @@
 import { ResourceEditor } from '@ampatspell/tiny/resources/editor.svelte';
 import { ResourceList } from '@ampatspell/tiny/resources/list.svelte';
-import type { ResourceEditorData } from '@ampatspell/tiny/resources/define';
 import { files } from '@ampatspell/tiny/files.svelte';
 import { notBlank } from '@ampatspell/tiny/fields/models/validator.svelte';
 import { images } from '@ampatspell/tiny/utils/utils';
 import { createClock } from '@ampatspell/tiny/utils/time';
 import { asAction, createAction } from '@ampatspell/tiny/utils/action.svelte';
 import { resolve } from '$app/paths';
+import { createId } from '@ampatspell/tiny/utils/id';
 import { getter } from '@ampatspell/tiny/utils/options';
 import Page from './page.svelte';
 import Item from './item.svelte';
@@ -21,7 +21,7 @@ const START = '2026-09-12';
 /** Whose today a new daily item's days count back from. */
 const TIME_ZONE = 'Europe/Riga';
 
-const transform = (data: ResourceEditorData<DailyItem>) => {
+const transform = (data: DailyItem) => {
   return {
     ...data,
     file: files.asUniversal(data.file),
@@ -71,7 +71,9 @@ export class DailyList extends ResourceList<DailySummary, DailyItem> {
   private readonly addMissing = async () => {
     const date = this.missing;
     if (date) {
-      return await createDailyItem({ date });
+      const id = createId();
+      await createDailyItem({ id, date });
+      return id;
     }
   };
 
