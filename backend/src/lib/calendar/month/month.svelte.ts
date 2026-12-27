@@ -1,5 +1,5 @@
 import { OptionsModel } from '#lib/utils/models.js';
-import { getter, options, type OptionsInput } from '#lib/utils/options.js';
+import { getter, type OptionsInput } from '#lib/utils/options.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
@@ -51,81 +51,54 @@ export class MonthModel extends OptionsModel<MonthModelOptions> {
   private readonly date = $derived.by(() => this.selected ?? this.today);
   private month = $derived.by(() => this.date.month);
   private year = $derived.by(() => this.date.year);
-  readonly name = $derived.by(() => MONTHS[this.month]);
 
+  /** The years to pick from: the one shown, and five to each side of it. */
   readonly years = $derived.by(() => {
-    const current = $derived(this.year);
-    const items = $derived.by(() => {
-      const items: { year: number; label: string }[] = [];
-      for (let year = current - 5; year <= current + 5; year++) {
-        items.push({ year, label: String(year) });
-      }
-      return items;
-    });
-    const selected = $derived(items.find((item) => item.year === current)!);
-    const onSelect = (item: (typeof items)[number] | undefined) => {
-      if (item) {
-        this.year = item.year;
-      }
-    };
-    return options({
-      items: getter(() => items),
-      selected: getter(() => selected),
-      onSelect,
-      isRequired: true,
-    });
+    const items: { year: number; label: string }[] = [];
+    for (let year = this.year - 5; year <= this.year + 5; year++) {
+      items.push({ year, label: String(year) });
+    }
+    return items;
   });
 
-  readonly months = $derived.by(() => {
-    const current = $derived(this.month);
-    const items = $derived.by(() => {
-      const items: { month: number; label: string }[] = [];
-      for (let month = 1; month <= 12; month++) {
-        items.push({ label: MONTHS[month - 1], month });
-      }
-      return items;
-    });
-    const selected = $derived(items.find((item) => item.month === current)!);
-    const onSelect = (item: (typeof items)[number] | undefined) => {
-      if (item) {
-        this.month = item.month;
-      }
-    };
+  /** The one of `years` that's shown. */
+  readonly selectedYear = $derived(this.years.find((item) => item.year === this.year));
 
-    const delta = (months: number) => {
-      const { year, month } = Temporal.PlainDate.from({
-        year: this.year,
-        month: this.month,
-        day: 1,
-      }).add({
-        months,
-      });
+  /** The months to pick from. */
+  readonly months = MONTHS.map((label, index) => ({ month: index + 1, label }));
 
-      this.year = year;
-      this.month = month;
-    };
-
-    const prev = () => {
-      return delta(-1);
-    };
-    const next = () => {
-      return delta(+1);
-    };
-
-    return options({
-      items: getter(() => items),
-      selected: getter(() => selected),
-      onSelect,
-      prev,
-      next,
-      isRequired: true,
-    });
-  });
+  /** The one of `months` that's shown. */
+  readonly selectedMonth = $derived(this.months.find((item) => item.month === this.month));
 
   private readonly firstDay = $derived.by(() => {
     const { year, month } = this;
     return Temporal.PlainDate.from({ year, month, day: 1 });
   });
+
+  /** Shows the same month of another of `years`. */
+  readonly selectYear = (item: (typeof this.years)[number] | undefined) => {
+    if (item) {
+      this.year = item.year;
+    }
+  };
+
+  /** Shows another of `months`, of the same year. */
+  readonly selectMonth = (item: (typeof this.months)[number] | undefined) => {
+    if (item) {
+      this.month = item.month;
+    }
+  };
+
+  private readonly showMonth = (date: Temporal.PlainDate) => {
+    this.year = date.year;
+    this.month = date.month;
+  };
+
+  /** Shows the month before. */
+  readonly prev = () => this.showMonth(this.firstDay.subtract({ months: 1 }));
+
+  /** Shows the month after. */
+  readonly next = () => this.showMonth(this.firstDay.add({ months: 1 }));
 
   // The day the keyboard moved to last
   private moved = $state<Temporal.PlainDate>();
@@ -163,8 +136,7 @@ export class MonthModel extends OptionsModel<MonthModelOptions> {
   /** Makes `date` the focusable day, and shows its month. */
   readonly moveTo = (date: Temporal.PlainDate) => {
     this.moved = date;
-    this.year = date.year;
-    this.month = date.month;
+    this.showMonth(date);
   };
 
   readonly days = $derived.by(() => {

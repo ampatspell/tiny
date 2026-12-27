@@ -19,12 +19,24 @@
 {/snippet}
 
 <div class="header">
-  {@render nav('Previous month', TablerChevronLeft, month.months.prev)}
+  {@render nav('Previous month', TablerChevronLeft, month.prev)}
   <div class="current">
-    <Dropdown aria={{ 'aria-label': 'Year' }} {...month.years} />
-    <Dropdown aria={{ 'aria-label': 'Month' }} {...month.months} />
+    <Dropdown
+      aria={{ 'aria-label': 'Year' }}
+      items={month.years}
+      selected={month.selectedYear}
+      onSelect={month.selectYear}
+      isRequired
+    />
+    <Dropdown
+      aria={{ 'aria-label': 'Month' }}
+      items={month.months}
+      selected={month.selectedMonth}
+      onSelect={month.selectMonth}
+      isRequired
+    />
   </div>
-  {@render nav('Next month', TablerChevronRight, month.months.next)}
+  {@render nav('Next month', TablerChevronRight, month.next)}
 </div>
 
 <style lang="scss">

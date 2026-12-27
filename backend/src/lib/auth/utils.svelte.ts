@@ -1,4 +1,4 @@
-import { getBroadcastChannel } from '#lib/events/broadcast.svelte.js';
+import { getBroadcastChannel } from '#lib/events/broadcast.js';
 import { type Busy } from '#lib/busy.svelte.js';
 import { OptionsModel } from '#lib/utils/models.js';
 import { type OptionsInput } from '#lib/utils/options.js';

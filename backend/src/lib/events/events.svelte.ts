@@ -6,7 +6,7 @@ import { getCurrentUser, type CurrentUser } from '#lib/auth/auth.remote.js';
 import { report } from '#lib/_report.js';
 import { Model } from '#lib/utils/models.js';
 import { options, type OptionsInput } from '#lib/utils/options.js';
-import { getBroadcastChannel } from './broadcast.svelte';
+import { getBroadcastChannel } from './broadcast';
 import { createListeners } from '#lib/utils/listeners.js';
 import { isAnonymousAllowed } from './_options';
 import { didSave } from './events.remote';

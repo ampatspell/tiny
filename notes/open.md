@@ -7,10 +7,6 @@ What's still to do or decide, as of 2026-12-27. Remove each once it's done.
 A landing page, guides, the docs and generated API docs, with tiny's design. Most of it is built, and
 waits for a release: [website.md](website.md) has where it stands and what's next.
 
-## Types to clean up
-
-Functions with state to turn into classes, and the resources' options: [types.md](types.md) lists them.
-
 ## Highlighted code, later
 
 Highlighting is built (see `decisions.md`). Not yet:

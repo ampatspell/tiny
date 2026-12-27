@@ -163,7 +163,10 @@ exported.
   place, and the class is the type. Their fields are `$derived`, not set as they're made: a file attached with only some
   of its variants has no original, so reading its `name` throws. The tags `clone` and `equals` look for are private.
 - `files` stays an object of functions, as it has no state. `Files`, its type, is written out, for each function's doc.
-  See [types.md](types.md) for the other modules that could be classes.
+- Other objects of functions stay as they are too, if they have no reactive state: the server's services and what's
+  under them (`createAttempts`, `createLog`, `createRequestLog`, …), `events/broadcast.ts`, `utils/listeners.ts` and
+  `markdown/parse.ts`. A sign-in form's `createCredentialsForm` has none but its fields': a class would be longer, and
+  its type is private.
 
 ## Models say what they are
 
@@ -194,3 +197,12 @@ What an app defines in `src/tiny` is a `*Definition` (`EmailDefinition`, `Markdo
 `defineRoles` adds the default roles, `defineEvents` a field that carries the events' types, `list` and `single` a
 resource's `kind`. A default is applied where the definition is read, not in the `define…()`, if that's enough to keep
 one type, as with `defineThumbnails`' `preview`.
+
+Some types look like they need cleaning up, but are as they should be:
+
+- The `as unknown as` casts in `list` and `single`, in `resources/define.ts`: on purpose, as the comment above them says.
+- `utils/schema.ts`'s schemas and `server/array.ts`'s `arrayChanges` are hard to read in the API docs, as valibot's types
+  written out. Remote functions infer their arguments from them, so they have to keep that.
+- `sentrySourceMaps`' `ReturnType` is of another package's function.
+- `vite/src/routes.ts` has the most `any`, but it wraps `node:fs`'s overloaded functions.
+- `server/src/index.ts` has many types only because it exports the package's.

@@ -50,9 +50,7 @@ const createBroadcastChannel = () => {
   };
 };
 
-export type BroadcastChannel = ReturnType<typeof createBroadcastChannel>;
-
-let channel: BroadcastChannel | undefined;
+let channel: ReturnType<typeof createBroadcastChannel> | undefined;
 
 /** The app's broadcast channel, to and from its other tabs: one for the whole app, frontend and backend, kept open. */
 export const getBroadcastChannel = () => {
