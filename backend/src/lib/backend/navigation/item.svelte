@@ -60,7 +60,7 @@
 
 <style lang="scss">
   .item {
-    --tiny-focus-border-color: rgb(255 255 255 / 0.5);
+    --tiny-focus-border-color: var(--tiny-navigation-focus-border-color);
     position: relative;
     display: flex;
     flex-direction: row;
@@ -70,10 +70,10 @@
     font-size: var(--tiny-font-size-small);
     text-decoration: none;
     &:hover {
-      background: #222;
+      background: var(--tiny-navigation-hover-background-color);
     }
     &.current {
-      background: #111;
+      background: var(--tiny-navigation-active-background-color);
     }
     &.variant-menu {
       padding: 14px 20px;

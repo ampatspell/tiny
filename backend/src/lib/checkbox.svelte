@@ -65,7 +65,7 @@
       height: 100%;
       border: 1px solid var(--tiny-border-color-1);
       border-radius: 3px;
-      background: var(--tiny-white-color);
+      background: var(--tiny-background-color);
       transition:
         0.15s ease-in-out opacity,
         0.1s ease-in-out background-color;
@@ -84,7 +84,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--tiny-white-color);
+      color: var(--tiny-background-color);
       opacity: 0;
       pointer-events: none;
       transition: 0.1s ease-in-out opacity;

@@ -135,8 +135,8 @@
 
 <style lang="scss">
   .tooltip {
-    --color: #fff;
-    --background: #333;
+    --color: var(--tiny-tooltip-color);
+    --background: var(--tiny-tooltip-background-color);
     position: fixed;
     width: max-content;
     display: flex;
@@ -164,10 +164,7 @@
       height: var(--size);
       transform: rotate(45deg);
     }
-    box-shadow:
-      0px 4px 6px -2px rgba(16, 24, 40, 0.06),
-      0px 12px 32px -4px rgba(16, 24, 40, 0.14),
-      0px 2px 8px 0px rgba(0, 0, 0, 0.12);
+    box-shadow: var(--tiny-shadow);
   }
   .reference {
     &.variant-regular {

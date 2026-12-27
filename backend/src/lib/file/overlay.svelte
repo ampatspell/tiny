@@ -41,7 +41,7 @@
     }
     &.on-hover {
       opacity: 0;
-      background: rgba(255, 255, 255, 0.7);
+      background: var(--tiny-overlay-color);
       backdrop-filter: blur(1px);
       transition: 0.15s ease-in-out opacity;
       &:hover {

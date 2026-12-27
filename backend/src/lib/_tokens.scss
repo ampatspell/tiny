@@ -6,9 +6,10 @@
   --tiny-font-size-medium: 14px;
   --tiny-font-size-small: 13px;
   --tiny-font-weight: 400;
+  // The page's, a card's and an input's, and the text's on what's filled with `--tiny-color`, such as a button
+  --tiny-background-color: #fff;
   --tiny-color: rgb(0 0 0 / 0.8);
   --tiny-faded-color-1: rgb(0 0 0 / 0.5);
-  --tiny-white-color: #fff;
   --tiny-border-color-1: rgb(0 0 0 / 0.1);
   --tiny-border-color-2: rgb(0 0 0 / 0.06);
   --tiny-focus-border-color: rgb(0 0 0 / 0.5);
@@ -16,5 +17,21 @@
   --tiny-selected-background-color-2: rgb(0 0 0 / 0.08);
   --tiny-accent-color-1: #ffd2d0;
   --tiny-accent-color-2: #ff6660;
+  // The text's on what's filled with `--tiny-accent-color-2`
+  --tiny-on-accent-color: #fff;
   --tiny-critical-color: #d92d20;
+  --tiny-navigation-background-color: #333;
+  --tiny-navigation-color: #fff;
+  --tiny-navigation-hover-background-color: #222;
+  --tiny-navigation-active-background-color: #111;
+  --tiny-navigation-focus-border-color: rgb(255 255 255 / 0.5);
+  --tiny-tooltip-background-color: #333;
+  --tiny-tooltip-color: #fff;
+  // Over a file, behind what shows on hover
+  --tiny-overlay-color: rgb(255 255 255 / 0.7);
+  // Over the page, behind the navigation's menu
+  --tiny-backdrop-color: rgb(0 0 0 / 0.4);
+  // A card's, a tooltip's and a screen's
+  --tiny-shadow:
+    0px 4px 6px -2px rgb(16 24 40 / 0.06), 0px 12px 32px -4px rgb(16 24 40 / 0.14), 0px 2px 8px 0px rgb(0 0 0 / 0.12);
 }

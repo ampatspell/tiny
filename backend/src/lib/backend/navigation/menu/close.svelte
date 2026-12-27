@@ -12,7 +12,7 @@
 
 <style lang="scss">
   .close {
-    --tiny-focus-border-color: rgb(255 255 255 / 0.5);
+    --tiny-focus-border-color: var(--tiny-navigation-focus-border-color);
     align-self: flex-start;
     /* Its icon is above the items', with more around it to press */
     margin: 0 10px 10px 10px;

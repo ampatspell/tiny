@@ -160,7 +160,7 @@
 
     &.variant-regular {
       --background: var(--tiny-color);
-      --color: var(--tiny-white-color);
+      --color: var(--tiny-background-color);
       --outline: transparent;
       /* Apart from the background */
       &:focus-visible {
@@ -169,7 +169,7 @@
       }
     }
     &.variant-light {
-      --background: var(--tiny-white-color);
+      --background: var(--tiny-background-color);
       --outline: var(--tiny-border-color-1);
       &:focus-visible {
         --outline: var(--tiny-focus-border-color);

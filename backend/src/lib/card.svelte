@@ -26,10 +26,6 @@
       --width: 100%;
     }
 
-    --box-shadow:
-      0px 4px 6px -2px rgba(16, 24, 40, 0.06), 0px 12px 32px -4px rgba(16, 24, 40, 0.14),
-      0px 2px 8px 0px rgba(0, 0, 0, 0.12);
-
     &.variant-regular {
       --border-radius: 6px;
     }
@@ -43,8 +39,8 @@
     width: 100%;
     width: var(--width);
     overflow: hidden;
-    background: var(--tiny-white-color);
+    background: var(--tiny-background-color);
     border-radius: var(--border-radius);
-    box-shadow: var(--box-shadow);
+    box-shadow: var(--tiny-shadow);
   }
 </style>

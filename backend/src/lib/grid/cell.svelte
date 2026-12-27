@@ -115,7 +115,7 @@
       align-items: center;
       justify-content: center;
       background: var(--tiny-accent-color-2);
-      color: var(--tiny-white-color);
+      color: var(--tiny-on-accent-color);
       font-size: var(--tiny-font-size-small);
       pointer-events: none;
     }

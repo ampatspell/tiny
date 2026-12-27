@@ -29,7 +29,7 @@
     align-items: center;
     gap: 8px;
     padding: 0 20px;
-    background: var(--tiny-white-color);
+    background: var(--tiny-background-color);
     border-bottom: 1px solid var(--tiny-border-color-1);
     > .name {
       font-weight: 700;

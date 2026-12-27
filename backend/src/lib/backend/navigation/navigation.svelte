@@ -28,8 +28,8 @@
   .navigation {
     flex: 1;
     min-height: 0;
-    background: #333;
-    color: #fff;
+    background: var(--tiny-navigation-background-color);
+    color: var(--tiny-navigation-color);
     display: flex;
     flex-direction: column;
     &.variant-bar {

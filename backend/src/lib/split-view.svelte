@@ -118,7 +118,7 @@
         z-index: 1;
         width: auto;
         border: none;
-        background: var(--tiny-white-color);
+        background: var(--tiny-background-color);
       }
       /* Kept in place while closed, so it keeps what it loaded and where it is scrolled to */
       &.closed,

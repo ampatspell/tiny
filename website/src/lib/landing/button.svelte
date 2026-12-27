@@ -18,6 +18,6 @@
     font-weight: 700;
     text-decoration: none;
     background: var(--tiny-color);
-    color: var(--tiny-white-color);
+    color: var(--tiny-background-color);
   }
 </style>

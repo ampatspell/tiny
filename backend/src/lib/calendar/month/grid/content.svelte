@@ -106,7 +106,7 @@
         overflow: hidden;
         &.date {
           --padding: 5px;
-          --background: var(--tiny-white-color);
+          --background: var(--tiny-background-color);
           --color: var(--tiny-color);
           --border: var(--tiny-border-color-2);
           &.today {
@@ -115,7 +115,7 @@
           }
           &.selected {
             --background: var(--tiny-color);
-            --color: var(--tiny-white-color);
+            --color: var(--tiny-background-color);
           }
           border-bottom: 1px solid var(--border);
           border-right: 1px solid var(--border);

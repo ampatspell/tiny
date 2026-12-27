@@ -79,7 +79,7 @@
   }
   .backdrop {
     right: 0;
-    background: rgb(0 0 0 / 0.4);
+    background: var(--tiny-backdrop-color);
     touch-action: none;
   }
   .menu {
@@ -89,7 +89,7 @@
     padding: 10px 0;
     display: flex;
     flex-direction: column;
-    background: #333;
-    color: #fff;
+    background: var(--tiny-navigation-background-color);
+    color: var(--tiny-navigation-color);
   }
 </style>
