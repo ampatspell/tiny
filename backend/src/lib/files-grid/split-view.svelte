@@ -3,7 +3,7 @@
   import { useSidebar } from '../sidebar/context.svelte.ts';
   import SplitView from '../split-view.svelte';
   import { getter } from '../utils/options.ts';
-  import Accessories from './accessories.svelte';
+  import Accessories from './accessories/accessories.svelte';
   import Section from './section.svelte';
   import Sidebar from './sidebar/sidebar.svelte';
   import type { AspectRatio } from '../utils/aspect-ratio.ts';

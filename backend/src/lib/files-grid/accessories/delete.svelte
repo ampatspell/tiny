@@ -1,22 +1,21 @@
 <script lang="ts">
-  import Button from '../header/button.svelte';
-  import TablerArrowBackUp from '../icons/tabler--arrow-back-up.svelte';
-  import TablerTrashX from '../icons/tabler--trash-x.svelte';
+  import Button from '../../header/button.svelte';
+  import TablerArrowBackUp from '../../icons/tabler--arrow-back-up.svelte';
+  import TablerTrashX from '../../icons/tabler--trash-x.svelte';
 
   // Deletes what's selected once it's saved, or takes that back. The page's own "Delete" is beside it: this says what of
   let {
-    count,
+    what,
     isDeleted,
     onDelete,
     onRestore,
   }: {
-    count: number;
+    /** What's selected, such as `image` or `5 images`. */
+    what: string;
     isDeleted: boolean;
     onDelete: () => void;
     onRestore: () => void;
   } = $props();
-
-  let what = $derived(count === 1 ? 'image' : 'images');
 </script>
 
 {#if isDeleted}
