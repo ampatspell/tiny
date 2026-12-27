@@ -111,8 +111,18 @@ export const options = <T extends object>(
   return obj;
 };
 
-/** @internal */
+/**
+ * A class made with options, each a value or a `getter()`. Its fields read them from `this.opts`, `$derived` to follow
+ * the getters:
+ *
+ *   class Greeting extends Model<{ name: string }> {
+ *     readonly text = $derived(`Hello, ${this.opts.name}`);
+ *   }
+ *
+ *   const greeting = new Greeting({ name: getter(() => user.name) });
+ */
 export class Model<O extends object = object> {
+  /** The options, each read as the value it has now. */
   protected readonly opts: O;
 
   constructor(opts: OptionsInput<O>) {
