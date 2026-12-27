@@ -212,6 +212,10 @@
       "types": "./dist/icons/tabler--layout-sidebar-right-collapse.svelte.d.ts",
       "svelte": "./dist/icons/tabler--layout-sidebar-right-collapse.svelte"
     },
+    "./icons/tabler--layout-sidebar-right-filled.svelte": {
+      "types": "./dist/icons/tabler--layout-sidebar-right-filled.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--layout-sidebar-right-filled.svelte"
+    },
     "./icons/tabler--layout-sidebar-right.svelte": {
       "types": "./dist/icons/tabler--layout-sidebar-right.svelte.d.ts",
       "svelte": "./dist/icons/tabler--layout-sidebar-right.svelte"
@@ -239,14 +243,6 @@
     "./icons/tabler--photo.svelte": {
       "types": "./dist/icons/tabler--photo.svelte.d.ts",
       "svelte": "./dist/icons/tabler--photo.svelte"
-    },
-    "./icons/tabler--pin.svelte": {
-      "types": "./dist/icons/tabler--pin.svelte.d.ts",
-      "svelte": "./dist/icons/tabler--pin.svelte"
-    },
-    "./icons/tabler--pinned.svelte": {
-      "types": "./dist/icons/tabler--pinned.svelte.d.ts",
-      "svelte": "./dist/icons/tabler--pinned.svelte"
     },
     "./icons/tabler--plus-filled.svelte": {
       "types": "./dist/icons/tabler--plus-filled.svelte.d.ts",
@@ -287,10 +283,6 @@
     "./icons/tabler--user.svelte": {
       "types": "./dist/icons/tabler--user.svelte.d.ts",
       "svelte": "./dist/icons/tabler--user.svelte"
-    },
-    "./icons/tabler--x.svelte": {
-      "types": "./dist/icons/tabler--x.svelte.d.ts",
-      "svelte": "./dist/icons/tabler--x.svelte"
     },
     "./json.svelte": {
       "types": "./dist/json.svelte.d.ts",

@@ -5,7 +5,8 @@
   import { usePreview } from '../model.svelte.ts';
 
   let preview = usePreview();
-  let isOpen = $derived(preview.isOpen);
+  let sidebar = $derived(preview.sidebar);
+  let isOpen = $derived(sidebar.isOpen);
 
   let state = $derived.by(() => {
     if (isOpen) {
@@ -24,7 +25,15 @@
   let icon = $derived(state.icon);
   let name = $derived(state.name);
 
-  let onClick = $derived(preview.toggle);
+  let onClick = $derived(sidebar.toggle);
 </script>
 
-<Item {icon} {name} isCurrent={isOpen} {onClick} />
+<div class="preview" {@attach sidebar.asReference}>
+  <Item {icon} {name} isCurrent={isOpen} {onClick} />
+</div>
+
+<style lang="scss">
+  .preview {
+    display: contents;
+  }
+</style>

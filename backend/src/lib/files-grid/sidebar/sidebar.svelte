@@ -4,17 +4,14 @@
   import Items from './items.svelte';
   import type { ArrayFieldItem } from '../../fields/fields/array.svelte.ts';
   import type { FilesGridLayout, FilesGridEntry, FilesGridDefinitions } from '../layout.svelte.ts';
-  import type { FilesGridSidebar } from './model.svelte.ts';
   import type { Snippet } from 'svelte';
 
   // The selected file's fields, or the form's own while none is
   let {
-    model,
     layout,
     general,
     selected,
   }: {
-    model: FilesGridSidebar;
     layout: FilesGridLayout<T, R>;
     general?: Snippet;
     selected?: Snippet<[{ item: ArrayFieldItem<T, R> }]>;
@@ -25,9 +22,9 @@
 </script>
 
 {#if item}
-  <Item {model} {layout} {item} {selected} />
+  <Item {item} {selected} />
 {:else if hasSelection}
-  <Items {model} {layout} />
+  <Items {layout} />
 {:else}
-  <General {model} {layout} {general} />
+  <General {layout} {general} />
 {/if}

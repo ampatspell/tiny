@@ -3,7 +3,7 @@
   import Header from '../header/header.svelte';
   import Title from '../header/title.svelte';
   import { setSidebars, useSidebars } from '../sidebar/context.svelte.ts';
-  import Toggle from '../sidebar/toggle.svelte';
+  import Buttons from '../sidebar/buttons.svelte';
   import TablerChevronLeft from '../icons/tabler--chevron-left.svelte';
 
   let {
@@ -35,14 +35,14 @@
 <div class={['page', { busy: isBusy }]}>
   <Header>
     {#each leading as sidebar (sidebar)}
-      <Toggle {sidebar} icon={TablerChevronLeft} />
+      <Buttons {sidebar} icon={TablerChevronLeft} />
     {/each}
     {@render navigation?.()}
     <Title {label} />
     {#snippet accessories()}
       {@render _accessories?.()}
       {#each trailing as sidebar (sidebar)}
-        <Toggle {sidebar} />
+        <Buttons {sidebar} />
       {/each}
     {/snippet}
   </Header>
@@ -60,6 +60,8 @@
     display: flex;
     flex-direction: column;
     > .content {
+      /* A sidebar open over it would cover the header's tooltips */
+      isolation: isolate;
       flex: 1;
       display: flex;
       flex-direction: column;

@@ -122,8 +122,7 @@ limit by the client's address (`networkOf`, which counts an IPv6 address by its 
 - Tab leaves an open confirmation, or any other popup, for the page behind it.
 - "Add new"'s popup isn't a `dialog` to screen readers, as a confirmation is, and doesn't give the focus back when it
   closes.
-- Escape with a narrow screen's sidebar open over a files grid closes it, and clears the grid's selection too.
-- A page with a split view in it has two buttons named "Toggle sidebar" on a narrow screen: the list's and its own.
+- A page with a split view in it has two buttons named "Open sidebar" on a narrow screen: the list's and its own.
 - Tooltips don't open on tap, so on a phone a field's description, behind its info icon, can't be read, nor can all of
   an error that's cut off beside its label, or in a page's header, where little of a form's fits on a phone.
   `floating/tooltip.svelte` opens on `mouseover`, and any click closes it.

@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { useSidebar } from '#lib/sidebar/context.svelte.js';
   import SplitView from '#lib/split-view.svelte';
+  import { getter } from '#lib/utils/options.js';
   import type { Snippet } from 'svelte';
   import type { ListResource } from '../define';
   import Layout from './layout.svelte';
@@ -13,9 +15,15 @@
     isSidebarPinned: boolean;
     children: Snippet;
   } = $props();
+
+  let model = useSidebar({
+    name: 'list',
+    side: 'left',
+    isPinned: getter(() => isSidebarPinned),
+  });
 </script>
 
-<SplitView {isSidebarPinned}>
+<SplitView {model}>
   {#snippet sidebar()}
     <Layout {resource} />
   {/snippet}

@@ -1,22 +1,9 @@
 <script lang="ts">
-  import { elementContainsEventTarget } from './utils/dom.ts';
+  import { elementContainsEventTarget } from '../utils/dom.ts';
+  import type { Sidebar } from './context.svelte.ts';
 
-  // The edge of something, dragged to resize it. Its parent is positioned, and starts where the edge is
-  let {
-    side,
-    width,
-    onResize,
-    onResizing,
-  }: {
-    /** The side of what's resized that it's on. */
-    side: 'left' | 'right';
-    /** Its width now. */
-    width: number;
-    /** Called as it's dragged, with the width that would follow the pointer. */
-    onResize: (width: number) => void;
-    /** Called as a drag starts and ends. */
-    onResizing: (isResizing: boolean) => void;
-  } = $props();
+  // The sidebar's edge, dragged to resize it. Its parent is positioned, and starts where the edge is
+  let { sidebar }: { sidebar: Sidebar } = $props();
 
   let element = $state<HTMLDivElement>();
 
@@ -29,21 +16,21 @@
     e.preventDefault();
     const el = e.currentTarget as HTMLElement;
     el.setPointerCapture(e.pointerId);
-    drag = { x: e.clientX, width };
-    onResizing(true);
+    drag = { x: e.clientX, width: sidebar.width };
+    sidebar.isResizing = true;
   };
 
   let onpointermove = (e: PointerEvent) => {
     if (drag) {
       const moved = e.clientX - drag.x;
-      onResize(side === 'right' ? drag.width + moved : drag.width - moved);
+      sidebar.resize(sidebar.side === 'left' ? drag.width + moved : drag.width - moved);
     }
   };
 
   let onEnd = () => {
     if (drag) {
       drag = undefined;
-      onResizing(false);
+      sidebar.isResizing = false;
     }
   };
 

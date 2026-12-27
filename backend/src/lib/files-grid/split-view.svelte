@@ -1,8 +1,11 @@
 <script lang="ts" generics="T extends FilesGridEntry, R extends FilesGridDefinitions">
+  import { usePreview } from '../preview/model.svelte.ts';
+  import { useSidebar } from '../sidebar/context.svelte.ts';
   import SplitView from '../split-view.svelte';
+  import { getter } from '../utils/options.ts';
+  import Accessories from './accessories.svelte';
   import Section from './section.svelte';
   import Sidebar from './sidebar/sidebar.svelte';
-  import { useFilesGridSidebar } from './sidebar/model.svelte.ts';
   import type { AspectRatio } from '../utils/aspect-ratio.ts';
   import type { ArrayFieldItem } from '../fields/fields/array.svelte.ts';
   import type { FilesGridLayout, FilesGridEntry, FilesGridDefinitions } from './layout.svelte.ts';
@@ -23,10 +26,16 @@
     selected?: Snippet<[{ item: ArrayFieldItem<T, R> }]>;
   } = $props();
 
-  let model = useFilesGridSidebar();
-  let isCompact = $derived(model.isCompact);
+  let preview = usePreview();
+  let model = useSidebar({
+    name: 'files-grid',
+    side: 'right',
+    // The preview leaves little room for both
+    isCompact: getter(() => preview.sidebar.isOpen),
+    isCollapsible: true,
+    accessories,
+  });
 
-  let splitView = $state<SplitView>();
   let section = $state<Section<T, R>>();
 
   // Only the selected file's errors are shown, or the form's: a save that fails for others would seem to do nothing
@@ -37,15 +46,19 @@
         if (selected) {
           section?.scrollTo(selected);
         }
-        splitView?.openSidebar();
+        model.open();
       }
     });
   });
 </script>
 
-<SplitView bind:this={splitView} variant="reverse" {isCompact}>
+{#snippet accessories()}
+  <Accessories {layout} />
+{/snippet}
+
+<SplitView {model}>
   {#snippet sidebar()}
-    <Sidebar {model} {layout} {general} {selected} />
+    <Sidebar {layout} {general} {selected} />
   {/snippet}
   <Section bind:this={section} {layout} {aspectRatio} {item} />
 </SplitView>

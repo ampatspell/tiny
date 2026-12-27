@@ -2,124 +2,53 @@ import { useResources } from '#lib/resources/context.svelte.js';
 import { createLocalStorage } from '#lib/utils/local-storage.svelte.js';
 import type { ResolvedPathname } from '$app/types';
 import { createContext, untrack } from 'svelte';
-import { Model, OptionsModel } from '#lib/utils/models.js';
-import { type OptionsInput } from '#lib/utils/options.js';
-import { fitWidth } from '#lib/utils/utils.js';
+import { createSidebar, useSidebars } from '#lib/sidebar/context.svelte.js';
+import { Model } from '#lib/utils/models.js';
+import { getter } from '#lib/utils/options.js';
 import * as v from 'valibot';
 
-const minPreviewWidth = 240;
-const minBackendWidth = 316;
-const defaultPreviewWidth = 480;
-
-const clampWidth = (width: number) => {
-  return Math.max(minPreviewWidth, Math.round(width));
-};
-
-// A field missing or out of range keeps the rest of what was stored
 const StoredSchema = v.object({
-  isOpen: v.optional(v.boolean(), false),
-  width: v.optional(v.pipe(v.number(), v.finite(), v.transform(clampWidth)), defaultPreviewWidth),
-  isFollowing: v.optional(v.boolean(), true),
+  isFollowing: v.boolean(),
 });
 
-type Stored = v.InferOutput<typeof StoredSchema>;
+/** The sidebar on the backend's right which shows the app's site. */
+class Preview extends Model {
+  private readonly storage = createLocalStorage('tiny:backend:preview', StoredSchema, { isFollowing: true });
 
-/** The sidebar on the backend's right which shows the app's site, kept open and at its width across reloads and tabs. */
-type PreviewOptions = {
-  /** The backend's whole width, the preview's included, once it's measured. */
-  backendWidth: number | undefined;
-};
+  private readonly sidebars = useSidebars();
 
-class Preview extends OptionsModel<PreviewOptions> {
-  private readonly storage = createLocalStorage('tiny:backend:preview', StoredSchema, {
-    isOpen: false,
-    width: defaultPreviewWidth,
-    isFollowing: true,
+  // The lists beside the content, such as of galleries: chosen from while the preview takes up the rest
+  private readonly lists = $derived(this.sidebars.all.filter((sidebar) => !sidebar.isOver));
+
+  readonly sidebar = createSidebar({
+    name: 'preview',
+    side: 'right',
+    initial: { width: 480, isOpen: false },
+    constraints: { min: 240, max: Infinity },
+    minContentWidth: 280,
+    isCollapsible: true,
+    uncovered: getter(() => this.lists.reduce((sum, list) => sum + list.width, 0)),
+    isEscapable: false,
   });
-
-  /** While its edge is dragged it stays, collapsed or not, so the drag can open it again. */
-  isResizing = $state(false);
-
-  get isOpen() {
-    return this.storage.current.isOpen;
-  }
-
-  constructor(opts: OptionsInput<PreviewOptions>) {
-    super(opts);
-    // A window too narrow for it closes it, and widening the window again doesn't reopen it
-    $effect(() => {
-      if (this.isOpen && !this.hasRoom) {
-        untrack(() => this.close());
-      }
-    });
-  }
-
-  get isVisible() {
-    return this.isOpen || this.isResizing;
-  }
-
-  // Whether it fits at its narrowest, once the backend's width is known
-  private get hasRoom() {
-    return this.fit(minPreviewWidth) >= minPreviewWidth;
-  }
-
-  /** As stored, unless that would leave the backend too little room, such as in a narrower window. */
-  get previewWidth() {
-    return this.fit(this.storage.current.width);
-  }
-
-  // Leaves the backend beside it its room, once its width is known
-  private fit(width: number) {
-    return fitWidth(width, { available: this.opts.backendWidth, rest: minBackendWidth });
-  }
 
   /** Whether the site follows the backend's screens to their public pages. */
   get isFollowing() {
     return this.storage.current.isFollowing;
   }
 
-  private save(stored: Partial<Stored>) {
-    this.storage.current = { ...this.storage.current, ...stored };
-  }
-
-  readonly open = () => {
-    this.save({ isOpen: true });
-  };
-
-  readonly close = () => {
-    this.save({ isOpen: false });
-  };
-
-  readonly toggle = () => {
-    this.save({ isOpen: !this.isOpen });
-  };
-
   readonly toggleFollowing = () => {
-    this.save({ isFollowing: !this.isFollowing });
-  };
-
-  /**
-   * Dragged narrower than it can be, it collapses, keeping the width it had; dragged wider again, it opens.
-   * It stops where the backend would have too little room.
-   */
-  readonly resize = (width: number) => {
-    width = this.fit(width);
-    if (width < minPreviewWidth) {
-      this.close();
-    } else {
-      this.save({ isOpen: true, width: clampWidth(width) });
-    }
+    this.storage.current = { isFollowing: !this.isFollowing };
   };
 }
 
-const createPreview = (opts: OptionsInput<PreviewOptions>) => {
-  return new Preview(opts);
+const createPreview = () => {
+  return new Preview();
 };
 
 const [get, set] = createContext<Preview>();
 
-export const setPreview = (opts: OptionsInput<PreviewOptions>) => {
-  return set(createPreview(opts));
+export const setPreview = () => {
+  return set(createPreview());
 };
 
 export const usePreview = () => {

@@ -11,11 +11,10 @@
   import Tooltip from '#lib/floating/tooltip.svelte';
   import { usePreview, usePreviewFrame } from './model.svelte.ts';
 
-  let { isResizing }: { isResizing: boolean } = $props();
-
   const preview = usePreview();
   const frame = usePreviewFrame(preview);
 
+  let isResizing = $derived(preview.sidebar.isResizing);
   let path = $derived(frame.path);
   let canGoBack = $derived(frame.canGoBack);
   let canGoForward = $derived(frame.canGoForward);
