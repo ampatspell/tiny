@@ -7,6 +7,7 @@ import type { Fields } from '../fields/models/fields.svelte.ts';
 import type { Data } from '../fields/models/types.svelte.ts';
 import type { SerializedFileField } from '../fields/fields/file.svelte.ts';
 import type { NumberFieldDefinition } from '../fields/fields/number.svelte.ts';
+import { isTruthy } from '../utils/array.ts';
 import { images, type Any } from '../utils/utils.ts';
 
 /** A file in the grid: a row of the editor's array field. */
@@ -63,9 +64,10 @@ export class FilesGridLayout<
 
   private _selection = $state.raw<ArrayFieldItem<T, R>[]>([]);
 
-  // Drops items no longer in the field, like removed new files
+  // Saving and discarding make the field's items again: those selected are found by `id`. Drops the ones no longer there,
+  // like removed new files
   readonly selection = $derived.by(() => {
-    return this._selection.filter((item) => this.items.includes(item));
+    return this._selection.map((item) => this.current(item)).filter(isTruthy);
   });
 
   /** The selected item, when exactly one is. */
@@ -76,6 +78,17 @@ export class FilesGridLayout<
     }
     return undefined;
   });
+
+  private current(selected: ArrayFieldItem<T, R>) {
+    const { items } = this;
+    if (items.includes(selected)) {
+      return selected;
+    }
+    const { id } = selected.data;
+    if (id) {
+      return items.find((item) => item.data.id === id);
+    }
+  }
 
   /** Selects these files. */
   readonly onSelect = (selection: ArrayFieldItem<T, R>[]) => {
