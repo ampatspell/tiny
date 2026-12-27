@@ -280,6 +280,10 @@
       "types": "./dist/icons/tabler--user.svelte.d.ts",
       "svelte": "./dist/icons/tabler--user.svelte"
     },
+    "./json.svelte": {
+      "types": "./dist/json.svelte.d.ts",
+      "svelte": "./dist/json.svelte"
+    },
     "./list/item/label.svelte": {
       "types": "./dist/list/item/label.svelte.d.ts",
       "svelte": "./dist/list/item/label.svelte"
@@ -384,6 +388,10 @@
     "./utils/schema": {
       "types": "./dist/utils/schema.d.ts",
       "default": "./dist/utils/schema.js"
+    },
+    "./utils/set-global": {
+      "types": "./dist/utils/set-global.d.ts",
+      "default": "./dist/utils/set-global.js"
     },
     "./utils/string": {
       "types": "./dist/utils/string.d.ts",

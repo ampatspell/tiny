@@ -1,7 +1,12 @@
 <script lang="ts">
   import { setGlobal } from './utils/set-global';
 
-  let { data }: { data: unknown } = $props();
+  let {
+    data,
+  }: {
+    /** What it shows. If it can't be written as JSON, nothing shows, and it's `window.data`, with the error in `window.err`. */
+    data: unknown;
+  } = $props();
   let string = $derived.by(() => {
     try {
       return JSON.stringify(data, null, 2);
