@@ -18,7 +18,7 @@
     <div class="group">
       <div class="title">{group.title}</div>
       {#each group.links as { name, title, href } (name)}
-        {@const isCurrent = page.params.name === name}
+        {const isCurrent = $derived(page.params.name === name)}
         <a class={['item', { current: isCurrent }]} {href} aria-current={isCurrent ? 'page' : undefined}>
           <!-- A module's long name breaks after a slash -->
           {#each title.split(/(?<=\/)/) as part, index (index)}{part}<wbr />{/each}

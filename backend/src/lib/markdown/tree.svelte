@@ -19,7 +19,7 @@
 <!-- In `.markdown`, for the app's styles, inside the variant's theme; in the admin always in `.tiny-markdown`, which neither
 reaches -->
 {#if resolved.options}
-  {@const { components, theme: Theme } = resolved.options}
+  {const { components, theme: Theme } = $derived(resolved.options)}
   {#snippet content()}
     <div class={inBackend ? 'tiny-markdown' : 'markdown'}><Node node={tree} {components} /></div>
   {/snippet}

@@ -27,11 +27,11 @@
     <svelte:element this={node.tagName} {...attributes(node.properties)} />
   {/if}
 {:else if node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement'}
-  {@const resolved = resolve(node, components)}
+  {const resolved = $derived(resolve(node, components))}
   {#if resolved.error}
     <MarkdownError message={resolved.error} />
   {:else if resolved.component}
-    {@const Component = resolved.component}
+    {const Component = $derived(resolved.component)}
     {#if node.children.length}
       <Component {...resolved.props}>{@render content(node.children)}</Component>
     {:else}
