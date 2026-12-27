@@ -288,6 +288,10 @@
       "types": "./dist/icons/tabler--user.svelte.d.ts",
       "svelte": "./dist/icons/tabler--user.svelte"
     },
+    "./icons/tabler--x.svelte": {
+      "types": "./dist/icons/tabler--x.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--x.svelte"
+    },
     "./json.svelte": {
       "types": "./dist/json.svelte.d.ts",
       "svelte": "./dist/json.svelte"

@@ -2,13 +2,22 @@
   import Button from '#lib/button/button.svelte';
   import Icon from '#lib/button/icon.svelte';
   import TablerDotsVertical from '#lib/icons/tabler--dots-vertical.svelte';
+  import TablerX from '#lib/icons/tabler--x.svelte';
   import type { Component } from 'svelte';
   import type { Sidebar } from './context.svelte.ts';
 
-  let { sidebar, icon = TablerDotsVertical }: { sidebar: Sidebar; icon?: Component } = $props();
+  let {
+    sidebar,
+    icon: closed = TablerDotsVertical,
+  }: {
+    sidebar: Sidebar;
+    /** Its icon while the sidebar is closed. */
+    icon?: Component;
+  } = $props();
 
   let isCompact = $derived(sidebar.isCompact);
   let isOpen = $derived(sidebar.isOpen);
+  let icon = $derived(isOpen ? TablerX : closed);
   let element = $state<HTMLDivElement>();
 
   $effect(() => {
