@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { valueFrom, type MaybeValueField } from '#lib/fields/fields/value.svelte.js';
   import { type UniversalFile } from '#lib/files.svelte.js';
   import Icon from '#lib/icon.svelte';
   import TablerBalloon from '#lib/icons/tabler--balloon.svelte';
@@ -6,13 +7,13 @@
   import Item from './item.svelte';
 
   let {
-    file,
+    file: _file,
     isSelected,
     isDeleted,
     hasError,
   }: {
-    /** The file, shown as its image, or an icon if it isn't one. */
-    file: UniversalFile | undefined;
+    /** The file, or the field that it's edited in: shown as its image, or an icon if it isn't one. */
+    file: MaybeValueField<UniversalFile | undefined>;
     /** Whether it's selected. */
     isSelected: boolean;
     /** Whether it's deleted once saved: it shows faded. */
@@ -20,6 +21,8 @@
     /** Whether it has an error, such as an invalid field: it's tinted red. */
     hasError?: boolean;
   } = $props();
+
+  let file = $derived(valueFrom(_file));
 
   let image = $derived.by(() => {
     if (file?.isImage) {

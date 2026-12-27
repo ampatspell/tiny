@@ -7,6 +7,7 @@
   import Section from './section.svelte';
   import Sidebar from './sidebar/sidebar.svelte';
   import type { AspectRatio } from '../utils/aspect-ratio.ts';
+  import { valueFrom, type MaybeValueField } from '../fields/fields/value.svelte.ts';
   import type { ArrayFieldItem } from '../fields/fields/array.svelte.ts';
   import type { FilesGridLayout, FilesGridEntry, FilesGridDefinitions } from './layout.svelte.ts';
   import type { Snippet } from 'svelte';
@@ -20,8 +21,8 @@
   }: {
     /** The files, from the editor's array field. */
     layout: FilesGridLayout<T, R>;
-    /** The aspect ratio of the grid's cells. @default '3x2' */
-    aspectRatio?: AspectRatio;
+    /** The aspect ratio of the grid's cells, or the field that it's edited in, to follow. @default '3x2' */
+    aspectRatio?: MaybeValueField<AspectRatio>;
     /** The form's other fields, shown beside the files while none is selected. */
     general?: Snippet;
     /** Renders a file in the grid, such as with `@ampatspell/tiny/grid/file.svelte`. */
@@ -64,5 +65,5 @@
   {#snippet sidebar()}
     <Sidebar {layout} {general} {selected} />
   {/snippet}
-  <Section bind:this={section} {layout} {aspectRatio} {item} />
+  <Section bind:this={section} {layout} aspectRatio={valueFrom(aspectRatio)} {item} />
 </SplitView>

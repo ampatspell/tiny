@@ -12,7 +12,7 @@
   let layout = $derived(editor.layout);
 </script>
 
-<FilesGrid {layout} aspectRatio={aspectRatio.value}>
+<FilesGrid {layout} {aspectRatio}>
   {#snippet general()}
     <Fields field={name} />
     <Fields field={permalink} />
@@ -21,7 +21,7 @@
   {/snippet}
 
   {#snippet item({ item, isSelected })}
-    <File file={item.record.file.value} {isSelected} isDeleted={item.isDeleted} hasError={item.hasError} />
+    <File file={item.record.file} {isSelected} isDeleted={item.isDeleted} hasError={item.hasError} />
   {/snippet}
 
   {#snippet selected({ item })}

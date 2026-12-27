@@ -83,6 +83,14 @@ export abstract class ValueField<
   protected abstract readonly _serialized: S;
 }
 
+/** A value, or a field that edits one: what a component that only shows it may be given. */
+export type MaybeValueField<T> = T | ValueField<T, Any, Any>;
+
+/** The value itself: a field's, as it's edited, or the one that was given. */
+export const valueFrom = <T>(value: MaybeValueField<T>): T => {
+  return value instanceof ValueField ? value.value : value;
+};
+
 export type ValueFieldDefinitionOptions<T, F extends ValueField<T, Any, Any> = Any> = FieldDefinitionOptions & {
   willUpdate?: (pair: FieldUpdatePair<T, F>) => void;
   didUpdate?: (pair: FieldUpdatePair<T, F>) => void;
