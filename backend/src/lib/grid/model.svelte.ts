@@ -81,10 +81,14 @@ class GridContext<T = unknown> extends OptionsModel<GridContextOptions<T>> {
   };
 }
 
+const createGridContext = <T>(opts: OptionsInput<GridContextOptions<T>>) => {
+  return new GridContext(opts);
+};
+
 const [get, set] = createContext<GridContext>();
 
 export const setGridContext = <T>(opts: OptionsInput<GridContextOptions<T>>) => {
-  const context = new GridContext<T>(opts);
+  const context = createGridContext<T>(opts);
   set(context);
   return context;
 };

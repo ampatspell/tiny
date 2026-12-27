@@ -72,6 +72,10 @@ export class Account extends OptionsModel<AccountOptions> {
   };
 }
 
+const createAccount = (opts: OptionsInput<AccountOptions>) => {
+  return new Account(opts);
+};
+
 const [get, set] = createContext<Account>();
 
 /** The signed-in user, and signing in and out, for a component inside the guard. */
@@ -85,5 +89,5 @@ export const useCurrentUser = () => {
  * @internal
  */
 export const setCurrentUser = (opts: OptionsInput<AccountOptions>) => {
-  return set(new Account(opts));
+  return set(createAccount(opts));
 };

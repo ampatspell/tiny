@@ -43,6 +43,10 @@ export class Sidebar extends Model {
   };
 }
 
+export const createSidebar = () => {
+  return new Sidebar();
+};
+
 /** The sidebars of the split views below, for a header above them to show their kebab buttons. */
 class Sidebars extends Model {
   readonly all = $state<Sidebar[]>([]);
@@ -55,6 +59,10 @@ class Sidebars extends Model {
   };
 }
 
+const createSidebars = () => {
+  return new Sidebars();
+};
+
 const [get, set, has] = createContext<Sidebars>();
 
 /** The nearest sidebars above. */
@@ -66,5 +74,5 @@ export const useSidebars = () => {
 };
 
 export const setSidebars = () => {
-  return set(new Sidebars());
+  return set(createSidebars());
 };

@@ -25,6 +25,10 @@ class SerializedValueField<V = unknown> {
   });
 }
 
+const createSerializedValueField = <V>(opts: OptionsInput<SerializedValueFieldOptions<V>>) => {
+  return new SerializedValueField(opts);
+};
+
 export type FieldUpdatePair<T, F extends ValueField<T, Any, Any>> = { field: F; before: T; after: T };
 
 export abstract class ValueField<
@@ -38,7 +42,7 @@ export abstract class ValueField<
   protected readonly subject = $derived([this.value]);
   readonly validator = $derived(this.definition.validator);
   readonly isRequired = $derived.by(() => this.validator?.isRequired ?? false);
-  readonly serialized = new SerializedValueField({
+  readonly serialized = createSerializedValueField({
     isDirty: getter(() => this.isDirty),
     value: getter(() => this._serialized),
   });

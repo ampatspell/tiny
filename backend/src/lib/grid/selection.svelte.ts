@@ -1,3 +1,4 @@
+import type { OptionsInput } from '#lib/utils/options.js';
 import { lastObject } from '../utils/array.ts';
 import { OptionsModel } from '../utils/models.ts';
 
@@ -24,7 +25,7 @@ type GridSelectionOptions<T> = {
  * The grid's selection gestures. The selection itself is the consumer's: it's given as `selection`, and changes go
  * to `onSelect`.
  */
-export class GridSelection<T> extends OptionsModel<GridSelectionOptions<T>> {
+class GridSelection<T> extends OptionsModel<GridSelectionOptions<T>> {
   private readonly models = $derived(this.opts.models);
   private readonly selection = $derived(this.opts.selection);
 
@@ -86,3 +87,7 @@ export class GridSelection<T> extends OptionsModel<GridSelectionOptions<T>> {
     this.opts.onSelect?.([]);
   }
 }
+
+export const createGridSelection = <T>(opts: OptionsInput<GridSelectionOptions<T>>) => {
+  return new GridSelection(opts);
+};

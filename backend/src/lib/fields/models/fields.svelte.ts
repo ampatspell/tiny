@@ -1,5 +1,5 @@
 import { OptionsModel } from '#lib/utils/models.js';
-import { getter } from '#lib/utils/options.js';
+import { getter, type OptionsInput } from '#lib/utils/options.js';
 import { run } from '#lib/utils/utils.js';
 import { FieldsError, messageFor, reportUnexpected, type Rejection, type ToRejections } from './errors.ts';
 import type { Factory } from './factory.svelte.ts';
@@ -9,7 +9,7 @@ import { rejectablesIn } from './rejectable.svelte.ts';
 import type { Data, InferFields, InferSerializedAll, InferSerializedDirty } from './types.svelte.ts';
 
 /** What fields serialize to, `R` being their definitions: `all` of their values, or those that are `dirty`. */
-export class Serialized<R extends Data = Data> {
+class Serialized<R extends Data = Data> {
   private readonly fields: { record: InferFields<R> };
   private readonly record = $derived.by(() => this.fields.record);
 
@@ -54,6 +54,10 @@ export class Serialized<R extends Data = Data> {
   });
 }
 
+const createSerialized = <R extends Data>(fields: { record: InferFields<R> }) => {
+  return new Serialized(fields);
+};
+
 export type FieldsOptions<D extends Data, R extends Data> = {
   data: D;
   factory: Factory<D, R>;
@@ -84,7 +88,7 @@ export class Fields<D extends Data = Data, R extends Data = Data> extends Option
   });
 
   /** The values to save: `all` of them, or those that are `dirty`, `undefined` if none is. */
-  readonly serialized = new Serialized<R>(this);
+  readonly serialized = createSerialized<R>(this);
 
   /** The `record`'s fields, without what isn't one, such as a field left out as `undefined`. */
   private readonly fieldsRecord = $derived.by(() => {
@@ -244,3 +248,7 @@ export class Fields<D extends Data = Data, R extends Data = Data> extends Option
     return this.all.includes(field);
   }
 }
+
+export const createFieldsFromFactory = <D extends Data, R extends Data>(opts: OptionsInput<FieldsOptions<D, R>>) => {
+  return new Fields(opts);
+};

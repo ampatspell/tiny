@@ -1,3 +1,4 @@
+import type { OptionsInput } from '#lib/utils/options.js';
 import { OptionsModel } from '#lib/utils/models.js';
 import { page } from '$app/state';
 import type { ResolvedPathname } from '$app/types';
@@ -37,3 +38,7 @@ export class Item extends OptionsModel<NavigationItemOptions> {
     return false;
   });
 }
+
+export const createItem = (opts: OptionsInput<NavigationItemOptions>) => {
+  return new Item(opts);
+};

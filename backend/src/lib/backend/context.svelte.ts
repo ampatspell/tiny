@@ -1,10 +1,11 @@
+import type { OptionsInput } from '#lib/utils/options.js';
 import { resolve } from '$app/paths';
 import { useGuard, type Guard } from '#lib/auth/guard/model.svelte.js';
 import TablerCloud from '#lib/icons/tabler--cloud.svelte';
 import TablerLayoutDashboard from '#lib/icons/tabler--layout-dashboard.svelte';
 import { visibleResources } from '#lib/resources/registry.js';
 import { routeFor } from '#lib/resources/routes.js';
-import { equals, Item, type NavigationItemOptions } from './navigation/model.svelte';
+import { equals, createItem, type NavigationItemOptions } from './navigation/model.svelte';
 import { OptionsModel } from '#lib/utils/models.js';
 import { get, set } from './_context';
 
@@ -40,7 +41,7 @@ export class Backend extends OptionsModel<BackendOptions> {
   /** Those the signed-in user may see. */
   readonly items = $derived.by(() => {
     const { guard } = this.opts;
-    return this.all.filter((item) => guard.canAccess(item.route)).map((item) => new Item(item));
+    return this.all.filter((item) => guard.canAccess(item.route)).map((item) => createItem(item));
   });
 
   /** The page's. */
@@ -53,9 +54,13 @@ export class Backend extends OptionsModel<BackendOptions> {
   });
 }
 
+const createBackend = (opts: OptionsInput<BackendOptions>) => {
+  return new Backend(opts);
+};
+
 /** Sets the admin's backend for everything below. */
 export const setBackend = () => {
-  return set(new Backend({ guard: useGuard() }));
+  return set(createBackend({ guard: useGuard() }));
 };
 
 /** The admin's backend. */

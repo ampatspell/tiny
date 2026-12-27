@@ -1,3 +1,4 @@
+import type { OptionsInput } from '#lib/utils/options.js';
 import type { Attachment } from 'svelte/attachments';
 import { elementContainsEventTarget } from './utils/dom';
 import { isTruthy } from './utils/array';
@@ -16,7 +17,7 @@ type FileDropOptions = {
 };
 
 /** What an element takes files dropped on it with, by `fileDrop`, and whether some are over it. */
-export class FileDropModel extends OptionsModel<FileDropOptions> {
+class FileDropModel extends OptionsModel<FileDropOptions> {
   readonly onDrop = $derived(this.opts.onDrop);
   readonly accept = $derived(this.opts.accept);
   readonly multiple = $derived(this.opts.multiple ?? false);
@@ -25,6 +26,10 @@ export class FileDropModel extends OptionsModel<FileDropOptions> {
   /** Whether files are dragged over the element, as `fileDrop` sets it. */
   isOver = $state(false);
 }
+
+export const createFileDropModel = (opts: OptionsInput<FileDropOptions>) => {
+  return new FileDropModel(opts);
+};
 
 /** Takes the files dropped on an element, as `model` says: `{@attach fileDrop(model)}`. */
 export const fileDrop = (model: FileDropModel): Attachment<HTMLElement> => {

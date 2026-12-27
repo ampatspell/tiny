@@ -40,6 +40,10 @@ export class RemoteFileVariant extends Model {
   readonly url: ResolvedPathname = $derived.by(() => resolveVariant(this.data.id));
 }
 
+const createRemoteFileVariant = (data: FileVariant) => {
+  return new RemoteFileVariant(data);
+};
+
 /** A file on the server, as `files.asRemote()` makes it from what is stored. */
 export class RemoteFile extends Model {
   // Not its `name`, which throws without the original
@@ -58,7 +62,7 @@ export class RemoteFile extends Model {
 
   // Read only when needed: a file attached with some of its variants may not have it
   private readonly original = $derived.by(() => this.data.variants.find(({ variant }) => variant === ORIGINAL)!);
-  private readonly variants = $derived.by(() => this.data.variants.map((data) => new RemoteFileVariant(data)));
+  private readonly variants = $derived.by(() => this.data.variants.map((data) => createRemoteFileVariant(data)));
 
   readonly variant = {
     /** The variant with this name, or `undefined` if the file doesn't have it. */
@@ -97,6 +101,10 @@ export class RemoteFile extends Model {
   }
 }
 
+const createRemoteFile = (data: StoredFile) => {
+  return new RemoteFile(data);
+};
+
 /** A file picked in the browser, and not uploaded yet. */
 export class LocalFile extends Model {
   protected readonly meta = this.defineMeta({ serialized: ['name'] });
@@ -134,12 +142,16 @@ export class LocalFile extends Model {
   private readonly [noCloneTag] = true;
 }
 
+const createLocalFile = (file: File) => {
+  return new LocalFile(file);
+};
+
 /** A file, uploaded or not, as file fields edit it. */
 export type UniversalFile = LocalFile | RemoteFile;
 
 const asRemoteFile = (data: StoredFile | undefined) => {
   if (data) {
-    return new RemoteFile(data);
+    return createRemoteFile(data);
   }
 };
 
@@ -213,7 +225,7 @@ const pickFiles = (opts: PickFilesOptions) => {
 
   const change = () => {
     const arr = [...(input.files ?? [])];
-    const models = arr.map((file) => new LocalFile(file));
+    const models = arr.map((file) => createLocalFile(file));
     deferred.resolve({ status: 'picked', models });
     input.value = '';
   };
@@ -305,8 +317,8 @@ export const files: Files = {
   asImages,
   asUniversal: asRemoteFile,
   create: {
-    local: ({ file }) => new LocalFile(file),
-    remote: (data) => new RemoteFile(data),
+    local: ({ file }) => createLocalFile(file),
+    remote: (data) => createRemoteFile(data),
   },
   pick: {
     file: pickFile,

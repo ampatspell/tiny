@@ -6,7 +6,7 @@ import type { KnownErrors } from '@ampatspell/tiny/fields/models/errors';
 import { files } from '@ampatspell/tiny/files.svelte';
 import { getter } from '@ampatspell/tiny/utils/options';
 import Page from './page.svelte';
-import { FilesGridLayout } from '@ampatspell/tiny/files-grid/layout.svelte';
+import { createFilesGridLayout } from '@ampatspell/tiny/files-grid/layout.svelte';
 import { createGallery, deleteGallery, saveGallery, type Gallery, type GallerySummary } from './galleries.remote';
 import { notBlank, optionalPermalink } from '@ampatspell/tiny/fields/models/validator.svelte';
 import { slug } from '@ampatspell/tiny/utils/string';
@@ -101,7 +101,7 @@ export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
     };
   });
 
-  readonly layout = new FilesGridLayout({
+  readonly layout = createFilesGridLayout({
     field: getter(() => this.fields.record.files),
   });
 

@@ -1,13 +1,13 @@
 import { isTruthy, nextObject, prevObject } from '#lib/utils/array.js';
-import { getter } from '#lib/utils/options.js';
-import { Factory, type FactoryCallback } from '../models/factory.svelte.ts';
+import { getter, type OptionsInput } from '#lib/utils/options.js';
+import { createFactory, type Factory, type FactoryCallback } from '../models/factory.svelte.ts';
 import {
   FieldDefinition,
   type CreateFieldOptions,
   type FieldDefinitionOptions,
 } from '../models/field-definition.svelte.ts';
-import { Field } from '../models/field.svelte.ts';
-import { Fields } from '../models/fields.svelte.ts';
+import { Field, type FieldOptions } from '../models/field.svelte.ts';
+import { createFieldsFromFactory } from '../models/fields.svelte.ts';
 import { Rejectable, rejectablesIn } from '../models/rejectable.svelte.ts';
 import type { Data, SerializedDirtyArrayItem } from '../models/types.svelte.ts';
 
@@ -54,6 +54,10 @@ class SerializedArrayFieldItem<T extends Entry, R extends Data> {
   });
 }
 
+const createSerializedArrayFieldItem = <T extends Entry, R extends Data>(item: ArrayFieldItem<T, R>) => {
+  return new SerializedArrayFieldItem(item);
+};
+
 export type Entry = Data & { id?: string | undefined };
 
 type ArrayFieldItemOptions<T extends Entry = Entry, R extends Data = Data> = {
@@ -70,7 +74,7 @@ export class ArrayFieldItem<T extends Entry = Entry, R extends Data = Data> exte
   /** Its data, as it was given: without the edits. */
   readonly data = $derived.by(() => this.opts.data);
   private readonly fields = $derived.by(() => {
-    return new Fields({
+    return createFieldsFromFactory({
       data: getter(() => this.data),
       factory: getter(() => this.opts.factory),
     });
@@ -90,7 +94,7 @@ export class ArrayFieldItem<T extends Entry = Entry, R extends Data = Data> exte
   readonly hasError = $derived(!!this.rejection || (!this.isDeleted && this.fields.hasError));
 
   /** What to save: `all` of its values, or, as `dirty`, what changed about it. */
-  readonly serialized = new SerializedArrayFieldItem(this);
+  readonly serialized = createSerializedArrayFieldItem(this);
 
   // Whether it's there: not what's in it, which its own fields are about
   protected readonly subject = $derived([this.isDeleted]);
@@ -122,6 +126,10 @@ export class ArrayFieldItem<T extends Entry = Entry, R extends Data = Data> exte
   }
 }
 
+const createArrayFieldItem = <T extends Entry, R extends Data>(opts: OptionsInput<ArrayFieldItemOptions<T, R>>) => {
+  return new ArrayFieldItem(opts);
+};
+
 class SerializedArrayField<T extends Entry = Entry, R extends Data = Data> {
   private readonly field: ArrayField<T, R>;
 
@@ -134,6 +142,10 @@ class SerializedArrayField<T extends Entry = Entry, R extends Data = Data> {
   readonly dirty = $derived.by(() => this.field.items.map((item) => item.serialized.dirty).filter(isTruthy));
 }
 
+const createSerializedArrayField = <T extends Entry, R extends Data>(field: ArrayField<T, R>) => {
+  return new SerializedArrayField(field);
+};
+
 /** A field that is a list of items, each with fields of its own. `T` is an item's data, `R` its definitions. */
 export class ArrayField<T extends Entry = Entry, R extends Data = Data> extends Field<T[], ArrayFieldDefinition<T, R>> {
   private readonly factory = $derived(this.definition.factory);
@@ -142,14 +154,14 @@ export class ArrayField<T extends Entry = Entry, R extends Data = Data> extends 
   /** Its items in order, the deleted ones included. */
   readonly items = $derived(this._items);
   /** What to save: `all` of its items' values, or, as `dirty`, what changed about them. */
-  readonly serialized = new SerializedArrayField(this);
+  readonly serialized = createSerializedArrayField(this);
   /** Whether any of its items has something to save. */
   readonly isDirty = $derived(!!this._items.find((item) => item.isDirty));
   readonly isRequired = false;
   readonly error = undefined;
 
   private item(data: T, isNew: boolean) {
-    return new ArrayFieldItem<T, R>({
+    return createArrayFieldItem<T, R>({
       isNew,
       data,
       factory: getter(() => this.factory),
@@ -268,6 +280,12 @@ export class ArrayField<T extends Entry = Entry, R extends Data = Data> extends 
   editor = undefined;
 }
 
+const createArrayField = <T extends Entry, R extends Data>(
+  opts: OptionsInput<FieldOptions<ArrayFieldDefinition<T, R>>>,
+) => {
+  return new ArrayField(opts);
+};
+
 export type ArrayFieldDefinitionOptions<T extends Entry, R extends Data> = FieldDefinitionOptions & {
   cb: FactoryCallback<T, R>;
 };
@@ -276,16 +294,22 @@ export class ArrayFieldDefinition<T extends Entry = Entry, R extends Data = Data
   ArrayFieldDefinitionOptions<T, R>
 > {
   readonly factory = $derived.by(() => {
-    return new Factory({
+    return createFactory({
       cb: getter(() => this.opts.cb),
       context: getter(() => this.context),
     });
   });
 
   field(opts: CreateFieldOptions): ArrayField<T, R> {
-    return new ArrayField<T, R>({
+    return createArrayField<T, R>({
       definition: this,
       ...opts,
     });
   }
 }
+
+export const createArrayFieldDefinition = <T extends Entry, R extends Data>(
+  opts: OptionsInput<ArrayFieldDefinitionOptions<T, R>>,
+) => {
+  return new ArrayFieldDefinition(opts);
+};

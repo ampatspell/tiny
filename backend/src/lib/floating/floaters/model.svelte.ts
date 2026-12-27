@@ -3,7 +3,7 @@ import { Model } from '#lib/utils/models.js';
 import { getter, options, type OptionsInput } from '#lib/utils/options.js';
 import type { ComputePositionConfig } from '@floating-ui/dom';
 import { createContext, tick, type Snippet } from 'svelte';
-import { Floater } from '../floater/model.svelte.ts';
+import { createFloater, type Floater } from '../floater/model.svelte.ts';
 
 export type FloaterOpenOptions<Req, Res> = {
   reference: HTMLElement | undefined;
@@ -40,7 +40,7 @@ export class Floaters extends Model {
   readonly open = <Req, Res>(_opts: OptionsInput<FloaterOpenOptions<Req, Res>>) => {
     const opts = options(_opts);
     const { onClosed } = this;
-    const floater = new Floater({
+    const floater = createFloater({
       reference: getter(() => opts.reference),
       position: getter(() => opts.position),
       snippet: getter(() => opts.snippet),
@@ -53,6 +53,10 @@ export class Floaters extends Model {
   };
 }
 
+const createFloaters = () => {
+  return new Floaters();
+};
+
 const [get, set] = createContext<Floaters>();
 
 export const useFloaters = () => {
@@ -60,6 +64,6 @@ export const useFloaters = () => {
 };
 
 export const setFloaters = () => {
-  const floaters = new Floaters();
+  const floaters = createFloaters();
   return set(floaters);
 };

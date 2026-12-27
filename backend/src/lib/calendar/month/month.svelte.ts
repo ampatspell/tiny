@@ -41,6 +41,10 @@ export class DateModel extends OptionsModel<DateModelOptions> {
   readonly onSelect = () => this.opts.onSelect();
 }
 
+const createDateModel = (opts: OptionsInput<DateModelOptions>) => {
+  return new DateModel(opts);
+};
+
 export class MonthModel extends OptionsModel<MonthModelOptions> {
   private readonly today = $derived(Temporal.Now.plainDateISO());
   private readonly selected = $derived.by(() => this.opts.date);
@@ -190,7 +194,7 @@ export class MonthModel extends OptionsModel<MonthModelOptions> {
       };
       const isCurrent = getter(() => date.year === year && date.month === month);
       const isFocusable = getter(() => date.equals(this.focusable));
-      grid.push(new DateModel({ date, today, selected, onSelect, isCurrent, isFocusable }));
+      grid.push(createDateModel({ date, today, selected, onSelect, isCurrent, isFocusable }));
     };
 
     {

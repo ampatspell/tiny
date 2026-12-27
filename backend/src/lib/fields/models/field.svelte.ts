@@ -20,7 +20,11 @@ class TouchedField {
   });
 }
 
-type FieldOptions<FD extends FieldDefinition> = {
+const createTouchedField = (field: Field) => {
+  return new TouchedField(field);
+};
+
+export type FieldOptions<FD extends FieldDefinition> = {
   definition: FD;
   data: Data;
 };
@@ -39,7 +43,7 @@ export abstract class Field<T = unknown, FD extends FieldDefinition = FieldDefin
   readonly label = $derived.by(() => this.definition.label);
   readonly description = $derived.by(() => this.definition.description);
   readonly isValid = $derived.by(() => !this.error);
-  readonly touched = new TouchedField(this);
+  readonly touched = createTouchedField(this);
   /** Whether it shows an error. */
   readonly hasError = $derived.by(() => !!this.touched.error);
 

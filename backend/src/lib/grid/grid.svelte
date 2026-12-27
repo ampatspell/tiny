@@ -8,12 +8,12 @@
   import { getActiveInputElement } from '../utils/dom.ts';
   import Cell from './cell.svelte';
   import { setGridContext, type Direction } from './model.svelte.ts';
-  import { fileDrop, FileDropModel } from '../file-drop.svelte.ts';
+  import { fileDrop, createFileDropModel } from '../file-drop.svelte.ts';
   import { files, type LocalFile } from '../files.svelte.ts';
   import { isAcceptingImages } from '../utils/utils.ts';
   import { useBusy } from '../busy.svelte.ts';
-  import { GridSortable } from './sortable.svelte.ts';
-  import { GridSelection, selectModeFor } from './selection.svelte.ts';
+  import { useGridSortable } from './sortable.svelte.ts';
+  import { createGridSelection, selectModeFor } from './selection.svelte.ts';
 
   let {
     accept,
@@ -42,7 +42,7 @@
   let busy = useBusy();
   let width = $state<number>();
 
-  let selector = new GridSelection<T>({
+  let selector = createGridSelection<T>({
     models: getter(() => models),
     selection: getter(() => selection),
     onSelect: getter(() => onSelect),
@@ -66,7 +66,7 @@
     }
   };
 
-  let sortable = new GridSortable<T>({
+  let sortable = useGridSortable<T>({
     models: getter(() => models),
     selection: getter(() => selection),
     isEnabled: getter(() => !busy.isBusy),
@@ -139,7 +139,7 @@
     _onDrop?.(local);
   };
 
-  let drop = new FileDropModel({
+  let drop = createFileDropModel({
     accept: getter(() => accept),
     onDrop,
     multiple: true,

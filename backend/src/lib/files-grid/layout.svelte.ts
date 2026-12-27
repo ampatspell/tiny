@@ -1,3 +1,4 @@
+import type { OptionsInput } from '#lib/utils/options.js';
 import { OptionsModel } from '../utils/models.ts';
 import { files, type LocalFile, type UniversalFile } from '../files.svelte.ts';
 import type { ArrayField, ArrayFieldItem, Entry } from '../fields/fields/array.svelte.ts';
@@ -187,3 +188,16 @@ export class FilesGridLayout<
     );
   };
 }
+
+/**
+ * Creates a `FilesGridLayout`, as a field of the editor's class:
+ *
+ *   readonly layout = createFilesGridLayout({
+ *     field: getter(() => this.fields.record.files),
+ *   });
+ */
+export const createFilesGridLayout = <T extends FilesGridEntry, R extends FilesGridDefinitions>(
+  opts: OptionsInput<FilesGridLayoutOptions<T, R>>,
+) => {
+  return new FilesGridLayout(opts);
+};

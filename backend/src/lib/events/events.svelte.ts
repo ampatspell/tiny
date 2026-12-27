@@ -206,12 +206,16 @@ class Events extends Model {
   };
 }
 
+const createEvents = () => {
+  return new Events();
+};
+
 let events: Events | undefined;
 
 /** The events the server pushes, for the app's every tab: one for the whole app, frontend and backend, kept open. */
 const getBrowserEvents = () => {
   if (!events) {
-    events = new Events();
+    events = createEvents();
     const { tab } = events;
     // Their role may have changed, or they were deleted
     events.on('user-did-change', () => {

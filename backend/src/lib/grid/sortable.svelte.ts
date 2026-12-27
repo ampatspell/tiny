@@ -63,8 +63,6 @@ const createManager = () => {
  *
  * Dragging a selected model drags the selection as a group: dnd-kit drags the one cell, the others are taken out of
  * the order while dragging, and are put back next to it, in their order, on drop.
- *
- * Made as its component is: it runs an effect.
  */
 export class GridSortable<T extends object> extends OptionsModel<GridSortableOptions<T>> {
   private readonly models = $derived(this.opts.models);
@@ -195,3 +193,8 @@ export class GridSortable<T extends object> extends OptionsModel<GridSortableOpt
     return 0;
   }
 }
+
+/** Creates a `GridSortable`, as its component is made: it runs an effect. */
+export const useGridSortable = <T extends object>(opts: OptionsInput<GridSortableOptions<T>>) => {
+  return new GridSortable<T>(opts);
+};

@@ -26,3 +26,7 @@ export class FieldsContext extends Model {
     this.listeners.emit('failed', fields);
   }
 }
+
+export const createFieldsContext = () => {
+  return new FieldsContext();
+};

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { fileDrop, FileDropModel } from '../file-drop.svelte.ts';
+  import { fileDrop, createFileDropModel } from '../file-drop.svelte.ts';
   import { files, type LocalFile, type UniversalFile } from '../files.svelte.ts';
   import { useFloaters } from '../floating/floaters/model.svelte.ts';
   import { dropdown, type DropdownItem } from '../floating/layout/dropdown.svelte';
@@ -106,7 +106,7 @@
     }
   };
 
-  let drop = new FileDropModel({
+  let drop = createFileDropModel({
     accept: getter(() => accept),
     multiple: false,
     onDrop,

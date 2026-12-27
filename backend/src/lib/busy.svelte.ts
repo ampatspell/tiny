@@ -29,6 +29,10 @@ export class Busy extends Model {
   };
 }
 
+const createBusy = () => {
+  return new Busy();
+};
+
 const [get, set, has] = createContext<Busy>();
 
 /**
@@ -37,7 +41,7 @@ const [get, set, has] = createContext<Busy>();
  * @internal
  */
 export const setBusy = () => {
-  return set(new Busy());
+  return set(createBusy());
 };
 
 /**

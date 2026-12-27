@@ -11,6 +11,10 @@
     icon = $state(false);
   }
 
+  const createButtonContext = () => {
+    return new ButtonContext();
+  };
+
   const [get, set] = createContext<ButtonContext>();
 
   /** @internal */
@@ -78,7 +82,7 @@
   let isExpanded = $derived('isExpanded' in props ? props.isExpanded : undefined);
   let href = $derived(props.type === 'link' ? (props.route ?? '#') : '#');
 
-  let context = setButtonContext(new ButtonContext());
+  let context = setButtonContext(createButtonContext());
   let element = $state<HTMLButtonElement | HTMLAnchorElement>();
 
   let onclick = (e: MouseEvent) => {

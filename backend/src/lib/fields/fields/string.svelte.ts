@@ -1,5 +1,7 @@
+import type { OptionsInput } from '#lib/utils/options.js';
 import type { InputAutocomplete, InputRows } from '#lib/input.svelte';
 import { formatMarkdown } from '#lib/markdown/format.js';
+import type { FieldOptions } from '../models/field.svelte.ts';
 import type { CreateFieldOptions } from '../models/field-definition.svelte.ts';
 import String from './-string.svelte';
 import { ValueField, ValueFieldDefinition, type ValueFieldDefinitionOptions } from './value.svelte.ts';
@@ -45,6 +47,10 @@ export class StringField extends ValueField<T, T, StringFieldDefinition> {
   protected editor = String;
 }
 
+const createStringField = (opts: OptionsInput<FieldOptions<StringFieldDefinition>>) => {
+  return new StringField(opts);
+};
+
 export type StringFieldDefinitionOptions = ValueFieldDefinitionOptions<T, StringField> & {
   autocomplete?: InputAutocomplete;
   autofocus?: boolean;
@@ -88,9 +94,13 @@ export class StringFieldDefinition extends ValueFieldDefinition<T, StringFieldDe
   readonly autocomplete = $derived(this.opts.autocomplete);
 
   field(opts: CreateFieldOptions): StringField {
-    return new StringField({
+    return createStringField({
       definition: this,
       ...opts,
     });
   }
 }
+
+export const createStringFieldDefinition = (opts: OptionsInput<StringFieldDefinitionOptions>) => {
+  return new StringFieldDefinition(opts);
+};

@@ -29,7 +29,7 @@ type PreviewOptions = {
   backendWidth: number | undefined;
 };
 
-export class Preview extends OptionsModel<PreviewOptions> {
+class Preview extends OptionsModel<PreviewOptions> {
   private readonly storage = createLocalStorage('tiny:backend:preview', StoredSchema, {
     isOpen: false,
     width: defaultPreviewWidth,
@@ -115,10 +115,14 @@ export class Preview extends OptionsModel<PreviewOptions> {
   };
 }
 
+const createPreview = (opts: OptionsInput<PreviewOptions>) => {
+  return new Preview(opts);
+};
+
 const [get, set] = createContext<Preview>();
 
 export const setPreview = (opts: OptionsInput<PreviewOptions>) => {
-  return set(new Preview(opts));
+  return set(createPreview(opts));
 };
 
 export const usePreview = () => {

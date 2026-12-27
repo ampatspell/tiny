@@ -1,3 +1,5 @@
+import type { OptionsInput } from '#lib/utils/options.js';
+import type { FieldOptions } from '../models/field.svelte.ts';
 import type { CreateFieldOptions } from '../models/field-definition.svelte.ts';
 import Number from './-number.svelte';
 import { ValueField, ValueFieldDefinition, type ValueFieldDefinitionOptions } from './value.svelte.ts';
@@ -41,6 +43,10 @@ export class NumberField extends ValueField<T, T, NumberFieldDefinition> {
   protected readonly editor = Number;
 }
 
+const createNumberField = (opts: OptionsInput<FieldOptions<NumberFieldDefinition>>) => {
+  return new NumberField(opts);
+};
+
 export type NumberFieldDefinitionOptions = ValueFieldDefinitionOptions<T, NumberField> & {
   fallback?: T;
 };
@@ -49,9 +55,13 @@ export class NumberFieldDefinition extends ValueFieldDefinition<T, NumberFieldDe
   readonly fallback = $derived(this.opts.fallback ?? 0);
 
   field(opts: CreateFieldOptions): NumberField {
-    return new NumberField({
+    return createNumberField({
       definition: this,
       ...opts,
     });
   }
 }
+
+export const createNumberFieldDefinition = (opts: OptionsInput<NumberFieldDefinitionOptions>) => {
+  return new NumberFieldDefinition(opts);
+};

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { afterNavigate } from '$app/navigation';
   import { useFloaters } from '#lib/floating/floaters/model.svelte.js';
-  import { Sidebar, useSidebars } from '#lib/sidebar/context.svelte.js';
+  import { createSidebar, useSidebars } from '#lib/sidebar/context.svelte.js';
   import { elementContainsEventTarget, getActiveInputElement } from '#lib/utils/dom.js';
   import type { Snippet } from 'svelte';
 
@@ -17,7 +17,7 @@
 
   let floaters = useFloaters();
   let sidebars = useSidebars();
-  let model = new Sidebar();
+  let model = createSidebar();
 
   let isCompact = $derived(model.isCompact);
   let isOpen = $derived(model.isOpen);

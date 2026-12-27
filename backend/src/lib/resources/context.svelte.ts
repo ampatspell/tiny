@@ -3,7 +3,7 @@ import type { AnyResourceEditor, AnyResourceList } from './define';
 import { asEnabled } from '#lib/utils/action.svelte.js';
 import { Model } from '#lib/utils/models.js';
 
-export class Resources extends Model {
+class Resources extends Model {
   private _list = $state.raw<AnyResourceList>();
   private _editor = $state.raw<AnyResourceEditor>();
 
@@ -31,10 +31,14 @@ export class Resources extends Model {
   }
 }
 
+const createResources = () => {
+  return new Resources();
+};
+
 const [get, set] = createContext<Resources>();
 
 export const setResources = () => {
-  return set(new Resources());
+  return set(createResources());
 };
 
 export const useResources = () => {

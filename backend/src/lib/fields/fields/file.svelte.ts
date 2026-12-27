@@ -1,4 +1,6 @@
+import type { OptionsInput } from '#lib/utils/options.js';
 import type { LocalFile, UniversalFile } from '../../files.svelte.ts';
+import type { FieldOptions } from '../models/field.svelte.ts';
 import type { CreateFieldOptions } from '../models/field-definition.svelte.ts';
 import File from './-file.svelte';
 import { ValueField, ValueFieldDefinition, type ValueFieldDefinitionOptions } from './value.svelte.ts';
@@ -22,6 +24,10 @@ export class FileField extends ValueField<T, SerializedFileField, FileFieldDefin
   protected readonly editor = File;
 }
 
+const createFileField = (opts: OptionsInput<FieldOptions<FileFieldDefinition>>) => {
+  return new FileField(opts);
+};
+
 export type FileFieldDefinitionOptions = ValueFieldDefinitionOptions<T, FileField> & {
   accept?: string[];
   variant: Tiny.Thumbnail;
@@ -33,9 +39,13 @@ export class FileFieldDefinition extends ValueFieldDefinition<T, FileFieldDefini
   readonly variant = $derived(this.opts.variant);
   readonly isRequired = $derived(this.opts.isRequired);
   field(opts: CreateFieldOptions): FileField {
-    return new FileField({
+    return createFileField({
       definition: this,
       ...opts,
     });
   }
 }
+
+export const createFileFieldDefinition = (opts: OptionsInput<FileFieldDefinitionOptions>) => {
+  return new FileFieldDefinition(opts);
+};

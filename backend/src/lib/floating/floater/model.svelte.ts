@@ -1,5 +1,5 @@
 import { OptionsModel } from '#lib/utils/models.js';
-import { getter, options } from '#lib/utils/options.js';
+import { getter, options, type OptionsInput } from '#lib/utils/options.js';
 import { defer } from '#lib/utils/promise.js';
 import { type Any } from '#lib/utils/utils.js';
 import type { FloaterOpenOptions } from '../floaters/model.svelte.ts';
@@ -46,3 +46,7 @@ export class Floater<Req = Any, Res = Any> extends OptionsModel<FloaterOptions<R
     return this._deferred.promise;
   }
 }
+
+export const createFloater = <Req, Res>(opts: OptionsInput<FloaterOptions<Req, Res>>) => {
+  return new Floater(opts);
+};

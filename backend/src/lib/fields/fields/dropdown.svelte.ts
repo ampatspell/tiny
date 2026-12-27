@@ -1,5 +1,7 @@
+import type { OptionsInput } from '#lib/utils/options.js';
 import type { ItemData } from '#lib/dropdown/basic/items.svelte';
 import type { StringKey } from '#lib/utils/utils.js';
+import type { FieldOptions } from '../models/field.svelte.ts';
 import type { CreateFieldOptions } from '../models/field-definition.svelte.ts';
 import Dropdown from './-dropdown.svelte';
 import { ValueField, ValueFieldDefinition, type ValueFieldDefinitionOptions } from './value.svelte.ts';
@@ -27,6 +29,10 @@ export class DropdownField<I extends ItemData> extends ValueField<T, T, Dropdown
   protected editor = Dropdown<ItemData>;
 }
 
+const createDropdownField = <I extends ItemData>(opts: OptionsInput<FieldOptions<DropdownFieldDefinition<I>>>) => {
+  return new DropdownField(opts);
+};
+
 export type DropdownFieldDefinitionOptions<I extends ItemData> = ValueFieldDefinitionOptions<T, DropdownField<I>> & {
   items: I[];
   identifier: StringKey<I>;
@@ -40,9 +46,15 @@ export class DropdownFieldDefinition<I extends ItemData> extends ValueFieldDefin
   readonly identifier = $derived(this.opts.identifier);
 
   field(opts: CreateFieldOptions): DropdownField<I> {
-    return new DropdownField<I>({
+    return createDropdownField<I>({
       definition: this,
       ...opts,
     });
   }
 }
+
+export const createDropdownFieldDefinition = <I extends ItemData>(
+  opts: OptionsInput<DropdownFieldDefinitionOptions<I>>,
+) => {
+  return new DropdownFieldDefinition(opts);
+};

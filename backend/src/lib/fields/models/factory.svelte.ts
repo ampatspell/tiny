@@ -2,14 +2,14 @@ import type { ItemData } from '#lib/dropdown/basic/items.svelte';
 import { OptionsModel } from '#lib/utils/models.js';
 import { getter, type OptionsInput } from '#lib/utils/options.js';
 import type { ArrayKey, BooleanKey, FileKey, NumberKey, OptionalId, StringKey } from '#lib/utils/utils.js';
-import { ArrayFieldDefinition, type ArrayFieldDefinitionOptions, type Entry } from '../fields/array.svelte.ts';
-import { BooleanFieldDefinition, type BooleanFieldDefinitionOptions } from '../fields/boolean.svelte.ts';
-import { ColorFieldDefinition, type ColorFieldDefinitionOptions } from '../fields/color.svelte.ts';
-import { DateFieldDefinition, type DateFieldDefinitionOptions } from '../fields/date.svelte.ts';
-import { DropdownFieldDefinition, type DropdownFieldDefinitionOptions } from '../fields/dropdown.svelte.ts';
-import { FileFieldDefinition, type FileFieldDefinitionOptions } from '../fields/file.svelte.ts';
-import { NumberFieldDefinition, type NumberFieldDefinitionOptions } from '../fields/number.svelte.ts';
-import { StringFieldDefinition, type StringFieldDefinitionOptions } from '../fields/string.svelte.ts';
+import { createArrayFieldDefinition, type ArrayFieldDefinitionOptions, type Entry } from '../fields/array.svelte.ts';
+import { createBooleanFieldDefinition, type BooleanFieldDefinitionOptions } from '../fields/boolean.svelte.ts';
+import { createColorFieldDefinition, type ColorFieldDefinitionOptions } from '../fields/color.svelte.ts';
+import { createDateFieldDefinition, type DateFieldDefinitionOptions } from '../fields/date.svelte.ts';
+import { createDropdownFieldDefinition, type DropdownFieldDefinitionOptions } from '../fields/dropdown.svelte.ts';
+import { createFileFieldDefinition, type FileFieldDefinitionOptions } from '../fields/file.svelte.ts';
+import { createNumberFieldDefinition, type NumberFieldDefinitionOptions } from '../fields/number.svelte.ts';
+import { createStringFieldDefinition, type StringFieldDefinitionOptions } from '../fields/string.svelte.ts';
 import type { FieldsContext } from './context.svelte.ts';
 import type { Data } from './types.svelte.ts';
 import { notBlank } from './validator.svelte.ts';
@@ -36,34 +36,34 @@ export class Factory<D extends Data = Data, R extends Data = Data> extends Optio
   }
 
   readonly string = <K extends StringKey<D>>(key: K, opts?: Opts<StringFieldDefinitionOptions>) => {
-    return new StringFieldDefinition({ key, ...this.base, ...opts });
+    return createStringFieldDefinition({ key, ...this.base, ...opts });
   };
 
   readonly color = <K extends StringKey<D>>(key: K, opts?: Opts<ColorFieldDefinitionOptions>) => {
-    return new ColorFieldDefinition({ key, ...this.base, ...opts });
+    return createColorFieldDefinition({ key, ...this.base, ...opts });
   };
 
   readonly date = <K extends StringKey<D>>(key: K, opts?: Opts<DateFieldDefinitionOptions>) => {
-    return new DateFieldDefinition({ key, ...this.base, ...opts });
+    return createDateFieldDefinition({ key, ...this.base, ...opts });
   };
 
   readonly number = <K extends NumberKey<D>>(key: K, opts?: Opts<NumberFieldDefinitionOptions>) => {
-    return new NumberFieldDefinition({ key, ...this.base, ...opts });
+    return createNumberFieldDefinition({ key, ...this.base, ...opts });
   };
 
   readonly boolean = <K extends BooleanKey<D>>(key: K, opts?: Opts<BooleanFieldDefinitionOptions>) => {
-    return new BooleanFieldDefinition({ key, ...this.base, ...opts });
+    return createBooleanFieldDefinition({ key, ...this.base, ...opts });
   };
 
   readonly file = <K extends FileKey<D>>(key: K, opts: Opts<FileFieldDefinitionOptions>) => {
-    return new FileFieldDefinition({ key, ...this.base, ...opts });
+    return createFileFieldDefinition({ key, ...this.base, ...opts });
   };
 
   readonly dropdown = <K extends StringKey<D>, I extends ItemData>(
     key: K,
     opts: Opts<DropdownFieldDefinitionOptions<I>>,
   ) => {
-    return new DropdownFieldDefinition<I>({ key, ...this.base, validator: notBlank, ...opts });
+    return createDropdownFieldDefinition<I>({ key, ...this.base, validator: notBlank, ...opts });
   };
 
   readonly array = <K extends ArrayKey<D, Entry>, N extends OptionalId<InferArrayFieldType<D[K]>>, NR extends Data>(
@@ -71,8 +71,12 @@ export class Factory<D extends Data = Data, R extends Data = Data> extends Optio
     cb: FactoryCallback<N, NR>,
     opts?: Opts<Omit<ArrayFieldDefinitionOptions<N, NR>, 'cb'>>,
   ) => {
-    return new ArrayFieldDefinition({ key, ...this.base, cb, ...opts });
+    return createArrayFieldDefinition({ key, ...this.base, cb, ...opts });
   };
 }
+
+export const createFactory = <D extends Data, R extends Data>(opts: OptionsInput<FactoryOptions<D, R>>) => {
+  return new Factory(opts);
+};
 
 type InferArrayFieldType<T> = T extends (infer E)[] ? (E extends Entry ? E : never) : never;

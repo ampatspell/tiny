@@ -1,3 +1,5 @@
+import type { OptionsInput } from '#lib/utils/options.js';
+import type { FieldOptions } from '../models/field.svelte.ts';
 import type { CreateFieldOptions } from '../models/field-definition.svelte.ts';
 import Date from './-date.svelte';
 import { ValueField, ValueFieldDefinition, type ValueFieldDefinitionOptions } from './value.svelte.ts';
@@ -18,13 +20,21 @@ export class DateField extends ValueField<T, T, DateFieldDefinition> {
   protected editor = Date;
 }
 
+const createDateField = (opts: OptionsInput<FieldOptions<DateFieldDefinition>>) => {
+  return new DateField(opts);
+};
+
 export type DateFieldDefinitionOptions = ValueFieldDefinitionOptions<T, DateField>;
 
 export class DateFieldDefinition extends ValueFieldDefinition<T, DateFieldDefinitionOptions> {
   field(opts: CreateFieldOptions): DateField {
-    return new DateField({
+    return createDateField({
       definition: this,
       ...opts,
     });
   }
 }
+
+export const createDateFieldDefinition = (opts: OptionsInput<DateFieldDefinitionOptions>) => {
+  return new DateFieldDefinition(opts);
+};

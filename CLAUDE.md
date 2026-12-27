@@ -27,7 +27,8 @@
   `… | undefined` takes the wrong branch. Check a change to such types with `npm run check` at the root: the backend
   alone can pass while the playground doesn't.
 - Export from a private module only what another file imports: neither the type check nor ESLint reports an export that
-  nothing uses.
+  nothing uses. Except a class that another file's declarations name, as `Factory`'s do `StringFieldDefinition`: without
+  the export, `npm run check` fails.
 - A value that needs a condition spanning lines (a multi-line ternary) is set with `run`:
   `const x = run(() => { if (…) { return …; } return …; })`. `run` is in `backend`'s `#lib/utils/utils.js` and
   `server`'s and `cli`'s `src/utils.ts`. A `$derived` that needs one is `$derived.by(() => { … })`, not
@@ -56,6 +57,8 @@
 - A function's prefix says where it can be called. `use…` reads a context or needs an `$effect`: as a component is made,
   or in an effect if that's all it needs, never after an `await`. `set…` sets a context, as a component is made.
   `create…` makes something new, and `get…` gives the app's only one: both anywhere.
+- A class is made with its `create…` function, below it in the same file, not with `new` where it's needed. One that
+  needs an `$effect` has a `use…` or a `set…` instead (`useGridSortable`, `setGuard`). Errors are thrown with `new`.
 - Component styles are `<style lang="scss">`, and only what's specific to the component: a reset of an element, such as a
   button's border or padding, goes in `backend/src/lib/tiny.scss`. Validation uses valibot, not zod.
 - Breakpoints live in `backend/src/lib/media-queries.ts` as Svelte `MediaQuery`s. A component follows one with
