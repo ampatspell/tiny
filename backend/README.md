@@ -111,7 +111,7 @@ Its colors can be a VS Code theme's, one of Shiki's or the app's own, for light 
 [`tiny({ theme })`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#theme) in `vite.config.ts`. With only one
 of them, the admin is always that, without a switch.
 
-Highlighted code in the admin is in the same themes, or in tiny's own, light and dark.
+Highlighted code in the admin is in the same themes, or in VS Code's own, `light-plus` and `dark-plus`.
 
 ## Tiny's design on an app's pages
 

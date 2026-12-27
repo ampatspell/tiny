@@ -87,9 +87,9 @@ parsed ([markdown.md](../backend/docs/markdown.md#highlighted-code)).
 - Highlighted in `parse`, not as it renders: a tree parsed on the server comes highlighted, and the browser loads
   nothing of Shiki for it. A tree is for its theme; another parses again. Highlighting each token in every theme, with
   CSS variables to pick from as it renders, would let one tree render in any: decide that once an app needs it.
-- On by default, in tiny's theme, `backend/src/lib/markdown/themes/default.json`, the colors of ember-cli-zuglet's
-  website as a TextMate theme; `false` turns it off, everywhere or for a variant. It was off until the app named a theme,
-  as first planned. Shiki still loads only for a fenced block.
+- On by default, in Shiki's `light-plus`; `false` turns it off, everywhere or for a variant. It was off until the app
+  named a theme, as first planned, and then in a theme of tiny's own, Tomorrow's colors, until 2026-12-27: Shiki doesn't
+  have that one, and its yellow and orange are faint on white. Shiki still loads only for a fenced block.
 - A language loads the first time a block names it: an app lists no languages. `parse` is async for that.
 - Each token's color is inline (`style="color:#…"`), not a class: a 40-line block's tree is about 22 KB as JSON instead
   of 2 KB, but 1.4 KB instead of 0.9 KB gzipped, as remote functions' responses are sent.
@@ -163,7 +163,8 @@ with VS Code themes ([vite/README.md](../vite/README.md#theme)). Only colors: no
 - Code is highlighted with both themes at once, each token's color a `light-dark()`, so that the switch needs no new
   parse. A tree of a pair is about an eighth larger. The spans are tiny's, made of Shiki's tokens: its `codeToHast` leaves
   out bold and italic for a pair, or adds two variables to each token.
-- tiny's dark theme for code is Tomorrow Night, as the light one's colors are Tomorrow's.
+- Without a theme, code is in `light-plus` and `dark-plus`, VS Code's own pair, whose backgrounds tiny's colors have:
+  `github-dark`'s, for one, is another, so its blocks would be boxes in a dark admin.
 - An email's preview stays white, as emails are made for it.
 
 ## What's public is a list

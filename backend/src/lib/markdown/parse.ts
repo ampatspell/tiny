@@ -107,11 +107,11 @@ const languages = (node: Tree): string[] => {
   return node.children?.flatMap(languages) ?? [];
 };
 
-// tiny's theme, without the app's: one function, so it loads once
-const defaultTheme = () => import('./themes/default.json');
+// A variant's theme without one of its own
+const defaultTheme: MarkdownTheme = 'light-plus';
 
-// The admin's, the light one first: those in `tiny({ theme })`, or tiny's. Functions made once, too
-const backendThemes = (backendCode ?? [defaultTheme, () => import('./themes/default-dark.json')]) as MarkdownTheme[];
+// The admin's, the light one first: those in `tiny({ theme })`, or VS Code's own, on the backgrounds `_tokens.scss` has
+const backendThemes = (backendCode ?? [defaultTheme, 'dark-plus']) as MarkdownTheme[];
 
 // What highlights the tree's fenced blocks with `themes`, loaded first: nothing of Shiki loads without a block in the
 // tree, or without `themes`. `undefined` if code is plain, as when highlighting fails to load: that never fails

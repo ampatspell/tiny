@@ -9,7 +9,7 @@
 
   // The colors, each for light and dark, whichever the element's `color-scheme` says. These are given, and the rest
   // derived from them, so that changing these changes them all
-  --tiny-background-color: light-dark(#fff, #1f1f1f);
+  --tiny-background-color: light-dark(#fff, #1e1e1e);
   --tiny-color: light-dark(#333, #ddd);
   --tiny-accent-color: #ff6660;
   // The text's on what's filled with `--tiny-accent-color`
