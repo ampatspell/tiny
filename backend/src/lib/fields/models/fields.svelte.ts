@@ -1,8 +1,6 @@
-import { isHttpError } from '@sveltejs/kit';
-import { report } from '#lib/_report.js';
 import { getter, options, type OptionsInput } from '#lib/utils/options.svelte.js';
 import { run } from '#lib/utils/utils.js';
-import { FieldsError, messageFor, type Rejection, type ToRejections } from './errors.ts';
+import { FieldsError, messageFor, reportUnexpected, type Rejection, type ToRejections } from './errors.ts';
 import type { Factory } from './factory.svelte.ts';
 import { FieldDefinition } from './field-definition.svelte.ts';
 import { Field, fieldsIn } from './field.svelte.ts';
@@ -216,10 +214,7 @@ export class Fields<D extends Data = Data, R extends Data = Data> {
         return;
       }
       this._rejection = messageFor(error);
-      // An `error()` is on purpose, and the server has reported one it didn't expect
-      if (!isHttpError(error)) {
-        report({ message: 'Submitting a form failed', error });
-      }
+      reportUnexpected('Submitting a form failed', error);
     }
   };
 

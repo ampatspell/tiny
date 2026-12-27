@@ -46,8 +46,9 @@ export class DailyList extends ResourceList<DailySummary> {
 
 A list resource's "Add new" button opens its editor in a floater, filled with its list's `defaults`, and creates the
 item with the editor's `create`. A list with an `add`, an `Action` whose `action` adds the item and returns its id,
-adds it at once instead, without `defaults`, then opens its screen; the button follows the action's `isDisabled` and
-`isHidden`. Without `defaults` or `add`, items can't be added.
+adds it at once instead, without `defaults`, then opens its screen, or says in a popup [why it
+failed](fields.md#why-a-save-failed); the button follows the action's `isDisabled` and `isHidden`. Without `defaults` or
+`add`, items can't be added.
 
 An editor's or a list's `effect`, if it has one, runs in an `$effect` for as long as the editor or list lives: again
 when what it reads changes, its returned function, if any, cleaning up. Such as a list refreshing its items each minute:

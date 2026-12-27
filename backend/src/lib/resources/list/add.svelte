@@ -2,6 +2,8 @@
   import { setBusy } from '#lib/busy.svelte.js';
   import Button from '#lib/button/button.svelte';
   import Icon from '#lib/button/icon.svelte';
+  import { useConfirm } from '#lib/confirm.js';
+  import { messageFor, reportUnexpected } from '#lib/fields/models/errors.js';
   import { useFloaters } from '#lib/floating/floaters/model.svelte.js';
   import Tooltip from '#lib/floating/tooltip.svelte';
   import TablerSquareRoundedPlus from '#lib/icons/tabler--square-rounded-plus.svelte';
@@ -15,6 +17,7 @@
   let resource = $derived(list.resource);
 
   let floaters = useFloaters();
+  let confirm = useConfirm();
   // Its own, so that the page's editor isn't busy while it adds
   let busy = setBusy();
   let add = $derived(list.add);
@@ -31,10 +34,27 @@
     });
   };
 
+  // Says why, beside the button: there's no form to show it in
+  let onFailed = async (error: unknown) => {
+    reportUnexpected('Adding an item to a list failed', error);
+    await confirm({
+      reference: button?.element,
+      title: "Couldn't add it",
+      description: messageFor(error),
+      confirm: 'Done',
+      cancel: false,
+    });
+  };
+
   // The list's `add` adds it at once; else it's edited in the floater first
   let addItem = async () => {
     if (add) {
-      return await addAtOnce(add.action);
+      try {
+        return await addAtOnce(add.action);
+      } catch (error) {
+        await onFailed(error);
+        return;
+      }
     }
     let reference = button?.element;
     if (reference) {

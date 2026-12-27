@@ -77,8 +77,9 @@ export abstract class ResourceList<
 
   /**
    * Adds a new item at once from the "Add new" button, without the floater or `defaults`: its `action` returns the new
-   * item's id, whose screen opens next, or `undefined` if it added none. The button follows its `isDisabled` and
-   * `isHidden`. Left out, the floater edits the new item, from `defaults`, and the editor's `create` creates it:
+   * item's id, whose screen opens next, or `undefined` if it added none. If it throws, a popup says why. The button
+   * follows its `isDisabled` and `isHidden`. Left out, the floater edits the new item, from `defaults`, and the editor's
+   * `create` creates it:
    *
    *   readonly add = createAction({
    *     action: async () => {

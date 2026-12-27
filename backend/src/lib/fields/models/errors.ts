@@ -1,4 +1,5 @@
 import { isHttpError } from '@sveltejs/kit';
+import { report } from '#lib/_report.js';
 import type { Any } from '#lib/utils/utils.js';
 import type { ArrayFieldItem } from '../fields/array.svelte.ts';
 import type { Field } from './field.svelte.ts';
@@ -30,6 +31,18 @@ export const messageFor = (error: unknown) => {
   }
   // Blank from a proxy that answers in the app's place
   return body.message || UNKNOWN;
+};
+
+/**
+ * Reports `error`, as `message`, unless it's an `error()`: that's on purpose, and the server has reported one it didn't
+ * expect.
+ *
+ * @internal
+ */
+export const reportUnexpected = (message: string, error: unknown) => {
+  if (!isHttpError(error)) {
+    report({ message, error });
+  }
 };
 
 /** A field an error is about: its key in `define`, or the `Field` itself, such as one in an array's item. */

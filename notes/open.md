@@ -1,6 +1,6 @@
 # Open
 
-What's still to do or decide, as of 2026-12-26. Remove each once it's done.
+What's still to do or decide, as of 2026-12-27. Remove each once it's done.
 
 ## A website for tiny
 
@@ -34,20 +34,10 @@ Color the backend, the admin and its highlighted code, with a light and a dark V
 an app's own, as [theming.md](theming.md) plans. First the colors written into components become tokens, then the Vite
 plugin fills the tokens from the themes.
 
-## From building a blog with only what 0.43.0 ships
-
-A fresh agent built a blog in a blank app on 2026-12-17, posts with one or two authors who each edit their own text. Its
-markdown and dropdown bugs are fixed. What's left is the [errors that stay hidden](#errors-in-forms).
-
 ## Errors in forms
 
 Forms show why a save failed. To see it in the playground, give a user an email, or a gallery a permalink, that another
 has.
-
-Errors that stay hidden, to do apart (decided 2026-12-18):
-
-- A list's `add`, without a form to show an error in: a failed one only reaches the console
-  (`backend/src/lib/resources/list/add.svelte`).
 
 What an error can't say yet:
 

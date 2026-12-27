@@ -158,7 +158,8 @@ export const savePost = command(
 ## Why a save failed
 
 When `create`, `save` or `destroy` throws, the editor stays as it is, and says why in its header, or in "Add new", above
-the fields. Of an `error()` from a remote function it shows the `reason`, if it has one, else the `message`:
+the fields. A list's `add`, which has no form, says it in a popup. Of an `error()` from a remote function it shows the
+`reason`, if it has one, else the `message`:
 
 ```ts
 error(409, 'Not deleted', { reason: 'A post with comments has to stay.' });
