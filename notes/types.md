@@ -10,7 +10,6 @@ As `files.svelte.ts`'s were (see `decisions.md`). These keep state in a function
 `getter()` for each field, and export the `ReturnType`. A class has each field once, and is the type. `CLAUDE.md` asks
 for it too: reactive state lives in classes. None has a page in the API docs, so it's for the code alone:
 
-- `file-drop.svelte.ts`: `createFileDropModel`, `FileDropModel`. The simplest one to start with.
 - `grid/selection.svelte.ts`: `createGridSelection`, `GridSelection`.
 - `backend/navigation/model.svelte.ts`: `createItem`, `Item`.
 - `backend/context.svelte.ts`: `createBackend`, `Backend`.

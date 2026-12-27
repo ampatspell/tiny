@@ -2,8 +2,31 @@ import type { Attachment } from 'svelte/attachments';
 import { elementContainsEventTarget } from './utils/dom';
 import { isTruthy } from './utils/array';
 import { on } from 'svelte/events';
-import { getter, options, type OptionsInput } from './utils/options.svelte.ts';
+import { Model } from './utils/options.svelte.ts';
 
+type FileDropOptions = {
+  /** Takes the files dropped, those of the types in `accept`. */
+  onDrop?: (files: File[]) => void;
+  /** The content types it takes. Without them, it takes no files. */
+  accept?: string[];
+  /** Whether it takes several files at once. @default false */
+  multiple?: boolean;
+  /** Whether it takes files. @default true */
+  isEnabled?: boolean;
+};
+
+/** What an element takes files dropped on it with, by `fileDrop`, and whether some are over it. */
+export class FileDropModel extends Model<FileDropOptions> {
+  readonly onDrop = $derived(this.opts.onDrop);
+  readonly accept = $derived(this.opts.accept);
+  readonly multiple = $derived(this.opts.multiple ?? false);
+  readonly isEnabled = $derived((this.opts.isEnabled ?? true) && !!this.accept && !!this.onDrop);
+
+  /** Whether files are dragged over the element, as `fileDrop` sets it. */
+  isOver = $state(false);
+}
+
+/** Takes the files dropped on an element, as `model` says: `{@attach fileDrop(model)}`. */
 export const fileDrop = (model: FileDropModel): Attachment<HTMLElement> => {
   const fileItemsFromEvent = (e: DragEvent) => {
     const items = e.dataTransfer?.items ?? [];
@@ -31,10 +54,10 @@ export const fileDrop = (model: FileDropModel): Attachment<HTMLElement> => {
         if (e.dataTransfer) {
           if (elementContainsEventTarget(element, e)) {
             e.dataTransfer.dropEffect = isValid ? 'copy' : 'none';
-            model.setOver(true);
+            model.isOver = true;
           } else {
             e.dataTransfer.dropEffect = 'none';
-            model.setOver(false);
+            model.isOver = false;
           }
         }
       }
@@ -52,7 +75,7 @@ export const fileDrop = (model: FileDropModel): Attachment<HTMLElement> => {
           model.onDrop?.(files);
         }
       }
-      model.setOver(false);
+      model.isOver = false;
     };
 
     const cancel = [on(element, 'drop', onDrop), on(window, 'dragover', onWindowDragOver)];
@@ -62,35 +85,3 @@ export const fileDrop = (model: FileDropModel): Attachment<HTMLElement> => {
     };
   };
 };
-
-export const createFileDropModel = (
-  _opts: OptionsInput<{
-    onDrop?: (files: File[]) => void;
-    accept?: string[];
-    multiple?: boolean;
-    isEnabled?: boolean;
-  }>,
-) => {
-  const opts = options(_opts);
-  const onDrop = $derived(opts.onDrop);
-  const accept = $derived(opts.accept);
-  const multiple = $derived(opts.multiple ?? false);
-  const isEnabled = $derived((opts.isEnabled ?? true) && !!accept && !!onDrop);
-
-  let isOver = $state(false);
-
-  const setOver = (over: boolean) => {
-    isOver = over;
-  };
-
-  return options({
-    isEnabled: getter(() => isEnabled),
-    multiple: getter(() => multiple),
-    isOver: getter(() => isOver),
-    accept: getter(() => accept),
-    onDrop: getter(() => onDrop),
-    setOver,
-  });
-};
-
-export type FileDropModel = ReturnType<typeof createFileDropModel>;

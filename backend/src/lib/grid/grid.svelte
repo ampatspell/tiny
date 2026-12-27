@@ -8,7 +8,7 @@
   import { getActiveInputElement } from '../utils/dom.ts';
   import Cell from './cell.svelte';
   import { setGridContext, type Direction } from './model.svelte.ts';
-  import { createFileDropModel, fileDrop } from '../file-drop.svelte.ts';
+  import { fileDrop, FileDropModel } from '../file-drop.svelte.ts';
   import { files, type LocalFile } from '../files.svelte.ts';
   import { isAcceptingImages } from '../utils/utils.ts';
   import { useBusy } from '../busy.svelte.ts';
@@ -139,7 +139,7 @@
     _onDrop?.(local);
   };
 
-  let drop = createFileDropModel({
+  let drop = new FileDropModel({
     accept: getter(() => accept),
     onDrop,
     multiple: true,
