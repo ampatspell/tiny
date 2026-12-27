@@ -1,5 +1,6 @@
 <script lang="ts">
   import Field from '#lib/fields/field.svelte';
+  import { StringField } from '#lib/fields/fields/string.svelte.js';
   import type { Field as FieldType } from '#lib/fields/models/field.svelte.js';
   import Row from '#lib/form/content/row.svelte';
 
@@ -16,16 +17,18 @@
   let props: Props = $props();
   let fields = $derived('fields' in props ? props.fields : undefined);
   let field = $derived('field' in props ? props.field : undefined);
+  let isFill = $derived((fields ?? [field]).some((field) => field instanceof StringField && field.height === 'fill'));
+  let height = $derived<'regular' | 'fill'>(isFill ? 'fill' : 'regular');
 </script>
 
 {#if fields}
-  <Row>
+  <Row {height}>
     {#each fields as field (field)}
       <Field {field} />
     {/each}
   </Row>
 {:else if field}
-  <Row>
+  <Row {height}>
     <Field {field} />
   </Row>
 {/if}

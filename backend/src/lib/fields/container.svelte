@@ -8,12 +8,15 @@
   let {
     field,
     id,
+    height = 'regular',
     accessories,
     children,
   }: {
     field: Field;
     // The id of the field's input, which its label then names, and focuses when clicked
     id?: string;
+    // `fill` takes up the height that the row has, for an input that does
+    height?: 'regular' | 'fill';
     // Controls of the field's own, such as a markdown field's Preview, at the end of its header
     accessories?: Snippet;
     children?: Snippet;
@@ -25,7 +28,7 @@
   let error = $derived(field.touched.error);
 </script>
 
-<div class="field">
+<div class={['field', `height-${height}`]}>
   {#if label || accessories}
     <div class="header">
       <div class="content">
@@ -105,6 +108,9 @@
     > .content {
       display: flex;
       flex-direction: column;
+    }
+    &.height-fill > .content {
+      flex: 1 0 auto;
     }
   }
 </style>

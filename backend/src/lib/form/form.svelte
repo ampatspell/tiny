@@ -1,5 +1,5 @@
 <script module lang="ts">
-  /** How wide a form is: up to 320, 450 or 710 pixels, or all there is. */
+  /** How wide a form is: up to 320, 450 or 710 pixels, or, with `fill`, all there is, its height too. */
   export type Size = 'small' | 'regular' | 'wide' | 'fill';
 </script>
 
@@ -62,6 +62,7 @@
     &.size-fill {
       --max: 100%;
       --width: 100%;
+      flex: 1 0 auto;
     }
     display: flex;
     flex-direction: column;

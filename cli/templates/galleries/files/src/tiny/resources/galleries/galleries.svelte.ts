@@ -70,6 +70,7 @@ export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
     const description = string('description', {
       description: 'Shown above the photos on the public page',
       type: 'textarea',
+      rows: 'fill',
       format: 'markdown',
     });
 

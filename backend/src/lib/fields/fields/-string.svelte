@@ -13,6 +13,7 @@
 
   let type = $derived(field.type);
   let rows = $derived(field.rows);
+  let height = $derived(field.height);
   let value = $derived(field.value);
   let autofocus = $derived(field.autofocus);
   let autocomplete = $derived(field.autocomplete);
@@ -27,7 +28,7 @@
   <Accessories {field} />
 {/snippet}
 
-<Container {field} id={isPreviewing ? undefined : id} accessories={isMarkdown ? accessories : undefined}>
+<Container {field} {height} id={isPreviewing ? undefined : id} accessories={isMarkdown ? accessories : undefined}>
   {#if isPreviewing}
     <Preview {field} />
   {:else}

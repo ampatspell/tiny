@@ -32,6 +32,7 @@
     <Delete isDeleted={item.isDeleted} onDelete={() => item.delete()} onRestore={() => item.restore()} />
   {/snippet}
 </Header>
+
 <Form size="fill">
   <Content>
     <Rejection model={item} />

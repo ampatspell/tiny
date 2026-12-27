@@ -2,6 +2,14 @@
   type InputType = 'text' | 'textarea' | 'password';
   type InputVariant = 'regular' | 'borderless';
   export type InputAutocomplete = 'off' | 'email' | 'current-password' | 'new-password';
+
+  /** How many lines tall a textarea is, or `fill` for what the flex column it's in has left. */
+  export type InputRows = number | 'fill';
+
+  /** How many lines tall a textarea of `rows` is, at least that if it's `fill`. */
+  export const linesFor = (rows: InputRows | undefined) => {
+    return typeof rows === 'number' ? rows : 6;
+  };
 </script>
 
 <script lang="ts">
@@ -14,7 +22,7 @@
     isBusy,
     type = 'text',
     variant = 'regular',
-    rows = 6,
+    rows,
     value,
     placeholder,
     autofocus,
@@ -31,7 +39,8 @@
     isBusy?: boolean;
     type?: InputType;
     variant?: InputVariant;
-    rows?: number;
+    // A textarea's
+    rows?: InputRows;
     value: string | undefined;
     placeholder?: string;
     autofocus?: boolean;
@@ -42,6 +51,8 @@
   } = $props();
 
   let multiline = $derived(type === 'textarea');
+  let isFill = $derived(rows === 'fill');
+  let lines = $derived(linesFor(rows));
 
   let initial: string | undefined;
 
@@ -99,8 +110,8 @@
   <textarea
     bind:this={element}
     {id}
-    class={['input', 'textarea', `variant-${variant}`, { busy: isBusy }]}
-    {rows}
+    class={['input', 'textarea', `variant-${variant}`, { fill: isFill, busy: isBusy }]}
+    rows={lines}
     {placeholder}
     {disabled}
     aria-label={label}
@@ -146,6 +157,10 @@
     }
     &.textarea {
       resize: vertical;
+      &.fill {
+        flex: 1 0 auto;
+        resize: none;
+      }
     }
     &.busy {
       pointer-events: none;

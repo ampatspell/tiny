@@ -1,4 +1,4 @@
-import type { InputAutocomplete } from '#lib/input.svelte';
+import type { InputAutocomplete, InputRows } from '#lib/input.svelte';
 import { formatMarkdown } from '#lib/markdown/format.js';
 import type { CreateFieldOptions } from '../models/field-definition.svelte.ts';
 import String from './-string.svelte';
@@ -14,6 +14,8 @@ export class StringField extends ValueField<T, T, StringFieldDefinition> {
   readonly format = $derived(this.definition.format);
   readonly variant = $derived(this.definition.variant);
   readonly rows = $derived(this.definition.rows);
+  /** `fill` if its textarea takes up the height that the form has left, `regular` if only its own. */
+  readonly height: 'regular' | 'fill' = $derived(this.rows === 'fill' ? 'fill' : 'regular');
   readonly autofocus = $derived(this.definition.autofocus);
   readonly autocomplete = $derived(this.definition.autocomplete);
   readonly onInput = (next: string) => this.update(next);
@@ -45,7 +47,6 @@ export class StringField extends ValueField<T, T, StringFieldDefinition> {
 
 export type StringFieldDefinitionOptions = ValueFieldDefinitionOptions<T, StringField> & {
   autocomplete?: InputAutocomplete;
-  rows?: number;
   autofocus?: boolean;
 } & (
     | {
@@ -62,13 +63,27 @@ export type StringFieldDefinitionOptions = ValueFieldDefinitionOptions<T, String
         format?: never;
         variant?: never;
       }
+  ) &
+  (
+    | {
+        type: 'textarea';
+        /**
+         * How many lines tall it is, or `fill` for all the height that its form has left, 6 lines at least: the form is
+         * to fill the page too, `<Form size="fill">`. @default 6
+         */
+        rows?: InputRows;
+      }
+    | {
+        type?: 'text' | 'password';
+        rows?: never;
+      }
   );
 
 export class StringFieldDefinition extends ValueFieldDefinition<T, StringFieldDefinitionOptions> {
   readonly type = $derived(this.opts.type);
   readonly format = $derived(this.opts.type === 'password' ? 'plain' : (this.opts.format ?? 'plain'));
   readonly variant = $derived(this.opts.variant);
-  readonly rows = $derived(this.opts.rows ?? 6);
+  readonly rows = $derived(this.opts.rows);
   readonly autofocus = $derived(this.opts.autofocus ?? false);
   readonly autocomplete = $derived(this.opts.autocomplete);
 

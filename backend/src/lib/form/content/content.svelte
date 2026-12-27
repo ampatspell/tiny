@@ -18,5 +18,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    /* All of the height of a form that fills the page; in any other, only what it needs */
+    flex: 1 0 auto;
   }
 </style>
