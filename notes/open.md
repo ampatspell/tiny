@@ -11,6 +11,22 @@ waits for a release: [website.md](website.md) has where it stands and what's nex
 
 Functions with state to turn into classes, and the resources' options: [types.md](types.md) lists them.
 
+## A `BaseModel` under `Model`
+
+`Model` (`backend/src/lib/utils/options.svelte.ts`) needs a parent class, `BaseModel`, which takes no `opts`: for classes
+without options, and so that a model says what it is, as an `options()` object does. As a string it's `[object Object]`
+now, where that's `<Item:12 {name=messages, isCurrent=true}>`. It has what `options()` gives an object:
+
+- `serialized`, a `$derived` that a subclass can override with the fields to show, written with `recordToString`. In
+  `options()` it's worked out from `meta.serialized`, the names of the fields.
+- `Symbol.toPrimitive`: its name, its `guidFor` and `serialized`, and `Symbol.toStringTag`, its name.
+- `serializedTag`, which `isSerializable()` looks for and `serialize()` reads. Not `optionsTag`: `options()` returns what
+  has it as it is, and a model isn't options.
+
+To decide: where the name comes from. `meta.name` gives it to `options()`, while a class's own `constructor.name` is
+minified in a build. `createItem` in `backend/navigation/model.svelte.ts` is the only one that gives a `meta`: have
+`BaseModel` before turning it into a class.
+
 ## Highlighted code, later
 
 Highlighting is built (see `decisions.md`). Not yet:
