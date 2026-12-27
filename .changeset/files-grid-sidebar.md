@@ -1,0 +1,5 @@
+---
+'@ampatspell/tiny': minor
+---
+
+A `FilesGrid`'s sidebar is on its right, and shows one form at a time: the selected photo's fields, or, while none is selected, the form's own, `general`. A failed save shows the one with the error.

@@ -15,11 +15,14 @@
   import type { FilesGridLayout, FilesGridEntry, FilesGridDefinitions } from './layout.svelte.ts';
   import type { Snippet } from 'svelte';
 
+  // The selected file's fields, or the form's own while none is, and below them what's for all of the files
   let {
     layout,
+    general,
     selected,
   }: {
     layout: FilesGridLayout<T, R>;
+    general?: Snippet;
     selected?: Snippet<[{ item: ArrayFieldItem<T, R> }]>;
   } = $props();
 
@@ -39,7 +42,7 @@
 
 <Section height="fill">
   {#if item}
-    <Form>
+    <Form size="fill">
       <Content>
         <Rejection model={item} />
         {@render selected?.({ item })}
@@ -53,7 +56,7 @@
       </Content>
     </Form>
   {:else if count > 1}
-    <Form>
+    <Form size="fill">
       <Content>
         <Row>
           <FormLabel value={selectionLabel} />
@@ -67,6 +70,8 @@
         </Row>
       </Content>
     </Form>
+  {:else if general}
+    {@render general()}
   {:else}
     <Placeholder icon={TablerPhoto} label="No selection" />
   {/if}

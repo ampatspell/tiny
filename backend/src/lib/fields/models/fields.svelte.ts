@@ -124,7 +124,7 @@ export class Fields<D extends Data = Data, R extends Data = Data> {
   readonly touch = () => {
     this.context.touch();
     if (!this.isValid) {
-      this.context.failed();
+      this.context.failed(this);
     }
     return this.isValid;
   };
@@ -181,7 +181,7 @@ export class Fields<D extends Data = Data, R extends Data = Data> {
     if (messages.length) {
       this._rejection = messages.join(', ');
     }
-    this.context.failed();
+    this.context.failed(this);
   };
 
   /** Runs `cb` with the fields holding on to which changes they had as it started. */

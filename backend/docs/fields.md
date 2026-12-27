@@ -347,10 +347,11 @@ protected readonly knownErrors: KnownErrors<PostEdit> = (error) => {
 ```
 
 A row's field shows its own error. One about the row as a whole, an `{ item }`, is the item's `rejection`, and one about
-all of them, `{ field: 'links' }`, the array's. `FilesGrid` shows both, a photo's while it's selected: when a save
-fails, it selects the first photo with an error, and `grid/file.svelte` tints each one red given
-`hasError={item.hasError}`. For other rows, `page.svelte` shows them with a `Rejection`, from
-`@ampatspell/tiny/form/content/rejection.svelte`, which is nothing without one:
+all of them, `{ field: 'links' }`, the array's. `FilesGrid` shows both, a photo's while it's selected, in place of the
+form's other fields: when a save fails for something that isn't shown, it selects the first photo with an error, or none
+if it's the form's. `grid/file.svelte` tints each one red given `hasError={item.hasError}`. For other rows,
+`page.svelte` shows them with a `Rejection`, from `@ampatspell/tiny/form/content/rejection.svelte`, which is nothing
+without one:
 
 ```svelte
 <Form>

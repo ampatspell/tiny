@@ -1,10 +1,12 @@
 import { Model } from '../utils/options.svelte.ts';
 import { files, type LocalFile, type UniversalFile } from '../files.svelte.ts';
 import type { ArrayField, ArrayFieldItem, Entry } from '../fields/fields/array.svelte.ts';
+import { Field } from '../fields/models/field.svelte.ts';
+import type { Fields } from '../fields/models/fields.svelte.ts';
 import type { Data } from '../fields/models/types.svelte.ts';
 import type { SerializedFileField } from '../fields/fields/file.svelte.ts';
 import type { NumberFieldDefinition } from '../fields/fields/number.svelte.ts';
-import { images } from '../utils/utils.ts';
+import { images, type Any } from '../utils/utils.ts';
 
 /** A file in the grid: a row of the editor's array field. */
 export type FilesGridEntry = Entry & {
@@ -80,16 +82,23 @@ export class FilesGridLayout<
   };
 
   /**
-   * Selects the first file that shows an error, for its form to say what's wrong, and returns it. Nothing if there's
-   * none, or if the one selected has an error too.
+   * Shows why saving `fields`, the form's, failed, where the selected file's fields, or without one the form's own, are
+   * all that's shown. Unless those have an error, selects the first file that has one, and returns it, or none if it's
+   * the form's own that do.
    */
-  readonly selectError = () => {
-    if (this.selected?.hasError) {
+  readonly showError = (fields: Fields<Any, Any>) => {
+    const isOwn = Object.values(fields.record).some((field) => {
+      return field instanceof Field && field !== this.field && field.hasError;
+    });
+    const isShown = this.selection.length ? this.selected?.hasError : isOwn;
+    if (isShown) {
       return;
     }
     const item = this.items.find((item) => item.hasError);
     if (item) {
       this.onSelect([item]);
+    } else if (isOwn) {
+      this.onSelect([]);
     }
     return item;
   };

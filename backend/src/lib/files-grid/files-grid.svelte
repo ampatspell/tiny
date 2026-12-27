@@ -4,7 +4,7 @@
   import Section from '../page/section.svelte';
   import Grid from '../grid/grid.svelte';
   import SplitView from '../split-view.svelte';
-  import Selection from './selection.svelte';
+  import Sidebar from './sidebar.svelte';
   import { images } from '../utils/utils.ts';
   import type { AspectRatio } from '../utils/aspect-ratio.ts';
   import type { ArrayFieldItem } from '../fields/fields/array.svelte.ts';
@@ -22,11 +22,11 @@
     layout: FilesGridLayout<T, R>;
     /** The aspect ratio of the grid's cells. @default '3x2' */
     aspectRatio?: AspectRatio;
-    /** The form's other fields, shown beside the files. */
+    /** The form's other fields, shown beside the files while none is selected. */
     general?: Snippet;
     /** Renders a file in the grid, such as with `@ampatspell/tiny/grid/file.svelte`. */
     item: Snippet<[{ item: ArrayFieldItem<T, R>; isSelected: boolean }]>;
-    /** The fields of a file, shown when it's the one selected. */
+    /** The fields of a file, shown in place of `general` when it's the one selected. */
     selected?: Snippet<[{ item: ArrayFieldItem<T, R> }]>;
   } = $props();
 
@@ -40,10 +40,10 @@
 
   let grid = $state<Grid<ArrayFieldItem<T, R>>>();
 
-  // Only the selected file's errors are shown: a save that fails for another's would seem to do nothing
+  // Only the selected file's errors are shown, or the form's: a save that fails for others would seem to do nothing
   $effect(() => {
-    return layout.field?.context.onFailed(() => {
-      const item = layout.selectError();
+    return layout.field?.context.onFailed((fields) => {
+      const item = layout.showError(fields);
       if (item) {
         grid?.scrollTo(item);
       }
@@ -53,22 +53,19 @@
 
 {#snippet form()}
   {#if general}
-    <Section>
-      <Form size="fill">
-        <Content>
-          {@render general()}
-        </Content>
-      </Form>
-    </Section>
+    <Form size="fill">
+      <Content>
+        {@render general()}
+      </Content>
+    </Form>
   {/if}
 {/snippet}
 
 <!-- A new item has no files yet: without the split view, whose sidebar a narrow screen hides -->
 {#if hasField}
-  <SplitView variant="wide">
+  <SplitView variant="reverse">
     {#snippet sidebar()}
-      {@render form()}
-      <Selection {layout} {selected} />
+      <Sidebar {layout} general={general && form} {selected} />
     {/snippet}
     <Section title="Files" height="fill">
       <Grid bind:this={grid} {models} {aspectRatio} {selection} {onSelect} {accept} {onDrop} {onReorder}>

@@ -10,7 +10,7 @@
     sidebar,
     children,
   }: {
-    variant?: 'regular' | 'wide' | 'reverse';
+    variant?: 'regular' | 'reverse';
     sidebar?: Snippet;
     children?: Snippet;
   } = $props();
@@ -67,12 +67,11 @@
   .split-view {
     --direction: row;
     --border: 1px solid var(--tiny-border-color-1);
+    /* Its own: a split view in another one's content would have the other's */
+    --border-left: none;
+    --border-right: none;
     &.variant-regular {
       --sidebar-width: 260px;
-      --border-right: var(--border);
-    }
-    &.variant-wide {
-      --sidebar-width: 320px;
       --border-right: var(--border);
     }
     &.variant-reverse {

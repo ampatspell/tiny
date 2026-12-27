@@ -1,7 +1,9 @@
 import { createListeners } from '#lib/utils/listeners.js';
+import type { Any } from '#lib/utils/utils.js';
+import type { Fields } from './fields.svelte.ts';
 
 export class FieldsContext {
-  private readonly listeners = createListeners<void>();
+  private readonly listeners = createListeners<Fields<Any, Any>>();
 
   isTouched = $state(false);
 
@@ -13,13 +15,13 @@ export class FieldsContext {
     this.isTouched = false;
   }
 
-  /** Calls `listener` each time a save fails for the fields' errors. Returns a function that stops calling it. */
-  onFailed(listener: () => void) {
+  /** Calls `listener` with the form's fields each time a save fails for their errors. Returns what stops calling it. */
+  onFailed(listener: (fields: Fields<Any, Any>) => void) {
     return this.listeners.on('failed', listener);
   }
 
-  /** Tells the listeners that a save failed, once the fields show why. */
-  failed() {
-    this.listeners.emit('failed', undefined);
+  /** Tells the listeners that saving `fields` failed, once they show why. */
+  failed(fields: Fields<Any, Any>) {
+    this.listeners.emit('failed', fields);
   }
 }
