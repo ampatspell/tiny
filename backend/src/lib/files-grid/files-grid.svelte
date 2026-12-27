@@ -1,9 +1,7 @@
 <script lang="ts" generics="T extends FilesGridEntry, R extends FilesGridDefinitions">
   import Content from '../form/content/content.svelte';
   import Form from '../form/form.svelte';
-  import SplitView from '../split-view.svelte';
-  import Section from './section.svelte';
-  import Sidebar from './sidebar/sidebar.svelte';
+  import SplitView from './split-view.svelte';
   import type { AspectRatio } from '../utils/aspect-ratio.ts';
   import type { ArrayFieldItem } from '../fields/fields/array.svelte.ts';
   import type { FilesGridLayout, FilesGridEntry, FilesGridDefinitions } from './layout.svelte.ts';
@@ -29,31 +27,11 @@
   } = $props();
 
   let hasField = $derived(!!layout.field);
-  let splitView = $state<SplitView>();
-  let section = $state<Section<T, R>>();
-
-  // Only the selected file's errors are shown, or the form's: a save that fails for others would seem to do nothing
-  $effect(() => {
-    return layout.field?.context.onFailed((fields) => {
-      if (layout.showError(fields)) {
-        const { selected } = layout;
-        if (selected) {
-          section?.scrollTo(selected);
-        }
-        splitView?.openSidebar();
-      }
-    });
-  });
 </script>
 
 <!-- A new item has no files yet: without the split view, whose sidebar a narrow screen hides -->
 {#if hasField}
-  <SplitView bind:this={splitView} variant="reverse">
-    {#snippet sidebar()}
-      <Sidebar {layout} {general} {selected} />
-    {/snippet}
-    <Section bind:this={section} {layout} {aspectRatio} {item} />
-  </SplitView>
+  <SplitView {layout} {aspectRatio} {general} {item} {selected} />
 {:else if general}
   <Form size="fill">
     <Content>

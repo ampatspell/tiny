@@ -5,11 +5,13 @@ import type { OptionsInput } from '#lib/utils/options.js';
 import { createContext } from 'svelte';
 
 type SidebarOptions = {
-  /** Keeps it open on a narrow screen, whatever closes it. */
+  /** Opens over the content on a wide screen too, as on a narrow one, where it always does. */
+  isCompact: boolean;
+  /** Keeps it open while it's compact, whatever closes it. */
   isPinned: boolean;
 };
 
-/** A split view's sidebar, which on a narrow screen opens and closes from a kebab button. */
+/** A split view's sidebar, which while it's compact, as on a narrow screen, opens and closes from a kebab button. */
 export class Sidebar extends OptionsModel<SidebarOptions> {
   private _isOpen = $state(false);
 
@@ -17,7 +19,7 @@ export class Sidebar extends OptionsModel<SidebarOptions> {
   reference = $state<HTMLElement>();
 
   get isCompact() {
-    return compact.current;
+    return compact.current || this.opts.isCompact;
   }
 
   get isOpen() {

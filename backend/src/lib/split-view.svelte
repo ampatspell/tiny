@@ -8,19 +8,25 @@
 
   let {
     variant = 'regular',
+    isCompact: _isCompact = false,
     isSidebarPinned = false,
     sidebar,
     children,
   }: {
     variant?: 'regular' | 'reverse';
-    /** Keeps the sidebar open on a narrow screen, over the content. @default false */
+    /** Opens the sidebar over the content on a wide screen too, as on a narrow one. @default false */
+    isCompact?: boolean;
+    /** Keeps the sidebar open while it's compact, over the content. @default false */
     isSidebarPinned?: boolean;
     sidebar?: Snippet;
     children?: Snippet;
   } = $props();
 
   let sidebars = useSidebars();
-  let model = createSidebar({ isPinned: getter(() => isSidebarPinned) });
+  let model = createSidebar({
+    isCompact: getter(() => _isCompact),
+    isPinned: getter(() => isSidebarPinned),
+  });
 
   let isCompact = $derived(model.isCompact);
   let isOpen = $derived(model.isOpen);
