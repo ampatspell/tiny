@@ -15,6 +15,17 @@
 - TypeScript: don't add return type annotations or helper types where inference already does the job. Keep them where
   a published package's `.d.ts` would otherwise fix an app-defined type (such as `Tiny.Role`) to the package's own. A
   type for what a function returns is `ReturnType<typeof fn>`, not an interface written out beside it.
+- Type parameters: take the type that varies, not the object it's in. One that's only used to `infer` something out of
+  it should be that something (`Fields<D, R>`, not `Fields<D, Factory<D, R>>`). One that's only passed along, or that
+  nothing gives, goes.
+- `F = X` only says what `F` is when it's left out: limit it with `F extends X = X`. `ResourceListItemProps` can't, as
+  the comment on it says.
+- `T extends … ? … : …` takes a union's members one by one only when `T` is a type parameter on its own. With anything
+  else before `extends`, such as `InferField<R[K]>`, the union is checked as a whole, and an optional field's
+  `… | undefined` takes the wrong branch. Check a change to such types with `npm run check` at the root: the backend
+  alone can pass while the playground doesn't.
+- Export from a private module only what another file imports: neither the type check nor ESLint reports an export that
+  nothing uses.
 - A value that needs a condition spanning lines (a multi-line ternary) is set with `run`:
   `const x = run(() => { if (…) { return …; } return …; })`. `run` is in `backend`'s `#lib/utils/utils.js` and
   `server`'s and `cli`'s `src/utils.ts`. A `$derived` that needs one is `$derived.by(() => { … })`, not

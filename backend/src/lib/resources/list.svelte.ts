@@ -4,6 +4,9 @@ import type { ResolvedPathname } from '$app/types';
 import type { Action } from '#lib/utils/action.svelte.js';
 import type { AnyResourceList, ResourceData, ResourceDefaults, ResourceItem, ResourceListModelOptions } from './define';
 
+// `L` isn't limited to a list with `extends`: a row's props name the list, whose `component` is the row, and checking
+// the one against the other makes their types circular
+
 /** The props of a list resource's row component. */
 export type ResourceListItemProps<I extends ResourceItem, L = AnyResourceList> = {
   /** The list it is a row of. */
