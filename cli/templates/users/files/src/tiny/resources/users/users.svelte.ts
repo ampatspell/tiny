@@ -47,7 +47,7 @@ export class UsersList extends ResourceList<User, User> {
   };
 }
 
-export class UserEdit extends ResourceEditor<User, UserValues> {
+export class UserEditor extends ResourceEditor<User, UserValues> {
   protected readonly transform = transform;
   readonly page = Page;
   readonly title = $derived(this.data.email);
@@ -82,7 +82,7 @@ export class UserEdit extends ResourceEditor<User, UserValues> {
     };
   });
 
-  protected readonly knownErrors: KnownErrors<UserEdit> = (error) => {
+  protected readonly knownErrors: KnownErrors<UserEditor> = (error) => {
     if (isErrorCode(error, ErrorCode.emailTaken)) {
       return { field: 'email' };
     }

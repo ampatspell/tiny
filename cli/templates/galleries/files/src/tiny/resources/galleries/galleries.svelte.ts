@@ -42,7 +42,7 @@ export class GalleriesList extends ResourceList<GallerySummary, Gallery> {
   };
 }
 
-export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
+export class GalleryEditor extends ResourceEditor<Gallery, GalleryValues> {
   protected readonly transform = transform;
   readonly page = Page;
   readonly add = Add;
@@ -104,7 +104,7 @@ export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
     field: getter(() => this.fields.record.files),
   });
 
-  protected readonly knownErrors: KnownErrors<GalleryEdit> = (error) => {
+  protected readonly knownErrors: KnownErrors<GalleryEditor> = (error) => {
     if (isErrorCode(error, 'permalink-taken')) {
       return { field: 'permalink' };
     }

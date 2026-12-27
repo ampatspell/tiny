@@ -80,7 +80,7 @@ export type ResourceEditOptions<
 > = {
   /** Its data, for its editor. */
   load: Loader;
-  /** Edits the data on its screen: a `ResourceEditor` subclass, such as `MessageEdit`. */
+  /** Edits the data on its screen: a `ResourceEditor` subclass, such as `MessageEditor`. */
   model: ResourceOptionsEditor<D, E>;
 };
 
@@ -181,11 +181,11 @@ export const single = <D extends ResourceData, E extends AnyResourceEditor<D>>(
  *       label: 'Messages',
  *       icon,
  *       list: { load: getMessages, model: MessagesList },
- *       edit: { load: getMessage, model: MessagesEdit },
+ *       edit: { load: getMessage, model: MessagesEditor },
  *     }),
  *     settings: single({
  *       icon, // labelled 'Settings'
- *       edit: { load: getSettings, model: SettingsEdit },
+ *       edit: { load: getSettings, model: SettingsEditor },
  *     }),
  *   }));
  */

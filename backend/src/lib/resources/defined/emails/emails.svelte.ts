@@ -15,7 +15,7 @@ export class EmailsList extends ResourceList<EmailSummary, EmailSample> {
  * Shows one of the app's emails, rendered with its sample props: read only, with nothing to save or delete, and a
  * button that sends it to the signed-in admin.
  */
-export class EmailEdit extends ResourceEditor<EmailSample> {
+export class EmailEditor extends ResourceEditor<EmailSample> {
   readonly page = Page;
   readonly accessories = [Send];
   readonly title = $derived(this.data.subject || this.data.id);

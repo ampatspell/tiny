@@ -24,7 +24,7 @@ const upload = async (file: globalThis.File | undefined) => {
   return stored.id;
 };
 
-export class MessageEdit extends ResourceEditor<Message, MessageValues> {
+export class MessageEditor extends ResourceEditor<Message, MessageValues> {
   protected readonly transform = transform;
   readonly page = Page;
   readonly title = $derived(this.resource.label);
@@ -39,7 +39,7 @@ export class MessageEdit extends ResourceEditor<Message, MessageValues> {
   }));
 
   /** Which field an error that `save` fails with is about, such as `{ field: 'label' }`. None yet. */
-  protected readonly knownErrors: KnownErrors<MessageEdit> = () => undefined;
+  protected readonly knownErrors: KnownErrors<MessageEditor> = () => undefined;
 
   protected readonly create = undefined;
 

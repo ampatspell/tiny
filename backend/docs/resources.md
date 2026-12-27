@@ -13,12 +13,12 @@ import { defineResources, list, single } from '@ampatspell/tiny/resources/define
 export default defineResources(() => ({
   message: single({
     icon: TablerBalloon,
-    edit: { load: getMessage, model: MessageEdit },
+    edit: { load: getMessage, model: MessageEditor },
   }),
   galleries: list({
     icon: TablerPhoto,
     list: { load: getGalleriesList, model: GalleriesList },
-    edit: { load: getGallery, model: GalleryEdit },
+    edit: { load: getGallery, model: GalleryEditor },
   }),
 }));
 ```
@@ -58,7 +58,7 @@ a `Form` and its `Content`:
 import Page from './page.svelte';
 import Add from './add.svelte';
 
-export class GalleryEdit extends ResourceEditor<Gallery> {
+export class GalleryEditor extends ResourceEditor<Gallery> {
   readonly page = Page;
   readonly add = Add;
 }
@@ -127,9 +127,9 @@ being pressed while it runs:
   import { notifyDidSave } from '@ampatspell/tiny/events/events.svelte';
   import TablerMail from '@ampatspell/tiny/icons/tabler--mail.svelte';
   import { publishPost } from './posts.remote';
-  import type { PostEdit } from './posts.svelte';
+  import type { PostEditor } from './posts.svelte';
 
-  let { editor }: { editor: PostEdit } = $props();
+  let { editor }: { editor: PostEditor } = $props();
 
   let busy = useBusy();
   let confirm = useConfirm();
@@ -146,7 +146,7 @@ being pressed while it runs:
 ```
 
 ```ts
-export class PostEdit extends ResourceEditor<Post> {
+export class PostEditor extends ResourceEditor<Post> {
   readonly accessories = [Publish];
 }
 ```

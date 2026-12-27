@@ -123,7 +123,7 @@ export class PostsList extends ResourceList<PostSummary, Post> {
   };
 }
 
-export class PostEdit extends ResourceEditor<Post> {
+export class PostEditor extends ResourceEditor<Post> {
   readonly page = PostPage;
   readonly title = $derived(this.data.title || this.resource.label);
 
@@ -147,9 +147,9 @@ export class PostEdit extends ResourceEditor<Post> {
   import Form from '@ampatspell/tiny/form/form.svelte';
   import Content from '@ampatspell/tiny/form/content/content.svelte';
   import Fields from '@ampatspell/tiny/form/content/fields.svelte';
-  import type { PostEdit } from './posts.svelte';
+  import type { PostEditor } from './posts.svelte';
 
-  let { editor }: { editor: PostEdit } = $props();
+  let { editor }: { editor: PostEditor } = $props();
   let record = $derived(editor.fields.record);
 </script>
 

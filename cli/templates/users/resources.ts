@@ -1,6 +1,6 @@
 import { defineResources, list } from '@ampatspell/tiny/resources/define';
 import TablerUser from '@ampatspell/tiny/icons/tabler--user.svelte';
-import { UserEdit, UsersList } from './resources/users/users.svelte';
+import { UserEditor, UsersList } from './resources/users/users.svelte';
 import { getUser, getUserList } from './resources/users/users.remote';
 
 export default defineResources(() => ({
@@ -12,7 +12,7 @@ export default defineResources(() => ({
     },
     edit: {
       load: getUser,
-      model: UserEdit,
+      model: UserEditor,
     },
   }),
 }));

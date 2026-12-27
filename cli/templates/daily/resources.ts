@@ -1,6 +1,6 @@
 import { defineResources, list } from '@ampatspell/tiny/resources/define';
 import TablerSun from '@ampatspell/tiny/icons/tabler--sun.svelte';
-import { __Item__Edit, __Name__List } from './resources/__name__/__name__.svelte';
+import { __Item__Editor, __Name__List } from './resources/__name__/__name__.svelte';
 import { get__Name__, get__Item__ } from './resources/__name__/__name__.remote';
 
 export default defineResources(() => ({
@@ -12,7 +12,7 @@ export default defineResources(() => ({
     },
     edit: {
       load: get__Item__,
-      model: __Item__Edit,
+      model: __Item__Editor,
     },
   }),
 }));

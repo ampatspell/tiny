@@ -1,7 +1,7 @@
 <script lang="ts">
-  import type { EmailEdit } from './emails.svelte';
+  import type { EmailEditor } from './emails.svelte';
 
-  let { editor }: { editor: EmailEdit } = $props();
+  let { editor }: { editor: EmailEditor } = $props();
   let email = $derived(editor.email);
 </script>
 

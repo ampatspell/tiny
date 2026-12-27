@@ -226,9 +226,9 @@ Adds a list resource, rows added, edited and deleted in the admin, as `generate 
 `posts` (`getPosts`, `PostsList`). Its `<name>.remote.ts` has its items' query (for the sidebar, which shows each item's
 `id`), an item's query, and its create, save and delete commands.
 
-One of its items is called after the list, without its plural: a `post` (`Post`, `getPost`, `createPost`, `PostEdit`), a
-`category` of `categories`. A name that doesn't end as a plural keeps it, with `Item` after: `journalItem` (`JournalItem`,
-`getJournalItem`). `--item` calls it something else, as an irregular plural needs:
+One of its items is called after the list, without its plural: a `post` (`Post`, `getPost`, `createPost`, `PostEditor`),
+a `category` of `categories`. A name that doesn't end as a plural keeps it, with `Item` after: `journalItem`
+(`JournalItem`, `getJournalItem`). `--item` calls it something else, as an irregular plural needs:
 
 ```sh
 npx tiny generate list people --item person

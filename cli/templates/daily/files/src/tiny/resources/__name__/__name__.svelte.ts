@@ -92,7 +92,7 @@ const upload = async (file: globalThis.File | undefined) => {
   return stored.id;
 };
 
-export class __Item__Edit extends ResourceEditor<__Item__, __Item__Values> {
+export class __Item__Editor extends ResourceEditor<__Item__, __Item__Values> {
   protected readonly transform = transform;
   readonly page = __Item__Page;
   readonly title = $derived(`#${this.data.number}`);
@@ -110,7 +110,7 @@ export class __Item__Edit extends ResourceEditor<__Item__, __Item__Values> {
   }));
 
   /** Which field an error that `save` fails with is about, such as `{ field: 'date' }`. None yet. */
-  protected readonly knownErrors: KnownErrors<__Item__Edit> = () => undefined;
+  protected readonly knownErrors: KnownErrors<__Item__Editor> = () => undefined;
 
   // Added at once by its list's `add`, not edited in the "Add new" floater first
   protected readonly create = undefined;

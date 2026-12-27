@@ -4,7 +4,7 @@ An editor's `fields` are what `this.define()` is given a function for, which mak
 and the key of the editor's data it edits. TypeScript refuses a key whose data is of another type:
 
 ```ts
-export class PostEdit extends ResourceEditor<Post, PostValues> {
+export class PostEditor extends ResourceEditor<Post, PostValues> {
   readonly fields = this.define(({ string, date, dropdown }) => ({
     name: string('name', { autofocus: this.isNew, validator: notBlank }),
     body: string('body', { type: 'textarea', format: 'markdown' }),
@@ -63,9 +63,9 @@ error that doesn't fit beside its label is cut off, with all of it in a tooltip:
   import Form from '@ampatspell/tiny/form/form.svelte';
   import Content from '@ampatspell/tiny/form/content/content.svelte';
   import Fields from '@ampatspell/tiny/form/content/fields.svelte';
-  import type { PostEdit } from './posts.svelte';
+  import type { PostEditor } from './posts.svelte';
 
-  let { editor }: { editor: PostEdit } = $props();
+  let { editor }: { editor: PostEditor } = $props();
   let record = $derived(editor.fields.record);
   let details = $derived([record.date, record.status]);
 </script>
@@ -113,7 +113,7 @@ A query that an editor, or any other class, reads the `current` of has to be hel
 that fills a dropdown:
 
 ```ts
-export class PostEdit extends ResourceEditor<Post> {
+export class PostEditor extends ResourceEditor<Post> {
   private readonly query = getAuthors();
   private readonly authors = $derived(this.query.current ?? []);
 
@@ -176,7 +176,7 @@ call the remote function in `this.withKnownErrors()`. Returning nothing leaves t
 import { ErrorCode, isErrorCode } from '@ampatspell/tiny/errors';
 import type { KnownErrors } from '@ampatspell/tiny/fields/models/errors';
 
-protected readonly knownErrors: KnownErrors<UserEdit> = (error) => {
+protected readonly knownErrors: KnownErrors<UserEditor> = (error) => {
   if (isErrorCode(error, ErrorCode.emailTaken)) {
     return { field: 'email' };
   }
@@ -249,7 +249,7 @@ const transform = (data: Post) => {
 
 type PostValues = ReturnType<typeof transform>;
 
-export class PostEdit extends ResourceEditor<Post, PostValues> {
+export class PostEditor extends ResourceEditor<Post, PostValues> {
   protected readonly transform = transform;
 
   readonly fields = this.define(({ file }) => ({
@@ -343,7 +343,7 @@ ones too. Throw one there as anywhere else, `error(409, 'Title is already used',
 [`knownErrors`](#why-a-save-failed) finds its row with the field's `itemForChange()`:
 
 ```ts
-protected readonly knownErrors: KnownErrors<PostEdit> = (error) => {
+protected readonly knownErrors: KnownErrors<PostEditor> = (error) => {
   const { links } = this.fields.record;
   if (isErrorCode(error, 'link-title-taken')) {
     return { field: links.itemForChange(error.body.index)?.record.title };

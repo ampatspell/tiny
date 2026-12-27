@@ -91,7 +91,7 @@ const upload = async (file: globalThis.File | undefined) => {
   return stored.id;
 };
 
-export class DailyItemEdit extends ResourceEditor<DailyItem, DailyItemValues> {
+export class DailyItemEditor extends ResourceEditor<DailyItem, DailyItemValues> {
   protected readonly transform = transform;
   readonly page = Page;
   readonly title = $derived(`#${this.data.number}`);

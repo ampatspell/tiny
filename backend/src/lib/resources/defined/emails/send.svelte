@@ -7,9 +7,9 @@
   import Button from '#lib/header/button.svelte';
   import TablerMail from '#lib/icons/tabler--mail.svelte';
   import { sendTestEmail } from './emails.remote';
-  import type { EmailEdit } from './emails.svelte';
+  import type { EmailEditor } from './emails.svelte';
 
-  let { editor }: { editor: EmailEdit } = $props();
+  let { editor }: { editor: EmailEditor } = $props();
 
   let busy = useBusy();
   let confirm = useConfirm();

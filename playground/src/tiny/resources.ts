@@ -3,13 +3,13 @@ import TablerBalloon from '@ampatspell/tiny/icons/tabler--balloon.svelte';
 import TablerPhoto from '@ampatspell/tiny/icons/tabler--photo.svelte';
 import TablerUser from '@ampatspell/tiny/icons/tabler--user.svelte';
 import TablerSun from '@ampatspell/tiny/icons/tabler--sun.svelte';
-import { GalleriesList, GalleryEdit } from './resources/galleries/galleries.svelte';
+import { GalleriesList, GalleryEditor } from './resources/galleries/galleries.svelte';
 import { getGalleriesList, getGallery } from './resources/galleries/galleries.remote';
-import { MessageEdit } from './resources/message/message.svelte';
+import { MessageEditor } from './resources/message/message.svelte';
 import { getMessage } from './resources/message/message.remote';
-import { UserEdit, UsersList } from './resources/users/users.svelte';
+import { UserEditor, UsersList } from './resources/users/users.svelte';
 import { getUser, getUserList } from './resources/users/users.remote';
-import { DailyItemEdit, DailyList } from './resources/daily/daily.svelte';
+import { DailyItemEditor, DailyList } from './resources/daily/daily.svelte';
 import { getDaily, getDailyItem } from './resources/daily/daily.remote';
 import { emails } from '@ampatspell/tiny/resources/defined/emails/emails';
 
@@ -18,7 +18,7 @@ export default defineResources(() => ({
     icon: TablerBalloon,
     edit: {
       load: getMessage,
-      model: MessageEdit,
+      model: MessageEditor,
     },
   }),
   galleries: list({
@@ -29,7 +29,7 @@ export default defineResources(() => ({
     },
     edit: {
       load: getGallery,
-      model: GalleryEdit,
+      model: GalleryEditor,
     },
   }),
   users: list({
@@ -40,7 +40,7 @@ export default defineResources(() => ({
     },
     edit: {
       load: getUser,
-      model: UserEdit,
+      model: UserEditor,
     },
   }),
   daily: list({
@@ -51,7 +51,7 @@ export default defineResources(() => ({
     },
     edit: {
       load: getDailyItem,
-      model: DailyItemEdit,
+      model: DailyItemEditor,
     },
   }),
   emails: emails({ isHidden: true }),

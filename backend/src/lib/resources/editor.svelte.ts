@@ -29,7 +29,7 @@ export type ResourceEditorProps<E> = {
  * returns it, or a new item's `defaults`. Subclasses name the component that edits it, their `page`, which gets
  * the editor back as its `editor` prop, define its fields, and create, save and delete it:
  *
- *   export class MessagesEdit extends ResourceEditor<Message> {
+ *   export class MessagesEditor extends ResourceEditor<Message> {
  *     readonly page = Page;
  *
  *     readonly fields = this.define(({ string }) => ({
@@ -180,7 +180,7 @@ export abstract class ResourceEditor<D extends ResourceData = ResourceData, V ex
    * `withErrors`' `onError` does. One it returns nothing for shows in the page's header, or in "Add new", above the
    * fields. Its type, `KnownErrors` of the editor itself, is what checks and completes the fields' keys:
    *
-   *   protected readonly knownErrors: KnownErrors<UserEdit> = (error) => {
+   *   protected readonly knownErrors: KnownErrors<UserEditor> = (error) => {
    *     if (isErrorCode(error, ErrorCode.emailTaken)) {
    *       return { field: 'email' };
    *     }

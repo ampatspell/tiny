@@ -4,9 +4,9 @@
   import Button from '@ampatspell/tiny/header/button.svelte';
   import TablerMail from '@ampatspell/tiny/icons/tabler--mail.svelte';
   import { sendWelcome } from './users.remote';
-  import type { UserEdit } from './users.svelte';
+  import type { UserEditor } from './users.svelte';
 
-  let { editor }: { editor: UserEdit } = $props();
+  let { editor }: { editor: UserEditor } = $props();
 
   let busy = useBusy();
   let confirm = useConfirm();

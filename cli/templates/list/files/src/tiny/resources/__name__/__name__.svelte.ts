@@ -10,14 +10,14 @@ export class __Name__List extends ResourceList<__Item__Summary, __Item__> {
   readonly defaults: ResourceDefaults<__Item__> = {};
 }
 
-export class __Item__Edit extends ResourceEditor<__Item__> {
+export class __Item__Editor extends ResourceEditor<__Item__> {
   readonly page = __Item__Page;
   readonly title = $derived(this.isNew ? this.resource.label : this.data.id);
 
   readonly fields = this.define(() => ({}));
 
   /** Which field an error that `create` or `save` fails with is about, such as `{ field: 'title' }`. None yet. */
-  protected readonly knownErrors: KnownErrors<__Item__Edit> = () => undefined;
+  protected readonly knownErrors: KnownErrors<__Item__Editor> = () => undefined;
 
   protected readonly create = async (id: string) => {
     await this.withKnownErrors(() => create__Item__({ ...this.fields.serialized.all, id }));
