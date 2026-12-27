@@ -1,11 +1,12 @@
 <script lang="ts">
   import { beforeNavigate } from '$app/navigation';
+  import Button from '#lib/button/button.svelte';
+  import Icon from '#lib/button/icon.svelte';
   import TablerX from '#lib/icons/tabler--x.svelte';
   import { elementContainsEventTarget, isEscape } from '#lib/utils/dom.js';
   import { keepTabIn, returnFocus, tabbableIn, takeFocus } from '#lib/utils/focus.js';
   import { prefersReducedMotion } from 'svelte/motion';
   import { fade, fly } from 'svelte/transition';
-  import Item from '../item.svelte';
   import { useMenu } from './context.svelte.ts';
   import Navigation from '../navigation.svelte';
 
@@ -67,7 +68,9 @@
 >
   <!-- Where the button that opened it is -->
   <div class="close">
-    <Item icon={TablerX} name="Close menu" onClick={() => menu?.close()} />
+    <Button label="Close menu" variant="link" onClick={() => menu?.close()}>
+      <Icon icon={TablerX} />
+    </Button>
   </div>
   <Navigation variant="menu" />
 </div>
@@ -99,7 +102,10 @@
       display: flex;
       flex-direction: row;
       /* Its icon is above the items' */
-      padding: 0 10px 10px 10px;
+      padding: 11px 21px 21px 21px;
+      /* The button's, on the menu's background */
+      --tiny-color: #fff;
+      --tiny-focus-border-color: rgb(255 255 255 / 0.5);
     }
   }
 </style>
