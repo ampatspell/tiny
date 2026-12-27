@@ -1,4 +1,5 @@
 <script lang="ts" generics="T extends ItemData">
+  import type { AriaAttributes } from 'svelte/elements';
   import Item from './item.svelte';
   import type { ItemData } from './items.svelte';
   import Content from './content.svelte';
@@ -6,14 +7,14 @@
   import Clickable from '../content/clickable.svelte';
 
   let {
-    label,
+    aria,
     items: _items,
     selected: _selected,
     onSelect: _onSelect,
     isRequired = false,
   }: {
-    // What it's a choice of, such as a field's label, for screen readers
-    label?: string;
+    // For screen readers, such as a field's error; its name, such as a field's label, is read with the value
+    aria?: AriaAttributes;
     items: T[];
     selected: T | undefined;
     onSelect: (choice: T | undefined) => void;
@@ -41,7 +42,7 @@
     <Content {items} {selected} onSelect={onSelect(close)} />
   {/snippet}
   {#snippet children({ isOpen, open })}
-    <Item {label} item={selected} isExpanded={isOpen} onSelect={open} variant="bordered">
+    <Item aria={{ ...aria, 'aria-expanded': isOpen }} item={selected} onSelect={open} variant="bordered">
       <Chevron {isOpen} />
     </Item>
   {/snippet}

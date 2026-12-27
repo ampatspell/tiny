@@ -2,12 +2,13 @@
   import Icon from './icon.svelte';
   import TablerCheck from './icons/tabler--check.svelte';
   import TablerMinus from './icons/tabler--minus.svelte';
+  import type { AriaAttributes } from 'svelte/elements';
 
   let uid = $props.id();
 
   let {
     id = uid,
-    label,
+    aria,
     isDisabled = false,
     isBusy = false,
     isPartial = false,
@@ -16,8 +17,8 @@
   }: {
     // For a `<label for>` elsewhere to name it, such as a field's
     id?: string;
-    // Its name for screen readers, where no `<label>` gives it one
-    label?: string;
+    // For screen readers, such as a field's error, or its name, where no `<label>` gives it one
+    aria?: AriaAttributes;
     isDisabled?: boolean;
     isBusy?: boolean;
     // Whether only some of what it stands for is checked: shown instead of `value`, which a click still toggles
@@ -41,7 +42,7 @@
     class="input"
     type="checkbox"
     disabled={isDisabled || isBusy}
-    aria-label={label}
+    {...aria}
     checked={value ?? false}
     indeterminate={isPartial}
     {onchange}

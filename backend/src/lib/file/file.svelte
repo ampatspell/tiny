@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { AriaAttributes } from 'svelte/elements';
   import { fileDrop, createFileDropModel } from '../file-drop.svelte.ts';
   import { files, type LocalFile, type UniversalFile } from '../files.svelte.ts';
   import { useFloaters } from '../floating/floaters/model.svelte.ts';
@@ -9,6 +10,7 @@
   import { isTruthy } from '../utils/array';
   import { round } from '../utils/number';
   import { getter } from '../utils/options.ts';
+  import { labelOf } from '../utils/aria';
   import { aan, withValue } from '../utils/string';
   import { px } from '../utils/style';
   import { isAcceptingImages } from '../utils/utils';
@@ -17,15 +19,15 @@
   import Drop from './drop.svelte';
 
   let {
-    label,
+    aria,
     accept = [],
     file,
     variant,
     isRequired = false,
     onSelected,
   }: {
-    // What the file is, such as a field's label, for screen readers
-    label?: string;
+    // For screen readers, such as a field's error; its name, such as a field's label, is read with the value
+    aria?: AriaAttributes;
     accept?: string[];
     file: UniversalFile | undefined;
     isRequired?: boolean;
@@ -36,7 +38,7 @@
 
   let isImage = $derived(isAcceptingImages(accept));
   let type = $derived(isImage ? 'image' : 'file');
-  let name = $derived(withValue(label, file?.name ?? `Select ${aan(type)} ${type}`));
+  let name = $derived(withValue(labelOf(aria), file?.name ?? `Select ${aan(type)} ${type}`));
   let clientWidth = $state<number>();
   let height = $derived(round(((clientWidth ?? 0) / 3) * 2, 0));
   let heightPx = $derived(px(height));
@@ -119,6 +121,7 @@
   type="button"
   class="file"
   style:--height={heightPx}
+  {...aria}
   aria-label={name}
   aria-expanded={isOpen}
   {onclick}

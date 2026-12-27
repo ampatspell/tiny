@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { AriaAttributes } from 'svelte/elements';
   import Month from './calendar/month/picker/month.svelte';
   import Card from './card.svelte';
   import Chevron from './dropdown/content/chevron.svelte';
@@ -6,15 +7,16 @@
   import Item from './dropdown/content/item.svelte';
   import Label from './dropdown/content/label.svelte';
   import { basic } from './floating/position';
+  import { labelOf } from './utils/aria';
   import { withValue } from './utils/string';
 
   let {
-    label,
+    aria,
     date,
     onUpdate: _onUpdate,
   }: {
-    // What it's the date of, such as a field's label, for screen readers
-    label?: string;
+    // For screen readers, such as a field's error; its name, such as a field's label, is read with the value
+    aria?: AriaAttributes;
     date: Temporal.PlainDate | undefined;
     onUpdate: (date: Temporal.PlainDate) => void;
   } = $props();
@@ -27,7 +29,7 @@
   };
 
   let text = $derived(date?.toJSON());
-  let name = $derived(withValue(label, text));
+  let name = $derived(withValue(labelOf(aria), text));
 
   let position = basic({
     offset: {
@@ -43,7 +45,7 @@
     </Card>
   {/snippet}
   {#snippet children({ open, isOpen })}
-    <Item label={name} isExpanded={isOpen} onClick={open} variant="bordered">
+    <Item aria={{ ...aria, 'aria-label': name, 'aria-expanded': isOpen }} onClick={open} variant="bordered">
       <Label label={text} />
       <Chevron {isOpen} />
     </Item>

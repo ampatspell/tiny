@@ -5,23 +5,21 @@
 
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import type { AriaAttributes } from 'svelte/elements';
 
   let {
-    label,
+    aria,
     state = 'regular',
     variant = 'regular',
     isSelected,
-    isExpanded,
     onClick,
     children,
   }: {
-    // Its name for screen readers, in place of its text
-    label?: string;
+    // For screen readers, such as its name, in place of its text, or whether what it opens is open
+    aria?: AriaAttributes;
     state?: ItemState;
     variant?: ItemVariant;
     isSelected?: boolean;
-    // Whether what it opens is open, if it opens something
-    isExpanded?: boolean;
     onClick: () => void;
     children: Snippet;
   } = $props();
@@ -34,9 +32,8 @@
 <button
   type="button"
   class={['item', `state-${state}`, `variant-${variant}`, { selected: isSelected }]}
-  aria-label={label}
-  aria-expanded={isExpanded}
   aria-current={isSelected ? 'true' : undefined}
+  {...aria}
   {onclick}
 >
   {@render children()}

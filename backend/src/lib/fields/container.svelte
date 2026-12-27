@@ -1,9 +1,13 @@
 <script lang="ts">
   import Tooltip from '#lib/floating/tooltip.svelte';
   import TablerInfoCircle from '#lib/icons/tabler--info-circle.svelte';
+  import { isTruthy } from '#lib/utils/array.js';
   import type { Snippet } from 'svelte';
+  import type { AriaAttributes } from 'svelte/elements';
   import Accessory from './accessory.svelte';
   import type { Field } from './models/field.svelte.ts';
+
+  let uid = $props.id();
 
   let {
     field,
@@ -13,23 +17,48 @@
     children,
   }: {
     field: Field;
-    // The id of the field's input, which its label then names, and focuses when clicked
+    // The id of the field's input, which its label then names, and focuses when clicked. Without it, its control is a
+    // button
     id?: string;
     // `fill` takes up the height that the row has, for an input that does
     height?: 'regular' | 'fill';
     // Controls of the field's own, such as a markdown field's Preview, at the end of its header
     accessories?: Snippet;
-    children?: Snippet;
+    // The field's control, given what tells screen readers the rest of the header
+    children?: Snippet<[{ aria: AriaAttributes }]>;
   } = $props();
 
   let label = $derived(field.label);
   let isRequired = $derived(field.isRequired);
   let description = $derived(field.description);
   let error = $derived(field.touched.error);
+  let hasHeader = $derived(!!label || !!accessories);
+
+  let ids = { required: `${uid}-required`, error: `${uid}-error`, description: `${uid}-description` };
+
+  // An input is required and invalid by itself, and the label is tied to it. A button, such as a dropdown's, can't be
+  // either: its description says so
+  let aria = $derived.by<AriaAttributes>(() => {
+    const describedBy = (...shown: (string | false)[]) => {
+      return (hasHeader && shown.filter(isTruthy).join(' ')) || undefined;
+    };
+    const rest = [!!error && ids.error, !!description && ids.description];
+    if (id) {
+      return {
+        'aria-describedby': describedBy(...rest),
+        'aria-required': isRequired || undefined,
+        'aria-invalid': !!error || undefined,
+      };
+    }
+    return {
+      'aria-label': label,
+      'aria-describedby': describedBy(isRequired && ids.required, ...rest),
+    };
+  });
 </script>
 
 <div class={['field', `height-${height}`]}>
-  {#if label || accessories}
+  {#if hasHeader}
     <div class="header">
       <div class="content">
         {#if label}
@@ -37,26 +66,26 @@
         {/if}
         {#if isRequired}
           <Tooltip label="Required">
-            <div class="required">*</div>
+            <div id={ids.required} class="required" role="img" aria-label="Required">*</div>
           </Tooltip>
         {/if}
       </div>
       {#if error}
         <div class="error">
           <Tooltip label={error} variant="fill">
-            <div class="text">{error}</div>
+            <div id={ids.error} class="text">{error}</div>
           </Tooltip>
         </div>
       {/if}
       {#if description}
-        <Accessory label={description} icon={TablerInfoCircle} />
+        <Accessory id={ids.description} label={description} icon={TablerInfoCircle} />
       {/if}
       {#if accessories}
         <div class="accessories">{@render accessories()}</div>
       {/if}
     </div>
   {/if}
-  <div class="content">{@render children?.()}</div>
+  <div class="content">{@render children?.({ aria })}</div>
 </div>
 
 <style lang="scss">

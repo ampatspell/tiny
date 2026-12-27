@@ -123,8 +123,6 @@ limit by the client's address (`networkOf`, which counts an IPv6 address by its 
 - "Add new"'s popup isn't a `dialog` to screen readers, as a confirmation is, and doesn't give the focus back when it
   closes.
 - A page with a split view in it has two buttons named "Open sidebar" on a narrow screen: the list's and its own.
-- A field's error, its description and that it's required aren't tied to its input for screen readers (`aria-invalid`,
-  `aria-describedby`, `aria-required`).
 - The keyboard can't reach the cells of a files grid, or the days of the large calendar (`calendar/month/grid`), which
   aren't buttons.
 

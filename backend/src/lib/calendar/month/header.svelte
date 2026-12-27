@@ -21,8 +21,8 @@
 <div class="header">
   {@render nav('Previous month', TablerChevronLeft, month.months.prev)}
   <div class="current">
-    <Dropdown label="Year" {...month.years} />
-    <Dropdown label="Month" {...month.months} />
+    <Dropdown aria={{ 'aria-label': 'Year' }} {...month.years} />
+    <Dropdown aria={{ 'aria-label': 'Month' }} {...month.months} />
   </div>
   {@render nav('Next month', TablerChevronRight, month.months.next)}
 </div>

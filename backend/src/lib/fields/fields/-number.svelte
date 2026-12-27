@@ -12,5 +12,7 @@
 </script>
 
 <Container {field} {id}>
-  <Input {id} {value} {onInput} {onBlur} />
+  {#snippet children({ aria })}
+    <Input {id} {aria} {value} {onInput} {onBlur} />
+  {/snippet}
 </Container>

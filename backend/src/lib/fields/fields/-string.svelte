@@ -29,9 +29,11 @@
 {/snippet}
 
 <Container {field} {height} id={isPreviewing ? undefined : id} accessories={isMarkdown ? accessories : undefined}>
-  {#if isPreviewing}
-    <Preview {field} />
-  {:else}
-    <Input {id} {type} {rows} {value} {onInput} {autofocus} {autocomplete} isBusy={isBusy || isFormatting} />
-  {/if}
+  {#snippet children({ aria })}
+    {#if isPreviewing}
+      <Preview {field} />
+    {:else}
+      <Input {id} {aria} {type} {rows} {value} {onInput} {autofocus} {autocomplete} isBusy={isBusy || isFormatting} />
+    {/if}
+  {/snippet}
 </Container>

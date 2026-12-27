@@ -6,11 +6,14 @@
   // An icon in a field's header, its `label` shown in a tooltip, such as the field's description; with `onClick`, a
   // button, such as a markdown field's Preview, faded and not clickable while `isDisabled`
   let {
+    id,
     label,
     icon,
     isDisabled = false,
     onClick,
   }: {
+    // For the field's control to be described by it
+    id?: string;
     label: string;
     icon: Component;
     isDisabled?: boolean;
@@ -19,7 +22,7 @@
 </script>
 
 <Tooltip {label}>
-  <div class={['accessory', { disabled: isDisabled }]}>
+  <div {id} class={['accessory', { disabled: isDisabled }]}>
     <Icon {icon} size="tiny" {label} {isDisabled} {onClick} />
   </div>
 </Tooltip>

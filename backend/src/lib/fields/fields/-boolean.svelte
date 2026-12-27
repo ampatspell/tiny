@@ -15,9 +15,11 @@
 </script>
 
 <Container {field} {id}>
-  <div class="boolean">
-    <Checkbox {id} {value} {onInput} {isBusy} />
-  </div>
+  {#snippet children({ aria })}
+    <div class="boolean">
+      <Checkbox {id} {aria} {value} {onInput} {isBusy} />
+    </div>
+  {/snippet}
 </Container>
 
 <style lang="scss">

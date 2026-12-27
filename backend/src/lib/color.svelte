@@ -1,19 +1,21 @@
 <script lang="ts">
+  import type { AriaAttributes } from 'svelte/elements';
   import { elementContainsEventTarget } from './utils/dom.ts';
+  import { labelOf } from './utils/aria.ts';
   import { withValue } from './utils/string.ts';
 
   let {
-    label,
+    aria,
     value,
     onInput: _onInput,
   }: {
-    // What it's the color of, such as a field's label, for screen readers
-    label?: string;
+    // For screen readers, such as a field's error; its name, such as a field's label, is read with the value
+    aria?: AriaAttributes;
     value: string;
     onInput: (value: string) => void;
   } = $props();
 
-  let name = $derived(withValue(label, value));
+  let name = $derived(withValue(labelOf(aria), value));
 
   let input = $state<HTMLInputElement>();
   let button = $state<HTMLButtonElement>();
@@ -49,7 +51,8 @@
 <svelte:window onpointerdowncapture={onPointerDown} onkeyup={onClose} onblur={onClose} />
 
 <div class="color">
-  <button type="button" class="content" style:--color={value} aria-label={name} {onclick} bind:this={button}></button>
+  <button type="button" class="content" style:--color={value} {...aria} aria-label={name} {onclick} bind:this={button}
+  ></button>
   <input bind:this={input} class="input" type="color" tabindex="-1" aria-hidden="true" {value} oninput={onInput} />
 </div>
 

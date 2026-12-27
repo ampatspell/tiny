@@ -49,7 +49,7 @@
       {@render action(follow.label, follow.icon, preview.toggleFollowing)}
     </Tooltip>
     <div class="path">
-      <Input label="Path" value={path} onEnter={frame.navigate} variant="borderless" />
+      <Input aria={{ 'aria-label': 'Path' }} value={path} onEnter={frame.navigate} variant="borderless" />
     </div>
   </div>
   <iframe bind:this={frame.iframe} src={frame.src} title="Public" onload={frame.onLoad}></iframe>

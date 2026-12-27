@@ -13,11 +13,13 @@
 </script>
 
 <script lang="ts">
+  import type { AriaAttributes } from 'svelte/elements';
+
   let uid = $props.id();
 
   let {
     id = uid,
-    label,
+    aria,
     isDisabled,
     isBusy,
     type = 'text',
@@ -33,8 +35,8 @@
   }: {
     // For a `<label for>` elsewhere to name it, such as a field's
     id?: string;
-    // Its name for screen readers, where no `<label>` gives it one
-    label?: string;
+    // For screen readers, such as a field's error, or its name, where no `<label>` gives it one
+    aria?: AriaAttributes;
     isDisabled?: boolean;
     isBusy?: boolean;
     type?: InputType;
@@ -114,7 +116,7 @@
     rows={lines}
     {placeholder}
     {disabled}
-    aria-label={label}
+    {...aria}
     {value}
     {oninput}
     {onkeyup}
@@ -128,7 +130,7 @@
     class={['input', `variant-${variant}`, { busy: isBusy }]}
     {placeholder}
     {disabled}
-    aria-label={label}
+    {...aria}
     {value}
     {autocomplete}
     autocorrect="off"
