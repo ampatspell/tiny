@@ -18,7 +18,7 @@ adding one later doesn't.
 - What's not in it that an app's own admin pages could need: `useBusy`, the floaters with their dropdown, confirmation
   and tooltip, `input.svelte`, `checkbox.svelte`, `card.svelte`, `split-view.svelte`.
 - Types that public modules show, but whose own modules are private, so an app can't import them by name: `Fields`,
-  `Factory` and `Busy` in `ResourceEditor`, `ArrayField` and `ArrayFieldItem` in `FilesGridLayout`.
+  `FactoryCallback` and `Busy` in `ResourceEditor`, `ArrayField` and `ArrayFieldItem` in `FilesGridLayout`.
 
 A module that's added or removed also changes in `website/src/lib/api/modules.ts`, or the website's build fails.
 

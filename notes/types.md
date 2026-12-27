@@ -1,7 +1,7 @@
 # Types to clean up
 
 From reading the code on 2026-12-26. None of the ideas are type-checked. Remove each once it's done. The order to go in:
-`Fields<D, R>` in a commit of its own, then the rest of the fields and the resources.
+the fields, then the resources.
 
 Paths are in `backend/src/lib`, unless they start with a package's folder.
 
@@ -12,10 +12,10 @@ From all 55 pages, on 2026-12-27. The worst first:
 
 - `server/src`'s `FilesService`, `UsersService`, `AuthService`, `EventsService` and `DatabaseService`: each is the
   `ReturnType` of its `create…()`. `tiny/server`'s page, where an app finds `getFiles()` and the others, only shows
-  `type FilesService = ServerFilesService<Tiny.Thumbnail>`, so none of their methods are anywhere in the API docs. Their
-  docs are on what each `create…()` returns, and would move to the types. Writing them isn't enough: the server package
-  has no page, so it needs one, or `tiny/server`'s has to show what the alias is of. `User` and `Session` are written by
-  hand already, and are hidden the same way. `TinyServer` is a `ReturnType` too, but no page shows it.
+  `type FilesService = ServerFilesService<Tiny.Thumbnail>`, and `tiny-server`'s has their methods, with docs, under
+  `createFiles` and the others, not under the types. The docs would move to the types. `createTinyServer` is the worst
+  on that page: TypeScript spells each service out in it twice, without docs, for 270 lines. `TinyServer` is a
+  `ReturnType` too.
 - `markdown/parse.ts`: `Markdown` and `MarkdownResult` are the `ReturnType` of `loadMarkdown` and `parse`, and
   `loadMarkdown` shows the whole shape, without `parse`'s doc.
 - `resources/editor.svelte.ts`: `ResourceEditor`'s `backend` lists each of tiny's routes. It only needs its type named:
@@ -66,12 +66,6 @@ of functions over private values, as `CLAUDE.md` has services; and `markdown/par
 
 ## Fields
 
-- `fields/models/fields.svelte.ts`: `Fields` and `Serialized` take a whole `Factory` as a type parameter, constrained by
-  a type inferred from itself: `F extends Factory<D, InferFieldsDefinitionRecordFromFactory<F>>`. `Fields<D, R>`, `R`
-  being the definitions, looks to be enough, and `InferFieldsDefinitionRecordFromFactory` would go. `ResourceEditor`'s
-  `fields` and `define` name the type, and change with it. The risk is assignability: `withErrors` is a method because,
-  as a property, fields with other keys wouldn't be assignable to `Fields`.
-- `fields/models/types.svelte.ts`: nine `Infer…` types, chained. See what's left of them after `Fields<D, R>`.
 - `fields/fields/value.svelte.ts`: `ValueField` and `ValueFieldDefinition` are generic over each other, held together
   with `Any`, and each kind of value field repeats it.
 

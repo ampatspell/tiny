@@ -5,7 +5,7 @@ import type { ResolvedPathname } from '$app/types';
 import type { Action } from '#lib/utils/action.svelte.js';
 import { withDataFields } from '#lib/fields/index.svelte.js';
 import type { KnownErrors, ToRejections } from '#lib/fields/models/errors.js';
-import type { Factory, FactoryCallback } from '#lib/fields/models/factory.svelte.js';
+import type { FactoryCallback } from '#lib/fields/models/factory.svelte.js';
 import type { Fields } from '#lib/fields/models/fields.svelte.js';
 import type { Data } from '#lib/fields/models/types.svelte.js';
 import { asMutable, type Any } from '#lib/utils/utils.js';
@@ -117,7 +117,7 @@ export abstract class ResourceEditor<
   declare readonly accessories?: Component<ResourceEditorProps<this>, {}, ''>[];
 
   /** Creates fields that edit `values`, keyed by name, for a subclass's `fields`. */
-  protected define<R extends Data>(cb: FactoryCallback<V, R>): Fields<V, Factory<V, R>> {
+  protected define<R extends Data>(cb: FactoryCallback<V, R>): Fields<V, R> {
     return withDataFields<V>({
       data: getter(() => this.values),
     }).define(cb);
@@ -133,7 +133,7 @@ export abstract class ResourceEditor<
   readonly rollback = () => this.fields.rollback();
 
   /** The data's fields, created with `define`. */
-  abstract readonly fields: Fields<V, Factory<V, Data>>;
+  abstract readonly fields: Fields<V, Data>;
 
   readonly isSaving = $state<boolean>(false);
   readonly isDestroyed = $state<boolean>(false);

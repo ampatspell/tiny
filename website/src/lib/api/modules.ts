@@ -24,7 +24,8 @@ const define = (name: string, description: string): Module => {
 
 /**
  * The modules the API docs cover, in the order they're shown: all that the packages an app imports export, but for icons
- * and styles. The build fails if one of `@ampatspell/tiny`'s isn't here, or one that's here isn't there.
+ * and styles, and `tiny-server`, whose services `tiny/server` gives an app. The build fails if one of
+ * `@ampatspell/tiny`'s isn't here, or one that's here isn't there.
  */
 export const groups: ModulesGroup[] = [
   {
@@ -128,6 +129,10 @@ export const groups: ModulesGroup[] = [
   {
     title: 'Other packages',
     modules: [
+      define(
+        'tiny-server',
+        "What tiny runs on: the services behind tiny/server's getFiles(), getUsers(), getAuth() and getEvents(), and the database, its migrations and backups",
+      ),
       define('tiny-images/carousel/carousel.svelte', 'A swipeable carousel of images'),
       define('tiny-images/grid/grid.svelte', 'A grid of images'),
       define('tiny-resend', "Sends the app's emails with Resend"),

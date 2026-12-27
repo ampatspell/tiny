@@ -7,22 +7,14 @@ import type { Factory } from './factory.svelte.ts';
 import { FieldDefinition } from './field-definition.svelte.ts';
 import { Field, fieldsIn } from './field.svelte.ts';
 import { rejectablesIn } from './rejectable.svelte.ts';
-import type {
-  Data,
-  InferFieldsDefinitionRecordFromFactory,
-  InferFieldsRecordFromDefinitionRecord,
-  InferSerializedAllFromFieldsRecord,
-  InferSerializedDirtyFromFieldsRecord,
-} from './types.svelte.ts';
+import type { Data, InferFields, InferSerializedAll, InferSerializedDirty } from './types.svelte.ts';
 
-export class Serialized<
-  D extends Data = Data,
-  F extends Factory<D, InferFieldsDefinitionRecordFromFactory<F>> = Factory<D>,
-> {
-  private readonly fields: Fields<D, F>;
+/** What fields serialize to, `R` being their definitions: `all` of their values, or those that are `dirty`. */
+export class Serialized<R extends Data = Data> {
+  private readonly fields: { record: InferFields<R> };
   private readonly record = $derived.by(() => this.fields.record);
 
-  constructor(fields: Fields<D, F>) {
+  constructor(fields: { record: InferFields<R> }) {
     this.fields = fields;
   }
 
@@ -46,7 +38,7 @@ export class Serialized<
       } else {
         return arg;
       }
-    }) as InferSerializedAllFromFieldsRecord<typeof this.record>;
+    }) as InferSerializedAll<R>;
   });
 
   readonly dirty = $derived.by(() => {
@@ -56,25 +48,23 @@ export class Serialized<
       } else {
         return arg;
       }
-    }) as Partial<InferSerializedDirtyFromFieldsRecord<typeof this.record>>;
+    }) as InferSerializedDirty<R>;
     if (Object.keys(serialized).length) {
       return serialized;
     }
   });
 }
 
-export type FieldsOptions<D extends Data, F extends Factory<D>> = {
+export type FieldsOptions<D extends Data, R extends Data> = {
   data: D;
-  factory: F;
+  factory: Factory<D, R>;
 };
 
-export class Fields<
-  D extends Data = Data,
-  F extends Factory<D, InferFieldsDefinitionRecordFromFactory<F>> = Factory<D>,
-> {
-  private readonly opts: FieldsOptions<D, F>;
+/** The fields that edit `data`, `D`, `R` being their definitions, as `define` is given them. */
+export class Fields<D extends Data = Data, R extends Data = Data> {
+  private readonly opts: FieldsOptions<D, R>;
 
-  constructor(opts: OptionsInput<FieldsOptions<D, F>>) {
+  constructor(opts: OptionsInput<FieldsOptions<D, R>>) {
     this.opts = options(opts);
   }
 
@@ -94,10 +84,10 @@ export class Fields<
         record[key] = value;
       }
     }
-    return record as InferFieldsRecordFromDefinitionRecord<typeof definition>;
+    return record as InferFields<R>;
   });
 
-  readonly serialized = new Serialized(this);
+  readonly serialized = new Serialized<R>(this);
 
   /** The `record`'s fields, without what isn't one, such as a field left out as `undefined`. */
   private readonly fieldsRecord = $derived.by(() => {
