@@ -13,7 +13,7 @@
   import { isAcceptingImages } from '../utils/utils.ts';
   import { useBusy } from '../busy.svelte.ts';
   import { useGridSortable } from './sortable.svelte.ts';
-  import { createGridSelection, selectModeFor } from './selection.svelte.ts';
+  import { GridSelection, selectModeFor } from './selection.svelte.ts';
 
   let {
     accept,
@@ -42,7 +42,7 @@
   let busy = useBusy();
   let width = $state<number>();
 
-  let selector = createGridSelection<T>({
+  let selector = new GridSelection<T>({
     models: getter(() => models),
     selection: getter(() => selection),
     onSelect: getter(() => onSelect),

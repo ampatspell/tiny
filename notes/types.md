@@ -10,7 +10,6 @@ As `files.svelte.ts`'s were (see `decisions.md`). These keep state in a function
 `getter()` for each field, and export the `ReturnType`. A class has each field once, and is the type. `CLAUDE.md` asks
 for it too: reactive state lives in classes. None has a page in the API docs, so it's for the code alone:
 
-- `grid/selection.svelte.ts`: `createGridSelection`, `GridSelection`.
 - `grid/sortable.svelte.ts`: `useGridSortable`, `GridSortable`. The largest: it adds listeners and an `$effect` as
   it's made, which go in the constructor, as `ResourceEditor`'s does. Try dragging one cell and a selection after.
 
