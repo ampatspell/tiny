@@ -7,6 +7,7 @@
   import TablerLink from '#lib/icons/tabler--link.svelte';
   import TablerLinkOff from '#lib/icons/tabler--link-off.svelte';
   import TablerRefresh from '#lib/icons/tabler--refresh.svelte';
+  import TablerX from '#lib/icons/tabler--x.svelte';
   import type { Component } from 'svelte';
   import Tooltip from '#lib/floating/tooltip.svelte';
   import { usePreview, usePreviewFrame } from './model.svelte.ts';
@@ -14,7 +15,9 @@
   const preview = usePreview();
   const frame = usePreviewFrame(preview);
 
-  let isResizing = $derived(preview.sidebar.isResizing);
+  let sidebar = $derived(preview.sidebar);
+  let isResizing = $derived(sidebar.isResizing);
+  let isCompact = $derived(sidebar.isCompact);
   let path = $derived(frame.path);
   let canGoBack = $derived(frame.canGoBack);
   let canGoForward = $derived(frame.canGoForward);
@@ -51,6 +54,10 @@
     <div class="path">
       <Input aria={{ 'aria-label': 'Path' }} value={path} onEnter={frame.navigate} variant="borderless" />
     </div>
+    <!-- Over the whole page, header included, with no navigation bar beside it to close it from -->
+    {#if isCompact}
+      {@render action('Close preview', TablerX, sidebar.close)}
+    {/if}
   </div>
   <iframe bind:this={frame.iframe} src={frame.src} title="Public" onload={frame.onLoad}></iframe>
 </div>

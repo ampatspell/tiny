@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MenuButton from '#lib/backend/navigation/menu/button.svelte';
   import Public from '#lib/button/specific/public.svelte';
   import Header from '#lib/header/header.svelte';
   import Title from '#lib/header/title.svelte';
@@ -14,6 +15,7 @@
 </script>
 
 <Header>
+  <MenuButton />
   <Title {label} />
   {#snippet accessories()}
     <Public {route} />

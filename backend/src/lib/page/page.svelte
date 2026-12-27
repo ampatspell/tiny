@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import MenuButton from '../backend/navigation/menu/button.svelte';
   import Header from '../header/header.svelte';
   import Title from '../header/title.svelte';
   import { setSidebars, useSidebars } from '../sidebar/context.svelte.ts';
@@ -34,6 +35,7 @@
 
 <div class={['page', { busy: isBusy }]}>
   <Header>
+    <MenuButton />
     {#each leading as sidebar (sidebar)}
       <Buttons {sidebar} icon={TablerChevronLeft} />
     {/each}

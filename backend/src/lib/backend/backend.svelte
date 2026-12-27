@@ -1,7 +1,10 @@
 <script lang="ts">
   import { page } from '$app/state';
   import type { Snippet } from 'svelte';
+  import Menu from './navigation/menu/menu.svelte';
+  import { setMenu } from './navigation/menu/context.svelte.ts';
   import Navigation from './navigation/navigation.svelte';
+  import { compact } from '#lib/media-queries.js';
   import Preview from '#lib/preview/preview.svelte';
   import { setSidebars } from '../sidebar/context.svelte.ts';
   import SplitView from '../split-view.svelte';
@@ -10,11 +13,22 @@
   let { children }: { children: Snippet } = $props();
 
   setSidebars();
+  let menu = setMenu();
   let preview = setPreview();
+
+  let hasNavigation = $derived(!page.error);
+  let isCompact = $derived(compact.current);
+
+  // The navigation bar is back: the menu would be open once more as soon as it's compact
+  $effect(() => {
+    if (!isCompact) {
+      menu.close();
+    }
+  });
 </script>
 
 <div class="backend">
-  {#if !page.error}
+  {#if hasNavigation && !isCompact}
     <div class="navigation">
       <Navigation />
     </div>
@@ -25,11 +39,15 @@
     {/snippet}
     {@render children()}
   </SplitView>
+  {#if hasNavigation && isCompact && menu.isOpen}
+    <Menu />
+  {/if}
 </div>
 
 <style lang="scss">
   .backend {
     flex: 1;
+    min-height: 0;
     display: flex;
     flex-direction: row;
     > .navigation {

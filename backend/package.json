@@ -224,6 +224,10 @@
       "types": "./dist/icons/tabler--mail.svelte.d.ts",
       "svelte": "./dist/icons/tabler--mail.svelte"
     },
+    "./icons/tabler--menu-2.svelte": {
+      "types": "./dist/icons/tabler--menu-2.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--menu-2.svelte"
+    },
     "./icons/tabler--minus.svelte": {
       "types": "./dist/icons/tabler--minus.svelte.d.ts",
       "svelte": "./dist/icons/tabler--minus.svelte"
@@ -267,6 +271,10 @@
     "./icons/tabler--user.svelte": {
       "types": "./dist/icons/tabler--user.svelte.d.ts",
       "svelte": "./dist/icons/tabler--user.svelte"
+    },
+    "./icons/tabler--x.svelte": {
+      "types": "./dist/icons/tabler--x.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--x.svelte"
     },
     "./json.svelte": {
       "types": "./dist/json.svelte.d.ts",

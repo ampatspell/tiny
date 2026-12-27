@@ -1,5 +1,9 @@
 <script module lang="ts">
+  /** `bar` shows its icon, with its name in a tooltip, `menu` both. */
+  export type ItemVariant = 'bar' | 'menu';
+
   type ItemProps = {
+    variant?: ItemVariant;
     isCurrent?: boolean;
     name?: string;
     icon: Component;
@@ -21,8 +25,10 @@
 
   let props: ItemProps = $props();
   let isCurrent = $derived(props.isCurrent ?? false);
-  let classes = $derived(['item', isCurrent && 'current']);
+  let variant = $derived(props.variant ?? 'bar');
+  let classes = $derived(['item', `variant-${variant}`, { current: isCurrent }]);
   let name = $derived(props.name);
+  let label = $derived(variant === 'bar' ? name : undefined);
   let icon = $derived(props.icon);
   let route = $derived('route' in props ? props.route : undefined);
   let onclick = $derived('onClick' in props ? props.onClick : undefined);
@@ -33,18 +39,23 @@
 </script>
 
 {#snippet content()}
-  <Tooltip label={name} offset={16} placement="right">
+  {#if variant === 'bar'}
+    <Tooltip label={name} offset={16} placement="right">
+      <Icon {icon} />
+    </Tooltip>
+  {:else}
     <Icon {icon} />
-  </Tooltip>
+    <div class="name">{name}</div>
+  {/if}
 {/snippet}
 
 {#if route}
   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-  <a bind:this={element} class={classes} href={route} aria-label={name} aria-current={isCurrent ? 'page' : undefined}>
+  <a bind:this={element} class={classes} href={route} aria-label={label} aria-current={isCurrent ? 'page' : undefined}>
     {@render content()}
   </a>
 {:else}
-  <button type="button" bind:this={element} class={classes} aria-label={name} {onclick}>{@render content()}</button>
+  <button type="button" bind:this={element} class={classes} aria-label={label} {onclick}>{@render content()}</button>
 {/if}
 
 <style lang="scss">
@@ -63,6 +74,17 @@
     }
     &.current {
       background: #111;
+    }
+    &.variant-menu {
+      padding: 14px 20px;
+      gap: 12px;
+      font-size: var(--tiny-font-size);
+      > .name {
+        min-width: 0;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+      }
     }
     /* Its own ring, apart from the item's edges: an outline is only as round as the item, whose background is square */
     &:focus-visible {

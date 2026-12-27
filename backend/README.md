@@ -119,7 +119,8 @@ The modules listed in [scripts/public.ts](https://github.com/ampatspell/tiny/blo
 exported, each by its path in `src/lib`: `src/lib/form/form.svelte` is `@ampatspell/tiny/form/form.svelte`,
 `src/lib/utils/array.ts` is `@ampatspell/tiny/utils/array`. They're what the docs and the generators use, and what an
 app's own pages and buttons in the admin are made with, such as `page/page.svelte`, `header/button.svelte` and
-`confirm`; all of `icons` is too.
+`confirm`; all of `icons` is too. Make a page in the admin with `page/page.svelte`: on a narrow screen, its header has
+the button that opens the navigation.
 The rest of `src/lib` is tiny's own, and can't be imported.
 
 [scripts/exports.ts](https://github.com/ampatspell/tiny/blob/main/backend/scripts/exports.ts) writes them into
