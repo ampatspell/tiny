@@ -1,4 +1,4 @@
-import { withDataFields } from '#lib/fields/index.svelte.js';
+import { createFields } from '#lib/fields/index.svelte.js';
 import {
   currentPassword,
   requiredEmail,
@@ -15,7 +15,7 @@ export const useForm = (opts: {
   password: Validator<string>;
   perform: (credentials: Credentials) => Promise<void>;
 }) => {
-  const fields = withDataFields({ data: { email: '', password: '' } }).define(({ string }) => ({
+  const fields = createFields({ data: { email: '', password: '' } }, ({ string }) => ({
     email: string('email', {
       validator: requiredEmail,
       autofocus: true,

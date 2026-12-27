@@ -3,7 +3,7 @@ import { tick, untrack, type Component } from 'svelte';
 import type { ResourceData, ResourceEditorData, ResourceEditorOptions } from './define';
 import type { ResolvedPathname } from '$app/types';
 import type { Action } from '#lib/utils/action.svelte.js';
-import { withDataFields } from '#lib/fields/index.svelte.js';
+import { createFields } from '#lib/fields/index.svelte.js';
 import type { KnownErrors, ToRejections } from '#lib/fields/models/errors.js';
 import type { FactoryCallback } from '#lib/fields/models/factory.svelte.js';
 import type { Fields } from '#lib/fields/models/fields.svelte.js';
@@ -118,9 +118,7 @@ export abstract class ResourceEditor<
 
   /** Creates fields that edit `values`, keyed by name, for a subclass's `fields`. */
   protected define<R extends Data>(cb: FactoryCallback<V, R>): Fields<V, R> {
-    return withDataFields<V>({
-      data: getter(() => this.values),
-    }).define(cb);
+    return createFields({ data: getter(() => this.values) }, cb);
   }
 
   readonly isDirty = $derived.by(() => {
