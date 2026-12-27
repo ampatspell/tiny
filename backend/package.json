@@ -52,10 +52,6 @@
       "types": "./dist/emails.d.ts",
       "default": "./dist/emails.js"
     },
-    "./env": {
-      "types": "./dist/env.d.ts",
-      "default": "./dist/env.js"
-    },
     "./error.svelte": {
       "types": "./dist/error.svelte.d.ts",
       "svelte": "./dist/error.svelte"

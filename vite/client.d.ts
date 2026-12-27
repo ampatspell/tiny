@@ -2,11 +2,6 @@
 // Reference from an app's `src/app.d.ts`:
 //   /// <reference types="@ampatspell/tiny/vite/client" />
 
-declare module 'virtual:tiny/backend' {
-  /** `true` when the backend is mounted inside a host app, `false` when it runs standalone. */
-  export const embedded: boolean;
-}
-
 declare module 'virtual:tiny/thumbnails' {
   // `@ampatspell/tiny-server`'s `FileThumbnail`, without depending on sharp here
   /* eslint-disable @typescript-eslint/no-explicit-any */

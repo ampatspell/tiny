@@ -108,7 +108,6 @@ The backend imports these. Most are generated from the app's `src/tiny/` directo
 
 | Module                    | From                        | What it is                                     |
 | ------------------------- | --------------------------- | ---------------------------------------------- |
-| `virtual:tiny/backend`    |                             | Whether the backend is embedded                |
 | `virtual:tiny/resources`  | `src/tiny/resources.ts`     | What the admin edits                           |
 | `virtual:tiny/roles`      | `src/tiny/roles.ts`         | Users' roles, and which may upload files       |
 | `virtual:tiny/events`     | `src/tiny/events.ts`        | Whether visitors not signed in get events      |

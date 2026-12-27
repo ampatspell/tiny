@@ -1,6 +1,5 @@
 /**
  * The plugin's virtual modules, each in `modules/`:
- * - `virtual:tiny/backend`, whether the backend is embedded;
  * - `virtual:tiny/thumbnails`, the thumbnails made of images, and the variant files are previewed as;
  * - `virtual:tiny/roles`, users' roles;
  * - `virtual:tiny/events`, whether visitors who aren't signed in get events;
@@ -14,7 +13,6 @@
  * - `virtual:tiny/errors`, what the app reports caught errors with, on the server and in the browser;
  * - `virtual:tiny/logging`, what the server logs.
  */
-import { backendModule } from './backend.js';
 import { dashboardModule } from './dashboard.js';
 import type { VirtualModule } from './define.js';
 import { errorsModule } from './errors.js';
@@ -31,7 +29,6 @@ import { validateModule } from './validate.js';
 import type { ResolvedOptions } from '../options.js';
 
 const modules = [
-  backendModule,
   thumbnailsModule,
   rolesModule,
   eventsModule,

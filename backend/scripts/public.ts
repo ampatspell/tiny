@@ -29,7 +29,6 @@ export const modules = [
   // On the server
   './client',
   './database',
-  './env',
   './errors',
   './server',
 

@@ -42,7 +42,7 @@ files (`svelte-package`), which the app's Vite compiles.
 The root `+layout.svelte`, `+error.svelte` and `+page.ts` (a redirect to `/_admin`) belong to the standalone app only.
 
 Route ids are the same standalone and embedded, so the backend links with plain
-`resolve('/_admin/(nav)/[resource]', …)` from `$app/paths`. `embedded`, from `@ampatspell/tiny/env`, tells which it is.
+`resolve('/_admin/(nav)/[resource]', …)` from `$app/paths`.
 
 ## What an app defines
 

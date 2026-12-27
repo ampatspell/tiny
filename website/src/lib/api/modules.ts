@@ -59,7 +59,6 @@ export const groups: ModulesGroup[] = [
         "SvelteKit's hooks, and what remote functions use: the database, files, users, events and emails",
       ),
       define('tiny/database', "The types of the server's own tables, which the app's extend"),
-      define('tiny/env', 'Whether the backend is embedded in an app, or runs on its own'),
       define('tiny/errors', "The codes of the errors tiny's remote functions fail with"),
       define('tiny/client', "The backend's hook for errors in the browser"),
     ],
