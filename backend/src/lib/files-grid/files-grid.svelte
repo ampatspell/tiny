@@ -38,6 +38,7 @@
   let onReorder = $derived(layout.onReorder);
   let accept = $derived(images);
 
+  let splitView = $state<SplitView>();
   let grid = $state<Grid<ArrayFieldItem<T, R>>>();
 
   // Only the selected file's errors are shown, or the form's: a save that fails for others would seem to do nothing
@@ -46,6 +47,10 @@
       const item = layout.showError(fields);
       if (item) {
         grid?.scrollTo(item);
+      }
+      // What isn't about a field is in the page's header
+      if (fields.hasError) {
+        splitView?.openSidebar();
       }
     });
   });
@@ -63,7 +68,7 @@
 
 <!-- A new item has no files yet: without the split view, whose sidebar a narrow screen hides -->
 {#if hasField}
-  <SplitView variant="reverse">
+  <SplitView bind:this={splitView} variant="reverse">
     {#snippet sidebar()}
       <Sidebar {layout} general={general && form} {selected} />
     {/snippet}

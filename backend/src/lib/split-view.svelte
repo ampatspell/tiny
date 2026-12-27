@@ -32,6 +32,15 @@
     model.close();
   });
 
+  // For what its content has to show there. On a wide screen it's always open, and stays closed if that gets narrow
+  const openSidebar = () => {
+    if (isCompact) {
+      model.open();
+    }
+  };
+
+  export { openSidebar };
+
   let element = $state<HTMLDivElement>();
 
   // A floater opened from the sidebar (a dropdown, a confirmation) closes first

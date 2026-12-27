@@ -48,7 +48,6 @@ Errors that stay hidden, to do apart (decided 2026-12-18):
 
 - A list's `add`, without a form to show an error in: a failed one only reaches the console
   (`backend/src/lib/resources/list/add.svelte`).
-- All of a grid's errors on a narrow screen: they're in its sidebar, which is hidden there until it's opened.
 
 What an error can't say yet:
 

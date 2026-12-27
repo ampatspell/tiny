@@ -15,6 +15,8 @@
 <style lang="scss">
   .item {
     position: relative;
+    /* The tint's `z-index` is only for what's in here: not above a sidebar over the grid */
+    isolation: isolate;
     width: 100%;
     height: 100%;
     display: flex;
