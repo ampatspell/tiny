@@ -30,7 +30,8 @@ below.
   `--markdown-code-background`.
 - Some colors are written into components, not tokens:
   - `backend/navigation/navigation.svelte` and `menu/menu.svelte`: `#333` background, `#fff` text;
-    `backend/navigation/item.svelte`: `#222` and `#111` for hover and active, and a white focus border.
+    `backend/navigation/item.svelte`: `#222` and `#111` for hover and active, and a white focus border, which
+    `menu/close.svelte` has too.
     `backend/navigation/menu/menu.svelte`: `rgb(0 0 0 / 0.4)` over the page behind it.
   - `floating/tooltip.svelte`: `#333` and `#fff`, and a shadow.
   - `screen.svelte`, `preview/frame.svelte`: `#eee` borders. `screen.svelte`, `card.svelte`, `floating/tooltip.svelte`:
