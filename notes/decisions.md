@@ -149,7 +149,10 @@ with VS Code themes ([vite/README.md](../vite/README.md#theme)). Only colors: no
   app's `src/tiny` files.
 - Only a few colors are a theme's, and `_tokens.scss` derives the rest from them. A VS Code key for each token, as first
   planned, doesn't work: of the 65, 34 have no color for faded text, borders hardly show in 17, and hovers in 10. A regular
-  button is filled with the text's color, on which `button.foreground` can't be read.
+  button is filled with the text's color in light, on which `button.foreground` can't be read.
+- In the dark, a regular button and a tooltip are a little lighter than the page, not filled with the text's color, which
+  was a pale block, beige in `ayu-mirage`. Nor with `button.background`: it hardly shows in 12 of the 65, and in others
+  every button, Cancel too, would stand out.
 - The accent and the errors' color are the first of a few keys that has a contrast of 3 with the background. culori
   measures it, only while building.
 - The navigation follows the theme too, so it's light in many light ones. In 44 of the 65 its background is the page's, or

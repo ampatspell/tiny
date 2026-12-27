@@ -159,8 +159,8 @@
     }
 
     &.variant-regular {
-      --background: var(--tiny-color);
-      --color: var(--tiny-background-color);
+      --background: var(--tiny-button-background-color);
+      --color: var(--tiny-button-color);
       --outline: transparent;
       /* Apart from the background */
       &:focus-visible {

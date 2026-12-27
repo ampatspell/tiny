@@ -22,7 +22,7 @@
   // Beside the page: tiny's own differ enough without a line
   --tiny-navigation-border-color: transparent;
 
-  // The text's on what's filled with `--tiny-color`, such as a button, is `--tiny-background-color`
+  // The text's on what's filled with `--tiny-color`, such as a checkbox, is `--tiny-background-color`
   --tiny-faded-color: color-mix(in srgb, var(--tiny-color) 62%, transparent);
   --tiny-focus-border-color: color-mix(in srgb, var(--tiny-color) 62%, transparent);
   --tiny-border-color: color-mix(in srgb, var(--tiny-color) 12.5%, transparent);
@@ -32,8 +32,15 @@
   --tiny-today-background-color: color-mix(in srgb, var(--tiny-color) 10%, transparent);
   --tiny-faded-accent-color: color-mix(in srgb, var(--tiny-accent-color) 30%, var(--tiny-background-color));
   --tiny-navigation-focus-border-color: color-mix(in srgb, var(--tiny-navigation-color) 50%, transparent);
-  --tiny-tooltip-background-color: var(--tiny-color);
-  --tiny-tooltip-color: var(--tiny-background-color);
+  // A regular button's, and a tooltip's: filled with the text's color in light. In the dark that's a pale block, so there
+  // they are only a little lighter than the page
+  --tiny-button-background-color: light-dark(
+    var(--tiny-color),
+    color-mix(in srgb, var(--tiny-color) 16%, var(--tiny-background-color))
+  );
+  --tiny-button-color: light-dark(var(--tiny-background-color), var(--tiny-color));
+  --tiny-tooltip-background-color: var(--tiny-button-background-color);
+  --tiny-tooltip-color: var(--tiny-button-color);
   // Over a file, behind what shows on hover
   --tiny-overlay-color: color-mix(in srgb, var(--tiny-background-color) 70%, transparent);
   // Over the page, behind the navigation's menu
