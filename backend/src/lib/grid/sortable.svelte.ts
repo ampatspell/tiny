@@ -33,7 +33,7 @@ type GridSortableOptions<T> = {
  * Dragging a selected model drags the selection as a group: dnd-kit drags the one cell, the others are taken out of
  * the order while dragging, and are put back next to it, in their order, on drop.
  */
-export const createGridSortable = <T extends object>(_opts: OptionsInput<GridSortableOptions<T>>) => {
+export const useGridSortable = <T extends object>(_opts: OptionsInput<GridSortableOptions<T>>) => {
   const opts = options(_opts);
   const models = $derived(opts.models);
   const onReorder = $derived(opts.onReorder);
@@ -195,4 +195,4 @@ export const createGridSortable = <T extends object>(_opts: OptionsInput<GridSor
   });
 };
 
-export type GridSortable<T extends object> = ReturnType<typeof createGridSortable<T>>;
+export type GridSortable<T extends object> = ReturnType<typeof useGridSortable<T>>;

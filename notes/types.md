@@ -48,16 +48,16 @@ for it too: reactive state lives in classes. None has a page in the API docs, so
 - `file-drop.svelte.ts`: `createFileDropModel`, `FileDropModel`. The simplest one to start with.
 - `grid/selection.svelte.ts`: `createGridSelection`, `GridSelection`.
 - `backend/navigation/model.svelte.ts`: `createItem`, `Item`.
-- `backend/context.svelte.ts`: `createBackend`, `Backend`. It calls `useGuard()`, so it has to be made while a component
-  is, as now.
-- `grid/sortable.svelte.ts`: `createGridSortable`, `GridSortable`. The largest: it adds listeners and an `$effect` as
+- `backend/context.svelte.ts`: `createBackend`, `Backend`.
+- `grid/sortable.svelte.ts`: `useGridSortable`, `GridSortable`. The largest: it adds listeners and an `$effect` as
   it's made, which go in the constructor, as `ResourceEditor`'s does. Try dragging one cell and a selection after.
 
 These could be, for less:
 
 - `calendar/month/month.svelte.ts`: `MonthModel` is a class, but its `years` and `months` are each an `options()` object
   made in a `$derived`, with more `$derived`s inside. A class for each would be flatter.
-- `auth/guard/forms/model.svelte.ts`: `useForm`, `UseForm`. It has fields and a `perform`, no state of its own.
+- `auth/guard/forms/model.svelte.ts`: `createCredentialsForm`, `CredentialsForm`. It has fields and a
+  `perform`, no state of its own.
 - `events/broadcast.svelte.ts` and `utils/listeners.ts`: private state, but none of it reactive.
 
 Not these: the server's services and what's under them (`createAttempts`, `createLog`, `createRequestLog`, …), objects

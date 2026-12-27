@@ -11,31 +11,6 @@ waits for a release: [website.md](website.md) has where it stands and what's nex
 
 Mostly the resources', and those the API docs show: [types.md](types.md) lists them.
 
-## Split create* from use*
-
-`use…` is to be only for what needs a component's context, or sets it, so it can only be called as a component is made,
-not later or after an `await`. What makes something and can be called anywhere is `create…`. The name then says where a
-function can be called. As of 2026-12-27, in `backend/src/lib`:
-
-- To `create…`: `useAction` (`utils/action.svelte.ts`), `useLocalStorage`, `useMonth` and `useForm`, with the
-  `useSignUp` that calls it. `useAction` is public: the templates and the playground change with it, and it needs a
-  changeset.
-- To `use…`: `createBackend`, which calls `useGuard()`.
-- Stay `use…`: those that read a context (`useBusy`, `useFloaters`, `useGuard`, …), and what calls them, such as
-  `useSignIn`, `usePreviewFrame` and `useNavigationConfirmation`.
-
-To decide:
-
-- `useEvents` and `useBroadcastChannel` give the app's only one, made on first use, and are called anywhere, such as in a
-  field's `didUpdate`. They're neither: another name, but the server has a `getEvents()` already.
-- What needs no context, but an `$effect`, which can't be made after an `await` either: `useEvent`, `useHotReload` and
-  `setEvents`, but also `createGridSortable`, and `createEditor`, as `ResourceEditor`'s constructor has one. They don't
-  need a component as it's made, only an effect around them: `useEvent` can be called in a resource list's `effect`, and
-  `createEditor` is, in a `$derived`.
-- The functions that set a context are `set…` (`setGuard`, `setFloaters`, `setResources`, …): whether they become `use…`.
-
-Once done, the rule goes in `CLAUDE.md`. Some of these are also in [types.md](types.md), to turn into classes.
-
 ## Highlighted code, later
 
 Highlighting is built (see `decisions.md`). Not yet:

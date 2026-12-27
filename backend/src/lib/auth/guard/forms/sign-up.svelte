@@ -1,10 +1,10 @@
 <script lang="ts">
   import Form from './form.svelte';
-  import { useSignUp } from './model.svelte';
+  import { createSignUp } from './model.svelte';
 
   let { onSignIn }: { onSignIn: () => void } = $props();
 
-  let model = useSignUp();
+  let model = createSignUp();
 
   let secondary = {
     label: '← Back',

@@ -10,7 +10,7 @@ import type { InputAutocomplete } from '#lib/input.svelte';
 import { signUp, useCurrentUser, type Credentials } from '../../utils.svelte';
 
 /** A sign-in or sign-up form's email and password, and what it does with them. */
-export const useForm = (opts: {
+export const createCredentialsForm = (opts: {
   autocomplete: { email: InputAutocomplete; password: InputAutocomplete };
   password: Validator<string>;
   perform: (credentials: Credentials) => Promise<void>;
@@ -49,11 +49,11 @@ export const useForm = (opts: {
   return { fields, perform };
 };
 
-export type UseForm = ReturnType<typeof useForm>;
+export type CredentialsForm = ReturnType<typeof createCredentialsForm>;
 
 export const useSignIn = () => {
   const account = useCurrentUser();
-  return useForm({
+  return createCredentialsForm({
     perform: (data) => account.signIn(data),
     password: currentPassword,
     autocomplete: {
@@ -63,8 +63,8 @@ export const useSignIn = () => {
   });
 };
 
-export const useSignUp = () => {
-  return useForm({
+export const createSignUp = () => {
+  return createCredentialsForm({
     perform: (data) => signUp(data),
     password: requiredPassword,
     autocomplete: {

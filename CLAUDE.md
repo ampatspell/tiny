@@ -49,6 +49,9 @@
 - Reactive state lives in classes with `$state` fields, in `*.svelte.ts` files (`busy.svelte.ts`,
   `auth/guard/model.svelte.ts`). A context is made with Svelte's `createContext`, not `setContext`/`getContext` with a
   key: `const [get, set] = createContext<Busy>()`.
+- A function's prefix says where it can be called. `use…` reads a context or needs an `$effect`: as a component is made,
+  or in an effect if that's all it needs, never after an `await`. `set…` sets a context, as a component is made.
+  `create…` makes something new, and `get…` gives the app's only one: both anywhere.
 - Component styles are `<style lang="scss">`, and only what's specific to the component: a reset of an element, such as a
   button's border or padding, goes in `backend/src/lib/tiny.scss`. Validation uses valibot, not zod.
 - Breakpoints live in `backend/src/lib/media-queries.ts` as Svelte `MediaQuery`s. A component follows one with

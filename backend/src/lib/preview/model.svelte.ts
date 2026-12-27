@@ -1,5 +1,5 @@
 import { useResources } from '#lib/resources/context.svelte.js';
-import { useLocalStorage } from '#lib/utils/local-storage.svelte.js';
+import { createLocalStorage } from '#lib/utils/local-storage.svelte.js';
 import type { ResolvedPathname } from '$app/types';
 import { createContext, untrack } from 'svelte';
 import { Model, type OptionsInput } from '#lib/utils/options.svelte.js';
@@ -29,7 +29,7 @@ type PreviewOptions = {
 };
 
 export class Preview extends Model<PreviewOptions> {
-  private readonly storage = useLocalStorage('tiny:backend:preview', StoredSchema, {
+  private readonly storage = createLocalStorage('tiny:backend:preview', StoredSchema, {
     isOpen: false,
     width: defaultPreviewWidth,
     isFollowing: true,

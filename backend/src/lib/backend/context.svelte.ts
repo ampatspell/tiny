@@ -1,5 +1,5 @@
 import { resolve } from '$app/paths';
-import { useGuard } from '#lib/auth/guard/model.svelte.js';
+import { useGuard, type Guard } from '#lib/auth/guard/model.svelte.js';
 import TablerCloud from '#lib/icons/tabler--cloud.svelte';
 import TablerLayoutDashboard from '#lib/icons/tabler--layout-dashboard.svelte';
 import { visibleResources } from '#lib/resources/registry.js';
@@ -11,9 +11,7 @@ import { get, set } from './_context';
 export { isBackend } from './_context';
 
 /** Creates the admin's backend: its navigation, with the items the signed-in user may see. */
-const createBackend = () => {
-  const guard = useGuard();
-
+const createBackend = (guard: Guard) => {
   const all: NavigationItemOptions[] = [
     {
       name: 'Public',
@@ -61,7 +59,7 @@ export type Backend = ReturnType<typeof createBackend>;
 
 /** Sets the admin's backend for everything below. */
 export const setBackend = () => {
-  return set(createBackend());
+  return set(createBackend(useGuard()));
 };
 
 /** The admin's backend. */

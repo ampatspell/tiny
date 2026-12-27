@@ -85,6 +85,6 @@ class LocalStorage<T> {
 }
 
 /** See `LocalStorage`. */
-export const useLocalStorage = <T>(key: string, schema: v.GenericSchema<unknown, T>, fallback: T) => {
+export const createLocalStorage = <T>(key: string, schema: v.GenericSchema<unknown, T>, fallback: T) => {
   return new LocalStorage(key, schema, fallback);
 };

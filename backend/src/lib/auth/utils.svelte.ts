@@ -1,4 +1,4 @@
-import { useBroadcastChannel } from '#lib/events/broadcast.svelte.js';
+import { getBroadcastChannel } from '#lib/events/broadcast.svelte.js';
 import { type Busy } from '#lib/busy.svelte.js';
 import { Model, type OptionsInput } from '#lib/utils/options.svelte.js';
 import { createContext } from 'svelte';
@@ -18,7 +18,7 @@ export type Credentials = { email: string; password: string };
  */
 export const signIn = async (credentials: Credentials) => {
   await signInCommand(credentials);
-  useBroadcastChannel().notifyTokenDidChange();
+  getBroadcastChannel().notifyTokenDidChange();
 };
 
 /**
@@ -28,13 +28,13 @@ export const signIn = async (credentials: Credentials) => {
  */
 export const signUp = async (credentials: Credentials) => {
   await signUpCommand(credentials);
-  useBroadcastChannel().notifyTokenDidChange();
+  getBroadcastChannel().notifyTokenDidChange();
 };
 
 /** Signs out, and tells the app's other tabs. */
 export const signOut = async () => {
   await signOutCommand();
-  useBroadcastChannel().notifyTokenDidChange();
+  getBroadcastChannel().notifyTokenDidChange();
 };
 
 /**

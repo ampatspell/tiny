@@ -7,14 +7,14 @@
   import { getCurrentUser } from './auth/auth.remote';
   import { useBusy } from './busy.svelte';
   import { useHotReload } from './resources/defined/emails/hot-reload.svelte';
-  import { setEvents } from './events/events.svelte';
+  import { useEventsIdentity } from './events/events.svelte';
 
   let { children }: { children: Snippet } = $props();
 
   let busy = useBusy();
   useHotReload();
   setCurrentUser({ busy, current: getter(() => current) });
-  setEvents({ current: getter(() => current) });
+  useEventsIdentity({ current: getter(() => current) });
   let current = $derived(await getCurrentUser());
 </script>
 

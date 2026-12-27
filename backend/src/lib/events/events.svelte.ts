@@ -5,7 +5,7 @@ import { resolve } from '$app/paths';
 import { getCurrentUser, type CurrentUser } from '#lib/auth/auth.remote.js';
 import { report } from '#lib/_report.js';
 import { options, type OptionsInput } from '#lib/utils/options.svelte.js';
-import { useBroadcastChannel } from './broadcast.svelte';
+import { getBroadcastChannel } from './broadcast.svelte';
 import { createListeners } from '#lib/utils/listeners.js';
 import { isAnonymousAllowed } from './_options';
 import { didSave } from './events.remote';
@@ -29,12 +29,8 @@ const MAX_RETRY_SECONDS = 60;
 /** Who the connection is for: a signed-in user's id and role, or `undefined` for no one. */
 type Identity = { id: string; role: string } | undefined;
 
-/**
- * What `setEvents` follows.
- *
- * @internal
- */
-export type SetEventsOptions = {
+/** What `useEventsIdentity` follows. */
+type EventsIdentityOptions = {
   /** Who is signed in: `await getCurrentUser()`, `undefined` until it resolves. */
   current: CurrentUser | undefined;
 };
@@ -60,7 +56,7 @@ class Events {
   private retry: ReturnType<typeof setTimeout> | undefined;
   private retrySeconds = RETRY_SECONDS;
   private readonly listeners = createListeners<unknown>();
-  private readonly channel = useBroadcastChannel();
+  private readonly channel = getBroadcastChannel();
 
   constructor() {
     if (!browser) {
@@ -94,7 +90,7 @@ class Events {
 
   /**
    * Who is signed in now: the leader connects again if it changed (signed in, out, or their role). The app's tabs share
-   * the cookie, so each tells it, and the leader's counts. `setEvents` calls it.
+   * the cookie, so each tells it, and the leader's counts. `useEventsIdentity` calls it.
    */
   readonly identify = (user: Identity) => {
     const identity = user && { id: user.id, role: user.role };
@@ -235,8 +231,8 @@ const getBrowserEvents = () => {
  *
  * @internal
  */
-export const setEvents = (_opts: OptionsInput<SetEventsOptions>) => {
-  const opts = options(_opts, { name: 'SetEventsOptions' });
+export const useEventsIdentity = (_opts: OptionsInput<EventsIdentityOptions>) => {
+  const opts = options(_opts, { name: 'EventsIdentityOptions' });
   const events = getBrowserEvents();
   $effect(() => {
     const { current } = opts;

@@ -7,7 +7,7 @@
   import Rejection from '#lib/form/content/rejection.svelte';
   import TinyForm from '#lib/form/form.svelte';
   import Header from '#lib/form/header.svelte';
-  import type { UseForm } from './model.svelte';
+  import type { CredentialsForm } from './model.svelte';
 
   let {
     title,
@@ -15,7 +15,7 @@
     secondary,
   }: {
     title: string;
-    model: UseForm;
+    model: CredentialsForm;
     // The other form, if there's one to go to
     secondary?: { label: string; onClick: () => void };
   } = $props();

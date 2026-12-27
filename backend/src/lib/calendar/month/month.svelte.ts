@@ -226,6 +226,6 @@ export class MonthModel {
   });
 }
 
-export const useMonth = (opts: OptionsInput<MonthModelOptions>) => {
+export const createMonth = (opts: OptionsInput<MonthModelOptions>) => {
   return new MonthModel(opts);
 };

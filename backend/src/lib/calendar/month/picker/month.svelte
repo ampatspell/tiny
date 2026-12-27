@@ -2,7 +2,7 @@
   import { getter } from '#lib/utils/options.svelte.js';
   import Content from './content.svelte';
   import Header from '../header.svelte';
-  import { useMonth } from '../month.svelte.ts';
+  import { createMonth } from '../month.svelte.ts';
 
   let {
     date,
@@ -15,7 +15,7 @@
     autofocus?: boolean;
   } = $props();
 
-  let month = useMonth({
+  let month = createMonth({
     date: getter(() => date),
     onUpdate: getter(() => onUpdate),
   });
