@@ -113,8 +113,8 @@ export class Fields<D extends Data = Data, R extends Data = Data> {
 
   /** Whether any of them was changed. */
   readonly isDirty = $derived(!!this.all.find((field) => field.isDirty));
-  /** Whether all of them are valid. */
-  readonly isValid = $derived(!this.all.find((field) => !field.isValid));
+  /** Whether all of them are valid, an array's deleted items aside. */
+  readonly isValid = $derived(Object.values(this.fieldsRecord).every((field) => field.isValid));
   /** Whether their errors are shown: once `touch` was called, as saving does. */
   readonly isTouched = $derived(this.context.isTouched);
 

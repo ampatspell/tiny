@@ -52,8 +52,6 @@ Errors that stay hidden, to do apart (decided 2026-12-18):
   same for what a save was rejected for: then the form doesn't show it either. The grid could outline it, and select the
   first, so that its message shows. Galleries need that before they give a photo an error of its own.
 - All of a grid's errors on a narrow screen: they're in its sidebar, which is hidden there until it's opened.
-- A deleted row of an array: its fields still count in `isValid`, so deleting one with an invalid field doesn't let the
-  form save.
 
 What an error can't say yet:
 

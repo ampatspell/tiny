@@ -283,11 +283,11 @@ readonly fields = this.define(({ string, array }) => ({
 
 Leave it out of a new item's fields (`this.isNew`): its rows are stored with the item's id, which it doesn't have yet.
 
-The field has its `items`, each with its fields as `record`, and `delete()`, `restore()`, `isNew` and `isDeleted`; and
-`add(data)`, `reorder(items)`, `clear()` and `restore()`. Nothing renders one but for files: a grid of photos, added,
-named and reordered, is the `FilesGrid` that
-[galleries](https://github.com/ampatspell/tiny/tree/main/cli/templates/galleries) uses. For other rows, render each
-item's `record` in `page.svelte`, with buttons for the rest.
+The field has its `items`, each with its fields as `record`, and `delete()`, `restore()`, `isNew`, `isDeleted` and
+`isValid`; and `add(data)`, `reorder(items)`, `clear()` and `restore()`. A deleted item's fields don't have to be valid
+for the form to save. Nothing renders one but for files: a grid of photos, added, named and reordered, is the
+`FilesGrid` that [galleries](https://github.com/ampatspell/tiny/tree/main/cli/templates/galleries) uses. For other rows,
+render each item's `record` in `page.svelte`, with buttons for the rest.
 
 Its `serialized.dirty` is a list of changes, rows added, updated and deleted. `arrayChanges()` from
 `@ampatspell/tiny/server` is their schema, given a row's own, and `handleArrayChanges()` hands each to what stores it.

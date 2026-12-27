@@ -84,6 +84,8 @@ export class ArrayFieldItem<T extends Entry = Entry, R extends Data = Data> exte
   readonly isDeleted = $derived(this._isDeleted);
   /** Whether there's anything to save: it's new, deleted, or one of its fields was changed. */
   readonly isDirty = $derived(this.fields.isDirty || this.isNew || this.isDeleted);
+  /** Whether all of its fields are valid. */
+  readonly isValid = $derived(this.fields.isValid);
 
   /** What to save: `all` of its values, or, as `dirty`, what changed about it. */
   readonly serialized = new SerializedArrayFieldItem(this);
@@ -247,6 +249,8 @@ export class ArrayField<T extends Entry = Entry, R extends Data = Data> extends 
 
   /** Its items, without the deleted ones. */
   readonly existing = $derived(this.items.filter((item) => !item.isDeleted));
+  /** Whether all of its items are valid, but for the deleted ones: nothing of what's in those is saved. */
+  readonly isValid = $derived(this.existing.every((item) => item.isValid));
 
   // Its rows, in order: not what's in them, which their own fields are about
   protected readonly subject = $derived(this.existing);
