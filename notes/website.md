@@ -19,8 +19,11 @@ It also came with changes to the packages, with changesets, none of it released:
 ## Next
 
 1. Release, when the user says to. See Releases in the root README.
-2. Deploy the website, which installs tiny from npm, so only after that release. Its Docker build hasn't been tried. Sign
-   up at once: the first user becomes an admin. Its domain isn't decided.
+2. Deploy the website, which installs tiny from npm, so only after that release. Sign up at once: the first user becomes
+   an admin. Its domain isn't decided. Its Docker image was built and run on 2026-12-27, with the packages packed from
+   this repo. The container has to reach the site at its `ORIGIN`: SvelteKit fetches what the build prepared from there
+   (`_app/remote/…`), even to render a page on the server, and where it can't, every page but the overviews is a 500.
+   The healthcheck doesn't notice. Once deployed, check with `curl -I "$ORIGIN"` in the container's terminal.
 3. Guides for tasks: emails, resources and uploads. `backend/docs/guides/getting-started.md` is the one to go by: made
    by building the app it describes, and its code run as written. What they'd teach is in `emails.md`, `resources.md`,
    `fields.md` and `files.md` as reference. A new guide is also listed in `website/src/lib/docs/docs.ts`.
