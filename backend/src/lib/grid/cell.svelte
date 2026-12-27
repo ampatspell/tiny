@@ -1,5 +1,6 @@
 <script lang="ts" generics="T extends object">
   import type { Snippet } from 'svelte';
+  import { onKeys } from '../utils/focus.ts';
   import { px } from '../utils/style.ts';
   import { useGridContext } from './model.svelte.ts';
   import type { GridSortable } from './sortable.svelte.ts';
@@ -8,12 +9,14 @@
     model,
     index,
     sortable,
+    isSelected,
     onClick: _onClick,
     children,
   }: {
     model: T;
     index: number;
     sortable: GridSortable<T>;
+    isSelected: boolean;
     onClick?: (model: T, e: MouseEvent) => void;
     children: Snippet;
   } = $props();
@@ -36,6 +39,21 @@
     _onClick?.(model, e);
   };
 
+  // As a click does. Not on something in the cell, such as a button, which has a use for these keys itself
+  let press = onKeys((key, element) => {
+    if (element === document.activeElement && (key === 'Enter' || key === ' ')) {
+      return () => element.click();
+    }
+  });
+
+  let onfocus = () => {
+    context.focused = model;
+  };
+
+  let onblur = () => {
+    context.focused = undefined;
+  };
+
   let element = $state<HTMLDivElement>();
 
   const matches = (arg: T) => arg === model;
@@ -48,17 +66,26 @@
     });
   };
 
-  export { matches, scrollIntoView };
+  const focus = () => {
+    element?.focus({ preventScroll: true });
+  };
+
+  export { matches, scrollIntoView, focus };
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events -->
-<!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   bind:this={element}
   class="cell"
+  role="option"
+  aria-selected={isSelected}
+  tabindex={context.tabbable === model ? 0 : -1}
   style:--width={px(context.item?.width)}
   style:--height={px(context.item?.height)}
   {onclick}
+  {onfocus}
+  {onblur}
+  {@attach press}
   {@attach attachment}
 >
   {@render children()}
@@ -74,6 +101,8 @@
     width: var(--width);
     height: var(--height);
     position: relative;
+    /* As the item's border, for the focus ring over it */
+    border-radius: 4px;
     > .count {
       position: absolute;
       top: -6px;

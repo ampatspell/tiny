@@ -7,7 +7,7 @@ import { sizeFor, type AspectRatio } from '../utils/aspect-ratio.ts';
 export type Direction = 'left' | 'right' | 'up' | 'down';
 
 type GridContextOptions<T> = {
-  /** The model arrow keys move from. */
+  /** The selected model that arrow keys move from. */
   active: T | undefined;
   models: T[];
   width: number | undefined;
@@ -22,7 +22,15 @@ class GridContext<T = unknown> extends OptionsModel<GridContextOptions<T>> {
   readonly padding = $derived.by(() => this.opts.padding ?? 5);
   readonly gap = $derived.by(() => this.opts.gap ?? 3);
   readonly aspectRatio = $derived.by(() => this.opts.aspectRatio ?? '1x1');
-  readonly active = $derived.by(() => this.opts.active);
+
+  /** The model whose cell has the focus. */
+  focused = $state.raw<T>();
+
+  /** The model arrow keys move from: without a selection, the one that has the focus. */
+  private readonly active = $derived.by(() => this.opts.active ?? this.focused);
+
+  /** The one model whose cell Tab goes to: the arrow keys move between the rest. */
+  readonly tabbable = $derived.by(() => this.active ?? this.models[0]);
 
   readonly columns = $derived.by(() => {
     const width = this.width;

@@ -26,6 +26,8 @@ type Stored = v.InferOutput<typeof StoredSchema>;
 type SidebarOptions = {
   /** What its width, and whether it's open, are kept under across reloads and tabs: one for all of the same name. */
   name: string;
+  /** What its button calls it, such as `list` in "Open list". @default 'sidebar' */
+  label?: string;
   /** The side of the content it's on. */
   side: 'left' | 'right';
   /** Its width, and whether it's open, until that's changed. By default it's open, 260px wide, or 320px on the right. */
@@ -92,6 +94,10 @@ export class Sidebar extends OptionsModel<SidebarOptions> {
 
   get side() {
     return this.opts.side;
+  }
+
+  get label() {
+    return this.opts.label ?? 'sidebar';
   }
 
   get isCompact() {

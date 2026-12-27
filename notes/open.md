@@ -116,16 +116,6 @@ wait that doubles up to a longest one, counted in memory. It throws `TooManyAtte
 `auth.remote.ts` turns into a 429 with `ErrorCode.tooManyAttempts`: a command of the app's would want that too, and to
 limit by the client's address (`networkOf`, which counts an IPv6 address by its network) or the signed-in user.
 
-## Small things in the admin
-
-- Pressed with the keyboard, the file field opens its menu where the mouse last was, not by the field (`mouse()`).
-- Tab leaves an open confirmation, or any other popup, for the page behind it.
-- "Add new"'s popup isn't a `dialog` to screen readers, as a confirmation is, and doesn't give the focus back when it
-  closes.
-- A page with a split view in it has two buttons named "Open sidebar" on a narrow screen: the list's and its own.
-- The keyboard can't reach the cells of a files grid, or the days of the large calendar (`calendar/month/grid`), which
-  aren't buttons.
-
 ## An array field changed elsewhere
 
 A field whose saved value has changed takes that one, without the unsaved edits. For an array that's all of it: when a

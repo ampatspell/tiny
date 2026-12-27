@@ -1,21 +1,66 @@
 import { untrack } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
 import { on } from 'svelte/events';
+import { lastObject, nextObject, prevObject } from './array.ts';
 import { getActiveHTMLElement } from './dom.ts';
+import { run } from './utils.ts';
 
 /** The buttons in the element, in order. */
 export const buttonsIn = (element: HTMLElement) => {
   return Array.from(element.querySelectorAll('button'));
 };
 
+/** What Tab goes to in the element, in order. */
+export const tabbableIn = (element: HTMLElement) => {
+  const elements = element.querySelectorAll<HTMLElement>(
+    'a[href], button, input, select, textarea, summary, [tabindex]',
+  );
+  return Array.from(elements).filter((element) => {
+    return (
+      element.tabIndex >= 0 && !element.matches(':disabled') && element.checkVisibility({ visibilityProperty: true })
+    );
+  });
+};
+
 /**
- * Moves the focus into the element with `focus`, which gets it, when it's shown, such as in a floater, and back to where
- * it was when it's removed, unless a click has moved it elsewhere.
+ * Moves the focus to what's next in the element, or before it with Shift, when Tab is pressed: from either end to the
+ * other, and into the element from outside it. All of it, not only at the ends: Safari's own Tab skips buttons, and
+ * would leave from the last input.
  */
+export const keepTabIn = (element: HTMLElement, e: KeyboardEvent) => {
+  if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) {
+    return;
+  }
+  e.preventDefault();
+  const elements = tabbableIn(element);
+  const active = elements.find((element) => element === document.activeElement);
+  const next = run(() => {
+    if (!active) {
+      return e.shiftKey ? lastObject(elements) : elements[0];
+    }
+    return e.shiftKey ? prevObject(elements, active, true) : nextObject(elements, active, true);
+  });
+  next?.focus();
+  // As the browser's Tab does
+  if (next instanceof HTMLInputElement) {
+    next.select();
+  }
+};
+
+/** Moves the focus into the element with `focus`, which gets it, when it's shown, such as in a floater. */
 export const takeFocus = (focus: (element: HTMLElement) => void): Attachment<HTMLElement> => {
   return (element) => {
-    const previous = getActiveHTMLElement();
     untrack(() => focus(element));
+  };
+};
+
+/**
+ * Moves the focus back to where it is now when the element is removed, such as a floater, unless a click has moved it
+ * elsewhere. Called as the element's component is made, before anything in it takes the focus.
+ */
+export const returnFocus = (): Attachment<HTMLElement> => {
+  const previous = getActiveHTMLElement();
+  return (element) => {
     return () => {
       const active = getActiveHTMLElement();
       if (!active || active === document.body || element.contains(active)) {
@@ -45,6 +90,33 @@ export const onKeys = (
         action();
       }
     });
+  };
+};
+
+/**
+ * Calls `onReleased` for a key released in the element that was also pressed in it. One can be released in it that
+ * wasn't: the Enter that opened a popup, which then gave it the focus, or the Escape that closed one.
+ */
+export const onKeyReleased = (onReleased: (e: KeyboardEvent) => void): Attachment<HTMLElement> => {
+  return (element) => {
+    let pressed: string | undefined;
+    const cancel = [
+      on(element, 'focus', () => {
+        pressed = undefined;
+      }),
+      on(element, 'keydown', (e) => {
+        pressed = e.key;
+      }),
+      on(element, 'keyup', (e) => {
+        if (e.key === pressed) {
+          pressed = undefined;
+          onReleased(e);
+        }
+      }),
+    ];
+    return () => {
+      cancel.forEach((fn) => fn());
+    };
   };
 };
 

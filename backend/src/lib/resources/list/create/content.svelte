@@ -7,6 +7,7 @@
   import Rejection from '#lib/form/content/rejection.svelte';
   import Form from '#lib/form/form.svelte';
   import Header from '#lib/form/header.svelte';
+  import { tabbableIn, takeFocus } from '#lib/utils/focus.js';
   import { untrack } from 'svelte';
   import type { AnyResourceList } from '../../define';
   import { createEditor } from './editor';
@@ -42,27 +43,36 @@
       onCreated(id);
     }
   };
+
+  // Unless a field has it already, with its `autofocus`
+  let focus = (element: HTMLElement) => {
+    if (!element.contains(document.activeElement)) {
+      tabbableIn(element)[0]?.focus({ preventScroll: true });
+    }
+  };
 </script>
 
-<Card width="fit">
-  <Form {onSubmit}>
-    <Header {title} />
-    <Rejection model={editor.fields} />
-    {#if Add}
-      <Content>
-        <Add {editor} />
-      </Content>
-    {:else}
-      <div class="editor">
-        <Editor {editor} />
-      </div>
-    {/if}
-    <Actions>
-      <Button label="Cancel" onClick={onCancel} />
-      <Button type="submit" label="Add" />
-    </Actions>
-  </Form>
-</Card>
+<div role="dialog" aria-label={title} tabindex="-1" {@attach takeFocus(focus)}>
+  <Card width="fit">
+    <Form {onSubmit}>
+      <Header {title} />
+      <Rejection model={editor.fields} />
+      {#if Add}
+        <Content>
+          <Add {editor} />
+        </Content>
+      {:else}
+        <div class="editor">
+          <Editor {editor} />
+        </div>
+      {/if}
+      <Actions>
+        <Button label="Cancel" onClick={onCancel} />
+        <Button type="submit" label="Add" />
+      </Actions>
+    </Form>
+  </Card>
+</div>
 
 <style lang="scss">
   .editor {

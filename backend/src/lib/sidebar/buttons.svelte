@@ -18,7 +18,7 @@
   let isToggleable = $derived(sidebar.isToggleable);
   let accessories = $derived(sidebar.accessories);
   let isOpen = $derived(sidebar.isOpen);
-  let label = $derived(isOpen ? 'Close sidebar' : 'Open sidebar');
+  let label = $derived(`${isOpen ? 'Close' : 'Open'} ${sidebar.label}`);
   let icon = $derived(isOpen ? TablerLayoutSidebarRightFilled : closed);
 </script>
 

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { DateModel, MonthModel } from '../month.svelte.ts';
+  import { moveDate } from '../focus.ts';
   import { px } from '#lib/utils/style.js';
 
   let {
@@ -44,7 +45,7 @@
 </script>
 
 <div class="content" bind:contentRect={rect}>
-  <div class="content" style:--cell-width={cellWidth} style:--cell-height={cellHeight}>
+  <div class="content" style:--cell-width={cellWidth} style:--cell-height={cellHeight} {@attach moveDate(month)}>
     {#each month.grid as date, idx (idx)}
       <!-- svelte-ignore a11y_click_events_have_key_events -->
       <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -58,9 +59,18 @@
         onclick={date.onSelect}
       >
         <div class="header">
-          <div class="day">
+          <!-- Its click is the cell's: the button is for the keyboard, and what's in the cell can't be in it -->
+          <button
+            type="button"
+            class="day"
+            data-date={date.formattedDate}
+            aria-label={date.formattedDate}
+            aria-pressed={date.isSelected}
+            aria-current={date.isToday ? 'date' : undefined}
+            tabindex={date.isFocusable ? 0 : -1}
+          >
             {date.day}
-          </div>
+          </button>
         </div>
         <div class="content">
           {@render _date({

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { buttonsIn, onKeys, takeFocus } from '#lib/utils/focus.js';
-  import { tick } from 'svelte';
+  import { takeFocus } from '#lib/utils/focus.js';
+  import { focusDate, moveDate } from '../focus.ts';
   import type { MonthModel } from '../month.svelte.ts';
 
   let {
@@ -11,25 +11,9 @@
     // Takes the focus when it's shown, such as in a floater, and gives it back when it's removed
     autofocus?: boolean;
   } = $props();
-
-  let focus = (element: HTMLElement) => {
-    let idx = month.grid.findIndex((date) => date.isFocusable);
-    buttonsIn(element)[idx]?.focus({ preventScroll: true });
-  };
-
-  let moveDate = onKeys((key, element) => {
-    let date = month.dateFor(key);
-    if (date) {
-      return async () => {
-        month.moveTo(date);
-        await tick();
-        focus(element);
-      };
-    }
-  });
 </script>
 
-<div class="content" {@attach autofocus && takeFocus(focus)} {@attach moveDate}>
+<div class="content" {@attach autofocus && takeFocus((element) => focusDate(month, element))} {@attach moveDate(month)}>
   {#each month.days as day (day)}
     <div class="cell day">{day}</div>
   {/each}
@@ -37,6 +21,7 @@
     <button
       type="button"
       class={['cell', 'date', { current: date.isCurrent, today: date.isToday, selected: date.isSelected }]}
+      data-date={date.formattedDate}
       aria-label={date.formattedDate}
       aria-pressed={date.isSelected}
       aria-current={date.isToday ? 'date' : undefined}

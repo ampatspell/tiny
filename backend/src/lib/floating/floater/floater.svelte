@@ -1,5 +1,6 @@
 <script lang="ts">
   import { elementContainsEventTarget, isEscape } from '#lib/utils/dom.js';
+  import { keepTabIn, returnFocus } from '#lib/utils/focus.js';
   import { autoUpdate, computePosition } from '@floating-ui/dom';
   import { px } from '../../utils/style';
   import { useFloaters } from '../floaters/model.svelte.ts';
@@ -36,6 +37,15 @@
     }
   };
 
+  // The page behind it can't be reached until it's closed. After what's in it, which can have a use for Tab
+  let onTab = (e: KeyboardEvent) => {
+    if (element && isTopmost) {
+      keepTabIn(element, e);
+    }
+  };
+
+  let onRemoved = returnFocus();
+
   let position = $state<{ x: number; y: number }>();
   let x = $derived(px(position?.x));
   let y = $derived(px(position?.y));
@@ -53,9 +63,9 @@
   });
 </script>
 
-<svelte:window onclickcapture={onWindowClick} onkeydowncapture={onKey} />
+<svelte:window onclickcapture={onWindowClick} onkeydowncapture={onKey} onkeydown={onTab} />
 
-<div class="floater" style:--x={x} style:--y={y} bind:this={element}>
+<div class="floater" style:--x={x} style:--y={y} bind:this={element} {@attach onRemoved}>
   {@render snippet(args)}
 </div>
 

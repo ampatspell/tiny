@@ -18,6 +18,7 @@
 
   let model = useSidebar({
     name: 'list',
+    label: 'list',
     side: 'left',
     isPinned: getter(() => isSidebarPinned),
   });

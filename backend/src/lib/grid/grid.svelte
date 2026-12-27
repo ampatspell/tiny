@@ -2,6 +2,7 @@
   import TablerPhoto from '#lib/icons/tabler--photo.svelte';
   import Placeholder from '#lib/placeholder.svelte';
   import { getter } from '#lib/utils/options.js';
+  import { sentenceCase } from '#lib/utils/string.js';
   import { px } from '#lib/utils/style.js';
   import type { Snippet } from 'svelte';
   import type { AspectRatio } from '../utils/aspect-ratio.ts';
@@ -12,6 +13,7 @@
   import { files, type LocalFile } from '../files.svelte.ts';
   import { isAcceptingImages } from '../utils/utils.ts';
   import { useBusy } from '../busy.svelte.ts';
+  import { useFloaters } from '../floating/floaters/model.svelte.ts';
   import { useGridSortable } from './sortable.svelte.ts';
   import { createGridSelection, selectModeFor } from './selection.svelte.ts';
 
@@ -40,6 +42,7 @@
   } = $props();
 
   let busy = useBusy();
+  let floaters = useFloaters();
   let width = $state<number>();
 
   let selector = createGridSelection<T>({
@@ -97,7 +100,8 @@
   };
 
   let onKey = (e: KeyboardEvent) => {
-    if (busy.isBusy || sortable.isDragging) {
+    // While something is open over it, such as a confirmation, the keys are for that
+    if (busy.isBusy || sortable.isDragging || !floaters.isEmpty) {
       return;
     }
     if (!getActiveInputElement()) {
@@ -117,6 +121,10 @@
             e.preventDefault();
             selector.select(next);
             scrollTo(next);
+            // Only from another cell: pressed elsewhere, such as on a button, it stays there
+            if (context.focused) {
+              cellFor(next)?.focus();
+            }
           }
         }
       }
@@ -125,8 +133,12 @@
 
   let cells = $state<Cell<T>[]>([]);
 
+  const cellFor = (model: T) => {
+    return cells.find((cell) => cell?.matches(model));
+  };
+
   const scrollTo = (model: T) => {
-    cells.find((cell) => cell?.matches(model))?.scrollIntoView();
+    cellFor(model)?.scrollIntoView();
   };
 
   export { scrollTo };
@@ -145,8 +157,9 @@
     multiple: true,
   });
 
+  let type = $derived(isAcceptingImages(accept) ? 'images' : 'files');
+
   let placeholder = $derived.by(() => {
-    let type = isAcceptingImages(accept) ? 'images' : 'files';
     if (drop.isOver) {
       return `Drop ${type} here`;
     }
@@ -168,10 +181,17 @@
       <!-- svelte-ignore a11y_click_events_have_key_events -->
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="overflow" onclick={onClickOutside}>
-        <div class="content" style:--width={px(size.width)}>
+        <div
+          class="content"
+          style:--width={px(size.width)}
+          role="listbox"
+          aria-label={sentenceCase(type)}
+          aria-multiselectable="true"
+        >
           {#each ordered as model, idx (model)}
-            <Cell {model} index={idx} {sortable} {onClick} bind:this={cells[idx]}>
-              {@render children({ model, isSelected: selector.isSelected(model) })}
+            {const isSelected = $derived(selector.isSelected(model))}
+            <Cell {model} index={idx} {sortable} {isSelected} {onClick} bind:this={cells[idx]}>
+              {@render children({ model, isSelected })}
             </Cell>
           {/each}
         </div>

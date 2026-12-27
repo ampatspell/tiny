@@ -41,7 +41,7 @@ const createManager = () => {
     plugins: (defaults) => {
       return defaults
         .filter((plugin) => {
-          // No keyboard dragging: it would make the cells focusable, and describe dragging them with the keys
+          // No keyboard dragging: it would describe dragging the cells with the keys, which are the grid's
           return plugin !== Accessibility;
         })
         .map((plugin) => {

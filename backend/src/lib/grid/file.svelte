@@ -36,9 +36,9 @@
     <div class={['file', { deleted: isDeleted }]}>
       <div class="preview">
         {#if image}
-          <div class="thumbnail" style:--url={url(image)}></div>
+          <div class="thumbnail" style:--url={url(image)} role="img" aria-label={file.name}></div>
         {:else}
-          <Icon icon={TablerBalloon} />
+          <Icon icon={TablerBalloon} label={file.name} />
         {/if}
       </div>
     </div>

@@ -14,6 +14,7 @@
 
 <script lang="ts">
   import type { AriaAttributes } from 'svelte/elements';
+  import { onKeyReleased } from './utils/focus.ts';
 
   let uid = $props.id();
 
@@ -62,7 +63,7 @@
     return e.target as HTMLInputElement;
   };
 
-  let onkeyup = (e: KeyboardEvent) => {
+  let onKey = onKeyReleased((e) => {
     let input = targetAsInput(e);
     if (e.key === 'Enter') {
       if (!multiline) {
@@ -75,7 +76,7 @@
       input.value = value;
       input.blur();
     }
-  };
+  });
 
   let onfocus = () => {
     initial = value;
@@ -119,9 +120,9 @@
     {...aria}
     {value}
     {oninput}
-    {onkeyup}
     {onfocus}
-    {onblur}></textarea>
+    {onblur}
+    {@attach onKey}></textarea>
 {:else}
   <input
     bind:this={element}
@@ -135,9 +136,9 @@
     {autocomplete}
     autocorrect="off"
     {oninput}
-    {onkeyup}
     {onfocus}
     {onblur}
+    {@attach onKey}
   />
 {/if}
 

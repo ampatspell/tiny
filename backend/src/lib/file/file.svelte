@@ -4,7 +4,7 @@
   import { files, type LocalFile, type UniversalFile } from '../files.svelte.ts';
   import { useFloaters } from '../floating/floaters/model.svelte.ts';
   import { dropdown, type DropdownItem } from '../floating/layout/dropdown.svelte';
-  import { mouse } from '../floating/position';
+  import { basic, mouse } from '../floating/position';
   import TablerCircleX from '../icons/tabler--circle-x.svelte';
   import TablerPhoto from '../icons/tabler--photo.svelte';
   import { isTruthy } from '../utils/array';
@@ -13,7 +13,7 @@
   import { labelOf } from '../utils/aria';
   import { aan, withValue } from '../utils/string';
   import { px } from '../utils/style';
-  import { isAcceptingImages } from '../utils/utils';
+  import { isAcceptingImages, run } from '../utils/utils';
   import Blank from './blank.svelte';
   import Content from './content.svelte';
   import Drop from './drop.svelte';
@@ -57,7 +57,7 @@
   let floaters = useFloaters();
   let isOpen = $state(false);
 
-  const onclick = async () => {
+  const onclick = async ({ currentTarget, detail }: MouseEvent & { currentTarget: HTMLElement }) => {
     type Item = DropdownItem & { perform: () => void };
 
     let items: Item[];
@@ -86,13 +86,20 @@
       ];
     }
 
+    // Pressed with the keyboard, which counts no clicks, it opens by the field: the mouse can be anywhere
+    let place = run(() => {
+      if (detail === 0) {
+        return { reference: currentTarget, position: basic() };
+      }
+      return { reference: document.body, position: mouse() };
+    });
+
     isOpen = true;
     try {
       let selected = await dropdown({
         floaters,
-        reference: document.body,
         items,
-        position: mouse(),
+        ...place,
       });
 
       selected?.perform();
