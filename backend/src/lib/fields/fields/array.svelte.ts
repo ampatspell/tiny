@@ -1,3 +1,4 @@
+import { createId } from '@ampatspell/tiny-server/id';
 import { isTruthy, nextObject, prevObject } from '#lib/utils/array.js';
 import { getter, type OptionsInput } from '#lib/utils/options.js';
 import { createFactory, type Factory, type FactoryCallback } from '../models/factory.svelte.ts';
@@ -21,35 +22,21 @@ class SerializedArrayFieldItem<T extends Entry, R extends Data> {
   readonly all = $derived.by(() => this.item['fields'].serialized.all);
 
   readonly dirty = $derived.by<SerializedDirtyArrayItem<R> | undefined>(() => {
-    const item = this.item;
+    const { item } = this;
+    const { id } = item.data;
+    if (!id) {
+      throw new Error("An array field's items need an id");
+    }
     if (item.isDeleted) {
-      const id = item.data.id;
-      if (!id) {
-        throw new Error('id property is required for deleted items');
-      }
-      return {
-        state: 'deleted',
-        id,
-      };
-    } else if (item.isNew) {
-      const all = item['fields'].serialized.all;
-      return {
-        state: 'added',
-        ...all,
-      };
-    } else {
-      const id = item.data.id;
-      if (!id) {
-        throw new Error('id property is required for updated items');
-      }
-      const dirty = item['fields'].serialized.dirty;
-      if (dirty) {
-        return {
-          state: 'updated',
-          id,
-          ...dirty,
-        };
-      }
+      return { state: 'deleted', id };
+    }
+    const { serialized } = item['fields'];
+    if (item.isNew) {
+      return { state: 'added', id, ...serialized.all };
+    }
+    const { dirty } = serialized;
+    if (dirty) {
+      return { state: 'updated', id, ...dirty };
     }
   });
 }
@@ -177,9 +164,9 @@ export class ArrayField<T extends Entry = Entry, R extends Data = Data> extends 
     this._items = this._items.filter((curr) => curr !== item);
   }
 
-  /** Adds an item with `data` at the end. */
+  /** Adds an item with `data` at the end, and an `id` that it's saved with, so it's the same one once it's saved. */
   add(data: T) {
-    this._items = [...this._items, this.item(data, true)];
+    this._items = [...this._items, this.item({ ...data, id: createId() }, true)];
   }
 
   /** Sets the order of the field's items: `items` are all of them, in their new order. */

@@ -130,8 +130,8 @@ limit by the client's address (`networkOf`, which counts an IPv6 address by its 
 
 A field whose saved value has changed takes that one, without the unsaved edits. For an array that's all of it: when a
 gallery's photos are saved in another tab or on another device, those added here and not saved yet are lost. Merging
-them item by item, by `id`, would keep them. It has to tell the ones just saved here, which come back with an `id`, from
-those still to be saved.
+them item by item would keep them: an added one has its `id` before it's saved too, so those just saved can be told from
+those that aren't yet.
 
 ## Short items
 

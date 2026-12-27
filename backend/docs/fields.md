@@ -295,8 +295,9 @@ item's `record` in `page.svelte`, with buttons for the rest.
 
 Its `serialized.dirty` is a list of changes, rows added, updated and deleted. `arrayChanges()` from
 `@ampatspell/tiny/server` is their schema, given a row's own, and `handleArrayChanges()` hands each to what stores it.
-Do it in a transaction: if one fails, the next save sends them all again, and the rows added before it would be added
-twice.
+A row that's added has an `id` already, made in the browser by `add()`: store it, so that the editor knows the row once
+it's saved, such as to keep a photo selected. Do it in a transaction: if one fails, the next save sends them all again,
+and the rows added before it, there already, would fail.
 
 ```ts
 export const savePost = command(
@@ -317,7 +318,7 @@ export const savePost = command(
           added: async (link) => {
             await db
               .insertInto('postLinks')
-              .values({ ...link, id: createId(), postId: id })
+              .values({ ...link, postId: id })
               .execute();
           },
           updated: async (linkId, updates) => {

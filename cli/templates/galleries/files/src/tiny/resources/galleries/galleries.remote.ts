@@ -119,7 +119,7 @@ export const saveGallery = command(
           added: async (file) => {
             await db
               .insertInto('galleryFiles')
-              .values({ ...file, id: createId(), galleryId: id })
+              .values({ ...file, galleryId: id })
               .execute();
           },
           updated: async (itemId, updates) => {

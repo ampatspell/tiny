@@ -21,10 +21,12 @@ export type InferSerializedDirty<R extends Data> = {
 };
 
 /**
- * An array field's change: an item added, with all its values, `T`; updated, with those of `D` that changed; or deleted.
+ * An array field's change to the item `id`: added, with all its values, `T`; updated, with those of `D` that changed;
+ * or deleted.
  */
-export type ArrayChange<T extends object = object, D extends object = T> =
-  ({ state: 'added' } & T) | ({ state: 'updated'; id: string } & Partial<D>) | { state: 'deleted'; id: string };
+export type ArrayChange<T extends object = object, D extends object = T> = { id: string } & (
+  ({ state: 'added' } & T) | ({ state: 'updated' } & Partial<D>) | { state: 'deleted' }
+);
 
 /** An array field's change, `R` being its items' definitions. */
 export type SerializedDirtyArrayItem<R extends Data> = ArrayChange<InferSerializedAll<R>, InferSerializedDirty<R>>;
