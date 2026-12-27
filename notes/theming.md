@@ -4,12 +4,12 @@ A plan, as of 2026-12-27, for coloring the backend, the admin and its markdown: 
 switch between them, and VS Code themes, Shiki's bundled ones or an app's own, to take the colors from. Only colors, not
 the font or sizes. Once it's built, delete this file: what was decided goes in `decisions.md`, what's left in `open.md`.
 
-| Step                                               | State       |
-| -------------------------------------------------- | ----------- |
-| 1. Every color is a token                          | Built       |
-| 2. tiny's own dark colors, and the switch          | Built       |
-| 3. The Vite plugin's `theme`                       | Next        |
-| 4. Highlighted code in the admin follows the theme | After three |
+| Step                                               | State |
+| -------------------------------------------------- | ----- |
+| 1. Every color is a token                          | Built |
+| 2. tiny's own dark colors, and the switch          | Built |
+| 3. The Vite plugin's `theme`                       | Built |
+| 4. Highlighted code in the admin follows the theme | Next  |
 
 ## Decided
 
@@ -28,7 +28,7 @@ On 2026-12-27:
 
 - A VS Code theme has two parts: `tokenColors`, which Shiki highlights code with, and `colors`, the editor's own
   interface: `editor.background`, `button.background`, `errorForeground`, ….
-- Shiki's 65 bundled themes (`@shikijs/themes` 4.8.2) keep both. So does a theme exported from VS Code, or taken from an
+- Shiki's 65 bundled themes (4.8.2) keep both. So does a theme exported from VS Code, or taken from an
   extension.
 - An app picks a familiar look by name, in pairs that are made to match (`github-light` and `github-dark`), and code in
   the admin's markdown can take the same theme as the admin around it.
@@ -62,57 +62,43 @@ them, so a theme sets only the given ones: `--tiny-background-color`, `--tiny-co
 - In the dark a shadow hardly shows, so `--tiny-shadow` has a line around it there, of `--tiny-border-color`.
 - The navigation's hover and active are given, not derived: tiny's get darker in light and lighter in dark.
 - The switch is `dashboard/color-scheme.svelte`: System, Light or Dark, in `localStorage`, so it's the browser's and not
-  the user's. `color-scheme.svelte.ts` keeps it, and `tiny.svelte` sets it on `.tiny-backend`.
+  the user's. `color-scheme.svelte.ts` keeps it, and `tiny.svelte` sets it on `.tiny-backend`,
+  as a class. Not as an inline `color-scheme`: for older browsers a build turns `light-dark()` into variables, set only
+  where a stylesheet has a `color-scheme`, so in production nothing would change. Check such things in a build.
 - `/_admin` renders only in the browser (`ssr = false`), so its first render already has it. The sign-in page that one of
   an app's own pages shows renders on the server, which doesn't know it, and may flash if it isn't the system's.
 - Checked in Chrome only. Not seen: the calendar's big month grid, which the playground has nowhere.
 
 ## Step three: themes give the colors
 
-The app names its themes in the Vite plugin's options:
+Built: `tiny({ theme: { light: 'github-light', dark: 'github-dark' } })`, as
+[vite/README.md](../vite/README.md#theme) has it. `vite/src/theme.ts` reads the themes as the app builds, and makes
+`virtual:tiny/theme.css`, which `tiny.svelte` imports.
 
-```ts
-// vite.config.ts
-tiny({ theme: { light: 'github-light', dark: 'github-dark' } });
-```
-
-- A name is a theme of Shiki's (`BundledTheme`). A path, relative to the app's root, is a theme of the app's own: VS
-  Code's JSON, its comments allowed. A `.tmTheme` (a plist) isn't read: convert it to JSON once.
-- `light`, `dark`, or both. With one, the backend is only that, and there's no switch. Without `theme`, the backend has
-  tiny's own colors.
 - In the options, not in `src/tiny`: the plugin reads the themes when it builds, and it doesn't run the app's
   `src/tiny` files, which are imported with `import.meta.glob` where they're used.
-
-The plugin reads each theme, takes the given colors, and makes `virtual:tiny/theme.css`, imported by `tiny.svelte` after
-`tiny.scss`:
-
-```css
-.tiny-backend {
-  --tiny-background-color: light-dark(#fff, #24292e);
-  --tiny-color: light-dark(#24292e, #e1e4e8);
-  /* … */
-}
-```
-
-- Only the colors reach the browser. The theme files, 8 to 40 KB each, and Shiki don't.
-- `@shikijs/themes` becomes a dependency of `@ampatspell/tiny-vite`, used only while building.
-- Without `theme`, `virtual:tiny/theme.css` is empty.
+- The themes are from `shiki`, not `@shikijs/themes`: the backend has it already, and it has the names' types.
+- culori mixes the colors and measures contrast. It's used only while building.
+- The CSS's selector is `.tiny-backend.tiny-backend`, to win over `tiny.scss`'s wherever the bundler puts the two.
+- In 44 of Shiki's 65 themes the navigation's background is the page's, or close, so there's a line between them,
+  `--tiny-navigation-border-color`, which tiny's own colors don't need.
+- A `.tmTheme` (a plist) isn't read, nor what a theme has in another with `include`.
 
 ### The colors taken
 
-| Token                                | From the theme                                                                                     |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| `--tiny-background-color`            | `editor.background`                                                                                |
-| `--tiny-color`                       | `editor.foreground`, `foreground`                                                                  |
-| `--tiny-accent-color`                | `textLink.foreground`, `button.background`, `focusBorder`, `badge.background`, `terminal.ansiBlue` |
-| `--tiny-on-accent-color`             | white or black, whichever has more contrast with the accent                                        |
-| `--tiny-critical-color`              | `errorForeground`, `editorError.foreground`, `terminal.ansiRed`                                    |
-| `--tiny-navigation-background-color` | `activityBar.background`, `sideBar.background`                                                     |
-| `--tiny-navigation-color`            | `activityBar.foreground`, `sideBarTitle.foreground`; the theme's text if they're too faint         |
+| Token                                | From the theme                                                                                          |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `--tiny-background-color`            | `editor.background`                                                                                     |
+| `--tiny-color`                       | `editor.foreground`, `foreground`                                                                       |
+| `--tiny-accent-color`                | `textLink.foreground`, `button.background`, `focusBorder`, `badge.background`, `terminal.ansiBlue`      |
+| `--tiny-on-accent-color`             | white or black, whichever has more contrast with the accent                                             |
+| `--tiny-critical-color`              | `errorForeground`, `editorError.foreground`, `terminal.ansiRed`                                         |
+| `--tiny-navigation-background-color` | `activityBar.background`, `sideBar.background`                                                          |
+| `--tiny-navigation-color`            | `activityBar.foreground`, `sideBarTitle.foreground`, the theme's text: the first with a contrast of 4.5 |
 
 - For the accent and the critical color, it's the first with a contrast of at least 3 with the background, worked out as
   the plugin builds. With none, it's tiny's own. A color with alpha is first put over the background.
-- The navigation's hover and active are mixed from its two, such as 8% and 16% of the text over the background, for a
+- The navigation's hover and active are mixed from its two, 8% and 16% of the text over the background, for a
   light one to work too: tiny's own, from step two, are for a dark one.
 - A theme without the navigation's keys has the page's background and text there.
 
@@ -151,28 +137,11 @@ which is for its pages (decided 2026-12-26). It doesn't match a dark admin:
 
 ## Changes, by file
 
-Step three:
-
-- `vite/src/options.ts`: `theme`, documented.
-- `vite/src/modules/theme.ts`: `virtual:tiny/theme.css`, and which of light and dark there are, for the switch. Their
-  declarations beside the other modules'.
-- `vite/src/theme.ts`: reading a theme, by name or path, and the colors taken.
-- `vite/package.json`: `@shikijs/themes`.
-- `backend/src/lib/tiny.svelte`: imports `virtual:tiny/theme.css`.
-- `vite/README.md` and `backend/docs`: `theme`. `backend/agents.md`: a line, as it changes how an app is set up.
-- The plugin's watcher: a theme file of the app's own reloads the CSS when it changes.
-- `playground/vite.config.ts`: a pair of themes.
-- A changeset, `minor`.
-
 Step four: `backend/src/lib/markdown/_highlight.ts` and `parse.ts`, a dark theme in `markdown/themes`, and
 `backend/docs/markdown.md`.
 
 ## Open questions
 
-- **The accent.** tiny's is red-pink, for a grid's selection and, lighter, the calendar's pills. See in the playground
-  whether a theme's link color reads as a selection.
-- **The navigation's text.** 6 themes have `activityBar.foreground` below a contrast of 3, `ayu-light` and `min-light`
-  among them. Taking the theme's text there isn't checked yet.
 - **Relative colors.** `calendar/month/grid/content.svelte` uses
   `rgb(from var(--tiny-selected-background-color) r g b / 1.5%)`, and its pills `hwb(from …)`, now of a `color-mix()` of a
   `light-dark()`. Check them in Safari, Chrome and Firefox.
@@ -183,10 +152,5 @@ Step four: `backend/src/lib/markdown/_highlight.ts` and `parse.ts`, a dark theme
 
 No tests: `npm run flc`, then in the playground:
 
-- Step three: light, dark and the system's, on text, borders, focus, the navigation and its menu on a narrow screen,
-  dropdowns, tooltips, confirmations, grids, the calendar, forms and `/_admin/markdown`, with `github-*`, `vitesse-*`, `catppuccin-latte` and `-mocha`, `one-light` with `one-dark-pro`, and
-  the difficult ones: `light-plus` with `dark-plus`, and `min-light`. Only `light`, and only `dark`: no switch.
-- A theme of the playground's own, as JSON with comments: it loads, and a change to it shows without a restart.
-- Without `theme`: tiny's own colors, and `virtual:tiny/theme.css` empty.
-- `npm run build -w playground`: the CSS holds only the colors, and `theme` puts no theme file in the browser's chunks.
+- In a production build too, not only in dev.
 - Step four: code in the Preview matches the admin in both, with a fenced block left plain.

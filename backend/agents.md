@@ -19,6 +19,9 @@ What the app adds to tiny is in `src/tiny`. The admin is at `/_admin`.
   array of rows in a table of their own, and a public page.
 - `node_modules/@ampatspell/tiny/src/lib`: the source.
 
+The admin is light or dark: color what the app adds to it with tiny's tokens, such as `var(--tiny-color)`, or with
+`light-dark()`. See Light and dark in tiny's README.
+
 ## Adding what the admin edits
 
 `node_modules/@ampatspell/tiny/docs/guides/getting-started.md` does all of this for a list of posts, code included.

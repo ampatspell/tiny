@@ -36,7 +36,34 @@ For the virtual modules' types, add to `src/app.d.ts`:
 | `backend`  | `true`         | Embed the backend. `false` for the virtual modules only (the standalone backend)          |
 | `routes`   | `'src/routes'` | The app's routes directory, if it isn't the default                                       |
 | `logging`  | `false`        | Log each database query, file operation, event sent and request (see [Logging](#logging)) |
+| `theme`    | tiny's colors  | The VS Code themes the admin takes its colors from (see [Theme](#theme))                  |
 | `devtools` | `true`         | Svelte DevTools in the Vite DevTools dock, in `vite dev` only                             |
+
+### Theme
+
+`tiny({ theme })` colors the admin with VS Code themes, for light and for dark:
+
+```ts
+tiny({ theme: { light: 'github-light', dark: 'github-dark' } });
+```
+
+- A name is one of [Shiki's themes](https://shiki.style/themes). A path to a `.json` file, from the app's root, is one of
+  the app's own, such as from VS Code's "Developer: Generate Color Theme From Current Settings". It may have comments, and
+  in dev a change to it shows right away. What it takes in with `include` isn't read.
+- With only `light`, or only `dark`, the admin is always that, and the dashboard has no switch. Without `theme`, it has
+  tiny's own colors, light and dark.
+
+Only a few of a theme's colors are taken, as themes leave out many, and the rest derived from them: the borders and the
+faded text, for one, from the text's.
+
+| Color                | From the theme's `colors`                                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Background, and text | `editor.background` and `editor.foreground`, which it has to have                                                               |
+| Accent               | `textLink.foreground`, `button.background`, `focusBorder`, `badge.background` or `terminal.ansiBlue`, the first that stands out |
+| Errors               | `errorForeground`, `editorError.foreground` or `terminal.ansiRed`, the first that stands out                                    |
+| Navigation           | `activityBar.background` and `activityBar.foreground`, or `sideBar.background` and `sideBarTitle.foreground`, or the page's     |
+
+They are read as the app builds: only the colors reach the browser, not the themes.
 
 ### Logging
 
@@ -120,6 +147,8 @@ The backend imports these. Most are generated from the app's `src/tiny/` directo
 | `virtual:tiny/server`     | `src/tiny/server.ts`        | The app's server-only module, all its exports  |
 | `virtual:tiny/errors`     | `src/tiny/errors.ts`        | What caught errors are reported with           |
 | `virtual:tiny/logging`    | `tiny({ logging })`         | What the server logs                           |
+| `virtual:tiny/theme`      | `tiny({ theme })`           | Which of light and dark the admin has          |
+| `virtual:tiny/theme.css`  | `tiny({ theme })`           | The admin's colors, from the themes            |
 
 Each is a module of its own: the app's resources and `validate.ts` import the backend's modules, so a module those
 import can't also import them without a cycle. They are compiled in the app's build, so they can import the app's

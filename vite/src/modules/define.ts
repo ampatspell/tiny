@@ -3,9 +3,12 @@ import type { ResolvedOptions } from '../options.js';
 
 /**
  * A virtual module: `resolve` gives its resolved id when an import names `id`, `load` the code `code` makes for it when
- * given that resolved id.
+ * given that resolved id, from the plugin's options and the app's root.
  */
-export const defineVirtualModule = (id: string, code: (options: ResolvedOptions) => string) => {
+export const defineVirtualModule = (
+  id: string,
+  code: (options: ResolvedOptions, root: string) => string | Promise<string>,
+) => {
   const resolvedId = '\0' + id;
 
   /** The module's resolved id, if `source` imports it. */
@@ -13,15 +16,15 @@ export const defineVirtualModule = (id: string, code: (options: ResolvedOptions)
     return source === id ? resolvedId : undefined;
   };
 
-  /** The module's code, if `loaded` is its resolved id. */
-  const load = (loaded: string, options: ResolvedOptions) => {
+  /** The module's code, if `loaded` is its resolved id. Not async itself, to be `undefined` right away if it isn't. */
+  const load = (loaded: string, options: ResolvedOptions, root: string) => {
     if (loaded !== resolvedId) {
       return undefined;
     }
-    return `${code(options)}\n`;
+    return Promise.resolve(code(options, root)).then((code) => `${code}\n`);
   };
 
-  return { resolve, load };
+  return { resolvedId, resolve, load };
 };
 
 /** A virtual module, made with `defineVirtualModule`. */

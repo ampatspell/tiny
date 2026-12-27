@@ -1,11 +1,12 @@
 import path from 'node:path';
-import type { ViteDevServer } from 'vite';
+import type { DevEnvironment, HotUpdateOptions, ViteDevServer } from 'vite';
 import type { Mount } from './mounts/index.js';
 import { type TinyOptions } from './options.js';
 import { isMirroredRouteFile } from './mounts/backend-routes.js';
 import { rootError } from './mounts/root-error.js';
 import { rootLayout } from './mounts/root-layout.js';
 import { hooksEntry } from './mounts/hooks.js';
+import { themeCssModule } from './modules/theme.js';
 
 /**
  * Keeps the virtual files in step with the disk while the dev server runs. `remount` registers
@@ -71,6 +72,15 @@ export const watchFiles = (
   server.watcher.on('add', onDistFile);
   server.watcher.on('change', onDistFile);
   server.watcher.on('unlink', onDistFile);
+};
+
+/** The modules to update when `files`, the app's own themes, change: the admin's colors. `undefined` for any other file. */
+export const hotTheme = ({ file }: HotUpdateOptions, environment: DevEnvironment, files: string[]) => {
+  if (!files.includes(file)) {
+    return undefined;
+  }
+  const module = environment.moduleGraph.getModuleById(themeCssModule.resolvedId);
+  return module ? [module] : [];
 };
 
 /** How long the backend's `dist` must go unwritten before the app is reloaded. */

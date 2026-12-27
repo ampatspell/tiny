@@ -33,7 +33,19 @@
     display: flex;
     flex-direction: column;
     &.variant-bar {
+      position: relative;
       width: min-content;
+      /* Over the items, whose backgrounds go to the edge */
+      &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 1px;
+        background: var(--tiny-navigation-border-color);
+        pointer-events: none;
+      }
     }
     > .items {
       display: flex;

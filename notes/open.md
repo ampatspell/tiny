@@ -27,8 +27,8 @@ Variants are built (see `decisions.md`). Not yet, until something needs it:
 ## Themes for the backend
 
 Color the backend, the admin and its highlighted code, with a light and a dark VS Code theme, Shiki's bundled ones or
-an app's own, as [theming.md](theming.md) plans. The admin has dark colors of its own and a switch now. Next are the
-Vite plugin's `theme`, and highlighted code that follows it.
+an app's own, as [theming.md](theming.md) plans. The admin has dark colors of its own and a switch, and
+`tiny({ theme })` takes them from VS Code themes. Next is highlighted code that follows it.
 
 ## Errors in forms
 

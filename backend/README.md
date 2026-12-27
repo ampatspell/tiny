@@ -107,7 +107,11 @@ An app's own components in the admin, such as its `dashboard.svelte`, follow it 
 }
 ```
 
-Highlighted code is in light colors in both, for now.
+Its colors can be a VS Code theme's, one of Shiki's or the app's own, for light and for dark:
+[`tiny({ theme })`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#theme) in `vite.config.ts`. With only one
+of them, the admin is always that, without a switch.
+
+Highlighted code is in tiny's light colors in all of them, for now.
 
 ## Tiny's design on an app's pages
 
@@ -126,7 +130,7 @@ body {
 }
 ```
 
-It sets them on `:root`, and nothing else. An app's pages stay light, unless its styles set a `color-scheme`, such as
+It sets them on `:root`, and nothing else. An app's pages stay light, unless a stylesheet of its own, not a `style` attribute, sets a `color-scheme`, such as
 `color-scheme: light dark` on `:root` for the system's: the tokens are then dark when it is. An app can change them after it, for its pages: the admin keeps its own. They
 are all in [\_tokens.scss](https://github.com/ampatspell/tiny/blob/main/backend/src/lib/_tokens.scss).
 

@@ -1,4 +1,11 @@
 import path from 'node:path';
+import type { BundledTheme } from 'shiki/themes';
+
+/**
+ * A VS Code theme: the name of one of [Shiki's](https://shiki.style/themes), or the path of one of the app's own, a
+ * `.json` file, from the app's root.
+ */
+export type TinyTheme = BundledTheme | `${string}.json`;
 
 /** What the Vite plugin takes. */
 export type TinyOptions = {
@@ -35,6 +42,11 @@ export type TinyOptions = {
    * @default true
    */
   devtools?: boolean;
+  /**
+   * The VS Code themes that the admin takes its colors from, for light and for dark. With only one of them, the admin is
+   * always that, and has no switch between the two. Without any, it has tiny's own colors, light and dark.
+   */
+  theme?: { light?: TinyTheme; dark?: TinyTheme };
 };
 
 export const resolveOptions = (options: TinyOptions) => {

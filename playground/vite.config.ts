@@ -10,7 +10,7 @@ export default defineConfig(({ mode }) => {
   const { SENTRY_URL, SENTRY_AUTH_TOKEN, SENTRY_PROJECT } = loadEnv(mode, process.cwd(), 'SENTRY_');
   return {
     plugins: [
-      tiny({ logging: true }),
+      tiny({ logging: true, theme: { light: 'github-light', dark: 'github-dark' } }),
       sveltekit({
         adapter: adapter(),
         preprocess: vitePreprocess(),

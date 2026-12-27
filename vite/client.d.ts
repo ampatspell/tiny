@@ -112,3 +112,12 @@ declare module 'virtual:tiny/logging' {
   /** What the server logs as it happens: `tiny({ logging })`. */
   export const logging: boolean | { database?: boolean; files?: boolean; events?: boolean; http?: boolean };
 }
+
+declare module 'virtual:tiny/theme' {
+  /** Which of light and dark the admin has: those `tiny({ theme })` names, or both without it. */
+  export const schemes: readonly ('light' | 'dark')[];
+}
+
+declare module 'virtual:tiny/theme.css' {
+  // The admin's colors, from the themes in `tiny({ theme })`, or none
+}

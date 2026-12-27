@@ -11,7 +11,8 @@
  * - `virtual:tiny/dashboard`, the admin's dashboard;
  * - `virtual:tiny/server`, the app's server-only module;
  * - `virtual:tiny/errors`, what the app reports caught errors with, on the server and in the browser;
- * - `virtual:tiny/logging`, what the server logs.
+ * - `virtual:tiny/logging`, what the server logs;
+ * - `virtual:tiny/theme`, which of light and dark the admin has, and `virtual:tiny/theme.css`, its colors.
  */
 import { dashboardModule } from './dashboard.js';
 import type { VirtualModule } from './define.js';
@@ -24,6 +25,7 @@ import { migrationsModule } from './migrations.js';
 import { resourcesModule } from './resources.js';
 import { rolesModule } from './roles.js';
 import { serverModule } from './server.js';
+import { themeCssModule, themeModule } from './theme.js';
 import { thumbnailsModule } from './thumbnails.js';
 import { validateModule } from './validate.js';
 import type { ResolvedOptions } from '../options.js';
@@ -41,6 +43,8 @@ const modules = [
   serverModule,
   errorsModule,
   loggingModule,
+  themeModule,
+  themeCssModule,
 ];
 
 /** The first module's answer that isn't `undefined`. */
@@ -60,6 +64,6 @@ export const resolveVirtualModule = (id: string) => {
 };
 
 /** The code of one of the virtual modules, if `id` is one. */
-export const loadVirtualModule = (id: string, options: ResolvedOptions) => {
-  return first((module) => module.load(id, options));
+export const loadVirtualModule = (id: string, options: ResolvedOptions, root: string) => {
+  return first((module) => module.load(id, options, root));
 };

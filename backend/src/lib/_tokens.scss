@@ -19,6 +19,8 @@
   --tiny-navigation-color: #fff;
   --tiny-navigation-hover-background-color: #222;
   --tiny-navigation-active-background-color: light-dark(#111, #303030);
+  // Beside the page: tiny's own differ enough without a line
+  --tiny-navigation-border-color: transparent;
 
   // The text's on what's filled with `--tiny-color`, such as a button, is `--tiny-background-color`
   --tiny-faded-color: color-mix(in srgb, var(--tiny-color) 62%, transparent);
