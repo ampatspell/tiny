@@ -1,19 +1,25 @@
 <script lang="ts">
   import { afterNavigate } from '$app/navigation';
   import { useClickOutside } from '#lib/floating/utils.svelte.js';
-  import { createSidebar, useSidebars } from '#lib/sidebar/context.svelte.js';
+  import ResizeHandle from '#lib/resize-handle.svelte';
+  import { createSidebar, useSidebars, type SidebarVariant } from '#lib/sidebar/context.svelte.js';
   import { isEscape } from '#lib/utils/dom.js';
   import { getter } from '#lib/utils/options.js';
+  import { px } from '#lib/utils/style.js';
+  import type { Constraints } from '#lib/utils/utils.js';
   import type { Snippet } from 'svelte';
 
   let {
     variant = 'regular',
+    constraints,
     isCompact: _isCompact = false,
     isSidebarPinned = false,
     sidebar,
     children,
   }: {
-    variant?: 'regular' | 'reverse';
+    variant?: SidebarVariant;
+    /** How narrow and wide the sidebar can be dragged. @default 200 to 400px, or 260 to 560px with `reverse` */
+    constraints?: Constraints;
     /** Opens the sidebar over the content on a wide screen too, as on a narrow one. @default false */
     isCompact?: boolean;
     /** Keeps the sidebar open while it's compact, over the content. @default false */
@@ -23,7 +29,11 @@
   } = $props();
 
   let sidebars = useSidebars();
+  let splitViewWidth = $state<number>();
   let model = createSidebar({
+    variant: getter(() => variant),
+    constraints: getter(() => constraints),
+    splitViewWidth: getter(() => splitViewWidth),
     isCompact: getter(() => _isCompact),
     isPinned: getter(() => isSidebarPinned),
   });
@@ -31,6 +41,12 @@
   let isCompact = $derived(model.isCompact);
   let isOpen = $derived(model.isOpen);
   let reference = $derived(model.reference);
+  let width = $derived(model.width);
+  let isResizing = $derived(model.isResizing);
+
+  let onResizing = (isResizing: boolean) => {
+    model.isResizing = isResizing;
+  };
 
   $effect(() => {
     return sidebars.add(model);
@@ -77,10 +93,15 @@
 
 <svelte:window onkeydown={onKey} />
 
-<div class={['split-view', `variant-${variant}`]}>
-  <div class={['sidebar', { compact: isCompact, open: isOpen }]} bind:this={element}>
+<div class={['split-view', `variant-${variant}`, { resizing: isResizing }]} bind:clientWidth={splitViewWidth}>
+  <div class={['sidebar', { compact: isCompact, open: isOpen }]} style:--width={px(width)} bind:this={element}>
     {@render sidebar?.()}
   </div>
+  {#if !isCompact}
+    <div class="edge">
+      <ResizeHandle side={variant === 'reverse' ? 'left' : 'right'} {width} onResize={model.resize} {onResizing} />
+    </div>
+  {/if}
   <div class="content">
     {@render children?.()}
   </div>
@@ -94,11 +115,9 @@
     --border-left: none;
     --border-right: none;
     &.variant-regular {
-      --sidebar-width: 260px;
       --border-right: var(--border);
     }
     &.variant-reverse {
-      --sidebar-width: 320px;
       --direction: row-reverse;
       --border-left: var(--border);
     }
@@ -106,13 +125,17 @@
     display: flex;
     flex-direction: var(--direction);
     position: relative;
+    &.resizing {
+      user-select: none;
+    }
     > .sidebar {
-      width: var(--sidebar-width);
+      width: var(--width);
       display: flex;
       flex-direction: column;
       border-left: var(--border-left);
       border-right: var(--border-right);
-      &:empty {
+      &:empty,
+      &:empty + .edge {
         display: none;
       }
       /* Kept in place while closed, so it keeps what it loaded and where it is scrolled to */
@@ -131,7 +154,13 @@
         }
       }
     }
+    /* Between the two, as wide as nothing */
+    > .edge {
+      position: relative;
+    }
     > .content {
+      /* A split view in it can have its sidebar open over it, which would cover the edge */
+      isolation: isolate;
       flex: 1;
       min-width: 0;
       display: flex;

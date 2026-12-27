@@ -129,7 +129,7 @@ export const groups: ModulesGroup[] = [
       define('tiny/utils/set-global', "Sets values on window, to look at in the browser's console"),
       define('tiny/utils/time', "A clock that ticks while it's read"),
       define('tiny/utils/aspect-ratio', 'The aspect ratios images are shown in'),
-      define('tiny/utils/utils', 'A const with a condition, and the types of images'),
+      define('tiny/utils/utils', 'A const with a condition, the types of images, and fitting a width'),
     ],
   },
   {

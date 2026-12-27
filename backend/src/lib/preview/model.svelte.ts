@@ -4,6 +4,7 @@ import type { ResolvedPathname } from '$app/types';
 import { createContext, untrack } from 'svelte';
 import { Model, OptionsModel } from '#lib/utils/models.js';
 import { type OptionsInput } from '#lib/utils/options.js';
+import { fitWidth } from '#lib/utils/utils.js';
 import * as v from 'valibot';
 
 const minPreviewWidth = 240;
@@ -69,11 +70,7 @@ class Preview extends OptionsModel<PreviewOptions> {
 
   // Leaves the backend beside it its room, once its width is known
   private fit(width: number) {
-    const backendWidth = this.opts.backendWidth;
-    if (backendWidth === undefined) {
-      return width;
-    }
-    return Math.min(width, backendWidth - minBackendWidth);
+    return fitWidth(width, { available: this.opts.backendWidth, rest: minBackendWidth });
   }
 
   /** Whether the site follows the backend's screens to their public pages. */

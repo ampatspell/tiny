@@ -116,17 +116,6 @@ wait that doubles up to a longest one, counted in memory. It throws `TooManyAtte
 `auth.remote.ts` turns into a 429 with `ErrorCode.tooManyAttempts`: a command of the app's would want that too, and to
 limit by the client's address (`networkOf`, which counts an IPv6 address by its network) or the signed-in user.
 
-## A resizable sidebar in the split view
-
-Drag the edge of a split view's sidebar to resize it, within `constraints: { min, max }`, a prop of
-`split-view.svelte` with reasonable defaults. Its width is fixed now: 260px, and 320px with `variant="reverse"`, the
-files grid's.
-
-- The preview's edge is dragged already, and its width kept across reloads (`preview/preview.svelte` and its model):
-  share that, rather than write it again.
-- To decide: the defaults, such as 200 to 480px, and whether each split view keeps a width of its own.
-- While it's compact, over the content, it takes up all the width, and isn't resized.
-
 ## Small things in the admin
 
 - Pressed with the keyboard, the file field opens its menu where the mouse last was, not by the field (`mouse()`).
