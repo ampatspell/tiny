@@ -25,12 +25,12 @@ export class SerializedValueField<V = unknown> {
   });
 }
 
-export type FieldUpdatePair<T, F> = { field: F; before: T; after: T };
+export type FieldUpdatePair<T, F extends ValueField<T, Any, Any>> = { field: F; before: T; after: T };
 
 export abstract class ValueField<
   T = unknown,
   S = unknown,
-  D extends ValueFieldDefinition<T, Any, Any> = ValueFieldDefinition<T>,
+  D extends ValueFieldDefinition<T, Any> = ValueFieldDefinition<T>,
 > extends Field<T, D> {
   private _value = $derived(this.data);
   readonly value = $derived(this._value);
@@ -79,27 +79,23 @@ export abstract class ValueField<
   protected abstract readonly _serialized: S;
 }
 
-export type BaseValueFieldDefinitionOptions<T, F> = {
+export type ValueFieldDefinitionOptions<T, F extends ValueField<T, Any, Any> = Any> = FieldDefinitionOptions & {
   willUpdate?: (pair: FieldUpdatePair<T, F>) => void;
   didUpdate?: (pair: FieldUpdatePair<T, F>) => void;
   validator?: Validator<T>;
 };
 
-export type ValueFieldDefinitionOptions<T, F = ValueField<T, Any, Any>> = FieldDefinitionOptions &
-  BaseValueFieldDefinitionOptions<T, F>;
-
 export abstract class ValueFieldDefinition<
   T = unknown,
-  F = ValueField<T, Any, Any>,
-  O extends ValueFieldDefinitionOptions<T, F> = ValueFieldDefinitionOptions<T, F>,
+  O extends ValueFieldDefinitionOptions<T> = ValueFieldDefinitionOptions<T>,
 > extends FieldDefinition<O> {
   readonly validator = $derived(this.opts.validator);
 
-  willUpdate(pair: FieldUpdatePair<T, F>) {
+  willUpdate(pair: FieldUpdatePair<T, Any>) {
     this.opts.willUpdate?.(pair);
   }
 
-  didUpdate(pair: FieldUpdatePair<T, F>) {
+  didUpdate(pair: FieldUpdatePair<T, Any>) {
     this.opts.didUpdate?.(pair);
   }
 }

@@ -64,7 +64,7 @@ export type StringFieldDefinitionOptions = ValueFieldDefinitionOptions<T, String
       }
   );
 
-export class StringFieldDefinition extends ValueFieldDefinition<T, StringField, StringFieldDefinitionOptions> {
+export class StringFieldDefinition extends ValueFieldDefinition<T, StringFieldDefinitionOptions> {
   readonly type = $derived(this.opts.type);
   readonly format = $derived(this.opts.type === 'password' ? 'plain' : (this.opts.format ?? 'plain'));
   readonly variant = $derived(this.opts.variant);

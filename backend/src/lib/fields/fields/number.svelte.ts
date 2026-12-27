@@ -45,7 +45,7 @@ export type NumberFieldDefinitionOptions = ValueFieldDefinitionOptions<T, Number
   fallback?: T;
 };
 
-export class NumberFieldDefinition extends ValueFieldDefinition<T, NumberField, NumberFieldDefinitionOptions> {
+export class NumberFieldDefinition extends ValueFieldDefinition<T, NumberFieldDefinitionOptions> {
   readonly fallback = $derived(this.opts.fallback ?? 0);
 
   field(opts: CreateFieldOptions): NumberField {

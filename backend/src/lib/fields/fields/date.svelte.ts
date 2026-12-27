@@ -20,7 +20,7 @@ export class DateField extends ValueField<T, T, DateFieldDefinition> {
 
 export type DateFieldDefinitionOptions = ValueFieldDefinitionOptions<T, DateField>;
 
-export class DateFieldDefinition extends ValueFieldDefinition<T, DateField, DateFieldDefinitionOptions> {
+export class DateFieldDefinition extends ValueFieldDefinition<T, DateFieldDefinitionOptions> {
   field(opts: CreateFieldOptions): DateField {
     return new DateField({
       definition: this,

@@ -12,7 +12,7 @@ export class BooleanField extends ValueField<T, T, BooleanFieldDefinition> {
 
 export type BooleanFieldDefinitionOptions = ValueFieldDefinitionOptions<T, BooleanField>;
 
-export class BooleanFieldDefinition extends ValueFieldDefinition<T, BooleanField, BooleanFieldDefinitionOptions> {
+export class BooleanFieldDefinition extends ValueFieldDefinition<T, BooleanFieldDefinitionOptions> {
   field(opts: CreateFieldOptions): BooleanField {
     return new BooleanField({
       definition: this,

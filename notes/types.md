@@ -1,7 +1,6 @@
 # Types to clean up
 
-From reading the code on 2026-12-26. None of the ideas are type-checked. Remove each once it's done. The order to go in:
-the fields, then the resources.
+From reading the code on 2026-12-26. None of the ideas are type-checked. Remove each once it's done.
 
 Paths are in `backend/src/lib`, unless they start with a package's folder.
 
@@ -63,11 +62,6 @@ These could be, for less:
 
 Not these: the server's services and what's under them (`createAttempts`, `createLog`, `createRequestLog`, …), objects
 of functions over private values, as `CLAUDE.md` has services; and `markdown/parse.ts`, which has no state.
-
-## Fields
-
-- `fields/fields/value.svelte.ts`: `ValueField` and `ValueFieldDefinition` are generic over each other, held together
-  with `Any`, and each kind of value field repeats it.
 
 ## Resources
 

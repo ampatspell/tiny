@@ -35,7 +35,6 @@ export type DropdownFieldDefinitionOptions<I extends ItemData> = ValueFieldDefin
 
 export class DropdownFieldDefinition<I extends ItemData> extends ValueFieldDefinition<
   T,
-  DropdownField<I>,
   DropdownFieldDefinitionOptions<I>
 > {
   readonly items = $derived(this.opts.items);

@@ -28,7 +28,7 @@ export type FileFieldDefinitionOptions = ValueFieldDefinitionOptions<T, FileFiel
   isRequired?: boolean;
 };
 
-export class FileFieldDefinition extends ValueFieldDefinition<T, FileField, FileFieldDefinitionOptions> {
+export class FileFieldDefinition extends ValueFieldDefinition<T, FileFieldDefinitionOptions> {
   readonly accept = $derived(this.opts.accept);
   readonly variant = $derived(this.opts.variant);
   readonly isRequired = $derived(this.opts.isRequired);

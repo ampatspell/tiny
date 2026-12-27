@@ -12,7 +12,7 @@ export class ColorField extends ValueField<T, T, ColorFieldDefinition> {
 
 export type ColorFieldDefinitionOptions = ValueFieldDefinitionOptions<T, ColorField>;
 
-export class ColorFieldDefinition extends ValueFieldDefinition<T, ColorField, ColorFieldDefinitionOptions> {
+export class ColorFieldDefinition extends ValueFieldDefinition<T, ColorFieldDefinitionOptions> {
   field(opts: CreateFieldOptions): ColorField {
     return new ColorField({
       definition: this,
