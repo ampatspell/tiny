@@ -120,30 +120,22 @@ export type SingleResourceOptions<
 };
 
 /** Many items: a list of them in the sidebar and a screen for each. */
-export type ListResource<
-  I extends ResourceItem = ResourceItem,
-  D extends ResourceData = ResourceData,
-  E extends AnyResourceEditor<D> = AnyResourceEditor<D>,
-  L extends ResourceList<Any, D> = ResourceList<I, D>,
-> = {
+export type ListResource = {
   kind: 'list';
   /** Its name in the backend's URLs: its key in `defineResources`' object. */
   name: string;
   /** Its `label`, or its name in sentence case. */
   label: string;
-} & ListResourceOptions<I, D, E, L>;
+} & ListResourceOptions;
 
 /** One of a kind (an index page, overall settings, …): a single screen. */
-export type SingleResource<
-  D extends ResourceData = ResourceData,
-  E extends AnyResourceEditor<D> = AnyResourceEditor<D>,
-> = {
+export type SingleResource = {
   kind: 'single';
   /** Its name in the backend's URLs: its key in `defineResources`' object. */
   name: string;
   /** Its `label`, or its name in sentence case. */
   label: string;
-} & SingleResourceOptions<D, E>;
+} & SingleResourceOptions;
 
 /** A resource, list or single, as `defineResources` returns it. */
 export type Resource = ListResource | SingleResource;

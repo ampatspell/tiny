@@ -25,11 +25,9 @@ export type FieldOptions<FD extends FieldDefinition> = {
   data: Data;
 };
 
-export abstract class Field<
-  T = unknown,
-  FD extends FieldDefinition = FieldDefinition,
-  O extends FieldOptions<FD> = FieldOptions<FD>,
-> extends Rejectable<O> {
+export abstract class Field<T = unknown, FD extends FieldDefinition = FieldDefinition> extends Rejectable<
+  FieldOptions<FD>
+> {
   private readonly parent = $derived.by(() => this.opts.data);
   readonly data = $derived.by(() => clone(this.parent[this.key] as T));
 
