@@ -84,6 +84,7 @@ being pressed while it runs:
   import { useBusy } from '@ampatspell/tiny/busy.svelte';
   import { useConfirm } from '@ampatspell/tiny/confirm';
   import Button from '@ampatspell/tiny/header/button.svelte';
+  import { notifyDidSave } from '@ampatspell/tiny/events/events.svelte';
   import TablerMail from '@ampatspell/tiny/icons/tabler--mail.svelte';
   import { publishPost } from './posts.remote';
   import type { PostEdit } from './posts.svelte';
@@ -97,6 +98,7 @@ being pressed while it runs:
     let id = editor.id;
     if (id && (await confirm({ reference, title: 'Publish?', confirm: 'Publish' }))) {
       await busy.with(() => publishPost({ id }));
+      notifyDidSave();
     }
   };
 </script>
@@ -110,7 +112,8 @@ export class PostEdit extends ResourceEditor<Post> {
 }
 ```
 
-`confirm()` resolves to whether it was confirmed. With `cancel: false` it has only the one button, to say what came of
+`notifyDidSave()` has the app's other tabs, the preview included, refresh, as they do once an editor saves: call it after
+what changes data. `confirm()` resolves to whether it was confirmed. With `cancel: false` it has only the one button, to say what came of
 something; without a `reference`, it opens in the middle of the window.
 
 An editor's `fields` are what it edits: see [Fields](fields.md).

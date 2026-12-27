@@ -44,7 +44,10 @@ tiny's own events:
 | `did-save`         | Everyone                    | Refreshes the page (`refreshAll()`), but in the saver's tab              |
 | `user-did-sign-up` | Admins                      | Nothing: for the app to listen for, such as to refresh its list of users |
 
-An editor's save sends `did-save` through the `didSave` command, so other devices refresh too, not only other tabs.
+An editor's save sends `did-save` through the `didSave` command, so other devices refresh too, not only other tabs. For
+what else changes data, such as a button of the app's own in the admin, `notifyDidSave()` from
+`@ampatspell/tiny/events/events.svelte` sends it, for whoever is signed in. This tab doesn't refresh, so the command
+refreshes the queries it changes, as an editor's do.
 
 To reach only this browser's tabs, such as the app's pages open beside `/_admin`, `useEvents().emit()` sends an event
 over the `tiny` `BroadcastChannel` instead of the server: no other browser or device gets it. The tab that emits gets it

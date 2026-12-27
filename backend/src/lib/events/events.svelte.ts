@@ -258,9 +258,12 @@ export const useEvent = <K extends EventType>(type: K, listener: (data: Tiny.Eve
 };
 
 /**
- * Tells the app's other tabs, and other browsers, that an editor saved, so they refresh.
+ * Tells the app's other tabs, the admin's preview included, and other browsers that something was saved, so they refresh.
+ * An editor's save, `create` and `destroy` call it already: it's for what else changes data, such as a button of the
+ * app's own. Only for who is signed in. It isn't waited for, and doesn't throw: a failure is reported.
  *
- * @internal
+ *   await publishPost({ id });
+ *   notifyDidSave();
  */
 export const notifyDidSave = () => {
   didSave({ tab: useEvents().tab }).catch((err: unknown) => {
