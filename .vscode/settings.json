@@ -18,6 +18,7 @@
     "gesturestart",
     "healthcheck",
     "litecli",
+    "onkeydowncapture",
     "onpointerdowncapture",
     "rejectables",
     "Shiki",

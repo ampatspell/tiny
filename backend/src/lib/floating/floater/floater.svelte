@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { elementContainsEventTarget, getActiveInputElement } from '#lib/utils/dom.js';
+  import { elementContainsEventTarget, isEscape } from '#lib/utils/dom.js';
   import { autoUpdate, computePosition } from '@floating-ui/dom';
   import { px } from '../../utils/style';
   import { useFloaters } from '../floaters/model.svelte.ts';
@@ -28,8 +28,10 @@
     }
   };
 
+  // Before the page gets it, which then doesn't: Escape would also close a sidebar under it, or clear a grid's selection
   let onKey = (e: KeyboardEvent) => {
-    if (isTopmost && e.key === 'Escape' && !getActiveInputElement()) {
+    if (isTopmost && isEscape(e)) {
+      e.stopPropagation();
       floater.close();
     }
   };
@@ -51,7 +53,7 @@
   });
 </script>
 
-<svelte:window onclickcapture={onWindowClick} onkeydown={onKey} />
+<svelte:window onclickcapture={onWindowClick} onkeydowncapture={onKey} />
 
 <div class="floater" style:--x={x} style:--y={y} bind:this={element}>
   {@render snippet(args)}

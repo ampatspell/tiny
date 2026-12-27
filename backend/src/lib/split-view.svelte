@@ -1,8 +1,8 @@
 <script lang="ts">
   import { afterNavigate } from '$app/navigation';
-  import { useFloaters } from '#lib/floating/floaters/model.svelte.js';
+  import { useClickOutside } from '#lib/floating/utils.svelte.js';
   import { createSidebar, useSidebars } from '#lib/sidebar/context.svelte.js';
-  import { elementContainsEventTarget, getActiveInputElement } from '#lib/utils/dom.js';
+  import { isEscape } from '#lib/utils/dom.js';
   import type { Snippet } from 'svelte';
 
   let {
@@ -15,7 +15,6 @@
     children?: Snippet;
   } = $props();
 
-  let floaters = useFloaters();
   let sidebars = useSidebars();
   let model = createSidebar();
 
@@ -43,25 +42,23 @@
 
   let element = $state<HTMLDivElement>();
 
-  // A floater opened from the sidebar (a dropdown, a confirmation) closes first
-  let isTopmost = $derived(floaters.isEmpty);
-
-  let onWindowClick = (e: MouseEvent) => {
-    if (isOpen && isTopmost) {
-      if (!elementContainsEventTarget(element, e) && !elementContainsEventTarget(reference, e)) {
+  useClickOutside(
+    () => [element, reference],
+    () => {
+      if (isOpen) {
         model.close();
       }
-    }
-  };
+    },
+  );
 
   let onKey = (e: KeyboardEvent) => {
-    if (isOpen && isTopmost && e.key === 'Escape' && !getActiveInputElement()) {
+    if (isOpen && isEscape(e)) {
       model.close();
     }
   };
 </script>
 
-<svelte:window onclickcapture={onWindowClick} onkeydown={onKey} />
+<svelte:window onkeydown={onKey} />
 
 <div class={['split-view', `variant-${variant}`]}>
   <div class={['sidebar', { compact: isCompact, open: isOpen }]} bind:this={element}>
