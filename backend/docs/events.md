@@ -49,15 +49,15 @@ what else changes data, such as a button of the app's own in the admin, `notifyD
 `@ampatspell/tiny/events/events.svelte` sends it, for whoever is signed in. This tab doesn't refresh, so the command
 refreshes the queries it changes, as an editor's do.
 
-To reach only this browser's tabs, such as the app's pages open beside `/_admin`, `useEvents().emit()` sends an event
+To reach only this browser's tabs, such as the app's pages open beside `/_admin`, `emitEvent()` sends an event
 over the `tiny` `BroadcastChannel` instead of the server: no other browser or device gets it. The tab that emits gets it
 too, and listeners can't tell it from one the server sent. It needs no connection, so it reaches anonymous visitors
 even without `anonymous: true`:
 
 ```ts
-import { useEvents } from '@ampatspell/tiny/events/events.svelte';
+import { emitEvent } from '@ampatspell/tiny/events/events.svelte';
 
-useEvents().emit('order-paid', { id }); // to this browser's tabs only
+emitEvent('order-paid', { id }); // to this browser's tabs only
 ```
 
 Such as a live preview: a field's `didUpdate`, called with `{ field, before, after }` each time its value changes, emits
@@ -72,7 +72,7 @@ export default defineEvents<{ 'did-update-field': { key: 'message:label'; value:
 readonly fields = this.define(({ string }) => ({
   label: string('label', {
     didUpdate: ({ after }) => {
-      useEvents().emit('did-update-field', { key: 'message:label', value: after });
+      emitEvent('did-update-field', { key: 'message:label', value: after });
     },
   }),
 }));

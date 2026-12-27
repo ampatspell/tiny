@@ -4,9 +4,9 @@ import { files } from '@ampatspell/tiny/files.svelte';
 import { images, run } from '@ampatspell/tiny/utils/utils';
 import Page from './page.svelte';
 import { saveMessage, type Message } from './message.remote';
-import { useAction } from '@ampatspell/tiny/utils/action.svelte';
+import { createAction } from '@ampatspell/tiny/utils/action.svelte';
 import { resolve } from '$app/paths';
-import { useEvents } from '@ampatspell/tiny/events/events.svelte';
+import { emitEvent } from '@ampatspell/tiny/events/events.svelte';
 
 const transform = (data: ResourceEditorData<Message>) => {
   return {
@@ -36,13 +36,13 @@ export class MessageEdit extends ResourceEditor<Message, MessageValues> {
       variant: 'message',
       didUpdate: ({ after }) => {
         // Only to show the change live in the frontend, before it's saved
-        useEvents().emit('did-update-field', { key: 'message:label', value: after });
+        emitEvent('did-update-field', { key: 'message:label', value: after });
       },
     }),
     textColor: color('textColor', {
       didUpdate: ({ after }) => {
         // Only to show the change live in the frontend, before it's saved
-        useEvents().emit('did-update-field', { key: 'message:text-color', value: after });
+        emitEvent('did-update-field', { key: 'message:text-color', value: after });
       },
     }),
     background: file('background', {
@@ -68,7 +68,7 @@ export class MessageEdit extends ResourceEditor<Message, MessageValues> {
   protected readonly destroy = undefined;
 
   readonly frontend = run(() => {
-    return useAction({
+    return createAction({
       action: resolve('/'),
     });
   });

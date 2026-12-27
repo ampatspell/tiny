@@ -21,8 +21,8 @@ export class Action<T> extends Model<ActionOptions<T>> {
 export const asAction = <T>(action: T) => {
   return new Action<T>({ action });
 };
-/** An action, with whether it's disabled or hidden: `useAction({ isDisabled: getter(() => …), action })`. */
-export const useAction = <T>(...args: ConstructorParameters<typeof Action<T>>) => {
+/** An action, with whether it's disabled or hidden: `createAction({ isDisabled: getter(() => …), action })`. */
+export const createAction = <T>(...args: ConstructorParameters<typeof Action<T>>) => {
   return new Action<T>(...args);
 };
 

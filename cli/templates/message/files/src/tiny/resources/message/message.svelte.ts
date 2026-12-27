@@ -5,7 +5,7 @@ import { files } from '@ampatspell/tiny/files.svelte';
 import { images, run } from '@ampatspell/tiny/utils/utils';
 import Page from './page.svelte';
 import { saveMessage, type Message } from './message.remote';
-import { useAction } from '@ampatspell/tiny/utils/action.svelte';
+import { createAction } from '@ampatspell/tiny/utils/action.svelte';
 import { resolve } from '$app/paths';
 
 const transform = (data: ResourceEditorData<Message>) => {
@@ -60,7 +60,7 @@ export class MessageEdit extends ResourceEditor<Message, MessageValues> {
   protected readonly destroy = undefined;
 
   readonly frontend = run(() => {
-    return useAction({
+    return createAction({
       action: resolve('/'),
     });
   });

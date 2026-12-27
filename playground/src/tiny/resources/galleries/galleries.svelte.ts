@@ -12,7 +12,7 @@ import { notBlank, optionalPermalink } from '@ampatspell/tiny/fields/models/vali
 import { slug } from '@ampatspell/tiny/utils/string';
 import { images, run } from '@ampatspell/tiny/utils/utils';
 import { aspectRatioItems } from '@ampatspell/tiny/utils/aspect-ratio';
-import { useAction } from '@ampatspell/tiny/utils/action.svelte';
+import { createAction } from '@ampatspell/tiny/utils/action.svelte';
 import { resolve } from '$app/paths';
 
 const transform = (data: ResourceEditorData<Gallery>) => {
@@ -129,7 +129,7 @@ export class GalleryEdit extends ResourceEditor<Gallery, GalleryValues> {
 
   readonly frontend = run(() => {
     const permalink = this.fields.record.permalink;
-    return useAction({
+    return createAction({
       isDisabled: getter(() => permalink.isDirty),
       action: getter(() => {
         const value = permalink.value;

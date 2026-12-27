@@ -5,7 +5,7 @@ import { files } from '@ampatspell/tiny/files.svelte';
 import { notBlank } from '@ampatspell/tiny/fields/models/validator.svelte';
 import { images } from '@ampatspell/tiny/utils/utils';
 import { createClock } from '@ampatspell/tiny/utils/time';
-import { asAction, useAction } from '@ampatspell/tiny/utils/action.svelte';
+import { asAction, createAction } from '@ampatspell/tiny/utils/action.svelte';
 import { resolve } from '$app/paths';
 import { getter } from '@ampatspell/tiny/utils/options.svelte';
 import Page from './page.svelte';
@@ -75,7 +75,7 @@ export class DailyList extends ResourceList<DailySummary, DailyItem> {
     }
   };
 
-  readonly add = useAction({
+  readonly add = createAction({
     isDisabled: getter(() => this.missing === undefined),
     action: this.addMissing,
   });

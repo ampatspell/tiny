@@ -80,7 +80,7 @@ export abstract class ResourceList<
    * item's id, whose screen opens next, or `undefined` if it added none. The button follows its `isDisabled` and
    * `isHidden`. Left out, the floater edits the new item, from `defaults`, and the editor's `create` creates it:
    *
-   *   readonly add = useAction({
+   *   readonly add = createAction({
    *     action: async () => {
    *       return await createMessage({ message: '' });
    *     },

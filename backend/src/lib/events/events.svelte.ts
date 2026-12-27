@@ -44,7 +44,7 @@ export type SetEventsOptions = {
  * `tiny-events` lock, the leader, which passes each event on to the others over the broadcast channel. When it closes,
  * another tab takes the lock and connects.
  */
-export class Events {
+class Events {
   /** This tab's id: `did-save`'s `tab`, so the tab that saved doesn't refresh again. */
   readonly tab = createId();
 
@@ -211,7 +211,7 @@ export class Events {
 let events: Events | undefined;
 
 /** The events the server pushes, for the app's every tab: one for the whole app, frontend and backend, kept open. */
-export const useEvents = () => {
+const getBrowserEvents = () => {
   if (!events) {
     events = new Events();
     const { tab } = events;
@@ -237,7 +237,7 @@ export const useEvents = () => {
  */
 export const setEvents = (_opts: OptionsInput<SetEventsOptions>) => {
   const opts = options(_opts, { name: 'SetEventsOptions' });
-  const events = useEvents();
+  const events = getBrowserEvents();
   $effect(() => {
     const { current } = opts;
     if (current) {
@@ -248,12 +248,30 @@ export const setEvents = (_opts: OptionsInput<SetEventsOptions>) => {
 };
 
 /**
+ * Sends an event to this browser's tabs, this one included: not to the server, so no other browser or device gets it.
+ * Listeners get it as they would one the server sent, signed in or not:
+ *
+ *   emitEvent('did-update-field', { key: 'message:label', value });
+ */
+export const emitEvent = <K extends EventType>(type: K, data: Tiny.Events[K]) => {
+  getBrowserEvents().emit(type, data);
+};
+
+/**
+ * Calls `listener` with each event of `type`'s data, in every tab, until the function it returns is called. In a
+ * component or an effect, `useEvent` stops by itself.
+ */
+export const onEvent = <K extends EventType>(type: K, listener: (data: Tiny.Events[K]) => void) => {
+  return getBrowserEvents().on(type, listener);
+};
+
+/**
  * Calls `listener` with each event of `type`'s data, in an `$effect`: until the component it is called in is destroyed,
- * or the effect, such as a resource list's `effect`, it is called in. Anywhere else, `useEvents().on()`.
+ * or the effect, such as a resource list's `effect`, it is called in. Anywhere else, `onEvent`.
  */
 export const useEvent = <K extends EventType>(type: K, listener: (data: Tiny.Events[K]) => void) => {
   $effect(() => {
-    return useEvents().on(type, listener);
+    return onEvent(type, listener);
   });
 };
 
@@ -266,7 +284,7 @@ export const useEvent = <K extends EventType>(type: K, listener: (data: Tiny.Eve
  *   notifyDidSave();
  */
 export const notifyDidSave = () => {
-  didSave({ tab: useEvents().tab }).catch((err: unknown) => {
+  didSave({ tab: getBrowserEvents().tab }).catch((err: unknown) => {
     report({ message: 'Telling other browsers of a save failed', error: err });
   });
 };

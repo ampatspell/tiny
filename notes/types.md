@@ -26,7 +26,7 @@ From all 55 pages, on 2026-12-27. The worst first:
   the type's own name. `Tiny.Register` infers the app's names from them: check that it still does.
 - `emails.ts` and `markdown/define.ts`: `EmailDefinition` and `MarkdownComponentDefinition` are the `ReturnType` of
   functions that return what they're given, so they're `Email` and `MarkdownComponent` with their defaults. Use those.
-- `utils/action.svelte.ts`: `useAction` takes `ConstructorParameters<typeof Action<T>>`:
+- `utils/action.svelte.ts`: `createAction` takes `ConstructorParameters<typeof Action<T>>`:
   `OptionsInput<ActionOptions<T>>` says what that is.
 
 Revisit the `ReturnType` rule in `CLAUDE.md` first: "A type for what a function returns is `ReturnType<typeof fn>`, not
