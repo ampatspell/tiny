@@ -42,14 +42,17 @@ export const modules = [
   './utils/schema',
 
   // Components of the admin
+  './busy.svelte',
   './button/button.svelte',
   './center.svelte',
+  './confirm',
   './files-grid/files-grid.svelte',
   './form/content/content.svelte',
   './form/content/fields.svelte',
   './form/content/rejection.svelte',
   './form/form.svelte',
   './grid/file.svelte',
+  './header/button.svelte',
   './list/item/label.svelte',
   './page/page.svelte',
   './placeholder.svelte',

@@ -63,9 +63,11 @@ type ArrayFieldItemOptions<T extends Entry = Entry, R extends Data = Data> = {
   delete: (item: ArrayFieldItem<T, R>) => void;
 };
 
+/** An array field's item, such as a gallery's photo, with fields of its own. `T` is its data, `R` its definitions. */
 export class ArrayFieldItem<T extends Entry = Entry, R extends Data = Data> extends Rejectable<
   ArrayFieldItemOptions<T, R>
 > {
+  /** Its data, as it was given: without the edits. */
   readonly data = $derived.by(() => this.opts.data);
   private readonly fields = $derived.by(() => {
     return new Fields({
@@ -73,12 +75,17 @@ export class ArrayFieldItem<T extends Entry = Entry, R extends Data = Data> exte
       factory: getter(() => this.opts.factory),
     });
   });
+  /** Its fields, each by its key: `item.record.caption`. */
   readonly record = $derived(this.fields.record);
+  /** Whether it was added, and isn't saved yet. */
   readonly isNew = $derived.by(() => this.opts.isNew);
   private _isDeleted = $state(false);
+  /** Whether it's deleted once saved. */
   readonly isDeleted = $derived(this._isDeleted);
+  /** Whether there's anything to save: it's new, deleted, or one of its fields was changed. */
   readonly isDirty = $derived(this.fields.isDirty || this.isNew || this.isDeleted);
 
+  /** What to save: `all` of its values, or, as `dirty`, what changed about it. */
   readonly serialized = new SerializedArrayFieldItem(this);
 
   // Whether it's there: not what's in it, which its own fields are about
@@ -86,6 +93,7 @@ export class ArrayFieldItem<T extends Entry = Entry, R extends Data = Data> exte
 
   protected readonly rejectables: Rejectable[] = $derived.by(() => [this, ...this.fields.rejectables]);
 
+  /** Deletes it once saved; one that's new, at once. */
   delete() {
     if (this.isNew) {
       this.opts.delete(this);
@@ -94,14 +102,17 @@ export class ArrayFieldItem<T extends Entry = Entry, R extends Data = Data> exte
     }
   }
 
+  /** Undoes `delete`. */
   restore() {
     this._isDeleted = false;
   }
 
+  /** Discards the edits of its fields. */
   rollback() {
     this.fields.rollback();
   }
 
+  /** Whether `field` is one of its own. */
   containsField(field: Field) {
     return this.fields.containsField(field);
   }
@@ -119,12 +130,16 @@ class SerializedArrayField<T extends Entry = Entry, R extends Data = Data> {
   readonly dirty = $derived.by(() => this.field.items.map((item) => item.serialized.dirty).filter(isTruthy));
 }
 
+/** A field that is a list of items, each with fields of its own. `T` is an item's data, `R` its definitions. */
 export class ArrayField<T extends Entry = Entry, R extends Data = Data> extends Field<T[], ArrayFieldDefinition<T, R>> {
   private readonly factory = $derived(this.definition.factory);
 
   private _items = $derived(this.dataItems());
+  /** Its items in order, the deleted ones included. */
   readonly items = $derived(this._items);
+  /** What to save: `all` of its items' values, or, as `dirty`, what changed about them. */
   readonly serialized = new SerializedArrayField(this);
+  /** Whether any of its items has something to save. */
   readonly isDirty = $derived(!!this._items.find((item) => item.isDirty));
   readonly isRequired = false;
   readonly error = undefined;
@@ -146,6 +161,7 @@ export class ArrayField<T extends Entry = Entry, R extends Data = Data> extends 
     this._items = this._items.filter((curr) => curr !== item);
   }
 
+  /** Adds an item with `data` at the end. */
   add(data: T) {
     this._items = [...this._items, this.item(data, true)];
   }
@@ -159,18 +175,22 @@ export class ArrayField<T extends Entry = Entry, R extends Data = Data> extends 
     this._items = items;
   }
 
+  /** Deletes all of its items, as their `delete` does. */
   clear() {
     this._items.forEach((item) => item.delete());
   }
 
+  /** Undoes the deletion of all of its items. */
   restore() {
     this._items.forEach((item) => item.restore());
   }
 
+  /** Discards the edits, and the items added and deleted. */
   rollback() {
     this._items = this.dataItems();
   }
 
+  /** The item before `item`, itself if it's the first, or with `wrap` the last. Without `item`, the first. */
   prev(item: ArrayFieldItem<T, R> | undefined, wrap = false) {
     if (!item) {
       return this.items[0];
@@ -182,6 +202,7 @@ export class ArrayField<T extends Entry = Entry, R extends Data = Data> extends 
     return item;
   }
 
+  /** The item after `item`, itself if it's the last, or with `wrap` the first. Without `item`, the first. */
   next(item: ArrayFieldItem<T, R> | undefined, wrap = false) {
     if (!item) {
       return this.items[0];
@@ -193,6 +214,7 @@ export class ArrayField<T extends Entry = Entry, R extends Data = Data> extends 
     return item;
   }
 
+  /** The item that has `field`. */
   itemForField(field: Field) {
     return this.items.find((item) => item.containsField(field));
   }
@@ -223,6 +245,7 @@ export class ArrayField<T extends Entry = Entry, R extends Data = Data> extends 
     return (this.held ?? this.changed())[index];
   }
 
+  /** Its items, without the deleted ones. */
   readonly existing = $derived(this.items.filter((item) => !item.isDeleted));
 
   // Its rows, in order: not what's in them, which their own fields are about

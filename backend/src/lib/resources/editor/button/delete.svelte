@@ -1,19 +1,17 @@
 <script lang="ts">
   import type { ResourceEditor } from '#lib/resources/editor.svelte.js';
-  import { useFloaters } from '#lib/floating/floaters/model.svelte.js';
-  import { confirm } from '#lib/floating/layout/confirmation.svelte';
+  import { useConfirm } from '#lib/confirm.js';
+  import Button from '#lib/header/button.svelte';
   import TablerTrashX from '#lib/icons/tabler--trash-x.svelte';
   import { goto } from '$app/navigation';
-  import Light from './light.svelte';
 
   let { editor }: { editor: ResourceEditor } = $props();
 
-  let floaters = useFloaters();
+  let confirm = useConfirm();
   let route = $derived(editor.backend);
 
   let onClick = async (reference: HTMLElement) => {
     let ok = await confirm({
-      floaters,
       reference,
       title: 'Delete?',
       description: 'Sure you want to delete it?',
@@ -31,5 +29,5 @@
 </script>
 
 {#if editor.withBusy.destroy}
-  <Light label="Delete" icon={TablerTrashX} {onClick} />
+  <Button label="Delete" icon={TablerTrashX} {onClick} />
 {/if}

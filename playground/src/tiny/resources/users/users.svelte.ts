@@ -5,6 +5,7 @@ import { optionalPassword, requiredEmail, requiredPassword } from '@ampatspell/t
 import { ErrorCode, isErrorCode } from '@ampatspell/tiny/errors';
 import type { KnownErrors } from '@ampatspell/tiny/fields/models/errors';
 import Page from './page.svelte';
+import SendWelcome from './send-welcome.svelte';
 import { useEvent } from '@ampatspell/tiny/events/events.svelte';
 import { createUser, deleteUser, getUserList, saveUser, type User } from './users.remote';
 import { sentenceCase } from '@ampatspell/tiny/utils/string';
@@ -51,6 +52,7 @@ export class UserEdit extends ResourceEditor<User, UserValues> {
   protected readonly transform = transform;
   readonly component = Page;
   readonly title = $derived(this.data.email);
+  readonly accessories = [SendWelcome];
 
   readonly fields = this.define(({ string, dropdown }) => {
     const email = string('email', {

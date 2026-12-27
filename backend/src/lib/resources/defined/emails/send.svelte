@@ -2,18 +2,17 @@
   import { isHttpError } from '@sveltejs/kit';
   import { useCurrentUser } from '#lib/auth/utils.svelte.js';
   import { useBusy } from '#lib/busy.svelte.js';
+  import { useConfirm } from '#lib/confirm.js';
   import { ErrorCode, hasErrorCode } from '#lib/errors.js';
-  import { useFloaters } from '#lib/floating/floaters/model.svelte.js';
-  import { confirm } from '#lib/floating/layout/confirmation.svelte';
+  import Button from '#lib/header/button.svelte';
   import TablerMail from '#lib/icons/tabler--mail.svelte';
-  import Light from '#lib/resources/editor/button/light.svelte';
   import { sendTestEmail } from './emails.remote';
   import type { EmailEdit } from './emails.svelte';
 
   let { editor }: { editor: EmailEdit } = $props();
 
   let busy = useBusy();
-  let floaters = useFloaters();
+  let confirm = useConfirm();
   let user = useCurrentUser();
 
   let label = $derived.by(() => {
@@ -50,7 +49,6 @@
     }
     let result = await busy.with(() => send(id));
     await confirm({
-      floaters,
       reference,
       ...result,
       confirm: 'Done',
@@ -59,4 +57,4 @@
   };
 </script>
 
-<Light {label} icon={TablerMail} {onClick} isDisabled={busy.isBusy} />
+<Button {label} icon={TablerMail} {onClick} isDisabled={busy.isBusy} />

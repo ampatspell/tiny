@@ -74,7 +74,44 @@ readonly isAdmin = $derived(this.account.current?.role === 'admin');
 ```
 
 An editor's `accessories`, an array of components each given `{ editor }` as its `component` is, adds buttons to its
-screen's header, in order, before Save.
+screen's header, in order, before Save. Make one with what tiny's own are made with: the header's `Button`, an icon with
+its label in a tooltip; `useConfirm()`, which asks first; and `useBusy()`, which keeps the page's other buttons from
+being pressed while it runs:
+
+```svelte
+<!-- src/tiny/resources/posts/publish.svelte -->
+<script lang="ts">
+  import { useBusy } from '@ampatspell/tiny/busy.svelte';
+  import { useConfirm } from '@ampatspell/tiny/confirm';
+  import Button from '@ampatspell/tiny/header/button.svelte';
+  import TablerMail from '@ampatspell/tiny/icons/tabler--mail.svelte';
+  import { publishPost } from './posts.remote';
+  import type { PostEdit } from './posts.svelte';
+
+  let { editor }: { editor: PostEdit } = $props();
+
+  let busy = useBusy();
+  let confirm = useConfirm();
+
+  let onClick = async (reference: HTMLElement) => {
+    let id = editor.id;
+    if (id && (await confirm({ reference, title: 'Publish?', confirm: 'Publish' }))) {
+      await busy.with(() => publishPost({ id }));
+    }
+  };
+</script>
+
+<Button label="Publish and email subscribers" icon={TablerMail} {onClick} />
+```
+
+```ts
+export class PostEdit extends ResourceEditor<Post> {
+  readonly accessories = [Publish];
+}
+```
+
+`confirm()` resolves to whether it was confirmed. With `cancel: false` it has only the one button, to say what came of
+something; without a `reference`, it opens in the middle of the window.
 
 An editor's `fields` are what it edits: see [Fields](fields.md).
 

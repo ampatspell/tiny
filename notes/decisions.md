@@ -147,6 +147,11 @@ The files stay where they are: tiny's own code imports them with `#lib/…`, whi
 a line in the list. Within a public module, what only tiny uses is marked `@internal`, not moved to a file of its own:
 the API docs leave it out, but an app can still import it. Splitting those modules is worth it only if apps do.
 
+Gone through on 2026-12-27, before the first release with the list. What an editor's `accessories` are made with was
+added: `busy.svelte`, `confirm` and `header/button.svelte`. `useConfirm()` finds the floaters itself, so that they stay
+private, with their positions, which are floating-ui's. `input`, `checkbox`, `card`, `split-view`, the dropdown and the
+tooltip stay private until an app needs one: adding a module later breaks nothing.
+
 ## Files are classes, and the type of `files` is written by hand
 
 Decided 2026-12-27, for the website's API page: with functions, `files.svelte.ts` showed `files` as over a hundred

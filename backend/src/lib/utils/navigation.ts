@@ -1,6 +1,5 @@
 import { beforeNavigate, goto, type BeforeNavigate } from '$app/navigation';
-import { useFloaters } from '../floating/floaters/model.svelte.ts';
-import { confirm } from '../floating/layout/confirmation.svelte';
+import { useConfirm } from '../confirm.ts';
 import { options, type OptionsInput } from './options.svelte.ts';
 
 export const useNavigationConfirmation = (
@@ -10,14 +9,12 @@ export const useNavigationConfirmation = (
   }>,
 ) => {
   const opts = options(_opts);
-  const floaters = useFloaters();
+  const confirm = useConfirm();
 
   let confirmed = false;
 
   const confirmNavigation = async (navigation: BeforeNavigate) => {
     confirmed = await confirm({
-      type: 'center',
-      floaters,
       title: 'Do you want to discard the changes you made?',
       confirm: 'Discard',
     });

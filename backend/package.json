@@ -32,6 +32,10 @@
       "types": "./dist/auth/utils.svelte.d.ts",
       "default": "./dist/auth/utils.svelte.js"
     },
+    "./busy.svelte": {
+      "types": "./dist/busy.svelte.d.ts",
+      "default": "./dist/busy.svelte.js"
+    },
     "./button/button.svelte": {
       "types": "./dist/button/button.svelte.d.ts",
       "svelte": "./dist/button/button.svelte"
@@ -43,6 +47,10 @@
     "./client": {
       "types": "./dist/client/index.d.ts",
       "default": "./dist/client/index.js"
+    },
+    "./confirm": {
+      "types": "./dist/confirm.d.ts",
+      "default": "./dist/confirm.js"
     },
     "./database": {
       "types": "./dist/database.d.ts",
@@ -111,6 +119,10 @@
     "./grid/file.svelte": {
       "types": "./dist/grid/file.svelte.d.ts",
       "svelte": "./dist/grid/file.svelte"
+    },
+    "./header/button.svelte": {
+      "types": "./dist/header/button.svelte.d.ts",
+      "svelte": "./dist/header/button.svelte"
     },
     "./hello.svelte": {
       "types": "./dist/hello.svelte.d.ts",

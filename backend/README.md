@@ -118,7 +118,8 @@ are all in [\_tokens.scss](https://github.com/ampatspell/tiny/blob/main/backend/
 The modules listed in [scripts/public.ts](https://github.com/ampatspell/tiny/blob/main/backend/scripts/public.ts) are
 exported, each by its path in `src/lib`: `src/lib/form/form.svelte` is `@ampatspell/tiny/form/form.svelte`,
 `src/lib/utils/array.ts` is `@ampatspell/tiny/utils/array`. They're what the docs and the generators use, and what an
-app's own pages in the admin are made with, such as `page/page.svelte` and `button/button.svelte`; all of `icons` is too.
+app's own pages and buttons in the admin are made with, such as `page/page.svelte`, `header/button.svelte` and
+`confirm`; all of `icons` is too.
 The rest of `src/lib` is tiny's own, and can't be imported.
 
 [scripts/exports.ts](https://github.com/ampatspell/tiny/blob/main/backend/scripts/exports.ts) writes them into

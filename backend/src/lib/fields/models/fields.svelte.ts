@@ -68,10 +68,13 @@ export class Fields<D extends Data = Data, R extends Data = Data> {
     this.opts = options(opts);
   }
 
+  /** What they edit, as it was given: without the edits. */
   readonly data = $derived.by(() => this.opts.data);
+  /** Whether they're touched, shared with the fields of their arrays' items. */
   readonly context = $derived.by(() => this.opts.factory.context);
   private readonly definition = $derived.by(() => this.opts.factory.record);
 
+  /** The fields, each by its key: `fields.record.title`. */
   readonly record = $derived.by(() => {
     const { definition } = this;
     const data = getter(() => this.data);
@@ -87,6 +90,7 @@ export class Fields<D extends Data = Data, R extends Data = Data> {
     return record as InferFields<R>;
   });
 
+  /** The values to save: `all` of them, or those that are `dirty`, `undefined` if none is. */
   readonly serialized = new Serialized<R>(this);
 
   /** The `record`'s fields, without what isn't one, such as a field left out as `undefined`. */
@@ -107,19 +111,25 @@ export class Fields<D extends Data = Data, R extends Data = Data> {
   /** What a save can be rejected for: its fields, and its arrays' items. */
   readonly rejectables = $derived(rejectablesIn(Object.values(this.fieldsRecord)));
 
+  /** Whether any of them was changed. */
   readonly isDirty = $derived(!!this.all.find((field) => field.isDirty));
+  /** Whether all of them are valid. */
   readonly isValid = $derived(!this.all.find((field) => !field.isValid));
+  /** Whether their errors are shown: once `touch` was called, as saving does. */
   readonly isTouched = $derived(this.context.isTouched);
 
+  /** Has the fields show their errors, and returns whether they're all valid. */
   readonly touch = () => {
     this.context.touch();
     return this.isValid;
   };
 
+  /** Has the fields hide their errors again. */
   readonly untouch = () => {
     this.context.untouch();
   };
 
+  /** Discards the edits. */
   readonly rollback = () => {
     this.all.forEach((field) => field.rollback());
     this.untouch();
@@ -233,6 +243,7 @@ export class Fields<D extends Data = Data, R extends Data = Data> {
     }
   }
 
+  /** Whether `field` is one of them, or in one of their arrays' items. */
   containsField(field: Field) {
     return this.all.includes(field);
   }

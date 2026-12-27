@@ -10,9 +10,13 @@
     isDisabled,
     onClick: _onClick,
   }: {
+    /** What it does, in its tooltip and for screen readers. */
     label: string;
+    /** Its icon, such as one of tiny's `icons`. */
     icon: Component;
+    /** Whether it can't be pressed. It can't be while the page is busy, either. @default false */
     isDisabled?: boolean;
+    /** Called when it's pressed, with its element, for what opens beside it, such as a confirmation. */
     onClick: (reference: HTMLElement) => void;
   } = $props();
 

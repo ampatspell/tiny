@@ -146,7 +146,11 @@ export const defineValidate = (cb: (builders: ValidateBuilders) => void): Valida
   };
 };
 
-/** Without the app's `src/tiny/validate.ts`: the backend's pages, under `/_admin`, are for admins; the app's for anyone. */
+/**
+ * Without the app's `src/tiny/validate.ts`: the backend's pages, under `/_admin`, are for admins; the app's for anyone.
+ *
+ * @internal
+ */
 export const defaultValidate: ValidateFunction = defineValidate(({ path }) => {
   path('/_admin', { roles: ['admin'] });
 });

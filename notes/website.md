@@ -18,15 +18,14 @@ It also came with changes to the packages, with changesets, none of it released:
 
 ## Next
 
-1. The user looks through `backend/scripts/public.ts` before a release: making more private after it breaks apps again.
-2. Release, when the user says to. See Releases in the root README.
-3. Deploy the website, which installs tiny from npm, so only after that release. Its Docker build hasn't been tried. Sign
+1. Release, when the user says to. See Releases in the root README.
+2. Deploy the website, which installs tiny from npm, so only after that release. Its Docker build hasn't been tried. Sign
    up at once: the first user becomes an admin. Its domain isn't decided.
-4. Guides for tasks: emails, resources and uploads. `backend/docs/guides/getting-started.md` is the one to go by: made
+3. Guides for tasks: emails, resources and uploads. `backend/docs/guides/getting-started.md` is the one to go by: made
    by building the app it describes, and its code run as written. What they'd teach is in `emails.md`, `resources.md`,
    `fields.md` and `files.md` as reference. A new guide is also listed in `website/src/lib/docs/docs.ts`.
-5. Search, over the docs and the API. Nothing about it is decided.
-6. Smaller: what's left under [API docs](#api-docs).
+4. Search, over the docs and the API. Nothing about it is decided.
+5. Smaller: what's left under [API docs](#api-docs).
 
 ## Checking a change
 

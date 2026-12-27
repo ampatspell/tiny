@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { useBusy } from '#lib/busy.svelte.js';
+  import { setBusy } from '#lib/busy.svelte.js';
   import Button from '#lib/button/button.svelte';
   import Icon from '#lib/button/icon.svelte';
   import { useFloaters } from '#lib/floating/floaters/model.svelte.js';
@@ -16,7 +16,7 @@
 
   let floaters = useFloaters();
   // Its own, so that the page's editor isn't busy while it adds
-  let busy = useBusy().nest();
+  let busy = setBusy();
   let add = $derived(list.add);
   let button = $state<Button>();
 

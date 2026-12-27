@@ -12,6 +12,9 @@ import { asMutable, type Any } from '#lib/utils/utils.js';
 import { routeFor } from './routes';
 import { notifyDidSave } from '#lib/events/events.svelte.js';
 
+export type { ArrayField, ArrayFieldItem } from '#lib/fields/fields/array.svelte.js';
+export type { Fields };
+
 /** The props of a resource's edit component. */
 export type ResourceEditorProps<E> = {
   /** The editor that is being rendered. */
@@ -108,8 +111,8 @@ export abstract class ResourceEditor<
   abstract readonly component: Component<ResourceEditorProps<this>, {}, ''>;
 
   /**
-   * More buttons for its screen's header, in order before Save, each given the editor as `component` is. Left out, it
-   * has only the resource's own:
+   * More buttons for its screen's header, in order before Save, each given the editor as `component` is, and made with
+   * `header/button.svelte`. Left out, it has only the resource's own:
    *
    *   readonly accessories = [Preview, SendTest];
    */

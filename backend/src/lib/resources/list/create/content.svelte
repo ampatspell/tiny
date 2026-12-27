@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { useBusy } from '#lib/busy.svelte.js';
+  import { setBusy } from '#lib/busy.svelte.js';
   import Button from '#lib/button/button.svelte';
   import Card from '#lib/card.svelte';
   import Actions from '#lib/form/actions.svelte';
@@ -22,7 +22,7 @@
   } = $props();
 
   // Its own, so that the page's editor isn't busy while it creates
-  let busy = useBusy().nest();
+  let busy = setBusy();
 
   // A new one only for another list, as in `editor/page.svelte`
   let editor = $derived.by(() => {

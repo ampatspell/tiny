@@ -3,6 +3,8 @@ import type { DefaultRole } from '@ampatspell/tiny-server';
 /**
  * The roles every app has: `visitor`, a new user's, and `admin`. As `@ampatspell/tiny-server`'s `defaultRoles`, which isn't
  * imported: this is for the client too.
+ *
+ * @internal
  */
 export const defaultRoles: readonly DefaultRole[] = ['visitor', 'admin'];
 

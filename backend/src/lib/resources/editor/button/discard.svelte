@@ -1,16 +1,14 @@
 <script lang="ts">
   import type { ResourceEditor } from '#lib/resources/editor.svelte.js';
-  import { useFloaters } from '#lib/floating/floaters/model.svelte.js';
-  import { confirm } from '#lib/floating/layout/confirmation.svelte';
+  import { useConfirm } from '#lib/confirm.js';
+  import Button from '#lib/header/button.svelte';
   import TablerCircleX from '#lib/icons/tabler--circle-x.svelte';
-  import Light from './light.svelte';
 
   let { editor }: { editor: ResourceEditor } = $props();
 
-  let floaters = useFloaters();
+  let confirm = useConfirm();
   let onClick = async (reference: HTMLElement) => {
     let ok = await confirm({
-      floaters,
       reference,
       title: 'Discard?',
       description: 'Sure you want to discard all your changes?',
@@ -23,5 +21,5 @@
 </script>
 
 {#if editor.isDirty}
-  <Light label="Discard all changes" icon={TablerCircleX} {onClick} />
+  <Button label="Discard all changes" icon={TablerCircleX} {onClick} />
 {/if}
