@@ -192,10 +192,6 @@
       "types": "./dist/icons/tabler--code.svelte.d.ts",
       "svelte": "./dist/icons/tabler--code.svelte"
     },
-    "./icons/tabler--dots-vertical.svelte": {
-      "types": "./dist/icons/tabler--dots-vertical.svelte.d.ts",
-      "svelte": "./dist/icons/tabler--dots-vertical.svelte"
-    },
     "./icons/tabler--eye.svelte": {
       "types": "./dist/icons/tabler--eye.svelte.d.ts",
       "svelte": "./dist/icons/tabler--eye.svelte"
@@ -207,10 +203,6 @@
     "./icons/tabler--layout-dashboard.svelte": {
       "types": "./dist/icons/tabler--layout-dashboard.svelte.d.ts",
       "svelte": "./dist/icons/tabler--layout-dashboard.svelte"
-    },
-    "./icons/tabler--layout-sidebar-right-collapse.svelte": {
-      "types": "./dist/icons/tabler--layout-sidebar-right-collapse.svelte.d.ts",
-      "svelte": "./dist/icons/tabler--layout-sidebar-right-collapse.svelte"
     },
     "./icons/tabler--layout-sidebar-right-filled.svelte": {
       "types": "./dist/icons/tabler--layout-sidebar-right-filled.svelte.d.ts",
@@ -244,10 +236,6 @@
       "types": "./dist/icons/tabler--photo.svelte.d.ts",
       "svelte": "./dist/icons/tabler--photo.svelte"
     },
-    "./icons/tabler--plus-filled.svelte": {
-      "types": "./dist/icons/tabler--plus-filled.svelte.d.ts",
-      "svelte": "./dist/icons/tabler--plus-filled.svelte"
-    },
     "./icons/tabler--power.svelte": {
       "types": "./dist/icons/tabler--power.svelte.d.ts",
       "svelte": "./dist/icons/tabler--power.svelte"
@@ -263,10 +251,6 @@
     "./icons/tabler--square-rounded-minus.svelte": {
       "types": "./dist/icons/tabler--square-rounded-minus.svelte.d.ts",
       "svelte": "./dist/icons/tabler--square-rounded-minus.svelte"
-    },
-    "./icons/tabler--square-rounded-plus-filled.svelte": {
-      "types": "./dist/icons/tabler--square-rounded-plus-filled.svelte.d.ts",
-      "svelte": "./dist/icons/tabler--square-rounded-plus-filled.svelte"
     },
     "./icons/tabler--square-rounded-plus.svelte": {
       "types": "./dist/icons/tabler--square-rounded-plus.svelte.d.ts",
