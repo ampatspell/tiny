@@ -6,33 +6,40 @@
   --tiny-font-size-medium: 14px;
   --tiny-font-size-small: 13px;
   --tiny-font-weight: 400;
-  // The page's, a card's and an input's, and the text's on what's filled with `--tiny-color`, such as a button
-  --tiny-background-color: #fff;
-  --tiny-color: rgb(0 0 0 / 0.8);
-  --tiny-faded-color: rgb(0 0 0 / 0.5);
-  --tiny-border-color: rgb(0 0 0 / 0.1);
-  --tiny-faded-border-color: rgb(0 0 0 / 0.06);
-  --tiny-focus-border-color: rgb(0 0 0 / 0.5);
-  --tiny-selected-background-color: rgb(0 0 0 / 0.04);
-  // A calendar's today
-  --tiny-today-background-color: rgb(0 0 0 / 0.08);
-  --tiny-faded-accent-color: #ffd2d0;
+
+  // The colors, each for light and dark, whichever the element's `color-scheme` says. These are given, and the rest
+  // derived from them, so that changing these changes them all
+  --tiny-background-color: light-dark(#fff, #1f1f1f);
+  --tiny-color: light-dark(#333, #ddd);
   --tiny-accent-color: #ff6660;
   // The text's on what's filled with `--tiny-accent-color`
   --tiny-on-accent-color: #fff;
-  --tiny-critical-color: #d92d20;
-  --tiny-navigation-background-color: #333;
+  --tiny-critical-color: light-dark(#d92d20, #ff7a70);
+  --tiny-navigation-background-color: light-dark(#333, #141414);
   --tiny-navigation-color: #fff;
   --tiny-navigation-hover-background-color: #222;
-  --tiny-navigation-active-background-color: #111;
-  --tiny-navigation-focus-border-color: rgb(255 255 255 / 0.5);
-  --tiny-tooltip-background-color: #333;
-  --tiny-tooltip-color: #fff;
+  --tiny-navigation-active-background-color: light-dark(#111, #303030);
+
+  // The text's on what's filled with `--tiny-color`, such as a button, is `--tiny-background-color`
+  --tiny-faded-color: color-mix(in srgb, var(--tiny-color) 62%, transparent);
+  --tiny-focus-border-color: color-mix(in srgb, var(--tiny-color) 62%, transparent);
+  --tiny-border-color: color-mix(in srgb, var(--tiny-color) 12.5%, transparent);
+  --tiny-faded-border-color: color-mix(in srgb, var(--tiny-color) 7.5%, transparent);
+  --tiny-selected-background-color: color-mix(in srgb, var(--tiny-color) 5%, transparent);
+  // A calendar's today
+  --tiny-today-background-color: color-mix(in srgb, var(--tiny-color) 10%, transparent);
+  --tiny-faded-accent-color: color-mix(in srgb, var(--tiny-accent-color) 30%, var(--tiny-background-color));
+  --tiny-navigation-focus-border-color: color-mix(in srgb, var(--tiny-navigation-color) 50%, transparent);
+  --tiny-tooltip-background-color: var(--tiny-color);
+  --tiny-tooltip-color: var(--tiny-background-color);
   // Over a file, behind what shows on hover
-  --tiny-overlay-color: rgb(255 255 255 / 0.7);
+  --tiny-overlay-color: color-mix(in srgb, var(--tiny-background-color) 70%, transparent);
   // Over the page, behind the navigation's menu
-  --tiny-backdrop-color: rgb(0 0 0 / 0.4);
-  // A card's, a tooltip's and a screen's
+  --tiny-backdrop-color: light-dark(rgb(0 0 0 / 0.4), rgb(0 0 0 / 0.6));
+  // A card's, a tooltip's and a screen's. In the dark, where a shadow hardly shows, with a line around it
   --tiny-shadow:
-    0px 4px 6px -2px rgb(16 24 40 / 0.06), 0px 12px 32px -4px rgb(16 24 40 / 0.14), 0px 2px 8px 0px rgb(0 0 0 / 0.12);
+    0px 0px 0px 1px light-dark(transparent, var(--tiny-border-color)),
+    0px 4px 6px -2px light-dark(rgb(16 24 40 / 0.06), rgb(0 0 0 / 0.24)),
+    0px 12px 32px -4px light-dark(rgb(16 24 40 / 0.14), rgb(0 0 0 / 0.56)),
+    0px 2px 8px 0px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.48));
 }

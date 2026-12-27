@@ -192,6 +192,10 @@
       "types": "./dist/icons/tabler--code.svelte.d.ts",
       "svelte": "./dist/icons/tabler--code.svelte"
     },
+    "./icons/tabler--device-desktop.svelte": {
+      "types": "./dist/icons/tabler--device-desktop.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--device-desktop.svelte"
+    },
     "./icons/tabler--eye.svelte": {
       "types": "./dist/icons/tabler--eye.svelte.d.ts",
       "svelte": "./dist/icons/tabler--eye.svelte"
@@ -231,6 +235,10 @@
     "./icons/tabler--minus.svelte": {
       "types": "./dist/icons/tabler--minus.svelte.d.ts",
       "svelte": "./dist/icons/tabler--minus.svelte"
+    },
+    "./icons/tabler--moon.svelte": {
+      "types": "./dist/icons/tabler--moon.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--moon.svelte"
     },
     "./icons/tabler--pencil.svelte": {
       "types": "./dist/icons/tabler--pencil.svelte.d.ts",

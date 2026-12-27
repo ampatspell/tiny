@@ -93,6 +93,22 @@ import '#lib/markdown.scss';
 The admin looks the same with Tailwind in the app, as its own reset keeps it out. So Tailwind's classes don't work in the
 admin, an app's own components there included: style those with `<style>`.
 
+## Light and dark
+
+The admin is light or dark as the system is. The dashboard has a switch, in its header, for one or the other: it's kept
+in the browser, not with the user.
+
+An app's own components in the admin, such as its `dashboard.svelte`, follow it with tiny's design tokens
+(`var(--tiny-color)`, `var(--tiny-border-color)`, …), or with `light-dark()` for a color of their own:
+
+```css
+.note {
+  background: light-dark(#eef4ff, #1f2b3d);
+}
+```
+
+Highlighted code is in light colors in both, for now.
+
 ## Tiny's design on an app's pages
 
 An app's pages can look as the admin does, or use its components, such as `button/button.svelte`, which take their colors
@@ -110,7 +126,8 @@ body {
 }
 ```
 
-It sets them on `:root`, and nothing else. An app can change them after it, for its pages: the admin keeps its own. They
+It sets them on `:root`, and nothing else. An app's pages stay light, unless its styles set a `color-scheme`, such as
+`color-scheme: light dark` on `:root` for the system's: the tokens are then dark when it is. An app can change them after it, for its pages: the admin keeps its own. They
 are all in [\_tokens.scss](https://github.com/ampatspell/tiny/blob/main/backend/src/lib/_tokens.scss).
 
 ## Exports

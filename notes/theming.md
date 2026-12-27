@@ -4,12 +4,12 @@ A plan, as of 2026-12-27, for coloring the backend, the admin and its markdown: 
 switch between them, and VS Code themes, Shiki's bundled ones or an app's own, to take the colors from. Only colors, not
 the font or sizes. Once it's built, delete this file: what was decided goes in `decisions.md`, what's left in `open.md`.
 
-| Step                                               | State          |
-| -------------------------------------------------- | -------------- |
-| 1. Every color is a token                          | Built          |
-| 2. tiny's own dark colors, and the switch          | Next           |
-| 3. The Vite plugin's `theme`                       | After step two |
-| 4. Highlighted code in the admin follows the theme | After three    |
+| Step                                               | State       |
+| -------------------------------------------------- | ----------- |
+| 1. Every color is a token                          | Built       |
+| 2. tiny's own dark colors, and the switch          | Built       |
+| 3. The Vite plugin's `theme`                       | Next        |
+| 4. Highlighted code in the admin follows the theme | After three |
 
 ## Decided
 
@@ -51,49 +51,21 @@ Built. The tokens are in `backend/src/lib/_tokens.scss`, which `tiny.scss` sets 
 
 ## Step two: tiny's dark colors, and the switch
 
-### The tokens
+Built. `backend/src/lib/_tokens.scss` has the colors that are given, as `light-dark(…)` pairs, and the rest derived from
+them, so a theme sets only the given ones: `--tiny-background-color`, `--tiny-color`, `--tiny-accent-color`,
+`--tiny-on-accent-color`, `--tiny-critical-color`, and the navigation's background, text, hover and active.
 
-Seven are given, each a `light-dark(…)` pair: `--tiny-background-color`, `--tiny-color`, `--tiny-accent-color`,
-`--tiny-on-accent-color`, `--tiny-critical-color`, `--tiny-navigation-background-color` and `--tiny-navigation-color`.
-The rest derive from them in `_tokens.scss`, so a theme sets only those seven:
-
-| Token                              | Derived                                                    |
-| ---------------------------------- | ---------------------------------------------------------- |
-| `--tiny-faded-color`               | 60% of `--tiny-color`, over nothing                        |
-| `--tiny-focus-border-color`        | 60%                                                        |
-| `--tiny-border-color`              | 12%                                                        |
-| `--tiny-faded-border-color`        | 7%                                                         |
-| `--tiny-selected-background-color` | 5%                                                         |
-| `--tiny-today-background-color`    | 10%                                                        |
-| `--tiny-faded-accent-color`        | 30% of `--tiny-accent-color`, over the background          |
-| `--tiny-navigation-…`              | the hover's, active and focus, from the navigation's two   |
-| `--tiny-tooltip-background-color`  | `--tiny-color`                                             |
-| `--tiny-tooltip-color`             | `--tiny-background-color`                                  |
-| `--tiny-overlay-color`             | 70% of `--tiny-background-color`                           |
-| `--tiny-backdrop-color`            | black in both                                              |
-| `--tiny-shadow`                    | black in both, stronger in the dark                        |
-| `--markdown-…`, in the admin only  | from `--tiny-color`, in `tiny.scss`, not in `_styles.scss` |
-
-- "Over nothing" is `color-mix(in srgb, var(--tiny-color) 60%, transparent)`.
-- The percentages are of `--tiny-color` as `#333`, which is what `rgb(0 0 0 / 0.8)` looks like on white. With them tiny's
-  light colors stay within a shade of what they are.
-- `light-dark()` follows `color-scheme`, so there's no `@media`, and native controls and scrollbars follow it too.
-- `light-dark()` takes only colors: `--tiny-shadow`'s are each a pair, not the shadow.
-- `tokens.scss` sets the same on an app's pages. They stay light unless the app sets a `color-scheme` that isn't.
-- `.tiny-backend` has no `color`: after `all: initial` text is the browser's black, and only what sets `--tiny-color` has
-  it. It has to be set there, or text wouldn't be the theme's. In light, black text becomes `#333`: look at it, and make
-  `--tiny-color` darker if it's too light.
-
-### The switch
-
-- In the dashboard's header, `dashboard/dashboard.svelte`, beside Sign out: the system's, light or dark.
-- Kept in `localStorage` with `createLocalStorage`, as the preview's state is, so it's the browser's, not the user's, and
-  other tabs follow it. The system's until it's changed.
-- `tiny.svelte` sets it as `color-scheme` on `.tiny-backend`: `light dark`, `light` or `dark`. It goes after
-  `all: initial`, which resets it.
-- `/_admin` renders only in the browser (`ssr = false`), so the first render already has it. The sign-in page an app's
-  own page shows renders on the server, which doesn't know it: check that one for a flash.
-- Its label and state have to reach screen readers, as the other header buttons' do.
+- `light-dark()` follows `color-scheme`, so there's no `@media`, and scrollbars and native controls follow it too. It
+  takes only colors: `--tiny-shadow`'s are each a pair, not the shadow.
+- The percentages are of `--tiny-color` as `#333`, which is what `rgb(0 0 0 / 0.8)` looked like on white, so tiny's light
+  colors are what they were, within a shade. Except the text: `.tiny-backend` had no `color`, so most of it was black.
+- In the dark a shadow hardly shows, so `--tiny-shadow` has a line around it there, of `--tiny-border-color`.
+- The navigation's hover and active are given, not derived: tiny's get darker in light and lighter in dark.
+- The switch is `dashboard/color-scheme.svelte`: System, Light or Dark, in `localStorage`, so it's the browser's and not
+  the user's. `color-scheme.svelte.ts` keeps it, and `tiny.svelte` sets it on `.tiny-backend`.
+- `/_admin` renders only in the browser (`ssr = false`), so its first render already has it. The sign-in page that one of
+  an app's own pages shows renders on the server, which doesn't know it, and may flash if it isn't the system's.
+- Checked in Chrome only. Not seen: the calendar's big month grid, which the playground has nowhere.
 
 ## Step three: themes give the colors
 
@@ -111,7 +83,7 @@ tiny({ theme: { light: 'github-light', dark: 'github-dark' } });
 - In the options, not in `src/tiny`: the plugin reads the themes when it builds, and it doesn't run the app's
   `src/tiny` files, which are imported with `import.meta.glob` where they're used.
 
-The plugin reads each theme, takes the seven colors, and makes `virtual:tiny/theme.css`, imported by `tiny.svelte` after
+The plugin reads each theme, takes the given colors, and makes `virtual:tiny/theme.css`, imported by `tiny.svelte` after
 `tiny.scss`:
 
 ```css
@@ -140,6 +112,8 @@ The plugin reads each theme, takes the seven colors, and makes `virtual:tiny/the
 
 - For the accent and the critical color, it's the first with a contrast of at least 3 with the background, worked out as
   the plugin builds. With none, it's tiny's own. A color with alpha is first put over the background.
+- The navigation's hover and active are mixed from its two, such as 8% and 16% of the text over the background, for a
+  light one to work too: tiny's own, from step two, are for a dark one.
 - A theme without the navigation's keys has the page's background and text there.
 
 ### Why the tokens are derived
@@ -165,7 +139,7 @@ Derived, borders and hovers show in all of them. What's left is the themes' own:
 ## Step four: highlighted code
 
 Code in the admin is always in tiny's own theme, a light one, whatever `highlight` an app sets in `defineMarkdown()`,
-which is for its pages (decided 2026-12-26). From step two on it doesn't match a dark admin:
+which is for its pages (decided 2026-12-26). It doesn't match a dark admin:
 
 - The highlighter takes one theme for now. It first has to take a pair (`defaultColor: 'light-dark()'`), for code to
   follow `color-scheme` as the rest does.
@@ -176,14 +150,6 @@ which is for its pages (decided 2026-12-26). From step two on it doesn't match a
   plain with `false`.
 
 ## Changes, by file
-
-Step two:
-
-- `backend/src/lib/_tokens.scss`: the seven pairs, and what's derived.
-- `backend/src/lib/tiny.scss`: `color-scheme`, `color`, and markdown's variables for the admin.
-- `backend/src/lib/tiny.svelte`: the setting, as `color-scheme`. `dashboard/dashboard.svelte`: the switch.
-- `backend/README.md`: dark colors, the switch, and the tokens on an app's pages.
-- A changeset, `minor`.
 
 Step three:
 
@@ -205,13 +171,11 @@ Step four: `backend/src/lib/markdown/_highlight.ts` and `parse.ts`, a dark theme
 
 - **The accent.** tiny's is red-pink, for a grid's selection and, lighter, the calendar's pills. See in the playground
   whether a theme's link color reads as a selection.
-- **The navigation's hover and active.** tiny's get darker, `#222` and `#111` on `#333`. Mixed from the navigation's own
-  text they'd get lighter in a dark one. Either mix in black instead, or let tiny's change.
 - **The navigation's text.** 6 themes have `activityBar.foreground` below a contrast of 3, `ayu-light` and `min-light`
   among them. Taking the theme's text there isn't checked yet.
 - **Relative colors.** `calendar/month/grid/content.svelte` uses
-  `rgb(from var(--tiny-selected-background-color) r g b / 1.5%)`, and its pills `hwb(from …)`. Check them in Safari,
-  Chrome and Firefox once the variables are a `color-mix()` of a `light-dark()`.
+  `rgb(from var(--tiny-selected-background-color) r g b / 1.5%)`, and its pills `hwb(from …)`, now of a `color-mix()` of a
+  `light-dark()`. Check them in Safari, Chrome and Firefox.
 - **The app's own pages.** They aren't in `.tiny-backend`, so `theme` doesn't reach them. Maybe an app wants the same
   colors on them: export them for `:root` too, or leave it to the app.
 
@@ -219,10 +183,8 @@ Step four: `backend/src/lib/markdown/_highlight.ts` and `parse.ts`, a dark theme
 
 No tests: `npm run flc`, then in the playground:
 
-- Step two: tiny's light colors against how it looks now. Light, dark and the system's, each with the system light and
-  dark: text, borders, focus, the navigation and its menu on a narrow screen, dropdowns, tooltips, confirmations, grids,
-  the calendar, forms and a markdown field's Preview. Another tab follows the switch, and a reload keeps it.
-- Step three: the same with `github-*`, `vitesse-*`, `catppuccin-latte` and `-mocha`, `one-light` with `one-dark-pro`, and
+- Step three: light, dark and the system's, on text, borders, focus, the navigation and its menu on a narrow screen,
+  dropdowns, tooltips, confirmations, grids, the calendar, forms and `/_admin/markdown`, with `github-*`, `vitesse-*`, `catppuccin-latte` and `-mocha`, `one-light` with `one-dark-pro`, and
   the difficult ones: `light-plus` with `dark-plus`, and `min-light`. Only `light`, and only `dark`: no switch.
 - A theme of the playground's own, as JSON with comments: it loads, and a change to it shows without a restart.
 - Without `theme`: tiny's own colors, and `virtual:tiny/theme.css` empty.

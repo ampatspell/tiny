@@ -14,10 +14,10 @@
     margin: 10px 0;
     padding: 1px 15px;
     border-left: 4px solid #8ab4f8;
-    background: #eef4ff;
+    background: light-dark(#eef4ff, #1f2b3d);
     &.warning {
       border-color: #f5a623;
-      background: #fff6e5;
+      background: light-dark(#fff6e5, #3a2d14);
     }
   }
 </style>

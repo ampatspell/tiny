@@ -20,6 +20,9 @@
   display: flex;
   flex-direction: column;
   background: var(--tiny-background-color);
+  color: var(--tiny-color);
+  // The system's, until `tiny.svelte` sets the one picked in the dashboard
+  color-scheme: light dark;
   font-family: var(--tiny-font-family);
   font-size: var(--tiny-font-size);
   font-weight: var(--tiny-font-weight);
@@ -79,6 +82,12 @@
   font: inherit;
 }
 
+// Not the browser's own colors, which in the dark aren't the page's
+.tiny-backend :where(input, textarea, select) {
+  background: var(--tiny-background-color);
+  color: inherit;
+}
+
 // A button has no look of its own, only what its component's styles give it
 .tiny-backend :where(button) {
   appearance: none;
@@ -118,6 +127,9 @@
 // pages, and none of the app's `.markdown` rules reach the admin
 .tiny-backend .tiny-markdown {
   @include markdown.styles;
+  --markdown-faded-color: color-mix(in srgb, var(--tiny-color) 75%, transparent);
+  --markdown-border-color: var(--tiny-border-color);
+  --markdown-code-background: color-mix(in srgb, var(--tiny-color) 2.5%, transparent);
 }
 
 #svelte-inspector-host {

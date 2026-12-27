@@ -1,6 +1,7 @@
 <script lang="ts">
   import SignOut from '#lib/auth/button/sign-out.svelte';
   import { useCurrentUser } from '#lib/auth/utils.svelte.js';
+  import ColorScheme from './color-scheme.svelte';
   import Page from '#lib/page/page.svelte';
   import type { Snippet } from 'svelte';
 
@@ -29,6 +30,7 @@
         <div class="faded">{label.role}</div>
       </div>
     {/if}
+    <ColorScheme />
     <SignOut />
   {/snippet}
   {@render children()}
