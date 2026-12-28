@@ -20,6 +20,7 @@
     "healthcheck",
     "litecli",
     "nocase",
+    "nord",
     "onkeydowncapture",
     "onpointerdowncapture",
     "postbuild",
