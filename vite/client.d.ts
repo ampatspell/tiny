@@ -116,3 +116,9 @@ declare module 'virtual:tiny/logging' {
 declare module 'virtual:tiny/theme.css' {
   // The admin's colors that `tiny({ theme })` sets
 }
+
+declare module 'virtual:tiny/theme' {
+  type Theme = import('shiki/themes').BundledTheme;
+  /** The themes of the admin's highlighted code: those that `tiny({ theme })` sets. */
+  export const highlight: { light?: Theme; dark?: Theme };
+}

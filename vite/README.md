@@ -36,32 +36,44 @@ For the virtual modules' types, add to `src/app.d.ts`:
 | `backend`  | `true`         | Embed the backend. `false` for the virtual modules only (the standalone backend)          |
 | `routes`   | `'src/routes'` | The app's routes directory, if it isn't the default                                       |
 | `logging`  | `false`        | Log each database query, file operation, event sent and request (see [Logging](#logging)) |
-| `theme`    | tiny's colors  | The admin's colors, for light and for dark (see [Theme](#theme))                          |
+| `theme`    | tiny's colors  | The admin's colors, and its code's, for light and for dark (see [Theme](#theme))          |
 | `devtools` | `true`         | Svelte DevTools in the Vite DevTools dock, in `vite dev` only                             |
 
 ### Theme
 
-`tiny({ theme })` sets the admin's colors, for light and for dark. Those left out are tiny's own:
+`tiny({ theme })` sets how the admin looks, for light and for dark, each with its `colors` and the theme of its
+highlighted code, `highlight`. What's left out is tiny's own:
 
 ```ts
 tiny({
   theme: {
     light: {
-      'accent-color': '#f29718',
+      highlight: 'github-light',
+      colors: {
+        'accent-color': '#f29718',
+      },
     },
     dark: {
-      'background-color': '#242936',
-      color: '#cccac2',
-      'accent-color': '#ffcc66',
-      'checked-background-color': 'var(--tiny-accent-color)',
-      'checked-color': '#000',
+      highlight: 'ayu-mirage',
+      colors: {
+        'background-color': '#242936',
+        color: '#cccac2',
+        'accent-color': '#ffcc66',
+        'checked-background-color': 'var(--tiny-accent-color)',
+        'checked-color': '#000',
+      },
     },
   },
 });
 ```
 
-A name is that of the admin's token, `--tiny-background-color`, without the `--tiny-`, and an editor suggests them. A
-value is any CSS color, `var()` of another token included. Many follow from others, so a few go a long way:
+`highlight` is one of [Shiki's themes](https://shiki.style/themes). Without it, that's `light-plus` or `dark-plus`, VS
+Code's own. A block of code has its theme's background, so one that's close to the admin's `background-color` looks best.
+An app's own pages have the themes of
+[markdown's variants](https://github.com/ampatspell/tiny/blob/main/backend/docs/markdown.md#highlighted-code).
+
+A color's name is that of the admin's token, `--tiny-background-color`, without the `--tiny-`, and an editor suggests
+them. Its value is any CSS color, `var()` of another token included. Many follow from others, so a few go a long way:
 
 | Color                                                                                                                                | Unless it's set                                                                       |
 | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
@@ -161,6 +173,7 @@ The backend imports these. Most are generated from the app's `src/tiny/` directo
 | `virtual:tiny/errors`     | `src/tiny/errors.ts`        | What caught errors are reported with           |
 | `virtual:tiny/logging`    | `tiny({ logging })`         | What the server logs                           |
 | `virtual:tiny/theme.css`  | `tiny({ theme })`           | The admin's colors that the app sets           |
+| `virtual:tiny/theme`      | `tiny({ theme })`           | The themes of the admin's highlighted code     |
 
 Each is a module of its own: the app's resources and `validate.ts` import the backend's modules, so a module those
 import can't also import them without a cycle. They are compiled in the app's build, so they can import the app's

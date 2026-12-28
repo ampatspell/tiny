@@ -163,7 +163,8 @@ each ([vite/README.md](../vite/README.md#theme)). Only colors: not the font, nor
 - Code is highlighted with both themes at once, each token's color a `light-dark()`, so that the switch needs no new
   parse. A tree of a pair is about an eighth larger. The spans are tiny's, made of Shiki's tokens: its `codeToHast` leaves
   out bold and italic for a pair, or adds two variables to each token.
-- Code in the admin is in `light-plus` and `dark-plus`, VS Code's own pair, whose backgrounds tiny's colors have:
+- Code in the admin has themes of its own, Shiki's, the `highlight` in `tiny({ theme })`: an app that sets the admin's background needs
+  ones that go with it. Without it, they are `light-plus` and `dark-plus`, whose backgrounds tiny's colors have:
   `github-dark`'s, for one, is another, so its blocks would be boxes in a dark admin.
 - An email's preview stays white, as emails are made for it.
 

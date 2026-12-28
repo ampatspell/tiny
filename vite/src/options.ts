@@ -1,4 +1,5 @@
 import path from 'node:path';
+import type { BundledTheme } from 'shiki/themes';
 
 /** A color of the admin's: the name of its token, `--tiny-…`, without the `--tiny-`. */
 export type TinyThemeColor =
@@ -33,6 +34,17 @@ export type TinyThemeColor =
 
 /** Some of the admin's colors, each any CSS color, such as `#ffcc66` or `var(--tiny-accent-color)`. */
 export type TinyThemeColors = Partial<Record<TinyThemeColor, string>>;
+
+/** How the admin looks when it's light, or dark. */
+export type TinyTheme = {
+  /** Some of its colors. Those left out are tiny's own. */
+  colors?: TinyThemeColors;
+  /**
+   * The theme of its highlighted code, one of [Shiki's](https://shiki.style/themes): `light-plus`, or `dark-plus`, if
+   * it's left out.
+   */
+  highlight?: BundledTheme;
+};
 
 /** What the Vite plugin takes. */
 export type TinyOptions = {
@@ -69,8 +81,8 @@ export type TinyOptions = {
    * @default true
    */
   devtools?: boolean;
-  /** The admin's colors, for light and for dark. Those left out are tiny's own. */
-  theme?: { light?: TinyThemeColors; dark?: TinyThemeColors };
+  /** The admin's colors, and the themes of its highlighted code, for light and for dark. */
+  theme?: { light?: TinyTheme; dark?: TinyTheme };
 };
 
 export const resolveOptions = (options: TinyOptions) => {
