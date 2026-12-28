@@ -85,7 +85,7 @@ them. Its value is any CSS color, `var()` of another token included. Many follow
 | `input-background-color`                                                                                                             | The page's, in the dark a little lighter                                              |
 | `button-background-color`, `button-color`                                                                                            | The text's and the page's, in the dark a little lighter than the page, and the text's |
 | `checked-background-color`, `checked-color`, a checkbox's and a calendar's selected day's                                            | As a button's, in the dark lighter                                                    |
-| `tooltip-background-color`, `tooltip-color`                                                                                          | A button's                                                                            |
+| `tooltip-background-color`, `tooltip-color`                                                                                          | The text's and the page's, in the dark a little lighter than the page, and the text's |
 | `overlay-color`, over a file, and `backdrop-color`, behind the navigation's menu                                                     | The page's, faded, and black, faded                                                   |
 | `navigation-focus-border-color`                                                                                                      | The navigation's text, faded                                                          |
 

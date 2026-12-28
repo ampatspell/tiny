@@ -40,8 +40,8 @@
     var(--tiny-background-color),
     color-mix(in srgb, var(--tiny-tint-color) 5%, var(--tiny-background-color))
   );
-  // A regular button's, and a tooltip's: filled with the text's color in light. In the dark that's a pale block, so there
-  // they are only a little lighter than the page
+  // A regular button's: filled with the text's color in light. In the dark that's a pale block, so there it's only a
+  // little lighter than the page
   --tiny-button-background-color: light-dark(
     var(--tiny-color),
     color-mix(in srgb, var(--tiny-tint-color) 16%, var(--tiny-background-color))
@@ -55,8 +55,12 @@
   --tiny-checked-color: var(--tiny-button-color);
   // A popup's, such as a dropdown's or a dialog's
   --tiny-card-background-color: var(--tiny-background-color);
-  --tiny-tooltip-background-color: var(--tiny-button-background-color);
-  --tiny-tooltip-color: var(--tiny-button-color);
+  // A tooltip's: tiny's own are as a button's, but don't change with them
+  --tiny-tooltip-background-color: light-dark(
+    var(--tiny-color),
+    color-mix(in srgb, var(--tiny-tint-color) 16%, var(--tiny-background-color))
+  );
+  --tiny-tooltip-color: light-dark(var(--tiny-background-color), var(--tiny-color));
   // Over a file, behind what shows on hover
   --tiny-overlay-color: color-mix(in srgb, var(--tiny-background-color) 70%, transparent);
   // Over the page, behind the navigation's menu
