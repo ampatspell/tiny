@@ -1,15 +1,13 @@
 <script lang="ts">
   import SignOut from '#lib/auth/button/sign-out.svelte';
   import { useCurrentUser } from '#lib/auth/utils.svelte.js';
-  import { getColorScheme } from '#lib/color-scheme.svelte.js';
-  import ColorScheme from './color-scheme.svelte';
+  import Theme from './theme.svelte';
   import Page from '#lib/page/page.svelte';
   import type { Snippet } from 'svelte';
 
   let { children }: { children: Snippet } = $props();
 
   let user = useCurrentUser();
-  let scheme = getColorScheme();
 
   let label = $derived.by(() => {
     let current = user.current;
@@ -32,9 +30,7 @@
         <div class="faded">{label.role}</div>
       </div>
     {/if}
-    {#if !scheme.isFixed}
-      <ColorScheme />
-    {/if}
+    <Theme />
     <SignOut />
   {/snippet}
   {@render children()}

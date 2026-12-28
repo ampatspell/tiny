@@ -29,16 +29,18 @@
   };
 </script>
 
-<!-- Whether the admin is light or dark, or as the system is -->
-<Clickable position={basic({ placement: 'bottom-end' })}>
-  {#snippet content({ close })}
-    <Content items={[...items]} {selected} onSelect={onSelect(close)} />
-  {/snippet}
-  {#snippet children({ isOpen, open })}
-    <Tooltip {label} placement="bottom-end" isDisabled={isOpen}>
-      <Button variant="light" {label} onClick={open} isExpanded={isOpen}>
-        <Icon icon={selected.icon} />
-      </Button>
-    </Tooltip>
-  {/snippet}
-</Clickable>
+<!-- Whether the admin is light or dark, or as the system is: nothing if the app's theme has only one -->
+{#if !scheme.isFixed}
+  <Clickable position={basic({ placement: 'bottom-end' })}>
+    {#snippet content({ close })}
+      <Content items={[...items]} {selected} onSelect={onSelect(close)} />
+    {/snippet}
+    {#snippet children({ isOpen, open })}
+      <Tooltip {label} placement="bottom-end" isDisabled={isOpen}>
+        <Button variant="light" {label} onClick={open} isExpanded={isOpen}>
+          <Icon icon={selected.icon} />
+        </Button>
+      </Tooltip>
+    {/snippet}
+  </Clickable>
+{/if}
