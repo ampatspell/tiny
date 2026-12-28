@@ -41,7 +41,7 @@ export type TinyTheme = {
   /** Some of its colors. Those left out are tiny's own. */
   colors?: TinyThemeColors;
   /**
-   * The theme of its highlighted code, one of [Shiki's](https://shiki.style/themes): `one-light`, or `ayu-mirage`, if
+   * The theme of its highlighted code, one of [Shiki's](https://shiki.style/themes): `one-light`, or `nord`, if
    * it's left out. The light one is also the default of markdown's on the app's own pages.
    */
   highlight?: BundledTheme;

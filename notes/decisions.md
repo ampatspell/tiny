@@ -169,8 +169,8 @@ each ([vite/README.md](../vite/README.md#theme)). Only colors: not the font, nor
   parse. A tree of a pair is about an eighth larger. The spans are tiny's, made of Shiki's tokens: its `codeToHast` leaves
   out bold and italic for a pair, or adds two variables to each token.
 - Code in the admin has themes of its own, Shiki's, the `highlight` in `tiny({ theme })`. Without it, they are
-  `one-light`, which colors code as Tomorrow does, a theme Shiki doesn't have, and `ayu-mirage`, for its colors.
-  `ayu-light`, which is paler, and `one-dark-pro`, the closest to One Monokai, were tried too.
+  `one-light`, which colors code as Tomorrow does, a theme Shiki doesn't have, and `nord`. `ayu-light`, which
+  is paler, `ayu-mirage`, and `one-dark-pro`, the closest to One Monokai, were tried too.
 - An email's preview stays white, as emails are made for it.
 
 ## What's public is a list

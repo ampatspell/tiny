@@ -67,7 +67,7 @@ tiny({
 });
 ```
 
-`highlight` is one of [Shiki's themes](https://shiki.style/themes). Without it, that's `one-light` or `ayu-mirage`. A
+`highlight` is one of [Shiki's themes](https://shiki.style/themes). Without it, that's `one-light` or `nord`. A
 block of code has its theme's background. The light one is also the default on an app's own pages, for
 [markdown](https://github.com/ampatspell/tiny/blob/main/backend/docs/markdown.md#highlighted-code).
 

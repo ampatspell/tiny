@@ -75,7 +75,7 @@ export const defaultLight = ({ highlight = 'one-light', colors }: TinyTheme = {}
 };
 
 /** Tiny's own theme when the admin is dark, with what `theme` changes in it. */
-export const defaultDark = ({ highlight = 'ayu-mirage', colors }: TinyTheme = {}): Required<TinyTheme> => {
+export const defaultDark = ({ highlight = 'nord', colors }: TinyTheme = {}): Required<TinyTheme> => {
   return { highlight, colors: { ...defaultDarkColors, ...colors } };
 };
 
