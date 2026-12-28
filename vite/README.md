@@ -90,15 +90,16 @@ them. Its value is any CSS color, `var()` of another token included. Many follow
 | `overlay-color`, over a file, and `backdrop-color`, behind the navigation's menu                                                     | The page's, faded, and black, faded                                                   |
 | `navigation-focus-border-color`                                                                                                      | The navigation's text, faded                                                          |
 
-`defaultLightColors` and `defaultDarkColors` are tiny's own colors, all of them, to use as they are or to change some:
+Without `light`, or `dark`, it's `defaultLight()`, or `defaultDark()`: tiny's own theme, with what it's given changed.
+Their colors are `defaultLightColors` and `defaultDarkColors`, all of them:
 
 ```ts
-import { defaultDarkColors, defaultLightColors, tiny } from '@ampatspell/tiny/vite';
+import { defaultDark, defaultLight, tiny } from '@ampatspell/tiny/vite';
 
 tiny({
   theme: {
-    light: { colors: defaultLightColors },
-    dark: { colors: { ...defaultDarkColors, 'accent-color': '#ffcc66' } },
+    light: defaultLight(),
+    dark: defaultDark({ colors: { 'accent-color': '#ffcc66' } }),
   },
 });
 ```

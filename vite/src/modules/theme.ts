@@ -8,14 +8,11 @@ import type { TinyThemeColors } from '../options.js';
 import { defineVirtualModule } from './define.js';
 
 /** The rules that set `colors` where the admin is `scheme`, picked in its dashboard or as the system is. */
-const toRules = (scheme: 'light' | 'dark', colors: TinyThemeColors = {}) => {
+const toRules = (scheme: 'light' | 'dark', colors: TinyThemeColors) => {
   const declarations = Object.entries(colors)
     .map(([name, color]) => `--tiny-${name}: ${color};`)
     .join(' ');
-  if (!declarations) {
-    return '';
-  }
-  // Two classes, to win over tiny's own, in `tiny.scss`, wherever the bundler puts the two
+  // Two classes, to win over the ones in `tiny.scss`, wherever the bundler puts the two
   return dedent`
     .tiny-backend.scheme-${scheme} { ${declarations} }
     @media (prefers-color-scheme: ${scheme}) { .tiny-backend.scheme-system { ${declarations} } }
@@ -23,13 +20,13 @@ const toRules = (scheme: 'light' | 'dark', colors: TinyThemeColors = {}) => {
 };
 
 export const themeCssModule = defineVirtualModule('virtual:tiny/theme.css', ({ theme }) => {
-  return [toRules('light', theme?.light?.colors), toRules('dark', theme?.dark?.colors)].join('\n');
+  return [toRules('light', theme.light.colors), toRules('dark', theme.dark.colors)].join('\n');
 });
 
 export const themeModule = defineVirtualModule('virtual:tiny/theme', ({ theme }) => {
-  const highlight = { light: theme?.light?.highlight, dark: theme?.dark?.highlight };
+  const highlight = { light: theme.light.highlight, dark: theme.dark.highlight };
   return dedent`
-    /** The themes of the admin's highlighted code, those that \`tiny({ theme })\` sets. */
+    /** The themes of the admin's highlighted code: \`tiny({ theme })\`. */
     export const highlight = ${JSON.stringify(highlight)};
   `;
 });

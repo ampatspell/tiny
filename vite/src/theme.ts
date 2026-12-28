@@ -1,4 +1,4 @@
-import type { TinyThemeColor } from './options.js';
+import type { TinyTheme, TinyThemeColor } from './options.js';
 
 // The colors in the backend's `_tokens.scss`, light and dark apart: a change to one is a change to both. Those that
 // follow from others do here too, so that changing one of these changes them as well
@@ -53,4 +53,14 @@ export const defaultDarkColors: Record<TinyThemeColor, string> = {
   'backdrop-color': 'rgb(0 0 0 / 0.6)',
   'navigation-background-color': '#141414',
   'navigation-active-background-color': '#303030',
+};
+
+/** Tiny's own theme when the admin is light, with what `theme` changes in it. What it is without `tiny({ theme })`. */
+export const defaultLight = ({ highlight = 'light-plus', colors }: TinyTheme = {}): Required<TinyTheme> => {
+  return { highlight, colors: { ...defaultLightColors, ...colors } };
+};
+
+/** Tiny's own theme when the admin is dark, with what `theme` changes in it. What it is without `tiny({ theme })`. */
+export const defaultDark = ({ highlight = 'dark-plus', colors }: TinyTheme = {}): Required<TinyTheme> => {
+  return { highlight, colors: { ...defaultDarkColors, ...colors } };
 };

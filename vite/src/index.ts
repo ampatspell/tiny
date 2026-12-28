@@ -14,7 +14,7 @@ import { isServerOnly, SERVER_ONLY_MESSAGE } from './server-only.js';
 import { keepPackageStacks } from './stacks.js';
 import { watchFiles } from './watch.js';
 
-export { defaultDarkColors, defaultLightColors } from './theme.js';
+export { defaultDark, defaultDarkColors, defaultLight, defaultLightColors } from './theme.js';
 export type { TinyOptions, TinyTheme, TinyThemeColor, TinyThemeColors } from './options.js';
 
 /** The Vite plugin that embeds the backend into an app, before `sveltekit()` in its `plugins`. */

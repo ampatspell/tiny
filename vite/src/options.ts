@@ -1,5 +1,6 @@
 import path from 'node:path';
 import type { BundledTheme } from 'shiki/themes';
+import { defaultDark, defaultLight } from './theme.js';
 
 /** A color of the admin's: the name of its token, `--tiny-…`, without the `--tiny-`. */
 export type TinyThemeColor =
@@ -81,12 +82,21 @@ export type TinyOptions = {
    * @default true
    */
   devtools?: boolean;
-  /** The admin's colors, and the themes of its highlighted code, for light and for dark. */
+  /**
+   * The admin's colors, and the themes of its highlighted code, for light and for dark.
+   * @default { light: defaultLight(), dark: defaultDark() }
+   */
   theme?: { light?: TinyTheme; dark?: TinyTheme };
 };
 
 export const resolveOptions = (options: TinyOptions) => {
-  return { ...options, backend: options.backend ?? true, devtools: options.devtools ?? true };
+  return {
+    ...options,
+    backend: options.backend ?? true,
+    devtools: options.devtools ?? true,
+    // Through the functions, one that's given has what it leaves out too
+    theme: { light: defaultLight(options.theme?.light), dark: defaultDark(options.theme?.dark) },
+  };
 };
 
 export type ResolvedOptions = ReturnType<typeof resolveOptions>;

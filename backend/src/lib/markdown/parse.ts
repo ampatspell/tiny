@@ -110,8 +110,8 @@ const languages = (node: Tree): string[] => {
 // A variant's theme without one of its own
 const defaultTheme: MarkdownTheme = 'light-plus';
 
-// The admin's, the light one first: those in `tiny({ theme })`, or VS Code's own, on the backgrounds `_tokens.scss` has
-const backendThemes: MarkdownTheme[] = [highlight.light ?? defaultTheme, highlight.dark ?? 'dark-plus'];
+// The admin's, the light one first: `tiny({ theme })`'s
+const backendThemes: MarkdownTheme[] = [highlight.light, highlight.dark];
 
 // What highlights the tree's fenced blocks with `themes`, loaded first: nothing of Shiki loads without a block in the
 // tree, or without `themes`. `undefined` if code is plain, as when highlighting fails to load: that never fails
