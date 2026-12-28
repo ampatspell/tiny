@@ -32,17 +32,6 @@ export default defineResources(() => ({
       model: GalleryEditor,
     },
   }),
-  users: list({
-    icon: TablerUser,
-    list: {
-      load: getUserList,
-      model: UsersList,
-    },
-    edit: {
-      load: getUser,
-      model: UserEditor,
-    },
-  }),
   daily: list({
     icon: TablerCalendar,
     list: {
@@ -54,5 +43,16 @@ export default defineResources(() => ({
       model: DailyItemEditor,
     },
   }),
-  emails: emails({ isHidden: true }),
+  emails: emails(),
+  users: list({
+    icon: TablerUser,
+    list: {
+      load: getUserList,
+      model: UsersList,
+    },
+    edit: {
+      load: getUser,
+      model: UserEditor,
+    },
+  }),
 }));
