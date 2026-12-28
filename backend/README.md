@@ -135,9 +135,10 @@ body {
 }
 ```
 
-It sets them on `:root`, and nothing else. An app's pages stay light, unless a stylesheet of its own, not a `style` attribute, sets a `color-scheme`, such as
-`color-scheme: light dark` on `:root` for the system's: the tokens are then dark when it is. An app can change them after it, for its pages: the admin keeps its own. They
-are all in [\_tokens.scss](https://github.com/ampatspell/tiny/blob/main/backend/src/lib/_tokens.scss).
+It sets them on `:root`, light. For dark ones too, set a `color-scheme` on `:root` in a stylesheet of the app's, not in
+a `style` attribute: with `color-scheme: light dark` the tokens are dark when the system is. An app can change them
+after it, for its pages: the admin keeps its own. They are all in
+[\_tokens.scss](https://github.com/ampatspell/tiny/blob/main/backend/src/lib/_tokens.scss).
 
 ## Exports
 
