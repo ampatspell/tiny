@@ -108,7 +108,7 @@ const languages = (node: Tree): string[] => {
 };
 
 // A variant's theme without one of its own
-const defaultTheme: MarkdownTheme = 'light-plus';
+const defaultTheme: MarkdownTheme = 'ayu-light';
 
 // The admin's, the light one first: `tiny({ theme })`'s
 const backendThemes: MarkdownTheme[] = [highlight.light, highlight.dark];

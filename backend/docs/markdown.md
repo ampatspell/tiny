@@ -77,7 +77,7 @@ export default defineMarkdown(() => ({
 ```
 
 - Without a `variant`, markdown renders in `default`. It can be left out: then it has no components, and code is in
-  `light-plus`.
+  `ayu-light`.
 - An option a variant doesn't have is `default`'s. One it has replaces `default`'s, whole: `comments` has no components,
   and `landing` only its own. To share some, spread them: `{ ...shared, Section: component({ … }) }`.
 - The variant is given where markdown is parsed: `<Markdown {source} variant="docs" />` or
@@ -91,7 +91,7 @@ export default defineMarkdown(() => ({
 
 ## Highlighted code
 
-Fenced code is highlighted, by default in `light-plus`, VS Code's own light theme. A [variant](#variants)'s
+Fenced code is highlighted, by default in Shiki's `ayu-light`. A [variant](#variants)'s
 `highlight: { theme: 'github-light' }` sets another, and `highlight: false` leaves its code plain; `default`'s is for every
 variant without one of its own. When it's plain, nothing of the
 highlighter loads; nor does it for markdown without a fenced block. A tree is highlighted as it's parsed, so
