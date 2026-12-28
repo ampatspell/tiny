@@ -43,3 +43,11 @@ export const sentrySourceMaps = ({
   }
   return sentryVitePlugin({ url, authToken, project, org, telemetry: false });
 };
+
+/**
+ * Vite's plugins that upload a production build's source maps, as `sentrySourceMaps()`, with `SENTRY_URL`,
+ * `SENTRY_AUTH_TOKEN` and `SENTRY_PROJECT` from the environment or `mode`'s `.env` files. Without all three, none.
+ */
+export const sentry = (mode: string): ReturnType<typeof sentryVitePlugin> => {
+  return sentrySourceMaps(loadSentryEnv(mode));
+};

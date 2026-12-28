@@ -10,7 +10,7 @@ RUN npm ci
 
 COPY . .
 
-# Where the build uploads its source maps, if its Vite config has `sentrySourceMaps()` and all three are set. The final
+# Where the build uploads its source maps, if its Vite config has `sentry()` and all three are set. The final
 # image doesn't have them
 ARG SENTRY_URL
 ARG SENTRY_PROJECT

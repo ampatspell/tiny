@@ -1,6 +1,6 @@
 // The app's `vite.config`: `tiny()` added to its plugins, the SvelteKit options the backend needs if not set,
 // `vitePreprocess()` if nothing preprocesses, and adapter-node if no adapter is (or adapter-auto, `sv create`'s); and,
-// for an app that reports its errors to Sentry, `sentrySourceMaps()`.
+// for an app that reports its errors to Sentry, `sentry()`.
 // Parsed with sv-utils to find where; edited as text at those places only, so the config keeps its formatting.
 import { log } from '@clack/prompts';
 import type { AstTypes } from '@sveltejs/sv-utils';
@@ -30,9 +30,9 @@ const PLUGIN = 'tiny';
 const SVELTEKIT = 'sveltekit';
 
 const SENTRY_PACKAGE = '@ampatspell/tiny-sentry/vite';
-const SENTRY = 'sentrySourceMaps';
-/** What reads `sentrySourceMaps()`' options from `.env` or the environment. */
-const SENTRY_ENV = 'loadSentryEnv';
+const SENTRY = 'sentry';
+/** What `sentry()` calls: an app may itself, such as with options that aren't in the environment. */
+const SENTRY_SOURCE_MAPS = 'sentrySourceMaps';
 
 /** The adapter tiny runs on: a Node server, as it keeps its database and files on disk. */
 const ADAPTER_PACKAGE = '@sveltejs/adapter-node';
@@ -116,15 +116,19 @@ type Plugin = {
   place: 'before-kit' | 'last';
   /** What it's called with, as written; nothing if left out. */
   options?: string;
-  /** What `options` uses of the same package, imported with it. */
-  helpers?: string[];
+  /** Another function of the same package that does what it does: it isn't added to a config that calls that. */
+  alternative?: string;
 };
 
-/** The plugin called in the plugins, on its own line if `sveltekit()` is, and imported, if it isn't called yet. */
-const addPlugin = ({ name: imported, from, place, options = '', helpers = [] }: Plugin): Edit => {
+/**
+ * The plugin called in the plugins, on its own line if `sveltekit()` is, and imported, if neither it nor its
+ * `alternative` is called yet.
+ */
+const addPlugin = ({ name: imported, from, place, options = '', alternative }: Plugin): Edit => {
   return (source, file) => {
     const name = importedAs(source, from, imported) ?? imported;
-    if (findCall(source.ast, name)) {
+    const other = alternative && importedAs(source, from, alternative);
+    if (findCall(source.ast, name) || (other && findCall(source.ast, other))) {
       return undefined;
     }
     const kit = findCall(source.ast, SVELTEKIT);
@@ -148,9 +152,8 @@ const addPlugin = ({ name: imported, from, place, options = '', helpers = [] }: 
       const { end } = span(source, plugins.elements.at(-1) ?? kit);
       return { start: end, end, text: `${separator}${call}` };
     });
-    const names = [imported, ...helpers].join(', ');
     return {
-      text: addImports(parseSource(applyEdits(source.text, [edit])), [`import { ${names} } from '${from}';`]),
+      text: addImports(parseSource(applyEdits(source.text, [edit])), [`import { ${imported} } from '${from}';`]),
       message: `Added \`${name}()\` from ${from} to ${file}`,
     };
   };
@@ -162,8 +165,8 @@ const addSentry = addPlugin({
   name: SENTRY,
   from: SENTRY_PACKAGE,
   place: 'last',
-  options: `${SENTRY_ENV}('production')`,
-  helpers: [SENTRY_ENV],
+  options: `'production'`,
+  alternative: SENTRY_SOURCE_MAPS,
 });
 
 /** `import adapter from '@sveltejs/adapter-auto'` made adapter-node's: `sv create`'s adapter is none in particular. */
@@ -294,7 +297,7 @@ export const configureVite = (workspace: Workspace) => {
   editConfig(workspace, TINY_EDITS, `\`${PLUGIN}()\` from ${PLUGIN_PACKAGE}`);
 };
 
-/** Adds `sentrySourceMaps()` to the app's Vite config, which uploads a production build's source maps. */
+/** Adds `sentry()` to the app's Vite config, which uploads a production build's source maps. */
 export const addSourceMaps = (workspace: Workspace) => {
   editConfig(workspace, [addSentry], `\`${SENTRY}()\` from ${SENTRY_PACKAGE}`);
 };

@@ -53,6 +53,29 @@ export const onError = reportToSentry({ dsn: SENTRY_DSN, environment: dev ? 'dev
 
 It doesn't import `@ampatspell/tiny`, so it can be called at `errors.ts`'s top level.
 
+## sentry()
+
+`sentry(mode)`, from `@ampatspell/tiny-sentry/vite`, uploads a production build's source maps, as
+[`sentrySourceMaps()`](#sentrysourcemaps) does, with `SENTRY_URL`, `SENTRY_AUTH_TOKEN` and `SENTRY_PROJECT`: from the
+environment, or the `.env` files Vite reads for `mode`. They are read as the app builds, so where it builds needs them,
+not where it runs. Without all three, nothing is uploaded.
+
+```ts
+// vite.config.ts
+import { sentry } from '@ampatspell/tiny-sentry/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig(({ mode }) => {
+  return {
+    plugins: [
+      tiny(),
+      sveltekit({ … }),
+      sentry(mode),
+    ],
+  };
+});
+```
+
 ## sentrySourceMaps()
 
 `sentrySourceMaps({ url, authToken, project, org })`, from `@ampatspell/tiny-sentry/vite`, are Vite's plugins that
@@ -69,22 +92,5 @@ The plugin injects a debug id into each of the build's files, which the SDK send
 the source map by. It turns hidden source maps on, uploads them, and removes them from the build: the server's, which
 SvelteKit turns on itself, stay. An upload that fails is logged, and the build goes on.
 
-`loadSentryEnv(mode)` gives it `url`, `authToken` and `project` from `SENTRY_URL`, `SENTRY_AUTH_TOKEN` and
-`SENTRY_PROJECT`: in the environment, or the `.env` files Vite reads for `mode`. They are read as the app builds, so
-where it builds needs them, not where it runs.
-
-```ts
-// vite.config.ts
-import { loadSentryEnv, sentrySourceMaps } from '@ampatspell/tiny-sentry/vite';
-import { defineConfig } from 'vite';
-
-export default defineConfig(({ mode }) => {
-  return {
-    plugins: [
-      tiny(),
-      sveltekit({ … }),
-      sentrySourceMaps(loadSentryEnv(mode)),
-    ],
-  };
-});
-```
+`loadSentryEnv(mode)` reads its `url`, `authToken` and `project` as `sentry()` does, such as to give it an `org` too:
+`sentrySourceMaps({ ...loadSentryEnv(mode), org: 'acme' })`.

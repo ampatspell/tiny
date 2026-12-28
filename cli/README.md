@@ -144,7 +144,7 @@ use the volume at a time, deploys included, which is how Compose does it.
 It needs Docker Engine 25 and Docker Compose 2.24, or later.
 
 From the shell or the `.env`, the build gets `SENTRY_URL`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` as build args: what the
-`sentrySourceMaps()` that `generate sentry` adds to the Vite config uploads source maps with. Without all three, it
+`sentry()` that `generate sentry` adds to the Vite config uploads source maps with. Without all three, it
 uploads none. The final image doesn't have them, but the token may stay in the build cache of where it's built.
 
 #### generate resend
@@ -166,7 +166,7 @@ Reports the app's errors to [Sentry](https://sentry.io), or a server that takes 
 have yet, so it's safe to rerun:
 
 - `package.json`: `@ampatspell/tiny-sentry`, installed with npm as a dependency;
-- `vite.config`: `sentrySourceMaps()`, last in its plugins. A production build uploads its source maps if `SENTRY_URL`,
+- `vite.config`: `sentry()`, last in its plugins. A production build uploads its source maps if `SENTRY_URL`,
   `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` are set, in `.env` or the environment it builds in;
 - `src/env.ts`: `SENTRY_DSN`, public and optional, where errors are reported to;
 - `src/tiny/errors.ts`: the `onError` that reports them, on the server and in the browser. Without `SENTRY_DSN`, they're

@@ -18,7 +18,7 @@ export const sentry: Generator = {
     "rustrak. Adds what the app doesn't have yet, in order:",
     '',
     '  dependencies  @ampatspell/tiny-sentry, installed with npm',
-    '  vite          sentrySourceMaps() in the Vite config: a production build uploads its source maps, if SENTRY_URL,',
+    '  vite          sentry() in the Vite config: a production build uploads its source maps, if SENTRY_URL,',
     '                SENTRY_PROJECT and SENTRY_AUTH_TOKEN are set where it builds',
     '  env           SENTRY_DSN in src/env.ts: where errors are reported to; only logged without it',
     '  files         src/tiny/errors.ts, which reports them (asks before overwriting it)',
