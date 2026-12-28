@@ -1,7 +1,7 @@
 // Logging of the server's operations to the console: off unless asked for (`logging`).
 import type { LogEvent } from 'kysely';
 import { styleText } from 'node:util';
-import { isPasswordHash } from './users/password.js';
+import { Secret } from './database/sql.js';
 
 /** What the server logs as it happens. */
 export type Logging = {
@@ -109,17 +109,17 @@ export const formatDuration = (milliseconds: number) => {
 /** Longer strings are cut short. */
 const MAX_STRING = 80;
 
-/** A query's parameter as SQL would show it: `'text'`, `42`, `null`, `<blob 2.4 MB>`, `<password hash>`. */
+/** A query's parameter as SQL would show it: `'text'`, `42`, `null`, `<blob 2.4 MB>`, `<secret>`. */
 const formatParameter = (value: unknown) => {
   if (value === null || value === undefined) {
     return 'null';
   }
   if (typeof value === 'string') {
-    if (isPasswordHash(value)) {
-      return '<password hash>';
-    }
     const text = value.length > MAX_STRING ? `${value.slice(0, MAX_STRING)}…` : value;
     return `'${text.replaceAll("'", "''")}'`;
+  }
+  if (value instanceof Secret) {
+    return '<secret>';
   }
   if (value instanceof Uint8Array) {
     return `<blob ${formatSize(value.byteLength)}>`;

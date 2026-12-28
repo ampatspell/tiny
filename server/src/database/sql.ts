@@ -1,11 +1,33 @@
 // SQL helpers, for queries and migrations alike.
-import { sql, type Kysely } from 'kysely';
+import { sql, type Kysely, type RawBuilder } from 'kysely';
 import type { DatabaseService } from './index.js';
 import type { DB } from './schema.js';
 
 /** SQLite's `current_timestamp` (UTC `YYYY-MM-DD HH:MM:SS`), e.g. to set `updatedAt`. */
 export const currentTimestamp = () => {
   return sql<string>`current_timestamp`;
+};
+
+/** A query's parameter that logs leave out: the driver takes its value out of it as the query runs. */
+export class Secret {
+  // Private, so that it doesn't show in an object that's logged or made JSON either
+  readonly #value: unknown;
+
+  constructor(value: unknown) {
+    this.#value = value;
+  }
+
+  reveal() {
+    return this.#value;
+  }
+}
+
+/**
+ * `value` for a query, such as in `values()`, `set()` or `where()`, that's logged as `<secret>`: a token or a key, for
+ * one. The query itself runs as with `value`.
+ */
+export const secret = <T>(value: T): RawBuilder<T> => {
+  return sql<T>`${new Secret(value)}`;
 };
 
 /**

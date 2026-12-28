@@ -1,5 +1,5 @@
 import { sql, type Selectable, type Updateable } from 'kysely';
-import { currentTimestamp, isUniqueViolation, type DatabaseService } from '../database/index.js';
+import { currentTimestamp, isUniqueViolation, secret, type DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
 import { serverTablesOf } from '../database/sql.js';
 import { createReport, type OnError } from '../errors.js';
@@ -211,7 +211,7 @@ export const createUsers = <T extends DB, R extends string = string>(
     const row = await withEmailTaken(email, () =>
       db
         .insertInto('users')
-        .values({ id: options.id ?? createId(), email, fullName, passwordHash, role: value })
+        .values({ id: options.id ?? createId(), email, fullName, passwordHash: secret(passwordHash), role: value })
         .returning(columns)
         .executeTakeFirstOrThrow(),
     );
@@ -235,7 +235,9 @@ export const createUsers = <T extends DB, R extends string = string>(
   };
 
   const updateUser = async (id: string, options: UpdateUserOptions<R>, { keepSession }: UpdateUserSettings = {}) => {
-    const values: Pick<Updateable<DB['users']>, 'email' | 'fullName' | 'passwordHash' | 'role'> = {};
+    const values: Pick<Updateable<DB['users']>, 'email' | 'fullName' | 'role'> & {
+      passwordHash?: ReturnType<typeof secret<string>>;
+    } = {};
     if (options.email !== undefined) {
       values.email = normalizeEmail(options.email);
     }
@@ -243,7 +245,7 @@ export const createUsers = <T extends DB, R extends string = string>(
       values.fullName = normalizeFullName(options.fullName);
     }
     if (options.password !== undefined) {
-      values.passwordHash = await hashPassword(checkPassword(options.password));
+      values.passwordHash = secret(await hashPassword(checkPassword(options.password)));
     }
     if (options.role !== undefined) {
       values.role = checkRole(options.role);

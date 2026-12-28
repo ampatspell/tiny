@@ -33,6 +33,7 @@ export {
   isUniqueViolation,
   openDatabase,
   rollbackDatabase,
+  secret,
   serverTables,
   type DatabaseOptions,
   type DatabaseService,
