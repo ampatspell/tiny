@@ -145,7 +145,7 @@ Notes:
   0.23.0.
 - A new package named `@ampatspell/tiny-*` joins the group once its folder is in the root `package.json`'s
   `workspaces`. Start it at `0.0.0`: the next `npm run version` brings it to the shared version. Add it to the
-  `build:libs` and `dev` scripts too, so it's built before it's published.
+  `build:libs` and `dev` scripts too, so it's built before it's published, and to the watchers in `scripts/dev.ts`.
 - For now, mark every changeset minor, fixes included, not patch. Major would jump to 1.0.0.
 - For a pre-release on the `next` dist-tag, run `npx changeset pre enter next` before step 2 and commit the
   `.changeset/pre.json` it writes. Versions then come out as `0.23.0-next.0`. Run `npx changeset pre exit`, and commit
