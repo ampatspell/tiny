@@ -169,7 +169,8 @@
       }
     }
     &.variant-light {
-      --background: var(--tiny-background-color);
+      /* The page's or a popup's */
+      --background: transparent;
       --outline: var(--tiny-border-color);
       &:focus-visible {
         --outline: var(--tiny-focus-border-color);

@@ -34,7 +34,7 @@
         {/if}
         <Actions>
           {#if request.cancel !== false}
-            <Button label={request.cancel ?? 'Cancel'} onClick={() => resolve(false)} />
+            <Button variant="light" label={request.cancel ?? 'Cancel'} onClick={() => resolve(false)} />
           {/if}
           <Button label={request.confirm} onClick={() => resolve(true)} />
         </Actions>

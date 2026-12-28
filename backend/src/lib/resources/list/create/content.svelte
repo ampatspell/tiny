@@ -67,7 +67,7 @@
         </div>
       {/if}
       <Actions>
-        <Button label="Cancel" onClick={onCancel} />
+        <Button variant="light" label="Cancel" onClick={onCancel} />
         <Button type="submit" label="Add" />
       </Actions>
     </Form>
