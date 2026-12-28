@@ -17,6 +17,8 @@ export type NavigationItemOptions = {
   route: ResolvedPathname;
   cmp?: Comparator;
   select?: (id: string) => ResolvedPathname;
+  /** Whether a line is below it. */
+  isSeparated?: boolean;
 };
 
 /** One of the navigation's links. */
@@ -27,6 +29,7 @@ export class Item extends OptionsModel<NavigationItemOptions> {
   readonly name = $derived(this.opts.name);
   readonly route = $derived(this.opts.route);
   readonly select = $derived(this.opts.select);
+  readonly isSeparated = $derived(this.opts.isSeparated ?? false);
 
   /** Whether the page is the one it links to or below it, unless its `cmp` says otherwise. */
   readonly isCurrent = $derived.by(() => {

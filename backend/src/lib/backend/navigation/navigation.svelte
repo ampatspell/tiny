@@ -16,7 +16,14 @@
 <div class={['navigation', `variant-${variant}`]}>
   <div class="items flex">
     {#each backend.items as item (item.route)}
-      <Item {variant} isCurrent={item.isCurrent} icon={item.icon} name={item.name} route={item.route} />
+      <Item
+        {variant}
+        isCurrent={item.isCurrent}
+        isSeparated={item.isSeparated}
+        icon={item.icon}
+        name={item.name}
+        route={item.route}
+      />
     {/each}
   </div>
   <div class="items">

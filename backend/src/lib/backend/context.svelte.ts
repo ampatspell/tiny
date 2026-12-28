@@ -24,6 +24,7 @@ export class Backend extends OptionsModel<BackendOptions> {
       icon: TablerCloud,
       route: resolve('/'),
       cmp: equals,
+      isSeparated: true,
     },
     {
       name: 'Dashboard',

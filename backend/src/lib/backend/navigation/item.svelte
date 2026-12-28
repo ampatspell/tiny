@@ -5,6 +5,8 @@
   type ItemProps = {
     variant?: ItemVariant;
     isCurrent?: boolean;
+    /** Whether a line is below it. */
+    isSeparated?: boolean;
     name?: string;
     icon: Component;
   } & (
@@ -25,8 +27,9 @@
 
   let props: ItemProps = $props();
   let isCurrent = $derived(props.isCurrent ?? false);
+  let isSeparated = $derived(props.isSeparated ?? false);
   let variant = $derived(props.variant ?? 'bar');
-  let classes = $derived(['item', `variant-${variant}`, { current: isCurrent }]);
+  let classes = $derived(['item', `variant-${variant}`, { current: isCurrent, separated: isSeparated }]);
   let name = $derived(props.name);
   let label = $derived(variant === 'bar' ? name : undefined);
   let icon = $derived(props.icon);
@@ -84,6 +87,14 @@
         white-space: nowrap;
         text-overflow: ellipsis;
         overflow: hidden;
+      }
+    }
+    /* The line is in the padding: the item is as tall as the others, and as the page's header, whose line it meets */
+    &.separated {
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--tiny-navigation-border-color);
+      &.variant-menu {
+        padding-bottom: 13px;
       }
     }
     /* Its own ring, apart from the item's edges: an outline is only as round as the item, whose background is square */
