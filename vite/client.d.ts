@@ -108,17 +108,15 @@ declare module 'virtual:tiny/errors' {
   export const errors: Record<string, unknown>;
 }
 
+declare module 'virtual:tiny/theme' {
+  /**
+   * How the admin looks, light and dark: the default export of `<dir>/theme.ts` (`defineTheme()` from
+   * `@ampatspell/tiny/theme`), or `undefined` for the backend's own themes. Typed by the backend.
+   */
+  export const theme: unknown;
+}
+
 declare module 'virtual:tiny/logging' {
   /** What the server logs as it happens: `tiny({ logging })`. */
   export const logging: boolean | { database?: boolean; files?: boolean; events?: boolean; http?: boolean };
-}
-
-declare module 'virtual:tiny/theme.css' {
-  // The admin's colors: `tiny({ theme })`
-}
-
-declare module 'virtual:tiny/theme' {
-  type Theme = import('shiki/themes').BundledTheme;
-  /** The themes of the admin's highlighted code: `tiny({ theme })`. */
-  export const highlight: { light: Theme; dark: Theme };
 }

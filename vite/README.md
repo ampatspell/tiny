@@ -36,76 +36,7 @@ For the virtual modules' types, add to `src/app.d.ts`:
 | `backend`  | `true`         | Embed the backend. `false` for the virtual modules only (the standalone backend)          |
 | `routes`   | `'src/routes'` | The app's routes directory, if it isn't the default                                       |
 | `logging`  | `true`         | Log each database query, file operation, event sent and request (see [Logging](#logging)) |
-| `theme`    | tiny's colors  | The admin's colors, and its code's, for light and for dark (see [Theme](#theme))          |
 | `devtools` | `true`         | Svelte DevTools in the Vite DevTools dock, in `vite dev` only                             |
-
-### Theme
-
-`tiny({ theme })` sets how the admin looks, for light and for dark, each with its `colors` and the theme of its
-highlighted code, `highlight`. What's left out is tiny's own:
-
-```ts
-tiny({
-  theme: {
-    light: {
-      highlight: 'github-light',
-      colors: {
-        'accent-color': '#f29718',
-      },
-    },
-    dark: {
-      highlight: 'github-dark',
-      colors: {
-        'background-color': '#242936',
-        'color': '#cccac2',
-        'accent-color': '#ffcc66',
-        'checked-background-color': 'var(--tiny-accent-color)',
-        'checked-color': '#000',
-      },
-    },
-  },
-});
-```
-
-`highlight` is one of [Shiki's themes](https://shiki.style/themes). Without it, that's `one-light` or `nord`. A
-block of code has its theme's background. The light one is also the default on an app's own pages, for
-[markdown](https://github.com/ampatspell/tiny/blob/main/backend/docs/markdown.md#highlighted-code).
-
-A color's name is that of the admin's token, `--tiny-background-color`, without the `--tiny-`, and an editor suggests
-them. Its value is any CSS color, `var()` of another token included. Many follow from others, so a few go a long way:
-
-| Color                                                                                                                                | Unless it's set                                                                       |
-| ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| `background-color`, `color`, `accent-color`, `on-accent-color`, `critical-color`                                                     | tiny's own                                                                            |
-| `navigation-background-color`, `navigation-color`, and its `-hover-background-color`, `-active-background-color` and `-border-color` | tiny's own                                                                            |
-| `border-color`, `faded-border-color`, `selected-background-color`, `today-background-color`                                          | The text's, faint, or in the dark a light one in the page's hue                       |
-| `faded-color`, `focus-border-color`                                                                                                  | The text's, faded                                                                     |
-| `faded-accent-color`                                                                                                                 | The accent, faded                                                                     |
-| `card-background-color`, a popup's                                                                                                   | The page's, in the dark tiny's own                                                    |
-| `input-background-color`                                                                                                             | The page's, in the dark a little lighter                                              |
-| `button-background-color`, `button-color`                                                                                            | The text's and the page's, in the dark a little lighter than the page, and the text's |
-| `checked-background-color`, `checked-color`, a checkbox's and a calendar's selected day's                                            | As a button's, in the dark lighter                                                    |
-| `tooltip-background-color`, `tooltip-color`                                                                                          | The text's and the page's, in the dark a little lighter than the page, and the text's |
-| `overlay-color`, over a file, and `backdrop-color`, behind the navigation's menu                                                     | The page's, faded, and black, faded                                                   |
-| `navigation-focus-border-color`                                                                                                      | The navigation's text, faded                                                          |
-
-Without `light`, or `dark`, it's `defaultLight()`, or `defaultDark()`: tiny's own theme, with what it's given changed.
-Their colors are `defaultLightColors` and `defaultDarkColors`, all of them. `defaultTheme()` is both, what the admin has
-without `theme`:
-
-```ts
-import { defaultDark, defaultLight, defaultTheme, tiny } from '@ampatspell/tiny/vite';
-
-tiny({
-  theme: {
-    light: defaultLight(),
-    dark: defaultDark({ colors: { 'accent-color': '#ffcc66' } }),
-  },
-});
-
-// The same
-tiny({ theme: defaultTheme({ dark: { colors: { 'accent-color': '#ffcc66' } } }) });
-```
 
 ### Logging
 
@@ -191,9 +122,8 @@ The backend imports these. Most are generated from the app's `src/tiny/` directo
 | `virtual:tiny/dashboard`  | `src/tiny/dashboard.svelte` | The admin's dashboard                          |
 | `virtual:tiny/server`     | `src/tiny/server.ts`        | The app's server-only module, all its exports  |
 | `virtual:tiny/errors`     | `src/tiny/errors.ts`        | What caught errors are reported with           |
+| `virtual:tiny/theme`      | `src/tiny/theme.ts`         | How the admin looks, light and dark            |
 | `virtual:tiny/logging`    | `tiny({ logging })`         | What the server logs                           |
-| `virtual:tiny/theme.css`  | `tiny({ theme })`           | The admin's colors that the app sets           |
-| `virtual:tiny/theme`      | `tiny({ theme })`           | The themes of the admin's highlighted code     |
 
 Each is a module of its own: the app's resources and `validate.ts` import the backend's modules, so a module those
 import can't also import them without a cycle. They are compiled in the app's build, so they can import the app's

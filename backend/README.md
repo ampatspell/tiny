@@ -20,6 +20,7 @@ topic, which ships with the package, in `node_modules/@ampatspell/tiny/docs`:
 | [files.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/files.md)                                   | Uploads, thumbnails, and images of files for an app's pages                               |
 | [emails.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/emails.md)                                 | Writing, sending and previewing emails                                                    |
 | [markdown.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/markdown.md)                             | Rendering markdown with the app's components, highlighted code, its styles, formatting it |
+| [theme.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/theme.md)                                   | tiny's colors, light and dark, font and sizes                                             |
 | [modules.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/modules.md)                               | `src/tiny/server.ts` and `errors.ts`, and the hooks they export                           |
 | [events.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/events.md)                                 | Events the server pushes to browsers, and between a browser's tabs                        |
 | [running.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/running.md)                               | Where the data is, request logging, the health check, shutting down                       |
@@ -57,6 +58,7 @@ An app describes itself to the backend in `src/tiny/`, through these helpers:
 | `thumbnails.ts`    | `defineThumbnails()` from `@ampatspell/tiny/thumbnails`      | Thumbnails made of each uploaded image                              |
 | `emails.ts`        | `defineEmails()` from `@ampatspell/tiny/emails`              | The app's emails                                                    |
 | `markdown.ts`      | `defineMarkdown()` from `@ampatspell/tiny/markdown/define`   | Markdown's variants: their components, code highlighting and themes |
+| `theme.ts`         | `defineTheme()` from `@ampatspell/tiny/theme`                | tiny's colors, light and dark, font and sizes                       |
 | `server.ts`        | None: a plain module                                         | What the app's server code shares, and its hooks                    |
 | `errors.ts`        | None: a plain module                                         | What caught errors are reported with                                |
 | `dashboard.svelte` | None: a component                                            | The admin's dashboard, in place of its placeholder                  |
@@ -102,7 +104,8 @@ itself and calls `preventDefault()`.
 ## Light and dark
 
 The admin is light or dark as the system is. The dashboard has a switch, in its header, for one or the other: it's kept
-in the browser, not with the user.
+in the browser, not with the user. There's none if the app's theme has
+[only one of them](https://github.com/ampatspell/tiny/blob/main/backend/docs/theme.md#only-light-or-only-dark).
 
 An app's own components in the admin, such as its `dashboard.svelte`, follow it with tiny's design tokens
 (`var(--tiny-color)`, `var(--tiny-border-color)`, …), or with `light-dark()` for a color of their own:
@@ -113,21 +116,18 @@ An app's own components in the admin, such as its `dashboard.svelte`, follow it 
 }
 ```
 
-An app sets the admin's colors, for light and for dark, with
-[`tiny({ theme })`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#theme) in `vite.config.ts`.
-
-Highlighted code in the admin is in Shiki's `one-light` and `nord`, or the themes that `tiny({ theme })` names.
+An app sets these tokens, and the themes of the admin's highlighted code, for light and for dark in
+[`src/tiny/theme.ts`](https://github.com/ampatspell/tiny/blob/main/backend/docs/theme.md).
 
 ## Tiny's design on an app's pages
 
-An app's pages can look as the admin does, or use its components, such as `button/button.svelte`, which take their colors
-and sizes from the admin's design tokens (`--tiny-color`, `--tiny-border-color`, `--tiny-font-size-small`, …). Those are
-the admin's own, unless the app's styles have them too:
+tiny's design tokens are on every page of an app: its colors (`--tiny-color`, `--tiny-border-color`, …), font and sizes
+(`--tiny-font-family`, `--tiny-font-size-small`, …). They are tiny's own, or those of
+[`src/tiny/theme.ts`](https://github.com/ampatspell/tiny/blob/main/backend/docs/theme.md). With them, an app's pages can
+look as the admin does, or use its components, such as `button/button.svelte`:
 
 ```scss
 // src/lib/global.scss
-@use '@ampatspell/tiny/tokens.scss';
-
 body {
   color: var(--tiny-color);
   font-family: var(--tiny-font-family);
@@ -135,10 +135,8 @@ body {
 }
 ```
 
-It sets them on `:root`, light. For dark ones too, set a `color-scheme` on `:root` in a stylesheet of the app's, not in
-a `style` attribute: with `color-scheme: light dark` the tokens are dark when the system is. An app can change them
-after it, for its pages: the admin keeps its own. They are all in
-[\_tokens.scss](https://github.com/ampatspell/tiny/blob/main/backend/src/lib/_tokens.scss).
+The colors are the light ones. For dark ones too, set a `color-scheme` on `:root`: with `color-scheme: light dark` they are
+dark when the system is. An app can change any token for its pages only, on `:root`: the admin keeps its own.
 
 ## Exports
 

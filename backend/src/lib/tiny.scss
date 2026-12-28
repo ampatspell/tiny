@@ -1,16 +1,14 @@
 @use './markdown/styles' as markdown;
-@use './_tokens' as design;
 
 // The backend's boundary. Everything here is scoped to `.tiny-backend`, so none of it reaches the host
 // app's pages, and the host's styles reach the backend as little as plain CSS allows:
 // - `all: initial` stops whatever the host sets on its own elements (color, line-height, …) being inherited;
-// - the tokens are defined here, not on `:root`, so a host `:root` rule doesn't change them;
+// - `hello.svelte` sets the tokens here too, not only on `:root`, so a host `:root` rule doesn't change them;
 // - it covers the viewport by itself, whatever the host does to `html` and `body`, and covers the host's
 //   own layout markup (nav, footer) around it.
 .tiny-backend {
   all: initial;
 
-  @include design.tokens;
   --tiny-z-index: 1000000;
 
   position: fixed;

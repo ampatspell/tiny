@@ -22,6 +22,7 @@ export const modules = [
   './resources/define',
   './resources/defined/emails/emails',
   './roles',
+  './theme',
   './thumbnails',
   './validate',
   './vite',
@@ -70,7 +71,6 @@ export const modules = [
   './markdown/parse',
   './markdown/tree.svelte',
   './reset.scss',
-  './tokens.scss',
 
   // Utilities
   './utils/action.svelte',

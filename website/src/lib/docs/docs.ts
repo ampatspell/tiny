@@ -83,6 +83,12 @@ export const groups: DocsGroup[] = [
         source: 'backend/docs/markdown.md',
       },
       {
+        name: 'theme',
+        title: 'Theme',
+        description: "tiny's colors, light and dark, its font and sizes, and the admin's highlighted code",
+        source: 'backend/docs/theme.md',
+      },
+      {
         name: 'events',
         title: 'Events',
         description: "Events the server pushes to browsers, and between a browser's tabs",

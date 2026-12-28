@@ -24,6 +24,9 @@ This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database
   of it, each with its own components, highlighting and theme
 - `markdown/`: those components, a Svelte component each; markdown's styles are `src/lib/markdown.scss`, the backend's
   defaults with the app's changes
+- `theme.ts`, which an app adds to change how tiny looks (`defineTheme()`): its colors, light and
+  dark, and its font, in the admin and as `var(--tiny-…)` on the app's pages, and the themes of the admin's highlighted
+  code
 - `server.ts`: what the app's server code shares, such as an API client with its key, as `server` from
   `@ampatspell/tiny/server`; the browser can't load it. `sendEmail()` sends emails with the
   `deliverEmail` it exports: until there is one, it logs them in dev, and fails in production. `npx tiny generate resend`

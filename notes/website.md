@@ -11,7 +11,7 @@ what the build fails on.
 
 It also came with changes to the packages, with changesets, none of it released:
 
-- `tokens.scss`, which the website needs. 0.51.0 doesn't have it.
+- tiny's design tokens on every page, which the website needs. 0.51.0 doesn't have them.
 - `tiny generate list` and `daily` name an item after the list, `Post` of `posts`, with `--item` for another name. The
   getting started guide has those names, so it's right only from the next release on.
 - `@ampatspell/tiny` exports only what `backend/scripts/public.ts` lists, which breaks apps that import the rest.
@@ -100,8 +100,8 @@ highlighted code, and their doc. Both were tried on 15 modules. TypeDoc leaves o
 
 ## Design
 
-- `@ampatspell/tiny/tokens.scss` sets tiny's tokens (`--tiny-…`) on `:root`. The site can't be wrapped in `tiny.svelte`
-  instead: it covers the window and turns zoom off.
+- tiny's tokens (`--tiny-…`) are on `:root` of every page. The site can't be wrapped in `tiny.svelte` for the rest of the
+  admin's design: it covers the window and turns zoom off.
 - The site has a layout of its own, and uses few of tiny's components, only ones that are in the API list.
 - `compact` is `false` on the server, so a page would show the wide layout on a phone until it hydrates. The site's
   layout uses CSS `@media` instead.

@@ -2,7 +2,8 @@ import type { Element, Nodes, Root } from 'hast';
 import type { Code } from 'mdast';
 import type {} from 'mdast-util-mdx-jsx';
 import type { State } from 'mdast-util-to-hast';
-import { highlight } from 'virtual:tiny/theme';
+import { themes as backend } from '../_theme';
+import { isTruthy } from '../utils/array';
 import { optionsOf } from './_variants';
 import type { MarkdownDefinition, MarkdownTheme } from './define';
 
@@ -107,11 +108,11 @@ const languages = (node: Tree): string[] => {
   return node.children?.flatMap(languages) ?? [];
 };
 
-// A variant's theme without one of its own: `tiny({ theme })`'s light one, as an app's pages are light
-const defaultTheme: MarkdownTheme = highlight.light;
+// The admin's: a light one, then a dark one, or the only one the app's theme has
+const backendThemes: MarkdownTheme[] = [backend.light, backend.dark].filter(isTruthy).map(({ highlight }) => highlight);
 
-// The admin's, the light one first: `tiny({ theme })`'s
-const backendThemes: MarkdownTheme[] = [highlight.light, highlight.dark];
+// A variant's theme without one of its own: the admin's light one, as an app's pages are light, unless it has only a dark
+const defaultTheme = backendThemes[0];
 
 // What highlights the tree's fenced blocks with `themes`, loaded first: nothing of Shiki loads without a block in the
 // tree, or without `themes`. `undefined` if code is plain, as when highlighting fails to load: that never fails

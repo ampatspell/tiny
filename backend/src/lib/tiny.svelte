@@ -5,8 +5,6 @@
   import DisableZoom from './disable-zoom.svelte';
   import { getColorScheme } from './color-scheme.svelte.ts';
   import './tiny.scss';
-  // The app's themes' colors, in place of tiny's
-  import 'virtual:tiny/theme.css';
 
   let { children }: { children?: Snippet } = $props();
 

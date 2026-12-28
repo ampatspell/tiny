@@ -92,7 +92,7 @@ export default defineMarkdown(() => ({
 ## Highlighted code
 
 Fenced code is highlighted, by default in the `highlight` of the light theme in
-[`tiny({ theme })`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#theme), `one-light` unless it's set. A
+[`src/tiny/theme.ts`](theme.md#highlighted-code), `one-light` unless it's set. A
 [variant](#variants)'s `highlight: { theme: 'github-light' }` sets another, and `highlight: false` leaves its code plain;
 `default`'s is for every variant without one of its own. When it's plain, nothing of the highlighter loads; nor does it
 for markdown without a fenced block. A tree is highlighted as it's parsed, so `tree.svelte` renders it as it is.
@@ -107,7 +107,7 @@ It's highlighted with [Shiki](https://shiki.style), which colors code as VS Code
   `--markdown-border-color`, so a white theme's blocks show on a white page. Inline code isn't highlighted, and keeps
   `--markdown-code-background`. A theme is one for light and dark, for now.
 - In the admin, code is in the themes of
-  [`tiny({ theme })`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#theme), whatever a
+  [`src/tiny/theme.ts`](theme.md#highlighted-code), whatever a
   variant's `highlight`, or in `one-light` and `nord`, and follows the admin's switch between the two.
 - A language loads the first time a block names it, any of [Shiki's](https://shiki.style/languages), by name or alias
   (` ```ts `, ` ```sh `), case ignored. A block without one, or in one Shiki doesn't have, is in the theme's colors,

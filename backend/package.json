@@ -362,6 +362,10 @@
       "types": "./dist/server/index.d.ts",
       "default": "./dist/server/index.js"
     },
+    "./theme": {
+      "types": "./dist/theme.d.ts",
+      "default": "./dist/theme.js"
+    },
     "./thumbnails": {
       "types": "./dist/thumbnails.d.ts",
       "default": "./dist/thumbnails.js"
@@ -369,9 +373,6 @@
     "./tiny.svelte": {
       "types": "./dist/tiny.svelte.d.ts",
       "svelte": "./dist/tiny.svelte"
-    },
-    "./tokens.scss": {
-      "default": "./dist/tokens.scss"
     },
     "./utils/action.svelte": {
       "types": "./dist/utils/action.svelte.d.ts",

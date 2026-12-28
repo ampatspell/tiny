@@ -48,6 +48,10 @@ export const groups: ModulesGroup[] = [
         'tiny/markdown/define',
         'The components markdown may use, and the theme of its code: src/tiny/markdown.ts',
       ),
+      define(
+        'tiny/theme',
+        "tiny's colors, light and dark, its font and sizes, and the admin's highlighted code: src/tiny/theme.ts",
+      ),
       define('tiny/vite', 'The Vite plugin that embeds the backend into an app, and its options'),
     ],
   },

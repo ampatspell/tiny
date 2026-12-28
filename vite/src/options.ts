@@ -1,59 +1,4 @@
 import path from 'node:path';
-import type { BundledTheme } from 'shiki/themes';
-import { defaultTheme } from './theme.js';
-
-/** A color of the admin's: the name of its token, `--tiny-…`, without the `--tiny-`. */
-export type TinyThemeColor =
-  | 'background-color'
-  | 'color'
-  | 'faded-color'
-  | 'accent-color'
-  | 'on-accent-color'
-  | 'faded-accent-color'
-  | 'critical-color'
-  | 'border-color'
-  | 'faded-border-color'
-  | 'focus-border-color'
-  | 'selected-background-color'
-  | 'today-background-color'
-  | 'input-background-color'
-  | 'button-background-color'
-  | 'button-color'
-  | 'checked-background-color'
-  | 'checked-color'
-  | 'card-background-color'
-  | 'tooltip-background-color'
-  | 'tooltip-color'
-  | 'overlay-color'
-  | 'backdrop-color'
-  | 'navigation-background-color'
-  | 'navigation-color'
-  | 'navigation-hover-background-color'
-  | 'navigation-active-background-color'
-  | 'navigation-border-color'
-  | 'navigation-focus-border-color';
-
-/** Some of the admin's colors, each any CSS color, such as `#ffcc66` or `var(--tiny-accent-color)`. */
-export type TinyThemeColors = Partial<Record<TinyThemeColor, string>>;
-
-/** How the admin looks when it's light, or dark. */
-export type TinyTheme = {
-  /** Some of its colors. Those left out are tiny's own. */
-  colors?: TinyThemeColors;
-  /**
-   * The theme of its highlighted code, one of [Shiki's](https://shiki.style/themes): `one-light`, or `nord`, if
-   * it's left out. The light one is also the default of markdown's on the app's own pages.
-   */
-  highlight?: BundledTheme;
-};
-
-/** How the admin looks, light and dark. */
-export type TinyThemes = {
-  /** When it's light: `defaultLight()` if it's left out. */
-  light?: TinyTheme;
-  /** When it's dark: `defaultDark()` if it's left out. */
-  dark?: TinyTheme;
-};
 
 /** What the Vite plugin takes. */
 export type TinyOptions = {
@@ -91,11 +36,6 @@ export type TinyOptions = {
    * @default true
    */
   devtools?: boolean;
-  /**
-   * The admin's colors, and the themes of its highlighted code, for light and for dark.
-   * @default defaultTheme()
-   */
-  theme?: TinyThemes;
 };
 
 export const resolveOptions = (options: TinyOptions) => {
@@ -104,8 +44,6 @@ export const resolveOptions = (options: TinyOptions) => {
     backend: options.backend ?? true,
     devtools: options.devtools ?? true,
     logging: options.logging ?? true,
-    // One that's given has what it leaves out too
-    theme: defaultTheme(options.theme),
   };
 };
 

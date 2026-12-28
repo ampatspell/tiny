@@ -8,6 +8,7 @@
   import { useBusy } from './busy.svelte';
   import { useHotReload } from './resources/defined/emails/hot-reload.svelte';
   import { useEventsIdentity } from './events/events.svelte';
+  import { themeFonts, themeStyles } from './_theme';
 
   let { children }: { children: Snippet } = $props();
 
@@ -18,14 +19,14 @@
   let current = $derived(await getCurrentUser());
 </script>
 
-<Fonts
-  fonts={{
-    families: {
-      'Ubuntu Mono': { wght: [400, 700] },
-    },
-    display: 'swap',
-  }}
-/>
+<!-- tiny's design tokens. Not a `<style>`, which Svelte would compile -->
+<svelte:head>
+  <svelte:element this={'style'}>{themeStyles}</svelte:element>
+</svelte:head>
+
+{#if themeFonts}
+  <Fonts fonts={themeFonts} />
+{/if}
 
 {#if current}
   <Guard>

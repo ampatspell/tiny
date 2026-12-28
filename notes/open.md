@@ -31,7 +31,6 @@ The admin is light and dark, with a switch, and an app sets its colors (see `dec
 
 - The sign-in page that one of an app's own pages shows renders on the server, which doesn't know what's picked: it may
   flash if that isn't the system's.
-- `tiny({ theme })` doesn't reach an app's own pages. Maybe one wants the same colors on them, for `tokens.scss`.
 
 ## Errors in forms
 

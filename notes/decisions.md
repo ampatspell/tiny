@@ -87,7 +87,7 @@ parsed ([markdown.md](../backend/docs/markdown.md#highlighted-code)).
 - Highlighted in `parse`, not as it renders: a tree parsed on the server comes highlighted, and the browser loads
   nothing of Shiki for it. A tree is for its theme; another parses again. Highlighting each token in every theme, with
   CSS variables to pick from as it renders, would let one tree render in any: decide that once an app needs it.
-- On by default, in the light theme's `highlight` in `tiny({ theme })`, so that one setting is for the admin's code and
+- On by default, in the light theme's `highlight` in `src/tiny/theme.ts`, so that one setting is for the admin's code and
   the pages', `one-light` unless it's set; `false` turns it off, everywhere or for a variant. It was off until the app
   named a theme, as first planned, then in a theme of tiny's own, Tomorrow's colors, which Shiki doesn't have, until
   2026-12-27, and in `light-plus` and `ayu-light` for a day. Shiki still loads only for a fenced block.
@@ -139,18 +139,28 @@ highlighting was the only option they had. The website then needed components an
 
 ## Themes for the backend
 
-Decided 2026-12-28: the admin is light or dark, with a switch in the dashboard, and `tiny({ theme })` sets its colors for
-each ([vite/README.md](../vite/README.md#theme)). Only colors: not the font, nor sizes.
+Decided 2026-12-28: the admin is light or dark, with a switch in the dashboard, and `src/tiny/theme.ts` sets its colors
+for each, and its font and text sizes ([theme.md](../backend/docs/theme.md)).
 
 - VS Code's themes, Shiki's 65 or a file, were built first, and dropped the next day. They are made for an editor: many
   leave out what the admin needs, or have it too faint or too loud, so it took rules that measured contrast, mixes where
   none fit, and then a mapping by hand over that, with half a megabyte of generated types. Naming the colors is less to
   write than to correct what the rules pick.
 - The app's developer picks the colors, and who uses the admin only light or dark.
-- In the Vite plugin's options, not in `src/tiny`: they are CSS by the time the app is built.
-- The names are the tokens', so there's one vocabulary, and the values any CSS, as they're only written into a rule. A
-  rule for each scheme, not `light-dark()`, so that a color can be set for only one of them.
-- Most tokens derive from a few in `_tokens.scss`, so an app sets few. In the dark, what's mixed into the page is in the
+- In `src/tiny`, as all that an app defines, and tiny's own in the backend's `theme.ts`, the only place they're written.
+  For a day they were the Vite plugin's `tiny({ theme })`, which wrote them into a stylesheet as the app was built, and
+  in `_tokens.scss` as well.
+- A module's values are only there as it runs, so they are in a `<style>` in every page's head, which `hello.svelte`
+  renders: about 0.5 KB gzipped. An app's pages have them too then, so `tokens.scss`, which set them there, went before
+  it was released. Not a stylesheet at an endpoint: `/_admin` renders in the browser, so it would show without colors
+  until that loads, and it would need a version in its URL. The cost is a Content Security Policy that has to allow
+  inline styles.
+- One is turned off with `null`, not by leaving it out: that's tiny's own, as for all else in a theme, so that changing one
+  color of the dark one doesn't take the light one away.
+- The names are the tokens', so there's one vocabulary, and the values any CSS, as they're only written into a rule:
+  `light-dark()` of the two, as an app's pages say which with `color-scheme`, which no selector can tell. Without it, in
+  browsers from before the middle of 2024, the light ones: a build doesn't see this style to rewrite it for them.
+- Most colors derive from a few, so an app sets few. In the dark, what's mixed into the page is in the
   page's hue, not the text's: cream text on blue made buttons and borders a muddy gray.
 - Tiny's own light colors are Tomorrow's: its page, text, red, and for the navigation its window's and selection's
   grays.
@@ -170,7 +180,7 @@ each ([vite/README.md](../vite/README.md#theme)). Only colors: not the font, nor
 - Code is highlighted with both themes at once, each token's color a `light-dark()`, so that the switch needs no new
   parse. A tree of a pair is about an eighth larger. The spans are tiny's, made of Shiki's tokens: its `codeToHast` leaves
   out bold and italic for a pair, or adds two variables to each token.
-- Code in the admin has themes of its own, Shiki's, the `highlight` in `tiny({ theme })`. Without it, they are
+- Code in the admin has themes of its own, Shiki's, the `highlight` in `src/tiny/theme.ts`. Without it, they are
   `one-light`, which colors code as Tomorrow does, a theme Shiki doesn't have, and `nord`. `ayu-light`, which
   is paler, `ayu-mirage`, and `one-dark-pro`, the closest to One Monokai, were tried too.
 - An email's preview stays white, as emails are made for it.
