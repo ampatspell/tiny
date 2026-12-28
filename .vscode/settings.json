@@ -19,13 +19,17 @@
     "gesturestart",
     "healthcheck",
     "litecli",
+    "nocase",
     "onkeydowncapture",
     "onpointerdowncapture",
     "rejectables",
+    "rustrak",
+    "rustrak's",
     "Shiki",
     "Shiki's",
     "uncompiled",
     "unlisten",
+    "Updateable",
     "wght"
   ]
 }
