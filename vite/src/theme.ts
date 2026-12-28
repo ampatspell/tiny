@@ -26,7 +26,7 @@ const both = {
 };
 
 /** Tiny's own colors when the admin is light, all of them, for `tiny({ theme })`: as they are, or to change some. */
-export const defaultLight: Record<TinyThemeColor, string> = {
+export const defaultLightColors: Record<TinyThemeColor, string> = {
   ...both,
   'background-color': '#fff',
   'color': '#333',
@@ -41,7 +41,7 @@ export const defaultLight: Record<TinyThemeColor, string> = {
 };
 
 /** Tiny's own colors when the admin is dark, all of them, for `tiny({ theme })`: as they are, or to change some. */
-export const defaultDark: Record<TinyThemeColor, string> = {
+export const defaultDarkColors: Record<TinyThemeColor, string> = {
   ...both,
   'background-color': '#1e1e1e',
   'color': '#ddd',
