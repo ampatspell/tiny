@@ -67,21 +67,23 @@ dev, which never uploads.
 
 The plugin injects a debug id into each of the build's files, which the SDK sends with an error and the server finds
 the source map by. It turns hidden source maps on, uploads them, and removes them from the build: the server's, which
-SvelteKit turns on itself, stay. An upload that fails is logged, and the build goes on. They are read as the app builds,
-so where it builds needs them, not where it runs.
+SvelteKit turns on itself, stay. An upload that fails is logged, and the build goes on.
+
+`loadSentryEnv(mode)` gives it `url`, `authToken` and `project` from `SENTRY_URL`, `SENTRY_AUTH_TOKEN` and
+`SENTRY_PROJECT`: in the environment, or the `.env` files Vite reads for `mode`. They are read as the app builds, so
+where it builds needs them, not where it runs.
 
 ```ts
 // vite.config.ts
-import { sentrySourceMaps } from '@ampatspell/tiny-sentry/vite';
-import { defineConfig, loadEnv } from 'vite';
+import { loadSentryEnv, sentrySourceMaps } from '@ampatspell/tiny-sentry/vite';
+import { defineConfig } from 'vite';
 
 export default defineConfig(({ mode }) => {
-  const { SENTRY_URL, SENTRY_AUTH_TOKEN, SENTRY_PROJECT } = loadEnv(mode, process.cwd(), 'SENTRY_');
   return {
     plugins: [
       tiny(),
       sveltekit({ … }),
-      sentrySourceMaps({ url: SENTRY_URL, authToken: SENTRY_AUTH_TOKEN, project: SENTRY_PROJECT }),
+      sentrySourceMaps(loadSentryEnv(mode)),
     ],
   };
 });

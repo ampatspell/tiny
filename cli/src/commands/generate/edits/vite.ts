@@ -10,7 +10,6 @@ import { run } from '../../../utils.js';
 import type { Workspace } from '../workspace.js';
 import { findCall, findNode, importsOf, keyOf } from './ast.js';
 import {
-  addAfterImports,
   addImports,
   appendItem,
   applyEdits,
@@ -32,11 +31,8 @@ const SVELTEKIT = 'sveltekit';
 
 const SENTRY_PACKAGE = '@ampatspell/tiny-sentry/vite';
 const SENTRY = 'sentrySourceMaps';
-/** The environment variables `sentrySourceMaps()` is given, read above the config. */
-const SENTRY_VARIABLES = [
-  "// Where a production build uploads its source maps, from `.env` or the environment: without all three, it doesn't",
-  "const { SENTRY_URL, SENTRY_AUTH_TOKEN, SENTRY_PROJECT } = loadEnv('production', '.', 'SENTRY_');",
-].join('\n');
+/** What reads `sentrySourceMaps()`' options from `.env` or the environment. */
+const SENTRY_ENV = 'loadSentryEnv';
 
 /** The adapter tiny runs on: a Node server, as it keeps its database and files on disk. */
 const ADAPTER_PACKAGE = '@sveltejs/adapter-node';
@@ -120,12 +116,12 @@ type Plugin = {
   place: 'before-kit' | 'last';
   /** What it's called with, as written; nothing if left out. */
   options?: string;
-  /** What `options` uses: a statement added above the config, and the imports it needs. */
-  setup?: { imports: string[]; statement: string };
+  /** What `options` uses of the same package, imported with it. */
+  helpers?: string[];
 };
 
 /** The plugin called in the plugins, on its own line if `sveltekit()` is, and imported, if it isn't called yet. */
-const addPlugin = ({ name: imported, from, place, options = '', setup }: Plugin): Edit => {
+const addPlugin = ({ name: imported, from, place, options = '', helpers = [] }: Plugin): Edit => {
   return (source, file) => {
     const name = importedAs(source, from, imported) ?? imported;
     if (findCall(source.ast, name)) {
@@ -152,10 +148,9 @@ const addPlugin = ({ name: imported, from, place, options = '', setup }: Plugin)
       const { end } = span(source, plugins.elements.at(-1) ?? kit);
       return { start: end, end, text: `${separator}${call}` };
     });
-    const imports = [`import { ${imported} } from '${from}';`, ...(setup?.imports ?? [])];
-    const text = addImports(parseSource(applyEdits(source.text, [edit])), imports);
+    const names = [imported, ...helpers].join(', ');
     return {
-      text: setup ? addAfterImports(parseSource(text), setup.statement) : text,
+      text: addImports(parseSource(applyEdits(source.text, [edit])), [`import { ${names} } from '${from}';`]),
       message: `Added \`${name}()\` from ${from} to ${file}`,
     };
   };
@@ -167,8 +162,8 @@ const addSentry = addPlugin({
   name: SENTRY,
   from: SENTRY_PACKAGE,
   place: 'last',
-  options: '{ url: SENTRY_URL, authToken: SENTRY_AUTH_TOKEN, project: SENTRY_PROJECT }',
-  setup: { imports: ["import { loadEnv } from 'vite';"], statement: SENTRY_VARIABLES },
+  options: `${SENTRY_ENV}('production')`,
+  helpers: [SENTRY_ENV],
 });
 
 /** `import adapter from '@sveltejs/adapter-auto'` made adapter-node's: `sv create`'s adapter is none in particular. */

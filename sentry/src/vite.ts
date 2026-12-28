@@ -1,4 +1,5 @@
 import { sentryVitePlugin } from '@sentry/vite-plugin';
+import { loadEnv } from 'vite';
 
 /** Where `sentrySourceMaps()` uploads the build's source maps: each optional, as an environment variable. */
 export type SentrySourceMapsOptions = {
@@ -10,6 +11,20 @@ export type SentrySourceMapsOptions = {
   project: string | undefined;
   /** The organization's slug: rustrak, which has none, takes any. @default 'tiny' */
   org?: string;
+};
+
+/**
+ * `sentrySourceMaps()`' options, from `SENTRY_URL`, `SENTRY_AUTH_TOKEN` and `SENTRY_PROJECT`: in the environment the app
+ * builds in, or the `.env` files Vite reads for `mode`, such as `production`, in the folder it's run in. One that isn't
+ * set is `undefined`.
+ */
+export const loadSentryEnv = (mode: string): SentrySourceMapsOptions => {
+  const { SENTRY_URL, SENTRY_AUTH_TOKEN, SENTRY_PROJECT } = loadEnv(mode, process.cwd(), 'SENTRY_');
+  return {
+    url: SENTRY_URL,
+    authToken: SENTRY_AUTH_TOKEN,
+    project: SENTRY_PROJECT,
+  };
 };
 
 /**
