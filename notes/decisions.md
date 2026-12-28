@@ -152,6 +152,10 @@ each ([vite/README.md](../vite/README.md#theme)). Only colors: not the font, nor
   rule for each scheme, not `light-dark()`, so that a color can be set for only one of them.
 - Most tokens derive from a few in `_tokens.scss`, so an app sets few. In the dark, what's mixed into the page is in the
   page's hue, not the text's: cream text on blue made buttons and borders a muddy gray.
+- Tiny's own dark colors are One Monokai's, a theme of VS Code's, picked by hand: its page, text, accent, error, sidebar
+  and menus. Inputs aren't, as they're darker than the page there, and a little lighter here. Shiki doesn't have its
+  syntax colors, so code is in `one-dark-pro`, with the same background and palette, each color given to other parts of
+  the code.
 - In tiny's own dark colors, a regular button and a tooltip are a little lighter than the page, not filled with the text's
   color, which was a pale block. A checked checkbox and a selected day are lighter than a button, 28% to its 16%, or the
   day would look as today does.
@@ -164,9 +168,8 @@ each ([vite/README.md](../vite/README.md#theme)). Only colors: not the font, nor
 - Code is highlighted with both themes at once, each token's color a `light-dark()`, so that the switch needs no new
   parse. A tree of a pair is about an eighth larger. The spans are tiny's, made of Shiki's tokens: its `codeToHast` leaves
   out bold and italic for a pair, or adds two variables to each token.
-- Code in the admin has themes of its own, Shiki's, the `highlight` in `tiny({ theme })`. Without it, they are `ayu-light`
-  and `ayu-mirage`, for their colors. `ayu-mirage`'s background is bluer than tiny's dark page, so a block stands out from
-  it; `dark-plus`, the default at first, has the page's.
+- Code in the admin has themes of its own, Shiki's, the `highlight` in `tiny({ theme })`. Without it, they are
+  `ayu-light`, for its colors, and `one-dark-pro`, whose background is that of tiny's dark page.
 - An email's preview stays white, as emails are made for it.
 
 ## What's public is a list

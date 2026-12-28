@@ -9,23 +9,25 @@
 
   // The colors, each for light and dark, whichever the element's `color-scheme` says. These are given, and the rest
   // derived from them, so that changing these changes them all. `defaultLightColors` and `defaultDarkColors`, in
-  // `vite/src/theme.ts`, have them too: a change to one is a change to both
-  --tiny-background-color: light-dark(#fff, #1e1e1e);
-  --tiny-color: light-dark(#333, #ddd);
-  --tiny-accent-color: #ff6660;
+  // `vite/src/theme.ts`, have them too: a change to one is a change to both. The dark ones are of One Monokai, a
+  // theme of VS Code's: https://github.com/azemoh/vscode-one-monokai
+  --tiny-background-color: light-dark(#fff, #282c34);
+  --tiny-color: light-dark(#333, #d7dae0);
+  --tiny-accent-color: light-dark(#ff6660, #528bff);
   // The text's on what's filled with `--tiny-accent-color`
-  --tiny-on-accent-color: #fff;
-  --tiny-critical-color: light-dark(#d92d20, #ff7a70);
-  --tiny-navigation-background-color: light-dark(#333, #141414);
-  --tiny-navigation-color: #fff;
-  --tiny-navigation-hover-background-color: #222;
-  --tiny-navigation-active-background-color: light-dark(#111, #303030);
-  // Beside the page: tiny's own differ enough without a line
-  --tiny-navigation-border-color: transparent;
+  --tiny-on-accent-color: light-dark(#fff, #f8fafd);
+  --tiny-critical-color: light-dark(#d92d20, #e06c75);
+  --tiny-navigation-background-color: light-dark(#333, #21252b);
+  --tiny-navigation-color: light-dark(#fff, #d7dae0);
+  --tiny-navigation-hover-background-color: light-dark(#222, #2c313a);
+  --tiny-navigation-active-background-color: light-dark(#111, #383e4a);
+  // Beside the page: in light the two differ enough without a line
+  --tiny-navigation-border-color: light-dark(transparent, #181a1f);
 
   // Mixed into the page to set something apart from it: the text's, or in the dark one as light in the page's hue, as cream
-  // text on a blue page would make a muddy gray
-  --tiny-tint-color: light-dark(var(--tiny-color), oklch(from var(--tiny-background-color) 0.9 c h));
+  // text on a blue page would make a muddy gray. Not `oklch(… 0.9 c h)`: Chrome drops the hue of a page that's nearly
+  // gray, as tiny's is, and makes it pink
+  --tiny-tint-color: light-dark(var(--tiny-color), oklab(from var(--tiny-background-color) 0.9 a b));
   --tiny-faded-color: color-mix(in srgb, var(--tiny-color) 62%, transparent);
   --tiny-focus-border-color: color-mix(in srgb, var(--tiny-color) 62%, transparent);
   --tiny-border-color: color-mix(in srgb, var(--tiny-tint-color) 12.5%, transparent);
@@ -53,8 +55,8 @@
     color-mix(in srgb, var(--tiny-tint-color) 28%, var(--tiny-background-color))
   );
   --tiny-checked-color: var(--tiny-button-color);
-  // A popup's, such as a dropdown's or a dialog's
-  --tiny-card-background-color: var(--tiny-background-color);
+  // A popup's, such as a dropdown's or a dialog's: in the dark a little darker than the page
+  --tiny-card-background-color: light-dark(var(--tiny-background-color), #21252b);
   // A tooltip's: tiny's own are as a button's, but don't change with them
   --tiny-tooltip-background-color: light-dark(
     var(--tiny-color),

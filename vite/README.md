@@ -67,7 +67,7 @@ tiny({
 });
 ```
 
-`highlight` is one of [Shiki's themes](https://shiki.style/themes). Without it, that's `ayu-light` or `ayu-mirage`. A
+`highlight` is one of [Shiki's themes](https://shiki.style/themes). Without it, that's `ayu-light` or `one-dark-pro`. A
 block of code has its theme's background. The light one is also the default on an app's own pages, for
 [markdown](https://github.com/ampatspell/tiny/blob/main/backend/docs/markdown.md#highlighted-code).
 
@@ -81,7 +81,7 @@ them. Its value is any CSS color, `var()` of another token included. Many follow
 | `border-color`, `faded-border-color`, `selected-background-color`, `today-background-color`                                          | The text's, faint, or in the dark a light one in the page's hue                       |
 | `faded-color`, `focus-border-color`                                                                                                  | The text's, faded                                                                     |
 | `faded-accent-color`                                                                                                                 | The accent, faded                                                                     |
-| `card-background-color`, a popup's                                                                                                   | The page's                                                                            |
+| `card-background-color`, a popup's                                                                                                   | The page's, in the dark tiny's own                                                    |
 | `input-background-color`                                                                                                             | The page's, in the dark a little lighter                                              |
 | `button-background-color`, `button-color`                                                                                            | The text's and the page's, in the dark a little lighter than the page, and the text's |
 | `checked-background-color`, `checked-color`, a checkbox's and a calendar's selected day's                                            | As a button's, in the dark lighter                                                    |
