@@ -9,8 +9,8 @@ they aren't declared in `src/env.ts`.
 
 ## Request logging
 
-With [`tiny({ logging })`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#logging)'s `http`, or `true`,
-each request is logged once it's responded to, in dev and in production:
+Each request is logged once it's responded to, in dev and in production, unless
+[`tiny({ logging })`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#logging) leaves out `http`:
 
 ```
 [tiny] http    12.3ms   GET /about 200

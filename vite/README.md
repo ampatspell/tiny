@@ -35,7 +35,7 @@ For the virtual modules' types, add to `src/app.d.ts`:
 | ---------- | -------------- | ----------------------------------------------------------------------------------------- |
 | `backend`  | `true`         | Embed the backend. `false` for the virtual modules only (the standalone backend)          |
 | `routes`   | `'src/routes'` | The app's routes directory, if it isn't the default                                       |
-| `logging`  | `false`        | Log each database query, file operation, event sent and request (see [Logging](#logging)) |
+| `logging`  | `true`         | Log each database query, file operation, event sent and request (see [Logging](#logging)) |
 | `theme`    | tiny's colors  | The admin's colors, and its code's, for light and for dark (see [Theme](#theme))          |
 | `devtools` | `true`         | Svelte DevTools in the Vite DevTools dock, in `vite dev` only                             |
 
@@ -109,8 +109,8 @@ tiny({ theme: defaultTheme({ dark: { colors: { 'accent-color': '#ffcc66' } } }) 
 
 ### Logging
 
-`tiny({ logging })` logs what the server does, in dev and in production both, as it's part of the build: `true` for all
-of it, or each scope on its own, `{ database, files, events, http }`. `database`, `files` and `events`, those sent to
+`tiny({ logging })` logs what the server does, in dev and in production both, as it's part of the build: all of it
+by default, each scope on its own with `{ database, files, events, http }`, or nothing with `false`. `database`, `files` and `events`, those sent to
 browsers, are the [server's](https://github.com/ampatspell/tiny/blob/main/server/README.md#logging), `http` is each
 [request](https://github.com/ampatspell/tiny/blob/main/backend/docs/running.md#request-logging).
 
@@ -118,13 +118,14 @@ In dev, SvelteKit logs requests too. Its lines are dropped when `http` is set, o
 
 | `logging`                         | Queries | Files | Events | Requests | SvelteKit's requests, in dev |
 | --------------------------------- | ------- | ----- | ------ | -------- | ---------------------------- |
-| not set, or `false`               | no      | no    | no     | no       | yes                          |
-| `true`                            | yes     | yes   | yes    | yes      | no                           |
+| not set, or `true`                | yes     | yes   | yes    | yes      | no                           |
+| `false`                           | no      | no    | no     | no       | yes                          |
 | `{ http: true }`                  | no      | no    | no     | yes      | no                           |
 | `{ database: true, files: true }` | yes     | yes   | no     | no       | yes                          |
 | `{ database: true, http: false }` | yes     | no    | no     | no       | no                           |
 
-The Vite config can tell dev and production apart, such as to log only requests in production:
+A query is logged with its values, such as what's saved in a form, so mind where production's logs go. The Vite config can
+tell the two apart, such as to log only requests in production:
 
 ```ts
 export default defineConfig(({ command }) => ({

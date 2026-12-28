@@ -80,8 +80,9 @@ export type TinyOptions = {
   /**
    * Log the server's operations to the console as they happen, in dev and in production: `true` for the database's
    * queries, the files' operations, the events sent to browsers and the requests, or `{ database, files, events, http }`
-   * for some. Passed to `createTiny()` through `virtual:tiny/logging`. In dev, SvelteKit logs requests itself, unless `http` is set, on or off.
-   * @default false
+   * for some, and `false` for none. Passed to `createTiny()` through `virtual:tiny/logging`. In dev, SvelteKit logs
+   * requests itself with `false`, or without `http` in the object.
+   * @default true
    */
   logging?: boolean | { database?: boolean; files?: boolean; events?: boolean; http?: boolean };
   /**
@@ -102,6 +103,7 @@ export const resolveOptions = (options: TinyOptions) => {
     ...options,
     backend: options.backend ?? true,
     devtools: options.devtools ?? true,
+    logging: options.logging ?? true,
     // One that's given has what it leaves out too
     theme: defaultTheme(options.theme),
   };
