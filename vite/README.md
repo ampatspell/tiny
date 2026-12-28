@@ -91,10 +91,11 @@ them. Its value is any CSS color, `var()` of another token included. Many follow
 | `navigation-focus-border-color`                                                                                                      | The navigation's text, faded                                                          |
 
 Without `light`, or `dark`, it's `defaultLight()`, or `defaultDark()`: tiny's own theme, with what it's given changed.
-Their colors are `defaultLightColors` and `defaultDarkColors`, all of them:
+Their colors are `defaultLightColors` and `defaultDarkColors`, all of them. `defaultTheme()` is both, what the admin has
+without `theme`:
 
 ```ts
-import { defaultDark, defaultLight, tiny } from '@ampatspell/tiny/vite';
+import { defaultDark, defaultLight, defaultTheme, tiny } from '@ampatspell/tiny/vite';
 
 tiny({
   theme: {
@@ -102,6 +103,9 @@ tiny({
     dark: defaultDark({ colors: { 'accent-color': '#ffcc66' } }),
   },
 });
+
+// The same
+tiny({ theme: defaultTheme({ dark: { colors: { 'accent-color': '#ffcc66' } } }) });
 ```
 
 ### Logging

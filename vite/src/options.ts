@@ -1,6 +1,6 @@
 import path from 'node:path';
 import type { BundledTheme } from 'shiki/themes';
-import { defaultDark, defaultLight } from './theme.js';
+import { defaultTheme } from './theme.js';
 
 /** A color of the admin's: the name of its token, `--tiny-…`, without the `--tiny-`. */
 export type TinyThemeColor =
@@ -47,6 +47,14 @@ export type TinyTheme = {
   highlight?: BundledTheme;
 };
 
+/** How the admin looks, light and dark. */
+export type TinyThemes = {
+  /** When it's light: `defaultLight()` if it's left out. */
+  light?: TinyTheme;
+  /** When it's dark: `defaultDark()` if it's left out. */
+  dark?: TinyTheme;
+};
+
 /** What the Vite plugin takes. */
 export type TinyOptions = {
   /**
@@ -84,9 +92,9 @@ export type TinyOptions = {
   devtools?: boolean;
   /**
    * The admin's colors, and the themes of its highlighted code, for light and for dark.
-   * @default { light: defaultLight(), dark: defaultDark() }
+   * @default defaultTheme()
    */
-  theme?: { light?: TinyTheme; dark?: TinyTheme };
+  theme?: TinyThemes;
 };
 
 export const resolveOptions = (options: TinyOptions) => {
@@ -94,8 +102,8 @@ export const resolveOptions = (options: TinyOptions) => {
     ...options,
     backend: options.backend ?? true,
     devtools: options.devtools ?? true,
-    // Through the functions, one that's given has what it leaves out too
-    theme: { light: defaultLight(options.theme?.light), dark: defaultDark(options.theme?.dark) },
+    // One that's given has what it leaves out too
+    theme: defaultTheme(options.theme),
   };
 };
 
