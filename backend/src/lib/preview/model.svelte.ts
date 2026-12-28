@@ -3,6 +3,7 @@ import { createLocalStorage } from '#lib/utils/local-storage.svelte.js';
 import type { ResolvedPathname } from '$app/types';
 import { createContext, untrack } from 'svelte';
 import { createSidebar, useSidebars } from '#lib/sidebar/context.svelte.js';
+import { isShortcut } from '#lib/utils/dom.js';
 import { Model } from '#lib/utils/models.js';
 import { getter } from '#lib/utils/options.js';
 import * as v from 'valibot';
@@ -38,6 +39,16 @@ class Preview extends Model {
 
   readonly toggleFollowing = () => {
     this.storage.current = { isFollowing: !this.isFollowing };
+  };
+
+  /** Shows or hides it if its shortcut, ⌘. or Ctrl+., was pressed, and returns whether it was. */
+  readonly onKey = (e: KeyboardEvent) => {
+    if (!isShortcut(e, '.')) {
+      return false;
+    }
+    e.preventDefault();
+    this.sidebar.toggle();
+    return true;
   };
 }
 
@@ -168,10 +179,13 @@ class PreviewFrame extends Model {
     win.navigation?.addEventListener('currententrychange', this.sync);
     win.addEventListener('popstate', this.sync);
     win.addEventListener('hashchange', this.sync);
+    // While the focus is in the iframe, the backend's window doesn't get what's pressed
+    win.addEventListener('keydown', this.preview.onKey);
     return () => {
       win.navigation?.removeEventListener('currententrychange', this.sync);
       win.removeEventListener('popstate', this.sync);
       win.removeEventListener('hashchange', this.sync);
+      win.removeEventListener('keydown', this.preview.onKey);
     };
   }
 

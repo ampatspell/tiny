@@ -126,11 +126,9 @@ those that aren't yet.
 
 ## Short items
 
-The first four are from `TODO.md`, as they were written there:
+Moved from `TODO.md` as they were written there:
 
 - Organize cli commands
 - useBusy use
 - Compare with blank svelte project
 - Figure out what claude did with sidebars
-- A keyboard shortcut that shows and hides the preview (`sidebar.toggle` in `preview/navigation/item.svelte`). To decide:
-  the keys, and whether it works while the focus is in the preview, an iframe, whose key presses the admin doesn't get.

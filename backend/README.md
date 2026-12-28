@@ -93,6 +93,12 @@ import '#lib/markdown.scss';
 The admin looks the same with Tailwind in the app, as its own reset keeps it out. So Tailwind's classes don't work in the
 admin, an app's own components there included: style those with `<style>`.
 
+## The preview
+
+The admin can show the app's site beside its own pages, following them to their public ones. The last button in the
+navigation opens and closes it, and so does ⌘., or Ctrl+., with the focus in the site too, unless the site handles that
+itself and calls `preventDefault()`.
+
 ## Light and dark
 
 The admin is light or dark as the system is. The dashboard has a switch, in its header, for one or the other: it's kept

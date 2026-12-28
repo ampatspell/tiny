@@ -25,7 +25,16 @@
       menu.close();
     }
   });
+
+  let onkeydown = (e: KeyboardEvent) => {
+    // As its button does, which an error's page doesn't have either
+    if (hasNavigation && preview.onKey(e)) {
+      menu.close();
+    }
+  };
 </script>
+
+<svelte:window {onkeydown} />
 
 <div class="backend">
   {#if hasNavigation && !isCompact}
