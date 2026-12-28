@@ -38,7 +38,7 @@ import type {} from '../index';
 /** Whether an error is a unique constraint or index failing, such as when inserting a permalink that's already used. */
 export { isUniqueViolation } from '@ampatspell/tiny-server';
 
-/** A value for a query that's logged as `<password>`, such as a token or a key. */
+/** A value for a query that's logged as its label, such as `<token>` for `secret(token, 'token')`. */
 export { secret } from '@ampatspell/tiny-server';
 
 /** What adding or changing a user rejects with when its email is used. */

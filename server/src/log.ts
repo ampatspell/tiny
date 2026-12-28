@@ -109,7 +109,7 @@ export const formatDuration = (milliseconds: number) => {
 /** Longer strings are cut short. */
 const MAX_STRING = 80;
 
-/** A query's parameter as SQL would show it: `'text'`, `42`, `null`, `<blob 2.4 MB>`, `<password>`. */
+/** A query's parameter as SQL would show it: `'text'`, `42`, `null`, `<blob 2.4 MB>`, a secret's `<password>`. */
 const formatParameter = (value: unknown) => {
   if (value === null || value === undefined) {
     return 'null';
@@ -119,7 +119,7 @@ const formatParameter = (value: unknown) => {
     return `'${text.replaceAll("'", "''")}'`;
   }
   if (value instanceof Secret) {
-    return '<password>';
+    return `<${value.label}>`;
   }
   if (value instanceof Uint8Array) {
     return `<blob ${formatSize(value.byteLength)}>`;

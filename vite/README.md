@@ -126,8 +126,8 @@ In dev, SvelteKit logs requests too. Its lines are dropped when `http` is set, o
 
 A query is logged with its values, such as what's saved in a form, so mind where production's logs go. Password hashes
 aren't, nor is what an app gives a query as
-[`secret(value)`](https://github.com/ampatspell/tiny/blob/main/backend/docs/server.md#in-remote-functions). The Vite config
-can tell dev and production apart, such as to log only requests in production:
+[`secret(value, label)`](https://github.com/ampatspell/tiny/blob/main/backend/docs/server.md#in-remote-functions). The Vite
+config can tell dev and production apart, such as to log only requests in production:
 
 ```ts
 export default defineConfig(({ command }) => ({

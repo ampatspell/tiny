@@ -3,4 +3,4 @@
 '@ampatspell/tiny-server': minor
 ---
 
-`secret(value)`, from `@ampatspell/tiny/server`, gives a query a value that's logged as `<password>`, such as a token or a key. Users' password hashes are logged so.
+`secret(value, label)`, from `@ampatspell/tiny/server`, gives a query a value that's logged as its label: `<token>` for `secret(token, 'token')`. Users' password hashes are logged as `<password>`.

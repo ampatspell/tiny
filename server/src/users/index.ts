@@ -211,7 +211,13 @@ export const createUsers = <T extends DB, R extends string = string>(
     const row = await withEmailTaken(email, () =>
       db
         .insertInto('users')
-        .values({ id: options.id ?? createId(), email, fullName, passwordHash: secret(passwordHash), role: value })
+        .values({
+          id: options.id ?? createId(),
+          email,
+          fullName,
+          passwordHash: secret(passwordHash, 'password'),
+          role: value,
+        })
         .returning(columns)
         .executeTakeFirstOrThrow(),
     );
@@ -245,7 +251,7 @@ export const createUsers = <T extends DB, R extends string = string>(
       values.fullName = normalizeFullName(options.fullName);
     }
     if (options.password !== undefined) {
-      values.passwordHash = secret(await hashPassword(checkPassword(options.password)));
+      values.passwordHash = secret(await hashPassword(checkPassword(options.password)), 'password');
     }
     if (options.role !== undefined) {
       values.role = checkRole(options.role);

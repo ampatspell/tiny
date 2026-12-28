@@ -12,9 +12,12 @@ export const currentTimestamp = () => {
 export class Secret {
   // Private, so that it doesn't show in an object that's logged or made JSON either
   readonly #value: unknown;
+  /** What logs show in place of the value, in angle brackets. */
+  readonly label: string;
 
-  constructor(value: unknown) {
+  constructor(value: unknown, label: string) {
     this.#value = value;
+    this.label = label;
   }
 
   reveal() {
@@ -23,11 +26,11 @@ export class Secret {
 }
 
 /**
- * `value` for a query, such as in `values()`, `set()` or `where()`, that's logged as `<password>`: a token or a key,
- * for one. The query itself runs as with `value`.
+ * `value` for a query, such as in `values()`, `set()` or `where()`, that's logged as its `label`: `<token>` for
+ * `secret(token, 'token')`. The query itself runs as with `value`.
  */
-export const secret = <T>(value: T): RawBuilder<T> => {
-  return sql<T>`${new Secret(value)}`;
+export const secret = <T>(value: T, label: string): RawBuilder<T> => {
+  return sql<T>`${new Secret(value, label)}`;
 };
 
 /**

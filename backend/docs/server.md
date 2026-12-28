@@ -61,14 +61,15 @@ The database's columns are camelCase here, `galleryId`, and snake_case in migrat
 [Database](https://github.com/ampatspell/tiny/blob/main/server/README.md#database)).
 
 Queries are [logged](https://github.com/ampatspell/tiny/blob/main/vite/README.md#logging) with their values. Give a token,
-a key or anything else that shouldn't be in the logs as `secret(value)`, which is logged as `<password>`:
+a key or anything else that shouldn't be in the logs as `secret(value, label)`, which is logged as its label, `<token>`
+here:
 
 ```ts
 import { getDatabase, secret } from '@ampatspell/tiny/server';
 
 await getDatabase()
   .updateTable('connections')
-  .set({ token: secret(token) })
+  .set({ token: secret(token, 'token') })
   .where('id', '=', id)
   .execute();
 ```
