@@ -1,7 +1,7 @@
 import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
-import { defaultDarkColors, defaultLightColors, tiny } from '@ampatspell/tiny/vite';
+import { defaultDark, defaultLight, tiny } from '@ampatspell/tiny/vite';
 import { loadSentryEnv, sentrySourceMaps } from '@ampatspell/tiny-sentry/vite';
 import { defineConfig } from 'vite';
 
@@ -11,14 +11,8 @@ export default defineConfig(({ mode }) => {
       tiny({
         logging: true,
         theme: {
-          light: {
-            highlight: 'ayu-light',
-            colors: defaultLightColors,
-          },
-          dark: {
-            highlight: 'ayu-mirage',
-            colors: defaultDarkColors,
-          },
+          light: defaultLight({ highlight: 'ayu-light' }),
+          dark: defaultDark({ highlight: 'ayu-mirage' }),
         },
       }),
       sveltekit({
