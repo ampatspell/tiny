@@ -92,7 +92,7 @@
     /* The line is in the padding: the item is as tall as the others, and as the page's header, whose line it meets */
     &.separated {
       padding-bottom: 9px;
-      border-bottom: 1px solid var(--tiny-navigation-border-color);
+      border-bottom: 1px solid var(--tiny-border-color);
       &.variant-menu {
         padding-bottom: 13px;
       }
