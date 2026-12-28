@@ -107,11 +107,10 @@ An app's own components in the admin, such as its `dashboard.svelte`, follow it 
 }
 ```
 
-Its colors can be a VS Code theme's, one of Shiki's or the app's own, for light and for dark:
-[`tiny({ theme })`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#theme) in `vite.config.ts`. With only one
-of them, the admin is always that, without a switch.
+An app sets the admin's colors, for light and for dark, with
+[`tiny({ theme })`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#theme) in `vite.config.ts`.
 
-Highlighted code in the admin is in the same themes, or in VS Code's own, `light-plus` and `dark-plus`.
+Highlighted code in the admin is in VS Code's own themes, `light-plus` and `dark-plus`.
 
 ## Tiny's design on an app's pages
 

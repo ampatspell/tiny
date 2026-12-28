@@ -16,10 +16,10 @@
     }
   },
   "scripts": {
-    "build": "node scripts/theme-keys.ts && tsc -p tsconfig.json",
-    "watch": "node scripts/theme-keys.ts && tsc -p tsconfig.json --watch --preserveWatchOutput",
+    "build": "tsc -p tsconfig.json",
+    "watch": "tsc -p tsconfig.json --watch --preserveWatchOutput",
     "format": "prettier --write . --ignore-path ../.gitignore --ignore-path ../.prettierignore",
-    "check": "node scripts/theme-keys.ts && tsc -p tsconfig.json --noEmit",
+    "check": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
     "flc": "npm run format && npm run check && npm run lint",
     "cloc": "cloc --vcs=git --not-match-f='package-lock\\.json' ."
@@ -27,18 +27,14 @@
   "dependencies": {
     "@sveltejs/vite-devtools-svelte": "^0.11.1",
     "@vitejs/devtools": "^0.9.1",
-    "culori": "^4.0.2",
     "dedent": "^1.7.2",
-    "jsonc-parser": "^3.3.1",
-    "magic-string": "^1.4.5",
-    "shiki": "^4.8.2"
+    "magic-string": "^1.4.5"
   },
   "peerDependencies": {
     "svelte": "^5.0.0",
     "vite": "^8.3.5"
   },
   "devDependencies": {
-    "@types/culori": "^4.0.1",
     "@types/node": "^24.0.0",
     "svelte": "^5.60.2",
     "typescript": "^6.0.3",

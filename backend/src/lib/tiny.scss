@@ -21,7 +21,7 @@
   flex-direction: column;
   background: var(--tiny-background-color);
   color: var(--tiny-color);
-  // The system's, or the one picked in the dashboard, or an app's theme's. In classes, not as an inline style: for older
+  // The system's, or the one picked in the dashboard. In classes, not as an inline style: for older
   // browsers a build turns `light-dark()` into variables, which it sets only where a stylesheet has a `color-scheme`
   color-scheme: light dark;
   &.scheme-light {

@@ -27,14 +27,14 @@ Variants are built (see `decisions.md`). Not yet, until something needs it:
 
 ## Themes for the backend
 
-The admin is light and dark, with a switch, and takes its colors from VS Code themes (see `decisions.md`). Left:
+The admin is light and dark, with a switch, and an app sets its colors (see `decisions.md`). Left:
 
 - Seen in Chrome only. Check Safari and Firefox, above all `rgb(from …)` in `calendar/month/grid/content.svelte` and
   `hwb(from …)` in its pills, of a `color-mix()` of a `light-dark()`. The playground has that month grid nowhere.
 - The sign-in page that one of an app's own pages shows renders on the server, which doesn't know what's picked: it may
   flash if that isn't the system's.
 - `tiny({ theme })` doesn't reach an app's own pages. Maybe one wants the same colors on them, for `tokens.scss`.
-- A theme's `include`, another file it builds on, isn't read.
+- An app that sets the admin's dark background still has code on `dark-plus`'s own, `#1e1e1e`, a box on the page.
 
 ## Errors in forms
 

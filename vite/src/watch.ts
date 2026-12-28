@@ -1,12 +1,11 @@
 import path from 'node:path';
-import type { DevEnvironment, HotUpdateOptions, ViteDevServer } from 'vite';
+import type { ViteDevServer } from 'vite';
 import type { Mount } from './mounts/index.js';
-import { type ResolvedOptions } from './options.js';
+import { type TinyOptions } from './options.js';
 import { isMirroredRouteFile } from './mounts/backend-routes.js';
 import { rootError } from './mounts/root-error.js';
 import { rootLayout } from './mounts/root-layout.js';
 import { hooksEntry } from './mounts/hooks.js';
-import { ownThemeModules, themeCssModule } from './modules/theme.js';
 
 /**
  * Keeps the virtual files in step with the disk while the dev server runs. `remount` registers
@@ -15,7 +14,7 @@ import { ownThemeModules, themeCssModule } from './modules/theme.js';
 export const watchFiles = (
   server: ViteDevServer,
   root: string,
-  options: ResolvedOptions,
+  options: TinyOptions,
   mount: Mount,
   remount: () => Mount | undefined,
 ) => {
@@ -72,25 +71,6 @@ export const watchFiles = (
   server.watcher.on('add', onDistFile);
   server.watcher.on('change', onDistFile);
   server.watcher.on('unlink', onDistFile);
-};
-
-/**
- * The modules to update when `files`, the app's own themes, change: the admin's colors, right away. Its
- * highlighted code has them once the page is reloaded, as the highlighter keeps the themes it has loaded. `undefined`
- * for any other file.
- */
-export const hotTheme = ({ file }: HotUpdateOptions, environment: DevEnvironment, files: string[]) => {
-  if (!files.includes(file)) {
-    return undefined;
-  }
-  for (const { resolvedId } of ownThemeModules) {
-    const theme = environment.moduleGraph.getModuleById(resolvedId);
-    if (theme) {
-      environment.moduleGraph.invalidateModule(theme);
-    }
-  }
-  const module = environment.moduleGraph.getModuleById(themeCssModule.resolvedId);
-  return module ? [module] : [];
 };
 
 /** How long the backend's `dist` must go unwritten before the app is reloaded. */

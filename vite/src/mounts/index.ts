@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { backendRouteFiles } from './backend-routes.js';
 import { BACKEND_PACKAGE, LIB_PREFIX } from '../constants.js';
-import { routesDir, type ResolvedOptions } from '../options.js';
+import { routesDir, type TinyOptions } from '../options.js';
 import { rootErrorFile } from './root-error.js';
 import { rootLayoutFile } from './root-layout.js';
 import { clientHooksFile, serverHooksFile } from './hooks.js';
@@ -34,7 +34,7 @@ export const backendPackageDir = (root: string) => {
  * - a root `+layout.svelte`, `+error.svelte`, `src/hooks.server.ts` and `src/hooks.client.ts`, where the app has
  *   none of its own.
  */
-export const registerVirtualFiles = (root: string, options: ResolvedOptions) => {
+export const registerVirtualFiles = (root: string, options: TinyOptions) => {
   if (!options.backend) {
     setVirtualFiles({});
     return undefined;

@@ -22,31 +22,34 @@
   // Beside the page: tiny's own differ enough without a line
   --tiny-navigation-border-color: transparent;
 
+  // Mixed into the page to set something apart from it: the text's, or in the dark one as light in the page's hue, as cream
+  // text on a blue page would make a muddy gray
+  --tiny-tint-color: light-dark(var(--tiny-color), oklch(from var(--tiny-background-color) 0.9 c h));
   --tiny-faded-color: color-mix(in srgb, var(--tiny-color) 62%, transparent);
   --tiny-focus-border-color: color-mix(in srgb, var(--tiny-color) 62%, transparent);
-  --tiny-border-color: color-mix(in srgb, var(--tiny-color) 12.5%, transparent);
-  --tiny-faded-border-color: color-mix(in srgb, var(--tiny-color) 7.5%, transparent);
-  --tiny-selected-background-color: color-mix(in srgb, var(--tiny-color) 5%, transparent);
+  --tiny-border-color: color-mix(in srgb, var(--tiny-tint-color) 12.5%, transparent);
+  --tiny-faded-border-color: color-mix(in srgb, var(--tiny-tint-color) 7.5%, transparent);
+  --tiny-selected-background-color: color-mix(in srgb, var(--tiny-tint-color) 5%, transparent);
   // A calendar's today
-  --tiny-today-background-color: color-mix(in srgb, var(--tiny-color) 10%, transparent);
+  --tiny-today-background-color: color-mix(in srgb, var(--tiny-tint-color) 10%, transparent);
   --tiny-faded-accent-color: color-mix(in srgb, var(--tiny-accent-color) 30%, var(--tiny-background-color));
   --tiny-navigation-focus-border-color: color-mix(in srgb, var(--tiny-navigation-color) 50%, transparent);
   // An input's, and of what looks like one, such as a dropdown or a file: in the dark a little lighter than the page
   --tiny-input-background-color: light-dark(
     var(--tiny-background-color),
-    color-mix(in srgb, var(--tiny-color) 5%, var(--tiny-background-color))
+    color-mix(in srgb, var(--tiny-tint-color) 5%, var(--tiny-background-color))
   );
   // A regular button's, and a tooltip's: filled with the text's color in light. In the dark that's a pale block, so there
   // they are only a little lighter than the page
   --tiny-button-background-color: light-dark(
     var(--tiny-color),
-    color-mix(in srgb, var(--tiny-color) 16%, var(--tiny-background-color))
+    color-mix(in srgb, var(--tiny-tint-color) 16%, var(--tiny-background-color))
   );
   --tiny-button-color: light-dark(var(--tiny-background-color), var(--tiny-color));
   // A checked checkbox's, and a calendar's selected day's: as a button's, but further from today's in the dark
   --tiny-checked-background-color: light-dark(
     var(--tiny-color),
-    color-mix(in srgb, var(--tiny-color) 28%, var(--tiny-background-color))
+    color-mix(in srgb, var(--tiny-tint-color) 28%, var(--tiny-background-color))
   );
   --tiny-checked-color: var(--tiny-button-color);
   // A popup's, such as a dropdown's or a dialog's

@@ -138,35 +138,23 @@ highlighting was the only option they had. The website then needed components an
 
 ## Themes for the backend
 
-Decided 2026-12-27, and built: the admin is light or dark, with a switch in the dashboard, and `tiny({ theme })` colors it
-with VS Code themes ([vite/README.md](../vite/README.md#theme)). Only colors: not the font, nor sizes.
+Decided 2026-12-28: the admin is light or dark, with a switch in the dashboard, and `tiny({ theme })` sets its colors for
+each ([vite/README.md](../vite/README.md#theme)). Only colors: not the font, nor sizes.
 
-- VS Code's themes, as Shiki has 65 of them, in pairs made to match, and as they color code and the interface both, so
-  the admin's code matches what's around it.
-- The app's developer picks the theme, and who uses the admin only light or dark. A picker in the admin could be added, as
-  a theme is only a few colors, but code would have to load the one picked too.
-- In the Vite plugin's options, not in `src/tiny`: the plugin reads the themes as it builds, and it doesn't run the
-  app's `src/tiny` files.
-- A theme's colors are used where they work, measured by contrast, and mixed from its background and text where they
-  don't. At first only the page's, the accent, the errors' and the navigation's were a theme's, and the rest mixed, which
-  looked gray. Borders and faded text still are: of the 65, 34 have no color for faded text, and borders hardly show
-  in 17.
-- In the dark, what's mixed is as light as the text but in the page's hue, as the themes' own surfaces are. Mixed from the
-  text itself, `ayu-mirage`'s cream on blue, buttons and borders were a muddy gray.
-- `{ name, colors }` maps some of the colors by hand, for light and dark apart, as no rule picks well in all 65 themes. Its
-  names are the tokens', so there's one vocabulary, and its values VS Code's keys or CSS colors. They aren't measured:
-  what the app says goes.
-- What's checked or selected in a calendar has the accent. In a theme whose accents are all pale, such as `ayu-light`'s
-  orange, it's still the theme's, not tiny's coral.
-- A theme's regular button has `button.secondaryBackground`, not `button.background`, which hardly shows in 12 of the 65. An app that wants it maps it. Cancel is a `light` button, outlined, so that it's never as loud as Delete.
-- In tiny's own dark colors, a regular button and a tooltip are a little lighter than the page, not filled with the text's color, which
-  was a pale block. A checked checkbox and a selected day are lighter than a button, 28% of the
-  text's color to its 16%, or the day would look as today does.
-- The accent and the errors' color are the first of a few keys that has a contrast of 3 with the background. culori
-  measures it, only while building.
-- The navigation follows the theme too, so it's light in many light ones. In 44 of the 65 its background is the page's, or
-  close, so there's a line between them, which tiny's own colors don't need.
-- tiny has dark colors of its own, so that the switch works without a theme.
+- VS Code's themes, Shiki's 65 or a file, were built first, and dropped the next day. They are made for an editor: many
+  leave out what the admin needs, or have it too faint or too loud, so it took rules that measured contrast, mixes where
+  none fit, and then a mapping by hand over that, with half a megabyte of generated types. Naming the colors is less to
+  write than to correct what the rules pick.
+- The app's developer picks the colors, and who uses the admin only light or dark.
+- In the Vite plugin's options, not in `src/tiny`: they are CSS by the time the app is built.
+- The names are the tokens', so there's one vocabulary, and the values any CSS, as they're only written into a rule. A
+  rule for each scheme, not `light-dark()`, so that a color can be set for only one of them.
+- Most tokens derive from a few in `_tokens.scss`, so an app sets few. In the dark, what's mixed into the page is in the
+  page's hue, not the text's: cream text on blue made buttons and borders a muddy gray.
+- In tiny's own dark colors, a regular button and a tooltip are a little lighter than the page, not filled with the text's
+  color, which was a pale block. A checked checkbox and a selected day are lighter than a button, 28% to its 16%, or the
+  day would look as today does.
+- Cancel is a `light` button, outlined, so that it's never as loud as Delete, whatever color a button has.
 - The scheme is a class on `.tiny-backend`, whose `color-scheme` is in `tiny.scss`, not an inline style: for older browsers
   a build turns `light-dark()` into variables, set only where a stylesheet has a `color-scheme`, so in production, and
   only there, an inline one changes nothing.
@@ -175,7 +163,7 @@ with VS Code themes ([vite/README.md](../vite/README.md#theme)). Only colors: no
 - Code is highlighted with both themes at once, each token's color a `light-dark()`, so that the switch needs no new
   parse. A tree of a pair is about an eighth larger. The spans are tiny's, made of Shiki's tokens: its `codeToHast` leaves
   out bold and italic for a pair, or adds two variables to each token.
-- Without a theme, code is in `light-plus` and `dark-plus`, VS Code's own pair, whose backgrounds tiny's colors have:
+- Code in the admin is in `light-plus` and `dark-plus`, VS Code's own pair, whose backgrounds tiny's colors have:
   `github-dark`'s, for one, is another, so its blocks would be boxes in a dark admin.
 - An email's preview stays white, as emails are made for it.
 

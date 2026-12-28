@@ -12,19 +12,9 @@ import { dropRequestLines } from './requests.js';
 import { getVirtualFile, resolveVirtualFile } from './routes.js';
 import { isServerOnly, SERVER_ONLY_MESSAGE } from './server-only.js';
 import { keepPackageStacks } from './stacks.js';
-import { hotTheme, watchFiles } from './watch.js';
-import { themeFiles } from './theme.js';
+import { watchFiles } from './watch.js';
 
-export type {
-  TinyBundledTheme,
-  TinyCssColor,
-  TinyOptions,
-  TinyOwnTheme,
-  TinyTheme,
-  TinyThemeColor,
-  TinyThemeName,
-} from './options.js';
-export type { TinyThemeKeys } from './theme-keys.js';
+export type { TinyOptions, TinyThemeColor, TinyThemeColors } from './options.js';
 
 /** The Vite plugin that embeds the backend into an app, before `sveltekit()` in its `plugins`. */
 export const tiny = (userOptions: TinyOptions = {}): PluginOption[] => {
@@ -81,19 +71,18 @@ export const tiny = (userOptions: TinyOptions = {}): PluginOption[] => {
         this.error(SERVER_ONLY_MESSAGE);
       }
       // Only the bare file; `?svelte&type=style` etc. are handled by vite-plugin-svelte.
-      return loadVirtualModule(id, options, root) ?? getVirtualFile(id);
+      return loadVirtualModule(id, options) ?? getVirtualFile(id);
     },
 
     transform(code, id) {
       return injectEmailCss(code, id, root) ?? wrapRootLayout(code, id, root, options) ?? keepPackageStacks(code, id);
     },
 
-    hotUpdate(update) {
+    hotUpdate(options) {
       // Once per environment: the server's, where the emails are loaded
       if (this.environment.config.consumer === 'server') {
-        notifyEmailsChanged(update, root);
+        notifyEmailsChanged(options, root);
       }
-      return hotTheme(update, this.environment, themeFiles(options, root));
     },
 
     configResolved(config) {
@@ -104,8 +93,6 @@ export const tiny = (userOptions: TinyOptions = {}): PluginOption[] => {
 
     configureServer(server) {
       dropRequestLines(server, options);
-      // One outside the app's root isn't watched otherwise
-      server.watcher.add(themeFiles(options, root));
       if (mount) {
         watchFiles(server, root, options, mount, remount);
       }

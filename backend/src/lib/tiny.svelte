@@ -33,7 +33,7 @@
 
 <DisableZoom />
 
-<div class={['tiny-backend', `scheme-${scheme.effective}`, { keyboard: isKeyboard }]}>
+<div class={['tiny-backend', `scheme-${scheme.current}`, { keyboard: isKeyboard }]}>
   {@render children?.()}
   <Floaters />
 </div>
