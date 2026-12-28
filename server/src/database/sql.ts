@@ -23,8 +23,8 @@ export class Secret {
 }
 
 /**
- * `value` for a query, such as in `values()`, `set()` or `where()`, that's logged as `<secret>`: a token or a key, for
- * one. The query itself runs as with `value`.
+ * `value` for a query, such as in `values()`, `set()` or `where()`, that's logged as `<password>`: a token or a key,
+ * for one. The query itself runs as with `value`.
  */
 export const secret = <T>(value: T): RawBuilder<T> => {
   return sql<T>`${new Secret(value)}`;

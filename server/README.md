@@ -295,8 +295,8 @@ backups to S3 and restores do is logged without `logging` too, in a scope of its
 aren't logged; each migration that runs is reported by name. Colors follow the console: none with `NO_COLOR`, or when
 piped.
 
-A value given as `secret(value)` is logged as `<secret>`, as users' password hashes are. The query itself runs as with the
-plain value:
+A value given as `secret(value)` is logged as `<password>`, as users' password hashes are. The query itself runs as with
+the plain value:
 
 ```ts
 await db
