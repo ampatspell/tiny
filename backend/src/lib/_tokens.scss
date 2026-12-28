@@ -8,7 +8,8 @@
   --tiny-font-weight: 400;
 
   // The colors, each for light and dark, whichever the element's `color-scheme` says. These are given, and the rest
-  // derived from them, so that changing these changes them all
+  // derived from them, so that changing these changes them all. `defaultLight` and `defaultDark`, in
+  // `vite/src/theme.ts`, have them too: a change to one is a change to both
   --tiny-background-color: light-dark(#fff, #1e1e1e);
   --tiny-color: light-dark(#333, #ddd);
   --tiny-accent-color: #ff6660;
