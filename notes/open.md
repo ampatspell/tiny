@@ -29,8 +29,6 @@ Variants are built (see `decisions.md`). Not yet, until something needs it:
 
 The admin is light and dark, with a switch, and an app sets its colors (see `decisions.md`). Left:
 
-- Seen in Chrome only. Check Safari and Firefox, above all `rgb(from …)` in `calendar/month/grid/content.svelte` and
-  `hwb(from …)` in its pills, of a `color-mix()` of a `light-dark()`. The playground has that month grid nowhere.
 - The sign-in page that one of an app's own pages shows renders on the server, which doesn't know what's picked: it may
   flash if that isn't the system's.
 - `tiny({ theme })` doesn't reach an app's own pages. Maybe one wants the same colors on them, for `tokens.scss`.
@@ -123,6 +121,11 @@ A field whose saved value has changed takes that one, without the unsaved edits.
 gallery's photos are saved in another tab or on another device, those added here and not saved yet are lost. Merging
 them item by item would keep them: an added one has its `id` before it's saved too, so those just saved can be told from
 those that aren't yet.
+
+## Calendar views
+
+Keep them, though nothing uses them yet: the month grid, `calendar/month/grid` with its pills, and
+`--tiny-faded-accent-color`, which only the pills use. They're for later. The date field has `calendar/month/picker`.
 
 ## Short items
 
