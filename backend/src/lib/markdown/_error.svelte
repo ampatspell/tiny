@@ -6,7 +6,7 @@
 
 <style lang="scss">
   .error {
-    color: var(--tiny-critical-color, #d92d20);
+    color: var(--tiny-critical-color, #c82829);
     font-family: 'Ubuntu Mono', monospace;
     font-size: 12px;
     font-weight: 600;

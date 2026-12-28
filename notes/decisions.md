@@ -87,10 +87,10 @@ parsed ([markdown.md](../backend/docs/markdown.md#highlighted-code)).
 - Highlighted in `parse`, not as it renders: a tree parsed on the server comes highlighted, and the browser loads
   nothing of Shiki for it. A tree is for its theme; another parses again. Highlighting each token in every theme, with
   CSS variables to pick from as it renders, would let one tree render in any: decide that once an app needs it.
-- On by default, in the light theme's `highlight` in `tiny({ theme })`, so that one setting is for the admin's code and the
-  pages', `ayu-light` unless it's set; `false` turns it off, everywhere or for a variant. It was off until the app named a
-  theme, as first planned, then in a theme of tiny's own, Tomorrow's colors, which Shiki doesn't have, until 2026-12-27,
-  and in `light-plus` for a day. Shiki still loads only for a fenced block.
+- On by default, in the light theme's `highlight` in `tiny({ theme })`, so that one setting is for the admin's code and
+  the pages', `one-light` unless it's set; `false` turns it off, everywhere or for a variant. It was off until the app
+  named a theme, as first planned, then in a theme of tiny's own, Tomorrow's colors, which Shiki doesn't have, until
+  2026-12-27, and in `light-plus` and `ayu-light` for a day. Shiki still loads only for a fenced block.
 - A language loads the first time a block names it: an app lists no languages. `parse` is async for that.
 - Each token's color is inline (`style="color:#…"`), not a class: a 40-line block's tree is about 22 KB as JSON instead
   of 2 KB, but 1.4 KB instead of 0.9 KB gzipped, as remote functions' responses are sent.
@@ -152,6 +152,8 @@ each ([vite/README.md](../vite/README.md#theme)). Only colors: not the font, nor
   rule for each scheme, not `light-dark()`, so that a color can be set for only one of them.
 - Most tokens derive from a few in `_tokens.scss`, so an app sets few. In the dark, what's mixed into the page is in the
   page's hue, not the text's: cream text on blue made buttons and borders a muddy gray.
+- Tiny's own light colors are Tomorrow's: its page, text, blue, red, and for the navigation its window's and selection's
+  grays. Shiki doesn't have it: `one-light` colors the same parts of the code the same way.
 - Tiny's own dark colors are One Monokai's, a theme of VS Code's, picked by hand: its page, text, accent, error, sidebar
   and menus. Inputs aren't, as they're darker than the page there, and a little lighter here. Shiki doesn't have its
   syntax colors, so code is in `one-dark-pro`, with the same background and palette, each color given to other parts of
@@ -169,7 +171,7 @@ each ([vite/README.md](../vite/README.md#theme)). Only colors: not the font, nor
   parse. A tree of a pair is about an eighth larger. The spans are tiny's, made of Shiki's tokens: its `codeToHast` leaves
   out bold and italic for a pair, or adds two variables to each token.
 - Code in the admin has themes of its own, Shiki's, the `highlight` in `tiny({ theme })`. Without it, they are
-  `ayu-light`, for its colors, and `one-dark-pro`, whose background is that of tiny's dark page.
+  `one-light` and `one-dark-pro`, a pair, the closest Shiki has to the themes of tiny's own colors.
 - An email's preview stays white, as emails are made for it.
 
 ## What's public is a list

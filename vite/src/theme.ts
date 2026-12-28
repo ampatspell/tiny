@@ -17,14 +17,17 @@ const both = {
   'navigation-focus-border-color': 'color-mix(in srgb, var(--tiny-navigation-color) 50%, transparent)',
 };
 
-/** Tiny's own colors when the admin is light, all of them, for `tiny({ theme })`: as they are, or to change some. */
+/**
+ * Tiny's own colors when the admin is light, all of them, for `tiny({ theme })`: as they are, or to change some. They
+ * are of Tomorrow: https://github.com/chriskempson/tomorrow-theme
+ */
 export const defaultLightColors: Record<TinyThemeColor, string> = {
   ...both,
   'background-color': '#fff',
-  'color': '#333',
-  'accent-color': '#ff6660',
+  'color': '#4d4d4c',
+  'accent-color': '#4271ae',
   'on-accent-color': '#fff',
-  'critical-color': '#d92d20',
+  'critical-color': '#c82829',
   'input-background-color': 'var(--tiny-background-color)',
   'button-background-color': 'var(--tiny-color)',
   'button-color': 'var(--tiny-background-color)',
@@ -33,11 +36,11 @@ export const defaultLightColors: Record<TinyThemeColor, string> = {
   'tooltip-color': 'var(--tiny-background-color)',
   'card-background-color': 'var(--tiny-background-color)',
   'backdrop-color': 'rgb(0 0 0 / 0.4)',
-  'navigation-background-color': '#333',
-  'navigation-color': '#fff',
-  'navigation-hover-background-color': '#222',
-  'navigation-active-background-color': '#111',
-  'navigation-border-color': 'transparent',
+  'navigation-background-color': '#efefef',
+  'navigation-color': '#4d4d4c',
+  'navigation-hover-background-color': '#e3e3e3',
+  'navigation-active-background-color': '#d6d6d6',
+  'navigation-border-color': '#d6d6d6',
 };
 
 /**
@@ -67,7 +70,7 @@ export const defaultDarkColors: Record<TinyThemeColor, string> = {
 };
 
 /** Tiny's own theme when the admin is light, with what `theme` changes in it. */
-export const defaultLight = ({ highlight = 'ayu-light', colors }: TinyTheme = {}): Required<TinyTheme> => {
+export const defaultLight = ({ highlight = 'one-light', colors }: TinyTheme = {}): Required<TinyTheme> => {
   return { highlight, colors: { ...defaultLightColors, ...colors } };
 };
 

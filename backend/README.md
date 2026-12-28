@@ -110,7 +110,7 @@ An app's own components in the admin, such as its `dashboard.svelte`, follow it 
 An app sets the admin's colors, for light and for dark, with
 [`tiny({ theme })`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#theme) in `vite.config.ts`.
 
-Highlighted code in the admin is in Shiki's `ayu-light` and `one-dark-pro`, or the themes that `tiny({ theme })` names.
+Highlighted code in the admin is in Shiki's `one-light` and `one-dark-pro`, or the themes that `tiny({ theme })` names.
 
 ## Tiny's design on an app's pages
 
