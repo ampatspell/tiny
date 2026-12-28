@@ -108,7 +108,7 @@ It's highlighted with [Shiki](https://shiki.style), which colors code as VS Code
   `--markdown-code-background`. A theme is one for light and dark, for now.
 - In the admin, code is in the themes of
   [`tiny({ theme })`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#theme), whatever a
-  variant's `highlight`, or in `light-plus` and `dark-plus`, and follows the admin's switch between the two.
+  variant's `highlight`, or in `ayu-light` and `ayu-mirage`, and follows the admin's switch between the two.
 - A language loads the first time a block names it, any of [Shiki's](https://shiki.style/languages), by name or alias
   (` ```ts `, ` ```sh `), case ignored. A block without one, or in one Shiki doesn't have, is in the theme's colors,
   without highlighting.

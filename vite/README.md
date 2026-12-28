@@ -54,7 +54,7 @@ tiny({
       },
     },
     dark: {
-      highlight: 'ayu-mirage',
+      highlight: 'github-dark',
       colors: {
         'background-color': '#242936',
         'color': '#cccac2',
@@ -67,9 +67,8 @@ tiny({
 });
 ```
 
-`highlight` is one of [Shiki's themes](https://shiki.style/themes). Without it, that's `light-plus` or `dark-plus`, VS
-Code's own. A block of code has its theme's background, so one that's close to the admin's `background-color` looks best.
-An app's own pages have the themes of
+`highlight` is one of [Shiki's themes](https://shiki.style/themes). Without it, that's `ayu-light` or `ayu-mirage`. A
+block of code has its theme's background. An app's own pages have the themes of
 [markdown's variants](https://github.com/ampatspell/tiny/blob/main/backend/docs/markdown.md#highlighted-code).
 
 A color's name is that of the admin's token, `--tiny-background-color`, without the `--tiny-`, and an editor suggests

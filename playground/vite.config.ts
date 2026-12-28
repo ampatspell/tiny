@@ -10,10 +10,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       tiny({
         logging: true,
-        theme: defaultTheme({
-          light: { highlight: 'ayu-light' },
-          dark: { highlight: 'ayu-mirage' },
-        }),
+        theme: defaultTheme(),
       }),
       sveltekit({
         adapter: adapter(),

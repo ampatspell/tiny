@@ -41,7 +41,7 @@ export type TinyTheme = {
   /** Some of its colors. Those left out are tiny's own. */
   colors?: TinyThemeColors;
   /**
-   * The theme of its highlighted code, one of [Shiki's](https://shiki.style/themes): `light-plus`, or `dark-plus`, if
+   * The theme of its highlighted code, one of [Shiki's](https://shiki.style/themes): `ayu-light`, or `ayu-mirage`, if
    * it's left out.
    */
   highlight?: BundledTheme;
