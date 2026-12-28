@@ -19,7 +19,8 @@
     "build": "tsc -p tsconfig.json",
     "watch": "tsc -p tsconfig.json --watch --preserveWatchOutput",
     "format": "prettier --write . --ignore-path ../.gitignore --ignore-path ../.prettierignore",
-    "check": "tsc -p tsconfig.json --noEmit",
+    "generate:theme-keys": "node scripts/theme-keys.ts",
+    "check": "node scripts/theme-keys.ts --check && tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
     "flc": "npm run format && npm run check && npm run lint",
     "cloc": "cloc --vcs=git --not-match-f='package-lock\\.json' ."

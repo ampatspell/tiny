@@ -15,7 +15,8 @@ import { keepPackageStacks } from './stacks.js';
 import { hotTheme, watchFiles } from './watch.js';
 import { themeFiles } from './theme.js';
 
-export type { TinyOptions, TinyTheme, TinyThemeColor, TinyThemeName } from './options.js';
+export type { TinyCssColor, TinyOptions, TinyTheme, TinyThemeColor, TinyThemeName } from './options.js';
+export type { TinyThemeKey } from './theme-keys.js';
 
 /** The Vite plugin that embeds the backend into an app, before `sveltekit()` in its `plugins`. */
 export const tiny = (userOptions: TinyOptions = {}): PluginOption[] => {

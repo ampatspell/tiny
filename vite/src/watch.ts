@@ -1,7 +1,7 @@
 import path from 'node:path';
 import type { DevEnvironment, HotUpdateOptions, ViteDevServer } from 'vite';
 import type { Mount } from './mounts/index.js';
-import { type TinyOptions } from './options.js';
+import { type ResolvedOptions } from './options.js';
 import { isMirroredRouteFile } from './mounts/backend-routes.js';
 import { rootError } from './mounts/root-error.js';
 import { rootLayout } from './mounts/root-layout.js';
@@ -15,7 +15,7 @@ import { ownThemeModules, themeCssModule } from './modules/theme.js';
 export const watchFiles = (
   server: ViteDevServer,
   root: string,
-  options: TinyOptions,
+  options: ResolvedOptions,
   mount: Mount,
   remount: () => Mount | undefined,
 ) => {

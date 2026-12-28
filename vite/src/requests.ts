@@ -1,6 +1,6 @@
 import { stripVTControlCharacters } from 'node:util';
 import type { ViteDevServer } from 'vite';
-import type { TinyOptions } from './options.js';
+import type { ResolvedOptions } from './options.js';
 
 /**
  * A line SvelteKit logs for a request in dev: its status, then `ƒ` and a remote function, or its method and path, such
@@ -12,7 +12,7 @@ const REQUEST_LINE = /^\d{3} (?:ƒ |(?:GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS) \
  * Drops the lines SvelteKit logs for each request in dev, if `logging` says whether tiny logs them (`http`): it has no
  * option for that, but logs them with Vite's logger. They're told by how they look, so if that changes, they show again.
  */
-export const dropRequestLines = (server: ViteDevServer, { logging }: TinyOptions) => {
+export const dropRequestLines = (server: ViteDevServer, { logging }: ResolvedOptions) => {
   const http = typeof logging === 'object' ? logging.http : logging || undefined;
   if (http === undefined) {
     return;
