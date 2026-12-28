@@ -11,10 +11,10 @@
   // derived from them, so that changing these changes them all. `defaultLightColors` and `defaultDarkColors`, in
   // `vite/src/theme.ts`, have them too: a change to one is a change to both. The light ones are of Tomorrow
   // (https://github.com/chriskempson/tomorrow-theme), and the dark ones of One Monokai
-  // (https://github.com/azemoh/vscode-one-monokai)
+  // (https://github.com/azemoh/vscode-one-monokai), except the accent, tiny's own in both
   --tiny-background-color: light-dark(#fff, #282c34);
   --tiny-color: light-dark(#4d4d4c, #d7dae0);
-  --tiny-accent-color: light-dark(#4271ae, #528bff);
+  --tiny-accent-color: #ff6660;
   // The text's on what's filled with `--tiny-accent-color`
   --tiny-on-accent-color: light-dark(#fff, #f8fafd);
   --tiny-critical-color: light-dark(#c82829, #e06c75);

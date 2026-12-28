@@ -152,10 +152,12 @@ each ([vite/README.md](../vite/README.md#theme)). Only colors: not the font, nor
   rule for each scheme, not `light-dark()`, so that a color can be set for only one of them.
 - Most tokens derive from a few in `_tokens.scss`, so an app sets few. In the dark, what's mixed into the page is in the
   page's hue, not the text's: cream text on blue made buttons and borders a muddy gray.
-- Tiny's own light colors are Tomorrow's: its page, text, blue, red, and for the navigation its window's and selection's
+- Tiny's own light colors are Tomorrow's: its page, text, red, and for the navigation its window's and selection's
   grays.
-- Tiny's own dark colors are One Monokai's, a theme of VS Code's, picked by hand: its page, text, accent, error, sidebar
+- Tiny's own dark colors are One Monokai's, a theme of VS Code's, picked by hand: its page, text, error, sidebar
   and menus. Inputs aren't, as they're darker than the page there, and a little lighter here.
+- The accent is neither's, but `#ff6660` in both, tiny's from before: a grid's selection in Tomorrow's blue was tried
+  and dropped, and then One Monokai's blue in the dark too.
 - In tiny's own dark colors, a regular button and a tooltip are a little lighter than the page, not filled with the text's
   color, which was a pale block. A checked checkbox and a selected day are lighter than a button, 28% to its 16%, or the
   day would look as today does.

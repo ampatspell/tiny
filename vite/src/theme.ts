@@ -5,6 +5,7 @@ import type { TinyTheme, TinyThemeColor, TinyThemes } from './options.js';
 
 /** What light and dark have the same. */
 const both = {
+  'accent-color': '#ff6660',
   'faded-color': 'color-mix(in srgb, var(--tiny-color) 62%, transparent)',
   'faded-accent-color': 'color-mix(in srgb, var(--tiny-accent-color) 30%, var(--tiny-background-color))',
   'border-color': 'color-mix(in srgb, var(--tiny-tint-color) 12.5%, transparent)',
@@ -19,13 +20,12 @@ const both = {
 
 /**
  * Tiny's own colors when the admin is light, all of them, for `tiny({ theme })`: as they are, or to change some. They
- * are of Tomorrow: https://github.com/chriskempson/tomorrow-theme
+ * are of Tomorrow, except the accent: https://github.com/chriskempson/tomorrow-theme
  */
 export const defaultLightColors: Record<TinyThemeColor, string> = {
   ...both,
   'background-color': '#fff',
   'color': '#4d4d4c',
-  'accent-color': '#4271ae',
   'on-accent-color': '#fff',
   'critical-color': '#c82829',
   'input-background-color': 'var(--tiny-background-color)',
@@ -45,13 +45,12 @@ export const defaultLightColors: Record<TinyThemeColor, string> = {
 
 /**
  * Tiny's own colors when the admin is dark, all of them, for `tiny({ theme })`: as they are, or to change some. They
- * are of One Monokai, a theme of VS Code's: https://github.com/azemoh/vscode-one-monokai
+ * are of One Monokai, a theme of VS Code's, except the accent: https://github.com/azemoh/vscode-one-monokai
  */
 export const defaultDarkColors: Record<TinyThemeColor, string> = {
   ...both,
   'background-color': '#282c34',
   'color': '#d7dae0',
-  'accent-color': '#528bff',
   'on-accent-color': '#f8fafd',
   'critical-color': '#e06c75',
   'input-background-color': 'color-mix(in srgb, var(--tiny-tint-color) 5%, var(--tiny-background-color))',
