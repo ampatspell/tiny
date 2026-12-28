@@ -29,7 +29,7 @@ export type MarkdownTheme = BundledTheme | (() => Promise<object>);
 
 /** How markdown highlights fenced code. */
 export type MarkdownHighlightOptions = {
-  /** The theme. Without it, the light one's `highlight` in `tiny({ theme })`, `ayu-light` unless it's set. */
+  /** The theme. Without it, the light one's `highlight` in `tiny({ theme })`, `one-light` unless it's set. */
   theme?: MarkdownTheme;
 };
 

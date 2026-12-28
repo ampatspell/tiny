@@ -88,9 +88,9 @@ parsed ([markdown.md](../backend/docs/markdown.md#highlighted-code)).
   nothing of Shiki for it. A tree is for its theme; another parses again. Highlighting each token in every theme, with
   CSS variables to pick from as it renders, would let one tree render in any: decide that once an app needs it.
 - On by default, in the light theme's `highlight` in `tiny({ theme })`, so that one setting is for the admin's code and
-  the pages', `ayu-light` unless it's set; `false` turns it off, everywhere or for a variant. It was off until the app
+  the pages', `one-light` unless it's set; `false` turns it off, everywhere or for a variant. It was off until the app
   named a theme, as first planned, then in a theme of tiny's own, Tomorrow's colors, which Shiki doesn't have, until
-  2026-12-27, and in `light-plus` for a day. Shiki still loads only for a fenced block.
+  2026-12-27, and in `light-plus` and `ayu-light` for a day. Shiki still loads only for a fenced block.
 - A language loads the first time a block names it: an app lists no languages. `parse` is async for that.
 - Each token's color is inline (`style="color:#…"`), not a class: a 40-line block's tree is about 22 KB as JSON instead
   of 2 KB, but 1.4 KB instead of 0.9 KB gzipped, as remote functions' responses are sent.
@@ -169,8 +169,8 @@ each ([vite/README.md](../vite/README.md#theme)). Only colors: not the font, nor
   parse. A tree of a pair is about an eighth larger. The spans are tiny's, made of Shiki's tokens: its `codeToHast` leaves
   out bold and italic for a pair, or adds two variables to each token.
 - Code in the admin has themes of its own, Shiki's, the `highlight` in `tiny({ theme })`. Without it, they are
-  `ayu-light` and `ayu-mirage`, for their colors. Shiki has neither Tomorrow nor One Monokai, whose colors tiny's own are:
-  `one-light` and `one-dark-pro`, the closest to them, were tried first.
+  `one-light`, which colors code as Tomorrow does, a theme Shiki doesn't have, and `ayu-mirage`, for its colors.
+  `ayu-light`, which is paler, and `one-dark-pro`, the closest to One Monokai, were tried too.
 - An email's preview stays white, as emails are made for it.
 
 ## What's public is a list
