@@ -19,14 +19,14 @@
 
   let label = $derived.by(() => {
     if (resolved) {
-      return `Go to ${resolved}`;
+      return `Open ${resolved} in a new tab`;
     }
   });
 </script>
 
 {#if !isHidden}
   <Tooltip {label} placement="right" {isDisabled}>
-    <Button type="link" variant="light" route={resolved} {isDisabled} label={label ?? 'Public page'}>
+    <Button type="link" variant="light" route={resolved} isNewTab {isDisabled} label={label ?? 'Public page'}>
       <Icon icon={TablerExternalLink} />
     </Button>
   </Tooltip>

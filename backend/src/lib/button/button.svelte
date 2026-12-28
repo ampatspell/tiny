@@ -56,6 +56,8 @@
           type: 'link';
           /** The path it goes to. */
           route: ResolvedPathname | undefined;
+          /** Whether it opens in a new tab. @default false */
+          isNewTab?: boolean;
         }
     );
 </script>
@@ -81,6 +83,7 @@
   let type = $derived<'button' | 'submit'>(props.type === 'submit' ? 'submit' : 'button');
   let isExpanded = $derived('isExpanded' in props ? props.isExpanded : undefined);
   let href = $derived(props.type === 'link' ? (props.route ?? '#') : '#');
+  let target = $derived(props.type === 'link' && props.isNewTab ? '_blank' : undefined);
 
   let context = setButtonContext(createButtonContext());
   let element = $state<HTMLButtonElement | HTMLAnchorElement>();
@@ -128,6 +131,7 @@
   <!-- eslint-disable svelte/no-navigation-without-resolve -->
   <a
     href={isDisabled ? undefined : href}
+    {target}
     class={classes}
     role={isDisabled ? 'link' : undefined}
     aria-label={name}
