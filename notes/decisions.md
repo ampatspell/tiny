@@ -87,9 +87,10 @@ parsed ([markdown.md](../backend/docs/markdown.md#highlighted-code)).
 - Highlighted in `parse`, not as it renders: a tree parsed on the server comes highlighted, and the browser loads
   nothing of Shiki for it. A tree is for its theme; another parses again. Highlighting each token in every theme, with
   CSS variables to pick from as it renders, would let one tree render in any: decide that once an app needs it.
-- On by default, in Shiki's `ayu-light`, as the admin's is; `false` turns it off, everywhere or for a variant. It was off
-  until the app named a theme, as first planned, then in a theme of tiny's own, Tomorrow's colors, which Shiki doesn't
-  have, until 2026-12-27, and in `light-plus` for a day. Shiki still loads only for a fenced block.
+- On by default, in the light theme's `highlight` in `tiny({ theme })`, so that one setting is for the admin's code and the
+  pages', `ayu-light` unless it's set; `false` turns it off, everywhere or for a variant. It was off until the app named a
+  theme, as first planned, then in a theme of tiny's own, Tomorrow's colors, which Shiki doesn't have, until 2026-12-27,
+  and in `light-plus` for a day. Shiki still loads only for a fenced block.
 - A language loads the first time a block names it: an app lists no languages. `parse` is async for that.
 - Each token's color is inline (`style="color:#…"`), not a class: a 40-line block's tree is about 22 KB as JSON instead
   of 2 KB, but 1.4 KB instead of 0.9 KB gzipped, as remote functions' responses are sent.

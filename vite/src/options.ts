@@ -42,7 +42,7 @@ export type TinyTheme = {
   colors?: TinyThemeColors;
   /**
    * The theme of its highlighted code, one of [Shiki's](https://shiki.style/themes): `ayu-light`, or `ayu-mirage`, if
-   * it's left out.
+   * it's left out. The light one is also the default of markdown's on the app's own pages.
    */
   highlight?: BundledTheme;
 };

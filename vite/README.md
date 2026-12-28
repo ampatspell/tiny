@@ -68,8 +68,8 @@ tiny({
 ```
 
 `highlight` is one of [Shiki's themes](https://shiki.style/themes). Without it, that's `ayu-light` or `ayu-mirage`. A
-block of code has its theme's background. An app's own pages have the themes of
-[markdown's variants](https://github.com/ampatspell/tiny/blob/main/backend/docs/markdown.md#highlighted-code).
+block of code has its theme's background. The light one is also the default on an app's own pages, for
+[markdown](https://github.com/ampatspell/tiny/blob/main/backend/docs/markdown.md#highlighted-code).
 
 A color's name is that of the admin's token, `--tiny-background-color`, without the `--tiny-`, and an editor suggests
 them. Its value is any CSS color, `var()` of another token included. Many follow from others, so a few go a long way:

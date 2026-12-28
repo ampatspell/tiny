@@ -29,7 +29,7 @@ export type MarkdownTheme = BundledTheme | (() => Promise<object>);
 
 /** How markdown highlights fenced code. */
 export type MarkdownHighlightOptions = {
-  /** The theme. @default 'ayu-light' */
+  /** The theme. Without it, the light one's `highlight` in `tiny({ theme })`, `ayu-light` unless it's set. */
   theme?: MarkdownTheme;
 };
 
@@ -37,7 +37,7 @@ export type MarkdownHighlightOptions = {
 export type MarkdownDefinition = {
   /** The components it can use, by name: what a tag such as `<Goose name="Zeeba" />` renders. */
   components?: Record<string, MarkdownComponentDefinition>;
-  /** How it highlights fenced code: in `ayu-light` without it; `false` leaves code plain. */
+  /** How it highlights fenced code: in the light theme of `tiny({ theme })` without it; `false` leaves code plain. */
   highlight?: MarkdownHighlightOptions | false;
   /**
    * Its styles, as a component: markdown renders inside it, given as `children`, in tiny's `<div class="markdown">`. Not
@@ -73,7 +73,7 @@ export const markdown = (definition: MarkdownDefinition) => {
  *
  * `<Markdown variant="docs" />` renders in one, and `<Markdown />` in `default`. An option a variant doesn't have is
  * `default`'s, and one it has replaces it, whole. Without `default`, or the file, markdown has no components, and code is
- * highlighted in `ayu-light`. In the admin, a variant has only its components: the styles are the admin's, and code is
+ * highlighted in the light theme of `tiny({ theme })`. In the admin, a variant has only its components: the styles are the admin's, and code is
  * highlighted in the admin's themes.
  */
 export const defineMarkdown = <V extends Record<string, MarkdownDefinition>>(cb: () => V) => {

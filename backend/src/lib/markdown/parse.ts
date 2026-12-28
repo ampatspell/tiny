@@ -107,8 +107,8 @@ const languages = (node: Tree): string[] => {
   return node.children?.flatMap(languages) ?? [];
 };
 
-// A variant's theme without one of its own
-const defaultTheme: MarkdownTheme = 'ayu-light';
+// A variant's theme without one of its own: `tiny({ theme })`'s light one, as an app's pages are light
+const defaultTheme: MarkdownTheme = highlight.light;
 
 // The admin's, the light one first: `tiny({ theme })`'s
 const backendThemes: MarkdownTheme[] = [highlight.light, highlight.dark];
