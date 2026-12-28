@@ -2,6 +2,7 @@
 
 `src/tiny/theme.ts` sets how tiny looks: its colors, for light and for dark, its font and text sizes, and the themes of the
 admin's highlighted code. The file is optional, and so is all that's in it: what's left out is tiny's own, `light` or `dark` as a whole too.
+`tiny generate theme` adds one with tiny's own main colors and font, to edit.
 
 ```ts
 // src/tiny/theme.ts

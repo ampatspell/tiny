@@ -75,7 +75,8 @@ export type Themes = {
   font?: ThemeFont;
 } & ({ light?: Theme } | { dark?: Theme });
 
-// Tiny's own colors, light and dark apart. Most follow from a few others, so that changing one changes them as well
+// Tiny's own colors, light and dark apart. Most follow from a few others, so that changing one changes them as well. The
+// CLI's `templates/theme` has some of these, the themes of code and the font: a change to one is a change to both
 
 /** What light and dark have the same. */
 const both = {

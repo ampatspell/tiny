@@ -21,7 +21,7 @@ What the app adds to tiny is in `src/tiny`. The admin is at `/_admin`.
 - `node_modules/@ampatspell/tiny/src/lib`: the source.
 
 The admin is light or dark: color what the app adds to it with tiny's tokens, such as `var(--tiny-color)`, or with
-`light-dark()`. See Light and dark in tiny's README. To change the tokens themselves, add `src/tiny/theme.ts`:
+`light-dark()`. See Light and dark in tiny's README. To change the tokens themselves, run `npx tiny generate theme`:
 `docs/theme.md`.
 
 ## Adding what the admin edits

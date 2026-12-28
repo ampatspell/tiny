@@ -29,6 +29,7 @@ In this repository, run it in the playground with `npm run tiny -w playground`.
 | `generate docker`            | Add a Dockerfile and docker-compose.yml                          |
 | `generate resend`            | Send the app's emails with Resend                                |
 | `generate sentry`            | Report the app's errors to Sentry, and upload its source maps    |
+| `generate theme`             | Add a `theme.ts`, to change tiny's colors and font               |
 | `generate migration [desc…]` | Add a migration                                                  |
 | `generate email [name]`      | Add an email                                                     |
 | `generate message`           | Add an index page: a message over a background photo             |
@@ -64,8 +65,8 @@ has to. That formats the whole app, as the script does, not only what was genera
 
 Without a terminal to ask in, as when a coding agent runs it, a generator keeps the files the app already has, and ends
 by listing them, with where the template's are. With `--overwrite`, it replaces them without asking, the app's changes
-included. Those that copy files an app may already have take it: `bootstrap`, `docker`, `sentry`, `message`, `galleries`
-and `users`. A file that's the same as the template's is kept, and not asked about.
+included. Those that copy files an app may already have take it: `bootstrap`, `docker`, `sentry`, `theme`, `message`,
+`galleries` and `users`. A file that's the same as the template's is kept, and not asked about.
 
 A template is a folder: its `files`, copied into the app as they're laid out, those in `src/tiny/migrations` timestamped
 as they're copied (`create_galleries.ts` becomes `<timestamp>_create_galleries.ts`), each with an `up` and a `down`;
@@ -171,6 +172,13 @@ have yet, so it's safe to rerun:
 - `src/env.ts`: `SENTRY_DSN`, public and optional, where errors are reported to;
 - `src/tiny/errors.ts`: the `onError` that reports them, on the server and in the browser. Without `SENTRY_DSN`, they're
   only logged.
+
+#### generate theme
+
+Adds `src/tiny/theme.ts`, which sets tiny's
+[theme](https://github.com/ampatspell/tiny/blob/main/backend/docs/theme.md): its main colors, light and dark, the themes of
+the admin's highlighted code, and its font and text sizes. They are tiny's own, so nothing looks different until they're
+edited. Remove those you don't change, to have tiny's of a later version.
 
 #### generate migration
 

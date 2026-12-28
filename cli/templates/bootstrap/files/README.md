@@ -24,7 +24,7 @@ This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database
   of it, each with its own components, highlighting and theme
 - `markdown/`: those components, a Svelte component each; markdown's styles are `src/lib/markdown.scss`, the backend's
   defaults with the app's changes
-- `theme.ts`, which an app adds to change how tiny looks (`defineTheme()`): its colors, light and
+- `theme.ts`, which `npx tiny generate theme` adds, to change how tiny looks (`defineTheme()`): its colors, light and
   dark, and its font, in the admin and as `var(--tiny-…)` on the app's pages, and the themes of the admin's highlighted
   code
 - `server.ts`: what the app's server code shares, such as an API client with its key, as `server` from
@@ -91,7 +91,7 @@ them in its environment. `TINY_WAIT_ON_ERROR=true` keeps an app that can't open 
 `npx tiny` picks one from a menu; `npx tiny <command>` runs one, and `npx tiny <command> --help` tells about it.
 
 - `generate <name>`: add a resource (`list`, `single`, `daily`, `galleries`, …), an email or a migration; `resend`,
-  which sends emails, `sentry`, which reports errors, or `docker`; or `bootstrap`, tiny's defaults (safe to rerun)
+  which sends emails, `sentry`, which reports errors, `theme`, for tiny's colors and font, or `docker`; or `bootstrap`, tiny's defaults (safe to rerun)
 - `migrate`: run pending migrations
 - `rollback`: undo the latest migration
 - `types`: generate the app's tables' types into `src/tiny/database.ts`
