@@ -1,6 +1,6 @@
 # Open
 
-What's still to do or decide, as of 2026-12-27. Remove each once it's done.
+What's still to do or decide, as of 2026-12-28. Remove each once it's done.
 
 ## A website for tiny
 
@@ -126,9 +126,11 @@ those that aren't yet.
 
 ## Short items
 
-Moved from `TODO.md` as they were written there:
+The first four are from `TODO.md`, as they were written there:
 
 - Organize cli commands
 - useBusy use
 - Compare with blank svelte project
 - Figure out what claude did with sidebars
+- A keyboard shortcut that shows and hides the preview (`sidebar.toggle` in `preview/navigation/item.svelte`). To decide:
+  the keys, and whether it works while the focus is in the preview, an iframe, whose key presses the admin doesn't get.
