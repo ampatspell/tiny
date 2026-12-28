@@ -18,5 +18,6 @@
 <style lang="scss">
   .message {
     font-size: var(--tiny-font-size-medium);
+    padding: 15px;
   }
 </style>
