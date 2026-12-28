@@ -89,10 +89,9 @@ tiny({
 });
 ```
 
-Each is a key of the theme's `colors`, or a CSS color, but not a `var()`. The keys are typed, as those that any of
-Shiki's themes has, so that an editor suggests them; one that this theme doesn't have is an error as the app builds. In
-a theme of the app's own any key goes. They are taken as they are, even if they hardly show, and the rest are picked to
-go with them: with a yellow button, its label is black. A name is that of the admin's token,
+Each is a key of the theme's `colors`, or a CSS color, but not a `var()`. The keys are typed, so an editor suggests those
+that the theme has; in a theme of the app's own any goes. They are taken as they are, even if they hardly show, and the
+rest are picked to go with them: with a yellow button, its label is black. A name is that of the admin's token,
 `--tiny-button-background-color`, without the `--tiny-`.
 
 The admin's highlighted code is in the same themes. They are read as the app builds: only the colors reach the browser,

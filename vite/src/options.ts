@@ -1,6 +1,6 @@
 import path from 'node:path';
 import type { BundledTheme } from 'shiki/themes';
-import type { TinyThemeKey } from './theme-keys.js';
+import type { TinyThemeKeys } from './theme-keys.js';
 
 /**
  * A VS Code theme: the name of one of [Shiki's](https://shiki.style/themes), or the path of one of the app's own, a
@@ -41,24 +41,27 @@ export type TinyThemeColor =
 /** A CSS color. */
 export type TinyCssColor = `#${string}` | `${string}(${string})` | 'transparent' | 'white' | 'black';
 
-/** A theme's name, or that and the colors that the admin shouldn't pick from it by itself. */
-export type TinyTheme =
-  | TinyThemeName
-  | {
-      /** One of Shiki's themes. */
-      name: BundledTheme;
-      /**
-       * The admin's colors, each a key of the theme's `colors`, such as `button.background`, or a CSS color, such as
-       * `#ffcc66`. The ones left out are picked as without it, to go with these.
-       */
-      colors?: Partial<Record<TinyThemeColor, TinyThemeKey | TinyCssColor>>;
-    }
-  | {
-      /** The path of one of the app's own. */
-      name: `${string}.json`;
-      /** As for one of Shiki's, but with any key, as the file may have ones that no theme of Shiki's does. */
-      colors?: Partial<Record<TinyThemeColor, TinyThemeKey | TinyCssColor | (string & {})>>;
-    };
+/** One of Shiki's themes, and the colors that the admin shouldn't pick from it by itself. */
+export type TinyBundledTheme<Name extends BundledTheme> = {
+  /** The theme. */
+  name: Name;
+  /**
+   * The admin's colors, each the name of one of the theme's, such as `button.background`, or a CSS color, such as
+   * `#ffcc66`. The ones left out are picked as without it, to go with these.
+   */
+  colors?: Partial<Record<TinyThemeColor, TinyThemeKeys[Name] | TinyCssColor>>;
+};
+
+/** A theme of the app's own, and the colors that the admin shouldn't pick from it by itself. */
+export type TinyOwnTheme = {
+  /** Its path. */
+  name: `${string}.json`;
+  /** As for one of Shiki's, but with any name, as what the file has isn't known. */
+  colors?: Partial<Record<TinyThemeColor, TinyThemeKeys[BundledTheme] | TinyCssColor | (string & {})>>;
+};
+
+/** A theme's name, or that and some of the admin's colors. */
+export type TinyTheme = TinyThemeName | { [Name in BundledTheme]: TinyBundledTheme<Name> }[BundledTheme] | TinyOwnTheme;
 
 /** What the Vite plugin takes. */
 export type TinyOptions = {
