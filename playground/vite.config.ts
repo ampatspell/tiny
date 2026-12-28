@@ -15,7 +15,7 @@ export default defineConfig(({ mode }) => {
             highlight: 'ayu-light',
             colors: {
               'background-color': '#fcfcfc',
-              color: '#5c6166',
+              'color': '#5c6166',
               'accent-color': '#f29718',
               'on-accent-color': '#000',
               'critical-color': '#e65050',
@@ -34,7 +34,7 @@ export default defineConfig(({ mode }) => {
             highlight: 'ayu-mirage',
             colors: {
               'background-color': '#242936',
-              color: '#cccac2',
+              'color': '#cccac2',
               'accent-color': '#ffcc66',
               'on-accent-color': '#000',
               'critical-color': '#ff6666',

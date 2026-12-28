@@ -20,7 +20,7 @@ export default defineConfig(
       // TypeScript (svelte-check / tsc) already reports undefined identifiers
       'no-undef': 'off',
       // Braces around every `if`/`else`/loop body, even one statement
-      curly: ['error', 'all'],
+      'curly': ['error', 'all'],
     },
   },
   {

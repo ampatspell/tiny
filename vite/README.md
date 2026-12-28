@@ -57,7 +57,7 @@ tiny({
       highlight: 'ayu-mirage',
       colors: {
         'background-color': '#242936',
-        color: '#cccac2',
+        'color': '#cccac2',
         'accent-color': '#ffcc66',
         'checked-background-color': 'var(--tiny-accent-color)',
         'checked-color': '#000',

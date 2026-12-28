@@ -3,6 +3,7 @@
 export default {
   printWidth: 120,
   singleQuote: true,
+  quoteProps: 'consistent',
   trailingComma: 'all',
   plugins: ['prettier-plugin-svelte'],
   overrides: [
