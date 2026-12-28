@@ -22,6 +22,11 @@ export const hashPassword = async (password: string) => {
   return ['scrypt', N, R, P, salt.toString('base64'), key.toString('base64')].join('$');
 };
 
+/** Whether `value` is a hash from `hashPassword`, for logs to leave it out. */
+export const isPasswordHash = (value: string) => {
+  return /^scrypt\$\d+\$\d+\$\d+\$/.test(value);
+};
+
 /** Whether `password` matches `hash` (from `hashPassword`), compared in constant time. */
 export const verifyPassword = async (password: string, hash: string) => {
   const [algorithm, n, r, p, salt, key] = hash.split('$');

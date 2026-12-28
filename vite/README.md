@@ -124,8 +124,8 @@ In dev, SvelteKit logs requests too. Its lines are dropped when `http` is set, o
 | `{ database: true, files: true }` | yes     | yes   | no     | no       | yes                          |
 | `{ database: true, http: false }` | yes     | no    | no     | no       | no                           |
 
-A query is logged with its values, such as what's saved in a form, so mind where production's logs go. The Vite config can
-tell the two apart, such as to log only requests in production:
+A query is logged with its values, such as what's saved in a form, except for password hashes, so mind where production's
+logs go. The Vite config can tell the two apart, such as to log only requests in production:
 
 ```ts
 export default defineConfig(({ command }) => ({
