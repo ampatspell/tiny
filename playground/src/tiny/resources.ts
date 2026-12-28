@@ -2,7 +2,7 @@ import { defineResources, list, single } from '@ampatspell/tiny/resources/define
 import TablerBalloon from '@ampatspell/tiny/icons/tabler--balloon.svelte';
 import TablerPhoto from '@ampatspell/tiny/icons/tabler--photo.svelte';
 import TablerUser from '@ampatspell/tiny/icons/tabler--user.svelte';
-import TablerSun from '@ampatspell/tiny/icons/tabler--sun.svelte';
+import TablerCalendar from '@ampatspell/tiny/icons/tabler--calendar.svelte';
 import { GalleriesList, GalleryEditor } from './resources/galleries/galleries.svelte';
 import { getGalleriesList, getGallery } from './resources/galleries/galleries.remote';
 import { MessageEditor } from './resources/message/message.svelte';
@@ -44,7 +44,7 @@ export default defineResources(() => ({
     },
   }),
   daily: list({
-    icon: TablerSun,
+    icon: TablerCalendar,
     list: {
       load: getDaily,
       model: DailyList,

@@ -2,7 +2,7 @@
   import Button from '#lib/button/button.svelte';
   import Icon from '#lib/button/icon.svelte';
   import Tooltip from '#lib/floating/tooltip.svelte';
-  import TablerSun from '#lib/icons/tabler--sun.svelte';
+  import TablerExternalLink from '#lib/icons/tabler--external-link.svelte';
   import { Action, fromOptional } from '#lib/utils/action.svelte.js';
   import type { ResolvedPathname } from '$app/types';
 
@@ -27,7 +27,7 @@
 {#if !isHidden}
   <Tooltip {label} placement="right" {isDisabled}>
     <Button type="link" variant="light" route={resolved} {isDisabled} label={label ?? 'Public page'}>
-      <Icon icon={TablerSun} />
+      <Icon icon={TablerExternalLink} />
     </Button>
   </Tooltip>
 {/if}

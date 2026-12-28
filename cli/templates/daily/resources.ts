@@ -1,11 +1,11 @@
 import { defineResources, list } from '@ampatspell/tiny/resources/define';
-import TablerSun from '@ampatspell/tiny/icons/tabler--sun.svelte';
+import TablerCalendar from '@ampatspell/tiny/icons/tabler--calendar.svelte';
 import { __Item__Editor, __Name__List } from './resources/__name__/__name__.svelte';
 import { get__Name__, get__Item__ } from './resources/__name__/__name__.remote';
 
 export default defineResources(() => ({
   __name__: list({
-    icon: TablerSun,
+    icon: TablerCalendar,
     list: {
       load: get__Name__,
       model: __Name__List,

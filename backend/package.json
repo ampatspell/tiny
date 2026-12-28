@@ -156,6 +156,10 @@
       "types": "./dist/icons/tabler--balloon.svelte.d.ts",
       "svelte": "./dist/icons/tabler--balloon.svelte"
     },
+    "./icons/tabler--calendar.svelte": {
+      "types": "./dist/icons/tabler--calendar.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--calendar.svelte"
+    },
     "./icons/tabler--check.svelte": {
       "types": "./dist/icons/tabler--check.svelte.d.ts",
       "svelte": "./dist/icons/tabler--check.svelte"
@@ -195,6 +199,10 @@
     "./icons/tabler--device-desktop.svelte": {
       "types": "./dist/icons/tabler--device-desktop.svelte.d.ts",
       "svelte": "./dist/icons/tabler--device-desktop.svelte"
+    },
+    "./icons/tabler--external-link.svelte": {
+      "types": "./dist/icons/tabler--external-link.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--external-link.svelte"
     },
     "./icons/tabler--eye.svelte": {
       "types": "./dist/icons/tabler--eye.svelte.d.ts",
