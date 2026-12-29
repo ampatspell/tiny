@@ -303,3 +303,14 @@ Some types look like they need cleaning up, but are as they should be:
 - `sentrySourceMaps`' `ReturnType` is of another package's function.
 - `vite/src/routes.ts` has the most `any`, but it wraps `node:fs`'s overloaded functions.
 - `server/src/index.ts` has many types only because it exports the package's.
+
+## Timestamps in the log
+
+Decided 2026-12-29: each message tiny logs on the server starts with the time, local with its offset, or in
+the time zone that's set without one, as whoever set it knows which it is.
+
+- In dev, the local time has no offset either: the log is read where it's written.
+- `TINY_LOG_TIME_ZONE` wins over `tiny({ logging: { timezone } })`: that's part of the build, and the variable is of where the app
+  runs. Node's own `TZ` isn't enough: with one that doesn't exist, it's UTC, and nothing says so.
+- Not in the browser, whose console has times of its own, nor in what the `tiny` command prints.
+- `console` isn't patched: what the app and SvelteKit log stays as it is.

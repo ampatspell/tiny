@@ -1,3 +1,4 @@
+import { logLine } from '@ampatspell/tiny-server';
 import type { RequestHandler } from './$types';
 import { report } from '#lib/_report.js';
 
@@ -21,7 +22,7 @@ export const GET: RequestHandler = ({ locals }) => {
   }
   if (isFailing) {
     isFailing = false;
-    console.log('[tiny] The health check passes again');
+    logLine('[tiny] The health check passes again');
   }
   return new Response('ok', { headers });
 };

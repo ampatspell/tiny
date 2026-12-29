@@ -9,12 +9,12 @@ import type { TinyOptions } from './options.js';
 const REQUEST_LINE = /^\d{3} (?:ƒ |(?:GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS) \/)/;
 
 /**
- * Drops the lines SvelteKit logs for each request in dev, if `logging` says whether tiny logs them (`http`): it has no
- * option for that, but logs them with Vite's logger. They're told by how they look, so if that changes, they show again.
+ * Drops the lines SvelteKit logs for each request in dev, unless `logging` is `false`: tiny logs them, or its `http`
+ * says not to. SvelteKit has no option for that, but logs them with Vite's logger. They're told by how they look, so if
+ * that changes, they show again.
  */
 export const dropRequestLines = (server: ViteDevServer, { logging }: TinyOptions) => {
-  const http = typeof logging === 'object' ? logging.http : logging || undefined;
-  if (http === undefined) {
+  if (logging === false) {
     return;
   }
   const { logger } = server.config;

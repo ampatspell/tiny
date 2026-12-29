@@ -1,6 +1,7 @@
 // Backups to S3 as the app runs: one when the latest in the bucket is old enough.
 import type { createReport } from '../errors.js';
 import { formatSize, logBackup } from '../log.js';
+import { withTimestamp } from '../timestamps.js';
 import { backUp, type BackUpOptions, type BackUpResult } from './backup.js';
 import { belongsTo } from './folder.js';
 import { LockedError } from './lock.js';
@@ -83,7 +84,7 @@ export const scheduleBackups = (options: ScheduleOptions) => {
       }
       const message = 'Backing up to S3 failed, and is tried again each hour';
       if (problem === 'failed') {
-        console.error(`[tiny] ${message}`, error);
+        console.error(withTimestamp(`[tiny] ${message}`), error);
       } else {
         problem = 'failed';
         report({ message, error });

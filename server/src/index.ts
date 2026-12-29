@@ -10,6 +10,7 @@ import { createBackupFolder } from './s3/folder.js';
 import { swapRestored, tidyRestores } from './s3/restore.js';
 import { scheduleBackups } from './s3/schedule.js';
 import type { Settings } from './settings.js';
+import { stampLogs } from './timestamps.js';
 import { repeat, run } from './utils.js';
 import { createUsers, type UsersService } from './users/index.js';
 
@@ -113,6 +114,7 @@ export {
   createLog,
   formatDuration,
   logBackup,
+  logLine,
   paint,
   resolveLogging,
   type Logging,
@@ -151,7 +153,7 @@ export type TinyServerOptions = {
   keepBackups?: number;
   /** Backs the app up to S3 on a schedule, if `s3` is set: what `readSettings()` gives. Not at all without it. */
   backups?: Pick<Settings, 's3' | 'everyHours' | 'keepDays'>;
-  /** Reports each migration run. @default console.log */
+  /** Reports each migration run. @default `console.log`, after the time */
   log?: (message: string) => void;
   /** All roles a user can have: `defaultRoles` and the app's own. @default defaultRoles */
   roles?: readonly string[];
@@ -162,7 +164,8 @@ export type TinyServerOptions = {
   restores?: boolean;
   /**
    * Logs the database's queries, the files' operations and the events sent as they happen: `true` for all, or
-   * `{ database, files, events }` for some. @default false
+   * `{ database: false }` for all but some. Its `timezone` is that of the time each message starts with, by the whole
+   * process, whatever else is logged. @default false
    */
   logging?: LoggingOption;
   /**
@@ -283,6 +286,7 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
 ): Promise<TinyServer<T, R, E>> => {
   const { directory, migrations } = options;
   const logging = resolveLogging(options.logging);
+  stampLogs(logging.timezone);
   const report = createReport(options.onError);
   if (options.restores) {
     await swapRestored({ directory, migrations, isOpen: opened.has(directory), report });

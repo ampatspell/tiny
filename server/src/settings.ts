@@ -77,6 +77,8 @@ export type Settings = {
   keepMigrations: number;
   /** Whether an app that can't open its database waits for `tiny restore`, instead of exiting: `TINY_WAIT_ON_ERROR`. */
   waitOnError: boolean;
+  /** The time zone of the log's timestamps, `TINY_LOG_TIME_ZONE`. `undefined` for the local time, with its offset. */
+  logTimeZone: string | undefined;
 };
 
 /** The bucket backups go to, and the app's folder in it; `undefined` if none is set. Throws if only some of it is. */
@@ -114,6 +116,20 @@ const readFlag = (environment: Environment, name: string) => {
   return value === 'true';
 };
 
+/** The time zone that the variable `name` has; `undefined` if it isn't set, or is empty. */
+const readTimeZone = (environment: Environment, name: string) => {
+  const value = environment[name]?.trim();
+  if (!value) {
+    return;
+  }
+  try {
+    new Intl.DateTimeFormat(undefined, { timeZone: value });
+  } catch {
+    throw new Error(`[tiny] ${name} has to be a time zone, such as "Europe/Riga" or "UTC", not "${value}"`);
+  }
+  return value;
+};
+
 /** The settings in `environment`. Throws, naming the variable, if one makes no sense. */
 export const readSettings = (environment: Environment): Settings => {
   return {
@@ -122,5 +138,6 @@ export const readSettings = (environment: Environment): Settings => {
     keepDays: readCount(environment, 'BACKUP_KEEP_DAYS', 30),
     keepMigrations: readCount(environment, 'BACKUP_KEEP_MIGRATIONS', 5),
     waitOnError: readFlag(environment, 'TINY_WAIT_ON_ERROR'),
+    logTimeZone: readTimeZone(environment, 'TINY_LOG_TIME_ZONE'),
   };
 };

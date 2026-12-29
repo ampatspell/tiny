@@ -79,6 +79,9 @@ S3_SECRET_ACCESS_KEY=
 BACKUP_EVERY_HOURS=
 BACKUP_KEEP_DAYS=
 BACKUP_KEEP_MIGRATIONS=
+
+# The time zone of the log's timestamps, such as Europe/Riga: without it, tiny({ logging: { timezone } })'s, or local time
+TINY_LOG_TIME_ZONE=
 ```
 
 `vite dev` and the `docker-compose.yml` from `npx tiny generate docker` read `.env`; `node build` alone doesn't, so set

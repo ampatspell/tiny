@@ -24,7 +24,7 @@ import {
   version,
 } from '@ampatspell/tiny-server';
 import path from 'node:path';
-import { logging } from 'virtual:tiny/logging';
+import { logging as loggingOption } from 'virtual:tiny/logging';
 import { migrations } from 'virtual:tiny/migrations';
 import { thumbnails } from 'virtual:tiny/thumbnails';
 import { roles } from '../auth/roles';
@@ -338,6 +338,11 @@ const open = async (): Promise<Tiny> => {
   const settings = readSettings(readEnvironment(root, { dotenv: dev || building }));
   // In dev, `tiny backup` makes them
   const hasSchedule = !dev && !building;
+  // In dev the log is read where it's written: naming the local time zone leaves out its offset
+  const localTimeZone = dev ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined;
+  // From `tiny({ logging })` in the app's Vite config, but for the time zone if `TINY_LOG_TIME_ZONE` is set
+  const configured = resolveLogging(loggingOption);
+  const logging = { ...configured, timezone: settings.logTimeZone ?? configured.timezone ?? localTimeZone };
   // The app's tables are registered from its own migrations' types (`tiny types`)
   const openServer = () => {
     return createTinyServer<TinyDB, Tiny.Role, Tiny.Events>({
@@ -351,7 +356,6 @@ const open = async (): Promise<Tiny> => {
       thumbnails,
       // From `src/tiny/roles.ts`, the default ones included
       roles,
-      // From `tiny({ logging })` in the app's Vite config
       logging,
       // From `src/tiny/errors.ts`
       onError,
@@ -370,7 +374,7 @@ const open = async (): Promise<Tiny> => {
   }
 
   const { database, files, users, auth, events } = server;
-  const { logRequest, noteFailure } = createRequestLog(resolveLogging(logging).http);
+  const { logRequest, noteFailure } = createRequestLog(logging.http);
 
   const handle: Handle = ({ event, resolve }) => {
     event.locals.database = database;

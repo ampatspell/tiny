@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { assertTimeZone } from './asserts.js';
 
 /** What the Vite plugin takes. */
 export type TinyOptions = {
@@ -23,13 +24,14 @@ export type TinyOptions = {
    */
   routes?: string;
   /**
-   * Log the server's operations to the console as they happen, in dev and in production: `true` for the database's
-   * queries, the files' operations, the events sent to browsers and the requests, or `{ database, files, events, http }`
-   * for some, and `false` for none. Passed to `createTiny()` through `virtual:tiny/logging`. In dev, SvelteKit logs
-   * requests itself with `false`, or without `http` in the object.
+   * Log the server's operations to the console as they happen, in dev and in production: the database's queries, the
+   * files' operations, the events sent to browsers and the requests. `false` for none, or an object to leave some out,
+   * `{ database: false }`, and to set the `timezone` of the time each message starts with, such as `Europe/Riga`:
+   * without it, or `TINY_LOG_TIME_ZONE` where the app runs, which wins over it, that's the local time. Passed to
+   * `createTiny()` through `virtual:tiny/logging`. In dev, SvelteKit logs requests itself with `false`.
    * @default true
    */
-  logging?: boolean | { database?: boolean; files?: boolean; events?: boolean; http?: boolean };
+  logging?: boolean | { database?: boolean; files?: boolean; events?: boolean; http?: boolean; timezone?: string };
   /**
    * Svelte DevTools in the Vite DevTools dock, with the Svelte Inspector (alt-x), in dev. Left out when the app sets
    * Vite's `devtools` option itself.
@@ -39,6 +41,9 @@ export type TinyOptions = {
 };
 
 export const resolveOptions = (options: TinyOptions) => {
+  if (typeof options.logging === 'object') {
+    assertTimeZone(options.logging.timezone);
+  }
   return {
     ...options,
     backend: options.backend ?? true,

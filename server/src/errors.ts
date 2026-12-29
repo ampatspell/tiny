@@ -1,5 +1,6 @@
 // Errors tiny catches and carries on from, such as a background job's: logged, then given to the app's `onError`. No
 // Node in it: the backend's browser code reports with it too.
+import { withTimestamp } from './timestamps.js';
 
 /** An error tiny caught and logged: what `onError` is given. */
 export type CaughtError = {
@@ -20,7 +21,7 @@ export type OnError = (caught: CaughtError) => void | Promise<void>;
 /** A function that logs each error tiny caught with `console.error`, then gives it to `onError`, if there is one. */
 export const createReport = (onError: OnError | undefined) => {
   return (caught: CaughtError) => {
-    console.error(`[tiny] ${caught.message}`, caught.error);
+    console.error(withTimestamp(`[tiny] ${caught.message}`), caught.error);
     if (!onError) {
       return;
     }
@@ -28,7 +29,7 @@ export const createReport = (onError: OnError | undefined) => {
     void (async () => {
       await onError(caught);
     })().catch((error: unknown) => {
-      console.error('[tiny] onError failed', error);
+      console.error(withTimestamp('[tiny] onError failed'), error);
     });
   };
 };

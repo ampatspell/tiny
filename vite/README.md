@@ -41,28 +41,33 @@ For the virtual modules' types, add to `src/app.d.ts`:
 ### Logging
 
 `tiny({ logging })` logs what the server does, in dev and in production both, as it's part of the build: all of it
-by default, each scope on its own with `{ database, files, events, http }`, or nothing with `false`. `database`, `files` and `events`, those sent to
-browsers, are the [server's](https://github.com/ampatspell/tiny/blob/main/server/README.md#logging), `http` is each
+by default, nothing with `false`, and with an object all but what's `false` in it, such as `{ database: false }`.
+`database`, `files` and `events`, those sent to browsers, are the
+[server's](https://github.com/ampatspell/tiny/blob/main/server/README.md#logging), `http` is each
 [request](https://github.com/ampatspell/tiny/blob/main/backend/docs/running.md#request-logging).
 
-In dev, SvelteKit logs requests too. Its lines are dropped when `http` is set, on or off:
+Each message starts with the [time](https://github.com/ampatspell/tiny/blob/main/server/README.md#logging): local, with
+its offset but in dev, or in the time zone of `{ timezone: 'Europe/Riga' }`. `TINY_LOG_TIME_ZONE`, set where the app
+runs, wins over it. The build fails with a `timezone` that doesn't exist.
 
-| `logging`                         | Queries | Files | Events | Requests | SvelteKit's requests, in dev |
-| --------------------------------- | ------- | ----- | ------ | -------- | ---------------------------- |
-| not set, or `true`                | yes     | yes   | yes    | yes      | no                           |
-| `false`                           | no      | no    | no     | no       | yes                          |
-| `{ http: true }`                  | no      | no    | no     | yes      | no                           |
-| `{ database: true, files: true }` | yes     | yes   | no     | no       | yes                          |
-| `{ database: true, http: false }` | yes     | no    | no     | no       | no                           |
+In dev, SvelteKit logs requests too. Its lines are dropped unless `logging` is `false`:
+
+| `logging`                     | Queries | Files | Events | Requests | SvelteKit's requests, in dev |
+| ----------------------------- | ------- | ----- | ------ | -------- | ---------------------------- |
+| not set, or `true`            | yes     | yes   | yes    | yes      | no                           |
+| `false`                       | no      | no    | no     | no       | yes                          |
+| `{ timezone: 'Europe/Riga' }` | yes     | yes   | yes    | yes      | no                           |
+| `{ database: false }`         | no      | yes   | yes    | yes      | no                           |
+| `{ http: false }`             | yes     | yes   | yes    | no       | no                           |
 
 A query is logged with its values, such as what's saved in a form, so mind where production's logs go. Password hashes
 aren't, nor is what an app gives a query as
 [`secret(value, label)`](https://github.com/ampatspell/tiny/blob/main/backend/docs/server.md#in-remote-functions). The Vite
-config can tell dev and production apart, such as to log only requests in production:
+config can tell dev and production apart, such as to leave out the queries in production:
 
 ```ts
 export default defineConfig(({ command }) => ({
-  plugins: [tiny({ logging: command === 'build' ? { http: true } : true }), sveltekit()],
+  plugins: [tiny({ logging: { database: command !== 'build' } }), sveltekit()],
 }));
 ```
 
@@ -123,7 +128,7 @@ The backend imports these. Most are generated from the app's `src/tiny/` directo
 | `virtual:tiny/server`     | `src/tiny/server.ts`        | The app's server-only module, all its exports  |
 | `virtual:tiny/errors`     | `src/tiny/errors.ts`        | What caught errors are reported with           |
 | `virtual:tiny/theme`      | `src/tiny/theme.ts`         | How the admin looks, light and dark            |
-| `virtual:tiny/logging`    | `tiny({ logging })`         | What the server logs                           |
+| `virtual:tiny/logging`    | `tiny({ logging })`         | What the server logs, and in which time zone   |
 
 Each is a module of its own: the app's resources and `validate.ts` import the backend's modules, so a module those
 import can't also import them without a cycle. They are compiled in the app's build, so they can import the app's

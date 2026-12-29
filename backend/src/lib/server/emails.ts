@@ -1,6 +1,7 @@
 // Throws if imported on the client
 import '$app/server';
 import { dev } from '$app/env';
+import { logLine } from '@ampatspell/tiny-server';
 import type { Component } from 'svelte';
 import { render } from 'svelte/server';
 import juice from 'juice';
@@ -116,7 +117,7 @@ const EXAMPLE_ADDRESS = /@example\.com\s*>?\s*$/i;
 
 /** Logs an email that isn't sent, and why: in dev, with what it says. */
 const logUnsent = (name: string, email: OutgoingEmail, reason: string) => {
-  console.log(`[tiny] ${name} to ${[email.to].flat().join(', ')}, not sent: ${reason}\n`);
+  logLine(`[tiny] ${name} to ${[email.to].flat().join(', ')}, not sent: ${reason}\n`);
   if (dev) {
     console.log(`${email.subject}\n\n${email.text}\n`);
   }

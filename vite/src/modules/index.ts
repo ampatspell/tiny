@@ -12,7 +12,7 @@
  * - `virtual:tiny/server`, the app's server-only module;
  * - `virtual:tiny/errors`, what the app reports caught errors with, on the server and in the browser;
  * - `virtual:tiny/theme`, how the admin looks, light and dark;
- * - `virtual:tiny/logging`, what the server logs.
+ * - `virtual:tiny/logging`, what the server logs, and in which time zone.
  */
 import { dashboardModule } from './dashboard.js';
 import type { VirtualModule } from './define.js';

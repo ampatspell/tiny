@@ -7,7 +7,7 @@ import { Migrator, type Migration } from 'kysely/migration';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createLog, createQueryLogger } from '../log.js';
+import { createLog, createQueryLogger, logLine } from '../log.js';
 import { createBackup, deleteBackup, pruneBackups } from './backups.js';
 import { TransactionalSqliteDialect } from './dialect.js';
 import { migrations as serverMigrations } from './migrations/index.js';
@@ -378,7 +378,7 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
 export type MigrateOptions = DatabaseOptions & {
   /** How many backups are kept: the latest. @default 5 */
   keepBackups?: number;
-  /** Logs a line. @default console.log */
+  /** Logs a line. @default `console.log`, after the time once a server is made */
   log?: (message: string) => void;
 };
 
@@ -389,7 +389,7 @@ export type MigrateOptions = DatabaseOptions & {
  */
 const withBackup = async <R>(
   database: Pick<DatabaseService, 'backup'>,
-  { directory, keepBackups, log = console.log }: MigrateOptions,
+  { directory, keepBackups, log = logLine }: MigrateOptions,
   fn: () => Promise<R>,
   isChanged: (result: R) => boolean = () => true,
 ) => {
@@ -421,7 +421,7 @@ const withBackup = async <R>(
  * @internal
  */
 export const openDatabase = async <T extends DB = DB>(options: MigrateOptions = {}): Promise<DatabaseService<T>> => {
-  const { log = console.log } = options;
+  const { log = logLine } = options;
   const database = createDatabase<T>(options);
 
   const migrate = async () => {

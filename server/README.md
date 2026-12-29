@@ -288,12 +288,26 @@ it. That fits one SQLite database behind one Node server; behind several, they w
 
 With `logging: true`, each query is logged with its SQL, its parameters, how long it took (yellow from 10ms, red from
 100ms) and any error, each file saved, read, deleted and swept, and each event sent: its type, who it's for and how
-many connections got it, not its data. `{ database: true }`, `{ files: true }` or `{ events: true }` logs only one of
-them. A fourth scope, `http`, is each request, which
+many connections got it, not its data. An object logs all but what's `false` in it: `{ database: false }` leaves out
+the queries, `{ files: false }` and `{ events: false }` the others. A fourth scope, `http`, is each request, which
 [`@ampatspell/tiny`](https://github.com/ampatspell/tiny/blob/main/backend/docs/running.md#request-logging) logs. What
 backups to S3 and restores do is logged without `logging` too, in a scope of its own, `backup`. Migrations' queries
 aren't logged; each migration that runs is reported by name. Colors follow the console: none with `NO_COLOR`, or when
 piped.
+
+Each message starts with the time, errors and migrations included: the local time with its offset, or with a
+`timezone` in `logging`, such as `Europe/Riga` or `UTC`, the time there, without one. An app sets that with
+[`TINY_LOG_TIME_ZONE`](#settings), or else with
+[`tiny({ logging: { timezone } })`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#logging); in dev, its local time has
+no offset either:
+
+```
+2026-12-29 15:29:04+02:00 [tiny] http    12.3ms   GET /about 200
+2026-12-29 15:29:04 [tiny] http    12.3ms   GET /about 200
+```
+
+It's for the whole process, from when `createTinyServer()` is called, but only for what tiny logs, not what the app does
+with `console.log`, or `@ampatspell/tiny-sentry`.
 
 A value given as `secret(value, label)` is logged as its label, `<token>` here, as users' password hashes are as
 `<password>`. The query itself runs as with the plain value:
@@ -326,21 +340,23 @@ const onError: OnError = ({ message, error, context }) => {
 variables alone, which the app and the [`tiny` command](https://github.com/ampatspell/tiny/blob/main/cli/README.md) both
 read, so that they do the same:
 
-| Variable                 | Default     | What it is                                                                                       |
-| ------------------------ | ----------- | ------------------------------------------------------------------------------------------------ |
-| `S3_ENDPOINT`            |             | The S3-compatible service's URL, such as `https://s3.eu-central-1.amazonaws.com`                 |
-| `S3_REGION`              | `us-east-1` | The bucket's region                                                                              |
-| `S3_BUCKET`              |             | The bucket                                                                                       |
-| `S3_PREFIX`              |             | The app's folder in the bucket, such as `portfolio`: each instance needs its own                 |
-| `S3_ACCESS_KEY_ID`       |             | The key that can read, write, list and delete in it                                              |
-| `S3_SECRET_ACCESS_KEY`   |             | Its secret                                                                                       |
-| `BACKUP_EVERY_HOURS`     | 24          | Hours between [backups to S3](#backups-to-s3)                                                    |
-| `BACKUP_KEEP_DAYS`       | 30          | Days a backup in S3 is kept, with the files it needs                                             |
-| `BACKUP_KEEP_MIGRATIONS` | 5           | How many copies of the database, made before migrations, are kept in `.tiny/backups`             |
-| `TINY_WAIT_ON_ERROR`     | `false`     | With `true`, an app that can't open its database [waits for a restore](#when-the-app-cant-start) |
+| Variable                 | Default     | What it is                                                                                            |
+| ------------------------ | ----------- | ----------------------------------------------------------------------------------------------------- |
+| `S3_ENDPOINT`            |             | The S3-compatible service's URL, such as `https://s3.eu-central-1.amazonaws.com`                      |
+| `S3_REGION`              | `us-east-1` | The bucket's region                                                                                   |
+| `S3_BUCKET`              |             | The bucket                                                                                            |
+| `S3_PREFIX`              |             | The app's folder in the bucket, such as `portfolio`: each instance needs its own                      |
+| `S3_ACCESS_KEY_ID`       |             | The key that can read, write, list and delete in it                                                   |
+| `S3_SECRET_ACCESS_KEY`   |             | Its secret                                                                                            |
+| `BACKUP_EVERY_HOURS`     | 24          | Hours between [backups to S3](#backups-to-s3)                                                         |
+| `BACKUP_KEEP_DAYS`       | 30          | Days a backup in S3 is kept, with the files it needs                                                  |
+| `BACKUP_KEEP_MIGRATIONS` | 5           | How many copies of the database, made before migrations, are kept in `.tiny/backups`                  |
+| `TINY_WAIT_ON_ERROR`     | `false`     | With `true`, an app that can't open its database [waits for a restore](#when-the-app-cant-start)      |
+| `TINY_LOG_TIME_ZONE`     |             | The time zone, such as `Europe/Riga`, of the [log's timestamps](#logging), over `tiny({ logging })`'s |
 
 Numbers are whole, 1 or more. One that's empty counts as not set. With one that makes no sense, such as
-`BACKUP_KEEP_MIGRATIONS=0`, or only some of the bucket's, the app doesn't start, and the error names it.
+`BACKUP_KEEP_MIGRATIONS=0` or a time zone that doesn't exist, or only some of the bucket's, the app doesn't start, and
+the error names it.
 
 They're read from `process.env`, and in dev, or as the app is built, from the app's `.env` too, so they aren't declared
 in `src/env.ts`. `readSettings(environment)` gives them, from what `readEnvironment(root, { dotenv })` reads;

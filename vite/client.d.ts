@@ -117,6 +117,7 @@ declare module 'virtual:tiny/theme' {
 }
 
 declare module 'virtual:tiny/logging' {
-  /** What the server logs as it happens: `tiny({ logging })`. */
-  export const logging: boolean | { database?: boolean; files?: boolean; events?: boolean; http?: boolean };
+  /** What the server logs as it happens, and in which time zone: `tiny({ logging })`. */
+  export const logging:
+    boolean | { database?: boolean; files?: boolean; events?: boolean; http?: boolean; timezone?: string };
 }

@@ -2,8 +2,9 @@
 import type { LogEvent } from 'kysely';
 import { styleText } from 'node:util';
 import { Secret } from './database/sql.js';
+import { withTimestamp } from './timestamps.js';
 
-/** What the server logs as it happens. */
+/** What the server logs as it happens, and in which time zone: each of the four is logged unless it's `false`. */
 export type Logging = {
   /** Each query: its SQL with its parameters, how long it took, and its error if it failed. */
   database?: boolean;
@@ -13,26 +14,23 @@ export type Logging = {
   events?: boolean;
   /** Each request: logged by `@ampatspell/tiny`, as this package doesn't handle them. */
   http?: boolean;
+  /** The time zone of the time each message starts with, such as `Europe/Riga`. @default the local one, with its offset */
+  timezone?: string;
 };
 
-/** `true` logs everything, `false` nothing. */
+/** `true` logs everything, `false` nothing, and an object all that isn't `false` in it. */
 export type LoggingOption = boolean | Logging;
 
 /**
- * `option` with each scope `true` or `false`.
+ * `option` with each scope `true` or `false`, and its time zone, if it has one.
  *
  * @internal
  */
-export const resolveLogging = (option: LoggingOption = false): Required<Logging> => {
-  if (typeof option === 'boolean') {
-    return { database: option, files: option, events: option, http: option };
-  }
-  return {
-    database: option.database ?? false,
-    files: option.files ?? false,
-    events: option.events ?? false,
-    http: option.http ?? false,
-  };
+export const resolveLogging = (option: LoggingOption = false) => {
+  const isLogged = option !== false;
+  const logging: Logging = typeof option === 'object' ? option : {};
+  const { database = isLogged, files = isLogged, events = isLogged, http = isLogged, timezone } = logging;
+  return { database, files, events, http, timezone };
 };
 
 type Color = Parameters<typeof styleText>[0];
@@ -49,6 +47,15 @@ export const paint = (color: Color, text: string) => {
 /** Writes a line of `scope`: `[tiny] files  saved …`. */
 export type Log = (message: string) => void;
 
+/**
+ * Logs `line` as it is, after the time once a server is made.
+ *
+ * @internal
+ */
+export const logLine: Log = (line) => {
+  console.log(withTimestamp(line));
+};
+
 const SCOPE_WIDTH = 6;
 
 /**
@@ -60,9 +67,9 @@ export const createLog = (scope: string, color: Color, enabled: boolean): Log =>
   if (!enabled) {
     return () => {};
   }
-  const prefix = `${paint('dim', '[tiny]')} ${paint(color, scope.padEnd(SCOPE_WIDTH))}`;
+  const name = paint(color, scope.padEnd(SCOPE_WIDTH));
   return (message) => {
-    console.log(`${prefix} ${message}`);
+    console.log(`${paint('dim', withTimestamp('[tiny]'))} ${name} ${message}`);
   };
 };
 
