@@ -11,6 +11,9 @@ Decided so far:
   can be cancelled, which is a status of its own, `cancelled`.
 - `every: 'start'` runs a job once each time the app starts. A job has one `every`, not a list.
 - In dev, jobs with an interval are in the admin, but don't start by themselves. Those with `every: 'start'` do.
+- `startJob()` takes a job by its name only, not a function: there's one way, and each job shows in the admin. A small
+  one takes an entry in `jobs.ts` too.
+- A job is the same as another if it has the same name and [the same props](#the-same-props).
 - tiny's own jobs run with the same API as the app's.
 - A job goes on after a restart if it has a `state`, a schema for how far it is, or `isResumed: true`, if it keeps that
   elsewhere. Not both, which the type sees to: a `state` is only for going on.
@@ -106,6 +109,29 @@ outside requests too.
 
 A row that says `running` as the app starts was cut short by a crash: it's `waiting` if the job is one that goes
 on after a restart, else `stopped`.
+
+### The same props
+
+Props are the same if they're the same JSON once the job's schema has parsed them, with each object's keys sorted.
+That's what the row has, and what's unique in the table, with the name.
+
+- The order they're written in doesn't matter, nor a key the schema doesn't have, nor whether a default is given or left
+  out. What the schema changes, such as with `v.trim()`, is compared as changed.
+- All else does: `1` isn't `'1'`, `'a'` isn't `'A'`, and a list in another order is another list.
+- No library for it: a helper in `server/src/utils.ts` sorts the keys, in `JSON.stringify`'s replacer, and a unique
+  index on the name and the props compares the text. `backend`'s `equals()` would have to load each of a job's rows, and
+  couldn't keep out a second one.
+- A job without a schema has no props, saved as the text `null`, not as SQL's `NULL`: SQLite takes each `NULL` as
+  different from the others, so such a job would get a row each time.
+- What the schema gives has to be JSON, which its type sees to: no `Date`, not even one made by a transform. It's parsed
+  again when it's read from the row, so parsing it twice has to give the same as once.
+- As the app starts, the rows' props are parsed again, and saved as they come out. Otherwise a default added in a deploy
+  would make other props of the same ones, and a post that's `scheduled` could be scheduled again beside it. If two rows
+  come out the same, the one changed last is kept, and the other is reported, `failed`, with its props as they were.
+
+So props should say what a job is about, not have what it works on: `{ id }` of a post. With a list of emails in them,
+as in [`sendInvites`](#3-going-on-after-a-restart), one more email makes it another job, which sends to all of them
+again.
 
 ### In the admin
 
@@ -255,17 +281,18 @@ a restart by selecting those with `isSent` at 0, with `isResumed: true`.
 Having both is a type error, as is `isResumed: false`, and `run` is given `state` only if there's a schema for it:
 
 ```ts
-type JobDefinition<P, S> = {
+type JobDefinition<P extends Json, S extends Json> = {
   schema?: v.GenericSchema<Any, P>;
   // The same for both, by `S`: with a `run` in each half of the union, its arguments have no types where it's written
   run: (services: [S] extends [never] ? JobServices : JobServices & { state: State<S> }, props: P) => Promise<void>;
   // `every`, `context`, …
 } & ({ state: v.GenericSchema<Any, S>; isResumed?: never } | { state?: never; isResumed?: true });
 
-const job = <P = undefined, S = never>(definition: JobDefinition<P, S>) => definition;
+const job = <P extends Json = undefined, S extends Json = never>(definition: JobDefinition<P, S>) => definition;
 ```
 
-Tried on 2026-12-30: `props` and `state` are typed in `run`, whatever order they're written in.
+Tried on 2026-12-30: `props` and `state` are typed in `run`, whatever order they're written in. `P` is limited to JSON,
+`P extends Json`, and a schema that gives a `Date` is a type error.
 
 ## What to watch for
 
@@ -287,8 +314,4 @@ Tried on 2026-12-30: `props` and `state` are typed in `run`, whatever order they
 1. **Is step 3 built too?** tiny's own jobs need the first two only, and nothing in this repo calls `startJob()` but the
    docs' example. Proposed: yes, last. With the table and the statuses there for the admin, it's little more, and it's
    what the state is for.
-2. **Does `startJob({ job })` stay**, for a function without a name? Proposed: no, so that there's one way. A small job
-   then takes an entry in `jobs.ts`, and each one shows in the admin.
-3. **What's the same job?** Proposed: the same name and props. The other way is a `key` the job gives, for props that
-   differ but shouldn't run side by side.
-4. **How long do finished jobs stay in the list?** Proposed: a day.
+2. **How long do finished jobs stay in the list?** Proposed: a day.
