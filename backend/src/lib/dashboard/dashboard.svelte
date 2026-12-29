@@ -1,7 +1,7 @@
 <script lang="ts">
-  import SignOut from '#lib/auth/button/sign-out.svelte';
   import { useCurrentUser } from '#lib/auth/utils.svelte.js';
-  import Theme from './theme.svelte';
+  import SignOut from '#lib/button/specific/sign-out.svelte';
+  import Theme from '#lib/button/specific/theme.svelte';
   import Page from '#lib/page/page.svelte';
   import type { Snippet } from 'svelte';
 

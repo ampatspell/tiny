@@ -40,6 +40,10 @@
       "types": "./dist/button/button.svelte.d.ts",
       "svelte": "./dist/button/button.svelte"
     },
+    "./button/specific/theme.svelte": {
+      "types": "./dist/button/specific/theme.svelte.d.ts",
+      "svelte": "./dist/button/specific/theme.svelte"
+    },
     "./card.svelte": {
       "types": "./dist/card.svelte.d.ts",
       "svelte": "./dist/card.svelte"
@@ -59,10 +63,6 @@
     "./confirm": {
       "types": "./dist/confirm.d.ts",
       "default": "./dist/confirm.js"
-    },
-    "./dashboard/theme.svelte": {
-      "types": "./dist/dashboard/theme.svelte.d.ts",
-      "svelte": "./dist/dashboard/theme.svelte"
     },
     "./database": {
       "types": "./dist/database.d.ts",

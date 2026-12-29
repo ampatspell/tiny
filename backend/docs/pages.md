@@ -28,7 +28,7 @@ there, such as a header, is beside the admin as well: put it in a group's layout
 ## What it does
 
 - It has the look: the [theme](theme.md)'s colors, light or dark as picked in the admin's dashboard or as the system is,
-  and its font. `@ampatspell/tiny/dashboard/theme.svelte` is the dashboard's switch, for a page of the app's.
+  and its font. `@ampatspell/tiny/button/specific/theme.svelte` is the dashboard's switch, for a page of the app's.
 - It has the popups. Without it, what opens one, such as a dropdown, a date field or `useConfirm()`, throws.
 - It has a reset, which wins over what the app styles by element (`button {}`, `a {}`), and over some of
   [Tailwind](../README.md#tailwind)'s classes. A component's own styles win over it. `@ampatspell/tiny/reset.scss` isn't

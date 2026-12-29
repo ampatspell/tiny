@@ -32,7 +32,11 @@ The admin is light and dark, with a switch, and an app sets its colors (see `dec
 
 ## Tiny's UI outside the admin
 
-An app's own pages can be in `tiny.svelte` ([pages.md](../backend/docs/pages.md), and why in `decisions.md`). To decide: navigation, which has only the admin's items.
+An app's own pages can be in `tiny.svelte` ([pages.md](../backend/docs/pages.md), and why in `decisions.md`). Left:
+
+- To decide: navigation, which has only the admin's items.
+- The current user's email and role, in the header of the admin's dashboard, should be a component of its own, and
+  public. It's written in `dashboard/dashboard.svelte` now, beside the light and dark switch and the sign-out button.
 
 ## Errors in forms
 

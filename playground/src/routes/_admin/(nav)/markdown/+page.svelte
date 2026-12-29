@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Theme from '@ampatspell/tiny/dashboard/theme.svelte';
+  import Theme from '@ampatspell/tiny/button/specific/theme.svelte';
   import Markdown from '@ampatspell/tiny/markdown/markdown.svelte';
   import Page from '@ampatspell/tiny/page/page.svelte';
   import { source } from '#lib/markdown-sample.js';
