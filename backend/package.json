@@ -6,6 +6,7 @@
     "#lib/*": "./src/lib/*"
   },
   "files": [
+    "CHANGELOG.md",
     "agents.md",
     "docs",
     "bin",
