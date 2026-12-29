@@ -1,10 +1,13 @@
 <script lang="ts">
-  import '@ampatspell/tiny/reset.scss';
   import '#lib/global.scss';
   import '#lib/markdown.scss';
+  import Tiny from '@ampatspell/tiny/tiny.svelte';
   import type { Snippet } from 'svelte';
 
   let { children }: { children: Snippet } = $props();
 </script>
 
-{@render children()}
+<!-- The site looks as the admin does, whose own `Tiny` only renders its children in this one -->
+<Tiny>
+  {@render children()}
+</Tiny>

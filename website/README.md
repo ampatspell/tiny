@@ -51,9 +51,10 @@ soon as it's deployed.
 
 ## Styles
 
-The pages have tiny's design tokens, which are on every page of an app, and a layout of their own. It follows the window's
-width with CSS `@media`, not tiny's `compact`, which is `false` on the server: a phone would get the wide layout until the
-page hydrates.
+The root layout renders every page in tiny's `<Tiny>`, which gives them the admin's reset, colors, light and dark, font
+and focus ring. Code is highlighted in the light theme in both. The pages have a layout of their own. It follows the
+window's width with CSS `@media`, not tiny's `compact`, which is `false` on the server: a phone would get the wide
+layout until the page hydrates.
 
 ## Docker
 

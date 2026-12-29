@@ -36,6 +36,8 @@
     display: flex;
     flex-direction: row;
     align-items: flex-start;
+    // Tiny's is 1, for its single lines: here descriptions and modules' names wrap
+    line-height: 1.3;
     > .toggle {
       display: none;
     }
