@@ -61,6 +61,10 @@
       "types": "./dist/client/index.d.ts",
       "default": "./dist/client/index.js"
     },
+    "./color-scheme.svelte": {
+      "types": "./dist/color-scheme.svelte.d.ts",
+      "default": "./dist/color-scheme.svelte.js"
+    },
     "./confirm": {
       "types": "./dist/confirm.d.ts",
       "default": "./dist/confirm.js"

@@ -29,7 +29,7 @@
 
 <svelte:window onkeydowncapture={onKeyDown} onpointerdowncapture={onPointerDown} />
 
-<div class={['tiny', `scheme-${scheme.current}`, { keyboard: isKeyboard }]}>
+<div class={['tiny', `scheme-${scheme.picked}`, { keyboard: isKeyboard }]}>
   {@render children?.()}
   <Floaters />
 </div>

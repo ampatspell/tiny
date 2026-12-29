@@ -53,6 +53,53 @@ The admin is always light then, whatever the system is, and the dashboard has no
 dark, and so are tiny's colors on the app's own pages: set `color-scheme: dark` on `:root` there too, for the browser's own
 scrollbars and controls. Both can't be `null`: the type check says so.
 
+## Which one is picked
+
+`useColorScheme()` has it, for a component on any page, the app's own included:
+
+```svelte
+<script lang="ts">
+  import { useColorScheme } from '@ampatspell/tiny/color-scheme.svelte';
+
+  const scheme = useColorScheme();
+</script>
+
+<div class={['page', `scheme-${scheme.picked}`]}>…</div>
+
+<style>
+  .scheme-system {
+    color-scheme: light dark;
+  }
+
+  .scheme-light {
+    color-scheme: light;
+  }
+
+  .scheme-dark {
+    color-scheme: dark;
+  }
+</style>
+```
+
+- `picked` is `system`, `light` or `dark`, or the only one the theme has.
+- `current` is the one that shows, `light` or `dark`, and follows the system if that's what's picked. It's for what CSS
+  can't color, such as a map or a chart. For colors, use `picked` as above, and `light-dark()`: they're right from the first
+  render.
+- `pick()` picks one, as the dashboard's switch does, for the admin and the app's other tabs too.
+- `isFixed` is whether there's nothing to pick, as the theme has only one.
+
+A page in [`tiny.svelte`](pages.md) has the `color-scheme` set already. The server renders with what's picked, but for
+prerendered pages, which don't know it.
+
+Nor does the server know the system's scheme, so there `current` is the theme's `fallback` when that's what's picked:
+`light`, unless `src/tiny/theme.ts` sets it. In the browser it's then the system's:
+
+```ts
+export default defineTheme(() => ({
+  fallback: 'dark',
+}));
+```
+
 ## Colors
 
 A color's name is that of its token, `--tiny-background-color`, without the `--tiny-`: an editor suggests them,

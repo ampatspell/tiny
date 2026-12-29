@@ -181,6 +181,12 @@ for each, and its font and text sizes ([theme.md](../backend/docs/theme.md)).
   an app's own pages with it, sign-in included. In `localStorage`, as it was, they flashed in the system's colors. A
   command sets it, as Safari keeps a cookie the page sets for only 7 days. The browser reads it without asking the server:
   `/_admin` renders only there, and a prerendered page doesn't know it.
+- `useColorScheme()` is public, since 2026-12-29, so that an app's pages outside `tiny.svelte` can follow what's picked, or
+  have a switch of their own. `picked` is the choice, `system` included, and `current` the one that shows. The
+  server doesn't know the system's, so there it's the theme's `fallback`, `light` unless it's set: an app says it once, not
+  with a `??` wherever it reads `current`.
+- The system's scheme isn't kept in a cookie for the server: every visitor of every app would get one, for only what's drawn
+  from `current` until the page loads in the browser. The first visit would still get the `fallback`.
 - Code is highlighted with both themes at once, each token's color a `light-dark()`, so that the switch needs no new
   parse. A tree of a pair is about an eighth larger. The spans are tiny's, made of Shiki's tokens: its `codeToHast` leaves
   out bold and italic for a pair, or adds two variables to each token.

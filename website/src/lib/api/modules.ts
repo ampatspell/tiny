@@ -135,6 +135,10 @@ export const groups: ModulesGroup[] = [
       define('tiny/json.svelte', 'Shows a value as JSON, for debugging'),
       define('tiny/auth/utils.svelte', 'Who is signed in, and signing in, up and out'),
       define('tiny/auth/roles', 'All the roles a user can have'),
+      define(
+        'tiny/color-scheme.svelte',
+        'Which color scheme is picked, and which one shows, light or dark, and picking one',
+      ),
       define('tiny/events/events.svelte', "Listening to the events the server pushes, and the browser's other tabs"),
     ],
   },

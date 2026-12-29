@@ -28,7 +28,6 @@ Variants are built (see `decisions.md`). Not yet, until something needs it:
 An app's own pages can be in `tiny.svelte` ([pages.md](../backend/docs/pages.md), and why in `decisions.md`). Left:
 
 - To decide: navigation, which has only the admin's items.
-- To decide: whether an app's pages can read which color scheme is picked. `useColorScheme()` has it, but is private.
 
 ## Errors in forms
 

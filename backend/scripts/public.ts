@@ -79,6 +79,7 @@ export const modules = [
   // For any page
   './auth/roles',
   './auth/utils.svelte',
+  './color-scheme.svelte',
   './events/events.svelte',
   './fonts.svelte',
   './json.svelte',

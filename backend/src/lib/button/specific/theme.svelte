@@ -18,7 +18,7 @@
   ] as const;
 
   let scheme = useColorScheme();
-  let selected = $derived(items.find((item) => item.value === scheme.current)!);
+  let selected = $derived(items.find((item) => item.value === scheme.picked)!);
   let label = $derived(withValue('Appearance', selected.label));
 
   let onSelect = (close: () => void) => (item: (typeof items)[number] | undefined) => {

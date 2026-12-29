@@ -153,7 +153,9 @@ body {
 ```
 
 The colors are the light ones. For dark ones too, set a `color-scheme` on `:root`: with `color-scheme: light dark` they are
-dark when the system is. An app can change any token for its pages only, on `:root`: the admin keeps its own.
+dark when the system is. To follow the dashboard's switch instead, there's
+[`useColorScheme()`](https://github.com/ampatspell/tiny/blob/main/backend/docs/theme.md#which-one-is-picked).
+An app can change any token for its pages only, on `:root`: the admin keeps its own.
 
 For pages made of the admin's components, forms and popups included, such as an internal app's, wrap them in
 `tiny.svelte`: see [pages.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/pages.md).

@@ -7,3 +7,6 @@ import { MediaQuery } from 'svelte/reactivity';
  * so a page rendered there shows the wide layout until it hydrates (the admin doesn't render on the server).
  */
 export const compact = new MediaQuery('max-width: 720px');
+
+/** Whether the system is dark. It's `false` on the server, which doesn't know. */
+export const prefersDark = new MediaQuery('prefers-color-scheme: dark');

@@ -65,6 +65,9 @@ export type ThemeFont = {
   'font-weight'?: string;
 };
 
+/** Light or dark: the one that shows, never `system`. */
+export type ColorSchemeName = 'light' | 'dark';
+
 /** How tiny looks: its colors, light and dark, and its font. One of `light` and `dark` can be `null`, not both. */
 export type Themes = {
   /** When it's light: `defaultLight()` if it's left out. `null` for none: it's always dark, and has no switch. */
@@ -73,6 +76,11 @@ export type Themes = {
   dark?: Theme | null;
   /** Its font and text sizes, light and dark both: `defaultFont` for what's left out. */
   font?: ThemeFont;
+  /**
+   * What `useColorScheme()` has as `current` on the server when the system's is picked, as only the browser knows which
+   * that is: `light`, if it's left out. Colors don't need it.
+   */
+  fallback?: ColorSchemeName;
 } & ({ light?: Theme } | { dark?: Theme });
 
 // Tiny's own colors, light and dark apart. Most follow from a few others, so that changing one changes them as well. The
@@ -179,10 +187,12 @@ export type FullThemes = {
   dark: Required<Theme> | null;
   /** Its font and text sizes. */
   font: Required<ThemeFont>;
+  /** What `useColorScheme()` has as `current` on the server when the system's is picked. */
+  fallback: ColorSchemeName;
 };
 
 /** Tiny's own theme, light and dark, with what it's given changed: what an app has without `src/tiny/theme.ts`. */
-export const defaultTheme = ({ light, dark, font }: Themes = {}): FullThemes => {
+export const defaultTheme = ({ light, dark, font, fallback = 'light' }: Themes = {}): FullThemes => {
   if (light === null && dark === null) {
     throw new Error("A theme has to be light, dark or both: `light` and `dark` can't both be `null`");
   }
@@ -190,6 +200,7 @@ export const defaultTheme = ({ light, dark, font }: Themes = {}): FullThemes => 
     light: light === null ? null : defaultLight(light),
     dark: dark === null ? null : defaultDark(dark),
     font: { ...defaultFont, ...font },
+    fallback,
   };
 };
 

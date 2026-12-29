@@ -7,7 +7,7 @@ export const COLOR_SCHEME_COOKIE = 'tiny-color-scheme';
 export const PickedColorSchemeSchema = v.picklist(['system', 'light', 'dark']);
 
 /** What's picked: light or dark, or as the system is. */
-export type PickedColorScheme = v.InferOutput<typeof PickedColorSchemeSchema>;
+export type PickedColorScheme = 'system' | 'light' | 'dark';
 
 const CookieSchema = v.fallback(PickedColorSchemeSchema, 'system');
 
