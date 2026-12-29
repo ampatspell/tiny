@@ -1,7 +1,15 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
-  let { children, alignment = 'right' }: { children?: Snippet; alignment?: 'right' | 'space-between' } = $props();
+  let {
+    children,
+    alignment = 'right',
+  }: {
+    /** The buttons, in a row. */
+    children?: Snippet;
+    /** Where they are: at the right, or the first at the left and the last at the right. @default 'right' */
+    alignment?: 'right' | 'space-between';
+  } = $props();
 </script>
 
 <div class={['actions', `alignment-${alignment}`]}>

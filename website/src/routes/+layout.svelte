@@ -7,7 +7,7 @@
   let { children }: { children: Snippet } = $props();
 </script>
 
-<!-- The site looks as the admin does, whose own `Tiny` only renders its children in this one -->
-<Tiny>
+<!-- The site looks as the admin does, whose own `Tiny` only renders its children in this one, and disables zoom there -->
+<Tiny isZoomDisabled={false}>
   {@render children()}
 </Tiny>

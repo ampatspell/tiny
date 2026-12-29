@@ -9,9 +9,9 @@ What the app adds to tiny is in `src/tiny`. The admin is at `/_admin`.
 
 - `node_modules/@ampatspell/tiny/README.md`: what an app defines in `src/tiny`, and Tailwind. Beside it,
   `node_modules/@ampatspell/tiny/docs` (`docs/` below) has a file for each topic, which the README's table lists:
-  `server.md` (hooks, remote functions, work that outlives a request), `resources.md`, `fields.md`, `access.md`,
-  `files.md`, `emails.md`, `markdown.md`, `theme.md`, `modules.md` (`server.ts` and `errors.ts`), `events.md` and
-  `running.md`.
+  `server.md` (hooks, remote functions, work that outlives a request), `resources.md`, `fields.md`, `pages.md` (tiny's
+  components on the app's own pages), `access.md`, `files.md`, `emails.md`, `markdown.md`, `theme.md`, `modules.md`
+  (`server.ts` and `errors.ts`), `events.md` and `running.md`.
 - The READMEs of `tiny-cli` (commands), `tiny-server` (database, migrations, files, backups) and `tiny-vite` (options),
   in their folders beside `tiny`'s. Links between the packages go to GitHub's latest: read the installed file instead,
   so `…/main/server/README.md` is `node_modules/@ampatspell/tiny-server/README.md`, and `…/main/backend/docs/fields.md`
@@ -89,6 +89,8 @@ The admin is light or dark: color what the app adds to it with tiny's tokens, su
   `<main>` go in a group's layout, `src/routes/(site)/+layout.svelte`: see The app's root layout and styles in tiny's
   README.
 - The app's global classes reach the admin too: keep them few, or under a class of the app's pages.
+- tiny's components, such as a form or a popup, work outside the admin only in `@ampatspell/tiny/tiny.svelte`, in a
+  layout: see `docs/pages.md`.
 - Tailwind's classes are for the app's pages: in the admin, only some work. With Tailwind, take
   `@ampatspell/tiny/reset.scss` out of the root layout, as it overrides it: see Tailwind in tiny's README.
 - Don't edit `src/tiny/database.ts` (`npx tiny types` writes it), `src/tiny/tiny.d.ts` or anything in `.tiny`.

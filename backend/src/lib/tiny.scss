@@ -44,10 +44,6 @@ body:has(.tiny) {
   font-size: var(--tiny-font-size);
   font-weight: var(--tiny-font-weight);
   line-height: 1;
-
-  // No pinch or double-tap zoom, where the viewport's `user-scalable=no` is ignored (iOS Safari).
-  // Descendants can't undo it: an element's touch-action is intersected with its ancestors'.
-  touch-action: pan-x pan-y;
 }
 
 // The reset, much as `reset.scss` is for an app's pages that import it. It wins over the app's element selectors

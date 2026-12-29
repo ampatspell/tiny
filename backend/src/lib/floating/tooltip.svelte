@@ -21,11 +21,17 @@
     variant = 'regular',
     isDisabled = false,
   }: {
+    /** What it's beside, and shown for while the mouse is over it. */
     children?: Snippet;
+    /** Its text. Without one, it isn't shown. */
     label?: string;
+    /** How far from it, in pixels, or as floating-ui's `offset` takes it. @default 5 */
     offset?: OffsetOptions;
+    /** The side it's on, if there's room. @default 'top' */
     placement?: Placement;
+    /** Whether what it's beside is as wide as it is, or as wide as it can be, `fill`. @default 'regular' */
     variant?: 'regular' | 'fill';
+    /** Whether it isn't shown, such as while a popup is open. @default false */
     isDisabled?: boolean;
   } = $props();
 

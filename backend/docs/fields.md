@@ -96,6 +96,9 @@ protected readonly save = async (id: string) => {
 };
 ```
 
+A form on a page of the app's own, without an editor, makes its fields with `createFields()`: see
+[A form](pages.md#a-form).
+
 ## Options that follow state
 
 When reactive state that `this.define()`'s function reads changes, it makes the fields again, without their unsaved

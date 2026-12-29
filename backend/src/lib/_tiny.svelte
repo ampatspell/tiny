@@ -2,7 +2,6 @@
   import type { Snippet } from 'svelte';
   import { setFloaters } from './floating/floaters/model.svelte';
   import Floaters from './floating/floaters/floaters.svelte';
-  import DisableZoom from './disable-zoom.svelte';
   import { getColorScheme } from './color-scheme.svelte.ts';
   import './tiny.scss';
 
@@ -29,8 +28,6 @@
 </script>
 
 <svelte:window onkeydowncapture={onKeyDown} onpointerdowncapture={onPointerDown} />
-
-<DisableZoom />
 
 <div class={['tiny', `scheme-${scheme.current}`, { keyboard: isKeyboard }]}>
   {@render children?.()}

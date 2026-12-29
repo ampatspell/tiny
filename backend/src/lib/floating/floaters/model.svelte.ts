@@ -5,9 +5,13 @@ import type { ComputePositionConfig } from '@floating-ui/dom';
 import { createContext, tick, type Snippet } from 'svelte';
 import { createFloater, type Floater } from '../floater/model.svelte.ts';
 
+/** What a floater shows, and where. */
 export type FloaterOpenOptions<Req, Res> = {
+  /** What it opens beside, and stays beside as the page scrolls. */
   reference: HTMLElement | undefined;
+  /** Where: `basic()`, `center()` or `mouse()` from `@ampatspell/tiny/floating/position`, or one of floating-ui's. */
   position: ComputePositionConfig;
+  /** What's in it: it's given the `request`, `resolve`, to close it with a response, and `close`, to close it without. */
   snippet: Snippet<
     [
       {
@@ -17,11 +21,15 @@ export type FloaterOpenOptions<Req, Res> = {
       },
     ]
   >;
+  /** What the snippet is given to show. */
   request: NoInfer<Req>;
+  /** The response if it's closed by Escape, or a click outside it, such as `null`. Without it, those don't close it. */
   close?: Res | undefined;
 };
 
+/** The popups over the page: dropdowns, confirmations and an app's own. */
 export class Floaters extends Model {
+  /** Those that are open, the one opened last at the end. */
   readonly all = $state<Floater[]>([]);
 
   /** Whether no floater is open: what is under them (a split view's sidebar) is then topmost. */
@@ -37,6 +45,11 @@ export class Floaters extends Model {
     removeObject(this.all, floater);
   };
 
+  /**
+   * Opens one. It's returned with its `response`, a promise of what its snippet resolves to:
+   *
+   *   const { response } = floaters.open({ snippet, request, reference, position: basic(), close: null });
+   */
   readonly open = <Req, Res>(_opts: OptionsInput<FloaterOpenOptions<Req, Res>>) => {
     const opts = options(_opts);
     const { onClosed } = this;
@@ -59,15 +72,25 @@ const createFloaters = () => {
 
 const [get, set, has] = createContext<Floaters>();
 
+/** The page's popups, in the admin or on a page in `tiny.svelte`. Called as a component is made. */
 export const useFloaters = () => {
   return get();
 };
 
-/** Whether there are floaters above: `_tiny.svelte` sets them, so whether this is in one. */
+/**
+ * Whether there are floaters above: `_tiny.svelte` sets them, so whether this is in one.
+ *
+ * @internal
+ */
 export const hasFloaters = () => {
   return has();
 };
 
+/**
+ * Sets the popups for everything below, which `Floaters` renders.
+ *
+ * @internal
+ */
 export const setFloaters = () => {
   const floaters = createFloaters();
   return set(floaters);

@@ -1,5 +1,5 @@
 <script lang="ts" generics="T extends FilesGridEntry, R extends FilesGridDefinitions">
-  import { usePreview } from '../preview/model.svelte.ts';
+  import { hasPreview, usePreview } from '../preview/model.svelte.ts';
   import { useSidebar } from '../sidebar/context.svelte.ts';
   import SplitView from '../split-view.svelte';
   import { getter } from '../utils/options.ts';
@@ -36,12 +36,12 @@
     selected?: Snippet<[FilesGridSelected<T, R>]>;
   } = $props();
 
-  let preview = usePreview();
+  let preview = hasPreview() ? usePreview() : undefined;
   let model = useSidebar({
     name: 'files-grid',
     side: 'right',
     // The preview leaves little room for both
-    isCompact: getter(() => preview.sidebar.isOpen),
+    isCompact: getter(() => !!preview?.sidebar.isOpen),
     isCollapsible: true,
     accessories,
   });

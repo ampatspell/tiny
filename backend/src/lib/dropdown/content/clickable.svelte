@@ -9,8 +9,11 @@
     content,
     children,
   }: {
+    /** Where it opens, beside `children`. Below them without one. */
     position?: ComputePositionConfig;
+    /** What's in the popup, such as a `Card`, given `close` to close it. */
     content: Snippet<[{ close: () => void; isOpen: boolean }]>;
+    /** What it opens beside, such as a button, given `open` to open it. */
     children: Snippet<[{ open: () => Promise<void>; isOpen: boolean }]>;
   } = $props();
 

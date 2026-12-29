@@ -1,12 +1,19 @@
 <script module lang="ts">
-  type InputType = 'text' | 'textarea' | 'password';
-  type InputVariant = 'regular' | 'borderless';
+  /** A line of text, a few lines, or a password. */
+  export type InputType = 'text' | 'textarea' | 'password';
+  /** How an input looks: with a border, or without. */
+  export type InputVariant = 'regular' | 'borderless';
+  /** What the browser may fill it in with. */
   export type InputAutocomplete = 'off' | 'email' | 'current-password' | 'new-password';
 
   /** How many lines tall a textarea is, or `fill` for what the flex column it's in has left. */
   export type InputRows = number | 'fill';
 
-  /** How many lines tall a textarea of `rows` is, at least that if it's `fill`. */
+  /**
+   * How many lines tall a textarea of `rows` is, at least that if it's `fill`.
+   *
+   * @internal
+   */
   export const linesFor = (rows: InputRows | undefined) => {
     return typeof rows === 'number' ? rows : 6;
   };
@@ -34,22 +41,33 @@
     onInput,
     onBlur,
   }: {
-    // For a `<label for>` elsewhere to name it, such as a field's
+    /** For a `<label for>` elsewhere to name it, such as a field's. */
     id?: string;
-    // For screen readers, such as a field's error, or its name, where no `<label>` gives it one
+    /** For screen readers, such as a field's error, or its name, where no `<label>` gives it one. */
     aria?: AriaAttributes;
+    /** Whether it can't be edited. */
     isDisabled?: boolean;
+    /** Whether what it's for is running: it can't be edited. */
     isBusy?: boolean;
+    /** @default 'text' */
     type?: InputType;
+    /** @default 'regular' */
     variant?: InputVariant;
-    // A textarea's
+    /** A textarea's. @default 6 */
     rows?: InputRows;
+    /** Its text. */
     value: string | undefined;
+    /** Shown while it's empty. */
     placeholder?: string;
+    /** Whether it has the focus as it's shown. */
     autofocus?: boolean;
+    /** @default 'off' */
     autocomplete?: InputAutocomplete;
+    /** Called when Enter is pressed, but in a textarea, with its text. */
     onEnter?: (value: string) => void;
+    /** Called at each change, with its text. */
     onInput?: (value: string) => void;
+    /** Called when it loses the focus, with its text. */
     onBlur?: (value: string) => void;
   } = $props();
 

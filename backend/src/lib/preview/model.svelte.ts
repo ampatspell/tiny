@@ -56,7 +56,7 @@ const createPreview = () => {
   return new Preview();
 };
 
-const [get, set] = createContext<Preview>();
+const [get, set, has] = createContext<Preview>();
 
 export const setPreview = () => {
   return set(createPreview());
@@ -64,6 +64,11 @@ export const setPreview = () => {
 
 export const usePreview = () => {
   return get();
+};
+
+/** Whether there's a preview: only in the admin, not on an app's page in `tiny.svelte`. */
+export const hasPreview = () => {
+  return has();
 };
 
 // The path of a URL typed relative to the current one, if it stays on its origin

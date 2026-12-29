@@ -87,8 +87,8 @@ parsed ([markdown.md](../backend/docs/markdown.md#highlighted-code)).
 - Highlighted in `parse`, not as it renders: a tree parsed on the server comes highlighted, and the browser loads
   nothing of Shiki for it. A tree is for its theme; another parses again. Highlighting each token in every theme, with
   CSS variables to pick from as it renders, would let one tree render in any: decide that once an app needs it.
-- On by default, in the light theme's `highlight` in `src/tiny/theme.ts`, so that one setting is for the admin's code and
-  the pages', `one-light` unless it's set; `false` turns it off, everywhere or for a variant. It was off until the app
+- On by default, in the themes of `src/tiny/theme.ts`, so that one setting is for the admin's code and the pages',
+  `one-light` and `nord` unless they're set; `false` turns it off, everywhere or for a variant. It was off until the app
   named a theme, as first planned, then in a theme of tiny's own, Tomorrow's colors, which Shiki doesn't have, until
   2026-12-27, and in `light-plus` and `ayu-light` for a day. Shiki still loads only for a fenced block.
 - A language loads the first time a block names it: an app lists no languages. `parse` is async for that.
@@ -180,6 +180,9 @@ for each, and its font and text sizes ([theme.md](../backend/docs/theme.md)).
 - Code is highlighted with both themes at once, each token's color a `light-dark()`, so that the switch needs no new
   parse. A tree of a pair is about an eighth larger. The spans are tiny's, made of Shiki's tokens: its `codeToHast` leaves
   out bold and italic for a pair, or adds two variables to each token.
+- An app's pages have both too, since 2026-12-29, not only the light one, for those in `tiny.svelte`, which are light or
+  dark as the admin is. A public site is only light: its pages set no `color-scheme`, which picks, so the light one shows.
+  So a variant has no option for a pair of themes.
 - Code in the admin has themes of its own, Shiki's, the `highlight` in `src/tiny/theme.ts`. Without it, they are
   `one-light`, which colors code as Tomorrow does, a theme Shiki doesn't have, and `nord`. `ayu-light`, which
   is paler, `ayu-mirage`, and `one-dark-pro`, the closest to One Monokai, were tried too.
@@ -211,6 +214,18 @@ and what an app styles by element or by a global class may show in the admin, wh
   which recent browsers have only, and where `html {}` and `:root {}` match nothing; and a document of its own for the
   admin, with the site's layout in a route group, which would keep all of it out, for a page load between the two.
 
+## Tiny's UI outside the admin
+
+Decided 2026-12-29, for internal apps, whose own pages can look and work as the admin does: they go in `tiny.svelte`, a
+component in a layout ([pages.md](../backend/docs/pages.md)).
+
+- Not a boolean, such as `tiny({ … })`'s: in the root layout the component is for every page, as that would be, and in a
+  group's for some, so that an app can have a public page with a look of its own.
+- Zoom is off in it, unless it has `isZoomDisabled={false}`: tiny's inputs have small text, which iOS zooms to as they
+  get the focus. A site to read turns that off, as the website does. The admin's own `tiny.svelte` disables zoom even
+  when it's in the app's, so what the app picks doesn't change the admin.
+- Markdown on these pages is still the app's, in `.markdown` and the variant's theme: they are the app's pages.
+
 ## What's public is a list
 
 Decided 2026-12-23, for the website's API docs. Every file in `backend/src/lib` used to be exported, 256 modules, most of
@@ -227,6 +242,9 @@ Gone through on 2026-12-27, before the first release with the list. What an edit
 added: `busy.svelte`, `confirm` and `header/button.svelte`. `useConfirm()` finds the floaters itself, so that they stay
 private, with their positions, which are floating-ui's. `input`, `checkbox`, `card`, `split-view`, the dropdown and the
 tooltip stay private until an app needs one: adding a module later breaks nothing.
+
+On 2026-12-29 they were needed, for [an app's own pages](#tinys-ui-outside-the-admin): all of those but `split-view` were
+added, with the floaters, their positions, `createFields()` and a form's header and actions.
 
 ## Files are classes, and the type of `files` is written by hand
 

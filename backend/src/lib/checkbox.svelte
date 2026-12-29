@@ -15,15 +15,19 @@
     value,
     onInput,
   }: {
-    // For a `<label for>` elsewhere to name it, such as a field's
+    /** For a `<label for>` elsewhere to name it, such as a field's. */
     id?: string;
-    // For screen readers, such as a field's error, or its name, where no `<label>` gives it one
+    /** For screen readers, such as a field's error, or its name, where no `<label>` gives it one. */
     aria?: AriaAttributes;
+    /** Whether it can't be changed. @default false */
     isDisabled?: boolean;
+    /** Whether what it does is running: it can't be changed. @default false */
     isBusy?: boolean;
-    // Whether only some of what it stands for is checked: shown instead of `value`, which a click still toggles
+    /** Whether only some of what it stands for is checked: shown instead of `value`, which a click still toggles. */
     isPartial?: boolean;
+    /** Whether it's checked. */
     value: boolean | undefined;
+    /** Called when it's clicked, with whether it's checked now. */
     onInput?: (value: boolean) => void;
   } = $props();
 

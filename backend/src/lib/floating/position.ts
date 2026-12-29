@@ -10,6 +10,7 @@ import {
   type Placement,
 } from '@floating-ui/dom';
 
+/** Beside the reference, `offset` from it: below it, at its start, without a `placement`, or where there's room. */
 export const basic = (opts?: { placement?: Placement; offset?: OffsetOptions }): ComputePositionConfig => {
   const { placement = 'bottom-start', offset = 3 } = opts ?? {};
   return {
@@ -18,6 +19,7 @@ export const basic = (opts?: { placement?: Placement; offset?: OffsetOptions }):
   };
 };
 
+/** In the middle of the window. */
 export const center = (): ComputePositionConfig => {
   const middleware: Middleware = {
     name: 'center',
@@ -46,6 +48,7 @@ if (browser) {
   });
 }
 
+/** Where the mouse is. */
 export const mouse = (): ComputePositionConfig => {
   const middleware: Middleware = {
     name: 'mouse',

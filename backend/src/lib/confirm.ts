@@ -17,8 +17,9 @@ export type ConfirmOptions = {
 };
 
 /**
- * A function that asks to confirm something in the admin, in a popup, and resolves to whether it was: `false` if it was
- * cancelled, or closed. Call `useConfirm` as a component is made, and what it returns whenever it's needed:
+ * A function that asks to confirm something, in a popup, and resolves to whether it was: `false` if it was cancelled, or
+ * closed. In the admin, or on a page in `tiny.svelte`. Call `useConfirm` as a component is made, and what it returns
+ * whenever it's needed:
  *
  *   const confirm = useConfirm();
  *

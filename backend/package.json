@@ -40,9 +40,17 @@
       "types": "./dist/button/button.svelte.d.ts",
       "svelte": "./dist/button/button.svelte"
     },
+    "./card.svelte": {
+      "types": "./dist/card.svelte.d.ts",
+      "svelte": "./dist/card.svelte"
+    },
     "./center.svelte": {
       "types": "./dist/center.svelte.d.ts",
       "svelte": "./dist/center.svelte"
+    },
+    "./checkbox.svelte": {
+      "types": "./dist/checkbox.svelte.d.ts",
+      "svelte": "./dist/checkbox.svelte"
     },
     "./client": {
       "types": "./dist/client/index.d.ts",
@@ -55,6 +63,18 @@
     "./database": {
       "types": "./dist/database.d.ts",
       "default": "./dist/database.js"
+    },
+    "./dropdown/basic/content.svelte": {
+      "types": "./dist/dropdown/basic/content.svelte.d.ts",
+      "svelte": "./dist/dropdown/basic/content.svelte"
+    },
+    "./dropdown/basic/dropdown.svelte": {
+      "types": "./dist/dropdown/basic/dropdown.svelte.d.ts",
+      "svelte": "./dist/dropdown/basic/dropdown.svelte"
+    },
+    "./dropdown/content/clickable.svelte": {
+      "types": "./dist/dropdown/content/clickable.svelte.d.ts",
+      "svelte": "./dist/dropdown/content/clickable.svelte"
     },
     "./emails": {
       "types": "./dist/emails.d.ts",
@@ -76,6 +96,10 @@
       "types": "./dist/events/events.svelte.d.ts",
       "default": "./dist/events/events.svelte.js"
     },
+    "./fields/index.svelte": {
+      "types": "./dist/fields/index.svelte.d.ts",
+      "default": "./dist/fields/index.svelte.js"
+    },
     "./fields/models/errors": {
       "types": "./dist/fields/models/errors.d.ts",
       "default": "./dist/fields/models/errors.js"
@@ -96,9 +120,25 @@
       "types": "./dist/files.svelte.d.ts",
       "default": "./dist/files.svelte.js"
     },
+    "./floating/floaters/model.svelte": {
+      "types": "./dist/floating/floaters/model.svelte.d.ts",
+      "default": "./dist/floating/floaters/model.svelte.js"
+    },
+    "./floating/position": {
+      "types": "./dist/floating/position.d.ts",
+      "default": "./dist/floating/position.js"
+    },
+    "./floating/tooltip.svelte": {
+      "types": "./dist/floating/tooltip.svelte.d.ts",
+      "svelte": "./dist/floating/tooltip.svelte"
+    },
     "./fonts.svelte": {
       "types": "./dist/fonts.svelte.d.ts",
       "svelte": "./dist/fonts.svelte"
+    },
+    "./form/actions.svelte": {
+      "types": "./dist/form/actions.svelte.d.ts",
+      "svelte": "./dist/form/actions.svelte"
     },
     "./form/content/content.svelte": {
       "types": "./dist/form/content/content.svelte.d.ts",
@@ -115,6 +155,10 @@
     "./form/form.svelte": {
       "types": "./dist/form/form.svelte.d.ts",
       "svelte": "./dist/form/form.svelte"
+    },
+    "./form/header.svelte": {
+      "types": "./dist/form/header.svelte.d.ts",
+      "svelte": "./dist/form/header.svelte"
     },
     "./grid/file.svelte": {
       "types": "./dist/grid/file.svelte.d.ts",
@@ -291,6 +335,10 @@
     "./icons/tabler--x.svelte": {
       "types": "./dist/icons/tabler--x.svelte.d.ts",
       "svelte": "./dist/icons/tabler--x.svelte"
+    },
+    "./input.svelte": {
+      "types": "./dist/input.svelte.d.ts",
+      "svelte": "./dist/input.svelte"
     },
     "./json.svelte": {
       "types": "./dist/json.svelte.d.ts",

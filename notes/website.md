@@ -100,8 +100,7 @@ highlighted code, and their doc. Both were tried on 15 modules. TypeDoc leaves o
 
 ## Design
 
-- The root layout has every page in `tiny.svelte`, for the admin's design, light and dark. To decide: it also turns zoom
-  off, on a phone, which a site to read shouldn't.
+- The root layout has every page in `tiny.svelte`, for the admin's design, light and dark.
 - The site has a layout of its own, and uses few of tiny's components, only ones that are in the API list.
 - `compact` is `false` on the server, so a page would show the wide layout on a phone until it hydrates. The site's
   layout uses CSS `@media` instead.

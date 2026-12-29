@@ -16,6 +16,7 @@ topic, which ships with the package, in `node_modules/@ampatspell/tiny/docs`:
 | [server.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/server.md)                                 | `createTiny()` and SvelteKit's hooks, what remote functions use, work after a request     |
 | [resources.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/resources.md)                           | What the admin edits: list and single resources, their lists and editors                  |
 | [fields.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/fields.md)                                 | An editor's fields, rendering and saving them, and why a save failed                      |
+| [pages.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/pages.md)                                   | tiny's components, fields and popups on an app's own pages, outside the admin             |
 | [access.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/access.md)                                 | Who may see which pages, and signing in and up                                            |
 | [files.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/files.md)                                   | Uploads, thumbnails, and images of files for an app's pages                               |
 | [emails.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/emails.md)                                 | Writing, sending and previewing emails                                                    |
@@ -131,7 +132,7 @@ An app's own components in the admin, such as its `dashboard.svelte`, follow it 
 }
 ```
 
-An app sets these tokens, and the themes of the admin's highlighted code, for light and for dark in
+An app sets these tokens, and the themes of highlighted code, for light and for dark in
 [`src/tiny/theme.ts`](https://github.com/ampatspell/tiny/blob/main/backend/docs/theme.md).
 
 ## Tiny's design on an app's pages
@@ -153,15 +154,18 @@ body {
 The colors are the light ones. For dark ones too, set a `color-scheme` on `:root`: with `color-scheme: light dark` they are
 dark when the system is. An app can change any token for its pages only, on `:root`: the admin keeps its own.
 
+For pages made of the admin's components, forms and popups included, such as an internal app's, wrap them in
+`tiny.svelte`: see [pages.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/pages.md).
+
 ## Exports
 
 The modules listed in [scripts/public.ts](https://github.com/ampatspell/tiny/blob/main/backend/scripts/public.ts) are
 exported, each by its path in `src/lib`: `src/lib/form/form.svelte` is `@ampatspell/tiny/form/form.svelte`,
 `src/lib/utils/array.ts` is `@ampatspell/tiny/utils/array`. They're what the docs and the generators use, and what an
-app's own pages and buttons in the admin are made with, such as `page/page.svelte`, `header/button.svelte` and
-`confirm`; all of `icons` is too. Make a page in the admin with `page/page.svelte`: on a narrow screen, its header has
-the button that opens the navigation.
-The rest of `src/lib` is tiny's own, and can't be imported.
+app's own pages and buttons in the admin, or in `tiny.svelte`, are made with, such as `page/page.svelte`,
+`header/button.svelte` and `confirm`; all of `icons` is too. Make a page in the admin with `page/page.svelte`: on a
+narrow screen, its header has the button that opens the navigation. The rest of `src/lib` is tiny's own, and can't be
+imported.
 
 [scripts/exports.ts](https://github.com/ampatspell/tiny/blob/main/backend/scripts/exports.ts) writes them into
 `package.json` on each build. What a public module exports only for tiny itself is marked `@internal`: it may change

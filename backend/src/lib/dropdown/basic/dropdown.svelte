@@ -13,11 +13,15 @@
     onSelect: _onSelect,
     isRequired = false,
   }: {
-    // For screen readers, such as a field's error; its name, such as a field's label, is read with the value
+    /** For screen readers, such as a field's error; its name, such as a field's label, is read with the value. */
     aria?: AriaAttributes;
+    /** What there is to pick from, each with a `label`, and an `icon` if it has one. */
     items: T[];
+    /** The one that's picked, one of `items`, the same object: kept in `$state.raw`, not `$state`. */
     selected: T | undefined;
+    /** Called with the one picked, `undefined` for the blank one. */
     onSelect: (choice: T | undefined) => void;
+    /** Whether there's no blank item. @default false */
     isRequired?: boolean;
   } = $props();
 

@@ -1,6 +1,8 @@
 <script module lang="ts">
-  type CardWidth = 'fit' | 'flex';
-  type CardVariant = 'regular' | 'smaller';
+  /** How wide a card is: as what's in it, or all there is. */
+  export type CardWidth = 'fit' | 'flex';
+  /** @internal */
+  export type CardVariant = 'regular' | 'smaller';
 </script>
 
 <script lang="ts">
@@ -10,7 +12,14 @@
     children,
     width = 'flex',
     variant = 'regular',
-  }: { children?: Snippet; width?: CardWidth; variant?: CardVariant } = $props();
+  }: {
+    /** What's on it. */
+    children?: Snippet;
+    /** @default 'flex' */
+    width?: CardWidth;
+    /** @default 'regular' */
+    variant?: CardVariant;
+  } = $props();
 </script>
 
 <div class={['card', `width-${width}`, `variant-${variant}`]}>

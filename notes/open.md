@@ -11,8 +11,6 @@ waits for a release: [website.md](website.md) has where it stands and what's nex
 
 Highlighting is built (see `decisions.md`). Not yet:
 
-- A pair of themes for an app's own pages, `highlight: { theme: { light, dark } }`. The highlighter takes one, as the
-  admin's code has, so it's only the option, and what a page has to do for `color-scheme`.
 - Languages of the app's own, a `.tmLanguage.json` named as a theme is, and limiting which of Shiki's load.
 - A copy button, line numbers, a block's file name: the `meta` after a fence's language (` ```ts title="a.ts" `) is on
   the mdast node.
@@ -34,24 +32,10 @@ The admin is light and dark, with a switch, and an app sets its colors (see `dec
 
 ## Tiny's UI outside the admin
 
-An internal app, with an admin but no public site, may want its own pages to look and work as the admin does: its forms,
-fields and popups. Built and tried on 2026-12-29, then rolled back, for later. What it takes:
+An app's own pages can be in `tiny.svelte` ([pages.md](../backend/docs/pages.md), and why in `decisions.md`). To decide:
 
-- The pages go in `tiny.svelte`, which has the look and the floaters, in a layout. It's exported already, and works, but
-  isn't documented. A component does what a boolean, such as `tiny({ … })`'s, would: in the root layout it's for every
-  page, and in a group's for some, so that an app can have a public page with a look of its own.
-- In the root layout it's for the admin too, whose own only renders its children then. What's in the app's, such as a
-  header, is beside the admin too, as anything in a root layout is.
-- `FilesGrid` throws, as it needs the admin's preview: it has to do without one.
-- To make public, with docs: `createFields` (`fields/index.svelte`), for a form without an editor; `form/header.svelte`
-  and `form/actions.svelte`; `input`, `checkbox`, `card`, `floating/tooltip.svelte` and the dropdown's
-  `basic/dropdown.svelte`, `basic/content.svelte` and `content/clickable.svelte`; `useFloaters` and `floating/position`.
-  `decisions.md` keeps most of them private until an app needs one.
-- To document: in it, a page scrolls in its `Page`, if it has one, or else the window does. Rendered on the server, it
-  may flash the wide layout or the system's colors, unless the layout has `ssr = false`. A dropdown's `selected` is kept
-  in `$state.raw`, as it's compared with its `items`.
-- To decide: navigation, which has only the admin's items; the light and dark switch, which is only in the dashboard;
-  and markdown, which has the app's styles there, and its code in one theme.
+- Navigation, which has only the admin's items.
+- The light and dark switch, which is only in the admin's dashboard, though what's picked there is for these pages too.
 
 ## Errors in forms
 

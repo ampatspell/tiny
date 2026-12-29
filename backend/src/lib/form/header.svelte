@@ -1,7 +1,15 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
-  let { title, children }: { title: string; children?: Snippet } = $props();
+  let {
+    title,
+    children,
+  }: {
+    /** The form's title. */
+    title: string;
+    /** Shown at the header's end, such as buttons. */
+    children?: Snippet;
+  } = $props();
 </script>
 
 <div class="header">

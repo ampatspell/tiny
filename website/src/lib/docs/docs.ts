@@ -53,6 +53,12 @@ export const groups: DocsGroup[] = [
         source: 'backend/docs/fields.md',
       },
       {
+        name: 'pages',
+        title: "An app's own pages",
+        description: "The admin's components, fields and popups on pages outside it",
+        source: 'backend/docs/pages.md',
+      },
+      {
         name: 'server',
         title: 'Server',
         description: "SvelteKit's hooks, what remote functions use, and work after a request",
@@ -85,7 +91,7 @@ export const groups: DocsGroup[] = [
       {
         name: 'theme',
         title: 'Theme',
-        description: "tiny's colors, light and dark, its font and sizes, and the admin's highlighted code",
+        description: "tiny's colors, light and dark, its font and sizes, and highlighted code",
         source: 'backend/docs/theme.md',
       },
       {
