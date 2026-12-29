@@ -3,7 +3,7 @@
   import type { Attachment } from 'svelte/attachments';
 
   // No page zoom while this is mounted: pinch and double-tap. The element covering the page also needs
-  // `touch-action: pan-x pan-y` (see `.tiny-backend`), for double-tap zoom where the viewport tag is ignored.
+  // `touch-action: pan-x pan-y` (see `.tiny`), for double-tap zoom where the viewport tag is ignored.
 
   // WebKit (every iOS browser) ignores the viewport's `user-scalable=no` and doesn't reliably honour `touch-action`
   // for pinches, so they're cancelled here: its own gesture events, and any touch move with more than one finger.

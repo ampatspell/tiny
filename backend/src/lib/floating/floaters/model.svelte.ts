@@ -57,10 +57,15 @@ const createFloaters = () => {
   return new Floaters();
 };
 
-const [get, set] = createContext<Floaters>();
+const [get, set, has] = createContext<Floaters>();
 
 export const useFloaters = () => {
   return get();
+};
+
+/** Whether there are floaters above: `_tiny.svelte` sets them, so whether this is in one. */
+export const hasFloaters = () => {
+  return has();
 };
 
 export const setFloaters = () => {

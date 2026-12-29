@@ -32,6 +32,27 @@ The admin is light and dark, with a switch, and an app sets its colors (see `dec
 - The sign-in page that one of an app's own pages shows renders on the server, which doesn't know what's picked: it may
   flash if that isn't the system's.
 
+## Tiny's UI outside the admin
+
+An internal app, with an admin but no public site, may want its own pages to look and work as the admin does: its forms,
+fields and popups. Built and tried on 2026-12-29, then rolled back, for later. What it takes:
+
+- The pages go in `tiny.svelte`, which has the look and the floaters, in a layout. It's exported already, and works, but
+  isn't documented. A component does what a boolean, such as `tiny({ … })`'s, would: in the root layout it's for every
+  page, and in a group's for some, so that an app can have a public page with a look of its own.
+- In the root layout it's for the admin too, whose own only renders its children then. What's in the app's, such as a
+  header, is beside the admin too, as anything in a root layout is.
+- `FilesGrid` throws, as it needs the admin's preview: it has to do without one.
+- To make public, with docs: `createFields` (`fields/index.svelte`), for a form without an editor; `form/header.svelte`
+  and `form/actions.svelte`; `input`, `checkbox`, `card`, `floating/tooltip.svelte` and the dropdown's
+  `basic/dropdown.svelte`, `basic/content.svelte` and `content/clickable.svelte`; `useFloaters` and `floating/position`.
+  `decisions.md` keeps most of them private until an app needs one.
+- To document: in it, a page scrolls in its `Page`, if it has one, or else the window does. Rendered on the server, it
+  may flash the wide layout or the system's colors, unless the layout has `ssr = false`. A dropdown's `selected` is kept
+  in `$state.raw`, as it's compared with its `items`.
+- To decide: navigation, which has only the admin's items; the light and dark switch, which is only in the dashboard;
+  and markdown, which has the app's styles there, and its code in one theme.
+
 ## Errors in forms
 
 Forms show why a save failed. To see it in the playground, give a user an email, or a gallery a permalink, that another

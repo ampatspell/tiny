@@ -55,7 +55,7 @@ const toShadow = (choose: Choose) => {
 // tokens are its own, so that one an app sets on `:root` doesn't change it
 const toRule = (tokens: Record<string, string>) => {
   const declarations = Object.entries(tokens).map(([name, value]) => `--tiny-${name}: ${value};`);
-  return `:where(:root), .tiny-backend { ${declarations.join(' ')} }`;
+  return `:where(:root), .tiny { ${declarations.join(' ')} }`;
 };
 
 const toTokens = (choose: Choose) => {

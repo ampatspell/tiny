@@ -57,9 +57,10 @@
     > .items {
       display: flex;
       flex-direction: column;
-      /* Scrolls when there are more than fit, with the preview's still in view */
+      /* Scrolls when there are more than fit, with the preview's still in view. From `0px`, so that they don't make the
+         page higher than the window */
       &.flex {
-        flex: 1;
+        flex: 1 1 0px;
         min-height: 0;
         overflow-y: auto;
         overscroll-behavior: contain;

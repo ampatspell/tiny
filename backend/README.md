@@ -74,13 +74,27 @@ its server module's exports, and `Tiny.Events` its events, with their data, and 
 
 The server's tables' types are re-exported as `@ampatspell/tiny/database`.
 
+## The app's root layout and styles
+
+The admin renders in the app's root layout, and fills what `body` has left. Render the pages there with nothing around
+them: in a `<main>` the admin isn't as high as the window, and what's beside the pages, such as a header, is beside the
+admin too. What's for the site alone goes in the layout of a
+[group](<https://svelte.dev/docs/kit/advanced-routing#Advanced-layouts-(group)>) with its pages, such as
+`src/routes/(site)/+layout.svelte`.
+
+The admin has a reset of its own for what's in it, and its CSS doesn't reach the app's pages. The app's global styles do
+reach the admin, wherever neither its reset nor a component there sets the same: a class, such as `.card {}`, more than
+an element, such as `button {}`. To keep one to the app's pages, put it under a class of their own, or in a component's
+`<style>`. Fonts, colors and the like set on `body` don't reach it.
+
+For its own pages an app can import `@ampatspell/tiny/reset.scss` in its root layout, as `tiny generate bootstrap` has it
+do: no margins, `border-box` sizes, block images, inputs and buttons in the page's font, links in its color, and a
+`body` that's a column at least as high as the window. It's optional, and the admin doesn't need it.
+
 ## Tailwind
 
-An app's pages can use [Tailwind](https://tailwindcss.com) 4, set up with its Vite plugin, once it replaces
-`@ampatspell/tiny/reset.scss`, which `tiny generate bootstrap` imports in `src/routes/+layout.svelte`. Tailwind's classes
-are in a cascade layer and the reset isn't, so with both, the reset wins: `mt-4` or `mx-auto` does nothing, nor does
-`hidden` on a link or an image, or `font-bold` on a button. Import Tailwind's stylesheet in its place, which has a reset
-of its own:
+An app's pages can use [Tailwind](https://tailwindcss.com) 4, set up with its Vite plugin. Import its stylesheet in the
+root layout, in place of `@ampatspell/tiny/reset.scss`, which `tiny generate bootstrap` imports there:
 
 ```ts
 import '../app.css'; // @import 'tailwindcss';
@@ -88,12 +102,13 @@ import '#lib/global.scss';
 import '#lib/markdown.scss';
 ```
 
+- Tailwind has a reset of its own, and its classes are in a cascade layer, so with tiny's too, that would win over them,
+  and `mt-4` or `mx-auto` would do nothing.
 - Tailwind's reset takes the bullets and numbers off lists, except for markdown's.
-- tiny's reset also makes `body` a column as high as the window. A page that counts on that needs it in the app's styles.
 - What `global.scss` sets, such as `body`'s font, wins over a Tailwind class on the same element.
 
-The admin looks the same with Tailwind in the app, as its own reset keeps it out. So Tailwind's classes don't work in the
-admin, an app's own components there included: style those with `<style>`.
+In the admin, an app's own components there included, only some of Tailwind's classes work, as its reset wins over them
+too: `p-4` does, `mt-4` doesn't. Style those components with `<style>`.
 
 ## The preview
 

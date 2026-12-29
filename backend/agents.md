@@ -85,8 +85,12 @@ The admin is light or dark: color what the app adds to it with tiny's tokens, su
   it is given the services, and shutting down waits for it and aborts its `signal`, which it checks between steps.
 - In the browser, read what a query has after `await query.refresh()` with `await query`: a `$derived(await …)` of it
   may still have the old value, such as in a confirmation opened right after.
-- Tailwind's classes are for the app's pages, not the admin, where they do nothing. In the root layout, Tailwind's
-  stylesheet takes the place of `@ampatspell/tiny/reset.scss`, which overrides it: see Tailwind in tiny's README.
+- The root layout renders the pages with nothing around them, or the admin's layout breaks. The site's header, footer and
+  `<main>` go in a group's layout, `src/routes/(site)/+layout.svelte`: see The app's root layout and styles in tiny's
+  README.
+- The app's global classes reach the admin too: keep them few, or under a class of the app's pages.
+- Tailwind's classes are for the app's pages: in the admin, only some work. With Tailwind, take
+  `@ampatspell/tiny/reset.scss` out of the root layout, as it overrides it: see Tailwind in tiny's README.
 - Don't edit `src/tiny/database.ts` (`npx tiny types` writes it), `src/tiny/tiny.d.ts` or anything in `.tiny`.
 
 ## Running `npx tiny`

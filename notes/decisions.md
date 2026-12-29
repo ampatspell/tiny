@@ -172,7 +172,7 @@ for each, and its font and text sizes ([theme.md](../backend/docs/theme.md)).
   color, which was a pale block. A checked checkbox and a selected day are lighter than a button, 28% to its 16%, or the
   day would look as today does.
 - Cancel is a `light` button, outlined, so that it's never as loud as Delete, whatever color a button has.
-- The scheme is a class on `.tiny-backend`, whose `color-scheme` is in `tiny.scss`, not an inline style: for older browsers
+- The scheme is a class on `.tiny`, whose `color-scheme` is in `tiny.scss`, not an inline style: for older browsers
   a build turns `light-dark()` into variables, set only where a stylesheet has a `color-scheme`, so in production, and
   only there, an inline one changes nothing.
 - What's picked is in `localStorage`, the browser's and not the user's. `/_admin` renders only in the browser, so its first
@@ -184,6 +184,32 @@ for each, and its font and text sizes ([theme.md](../backend/docs/theme.md)).
   `one-light`, which colors code as Tomorrow does, a theme Shiki doesn't have, and `nord`. `ayu-light`, which
   is paler, `ayu-mirage`, and `one-dark-pro`, the closest to One Monokai, were tried too.
 - An email's preview stays white, as emails are made for it.
+
+## The app's styles may reach the admin
+
+Decided 2026-12-29: `tiny.scss` had `all: revert` on everything in the admin, to keep the app's styles out. It's gone,
+and what an app styles by element or by a global class may show in the admin, where a component doesn't set the same.
+
+- It never kept all of them out: a more specific selector, or `!important`, won. It also undid the layout of a `.tiny`
+  in another.
+- A `tiny.svelte` in another only renders its children, so that an app can have one in its root layout, for its own
+  pages and the admin both.
+- `.tiny` has a reset of its own, rather than counting on one that the app's root layout imports: it needs nothing of
+  the app, and wins over what the app styles by element. It also wins over some of Tailwind's classes, which are in a
+  layer, such as those for margins: they're for the app's pages.
+- `all: initial` on `.tiny` itself stays, so that nothing is inherited from the app.
+- It isn't `position: fixed` over the window any more, but fills `body`, which `tiny.scss` makes a column as high as the
+  window, on a page with a `.tiny` only. A root layout with nothing around the pages is required of the app: without it
+  the admin's layout breaks, on purpose, with nothing in tiny to make up for it.
+- Neither `.tiny` nor the admin has a height of its own, or scrolls: both are `flex: 1`, and a longer page scrolls in
+  the window. What scrolls by itself, such as `Page`, a list or the navigation's items, is its component's to see to: it
+  adds nothing to the height, with `position: absolute` or a `flex-basis` of `0px`.
+- So `reset.scss` is only for an app's own pages. It's public and optional: `tiny generate bootstrap` imports it, as the
+  pages that the other generators add are made with it, and an app can take it out.
+- Considered: shadow DOM, where SvelteKit's stylesheets don't reach, and `document.activeElement` and events' targets
+  are other elements; the app's CSS in a `@layer`, which still matches in the admin, or in `@scope (:root) to (.tiny)`,
+  which recent browsers have only, and where `html {}` and `:root {}` match nothing; and a document of its own for the
+  admin, with the site's layout in a route group, which would keep all of it out, for a page load between the two.
 
 ## What's public is a list
 

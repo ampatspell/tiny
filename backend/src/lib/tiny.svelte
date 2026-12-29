@@ -1,37 +1,16 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { setFloaters } from './floating/floaters/model.svelte';
-  import Floaters from './floating/floaters/floaters.svelte';
-  import DisableZoom from './disable-zoom.svelte';
-  import { getColorScheme } from './color-scheme.svelte.ts';
-  import './tiny.scss';
+  import { hasFloaters } from './floating/floaters/model.svelte';
+  import Tiny from './_tiny.svelte';
 
   let { children }: { children?: Snippet } = $props();
 
-  setFloaters();
-
-  let scheme = getColorScheme();
-
-  // Whether Tab was used last, not a click: a text input always matches `:focus-visible`, so `tiny.scss` shows its focus
-  // ring only then
-  let isKeyboard = $state(false);
-
-  let onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Tab') {
-      isKeyboard = true;
-    }
-  };
-
-  let onPointerDown = () => {
-    isKeyboard = false;
-  };
+  // In another, such as the admin's in one in the app's root layout: the outer one has all of it for this one's children
+  let isNested = hasFloaters();
 </script>
 
-<svelte:window onkeydowncapture={onKeyDown} onpointerdowncapture={onPointerDown} />
-
-<DisableZoom />
-
-<div class={['tiny-backend', `scheme-${scheme.current}`, { keyboard: isKeyboard }]}>
+{#if isNested}
   {@render children?.()}
-  <Floaters />
-</div>
+{:else}
+  <Tiny {children} />
+{/if}

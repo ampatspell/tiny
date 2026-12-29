@@ -1,20 +1,32 @@
 @use './markdown/styles' as markdown;
 
-// The backend's boundary. Everything here is scoped to `.tiny-backend`, so none of it reaches the host
-// app's pages, and the host's styles reach the backend as little as plain CSS allows:
-// - `all: initial` stops whatever the host sets on its own elements (color, line-height, …) being inherited;
-// - `hello.svelte` sets the tokens here too, not only on `:root`, so a host `:root` rule doesn't change them;
-// - it covers the viewport by itself, whatever the host does to `html` and `body`, and covers the host's
-//   own layout markup (nav, footer) around it.
-.tiny-backend {
+// A column at least as high as the window, for `.tiny` to fill. Only on a page with one: on the app's others, `body` is
+// theirs
+body:has(.tiny) {
+  display: flex;
+  flex-direction: column;
+  // Without what a phone's browser covers with its toolbar, unlike `100vh`
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+}
+
+// The boundary of tiny's UI. Everything here is scoped to `.tiny`, so none of it reaches the host app's pages. It has a
+// reset of its own for what's in it. The app's styles for elements and classes do reach what's in it, where neither the
+// reset nor a component sets the same. What the app sets around it doesn't:
+// - `all: initial` stops what the app sets around it (color, line-height, …) being inherited;
+// - `hello.svelte` sets the tokens here too, not only on `:root`, so a host `:root` rule doesn't change them.
+//
+// It fills what `body` has left, below, or is as high as what's in it, if that's more: the window scrolls then. What
+// has to scroll by itself, such as a page under its header, or a list, does so in its own component, without adding to
+// the height. What the app's root layout has beside the pages, such as a header, is beside it too, and with an element
+// around them, it's only as high as that makes it.
+.tiny {
   all: initial;
 
-  --tiny-z-index: 1000000;
-
-  position: fixed;
-  inset: 0;
-  z-index: var(--tiny-z-index);
-  overflow: auto;
+  flex: 1;
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   background: var(--tiny-background-color);
@@ -38,38 +50,38 @@
   touch-action: pan-x pan-y;
 }
 
-// Back to the browser's defaults: the host's element and universal selectors (`button {}`, `a {}`, `* {}`)
-// lose to these (specificity 0,1,0), and the backend's own scoped styles (`.button.svelte-…`) win over them.
-// Not inside SVGs: their presentation attributes (`fill`, `stroke`, …) would be reverted too.
-.tiny-backend :where(*:not(svg, svg *)),
-.tiny-backend :where(*:not(svg, svg *))::before,
-.tiny-backend :where(*:not(svg, svg *))::after {
-  all: revert;
-}
-
-// Inside SVGs, only the box: none of these are presentation attributes.
-.tiny-backend :where(svg, svg *) {
-  padding: revert;
-  border: revert;
-  border-radius: revert;
-  outline: revert;
-  background: revert;
-  box-shadow: revert;
-}
-
-.tiny-backend :where(*),
-.tiny-backend :where(*)::before,
-.tiny-backend :where(*)::after {
+// The reset, much as `reset.scss` is for an app's pages that import it. It wins over the app's element selectors
+// (`button {}`, `a {}`, `* {}`), having a class (specificity 0,1,0), and a component's own scoped styles
+// (`.button.svelte-…`) win over it
+.tiny :where(*),
+.tiny :where(*)::before,
+.tiny :where(*)::after {
   box-sizing: border-box;
 }
 
-.tiny-backend :where(*) {
+.tiny :where(*) {
   margin: 0;
 }
 
-// A popover, such as a tooltip, has no look or place of its own, only what its component's styles give it. dnd-kit lifts
-// a dragged element into the top layer as one too: its own reset, in a `@layer`, loses to the revert above.
-.tiny-backend :where([popover]) {
+.tiny :where(img, picture, video, canvas, svg) {
+  display: block;
+  max-width: 100%;
+}
+
+.tiny :where(input, button, textarea, select) {
+  font: inherit;
+}
+
+.tiny :where(p, h1, h2, h3, h4, h5, h6) {
+  overflow-wrap: break-word;
+}
+
+.tiny :where(h1, h2) {
+  font-size: var(--tiny-font-size);
+}
+
+// A popover, such as a tooltip, has no look or place of its own, only what its component's styles give it
+.tiny :where([popover]) {
   inset: auto;
   padding: 0;
   border: none;
@@ -78,59 +90,47 @@
   color: inherit;
 }
 
-.tiny-backend :where(img, picture, video, canvas, svg) {
-  display: block;
-  max-width: 100%;
-}
-
-.tiny-backend :where(input, button, textarea, select) {
-  font: inherit;
-}
-
 // Not the browser's own colors, which in the dark aren't the page's
-.tiny-backend :where(input, textarea, select) {
+.tiny :where(input, textarea, select) {
   background: var(--tiny-input-background-color);
   color: inherit;
 }
 
 // A button has no look of its own, only what its component's styles give it
-.tiny-backend :where(button) {
+.tiny :where(button) {
   appearance: none;
   padding: 0;
   border: none;
+  border-radius: 0;
   background: none;
   color: inherit;
   text-align: inherit;
   align-items: normal;
 }
 
-.tiny-backend :where(p, h1, h2, h3, h4, h5, h6) {
-  overflow-wrap: break-word;
-}
-
-.tiny-backend :where(a) {
+.tiny :where(a) {
   display: inline-flex;
   flex-direction: row;
 }
 
-.tiny-backend :where(a, a:visited) {
+.tiny :where(a, a:visited) {
   color: inherit;
 }
 
 // Over the border of what has one. `Button`, whose border is its outline, has its own
-.tiny-backend :where(:focus-visible) {
+.tiny :where(:focus-visible) {
   outline: 1px solid var(--tiny-focus-border-color);
   outline-offset: -1px;
 }
 
 // A clicked text input is `:focus-visible` too: `.keyboard` is set while Tab was used last
-.tiny-backend:not(.keyboard) :where(input, textarea) {
+.tiny:not(.keyboard) :where(input, textarea) {
   outline: none;
 }
 
 // Markdown's default styles, for the admin's previews: in `.tiny-markdown`, not `.markdown`, so none reach the app's
 // pages, and none of the app's `.markdown` rules reach the admin
-.tiny-backend .tiny-markdown {
+.tiny .tiny-markdown {
   @include markdown.styles;
   --markdown-faded-color: color-mix(in srgb, var(--tiny-color) 75%, transparent);
   --markdown-border-color: var(--tiny-border-color);
