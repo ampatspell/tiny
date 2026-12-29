@@ -7,20 +7,6 @@ What's still to do or decide, as of 2026-12-28. Remove each once it's done.
 A landing page, guides, the docs and generated API docs, with tiny's design. Most of it is built, and
 waits for a release: [website.md](website.md) has where it stands and what's next.
 
-## Highlighted code, later
-
-Highlighting is built (see `decisions.md`). Not yet:
-
-- Languages of the app's own, a `.tmLanguage.json` named as a theme is, and limiting which of Shiki's load.
-- A copy button, line numbers, a block's file name: the `meta` after a fence's language (` ```ts title="a.ts" `) is on
-  the mdast node.
-
-## Markdown variants, later
-
-Variants are built (see `decisions.md`). Not yet, until something needs it:
-
-- A theme that starts from nothing: `.markdown`, and the app's rules for it, are always inside it.
-
 ## Tiny's UI outside the admin
 
 An app's own pages can be in `tiny.svelte` ([pages.md](../backend/docs/pages.md), and why in `decisions.md`). Left:
@@ -59,12 +45,6 @@ to the app:
 - Jobs that run on a schedule aren't covered, and are still to do.
 - There's no API to list the jobs running now: it would be nice to have one. Until then an app keeps its own, as the
   `sending` set in `backend/docs/server.md` does, to tell whether one is already running.
-
-## Timestamps in Sentry's log lines
-
-What tiny logs starts with the time (see `decisions.md`), but not what `tiny-sentry` does, `[tiny] sentry …`. It doesn't
-depend on `tiny-server`, whose `withTimestamp()` adds it, and it logs whether errors are reported as `errors.ts` loads,
-before `createTiny()` has read `TINY_LOG_TIME_ZONE`.
 
 ## Hooks
 

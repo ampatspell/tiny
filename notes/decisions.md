@@ -320,3 +320,5 @@ the time zone that's set without one, as whoever set it knows which it is.
   runs. Node's own `TZ` isn't enough: with one that doesn't exist, it's UTC, and nothing says so.
 - Not in the browser, whose console has times of its own, nor in what the `tiny` command prints.
 - `console` isn't patched: what the app and SvelteKit log stays as it is.
+- `tiny-sentry`'s own lines, `[tiny] sentry …`, have no time, on purpose: it doesn't depend on `tiny-server`, which adds
+  it, and logs whether errors are reported before the time zone is set. The error itself is logged with the time.
