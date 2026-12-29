@@ -114,19 +114,7 @@
   {/if}
 {/snippet}
 
-{#if !props.type || props.type === 'button' || props.type === 'submit'}
-  <button
-    class={classes}
-    disabled={isBusyOrDisabled}
-    {type}
-    aria-label={name}
-    aria-expanded={isExpanded}
-    {onclick}
-    bind:this={element}
-  >
-    {@render content()}
-  </button>
-{:else if props.type === 'link'}
+{#if props.type === 'link'}
   <!-- Disabled, it has no `href`, so that the keyboard can't reach it, and needs the `role` to still be a link -->
   <!-- eslint-disable svelte/no-navigation-without-resolve -->
   <a
@@ -140,6 +128,18 @@
   >
     {@render content()}
   </a>
+{:else}
+  <button
+    class={classes}
+    disabled={isBusyOrDisabled}
+    {type}
+    aria-label={name}
+    aria-expanded={isExpanded}
+    {onclick}
+    bind:this={element}
+  >
+    {@render content()}
+  </button>
 {/if}
 
 <style lang="scss">

@@ -40,7 +40,12 @@
   let arrow = $state<HTMLDivElement>();
 
   let show = $state({ reference: false, tooltip: false });
-  let isShown = $derived(label && (show.reference || show.tooltip) && !isDisabled);
+  let isShown = $derived.by(() => {
+    if (!label || isDisabled) {
+      return false;
+    }
+    return show.reference || show.tooltip;
+  });
 
   let tooltipStyle = $state<string>();
   let arrowStyle = $state<string>();

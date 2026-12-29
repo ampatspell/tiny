@@ -28,6 +28,13 @@
   let width = $derived(model.width);
   let uncovered = $derived(model.uncovered);
   let isResizing = $derived(model.isResizing);
+  let hasHandle = $derived.by(() => {
+    // While it's dragged it stays, closed or not, so the drag can open it again
+    if (isResizing) {
+      return true;
+    }
+    return isOpen && !isCompact;
+  });
 
   // Choosing an item in the sidebar navigates, which is done with it
   afterNavigate(() => {
@@ -70,8 +77,7 @@
   >
     {@render sidebar?.()}
   </div>
-  <!-- While it's dragged it stays, closed or not, so the drag can open it again -->
-  {#if isResizing || (isOpen && !isCompact)}
+  {#if hasHandle}
     <div class={['edge', { over: isOver }]} style:--uncovered={px(uncovered)}>
       <Handle sidebar={model} />
     </div>

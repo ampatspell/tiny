@@ -42,7 +42,7 @@
 - Types are `type X = { … }`, not `interface X { … }`, unless merging needs an interface (`App.Locals`, `Tiny.Register`).
   kysely-codegen's generated `DB` types stay as it writes them.
 - Svelte classes: toggle a class with an object in the `class` attribute, `class={['item', { selected: isSelected }]}`,
-  not with `class:selected={isSelected}`, which Svelte deprecates, or `isSelected && 'selected'`.
+  not with `class:selected={isSelected}`, which Svelte deprecates.
 - Svelte is runes only (`$props`, `$state`, `$derived`), never `export let`. Data goes through SvelteKit remote
   functions (`*.remote.ts`, with `experimental.async`), not `+page.server.ts` or `+layout.server.ts` loads.
 - A `$derived(await query())` is `undefined` until the query's first result, even when the query always yields a value:

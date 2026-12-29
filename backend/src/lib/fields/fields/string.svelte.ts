@@ -87,7 +87,13 @@ export type StringFieldDefinitionOptions = ValueFieldDefinitionOptions<T, String
 
 export class StringFieldDefinition extends ValueFieldDefinition<T, StringFieldDefinitionOptions> {
   readonly type = $derived(this.opts.type);
-  readonly format = $derived(this.opts.type === 'password' ? 'plain' : (this.opts.format ?? 'plain'));
+  readonly format = $derived.by<StringFormat>(() => {
+    const { type, format = 'plain' } = this.opts;
+    if (type === 'password') {
+      return 'plain';
+    }
+    return format;
+  });
   readonly variant = $derived(this.opts.variant);
   readonly rows = $derived(this.opts.rows);
   readonly autofocus = $derived(this.opts.autofocus ?? false);

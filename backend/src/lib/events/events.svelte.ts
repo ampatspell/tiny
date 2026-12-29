@@ -136,7 +136,13 @@ class Events extends Model {
 
   /** Whether this tab should be connected: it leads, knows who is signed in, and they may connect. */
   private get shouldConnect() {
-    return this.isLeader && this.identity !== false && (this.identity !== undefined || isAnonymousAllowed);
+    if (!this.isLeader || this.identity === false) {
+      return false;
+    }
+    if (this.identity === undefined) {
+      return isAnonymousAllowed;
+    }
+    return true;
   }
 
   private readonly reconnect = () => {

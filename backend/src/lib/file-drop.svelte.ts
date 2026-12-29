@@ -21,7 +21,10 @@ class FileDropModel extends OptionsModel<FileDropOptions> {
   readonly onDrop = $derived(this.opts.onDrop);
   readonly accept = $derived(this.opts.accept);
   readonly multiple = $derived(this.opts.multiple ?? false);
-  readonly isEnabled = $derived((this.opts.isEnabled ?? true) && !!this.accept && !!this.onDrop);
+  readonly isEnabled = $derived.by(() => {
+    const { isEnabled = true } = this.opts;
+    return isEnabled && !!this.accept && !!this.onDrop;
+  });
 
   /** Whether files are dragged over the element, as `fileDrop` sets it. */
   isOver = $state(false);

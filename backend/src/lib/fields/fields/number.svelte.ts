@@ -4,18 +4,20 @@ import type { CreateFieldOptions } from '../models/field-definition.svelte.ts';
 import Number from './-number.svelte';
 import { ValueField, ValueFieldDefinition, type ValueFieldDefinitionOptions } from './value.svelte.ts';
 
+const isValid = (number: number) => {
+  return !isNaN(number) && number !== Infinity;
+};
+
 const integerToString = (number: number | undefined) => {
-  if (typeof number === 'number') {
-    if (!isNaN(number) && number !== Infinity) {
-      return String(number);
-    }
+  if (typeof number === 'number' && isValid(number)) {
+    return String(number);
   }
   return undefined;
 };
 
 const stringToInteger = (string: string) => {
   const number = parseInt(string);
-  if (!isNaN(number) && number !== Infinity) {
+  if (isValid(number)) {
     return number;
   }
   return undefined;

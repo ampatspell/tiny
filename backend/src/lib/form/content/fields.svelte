@@ -17,8 +17,11 @@
   let props: Props = $props();
   let fields = $derived('fields' in props ? props.fields : undefined);
   let field = $derived('field' in props ? props.field : undefined);
-  let isFill = $derived((fields ?? [field]).some((field) => field instanceof StringField && field.height === 'fill'));
-  let height = $derived<'regular' | 'fill'>(isFill ? 'fill' : 'regular');
+  let height = $derived.by<'regular' | 'fill'>(() => {
+    let all = fields ?? [field];
+    let isFill = all.some((field) => field instanceof StringField && field.height === 'fill');
+    return isFill ? 'fill' : 'regular';
+  });
 </script>
 
 {#if fields}

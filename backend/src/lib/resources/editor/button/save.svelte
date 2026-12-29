@@ -23,10 +23,16 @@
   };
 
   let isBusy = $derived(editor.isSaving);
+  let isShown = $derived.by(() => {
+    if (!save) {
+      return false;
+    }
+    return editor.isDirty || isBusy;
+  });
 </script>
 
 <svelte:document {onkeydown} />
 
-{#if save && (editor.isDirty || isBusy)}
+{#if isShown}
   <Busy label="Save" {onClick} />
 {/if}

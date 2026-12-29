@@ -18,6 +18,8 @@
 
   let hasNavigation = $derived(!page.error);
   let isCompact = $derived(compact.current);
+  let hasBar = $derived(hasNavigation && !isCompact);
+  let hasMenu = $derived(hasNavigation && isCompact && menu.isOpen);
 
   // The navigation bar is back: the menu would be open once more as soon as it's compact
   $effect(() => {
@@ -37,7 +39,7 @@
 <svelte:window {onkeydown} />
 
 <div class="backend">
-  {#if hasNavigation && !isCompact}
+  {#if hasBar}
     <div class="navigation">
       <Navigation />
     </div>
@@ -48,7 +50,7 @@
     {/snippet}
     {@render children()}
   </SplitView>
-  {#if hasNavigation && isCompact && menu.isOpen}
+  {#if hasMenu}
     <Menu />
   {/if}
 </div>

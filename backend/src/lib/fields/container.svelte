@@ -40,7 +40,10 @@
   // either: its description says so
   let aria = $derived.by<AriaAttributes>(() => {
     const describedBy = (...shown: (string | false)[]) => {
-      return (hasHeader && shown.filter(isTruthy).join(' ')) || undefined;
+      if (!hasHeader) {
+        return undefined;
+      }
+      return shown.filter(isTruthy).join(' ') || undefined;
     };
     const rest = [!!error && ids.error, !!description && ids.description];
     if (id) {

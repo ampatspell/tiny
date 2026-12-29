@@ -99,35 +99,36 @@
     }
   };
 
+  const directions: { [key: string]: Direction } = {
+    ArrowLeft: 'left',
+    ArrowRight: 'right',
+    ArrowUp: 'up',
+    ArrowDown: 'down',
+  };
+
   let onKey = (e: KeyboardEvent) => {
     // While something is open over it, such as a confirmation, the keys are for that
     if (busy.isBusy || sortable.isDragging || !floaters.isEmpty) {
       return;
     }
-    if (!getActiveInputElement()) {
-      if (e.key === 'Escape') {
-        selector.clear();
-      } else {
-        let map: { [key: string]: Direction } = {
-          ArrowLeft: 'left',
-          ArrowRight: 'right',
-          ArrowUp: 'up',
-          ArrowDown: 'down',
-        };
-        let direction = map[e.key];
-        if (direction) {
-          let next = context.navigate(direction);
-          if (next) {
-            e.preventDefault();
-            selector.select(next);
-            scrollTo(next);
-            // Only from another cell: pressed elsewhere, such as on a button, it stays there
-            if (context.focused) {
-              cellFor(next)?.focus();
-            }
-          }
-        }
-      }
+    if (getActiveInputElement()) {
+      return;
+    }
+    if (e.key === 'Escape') {
+      selector.clear();
+      return;
+    }
+    let direction = directions[e.key];
+    let next = direction && context.navigate(direction);
+    if (!next) {
+      return;
+    }
+    e.preventDefault();
+    selector.select(next);
+    scrollTo(next);
+    // Only from another cell: pressed elsewhere, such as on a button, it stays there
+    if (context.focused) {
+      cellFor(next)?.focus();
     }
   };
 
