@@ -375,6 +375,14 @@
       "types": "./dist/markdown/tree.svelte.d.ts",
       "svelte": "./dist/markdown/tree.svelte"
     },
+    "./page/accessories/spacer.svelte": {
+      "types": "./dist/page/accessories/spacer.svelte.d.ts",
+      "svelte": "./dist/page/accessories/spacer.svelte"
+    },
+    "./page/accessories/user.svelte": {
+      "types": "./dist/page/accessories/user.svelte.d.ts",
+      "svelte": "./dist/page/accessories/user.svelte"
+    },
     "./page/page.svelte": {
       "types": "./dist/page/page.svelte.d.ts",
       "svelte": "./dist/page/page.svelte"

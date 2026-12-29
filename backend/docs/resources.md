@@ -113,10 +113,10 @@ private readonly account = useCurrentUser();
 readonly isAdmin = $derived(this.account.current?.role === 'admin');
 ```
 
-An editor's `accessories`, an array of components each given `{ editor }` as its `page` is, adds buttons to its
-screen's header, in order, before Save. Make one with what tiny's own are made with: the header's `Button`, an icon with
-its label in a tooltip; `useConfirm()`, which asks first; and `useBusy()`, which keeps the page's other buttons from
-being pressed while it runs:
+An editor's `accessories`, an array of components each given `{ editor }` as its `page` is, adds buttons to its screen's
+header, in order, before Save, with a line between them and tiny's own. Make one with what tiny's own are made with: the
+header's `Button`, an icon with its label in a tooltip; `useConfirm()`, which asks first; and `useBusy()`, which keeps
+the page's other buttons from being pressed while it runs:
 
 ```svelte
 <!-- src/tiny/resources/posts/publish.svelte -->

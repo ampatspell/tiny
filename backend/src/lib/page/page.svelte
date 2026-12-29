@@ -5,7 +5,6 @@
   import Title from '../header/title.svelte';
   import { setSidebars, useSidebars } from '../sidebar/context.svelte.ts';
   import Buttons from '../sidebar/buttons.svelte';
-  import TablerChevronLeft from '../icons/tabler--chevron-left.svelte';
 
   let {
     label,
@@ -37,7 +36,7 @@
   <Header>
     <MenuButton />
     {#each leading as sidebar (sidebar)}
-      <Buttons {sidebar} icon={TablerChevronLeft} />
+      <Buttons {sidebar} />
     {/each}
     {@render navigation?.()}
     <Title {label} />

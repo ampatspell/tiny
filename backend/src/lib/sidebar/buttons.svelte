@@ -1,32 +1,24 @@
 <script lang="ts">
-  import Button from '#lib/header/button.svelte';
-  import TablerLayoutSidebarRight from '#lib/icons/tabler--layout-sidebar-right.svelte';
-  import TablerLayoutSidebarRightFilled from '#lib/icons/tabler--layout-sidebar-right-filled.svelte';
-  import type { Component } from 'svelte';
+  import Spacer from '#lib/page/accessories/spacer.svelte';
   import type { Sidebar } from './context.svelte.ts';
+  import Toggle from './toggle.svelte';
 
   // A sidebar's own buttons, and the one that opens and closes it, in the header above
-  let {
-    sidebar,
-    icon: closed = TablerLayoutSidebarRight,
-  }: {
-    sidebar: Sidebar;
-    /** Its icon while the sidebar is closed. */
-    icon?: Component;
-  } = $props();
+  let { sidebar }: { sidebar: Sidebar } = $props();
 
   let isToggleable = $derived(sidebar.isToggleable);
   let accessories = $derived(sidebar.accessories);
-  let isOpen = $derived(sidebar.isOpen);
-  let label = $derived(`${isOpen ? 'Close' : 'Open'} ${sidebar.label}`);
-  let icon = $derived(isOpen ? TablerLayoutSidebarRightFilled : closed);
 </script>
 
 {#if accessories || isToggleable}
-  <div class={['buttons', { separate: !!accessories }]} {@attach sidebar.asReference}>
-    {@render accessories?.()}
+  <div class="buttons" {@attach sidebar.asReference}>
+    {#if accessories}
+      <!-- From the page's own, before them -->
+      <Spacer hasLine />
+      {@render accessories()}
+    {/if}
     {#if isToggleable}
-      <Button {label} {icon} onClick={sidebar.toggle} />
+      <Toggle {sidebar} />
     {/if}
   </div>
 {/if}
@@ -36,11 +28,5 @@
     display: flex;
     flex-direction: row;
     gap: 5px;
-    /* From the page's own, before them */
-    &.separate {
-      margin-left: 5px;
-      padding-left: 10px;
-      border-left: 1px solid var(--tiny-border-color);
-    }
   }
 </style>

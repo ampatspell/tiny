@@ -1,5 +1,6 @@
 <script lang="ts">
   import { useBusy } from '#lib/busy.svelte.js';
+  import Spacer from '#lib/page/accessories/spacer.svelte';
   import Page from '#lib/page/page.svelte';
   import { useNavigationConfirmation } from '#lib/utils/navigation.js';
   import { getter } from '#lib/utils/options.js';
@@ -48,6 +49,13 @@
   let extras = $derived(editor.accessories ?? []);
   let isBusy = $derived(editor.isSaving);
   let title = $derived(editor.title);
+  // Between the app's buttons and tiny's own, Save, Discard and Delete, if there are both
+  let hasSpacer = $derived.by(() => {
+    if (extras.length === 0) {
+      return false;
+    }
+    return editor.isDirty || isBusy || !!editor.withBusy.destroy;
+  });
 
   useNavigationConfirmation({
     isDirty: getter(() => editor.isDirty),
@@ -64,6 +72,9 @@
     {#each extras as Accessory, index (index)}
       <Accessory {editor} />
     {/each}
+    {#if hasSpacer}
+      <Spacer hasLine />
+    {/if}
     <Save {editor} />
     <Discard {editor} />
     <Delete {editor} />

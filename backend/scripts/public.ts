@@ -70,6 +70,8 @@ export const modules = [
   './header/button.svelte',
   './input.svelte',
   './list/item/label.svelte',
+  './page/accessories/spacer.svelte',
+  './page/accessories/user.svelte',
   './page/page.svelte',
   './page/section.svelte',
   './placeholder.svelte',
