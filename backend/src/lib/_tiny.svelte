@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
   import { setFloaters } from './floating/floaters/model.svelte';
   import Floaters from './floating/floaters/floaters.svelte';
-  import { getColorScheme } from './color-scheme.svelte.ts';
+  import { useColorScheme } from './color-scheme.svelte.ts';
   import './tiny.scss';
 
   // The outermost `tiny.svelte`'s look and floaters: there's one on a page
@@ -10,7 +10,7 @@
 
   setFloaters();
 
-  let scheme = getColorScheme();
+  let scheme = useColorScheme();
 
   // Whether Tab was used last, not a click: a text input always matches `:focus-visible`, so `tiny.scss` shows its focus
   // ring only then

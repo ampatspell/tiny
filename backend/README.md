@@ -120,7 +120,7 @@ itself and calls `preventDefault()`.
 ## Light and dark
 
 The admin is light or dark as the system is. The dashboard has a switch, in its header, for one or the other: it's kept
-in the browser, not with the user. There's none if the app's theme has
+in the browser, in the `tiny-color-scheme` cookie, not with the user. There's none if the app's theme has
 [only one of them](https://github.com/ampatspell/tiny/blob/main/backend/docs/theme.md#only-light-or-only-dark).
 
 An app's own components in the admin, such as its `dashboard.svelte`, follow it with tiny's design tokens

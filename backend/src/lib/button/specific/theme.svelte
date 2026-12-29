@@ -1,7 +1,7 @@
 <script lang="ts">
   import Button from '#lib/button/button.svelte';
   import Icon from '#lib/button/icon.svelte';
-  import { getColorScheme } from '#lib/color-scheme.svelte.js';
+  import { useColorScheme } from '#lib/color-scheme.svelte.js';
   import Content from '#lib/dropdown/basic/content.svelte';
   import Clickable from '#lib/dropdown/content/clickable.svelte';
   import { basic } from '#lib/floating/position.js';
@@ -17,13 +17,13 @@
     { value: 'dark', label: 'Dark', icon: TablerMoon },
   ] as const;
 
-  let scheme = getColorScheme();
+  let scheme = useColorScheme();
   let selected = $derived(items.find((item) => item.value === scheme.current)!);
   let label = $derived(withValue('Appearance', selected.label));
 
   let onSelect = (close: () => void) => (item: (typeof items)[number] | undefined) => {
     if (item) {
-      scheme.current = item.value;
+      void scheme.pick(item.value);
     }
     close();
   };

@@ -177,8 +177,10 @@ for each, and its font and text sizes ([theme.md](../backend/docs/theme.md)).
 - The scheme is a class on `.tiny`, whose `color-scheme` is in `tiny.scss`, not an inline style: for older browsers
   a build turns `light-dark()` into variables, set only where a stylesheet has a `color-scheme`, so in production, and
   only there, an inline one changes nothing.
-- What's picked is in `localStorage`, the browser's and not the user's. `/_admin` renders only in the browser, so its first
-  render has it.
+- What's picked is in a cookie, `tiny-color-scheme`, since 2026-12-29, the browser's and not the user's. The server renders
+  an app's own pages with it, sign-in included. In `localStorage`, as it was, they flashed in the system's colors. A
+  command sets it, as Safari keeps a cookie the page sets for only 7 days. The browser reads it without asking the server:
+  `/_admin` renders only there, and a prerendered page doesn't know it.
 - Code is highlighted with both themes at once, each token's color a `light-dark()`, so that the switch needs no new
   parse. A tree of a pair is about an eighth larger. The spans are tiny's, made of Shiki's tokens: its `codeToHast` leaves
   out bold and italic for a pair, or adds two variables to each token.

@@ -23,13 +23,6 @@ Variants are built (see `decisions.md`). Not yet, until something needs it:
 - Loading a variant's components and theme only when it's used. `virtual:tiny/markdown` imports all of them, so a page
   with any markdown loads every variant's. Measure it on the website first: it would make rendering a tree async.
 
-## Themes for the backend
-
-The admin is light and dark, with a switch, and an app sets its colors (see `decisions.md`). Left:
-
-- The sign-in page that one of an app's own pages shows renders on the server, which doesn't know what's picked: it may
-  flash if that isn't the system's.
-
 ## Tiny's UI outside the admin
 
 An app's own pages can be in `tiny.svelte` ([pages.md](../backend/docs/pages.md), and why in `decisions.md`). Left:
@@ -37,6 +30,7 @@ An app's own pages can be in `tiny.svelte` ([pages.md](../backend/docs/pages.md)
 - To decide: navigation, which has only the admin's items.
 - The current user's email and role, in the header of the admin's dashboard, should be a component of its own, and
   public. It's written in `dashboard/dashboard.svelte` now, beside the light and dark switch and the sign-out button.
+- To decide: whether an app's pages can read which color scheme is picked. `useColorScheme()` has it, but is private.
 
 ## Errors in forms
 

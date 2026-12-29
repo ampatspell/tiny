@@ -39,9 +39,9 @@ there, such as a header, is beside the admin as well: put it in a group's layout
 - It can't be zoomed on a phone, as the admin can't. Pages to read should be: `<Tiny isZoomDisabled={false}>`. iOS then
   also zooms to an input as it gets the focus. The admin can't be zoomed either way.
 
-These pages render on the server, which knows neither how wide the window is nor what's picked in the dashboard: they
-may show for a moment as on a wide screen, or in the system's colors. As the admin does, a layout can leave rendering to
-the browser:
+These pages render on the server, light or dark as picked in the dashboard, which is in a cookie. Prerendered ones don't
+know it, and may show for a moment in the system's colors. Nor does the server know how wide the window is: they may show
+for a moment as on a wide screen. As the admin does, a layout can leave rendering to the browser:
 
 ```ts
 // src/routes/(app)/+layout.ts
