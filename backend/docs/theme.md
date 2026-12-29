@@ -104,7 +104,7 @@ With `load: false` nothing is loaded, for a font that the app has itself.
 
 ## Highlighted code
 
-`highlight` is one of [Shiki's themes](https://shiki.style/themes). Without it, that's `one-light` or `nord`. A block of
+`highlight` is one of [Shiki's themes](https://shiki.style/themes). Without it, that's `ayu-light` or `nord`. A block of
 code has its theme's background. They're for the admin, and the default on an app's own pages, for
 [markdown](markdown.md#highlighted-code).
 

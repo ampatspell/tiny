@@ -91,7 +91,7 @@ export default defineMarkdown(() => ({
 
 ## Highlighted code
 
-Fenced code is highlighted, by default in the themes of [`src/tiny/theme.ts`](theme.md#highlighted-code), `one-light` on
+Fenced code is highlighted, by default in the themes of [`src/tiny/theme.ts`](theme.md#highlighted-code), `ayu-light` on
 a light page and `nord` on a dark one unless they're set. A [variant](#variants)'s `highlight: { theme: 'github-light'
 }` sets one for both, and `highlight: false` leaves its code plain; `default`'s is for every variant without one of its
 own. When it's plain, nothing of the highlighter loads; nor does it for markdown without a fenced block. A tree is

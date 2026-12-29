@@ -40,7 +40,7 @@ export type Theme = {
   /** Some of its colors. Those left out are tiny's own. */
   colors?: ThemeColors;
   /**
-   * The theme of its highlighted code, one of [Shiki's](https://shiki.style/themes): `one-light`, or `nord`, if
+   * The theme of its highlighted code, one of [Shiki's](https://shiki.style/themes): `ayu-light`, or `nord`, if
    * it's left out. In the admin, and the default of markdown on the app's own pages.
    */
   highlight?: BundledTheme;
@@ -97,15 +97,16 @@ const both = {
 
 /**
  * Tiny's own colors when the admin is light, all of them, for `defineTheme()`: as they are, or to change some. They
- * are of Tomorrow, except the accent: https://github.com/chriskempson/tomorrow-theme
+ * are of Ayu Light, except the accent, and the page, which is white: https://github.com/ayu-theme/vscode-ayu
  */
 export const defaultLightColors: Record<ThemeColor, string> = {
   ...both,
   'background-color': '#fff',
-  'color': '#4d4d4c',
+  // Ayu's, a bit darker, and not see-through as it is there: a button is filled with it too
+  'color': '#373A3F',
   // The text's on what's filled with the accent
   'on-accent-color': '#fff',
-  'critical-color': '#c82829',
+  'critical-color': '#e65050',
   'input-background-color': 'var(--tiny-background-color)',
   // A regular button's: filled with the text's color. In the dark that's a pale block, so not there
   'button-background-color': 'var(--tiny-color)',
@@ -115,11 +116,11 @@ export const defaultLightColors: Record<ThemeColor, string> = {
   'tooltip-color': 'var(--tiny-background-color)',
   'card-background-color': 'var(--tiny-background-color)',
   'backdrop-color': 'rgb(0 0 0 / 0.4)',
-  'navigation-background-color': '#efefef',
-  'navigation-color': '#4d4d4c',
-  'navigation-hover-background-color': '#e3e3e3',
-  'navigation-active-background-color': '#d6d6d6',
-  'navigation-border-color': '#d6d6d6',
+  'navigation-background-color': '#f8f9fa',
+  'navigation-color': '#4e5359',
+  'navigation-hover-background-color': '#eef0f2',
+  'navigation-active-background-color': '#e4e7eb',
+  'navigation-border-color': '#e7eaed',
 };
 
 /**
@@ -161,7 +162,7 @@ export const defaultFont: Required<ThemeFont> = {
 };
 
 /** Tiny's own theme when the admin is light, with what `theme` changes in it. */
-export const defaultLight = ({ highlight = 'one-light', colors }: Theme = {}): Required<Theme> => {
+export const defaultLight = ({ highlight = 'ayu-light', colors }: Theme = {}): Required<Theme> => {
   return { highlight, colors: { ...defaultLightColors, ...colors } };
 };
 

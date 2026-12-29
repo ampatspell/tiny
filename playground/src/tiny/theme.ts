@@ -7,12 +7,12 @@ export default defineTheme(() => ({
   light: {
     colors: {
       'background-color': '#fff',
-      'color': '#4d4d4c',
+      'color': '#373A3F',
       'accent-color': '#ff6660',
-      'critical-color': '#c82829',
+      'critical-color': '#e65050',
     },
     // One of Shiki's themes, for highlighted code
-    highlight: 'one-light',
+    highlight: 'ayu-light',
   },
   dark: {
     colors: {

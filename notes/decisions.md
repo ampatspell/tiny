@@ -88,7 +88,7 @@ parsed ([markdown.md](../backend/docs/markdown.md#highlighted-code)).
   nothing of Shiki for it. A tree is for its theme; another parses again. Highlighting each token in every theme, with
   CSS variables to pick from as it renders, would let one tree render in any: decide that once an app needs it.
 - On by default, in the themes of `src/tiny/theme.ts`, so that one setting is for the admin's code and the pages',
-  `one-light` and `nord` unless they're set; `false` turns it off, everywhere or for a variant. It was off until the app
+  `ayu-light` and `nord` unless they're set; `false` turns it off, everywhere or for a variant. It was off until the app
   named a theme, as first planned, then in a theme of tiny's own, Tomorrow's colors, which Shiki doesn't have, until
   2026-12-27, and in `light-plus` and `ayu-light` for a day. Shiki still loads only for a fenced block.
 - A language loads the first time a block names it: an app lists no languages. `parse` is async for that.
@@ -162,8 +162,10 @@ for each, and its font and text sizes ([theme.md](../backend/docs/theme.md)).
   browsers from before the middle of 2024, the light ones: a build doesn't see this style to rewrite it for them.
 - Most colors derive from a few, so an app sets few. In the dark, what's mixed into the page is in the
   page's hue, not the text's: cream text on blue made buttons and borders a muddy gray.
-- Tiny's own light colors are Tomorrow's: its page, text, red, and for the navigation its window's and selection's
-  grays.
+- Tiny's own light colors are based on Ayu Light, as Shiki has it, since 2026-12-29: its text, error, and for the
+  navigation its sidebar's and lists' grays. The page is white, not its `#fcfcfc`. Its see-through colors are written out
+  as they look, as a button is filled with the text's, which is a bit darker than Ayu's `#5d6268`: that was too pale.
+  Before, they were Tomorrow's.
 - Tiny's own dark colors are One Monokai's, a theme of VS Code's, picked by hand: its page, text, error, sidebar
   and menus. Inputs aren't, as they're darker than the page there, and a little lighter here.
 - The accent is neither's, but `#ff6660` in both, tiny's from before: a grid's selection in Tomorrow's blue was tried
@@ -184,8 +186,8 @@ for each, and its font and text sizes ([theme.md](../backend/docs/theme.md)).
   dark as the admin is. A public site is only light: its pages set no `color-scheme`, which picks, so the light one shows.
   So a variant has no option for a pair of themes.
 - Code in the admin has themes of its own, Shiki's, the `highlight` in `src/tiny/theme.ts`. Without it, they are
-  `one-light`, which colors code as Tomorrow does, a theme Shiki doesn't have, and `nord`. `ayu-light`, which
-  is paler, `ayu-mirage`, and `one-dark-pro`, the closest to One Monokai, were tried too.
+  `ayu-light`, as the light colors are Ayu's, and `nord`. `one-light`, which colors code as Tomorrow does, was the light
+  one while the colors were Tomorrow's. `ayu-mirage`, and `one-dark-pro`, the closest to One Monokai, were tried too.
 - An email's preview stays white, as emails are made for it.
 
 ## The app's styles may reach the admin

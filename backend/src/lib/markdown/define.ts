@@ -31,7 +31,7 @@ export type MarkdownTheme = BundledTheme | (() => Promise<object>);
 export type MarkdownHighlightOptions = {
   /**
    * The theme, on a light page and on a dark one. Without it, there's one for each: `light` and `dark`'s `highlight` in
-   * `src/tiny/theme.ts`, `one-light` and `nord` unless they're set.
+   * `src/tiny/theme.ts`, `ayu-light` and `nord` unless they're set.
    */
   theme?: MarkdownTheme;
 };
