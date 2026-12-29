@@ -11,7 +11,7 @@ export default defineTheme(() => ({
       'accent-color': '#ff6660',
       'critical-color': '#c82829',
     },
-    // One of Shiki's themes, for the admin's highlighted code
+    // One of Shiki's themes, for highlighted code
     highlight: 'one-light',
   },
   dark: {

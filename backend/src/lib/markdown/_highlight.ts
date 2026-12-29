@@ -103,8 +103,9 @@ const toColor = (colors: (string | undefined)[]) => {
   return `light-dark(${light ?? 'inherit'}, ${dark ?? 'inherit'})`;
 };
 
-// A token as a `span` in its color. Of two themes, it's bold or italic only if it is in both: CSS has no `light-dark()`
-// for that. Not Shiki's own `codeToHast`, which leaves that out, or adds variables for it to each token
+// A token as a `span` in its color. Of two themes, it's bold or italic as in the light one, so that a light page looks as
+// with that one alone: CSS has no `light-dark()` for that. Not Shiki's own `codeToHast`, which leaves that out, or adds
+// variables for it to each token
 const toSpan = ({ content, variants }: ThemedTokenWithVariants): ElementContent => {
   const text = { type: 'text', value: content } as const;
   if (!content.trim()) {
@@ -112,7 +113,7 @@ const toSpan = ({ content, variants }: ThemedTokenWithVariants): ElementContent 
   }
   const styles = Object.values(variants);
   const color = toColor(styles.map((style) => style.color));
-  const fontStyle = styles.map((style) => style.fontStyle ?? 0).reduce((shared, style) => shared & style);
+  const fontStyle = styles[0]?.fontStyle ?? 0;
   const style = stringifyTokenStyle(getTokenStyleObject({ color, fontStyle }));
   return style ? { type: 'element', tagName: 'span', properties: { style }, children: [text] } : text;
 };

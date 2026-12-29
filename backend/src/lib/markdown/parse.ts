@@ -2,7 +2,7 @@ import type { Element, Nodes, Root } from 'hast';
 import type { Code } from 'mdast';
 import type {} from 'mdast-util-mdx-jsx';
 import type { State } from 'mdast-util-to-hast';
-import { themes as backend } from '../_theme';
+import { themes } from '../_theme';
 import { isTruthy } from '../utils/array';
 import { optionsOf } from './_variants';
 import type { MarkdownDefinition, MarkdownTheme } from './define';
@@ -25,9 +25,9 @@ export type MarkdownResult = { tree: MarkdownTree; error?: undefined } | { tree?
 export type Markdown = {
   /**
    * Parses markdown into a tree for `tree.svelte`, its components (`<Goose />`) kept as they are. Its fenced code is
-   * highlighted with the variant's theme, or the admin's in the admin, and the tree renders in the variant. Gives `error`
-   * instead when it can't, such as for a tag that isn't closed, a bare `<` before a letter, or a variant that isn't
-   * defined. A link to a URL that could run a script, such as `javascript:…`, has no `href`.
+   * highlighted with the variant's theme, or a light and a dark one, as in the admin, and the tree renders in the
+   * variant. Gives `error` instead when it can't, such as for a tag that isn't closed, a bare `<` before a letter, or a
+   * variant that isn't defined. A link to a URL that could run a script, such as `javascript:…`, has no `href`.
    */
   parse: (source: string, options?: ParseOptions) => Promise<MarkdownResult>;
 };
@@ -108,11 +108,9 @@ const languages = (node: Tree): string[] => {
   return node.children?.flatMap(languages) ?? [];
 };
 
-// The admin's: a light one, then a dark one, or the only one the app's theme has
-const backendThemes: MarkdownTheme[] = [backend.light, backend.dark].filter(isTruthy).map(({ highlight }) => highlight);
-
-// A variant's theme without one of its own: the admin's light one, as an app's pages are light, unless it has only a dark
-const defaultTheme = backendThemes[0];
+// A light one, then a dark one, or the only one the app's theme has: the admin's, and a variant's without one of its own.
+// On an app's page they follow its `color-scheme`, so it's the light one unless the page sets that, or is in `tiny.svelte`
+const defaultThemes: MarkdownTheme[] = [themes.light, themes.dark].filter(isTruthy).map(({ highlight }) => highlight);
 
 // What highlights the tree's fenced blocks with `themes`, loaded first: nothing of Shiki loads without a block in the
 // tree, or without `themes`. `undefined` if code is plain, as when highlighting fails to load: that never fails
@@ -131,9 +129,12 @@ const highlighting = async (themes: MarkdownTheme[] | undefined, tree: Tree) => 
   }
 };
 
-// A variant's theme, as `prepare` takes it; `undefined` for code left plain
+// A variant's themes, as `prepare` takes them; `undefined` for code left plain
 const themesOf = (highlight: MarkdownDefinition['highlight']) => {
-  return highlight === false ? undefined : [highlight?.theme ?? defaultTheme];
+  if (highlight === false) {
+    return undefined;
+  }
+  return highlight?.theme ? [highlight.theme] : defaultThemes;
 };
 
 // Where a parse error is, and why
@@ -186,11 +187,11 @@ const load = async () => {
     if (!own) {
       return { error };
     }
-    const themes = isBackend ? backendThemes : themesOf(own.highlight);
+    const highlightThemes = isBackend ? defaultThemes : themesOf(own.highlight);
     try {
       const mdast = fromMarkdown(source, options);
       unravel(mdast);
-      const highlighter = await highlighting(themes, mdast);
+      const highlighter = await highlighting(highlightThemes, mdast);
       // The default `pre > code`, its text the highlighted lines, and the theme's background and foreground on the `pre`
       const code = (state: State, node: Code) => {
         const pre = defaultHandlers.code(state, node) as Element;

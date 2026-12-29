@@ -41,7 +41,7 @@ export type Theme = {
   colors?: ThemeColors;
   /**
    * The theme of its highlighted code, one of [Shiki's](https://shiki.style/themes): `one-light`, or `nord`, if
-   * it's left out. The light one is also the default of markdown's on the app's own pages.
+   * it's left out. In the admin, and the default of markdown on the app's own pages.
    */
   highlight?: BundledTheme;
 };
@@ -194,7 +194,7 @@ export const defaultTheme = ({ light, dark, font }: Themes = {}): FullThemes => 
 
 /**
  * How tiny looks: its colors, light and dark, and its font, in the admin and as `var(--tiny-…)` on the app's own pages;
- * and the themes of the admin's highlighted code. The default export of `src/tiny/theme.ts`, which an app has only to
+ * and the themes of highlighted code. The default export of `src/tiny/theme.ts`, which an app has only to
  * change them:
  *
  *   export default defineTheme(() => ({

@@ -177,7 +177,7 @@ have yet, so it's safe to rerun:
 
 Adds `src/tiny/theme.ts`, which sets tiny's
 [theme](https://github.com/ampatspell/tiny/blob/main/backend/docs/theme.md): its main colors, light and dark, the themes of
-the admin's highlighted code, and its font and text sizes. They are tiny's own, so nothing looks different until they're
+highlighted code, and its font and text sizes. They are tiny's own, so nothing looks different until they're
 edited. Remove those you don't change, to have tiny's of a later version.
 
 #### generate migration

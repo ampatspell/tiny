@@ -77,7 +77,7 @@ export default defineMarkdown(() => ({
 ```
 
 - Without a `variant`, markdown renders in `default`. It can be left out: then it has no components, and code is in
-  the [default theme](#highlighted-code).
+  the [default themes](#highlighted-code).
 - An option a variant doesn't have is `default`'s. One it has replaces `default`'s, whole: `comments` has no components,
   and `landing` only its own. To share some, spread them: `{ ...shared, Section: component({ … }) }`.
 - The variant is given where markdown is parsed: `<Markdown {source} variant="docs" />` or
@@ -91,11 +91,11 @@ export default defineMarkdown(() => ({
 
 ## Highlighted code
 
-Fenced code is highlighted, by default in the `highlight` of the light theme in
-[`src/tiny/theme.ts`](theme.md#highlighted-code), `one-light` unless it's set. A
-[variant](#variants)'s `highlight: { theme: 'github-light' }` sets another, and `highlight: false` leaves its code plain;
-`default`'s is for every variant without one of its own. When it's plain, nothing of the highlighter loads; nor does it
-for markdown without a fenced block. A tree is highlighted as it's parsed, so `tree.svelte` renders it as it is.
+Fenced code is highlighted, by default in the themes of [`src/tiny/theme.ts`](theme.md#highlighted-code), `one-light` on
+a light page and `nord` on a dark one unless they're set. A [variant](#variants)'s `highlight: { theme: 'github-light'
+}` sets one for both, and `highlight: false` leaves its code plain; `default`'s is for every variant without one of its
+own. When it's plain, nothing of the highlighter loads; nor does it for markdown without a fenced block. A tree is
+highlighted as it's parsed, so `tree.svelte` renders it as it is.
 
 It's highlighted with [Shiki](https://shiki.style), which colors code as VS Code does, with its grammars:
 
@@ -105,10 +105,10 @@ It's highlighted with [Shiki](https://shiki.style), which colors code as VS Code
   JSON import doesn't take comments, so take them out; a `.tmTheme` is a plist, to convert to JSON once.
 - A block takes its theme's background and foreground, as its colors are made for them, inside a border of
   `--markdown-border-color`, so a white theme's blocks show on a white page. Inline code isn't highlighted, and keeps
-  `--markdown-code-background`. A theme is one for light and dark, for now.
-- In the admin, code is in the themes of
-  [`src/tiny/theme.ts`](theme.md#highlighted-code), whatever a
-  variant's `highlight`, or in `one-light` and `nord`, and follows the admin's switch between the two.
+  `--markdown-code-background`.
+- The dark theme is for pages in [`tiny.svelte`](pages.md), which are light or dark as the admin is. Any other page has the
+  light one, unless its CSS sets a dark `color-scheme`. A browser without `light-dark()` shows code in the two plain.
+- In the admin, code is in the themes of `src/tiny/theme.ts` whatever a variant's `highlight`.
 - A language loads the first time a block names it, any of [Shiki's](https://shiki.style/languages), by name or alias
   (` ```ts `, ` ```sh `), case ignored. A block without one, or in one Shiki doesn't have, is in the theme's colors,
   without highlighting.

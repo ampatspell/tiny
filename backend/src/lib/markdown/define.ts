@@ -29,7 +29,10 @@ export type MarkdownTheme = BundledTheme | (() => Promise<object>);
 
 /** How markdown highlights fenced code. */
 export type MarkdownHighlightOptions = {
-  /** The theme. Without it, the light one's `highlight` in `src/tiny/theme.ts`, `one-light` unless it's set. */
+  /**
+   * The theme, on a light page and on a dark one. Without it, there's one for each: `light` and `dark`'s `highlight` in
+   * `src/tiny/theme.ts`, `one-light` and `nord` unless they're set.
+   */
   theme?: MarkdownTheme;
 };
 
@@ -37,7 +40,7 @@ export type MarkdownHighlightOptions = {
 export type MarkdownDefinition = {
   /** The components it can use, by name: what a tag such as `<Goose name="Zeeba" />` renders. */
   components?: Record<string, MarkdownComponentDefinition>;
-  /** How it highlights fenced code: in the admin's light theme without it; `false` leaves code plain. */
+  /** How it highlights fenced code: in the themes of `src/tiny/theme.ts` without it; `false` leaves code plain. */
   highlight?: MarkdownHighlightOptions | false;
   /**
    * Its styles, as a component: markdown renders inside it, given as `children`, in tiny's `<div class="markdown">`. Not
@@ -73,8 +76,8 @@ export const markdown = (definition: MarkdownDefinition) => {
  *
  * `<Markdown variant="docs" />` renders in one, and `<Markdown />` in `default`. An option a variant doesn't have is
  * `default`'s, and one it has replaces it, whole. Without `default`, or the file, markdown has no components, and code is
- * highlighted in the admin's light theme, which `src/tiny/theme.ts` can set. In the admin, a variant has only its
- * components: the styles are the admin's, and code is highlighted in the admin's themes, light and dark.
+ * highlighted as in the admin, in a light and a dark theme, which `src/tiny/theme.ts` can set. In the admin, a variant has
+ * only its components: the styles are the admin's, and code is always in those themes.
  */
 export const defineMarkdown = <V extends Record<string, MarkdownDefinition>>(cb: () => V) => {
   return cb();

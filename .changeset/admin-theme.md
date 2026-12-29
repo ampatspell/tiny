@@ -7,7 +7,7 @@ An app can set tiny's colors, the admin's and those its own pages use, for light
 
 `dark: null` turns the dark one off, and `light: null` the light one: the admin is always the other then, and the dashboard has no switch.
 
-The admin's highlighted code is in Shiki's `one-light` and `nord`, or two others of its themes, a theme's `highlight`: `light: { highlight: 'github-light' }`. An app's pages have the light one, unless a variant of markdown has another `highlight`: tiny has no theme of its own anymore.
+The admin's highlighted code is in Shiki's `one-light` and `nord`, or two others of its themes, a theme's `highlight`: `light: { highlight: 'github-light' }`. An app's pages have the light one, and those in `tiny.svelte` both, as the admin. A variant of markdown can have another `highlight`: tiny has no theme of its own anymore.
 
 An app can set tiny's font and text sizes there too, for light and dark both: `font: { 'font-family': …, 'font-size': '16px' }`, with `load` for the Google Fonts to load, in place of Ubuntu Mono, or `false` for none.
 

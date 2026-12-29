@@ -1,8 +1,8 @@
 # Theme
 
-`src/tiny/theme.ts` sets how tiny looks: its colors, for light and for dark, its font and text sizes, and the themes of the
-admin's highlighted code. The file is optional, and so is all that's in it: what's left out is tiny's own, `light` or `dark` as a whole too.
-`tiny generate theme` adds one with tiny's own main colors and font, to edit.
+`src/tiny/theme.ts` sets how tiny looks: its colors, for light and for dark, its font and text sizes, and the themes of
+highlighted code. The file is optional, and so is all that's in it: what's left out is tiny's own, `light` or `dark` as
+a whole too. `tiny generate theme` adds one with tiny's own main colors and font, to edit.
 
 ```ts
 // src/tiny/theme.ts
@@ -105,8 +105,8 @@ With `load: false` nothing is loaded, for a font that the app has itself.
 ## Highlighted code
 
 `highlight` is one of [Shiki's themes](https://shiki.style/themes). Without it, that's `one-light` or `nord`. A block of
-code has its theme's background. The light one, or the dark one if it's the only one, is also the
-default on an app's own pages, for [markdown](markdown.md#highlighted-code).
+code has its theme's background. They're for the admin, and the default on an app's own pages, for
+[markdown](markdown.md#highlighted-code).
 
 ## Tiny's own
 
