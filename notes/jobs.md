@@ -5,7 +5,10 @@ what was decided goes in `decisions.md`, what's left in `open.md`.
 
 Decided so far:
 
-- Schedules are `every: { hours: 24 }`. No times of day, which need a time zone and an answer for when clocks change.
+- Schedules are `every: { hours: 24 }`, counted from the last run's start, the first run at once. No times of day, which
+  need a time zone and an answer for when clocks change.
+- `startJob()` takes `at`, a moment to start the job at, once: such as emails at midnight, set up at 5pm. Until then it
+  can be cancelled, which is a status of its own, `cancelled`.
 - `every: 'start'` runs a job once each time the app starts. A job has one `every`, not a list.
 - In dev, jobs with an interval are in the admin, but don't start by themselves. Those with `every: 'start'` do.
 - tiny's own jobs run with the same API as the app's.
@@ -24,7 +27,7 @@ What an app has to do itself, or can't:
 
 1. **Know what's running.** The example in the docs keeps a `Set` of its own, to not send a post twice at once and to
    show that it's being sent.
-2. **Run on a schedule.** Nothing for it.
+2. **Run on a schedule**, or once at a later time. Nothing for either.
 3. **Go on after a restart.** A job that's stopped stays stopped until something starts it, and each deploy is a
    restart. How far it is has to be in a table of the app's.
 4. **Know that a job wasn't started.** From `SIGTERM` until the last request is done, `startJob()` does nothing, and
@@ -72,12 +75,14 @@ and what runs jobs are in `tiny-server`, which would need valibot, for the schem
 
 ### 1. Names, and a table
 
-A `jobs` service beside `files` and `users`, `getJobs()` in a remote function: `list()`, `byId(id)` and `start(id)`, for
-one that has a row. `startJob()` stays a function of its own, as it's called outside requests too.
+A `jobs` service beside `files` and `users`, `getJobs()` in a remote function: `list()`, `byId(id)`, and for one that
+has a row, `start(id)`, `cancel(id)` (step 2) and `delete(id)`. `startJob()` stays a function of its own, as it's called
+outside requests too.
 
 - Each job has one row, by its name and props: starting it again reuses that. So the table is what there is now, not a
   history, and tiny's backup job, run each 15 minutes, is one row.
-- A row has the job's `name`, `props`, `status`, `state` (step 3), `error`, and when it was started and ended.
+- A row has the job's `name`, `props`, `status`, `state` (step 3), `error`, when it was started and ended, and when it's
+  to start, if that's later (step 2).
 - `error` is the message of what a `failed` job threw, for the admin to show. The stack is in the log, and goes to
   `onError`. It's kept while the job runs again, until it's `done`: so a schedule that had one when it fails was failing
   already, and isn't reported again, after a restart too.
@@ -86,16 +91,18 @@ one that has a row. `startJob()` stays a function of its own, as it's called out
   running, in place of the `Set`.
 - An error is reported with the job's name, so `startJob()`'s `error` option goes. Not with its props, which can have
   emails in them that shouldn't get to Sentry: a job says what to add, `context: ({ id }) => ({ postId: id })`.
-- Tidying deletes the rows of jobs done for a day, but for those with `every`. Failed ones stay until they're started
-  again or deleted.
+- Tidying deletes the rows of jobs done for a day, but for those with `every`. Failed and cancelled ones stay until
+  they're started again or deleted.
 
-| Status    | What it is                                                                 |
-| --------- | -------------------------------------------------------------------------- |
-| `running` | Running now                                                                |
-| `waiting` | Cut short, or started while shutting down: runs at the next start (step 3) |
-| `stopped` | Cut short, and runs again only if it's started, or once it's next due      |
-| `done`    | Finished                                                                   |
-| `failed`  | Threw                                                                      |
+| Status      | What it is                                                                         |
+| ----------- | ---------------------------------------------------------------------------------- |
+| `scheduled` | To start at a later time (step 2)                                                  |
+| `running`   | Running now                                                                        |
+| `waiting`   | Cut short, or started while shutting down: runs at the next start (step 3)         |
+| `stopped`   | Cut short, and runs again only if it's started, or once it's next due              |
+| `done`      | Finished                                                                           |
+| `failed`    | Threw                                                                              |
+| `cancelled` | Was `scheduled`, and cancelled before its time: runs only if it's started (step 2) |
 
 A row that says `running` as the app starts was cut short by a crash: it's `waiting` if the job is one that goes
 on after a restart, else `stopped`.
@@ -111,25 +118,27 @@ export default defineResources(() => ({
 }));
 ```
 
-- The list has tiny's jobs and the app's, each by its name and status, those running first. Those with `every` are there
-  before their first run too.
-- A job's screen shows its name, status, when it was started, ended and is next due, its error, and its props and state
-  as JSON.
+- The list has tiny's jobs and the app's, each by its name and status, those running first, then those scheduled, by
+  when they start. Those with `every` are there before their first run too.
+- A job's screen shows its name, status, when it was started, ended and is next to start, its error, and its props and
+  state as JSON.
 - Its header has buttons for a job that isn't running, whichever its status, each run with the props in its row:
-  - "Start again" goes on from the state it has, if it `failed` or was cut short. One that's `done`, or has no state,
-    runs from its beginning. It's also how a schedule is run by hand.
+  - "Start again" goes on from the state it has, if it `failed`, was cut short or was cancelled. One that's `done`, or
+    has no state, runs from its beginning. It's also how a schedule is run by hand.
   - "Start over", only for one that has a state to go on from, begins with the state's default. It asks first, as it can
     do again what's done already, such as send the same emails.
-  - "Delete" discards one that isn't on a schedule.
+  - "Start now", in place of "Start again", runs one that's `scheduled` without waiting for its time.
+  - "Cancel", only for one that's `scheduled`, takes its time away, and keeps the rest.
+  - "Delete" discards one without `every`, its state too.
 - One with `isResumed: true` has no "Start over": how far it is is in the app's table, which tiny can't reset.
 - One whose props no longer fit its schema, or that's gone from `jobs.ts`, says so in a popup, and can only be deleted.
 
-The buttons call commands of tiny's, for admins only, on the service: `getJobs().start(id)`, and with
-`{ isStartingOver: true }`. An app's own page can call it too, in a command of its own.
+The buttons call commands of tiny's, for admins only, on the service: `getJobs().start(id)`, and with `{ isStartingOver:
+true }`, `cancel(id)` and `delete(id)`. An app's own page can call it too, in a command of its own.
 
-Admins are sent `job-did-change`, `{ id, name, status }`, when a job starts or ends and when its state changes. The list
-and the screen refresh their queries on it, so a job's progress shows as it goes, and an app's own page can do the same
-with `useEvent()`.
+Admins are sent `job-did-change`, `{ id, name, status }`, when a job is scheduled, cancelled or deleted, starts or ends,
+and when its state changes. Of one that's deleted, `status` is `undefined`. The list and the screen refresh their
+queries on it, so a job's progress shows as it goes, and an app's own page can do the same with `useEvent()`.
 
 - It doesn't have the props or the state: the queries give those, after checking who asks.
 - A state that changes many times a second is sent once a second at most, and the last change always. Otherwise each
@@ -139,6 +148,11 @@ with `useEvent()`.
 
 - `every` is counted from the last run's start, which is kept in its row: counted in memory, a restart would either run
   each job again or put it off, and an app deployed daily might never run a daily one.
+- The first run, with no last one to count from, is at once, as the app starts with the job: so a deploy shows whether
+  it works, as with backups now. It also means that a new digest is sent as it's deployed.
+- So a job has no time of day, and the one it runs at can move. One that started at 15:32 is due at 15:32 the next day,
+  but if the app is down then and back at 18:00, it runs at 18:00 from then on. Running it by hand moves it too, a
+  restart alone doesn't. That's for work nobody waits for, such as deleting what's old.
 - Runs of a job never overlap. One that's due while the last still runs starts once that has ended.
 - One that came due while the app was down runs once at the start, not once for each time missed.
 - A last run later than now is by a clock that was wrong, and counts as none, as with backups.
@@ -153,6 +167,29 @@ with `useEvent()`.
   job needs an option for it.
 - None runs as the app is built.
 - A job with `every` has no props. It can be started by name too, between its runs.
+
+### At a later time
+
+```ts
+await startJob({ name: 'sendPost', props: { id }, at });
+```
+
+- `at` is a `Date`, one moment, once. Whoever picks it does in their own time zone, in the browser, so tiny needs none.
+- The job's row is `scheduled` until then. As it's in the table, a restart before that loses nothing, whether or not the
+  job goes on after one: it hasn't begun. If the app is down at that time, the job runs once it's back, however late. So
+  does one whose `at` has passed.
+- Starting a `scheduled` job again, with the same name and props, replaces its time, or runs it now without `at`. One
+  that's running isn't scheduled, and `startJob()` says so.
+- Cancelling makes it `cancelled`, and keeps its row, with the state of a run before it: one that failed after 4 of 10
+  emails, and was to send the rest at midnight, still knows of the 4. Deleting it instead would forget them.
+- `cancelled` is a status, not an error in `error`: that says what the job threw, and would lose why it failed before.
+- One that has started can't be cancelled: `cancel(id)` rejects with an `ErrorCode` of its own, `jobRunning`, for the
+  admin, or an app's page, to say that it was too late.
+- Its props are what they were, but what it loads by them is as it is by then: a post is sent with the edits made since.
+- In dev it runs at its time too, as someone there asked for it.
+- Not for a job with `every`.
+- Node's timers take 24.8 days at most, and one set for longer fires at once: the time left has to be waited for in
+  parts.
 
 ### tiny's own jobs
 
@@ -234,8 +271,8 @@ Tried on 2026-12-30: `props` and `state` are typed in `run`, whatever order they
 
 - **A restored backup has the rows too.** With production's data restored in development, or an older backup in
   production, jobs that have finished since would start again: emails sent twice, to real people. Once a restore is
-  swapped in, each row that's `running` or `waiting` has to become `stopped` before any runs. A schedule's last run goes
-  back in time too, so what's due runs at once.
+  swapped in, each row that's `scheduled`, `running` or `waiting` has to become `stopped` before any runs. A schedule's
+  last run goes back in time too, so what's due runs at once.
 - **Props and state are kept.** They're in the table, so in backups too, and any admin sees them: no tokens or passwords
   in them. Nor in an error's message, which is in `error`.
 - **Dev reloads.** When tiny's server modules reload, the app opens a second server, while a job of the first goes on.
