@@ -1,6 +1,7 @@
 <script lang="ts">
   import Busy from '#lib/button/specific/busy.svelte';
   import type { ResourceEditor } from '#lib/resources/editor.svelte.js';
+  import { isShortcut } from '#lib/utils/dom.js';
 
   let {
     editor,
@@ -15,10 +16,10 @@
   };
 
   let onkeydown = async (e: KeyboardEvent) => {
-    if (editor.isDirty) {
-      if (e.key === 'Enter' && e.metaKey === true) {
-        await onClick();
-      }
+    if (editor.isDirty && isShortcut(e, 'Enter')) {
+      // A focused button would be pressed too
+      e.preventDefault();
+      await onClick();
     }
   };
 
