@@ -29,6 +29,7 @@ import { migrations } from 'virtual:tiny/migrations';
 import { thumbnails } from 'virtual:tiny/thumbnails';
 import { roles } from '../auth/roles';
 import { assertErrorsHooks, onError, report } from '../_report';
+import { keepOpened, stopReplaced } from './_reload';
 import { createRequestLog } from './_requests';
 import { assertServerHooks } from './_server';
 import { SIGNALS, waitUntilOpen } from './_wait';
@@ -285,11 +286,12 @@ const EXIT_AFTER_MS = 10 * 1000;
 /**
  * Stops `server` once the app is asked to shut down, and closes it once adapter-node has handled the last request. It
  * waits for every connection to close first, which open event streams would hold up until its `SHUTDOWN_TIMEOUT`. Not in
- * dev, where Vite ends the process, and this runs again in the same one as modules reload. Also shuts
+ * dev, where Vite ends the process, and a reload opens another server in the same one: that stops this one. Also shuts
  * the app down once `tiny restore` asks for that.
  */
 const closeOnShutdown = (directory: string, server: Pick<TinyServer, 'stop' | 'close'>) => {
   if (dev) {
+    keepOpened(server);
     return;
   }
   for (const signal of SIGNALS) {
@@ -363,6 +365,8 @@ const open = async (): Promise<Tiny> => {
       restores: !building,
     });
   };
+  // In dev, the one open before a reload
+  stopReplaced();
   // In dev, and as it's built, whoever runs it sees the error
   const isWaiting = settings.waitOnError && !dev && !building;
   const server = await (isWaiting ? waitUntilOpen(directory, openServer) : openServer());

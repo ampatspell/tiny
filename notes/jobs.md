@@ -315,11 +315,10 @@ Tried on 2026-12-30: `props` and `state` are typed in `run`, whatever order they
 
 ## Dev reloads
 
-Tried on 2026-12-30: saving `thumbnails.ts` or `emails.ts` in dev has the next request open another server, and
-`jobs.ts` would too. Saving a resource's `.remote.ts` or a page doesn't. None of those before is closed: each keeps its
-database open, and its hourly tidying, until `npm run dev` ends. A job would run in two of them.
-
-So a reload is a restart. As a server opens in dev, it stops the one before, as shutting down does:
+Saving `thumbnails.ts` or `emails.ts` in dev has the next request open another server, and `jobs.ts` would too. Saving a
+resource's `.remote.ts` or a page doesn't. A reload is a restart: as a server opens in dev, it stops the one before, as
+shutting down does. That much is built (2026-12-30), in `backend/src/lib/server/_reload.ts`, and `startJob()`'s jobs are
+stopped by it already. For the jobs here:
 
 - Its timers end, its event streams too, so that browsers connect to the new one, and each running job's `signal`
   aborts.
@@ -330,7 +329,7 @@ So a reload is a restart. As a server opens in dev, it stops the one before, as 
   by directory, as `opened` is in `server/src/index.ts`: so the new server doesn't start it again, nor take it for one a
   crash cut short, and can cancel it.
 - Opening doesn't wait for the old server's jobs, which would hold up the page. The old database is closed once they've
-  ended, and the requests that still use it.
+  ended, 10 seconds later at the earliest, for the requests that still use it.
 - Saving a file that has nothing to do with a job, such as `emails.ts`, interrupts it too. That's fine in dev.
 
 ## What to watch for

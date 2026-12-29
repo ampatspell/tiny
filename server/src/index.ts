@@ -271,11 +271,12 @@ const updateThumbnails = async (files: FilesService, log: Log, report: Report, s
 };
 
 /**
- * The directories whose database this process has open. Not in this module's own state: in dev, a reload makes another
- * of it, while what the one before opened lives on.
+ * The servers this process has open, each by the directory of its database. One for each, not one for each directory: in
+ * dev, the one a reload replaces is closed after the next has opened. Not in this module's own state, which a reload may
+ * make another of.
  */
 const opened = ((globalThis as Record<symbol, unknown>)[Symbol.for('@ampatspell/tiny-server/opened')] ??=
-  new Set()) as Set<string>;
+  new Set()) as Set<{ directory: string }>;
 
 /**
  * Opens the database in `directory` (creating it if needed) and runs all pending migrations.
@@ -289,10 +290,12 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
   stampLogs(logging.timezone);
   const report = createReport(options.onError);
   if (options.restores) {
-    await swapRestored({ directory, migrations, isOpen: opened.has(directory), report });
+    const isOpen = [...opened].some((server) => server.directory === directory);
+    await swapRestored({ directory, migrations, isOpen, report });
   }
   const database = await openDatabase<T>({ ...options, logging: logging.database });
-  opened.add(directory);
+  const entry = { directory };
+  opened.add(entry);
 
   const createServices = () => {
     const files = createFiles(database, { ...options, logging: logging.files });
@@ -308,7 +311,7 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
 
   const closeDatabase = async () => {
     await database.close();
-    opened.delete(directory);
+    opened.delete(entry);
   };
 
   const services = await run(async () => {
@@ -346,7 +349,7 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
     }
   };
   // Now and an hour after each run ends: starting up doesn't wait for it, and a failure is only reported
-  repeat(() => runJob(tidy), TIDY_EVERY_MINUTES);
+  repeat(() => runJob(tidy), TIDY_EVERY_MINUTES, stopping.signal);
   // Once, as the thumbnails only change with the app: starting up doesn't wait for it either
   void runJob(() => updateThumbnails(files, logFiles, report, stopping.signal));
   if (options.backups?.s3) {

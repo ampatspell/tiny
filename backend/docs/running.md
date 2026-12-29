@@ -55,3 +55,11 @@ The process then ends by itself, if nothing of the app's keeps it alive, such as
 It shuts down the same way when [`tiny restore`](https://github.com/ampatspell/tiny/blob/main/cli/README.md#restore)
 asks it to restart, for a backup to be swapped in as it starts. Then it doesn't wait for such a timer for longer than 10
 seconds.
+
+## Reloads in dev
+
+In dev, saving a file that tiny's server is made with, such as `src/tiny/thumbnails.ts` or `emails.ts`, has the next
+request open it again. The one before is stopped, as when the app shuts down: its event streams end, and the browsers
+connect to the new one, and the `signal` of each [job](server.md#work-that-outlives-a-request) that runs aborts. Its
+database is closed 10 seconds later, once its jobs have ended, so that requests it still handles can end. What was kept
+from an earlier `await createTiny()` can't use the database after that: call it each time.
