@@ -10,8 +10,9 @@ What the app adds to tiny is in `src/tiny`. The admin is at `/_admin`.
 - `node_modules/@ampatspell/tiny/README.md`: what an app defines in `src/tiny`, and Tailwind. Beside it,
   `node_modules/@ampatspell/tiny/docs` (`docs/` below) has a file for each topic, which the README's table lists:
   `server.md` (hooks, remote functions, work that outlives a request), `resources.md`, `fields.md`, `pages.md` (tiny's
-  components on the app's own pages), `access.md`, `files.md`, `emails.md`, `markdown.md`, `theme.md`, `modules.md`
-  (`server.ts` and `errors.ts`), `events.md` and `running.md`.
+  components on the app's own pages), `models.md` (classes with reactive state, and their options), `access.md`,
+  `files.md`, `emails.md`, `markdown.md`, `theme.md`, `modules.md` (`server.ts` and `errors.ts`), `events.md` and
+  `running.md`.
 - The READMEs of `tiny-cli` (commands), `tiny-server` (database, migrations, files, backups) and `tiny-vite` (options),
   in their folders beside `tiny`'s. Links between the packages go to GitHub's latest: read the installed file instead,
   so `…/main/server/README.md` is `node_modules/@ampatspell/tiny-server/README.md`, and `…/main/backend/docs/fields.md`

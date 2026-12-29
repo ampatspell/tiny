@@ -112,8 +112,8 @@ and a function that defines them, as an editor's `define()` is:
 - `serialized` has the values: `all` of them, or the `dirty` ones.
 - `rollback()` puts back the `data` the fields were given, here empty.
 
-`data` can be a `getter()`, from `@ampatspell/tiny/utils/options`, such as of what a query has: a field that isn't
-edited follows it.
+`data` can be a [`getter()`](models.md#a-model-with-options), from `@ampatspell/tiny/utils/options`, such as of
+what a query has: a field that isn't edited follows it.
 
 An input that isn't in a form, such as a search, can do without a field: `input.svelte`, `checkbox.svelte` and
 `dropdown/basic/dropdown.svelte` take a value and say when it changes. A dropdown's `selected` is one of its `items`,

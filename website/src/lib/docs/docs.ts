@@ -59,6 +59,12 @@ export const groups: DocsGroup[] = [
         source: 'backend/docs/pages.md',
       },
       {
+        name: 'models',
+        title: 'Models',
+        description: 'Classes with reactive state, and options that follow it',
+        source: 'backend/docs/models.md',
+      },
+      {
         name: 'server',
         title: 'Server',
         description: "SvelteKit's hooks, what remote functions use, and work after a request",

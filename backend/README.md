@@ -17,6 +17,7 @@ topic, which ships with the package, in `node_modules/@ampatspell/tiny/docs`:
 | [resources.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/resources.md)                           | What the admin edits: list and single resources, their lists and editors                  |
 | [fields.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/fields.md)                                 | An editor's fields, rendering and saving them, and why a save failed                      |
 | [pages.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/pages.md)                                   | tiny's components, fields and popups on an app's own pages, outside the admin             |
+| [models.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/models.md)                                 | Classes with reactive state, and options that follow it                                   |
 | [access.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/access.md)                                 | Who may see which pages, and signing in and up                                            |
 | [files.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/files.md)                                   | Uploads, thumbnails, and images of files for an app's pages                               |
 | [emails.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/emails.md)                                 | Writing, sending and previewing emails                                                    |

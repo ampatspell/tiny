@@ -102,7 +102,8 @@ A form on a page of the app's own, without an editor, makes its fields with `cre
 ## Options that follow state
 
 When reactive state that `this.define()`'s function reads changes, it makes the fields again, without their unsaved
-edits. Give an option that follows such state as a `getter()`, which changes only the option:
+edits. Give an option that follows such state as a [`getter()`](models.md#a-model-with-options), which changes only the
+option:
 
 ```ts
 import { getter } from '@ampatspell/tiny/utils/options';
