@@ -20,8 +20,6 @@ Highlighting is built (see `decisions.md`). Not yet:
 Variants are built (see `decisions.md`). Not yet, until something needs it:
 
 - A theme that starts from nothing: `.markdown`, and the app's rules for it, are always inside it.
-- Loading a variant's components and theme only when it's used. `virtual:tiny/markdown` imports all of them, so a page
-  with any markdown loads every variant's. Measure it on the website first: it would make rendering a tree async.
 
 ## Tiny's UI outside the admin
 
