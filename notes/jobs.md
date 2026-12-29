@@ -313,6 +313,26 @@ const job = <P extends Json = undefined, S extends Json = never>(definition: Job
 Tried on 2026-12-30: `props` and `state` are typed in `run`, whatever order they're written in. `P` is limited to JSON,
 `P extends Json`, and a schema that gives a `Date` is a type error.
 
+## Dev reloads
+
+Tried on 2026-12-30: saving `thumbnails.ts` or `emails.ts` in dev has the next request open another server, and
+`jobs.ts` would too. Saving a resource's `.remote.ts` or a page doesn't. None of those before is closed: each keeps its
+database open, and its hourly tidying, until `npm run dev` ends. A job would run in two of them.
+
+So a reload is a restart. As a server opens in dev, it stops the one before, as shutting down does:
+
+- Its timers end, its event streams too, so that browsers connect to the new one, and each running job's `signal`
+  aborts.
+- A job that goes on after a restart is `waiting`, and the new server runs it, with the new code, once it has ended in
+  the old one. Another is `stopped`. So saving a file is a way to try it.
+- Those with `every: 'start'` run again, as tiny's thumbnails do now: saving `thumbnails.ts` makes the new ones at once.
+- A job that ignores its `signal` goes on in the old server, with the old code. What's running is kept on `globalThis`,
+  by directory, as `opened` is in `server/src/index.ts`: so the new server doesn't start it again, nor take it for one a
+  crash cut short, and can cancel it.
+- Opening doesn't wait for the old server's jobs, which would hold up the page. The old database is closed once they've
+  ended, and the requests that still use it.
+- Saving a file that has nothing to do with a job, such as `emails.ts`, interrupts it too. That's fine in dev.
+
 ## What to watch for
 
 - **A restored backup has the rows too.** With production's data restored in development, or an older backup in
@@ -321,8 +341,8 @@ Tried on 2026-12-30: `props` and `state` are typed in `run`, whatever order they
   last run goes back in time too, so what's due runs at once.
 - **Props and state are kept.** They're in the table, so in backups too, and any admin sees them: no tokens or passwords
   in them. Nor in an error's message, which is in `error`.
-- **Dev reloads.** When tiny's server modules reload, the app opens a second server, while a job of the first goes on.
-  What's running has to be kept on `globalThis`, as `opened` is in `server/src/index.ts`, or it's started twice.
+- **Building beside dev.** `npm run build` opens the same `.tiny` as an `npm run dev` that's running, from another
+  process: it has to leave the jobs' table alone, or it'd take the jobs running there for ones a crash cut short.
 - **Import cycles.** `jobs.ts` would import `@ampatspell/tiny/server`, for `sendEmail()`, which loads `jobs.ts`. As with
   `src/tiny/server.ts`, that works only if the backend reads it when called, and the file uses what it imports inside
   its functions. `defineJobs` and `job` need a module of their own.
