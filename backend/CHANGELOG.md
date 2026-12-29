@@ -1,5 +1,174 @@
 # @ampatspell/tiny
 
+## 0.52.0
+
+### Minor Changes
+
+- ff60c39: An app can make buttons for its editors' `accessories`, and its own pages in the admin, as tiny makes its own:
+
+  - The header's `Button`, from `@ampatspell/tiny/header/button.svelte`: an icon, with its label in a tooltip.
+  - `useConfirm()`, from `@ampatspell/tiny/confirm`: asks to confirm something, in a popup.
+  - `useBusy()`, from `@ampatspell/tiny/busy.svelte`: keeps the page's buttons from being pressed while something runs.
+
+  The types `Fields`, `ArrayField` and `ArrayFieldItem` are exported from `@ampatspell/tiny/resources/editor.svelte`, for the props of an app's own components.
+
+  In an editor's header there's a line between them and Save, Discard and Delete.
+
+- 7bd9ac4: "Add new"'s popup is a dialog to screen readers, takes the focus when it opens, also when it's opened with Enter, and gives it back when it closes.
+- d5ab7c1: Breaking: an item added to an array field has an `id` from the start, made in the browser. `handleArrayChanges`' `added` gets it with the item's values: store that one, instead of one from `createId()`. A photo added to a `FilesGrid` then stays selected once it's saved. A gallery's photos are saved again without failing when a save's reply got lost.
+- f8820dd: Breaking: the admin fills the app's `body`, instead of covering the window. The app's root layout has to render the pages with nothing around them: what it has beside them, such as a header, shows beside the admin too, so what's for the site alone goes in the layout of a route group.
+
+  Breaking: the admin no longer undoes all of the app's styles, but has a reset of its own. An app's global styles, such as a `.card {}`, also show in the admin, where neither its reset nor a component there sets the same: keep them under a class of the app's pages.
+
+  `@ampatspell/tiny/reset.scss` is only for an app's own pages: the admin doesn't need it. It makes `body` at least as high as the window, where it was exactly as high, so that it's as high as a longer page.
+
+  The admin's class is `.tiny`, not `.tiny-backend`. A `tiny.svelte` in another only renders its children, so one in an app's root layout is for the app's pages and the admin both.
+
+  Markdown's faded text, borders and inline code's background are of the text's color, not black, so they show on a dark page too.
+
+- 12665f0: An app can set tiny's colors, the admin's and those its own pages use, for light and for dark, in an optional `src/tiny/theme.ts`: `export default defineTheme(() => ({ light: { colors: { 'accent-color': '#f29718' } }, dark: { colors: { 'background-color': '#242936' } } }))`, from `@ampatspell/tiny/theme`. A name is that of a design token, without the `--tiny-`, and a value any CSS color. Those left out are tiny's own, which `defaultTheme()`, or `defaultLight()` and `defaultDark()`, give, and `defaultLightColors` and `defaultDarkColors` have, all of them.
+
+  `dark: null` turns the dark one off, and `light: null` the light one: the admin is always the other then, and the dashboard has no switch.
+
+  The admin's highlighted code is in Shiki's `ayu-light` and `nord`, or two others of its themes, a theme's `highlight`: `light: { highlight: 'github-light' }`. An app's pages have the light one, and those in `tiny.svelte` both, as the admin. A variant of markdown can have another `highlight`: tiny has no theme of its own anymore.
+
+  An app can set tiny's font and text sizes there too, for light and dark both: `font: { 'font-family': …, 'font-size': '16px' }`, with `load` for the Google Fonts to load, in place of Ubuntu Mono, or `false` for none.
+
+  All of them are tiny's design tokens (`--tiny-color`, `--tiny-border-color`, `--tiny-font-size`, …), now on every page of an app, for its pages to look as the admin does, or to use its components, such as `button/button.svelte`. They are in a `<style>` in the page's head, which a Content Security Policy has to allow. An app can change one for its pages only, on `:root`: the admin keeps its own.
+
+  Tiny's own colors are those of Ayu Light in light, on a white page, and of One Monokai, a theme of VS Code's, in the dark, except the accent, which is the same in both. The navigation is light too, in light.
+
+- 5e40295: Cancel is outlined, in a confirmation and in the "Add new" popup, so that what confirms stands out. A `light` button has no background of its own, but that of what it's on.
+- 9f049ed: Components, and the page `tiny generate daily` makes, no longer use what Svelte 5.63 warns is deprecated: `class:` directives, now an object in `class`, and `{@const}`, now `{const … = $derived(…)}`.
+- 5baac3f: The admin has dark colors, and follows the system's. A switch in the dashboard's header picks light or dark instead, for that browser, in a cookie, `tiny-color-scheme`, so that the server renders an app's pages in `tiny.svelte` with it too, unless the app's theme has only one. Its text is `--tiny-color` everywhere, a little lighter than the black it was. An app's pages have the dark colors too if they set a `color-scheme` on `:root`: without one they're light.
+
+  Most tokens derive from a few others: changing `--tiny-color` or `--tiny-background-color`, for one, changes the borders and the faded text with it. A regular button and a tooltip have tokens of their own, `--tiny-button-background-color`, `--tiny-tooltip-background-color`, …: in the dark they are a little lighter than the page. A checked checkbox and a calendar's selected day are too, with `--tiny-checked-background-color`. So are inputs, and what looks like one, such as a dropdown: `--tiny-input-background-color`. A popup's is `--tiny-card-background-color`.
+
+- 3b3d4bb: Every color of the admin is a design token: the navigation's (`--tiny-navigation-background-color`, …), a tooltip's (`--tiny-tooltip-background-color`, …), `--tiny-overlay-color`, `--tiny-backdrop-color` and `--tiny-shadow` are new. `--tiny-white-color` is now two: `--tiny-background-color`, the page's, and the text's on what's filled with `--tiny-color`, and `--tiny-on-accent-color`, the text's on `--tiny-accent-color`.
+
+  No token is numbered: they are `--tiny-faded-color`, `--tiny-border-color` and `--tiny-faded-border-color`, `--tiny-accent-color` and `--tiny-faded-accent-color`, and `--tiny-selected-background-color` and `--tiny-today-background-color`, a calendar's today.
+
+  The admin looks the same.
+
+- 800b1fb: What makes something new, and can be called anywhere, is `create…`; `use…` is for what's called as a component is made. From `@ampatspell/tiny`:
+
+  - `useAction()` is `createAction()`.
+  - `useEvents()` is gone: `emitEvent()` sends an event to this browser's tabs, and `onEvent()` listens to one outside a component, where `useEvent()` can't be called.
+
+- 5ee884b: `createFilesGridLayout()`, from `files-grid/layout.svelte`, creates a `FilesGridLayout`, and `tiny generate galleries` uses it: `readonly layout = createFilesGridLayout({ field: getter(() => this.fields.record.files) })`.
+- 596b61a: Breaking: a new item's id is made in the browser. An editor's `create` is given it, `create(id)`, and returns nothing: the remote function takes it as `IdSchema`, from `utils/schema`, and stores the item with it. `assertNewId(table, id)`, from `server`, first checks that it isn't used: pressing "Add" again after the network went down now says that the item was already added, instead of adding it twice or saying that its permalink is taken. An editor's `id` is always set, and its `isNew` says whether the item is yet to be created, so `ResourceEditorData` is gone: a `transform` takes the loader's data. `createId` moved from `server` to `utils/id`, for the browser too, and `addUser` takes an `id`.
+- 155151c: `dedent` is exported from `@ampatspell/tiny/utils/string`, for the server and the browser: a tag for template literals, [dedent](https://github.com/dmnd/dedent)'s, that takes off the indentation their lines share.
+- af50c72: `defineRoles()`, `defineThumbnails()` and `defineEvents()` take a function, as `defineResources()` and `defineEmails()` do: `defineRoles(() => ({ roles: ['editor'], signUp: false }))`.
+- 35cdf96: A form saves when only a deleted item of an array has invalid fields, such as a gallery's photo. An array field's `isValid` is whether its items are valid, without the deleted ones, and an item has an `isValid` of its own.
+- 2ad64e6: The focus ring of a dropdown's first and last options is no longer cut off at the corners.
+- efe9a3b: Breaking: an editor's `component` is its `page`. An editor may also have an `add`, which "Add new" shows in place of its `page`: only the fields that are needed to add an item, without a `Form`. The `galleries` template has one, `add.svelte`, with the name and permalink.
+- 19b83a6: Changes that are discarded to open another item no longer show up in that one: each item opened has an editor of its own, made anew, instead of one for all of a resource's.
+- 4849aca: Escape that closes a popup, such as the "Delete" confirmation, no longer clears the files grid's selection too.
+- 5a8768c: Screen readers say that a field is required or invalid, and read its error and description, when its input or button gets the focus.
+- 7bd9ac4: Pressed with the keyboard, a file field opens its menu by the field, not where the mouse last was.
+- 79dc27a: A remote file's `variant.named()` always returns the variant, as it throws without it, so `named('2048x2048').url` needs no `?.`. `variant.find()` returns `undefined` instead of throwing, in place of `named()`'s second argument. A local file's `variant.forSize()` is removed. `RemoteFile`, its `RemoteFileVariant` and `LocalFile` are classes.
+- 1b99e97: `FilesGrid`'s `aspectRatio` can also be the field that it's edited in: `<FilesGrid {layout} {aspectRatio}>`, not only its value. So can the `file` of `grid/file.svelte`: `<File file={record.file} {isSelected}>`.
+- 3d94853: Breaking: `createFilesGridLayout()` always takes a `field`, and `FilesGrid` always shows the grid: leave it out for a new item with the editor's `add`, as the `galleries` template does.
+- d20a25c: `FilesGrid`'s `item` snippet is also given `record`, the item's fields, `isDeleted` and `hasError`, and its `selected` snippet `record`.
+- 7bd9ac4: The files in a `FilesGrid` can be reached with Tab, moved between with the arrow keys, and selected with Enter or Space. Screen readers read each one's name and whether it's selected.
+- 4b09802: While the preview is open, a `FilesGrid` shows either the files or its sidebar, which opens over them from the page's header, as on a narrow screen.
+- 346c817: The photos selected in a `FilesGrid` stay selected once saved, or once the changes are discarded.
+- 5aa4726: A `FilesGrid`'s sidebar is on its right, and shows one form at a time: the selected photo's fields, or, while none is selected, the form's own, `general`. The page's header has the buttons, beside the editor's own: to add images and select all of them, or to delete, restore or deselect those selected. "Delete all" is gone, and `FilesGridLayout`'s `onClear` and `onRestore` with it: select all, then delete. Clicking the selected photo again clears the selection. A failed save shows the one with the error, and opens the sidebar if it's closed.
+- 59b78d0: `fitWidth()` and its `Constraints`, from `@ampatspell/tiny/utils/utils`: a width within a `min` and a `max`, which leaves room for what's beside it.
+- 0c8772c: The docs that ship with the package have a guide, `docs/guides/getting-started.md`: a new app, then a list of posts, from its table to the site's page. `agents.md` points coding agents to it.
+- 91d0136: An editor keeps the unsaved changes to a file, and to a list, such as a gallery's photos, when something is saved in another tab or on another device: only a field whose own saved value has changed takes that one.
+- e093f6c: When a list's `add` fails, a popup beside "Add new" says why, as a form does: an `error()`'s `reason` or `message`, or "Something went wrong". It used to reach only the console. One that isn't an `error()` goes to `onError` too.
+- faa9d5b: `tiny()` logs everything the server does by default, as with `logging: true`: queries with their values, file operations, events and requests, in dev and in production. `logging: false` turns it off, and `logging: { http: true }`, for one, logs only requests.
+- 363b45c: Markdown's styles have `--markdown-code-border-size` and `--markdown-table-border-size`, `1px` by default: the width of a code block's border, and of a table's, the lines between its cells included.
+- c1cbe02: Markdown's errors, such as for a tag that isn't closed, are in tiny's font, as in the admin, semi-bold and `12px`.
+- 3befd85: Markdown has variants, each with its own components, highlighted code and theme: `defineMarkdown(() => ({ default: markdown({ components, highlight, theme }), docs: markdown({ … }) }))`, rendered with `<Markdown {source} variant="docs" />` or parsed with `parse(source, { variant: 'docs' })`. An option a variant doesn't have is the `default` one's. `theme` is a Svelte component that the markdown renders inside, as its `children`, for styles over the app's `.markdown` ones. A markdown field takes a `variant`, whose components its Preview renders; the admin's styles and highlighting are the same in each.
+
+  They replace highlight themes by name: `highlight.themes`, the `highlight` prop and `Tiny.MarkdownHighlight` are gone. The admin's code is always in the admin's themes.
+
+- 8445d4b: The focus ring of the navigation bar's items is inset from their edges, with rounded corners.
+- d3a4b56: On a narrow screen, the admin's navigation is a menu, with names beside the icons, instead of a bar beside every page. A button in the header of a `Page`, or of a list, opens it, and the preview has a button that closes it. The navigation bar scrolls when its items don't fit.
+- 5733981: `notifyDidSave()`, from `@ampatspell/tiny/events/events.svelte`, has the app's other tabs, the preview and other browsers refresh, as an editor's save does: for an app's own buttons that change data.
+- be1ce41: A `FilesGrid` shows which photos keep the form from being saved. When a save fails for one that isn't selected, it selects the first with an error, and scrolls to it. `grid/file.svelte` tints a photo red given `hasError`, as `tiny generate galleries` does: `<File … hasError={item.hasError} />`. An array's items and the fields have `hasError`, whether they show an error.
+- 7bd9ac4: Tab stays in an open popup, such as a confirmation, instead of leaving it for the page behind it, and the arrow keys no longer change a files grid's selection behind one.
+- 8bf786e: The preview closes only when its edge is dragged close to the window's, not as soon as it's narrower than it can be. Dragged close to the other side, it covers what's beside the navigation and the list, such as of galleries, to look through them in the preview. On a narrow screen, where it couldn't be opened, it covers the admin too.
+- 890e07a: ⌘., or Ctrl+., shows and hides the admin's preview, from inside it too.
+- e2b03a9: A line is below "Public" in the admin's navigation.
+- 1c4fef0: More helpers are public, with docs: `lastObject`, `nextObject`, `prevObject`, `addObject`, `removeObject` and `removeObjectAt` (`utils/array`), `elementContainsEventTarget`, `getActiveHTMLElement`, `getActiveInputElement`, `isInputElement` and `isEscape` (`utils/dom`), `pluralize`, `withValue`, `aan` and `widow` (`utils/string`), and `px` and `recordToStyle` (`utils/style`), which now leaves out what's `undefined`.
+- c753702: The link to an item's public page has an icon of its own, `tabler--external-link`, as the sun is the light theme's. `tiny generate daily` gives "Daily" a calendar, `tabler--calendar`. Both are new in `icons`.
+- d6c0c4c: The link to a public page, in the header of a list or an editor, opens it in a new tab. A `Button` of type `link` does with `isNewTab`.
+- 0698f9d: The new `utils/models` has two classes for an app's own models. A `Model` says what it is as a string, such as `<Counter:1 {count=0}>` in a log: its `meta`, made with `this.defineMeta({ name, serialized })`, has its name and which of its public fields it shows, both optional. An `OptionsModel` is one made with options, each a value or a `getter()`, which its fields read from `this.opts`.
+
+  `utils/options.svelte` is now `utils/options`, and its `options()` is public: it makes the options a function was given, each a value or a `getter()`, into a read-only object that reads the value each has now.
+
+- 80cbbc1: Breaking: `@ampatspell/tiny` exports only the modules that apps are meant to import, not every file. What the docs and the generators' templates use is still there, as are all icons, and `page/page.svelte`, `page/section.svelte`, `button/button.svelte` and `placeholder.svelte`, for an app's own pages in the admin, and `json.svelte` and `utils/set-global`, for debugging. The parts the admin itself is made of, such as `dropdown`, `floating`, `calendar` and `sidebar`, can't be imported any more. `scripts/public.ts` lists what can.
+
+  `@ampatspell/tiny/database` has only the types of the server's tables. Gone from modules that stay, as nothing used them: `firstObject` (`utils/array`), `pick`, `split` and `hasValues` (`utils/object`), `capitalize` (`utils/string`), `QueryResponse`, `Unpack` and `Point` (`utils/utils`), and `hashCodeTag` and `noCloneTag` (`files.svelte`).
+
+  What is public has docs, which editors show: components' props, validators, files, actions and the rest. What's marked `@internal` is for tiny itself.
+
+- c36f469: `@ampatspell/tiny/env` is gone, and `virtual:tiny/backend` with it: its `embedded` was always `true` in an app.
+- 59b78d0: The admin's lists, and a `FilesGrid`'s sidebar, are resized by dragging their edge, as the preview is. The browser remembers their widths. A `FilesGrid`'s sidebar closes when it's dragged to the right edge, and covers the files, as on a narrow screen, when it's dragged to the left one.
+- cf3f65d: `ListResource` and `SingleResource`, from `@ampatspell/tiny/resources/define`, take no type parameters.
+
+  The type parameters of the other types there have no defaults, except those of `ListResourceOptions`, `SingleResourceOptions` and `AnyResourceEditor`: it's `ResourceDefaults<Gallery>`, never `ResourceDefaults` alone.
+
+- 4628cd4: On a narrow screen, the Save button in an editor's header shows only its icon.
+- 1e0af56: Ctrl+Enter saves an editor's changes, as ⌘Enter does. Held down, it saves once, and it no longer presses a focused button too.
+- dccae9d: `secret(value, label)`, from `@ampatspell/tiny/server`, gives a query a value that's logged as its label: `<token>` for `secret(token, 'token')`. Users' password hashes are logged as `<password>`.
+- 95130f4: `Services`, from `@ampatspell/tiny/server`, is the type of the database, files, users, auth and events services: what `event.locals`, `createTiny()` and a job each have.
+- 7bd9ac4: The button that opens a list on a narrow screen is named "Open list", not "Open sidebar", as the page's own sidebar's is.
+- dcd3354: A `FilesGrid`'s sidebar can be closed on a wide screen too, which gives the files all the room, with the button in the page's header that opens it over the page on a narrow one. The browser remembers it, for all grids. The button's icon is a sidebar, filled in while it's open, and so is the preview's in the navigation.
+- 2111dbe: A `textarea` field's `rows` can be `fill`: it takes up the height its form has left, 6 lines at least. A `Form` with `size="fill"`, as a `FilesGrid`'s are, now fills the page's height as well as its width, which such a field needs. Only a `textarea` takes `rows` now, as it did nothing for the others. `tiny generate galleries` makes a gallery's description that tall.
+
+  A markdown `textarea`'s Preview is as tall as the textarea, and scrolls, where it used to grow with its text.
+
+- ef10a42: An app's own pages, outside `/_admin`, can use tiny's UI: wrap them in `@ampatspell/tiny/tiny.svelte`, in a layout. `docs/pages.md` shows how. They can't be zoomed on a phone, as the admin can't, unless it has `isZoomDisabled={false}`.
+
+  Public for them now: `createFields` (`fields/index.svelte`), for a form without an editor, `form/header.svelte`, `form/actions.svelte`, `input.svelte`, `checkbox.svelte`, `card.svelte`, `dropdown/basic/dropdown.svelte`, `dropdown/basic/content.svelte`, `dropdown/content/clickable.svelte`, `useFloaters` (`floating/floaters/model.svelte`), `floating/position`, `floating/tooltip.svelte`, and what's in the dashboard's header: the light and dark switch, `button/specific/theme.svelte`, the signed-in user's email and role, `page/accessories/user.svelte`, and the space between them, `page/accessories/spacer.svelte`, which can have a line, `hasLine`. `FilesGrid` works outside the admin too.
+
+- c305ab7: A tooltip is shown over everything, such as a preview open over the page. On a touch screen, a tap shows a field's description, and all of an error that's cut off, and the next one hides it. After a button is pressed, its tooltip is shown again only once the pointer has left.
+- 5b42b58: A dropdown field's `value` has the type of the data it edits, such as `AspectRatio`, not just `string`, and so does what it serializes to. Its `items` have to have values of that type.
+- cb33ccb: Breaking: `icons` no longer has `tabler--dots-vertical`, `tabler--layout-sidebar-right-collapse`, `tabler--plus-filled` and `tabler--square-rounded-plus-filled`, which tiny doesn't use.
+- 3485aeb: The types of what tiny's functions return are written out, with their docs: the server's services (`FilesService`, `UsersService`, `AuthService`, `EventsService`, `DatabaseService`), `TinyServer`, `Settings`, `RolesDefinition`, `ThumbnailsDefinition`, `EventsDefinition`, `RenderedEmail`, and markdown's `Markdown` and `MarkdownResult`. New are `TinyServices`, the services `createTinyServer()` makes, and `ParseOptions`, what markdown's `parse` takes.
+
+  What an app defines in `src/tiny` is a `*Definition`, one type for what's given and what's returned: `Email` is now `EmailDefinition`, `MarkdownComponent` is `MarkdownComponentDefinition`, `MarkdownOptions` is `MarkdownDefinition`, and `ThumbnailsOptions` is `ThumbnailsDefinition`, whose `preview` is optional: `defineThumbnails()` returns it as it's given.
+
+### Patch Changes
+
+- Updated dependencies [d5ab7c1]
+- Updated dependencies [12665f0]
+- Updated dependencies [9f049ed]
+- Updated dependencies [5baac3f]
+- Updated dependencies [800b1fb]
+- Updated dependencies [5ee884b]
+- Updated dependencies [596b61a]
+- Updated dependencies [155151c]
+- Updated dependencies [af50c72]
+- Updated dependencies [8ca0938]
+- Updated dependencies [efe9a3b]
+- Updated dependencies [79dc27a]
+- Updated dependencies [1b99e97]
+- Updated dependencies [3d94853]
+- Updated dependencies [d20a25c]
+- Updated dependencies [51b7fd8]
+- Updated dependencies [3e02807]
+- Updated dependencies [ee0e551]
+- Updated dependencies [eb793f5]
+- Updated dependencies [faa9d5b]
+- Updated dependencies [363b45c]
+- Updated dependencies [3befd85]
+- Updated dependencies [be1ce41]
+- Updated dependencies [80cbbc1]
+- Updated dependencies [c753702]
+- Updated dependencies [c36f469]
+- Updated dependencies [dccae9d]
+- Updated dependencies [2111dbe]
+- Updated dependencies [5b42b58]
+- Updated dependencies [3485aeb]
+  - @ampatspell/tiny-cli@0.52.0
+  - @ampatspell/tiny-vite@0.52.0
+  - @ampatspell/tiny-server@0.52.0
+
 ## 0.51.0
 
 ### Minor Changes

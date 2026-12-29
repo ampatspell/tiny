@@ -1,5 +1,81 @@
 # @ampatspell/tiny-images
 
+## 0.52.0
+
+### Minor Changes
+
+- 9f049ed: Components, and the page `tiny generate daily` makes, no longer use what Svelte 5.63 warns is deprecated: `class:` directives, now an object in `class`, and `{@const}`, now `{const … = $derived(…)}`.
+- 80cbbc1: Editors show docs for the props of the carousel and the grid, and for `SignInOptions`, `TinyOptions` and `tiny()`.
+
+### Patch Changes
+
+- Updated dependencies [ff60c39]
+- Updated dependencies [7bd9ac4]
+- Updated dependencies [d5ab7c1]
+- Updated dependencies [f8820dd]
+- Updated dependencies [12665f0]
+- Updated dependencies [5e40295]
+- Updated dependencies [9f049ed]
+- Updated dependencies [5baac3f]
+- Updated dependencies [3b3d4bb]
+- Updated dependencies [800b1fb]
+- Updated dependencies [5ee884b]
+- Updated dependencies [596b61a]
+- Updated dependencies [155151c]
+- Updated dependencies [af50c72]
+- Updated dependencies [35cdf96]
+- Updated dependencies [2ad64e6]
+- Updated dependencies [efe9a3b]
+- Updated dependencies [19b83a6]
+- Updated dependencies [4849aca]
+- Updated dependencies [5a8768c]
+- Updated dependencies [7bd9ac4]
+- Updated dependencies [79dc27a]
+- Updated dependencies [1b99e97]
+- Updated dependencies [3d94853]
+- Updated dependencies [d20a25c]
+- Updated dependencies [7bd9ac4]
+- Updated dependencies [4b09802]
+- Updated dependencies [346c817]
+- Updated dependencies [5aa4726]
+- Updated dependencies [59b78d0]
+- Updated dependencies [0c8772c]
+- Updated dependencies [91d0136]
+- Updated dependencies [e093f6c]
+- Updated dependencies [faa9d5b]
+- Updated dependencies [363b45c]
+- Updated dependencies [c1cbe02]
+- Updated dependencies [3befd85]
+- Updated dependencies [8445d4b]
+- Updated dependencies [d3a4b56]
+- Updated dependencies [5733981]
+- Updated dependencies [be1ce41]
+- Updated dependencies [7bd9ac4]
+- Updated dependencies [8bf786e]
+- Updated dependencies [890e07a]
+- Updated dependencies [e2b03a9]
+- Updated dependencies [1c4fef0]
+- Updated dependencies [c753702]
+- Updated dependencies [d6c0c4c]
+- Updated dependencies [0698f9d]
+- Updated dependencies [80cbbc1]
+- Updated dependencies [c36f469]
+- Updated dependencies [59b78d0]
+- Updated dependencies [cf3f65d]
+- Updated dependencies [4628cd4]
+- Updated dependencies [1e0af56]
+- Updated dependencies [dccae9d]
+- Updated dependencies [95130f4]
+- Updated dependencies [7bd9ac4]
+- Updated dependencies [dcd3354]
+- Updated dependencies [2111dbe]
+- Updated dependencies [ef10a42]
+- Updated dependencies [c305ab7]
+- Updated dependencies [5b42b58]
+- Updated dependencies [cb33ccb]
+- Updated dependencies [3485aeb]
+  - @ampatspell/tiny@0.52.0
+
 ## 0.51.0
 
 ### Patch Changes

@@ -1,5 +1,51 @@
 # @ampatspell/tiny-cli
 
+## 0.52.0
+
+### Minor Changes
+
+- d5ab7c1: Breaking: an item added to an array field has an `id` from the start, made in the browser. `handleArrayChanges`' `added` gets it with the item's values: store that one, instead of one from `createId()`. A photo added to a `FilesGrid` then stays selected once it's saved. A gallery's photos are saved again without failing when a save's reply got lost.
+- 9f049ed: Components, and the page `tiny generate daily` makes, no longer use what Svelte 5.63 warns is deprecated: `class:` directives, now an object in `class`, and `{@const}`, now `{const … = $derived(…)}`.
+- 800b1fb: What makes something new, and can be called anywhere, is `create…`; `use…` is for what's called as a component is made. From `@ampatspell/tiny`:
+
+  - `useAction()` is `createAction()`.
+  - `useEvents()` is gone: `emitEvent()` sends an event to this browser's tabs, and `onEvent()` listens to one outside a component, where `useEvent()` can't be called.
+
+- 5ee884b: `createFilesGridLayout()`, from `files-grid/layout.svelte`, creates a `FilesGridLayout`, and `tiny generate galleries` uses it: `readonly layout = createFilesGridLayout({ field: getter(() => this.fields.record.files) })`.
+- 596b61a: Breaking: a new item's id is made in the browser. An editor's `create` is given it, `create(id)`, and returns nothing: the remote function takes it as `IdSchema`, from `utils/schema`, and stores the item with it. `assertNewId(table, id)`, from `server`, first checks that it isn't used: pressing "Add" again after the network went down now says that the item was already added, instead of adding it twice or saying that its permalink is taken. An editor's `id` is always set, and its `isNew` says whether the item is yet to be created, so `ResourceEditorData` is gone: a `transform` takes the loader's data. `createId` moved from `server` to `utils/id`, for the browser too, and `addUser` takes an `id`.
+- af50c72: `defineRoles()`, `defineThumbnails()` and `defineEvents()` take a function, as `defineResources()` and `defineEmails()` do: `defineRoles(() => ({ roles: ['editor'], signUp: false }))`.
+- 8ca0938: A generated resource's editor is named after `ResourceEditor`, as its list is after `ResourceList`: `PostEditor`, not `PostEdit`.
+- efe9a3b: Breaking: an editor's `component` is its `page`. An editor may also have an `add`, which "Add new" shows in place of its `page`: only the fields that are needed to add an item, without a `Form`. The `galleries` template has one, `add.svelte`, with the name and permalink.
+- 79dc27a: A remote file's `variant.named()` always returns the variant, as it throws without it, so `named('2048x2048').url` needs no `?.`. `variant.find()` returns `undefined` instead of throwing, in place of `named()`'s second argument. A local file's `variant.forSize()` is removed. `RemoteFile`, its `RemoteFileVariant` and `LocalFile` are classes.
+- 1b99e97: `FilesGrid`'s `aspectRatio` can also be the field that it's edited in: `<FilesGrid {layout} {aspectRatio}>`, not only its value. So can the `file` of `grid/file.svelte`: `<File file={record.file} {isSelected}>`.
+- 3d94853: Breaking: `createFilesGridLayout()` always takes a `field`, and `FilesGrid` always shows the grid: leave it out for a new item with the editor's `add`, as the `galleries` template does.
+- d20a25c: `FilesGrid`'s `item` snippet is also given `record`, the item's fields, `isDeleted` and `hasError`, and its `selected` snippet `record`.
+- 51b7fd8: The `galleries` template's "Add new" form has only the name and permalink: the aspect ratio, 3x2 to begin with, and the description are edited on the gallery's own screen.
+- 3e02807: `tiny generate theme` adds `src/tiny/theme.ts`, to change tiny's colors, light and dark, and its font. It has tiny's own, so nothing looks different until it's edited.
+- ee0e551: `tiny generate list` and `daily` name an item after the list, without its plural: `posts` has a `Post`, `getPost`, `createPost` and `PostEditor`, not a `PostsItem`, `getPostsItem` and so on. `--item` calls it something else, as in `tiny generate list people --item person`. A name that doesn't end as a plural keeps `Item`: `JournalItem`. What's already generated stays as it is. The list also exports its rows' type, `PostSummary`.
+- eb793f5: `sentry(mode)`, from `@ampatspell/tiny-sentry/vite`, uploads a production build's source maps with `SENTRY_URL`, `SENTRY_AUTH_TOKEN` and `SENTRY_PROJECT`, in `.env` or the environment. `tiny generate sentry` adds it to the Vite config. It is `sentrySourceMaps(loadSentryEnv(mode))`: `loadSentryEnv()`, also new, reads the three.
+- 363b45c: Markdown's styles have `--markdown-code-border-size` and `--markdown-table-border-size`, `1px` by default: the width of a code block's border, and of a table's, the lines between its cells included.
+- 3befd85: Markdown has variants, each with its own components, highlighted code and theme: `defineMarkdown(() => ({ default: markdown({ components, highlight, theme }), docs: markdown({ … }) }))`, rendered with `<Markdown {source} variant="docs" />` or parsed with `parse(source, { variant: 'docs' })`. An option a variant doesn't have is the `default` one's. `theme` is a Svelte component that the markdown renders inside, as its `children`, for styles over the app's `.markdown` ones. A markdown field takes a `variant`, whose components its Preview renders; the admin's styles and highlighting are the same in each.
+
+  They replace highlight themes by name: `highlight.themes`, the `highlight` prop and `Tiny.MarkdownHighlight` are gone. The admin's code is always in the admin's themes.
+
+- be1ce41: A `FilesGrid` shows which photos keep the form from being saved. When a save fails for one that isn't selected, it selects the first with an error, and scrolls to it. `grid/file.svelte` tints a photo red given `hasError`, as `tiny generate galleries` does: `<File … hasError={item.hasError} />`. An array's items and the fields have `hasError`, whether they show an error.
+- c753702: The link to an item's public page has an icon of its own, `tabler--external-link`, as the sun is the light theme's. `tiny generate daily` gives "Daily" a calendar, `tabler--calendar`. Both are new in `icons`.
+- 2111dbe: A `textarea` field's `rows` can be `fill`: it takes up the height its form has left, 6 lines at least. A `Form` with `size="fill"`, as a `FilesGrid`'s are, now fills the page's height as well as its width, which such a field needs. Only a `textarea` takes `rows` now, as it did nothing for the others. `tiny generate galleries` makes a gallery's description that tall.
+
+  A markdown `textarea`'s Preview is as tall as the textarea, and scrolls, where it used to grow with its text.
+
+- 5b42b58: A dropdown field's `value` has the type of the data it edits, such as `AspectRatio`, not just `string`, and so does what it serializes to. Its `items` have to have values of that type.
+
+### Patch Changes
+
+- Updated dependencies [596b61a]
+- Updated dependencies [faa9d5b]
+- Updated dependencies [80cbbc1]
+- Updated dependencies [dccae9d]
+- Updated dependencies [3485aeb]
+  - @ampatspell/tiny-server@0.52.0
+
 ## 0.51.0
 
 ### Minor Changes

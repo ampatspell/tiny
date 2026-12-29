@@ -1,5 +1,17 @@
 # @ampatspell/tiny-server
 
+## 0.52.0
+
+### Minor Changes
+
+- 596b61a: Breaking: a new item's id is made in the browser. An editor's `create` is given it, `create(id)`, and returns nothing: the remote function takes it as `IdSchema`, from `utils/schema`, and stores the item with it. `assertNewId(table, id)`, from `server`, first checks that it isn't used: pressing "Add" again after the network went down now says that the item was already added, instead of adding it twice or saying that its permalink is taken. An editor's `id` is always set, and its `isNew` says whether the item is yet to be created, so `ResourceEditorData` is gone: a `transform` takes the loader's data. `createId` moved from `server` to `utils/id`, for the browser too, and `addUser` takes an `id`.
+- faa9d5b: `tiny()` logs everything the server does by default, as with `logging: true`: queries with their values, file operations, events and requests, in dev and in production. `logging: false` turns it off, and `logging: { http: true }`, for one, logs only requests.
+- 80cbbc1: Editors show docs for the props of the carousel and the grid, and for `SignInOptions`, `TinyOptions` and `tiny()`.
+- dccae9d: `secret(value, label)`, from `@ampatspell/tiny/server`, gives a query a value that's logged as its label: `<token>` for `secret(token, 'token')`. Users' password hashes are logged as `<password>`.
+- 3485aeb: The types of what tiny's functions return are written out, with their docs: the server's services (`FilesService`, `UsersService`, `AuthService`, `EventsService`, `DatabaseService`), `TinyServer`, `Settings`, `RolesDefinition`, `ThumbnailsDefinition`, `EventsDefinition`, `RenderedEmail`, and markdown's `Markdown` and `MarkdownResult`. New are `TinyServices`, the services `createTinyServer()` makes, and `ParseOptions`, what markdown's `parse` takes.
+
+  What an app defines in `src/tiny` is a `*Definition`, one type for what's given and what's returned: `Email` is now `EmailDefinition`, `MarkdownComponent` is `MarkdownComponentDefinition`, `MarkdownOptions` is `MarkdownDefinition`, and `ThumbnailsOptions` is `ThumbnailsDefinition`, whose `preview` is optional: `defineThumbnails()` returns it as it's given.
+
 ## 0.51.0
 
 No changes in this release.

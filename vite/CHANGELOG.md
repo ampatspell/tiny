@@ -1,5 +1,34 @@
 # @ampatspell/tiny-vite
 
+## 0.52.0
+
+### Minor Changes
+
+- 12665f0: An app can set tiny's colors, the admin's and those its own pages use, for light and for dark, in an optional `src/tiny/theme.ts`: `export default defineTheme(() => ({ light: { colors: { 'accent-color': '#f29718' } }, dark: { colors: { 'background-color': '#242936' } } }))`, from `@ampatspell/tiny/theme`. A name is that of a design token, without the `--tiny-`, and a value any CSS color. Those left out are tiny's own, which `defaultTheme()`, or `defaultLight()` and `defaultDark()`, give, and `defaultLightColors` and `defaultDarkColors` have, all of them.
+
+  `dark: null` turns the dark one off, and `light: null` the light one: the admin is always the other then, and the dashboard has no switch.
+
+  The admin's highlighted code is in Shiki's `ayu-light` and `nord`, or two others of its themes, a theme's `highlight`: `light: { highlight: 'github-light' }`. An app's pages have the light one, and those in `tiny.svelte` both, as the admin. A variant of markdown can have another `highlight`: tiny has no theme of its own anymore.
+
+  An app can set tiny's font and text sizes there too, for light and dark both: `font: { 'font-family': …, 'font-size': '16px' }`, with `load` for the Google Fonts to load, in place of Ubuntu Mono, or `false` for none.
+
+  All of them are tiny's design tokens (`--tiny-color`, `--tiny-border-color`, `--tiny-font-size`, …), now on every page of an app, for its pages to look as the admin does, or to use its components, such as `button/button.svelte`. They are in a `<style>` in the page's head, which a Content Security Policy has to allow. An app can change one for its pages only, on `:root`: the admin keeps its own.
+
+  Tiny's own colors are those of Ayu Light in light, on a white page, and of One Monokai, a theme of VS Code's, in the dark, except the accent, which is the same in both. The navigation is light too, in light.
+
+- 5baac3f: The admin has dark colors, and follows the system's. A switch in the dashboard's header picks light or dark instead, for that browser, in a cookie, `tiny-color-scheme`, so that the server renders an app's pages in `tiny.svelte` with it too, unless the app's theme has only one. Its text is `--tiny-color` everywhere, a little lighter than the black it was. An app's pages have the dark colors too if they set a `color-scheme` on `:root`: without one they're light.
+
+  Most tokens derive from a few others: changing `--tiny-color` or `--tiny-background-color`, for one, changes the borders and the faded text with it. A regular button and a tooltip have tokens of their own, `--tiny-button-background-color`, `--tiny-tooltip-background-color`, …: in the dark they are a little lighter than the page. A checked checkbox and a calendar's selected day are too, with `--tiny-checked-background-color`. So are inputs, and what looks like one, such as a dropdown: `--tiny-input-background-color`. A popup's is `--tiny-card-background-color`.
+
+- 155151c: `dedent` is exported from `@ampatspell/tiny/utils/string`, for the server and the browser: a tag for template literals, [dedent](https://github.com/dmnd/dedent)'s, that takes off the indentation their lines share.
+- faa9d5b: `tiny()` logs everything the server does by default, as with `logging: true`: queries with their values, file operations, events and requests, in dev and in production. `logging: false` turns it off, and `logging: { http: true }`, for one, logs only requests.
+- 3befd85: Markdown has variants, each with its own components, highlighted code and theme: `defineMarkdown(() => ({ default: markdown({ components, highlight, theme }), docs: markdown({ … }) }))`, rendered with `<Markdown {source} variant="docs" />` or parsed with `parse(source, { variant: 'docs' })`. An option a variant doesn't have is the `default` one's. `theme` is a Svelte component that the markdown renders inside, as its `children`, for styles over the app's `.markdown` ones. A markdown field takes a `variant`, whose components its Preview renders; the admin's styles and highlighting are the same in each.
+
+  They replace highlight themes by name: `highlight.themes`, the `highlight` prop and `Tiny.MarkdownHighlight` are gone. The admin's code is always in the admin's themes.
+
+- 80cbbc1: Editors show docs for the props of the carousel and the grid, and for `SignInOptions`, `TinyOptions` and `tiny()`.
+- c36f469: `@ampatspell/tiny/env` is gone, and `virtual:tiny/backend` with it: its `embedded` was always `true` in an app.
+
 ## 0.51.0
 
 ### Minor Changes
