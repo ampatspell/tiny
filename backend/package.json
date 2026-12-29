@@ -60,6 +60,10 @@
       "types": "./dist/confirm.d.ts",
       "default": "./dist/confirm.js"
     },
+    "./dashboard/theme.svelte": {
+      "types": "./dist/dashboard/theme.svelte.d.ts",
+      "svelte": "./dist/dashboard/theme.svelte"
+    },
     "./database": {
       "types": "./dist/database.d.ts",
       "default": "./dist/database.js"

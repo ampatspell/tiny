@@ -32,10 +32,7 @@ The admin is light and dark, with a switch, and an app sets its colors (see `dec
 
 ## Tiny's UI outside the admin
 
-An app's own pages can be in `tiny.svelte` ([pages.md](../backend/docs/pages.md), and why in `decisions.md`). To decide:
-
-- Navigation, which has only the admin's items.
-- The light and dark switch, which is only in the admin's dashboard, though what's picked there is for these pages too.
+An app's own pages can be in `tiny.svelte` ([pages.md](../backend/docs/pages.md), and why in `decisions.md`). To decide: navigation, which has only the admin's items.
 
 ## Errors in forms
 

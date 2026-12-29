@@ -1,11 +1,29 @@
 // Everything markdown renders, for the Markdown pages of the app and the admin: CommonMark, `~~strikethrough~~`, tables,
 // components and fenced code. In this template literal a backtick is \`, and markdown's backslash \\
 
-/** The variants to pick from on `/markdown`. `plain` has no components, so a `<Goose />` is an error in it. */
-export const variants: Tiny.MarkdownVariant[] = ['default', 'message', 'github', 'dark', 'nord', 'plain'];
-
 /** The sample. */
 export const source = `
+<Goose />
+
+<Note>
+
+A message, which is a component, \`<Note>\`, with **markdown** in it. The goose above is one too, \`<Goose />\`.
+
+</Note>
+
+<Note kind="warning">
+
+The same one, with \`kind="warning"\`.
+
+</Note>
+
+\`\`\`ts
+const greet = (name: string) => {
+  // A comment, and a line long enough to scroll sideways rather than wrap, as code doesn't wrap: lorem ipsum dolor sit amet
+  return \`Hello, \${name}!\`;
+};
+\`\`\`
+
 # Heading 1
 
 A paragraph under the first heading, with **strong**, _emphasis_, ***both at once***, ~~strikethrough~~,
@@ -100,17 +118,8 @@ Setext heading 2
 
 ## Code
 
-In the theme of the variant picked above, or in the admin always in the admin's own. Inline code stays plain, as
-\`const a = 1\`.
-
-A fenced code block, with a language:
-
-\`\`\`ts
-const greet = (name: string) => {
-  // A comment, and a line long enough to scroll sideways rather than wrap, as code doesn't wrap: lorem ipsum dolor sit amet
-  return \`Hello, \${name}!\`;
-};
-\`\`\`
+In the themes of \`src/tiny/theme.ts\`: the light or the dark one in the admin, and the light one on the site. Inline code
+stays plain, as \`const a = 1\`.
 
 Svelte, with its script and style:
 

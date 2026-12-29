@@ -29,7 +29,8 @@
   };
 </script>
 
-<!-- Whether the admin is light or dark, or as the system is: nothing if the app's theme has only one -->
+<!-- Whether the admin, and the app's pages in `tiny.svelte`, are light or dark, or as the system is: nothing if the app's
+theme has only one -->
 {#if !scheme.isFixed}
   <Clickable position={basic({ placement: 'bottom-end' })}>
     {#snippet content({ close })}

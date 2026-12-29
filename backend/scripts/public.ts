@@ -52,6 +52,7 @@ export const modules = [
   './center.svelte',
   './checkbox.svelte',
   './confirm',
+  './dashboard/theme.svelte',
   './dropdown/basic/content.svelte',
   './dropdown/basic/dropdown.svelte',
   './dropdown/content/clickable.svelte',

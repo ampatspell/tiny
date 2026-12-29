@@ -113,6 +113,7 @@ export const groups: ModulesGroup[] = [
       define('tiny/floating/tooltip.svelte', "A tooltip on what's in it"),
       define('tiny/card.svelte', "What a popup's content is on"),
       define('tiny/confirm', 'Asks to confirm something, in a popup'),
+      define('tiny/dashboard/theme.svelte', "The dashboard's switch, for light, dark or as the system is"),
       define('tiny/busy.svelte', "Keeps a page's buttons from being pressed while something runs"),
       define('tiny/placeholder.svelte', 'An icon and a label, for a page with nothing to show'),
       define('tiny/center.svelte', "Centers what's in it"),

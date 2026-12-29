@@ -1,30 +1,19 @@
 <script lang="ts">
-  import Button from '@ampatspell/tiny/button/button.svelte';
+  import Theme from '@ampatspell/tiny/dashboard/theme.svelte';
   import Markdown from '@ampatspell/tiny/markdown/markdown.svelte';
   import Page from '@ampatspell/tiny/page/page.svelte';
   import { source } from '#lib/markdown-sample.js';
 
-  // The sample in the admin, where a variant has only its components: the ones to pick from in the header are those whose
-  // components differ. `/markdown` has them all, as the app renders them
-  const variants: Tiny.MarkdownVariant[] = ['default', 'message', 'plain'];
-  let variant = $state<Tiny.MarkdownVariant>('default');
+  // The sample in the admin's styles, its code in the light or the dark theme of `src/tiny/theme.ts`. `/markdown` has it in
+  // the app's
 </script>
 
 <Page label="Markdown">
   {#snippet accessories()}
-    {#each variants as name (name)}
-      <Button
-        label={name}
-        size="small"
-        variant={name === variant ? 'regular' : 'light'}
-        onClick={() => {
-          variant = name;
-        }}
-      />
-    {/each}
+    <Theme />
   {/snippet}
   <div class="markdown-page">
-    <Markdown {source} {variant} />
+    <Markdown {source} />
   </div>
 </Page>
 
