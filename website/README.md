@@ -1,6 +1,6 @@
 # website
 
-tiny's website, an app built with tiny: a landing page, the docs and the API docs.
+tiny's website, an app built with tiny: a landing page, the docs, the API docs and the changelog.
 
 `npm run dev:website` at the repository root builds the libraries, then runs it at http://localhost:5175.
 
@@ -43,6 +43,16 @@ type. An export's own `/** … */` goes below it, so that is where to change wha
 
 [src/lib/server/api.ts](src/lib/server/api.ts) writes that as markdown, which then goes the docs' way. The build does it
 all, for `getModule()`, and fails if a module isn't there, or one that's exported isn't listed. What's `@internal` is left out. TypeScript and Prettier aren't in the server it makes.
+
+## Changelog
+
+`/changelog` has what changed in each version, the latest first, from the `CHANGELOG.md` of each package: they share one
+version. An entry that's in several packages' is there once, with their names, and links to its commit. Entries that only
+say a package's dependencies have a new version are left out.
+
+[src/lib/server/changelog.ts](src/lib/server/changelog.ts) reads them from the packages installed, as the docs are, for
+`getChangelog()`. A new package has to be added to its list, and `CHANGELOG.md` to `files` in the package's
+`package.json`. The build fails if one isn't there.
 
 ## The admin
 

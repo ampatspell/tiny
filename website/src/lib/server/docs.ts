@@ -5,18 +5,11 @@ import path from 'node:path';
 import { docs, type Doc } from '#lib/docs/docs.js';
 import { REPOSITORY } from '#lib/site/repository.js';
 import { parseMarkdown } from './markdown.js';
-import { packageFolder } from './packages.js';
+import { installedPath } from './packages.js';
 import { addIds, elementsOf, type Element } from './tree.js';
 
 // Where the docs' links to the repository's files go, and what their relative ones are relative to
 const FILES = `${REPOSITORY}/blob/main/`;
-
-/** Where a file of a package in the repository, such as `backend/docs/fields.md`, is installed. */
-const installedPath = (source: string) => {
-  const [folder, ...rest] = source.split('/');
-  const name = folder === 'backend' ? '@ampatspell/tiny' : `@ampatspell/tiny-${folder}`;
-  return path.join(packageFolder(name), ...rest);
-};
 
 /** Points the links to docs to their pages here, and the others to GitHub's files. Gives those that have to work. */
 const rewriteLinks = (elements: Element[], doc: Doc) => {

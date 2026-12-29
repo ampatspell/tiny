@@ -11,3 +11,10 @@ export const packageFolder = (name: string) => {
   }
   return path.dirname(file);
 };
+
+/** Where a file of a package in the repository, such as `backend/docs/fields.md`, is installed. */
+export const installedPath = (source: string) => {
+  const [folder, ...rest] = source.split('/');
+  const name = folder === 'backend' ? '@ampatspell/tiny' : `@ampatspell/tiny-${folder}`;
+  return path.join(packageFolder(name), ...rest);
+};

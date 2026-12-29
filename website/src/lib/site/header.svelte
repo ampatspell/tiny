@@ -6,6 +6,7 @@
 
   let isDocs = $derived(page.route.id?.startsWith('/(site)/docs'));
   let isApi = $derived(page.route.id?.startsWith('/(site)/api'));
+  let isChangelog = $derived(page.route.id === '/(site)/changelog');
 </script>
 
 <header class="header">
@@ -14,6 +15,7 @@
   <nav class="links" aria-label="Site">
     <a class={{ current: isDocs }} href={resolve('/(site)/docs')}>Docs</a>
     <a class={{ current: isApi }} href={resolve('/(site)/api')}>API</a>
+    <a class={{ current: isChangelog }} href={resolve('/(site)/changelog')}>Changelog</a>
     <a href={REPOSITORY} rel="external">GitHub</a>
   </nav>
 </header>
@@ -44,7 +46,7 @@
       display: flex;
       flex-direction: row;
       justify-content: flex-end;
-      gap: 20px;
+      gap: 15px;
       > a {
         text-decoration: none;
         &:hover,

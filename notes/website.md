@@ -18,7 +18,8 @@ It also came with changes to the packages, with changesets, none of it released:
 
 ## Next
 
-1. Release, when the user says to. See Releases in the root README.
+1. Release, when the user says to. See Releases in the root README. 0.52.0 isn't enough: its packages don't have their
+   `CHANGELOG.md`, which `/changelog` is made of, so the website's build fails with them. The next release's do.
 2. Deploy the website, which installs tiny from npm, so only after that release. Sign up at once: the first user becomes
    an admin. Its domain isn't decided. Its Docker image was built and run on 2026-12-27, with the packages packed from
    this repo. The container has to reach the site at its `ORIGIN`: SvelteKit fetches what the build prepared from there
@@ -67,11 +68,12 @@ code highlighted, and neither the parser nor the highlighter reaches the browser
 
 ## The pages
 
-| Path      | From                                                                                                   |
-| --------- | ------------------------------------------------------------------------------------------------------ |
-| `/`       | `website/src/lib/landing/index.md`                                                                     |
-| `/docs/…` | `backend/docs`, its `guides` included, and the READMEs of cli, server, vite, images, sentry and resend |
-| `/api/…`  | The built `.d.ts` files, which have the sources' `/** … */` docs                                       |
+| Path         | From                                                                                                   |
+| ------------ | ------------------------------------------------------------------------------------------------------ |
+| `/`          | `website/src/lib/landing/index.md`                                                                     |
+| `/docs/…`    | `backend/docs`, its `guides` included, and the READMEs of cli, server, vite, images, sentry and resend |
+| `/api/…`     | The built `.d.ts` files, which have the sources' `/** … */` docs                                       |
+| `/changelog` | Each package's `CHANGELOG.md`, as one list by version                                                  |
 
 Docs and declarations are read from the `@ampatspell/tiny` it installs: the working copy in this repo, the release from
 npm once deployed, as the playground is. So the site never describes what isn't released.
