@@ -37,7 +37,7 @@ What an error can't say yet:
 ## Background jobs
 
 `startJob()` runs work that outlives a request, but not on a schedule, nor again after a restart, and nothing lists
-what's running. [jobs.md](jobs.md) has a draft of a design, and what's to decide.
+what's running. [jobs.md](jobs.md) has the design, which is decided, and is to be built in three steps.
 
 ## Hooks
 

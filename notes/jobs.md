@@ -1,9 +1,9 @@
 # Background jobs
 
-A design for what `startJob()` doesn't do, as of 2026-12-30. A draft, none of it built. Once it is, delete this file:
+A design for what `startJob()` doesn't do, as of 2026-12-30. None of it is built. Once it is, delete this file:
 what was decided goes in `decisions.md`, what's left in `open.md`.
 
-Decided so far:
+Decided:
 
 - Schedules are `every: { hours: 24 }`, counted from the last run's start, the first run at once. No times of day, which
   need a time zone and an answer for when clocks change.
@@ -19,6 +19,8 @@ Decided so far:
   elsewhere. Not both, which the type sees to: a `state` is only for going on.
 - The admin has a list resource of the jobs, which shows each one's name, props, status, state and error, and can start
   one again. Jobs are in a table for that, from the first step on.
+- Finished jobs stay in the list for a day.
+- All three steps are to be built, in their order: names and the table, schedules, then going on after a restart.
 
 ## Today
 
@@ -308,10 +310,3 @@ Tried on 2026-12-30: `props` and `state` are typed in `run`, whatever order they
   `src/tiny/server.ts`, that works only if the backend reads it when called, and the file uses what it imports inside
   its functions. `defineJobs` and `job` need a module of their own.
 - **The table's name.** The server's tables are in the app's database, and an app may well want `jobs` for itself.
-
-## To decide
-
-1. **Is step 3 built too?** tiny's own jobs need the first two only, and nothing in this repo calls `startJob()` but the
-   docs' example. Proposed: yes, last. With the table and the statuses there for the admin, it's little more, and it's
-   what the state is for.
-2. **How long do finished jobs stay in the list?** Proposed: a day.
