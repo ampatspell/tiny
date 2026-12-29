@@ -36,15 +36,8 @@ What an error can't say yet:
 
 ## Background jobs
 
-`startJob()` (2026-12-21) runs work that outlives a request, and shutting down stops it and waits for it. What it leaves
-to the app:
-
-- Keep how far it is in a table, not in memory, so that starting it again goes on from there.
-- Nothing starts it again by itself: a job stopped by a restart stays stopped until something starts it.
-- Once the app is shutting down, a job isn't started: the call does nothing, and nothing says so.
-- Jobs that run on a schedule aren't covered, and are still to do.
-- There's no API to list the jobs running now: it would be nice to have one. Until then an app keeps its own, as the
-  `sending` set in `backend/docs/server.md` does, to tell whether one is already running.
+`startJob()` runs work that outlives a request, but not on a schedule, nor again after a restart, and nothing lists
+what's running. [jobs.md](jobs.md) has a draft of a design, and what's to decide.
 
 ## Hooks
 
