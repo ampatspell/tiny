@@ -8,6 +8,11 @@ export const currentTimestamp = () => {
   return sql<string>`current_timestamp`;
 };
 
+/** The time that long ago, as `currentTimestamp()` is written, to compare with: `timestampAgo(7, 'days')`. */
+export const timestampAgo = (amount: number, unit: 'minutes' | 'days') => {
+  return sql<string>`datetime('now', ${`-${amount} ${unit}`})`;
+};
+
 /** A query's parameter that logs leave out: the driver takes its value out of it as the query runs. */
 export class Secret {
   // Private, so that it doesn't show in an object that's logged or made JSON either

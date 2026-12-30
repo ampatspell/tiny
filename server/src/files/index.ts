@@ -5,7 +5,7 @@ import path from 'node:path';
 import sharp, { type Sharp } from 'sharp';
 import type { DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
-import { currentTimestamp, serverTablesOf } from '../database/sql.js';
+import { currentTimestamp, serverTablesOf, timestampAgo } from '../database/sql.js';
 import { createReport, type OnError } from '../errors.js';
 import { createLog, formatDuration, formatSize, paint } from '../log.js';
 import { createId } from '../id.js';
@@ -481,9 +481,9 @@ export const createFiles = <T extends DB, V extends string = string>(
         }
       }
     }
-    // `created_at` is UTC `YYYY-MM-DD HH:MM:SS`, as `datetime()`; variants go with their files (`on delete cascade`)
+    // Variants go with their files (`on delete cascade`)
     const deleted = await sql<{ id: string }>`
-      delete from files where created_at < datetime('now', ${`-${UNUSED_AFTER_MINUTES} minutes`})
+      delete from files where created_at < ${timestampAgo(UNUSED_AFTER_MINUTES, 'minutes')}
       ${sql.raw(references.join(' '))} returning id
     `.execute(db);
     const ids = deleted.rows.map((row) => {
