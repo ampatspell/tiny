@@ -89,6 +89,12 @@ those that aren't yet.
 Keep them, though nothing uses them yet: the month grid, `calendar/month/grid` with its pills, and
 `--tiny-faded-accent-color`, which only the pills use. They're for later. The date field has `calendar/month/picker`.
 
+## Ternaries in older code
+
+New code has no ternary operator, nor `&&` to pick a value, since 2026-12-30 (`CLAUDE.md`). Code from before still has
+some 240 ternaries in its scripts, most in `backend`, `cli` and `server`, and more in Svelte's markup: expand them to
+`if`s with early returns, or `run(() => { … })` where a value is set.
+
 ## Short items
 
 Moved from `TODO.md` as they were written there:

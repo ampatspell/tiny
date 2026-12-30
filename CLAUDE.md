@@ -29,7 +29,8 @@
 - Export from a private module only what another file imports: neither the type check nor ESLint reports an export that
   nothing uses. Except a class that another file's declarations name, as `Factory`'s do `StringFieldDefinition`: without
   the export, `npm run check` fails.
-- A value that needs a condition spanning lines (a multi-line ternary) is set with `run`:
+- No ternary operator (`a ? b : c`) in new code, nor `&&` to pick a value: `if` with early returns. A value that needs a
+  condition is set with `run`:
   `const x = run(() => { if (…) { return …; } return …; })`. `run` is in `backend`'s `#lib/utils/utils.js` and
   `server`'s and `cli`'s `src/utils.ts`. A `$derived` that needs one is `$derived.by(() => { … })`, not
   `$derived(run(…))`.
