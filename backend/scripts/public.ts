@@ -19,6 +19,7 @@ export const modules = [
   // Defining an app
   './emails',
   './events/define',
+  './jobs',
   './markdown/define',
   './resources/define',
   './resources/defined/emails/emails',

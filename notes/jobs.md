@@ -741,7 +741,7 @@ The Vite plugin, `vite`:
 
 The backend, `backend/src/lib`:
 
-- [ ] `jobs.ts`, public: `job` and `defineJobs`, typed with the app's services. Listed in `scripts/public.ts`, and in
+- [x] `jobs.ts`, public: `job` and `defineJobs`, typed with the app's services. Listed in `scripts/public.ts`, and in
       the website's `api/modules.ts`. It can't import `server/index.ts` but for types, or `jobs.ts` is an import cycle.
 - [ ] `Tiny.Jobs` in `index.ts`, and `jobs` in the CLI's `tiny.d.ts` and the playground's.
 - [ ] In `server/index.ts`: `startJob()` by name, `getJobs()`, `locals.jobs`, and `jobs` in what `createTiny()` gives.

@@ -349,6 +349,10 @@
       "types": "./dist/input.svelte.d.ts",
       "svelte": "./dist/input.svelte"
     },
+    "./jobs": {
+      "types": "./dist/jobs.d.ts",
+      "default": "./dist/jobs.js"
+    },
     "./json.svelte": {
       "types": "./dist/json.svelte.d.ts",
       "svelte": "./dist/json.svelte"

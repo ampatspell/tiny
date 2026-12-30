@@ -43,6 +43,7 @@ export const groups: ModulesGroup[] = [
       ),
       define('tiny/thumbnails', 'The sizes images are served in: src/tiny/thumbnails.ts'),
       define('tiny/emails', 'The emails an app sends: src/tiny/emails.ts'),
+      define('tiny/jobs', 'The jobs an app runs in the background: src/tiny/jobs.ts'),
       define('tiny/events/define', 'The events the server pushes to browsers: src/tiny/events.ts'),
       define(
         'tiny/markdown/define',
