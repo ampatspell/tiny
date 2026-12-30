@@ -721,7 +721,7 @@ The server, `server/src`:
 - [x] `jobs/define.ts`: `job()`, `defineJobs()` and their types, from the prototypes in this file.
 - [x] `jobs/index.ts`, the service: `list`, `byId`, `find`, `start`, `cancel` and `destroy`, and `startJob()` with `tx`.
 - [x] Running a job: once at a time, its own `signal`, `timeout`, `error` and `context`, and reporting a failure once.
-- [ ] `report()`, saved once a second at most, and the last one as the job ends.
+- [x] `report()`, saved once a second at most, and the last one as the job ends.
 - [ ] As the app starts: rows left `running` or `cancelling`, 3 crashes in a row, and the props parsed again.
 - [ ] As it stops: the rows are changed before the signals abort, and `close()` waits for the jobs' last writes.
 - [ ] `createTinyServer()` takes `jobs`, in place of `startJob({ job, error })`. As the app is built, it's told to leave

@@ -19,7 +19,8 @@ export type JobTools = {
   signal: AbortSignal;
   /**
    * Says how the job is doing, for the admin to show: a line of text, or anything that's JSON, such as
-   * `{ sent: 12, total: 50 }`. Only the latest is kept. It isn't awaited, and can be called for each item of a list.
+   * `{ sent: 12, total: 50 }`. Only the latest is kept, and it stays once the job has ended.
+   * It isn't awaited, and can be called for each item of a list: it's saved once a second at most.
    */
   report: (report: Json) => void;
 };

@@ -11,6 +11,7 @@ import { createLog } from '../log.js';
 import { withTimestamp } from '../timestamps.js';
 import { run, toStableJson, type Any } from '../utils.js';
 import type { JobDefinition, Json } from './define.js';
+import { createReporter } from './report.js';
 
 /** Jobs by name, as `defineJobs()` gives them. */
 export type JobDefinitions = Record<string, JobDefinition<Any, Any>>;
@@ -44,7 +45,7 @@ export type JobRow = {
   status: JobStatus;
   /** The message of what it last threw, until it's `done`; `null` if there's none. */
   error: string | null;
-  /** What it last gave `report()`; `null` if nothing since it was last started. */
+  /** What it last gave `report()`, up to a second late as it runs; `null` if nothing since it was last started. */
   report: Json;
   /** When it was last started, in UTC, as `2026-12-30 00:45:58`; `null` if it wasn't yet. */
   startedAt: string | null;
@@ -328,12 +329,21 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     return { signal: controller.signal, clear: () => clearTimeout(timer) };
   };
 
+  const saveReport = async ({ id, name }: Row, json: string) => {
+    try {
+      await db.updateTable('jobs').set({ report: json, updatedAt: currentTimestamp() }).where('id', '=', id).execute();
+    } catch (error) {
+      report({ message: `Saving the report of job "${name}" failed`, error });
+    }
+  };
+
   /** Runs the job of `row`, unless `asked`, the signal that it's asked to stop by, has aborted already. */
   const runJob = async (row: Row, asked: AbortSignal): Promise<Outcome> => {
     if (asked.aborted) {
       return { status: 'stopped' };
     }
     const timeout = startTimeout(row, asked);
+    const reporter = createReporter((json) => saveReport(row, json));
     /** How it ended: as `outcome`, unless it was cut short, as one that returns then may have more to do. */
     const unlessCutShort = (outcome: Outcome): Outcome => {
       if (timeout.signal.aborted) {
@@ -351,13 +361,14 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
         throw new Error("The app no longer has it, or its schema doesn't take its props");
       }
       const signal = AbortSignal.any([asked, timeout.signal]);
-      await definition.run({ ...options.services, signal, report: () => {} }, job.props);
+      await definition.run({ ...options.services, signal, report: reporter.report }, job.props);
+      return unlessCutShort({ status: 'done' });
     } catch (error) {
       return unlessCutShort({ status: 'failed', error, isReported: false });
     } finally {
       timeout.clear();
+      await reporter.end();
     }
-    return unlessCutShort({ status: 'done' });
   };
 
   /** Saves how a run ended: `cancelled`, whichever way it did, if it was asked to stop meanwhile. */
