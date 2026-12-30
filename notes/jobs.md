@@ -6,7 +6,7 @@ what was decided goes in `decisions.md`, what's left in `open.md`.
 Decided:
 
 - Schedules are `every: { hours: 24 }`, counted from the last run's start, the first run at once, or a time of day,
-  `every: { day: '00:00' }`.
+  each day, `every: { day: '00:00' }`, or on one weekday, `every: { monday: '07:00' }`.
 - The app has one [time zone](#the-time-zone), for its log and its jobs.
 - `startJob()` takes `at`, a moment to start the job at, once: such as emails at midnight, set up at 5pm.
 - A job can be [cancelled](#cancelling), before it starts and while it runs: `cancelled` is a status of its own. One
@@ -14,8 +14,8 @@ Decided:
 - `every: 'start'` runs a job once each time the app starts. A job has one `every`, not a list.
 - In dev, jobs with an interval or a time of day are in the admin, but don't start by themselves. Those with `every:
 'start'` do.
-- `startJob()` takes a job by its name only, not a function: there's one way, and each job shows in the admin. A small
-  one takes an entry in `jobs.ts` too.
+- `startJob()` takes a job by its name only, not a function: there's one way, and each job shows in the admin. Even a
+  small one has to be defined in `jobs.ts`.
 - A job is the same as another if it has the same name and [the same props](#the-same-props).
 - If it isn't in `jobs.ts`, it doesn't run: tiny's own jobs are there too, as `backup()`, `tidy()` and `thumbnails()`,
   with the same API as the app's. `BACKUP_EVERY_HOURS` and `BACKUP_KEEP_DAYS` go, for `backup()`'s `every` and
@@ -27,7 +27,7 @@ Decided:
 - The admin has a list resource of the jobs, which shows each one's name, props, status, steps and error, and can start
   one again. Jobs are in a table for that, from the first step on.
 - The table is `jobs`, without a prefix, as `users` and `files` are.
-- Finished jobs stay in the list for a day.
+- Finished jobs stay in the list for a week, for now.
 - All three steps are to be built, in their order: names and the table, schedules, then going on after a restart.
   They're released together, as the first two each need changes in apps.
 
@@ -109,7 +109,7 @@ props })`, which give [jobs](#what-the-service-gives), and for one that has a ro
   midnight.
 - An error is reported with the job's name, so `startJob()`'s `error` option goes. Not with its props, which can have
   emails in them that shouldn't get to Sentry: a job says what to add, `context: ({ id }) => ({ postId: id })`.
-- Tidying deletes the rows of jobs done for a day, but for those with `every`. Failed and cancelled ones stay until
+- Tidying deletes the rows of jobs done for a week, but for those with `every`. Failed and cancelled ones stay until
   they're started again or deleted.
 
 | Status       | What it is                                                                                  |
@@ -171,8 +171,9 @@ So a job written to stop as the app shuts down can be cancelled too, with nothin
   stop, not that it has.
 - One that's `scheduled` (step 2) is `cancelled` at once, and so is one that `failed` and has a `retry` to come.
 - One with `every` that waits for its next run, whether it's `scheduled` or `done`, is `cancelled` too, and skips that
-  run: tomorrow's digest isn't sent, the day after's is. It skips one, so cancelling it again before then does nothing.
-  To end a schedule for good, take it out of `jobs.ts`. If there's a `retry` to come, only that is dropped.
+  run: tomorrow's digest isn't sent, the one after it is, a week later if it's weekly. It skips one, so cancelling it
+  again before then does nothing. To end a schedule for good, take it out of `jobs.ts`. If there's a `retry` to come,
+  only that is dropped.
 - Its row stays, with its steps: one cancelled after 4 of 10 emails sends the other 6 if it's started again, and one
   that failed there, was to send the rest at midnight and was cancelled still knows of the 4. Deleting it would forget
   them.
@@ -358,21 +359,47 @@ the screen refresh their queries on it, so a job's progress shows as it goes, an
 
 ```ts
 sendDigest: job({ every: { day: '07:00' }, … }),
+sendWeekly: job({ every: { monday: '07:00' }, … }),
 ```
 
-- Each day at that time, in the app's time zone. When it's next due is the first such time after its last start, or,
-  before its first, after the app first started with it: so it isn't run as it's deployed, as one with an interval is.
+- Each day at that time, or each week on that weekday, `monday` to `sunday`, in the app's time zone.
+- When it's next due is the first such time after its last start, or, before its first, after the app first started with
+  it: so it isn't run as it's deployed, as one with an interval is.
 - After a [restore](#what-to-watch-for), it's the first such time after that.
 - It doesn't move. Running it by hand at 10:00 leaves it at 07:00, and one that came due while the app was down runs
-  once it's back, then at 07:00 again.
+  once it's back, then at 07:00 again. A weekly one that was due on Monday can so run on Tuesday, and is next due on
+  Monday.
+- A weekly one that fails is run again a week later, unless it has a [`retry`](#trying-again), so it likely needs one.
 - Clocks that change: a time that's skipped that day runs at the first moment after it, and one that comes twice runs
   the first time. In Riga those are 03:00 to 03:59, so 00:00 is each day once.
-- Only a day, not a weekday or a date of the month, until an app needs one.
+- One day or weekday, and one time: two are a type error. Two jobs can share a function, for Mondays and Thursdays.
+- Not a date of the month, until an app needs one.
+
+```ts
+type JobDay = 'day' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
+
+type Digit = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+
+type Hour = `${0 | 1}${Digit}` | `2${0 | 1 | 2 | 3}`;
+type Minute = `${0 | 1 | 2 | 3 | 4 | 5}${Digit}`;
+
+/** `00:00` to `23:59`. */
+type TimeOfDay = `${Hour}:${Minute}`;
+
+/** A time, by its day. Each has the others as `never`: a union alone would take two of them. */
+type JobTime = { [K in JobDay]: { [P in K]: TimeOfDay } & { [P in Exclude<JobDay, K>]?: never } }[JobDay];
+
+type JobInterval = { hours: number } & { [P in JobDay]?: never };
+```
+
+A time that isn't one, such as `25:00`, `24:00` or `7:00`, is a type error, which suggests `07:00` for the last. It's a
+union of 1440 strings, which costs the type check next to nothing (tried on 2026-12-30). A `string`, such as from a
+variable of the environment, has to be cast, so the time is checked as the app starts too, and one that's wrong fails.
 
 ### The time zone
 
-`TINY_TIME_ZONE`, or else `tiny({ timezone })`, is the app's. It's built for the log (2026-12-30), and `every: { day }`
-is to use it too:
+`TINY_TIME_ZONE`, or else `tiny({ timezone })`, is the app's. It's built for the log (2026-12-30), and jobs at a time of
+day are to use it too:
 
 - The variable, of where the app runs, wins over the option, which is part of the build, and one that doesn't exist
   fails as the app starts or builds.
@@ -381,7 +408,8 @@ is to use it too:
 - When a job is due is worked out again as the app starts, so another zone applies to those that have run before too.
 - Nothing else depends on it: intervals are lengths of time, `at` is one moment, and what's saved is in UTC. A midnight
   that someone picks is made in their browser, `date.setHours(24, 0, 0, 0)`, not on the server.
-- The admin shows times in the browser's zone, and a time of day with the app's: `Each day at 07:00, Europe/Riga`.
+- The admin shows times in the browser's zone, and a time of day with the app's: `Each day at 07:00, Europe/Riga`, or
+  `Each Monday at 07:00, Europe/Riga`.
 
 ### At a later time
 
