@@ -13,6 +13,7 @@ import type { Services } from './server/index';
 export type {
   AfterCrash,
   JobDay,
+  JobDuration,
   JobEvery,
   JobInterval,
   JobTime,

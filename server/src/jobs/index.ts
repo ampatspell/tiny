@@ -21,15 +21,17 @@ import { toLogTime, withTimestamp } from '../timestamps.js';
 import { run, toStableJson, type Any } from '../utils.js';
 import type { JobDefinition, JobEvery, JobInterval, JobTime, Json } from './define.js';
 import {
-  addHours,
+  addDuration,
+  describeDuration,
   describeEvery,
   isAt,
   isEvery,
-  isHours,
   isLater,
   isToCome,
+  isWait,
   nextDue,
   toLaterTimestamp,
+  toMilliseconds,
 } from './due.js';
 import { updateProps } from './props.js';
 import { createReporter } from './report.js';
@@ -239,8 +241,6 @@ type Outcome =
 /** How long a job that's `done` stays in the list, from when it ended. */
 const KEEP_DONE_DAYS = 7;
 
-const MINUTE_MS = 60 * 1000;
-
 /** The longest that a timer takes: one set for longer fires at once. */
 const MAX_TIMER_MS = 2 ** 31 - 1;
 
@@ -285,17 +285,21 @@ const checkJobs = (jobs: Record<string, JobDefinition<Any, Any>>) => {
     if (every !== undefined && schema) {
       throw new Error(`[tiny] Job "${name}" can't have both an every and a schema: it runs by itself, without props`);
     }
-    if (retry && !isHours(retry.hours)) {
-      throw new Error(`[tiny] The retry of job "${name}" has to be from a minute to a year, not ${retry.hours} hours`);
+    if (retry && !isWait(retry)) {
+      throw new Error(
+        `[tiny] The retry of job "${name}" has to be such as { hours: 1 } or { minutes: 5 }, ` +
+          `from a minute to a year, not ${JSON.stringify(retry)}`,
+      );
     }
     if (!timeout) {
       continue;
     }
-    const { minutes } = timeout;
-    const isValid = minutes > 0 && minutes * MINUTE_MS <= MAX_TIMER_MS;
+    const milliseconds = toMilliseconds(timeout);
+    const isValid = milliseconds > 0 && milliseconds <= MAX_TIMER_MS;
     if (!isValid) {
       throw new Error(
-        `[tiny] The timeout of job "${name}" has to be above 0 minutes and up to 24 days, not ${minutes}`,
+        `[tiny] The timeout of job "${name}" has to be such as { minutes: 5 } or { hours: 1 }, up to 24 days, ` +
+          `not ${JSON.stringify(timeout)}`,
       );
     }
   }
@@ -518,11 +522,11 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       if (asked.aborted) {
         return;
       }
-      const error = new Error(`It didn't end in ${timeout.minutes} minute(s), its timeout`);
+      const error = new Error(`It didn't end in ${describeDuration(timeout)}, its timeout`);
       reportFailure(row, error);
       controller.abort(error);
     };
-    const timer = setTimeout(onTimeout, timeout.minutes * MINUTE_MS).unref();
+    const timer = setTimeout(onTimeout, toMilliseconds(timeout)).unref();
     return { signal: controller.signal, clear: () => clearTimeout(timer) };
   };
 
@@ -568,9 +572,9 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     const ended = toInstant(endedAt);
     if (isLater(ended, now)) {
       // By a clock that was wrong
-      return addHours(now, retry.hours);
+      return addDuration(now, retry);
     }
-    return addHours(ended, retry.hours);
+    return addDuration(ended, retry);
   };
 
   /**

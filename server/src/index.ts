@@ -76,6 +76,7 @@ export {
   job,
   type JobDay,
   type JobDefinition,
+  type JobDuration,
   type JobEvery,
   type JobInterval,
   type JobTime,

@@ -35,6 +35,9 @@ type Minute = `${0 | 1 | 2 | 3 | 4 | 5}${Digit}`;
 /** A time of day, `00:00` to `23:59`. */
 export type TimeOfDay = `${Hour}:${Minute}`;
 
+/** How long something of a job's takes: `{ hours: 1 }`, `{ minutes: 5 }`, or both, one after the other. */
+export type JobDuration = { hours: number; minutes?: number } | { minutes: number; hours?: number };
+
 /** The day a job runs on: each `day`, or a day of the week. */
 export type JobDay = 'day' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
 
@@ -77,18 +80,18 @@ export type JobDefinition<P extends Json | undefined = undefined, S extends obje
    */
   every?: [P] extends [undefined] ? JobEvery : never;
   /**
-   * How long it may run, up to 24 days: then its `signal` aborts, and it has failed. One that ignores its `signal` runs
-   * on, but its failure is reported as the time is up. Without it, a job that waits for an answer that never comes runs
-   * until the app restarts.
+   * How long it may run, such as `{ minutes: 5 }`, up to 24 days: then its `signal` aborts, and it has failed. One
+   * that ignores its `signal` runs on, but its failure is reported as the time is up. Without it, a job that waits for
+   * an answer that never comes runs until the app restarts.
    */
-  timeout?: { minutes: number };
+  timeout?: JobDuration;
   /**
-   * How long after it has failed it runs again by itself, from a minute to a year: until it's `done` or cancelled, over
-   * restarts too. One with an `every` runs when that's due, if it's sooner. It skips the `steps` that are done, and
-   * does the rest again, so that has to be safe. Without it, one that failed is only started by hand, or by its
-   * `every`.
+   * How long after it has failed it runs again by itself, such as `{ hours: 1 }`, from a minute to a year: until it's
+   * `done` or cancelled, over restarts too. One with an `every` runs when that's due, if it's sooner. It skips the
+   * `steps` that are done, and does the rest again, so that has to be safe. Without it, one that failed is only
+   * started by hand, or by its `every`.
    */
-  retry?: { hours: number };
+  retry?: JobDuration;
   /**
    * Whether it runs again by itself as the app starts, if it was cut short as the app stopped or crashed, or was
    * started as it was stopping. It skips the `steps` that are done, and does the rest again, so that has to be safe.

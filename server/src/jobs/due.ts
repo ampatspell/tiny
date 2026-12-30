@@ -1,14 +1,14 @@
 // When a job that runs by its `every` is next due.
 import { toInstant, toTimestamp } from '../database/sql.js';
-import type { JobDay, JobEvery, JobInterval, JobTime } from './define.js';
+import type { JobDay, JobDuration, JobEvery, JobInterval, JobTime } from './define.js';
 
 /** The days of the week, by their number in `Temporal`, from 1. */
 const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
-const HOUR_MS = 60 * 60 * 1000;
+const MINUTE_MS = 60 * 1000;
 
 /** The longest interval, or time until a job is tried again, a year: a mistake, if it's longer. */
-const MAX_HOURS = 366 * 24;
+const MAX_WAIT_MS = 366 * 24 * 60 * MINUTE_MS;
 
 export type DueOptions = {
   /** When the job runs, by its definition. */
@@ -45,13 +45,42 @@ export const isAt = (at: Date) => {
   return at instanceof Date && at.getTime() <= MAX_AT_MS;
 };
 
-/** Whether a job can wait for that many hours: from a minute to a year. Its type says a number, but any. */
-export const isHours = (hours: unknown) => {
-  return typeof hours === 'number' && hours * 60 >= 1 && hours <= MAX_HOURS;
+/**
+ * How many milliseconds `duration` is, `NaN` if it isn't one: its type says so, but not of any number, nor of a value
+ * from JavaScript.
+ */
+export const toMilliseconds = (duration: JobDuration) => {
+  const isValid = Object.entries(duration).every(([key, value]) => {
+    const isAmount = value === undefined || (typeof value === 'number' && value >= 0);
+    return (key === 'hours' || key === 'minutes') && isAmount;
+  });
+  if (!isValid) {
+    return NaN;
+  }
+  const { hours = 0, minutes = 0 } = duration;
+  return Math.round((hours * 60 + minutes) * MINUTE_MS);
 };
 
-export const addHours = (instant: Temporal.Instant, hours: number) => {
-  return instant.add({ milliseconds: Math.round(hours * HOUR_MS) });
+/** Whether a job can wait for `duration`: from a minute to a year. */
+export const isWait = (duration: JobDuration) => {
+  const milliseconds = toMilliseconds(duration);
+  return milliseconds >= MINUTE_MS && milliseconds <= MAX_WAIT_MS;
+};
+
+/** `duration` for people: `1 hour(s) 30 minute(s)`. */
+export const describeDuration = ({ hours = 0, minutes = 0 }: JobDuration) => {
+  const parts: string[] = [];
+  if (hours > 0) {
+    parts.push(`${hours} hour(s)`);
+  }
+  if (minutes > 0) {
+    parts.push(`${minutes} minute(s)`);
+  }
+  return parts.join(' ');
+};
+
+export const addDuration = (instant: Temporal.Instant, duration: JobDuration) => {
+  return instant.add({ milliseconds: toMilliseconds(duration) });
 };
 
 /** Whether `every` is one that a job can have: its type says so, but not of a value that's cast, or from JavaScript. */
@@ -65,7 +94,7 @@ export const isEvery = (every: JobEvery) => {
   }
   const [[key, value]] = entries as [[string, unknown]];
   if (key === 'hours') {
-    return isHours(value);
+    return isWait({ hours: value as number });
   }
   const isDay = key === 'day' || WEEKDAYS.includes(key);
   return isDay && typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
@@ -125,7 +154,7 @@ const nextTime = (instant: Temporal.Instant, day: JobDay, time: string, timezone
 /** When a job is due that last ran at `instant`. */
 const nextAfter = (instant: Temporal.Instant, every: JobInterval | JobTime, timezone: string) => {
   if (every.hours !== undefined) {
-    return addHours(instant, every.hours);
+    return addDuration(instant, { hours: every.hours });
   }
   const [[day, time]] = Object.entries(every) as [[JobDay, string]];
   return nextTime(instant, day, time, timezone);

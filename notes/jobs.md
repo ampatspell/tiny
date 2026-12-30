@@ -473,6 +473,7 @@ await startJob({ name: 'sendPost', props: { id }, at });
 sendInvites: job({ …, retry: { hours: 1 } }),
 ```
 
+- It takes `hours`, `minutes` or both, as `timeout` does.
 - One that `failed` runs again by itself that long after it ended, or when its `every` is due, if that's sooner. It's
   tried until it's `done`, or cancelled, and only the first failure is reported.
 - For any job, with `every` or without. It's opt-in, as running a job again has to be safe: it goes on from its steps,

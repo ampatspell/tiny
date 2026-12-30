@@ -158,19 +158,19 @@ export const sendPost = command(v.string(), async (id) => {
 - In a transaction, give that to `startJob()` as `tx`, or it never ends: `startJob({ name, props, tx })`. The job then
   starts once the transaction is committed, and doesn't if it's rolled back.
 - When the app is asked to [shut down](running.md#shutting-down), the job is cancelled or its `timeout`, such as
-  `{ minutes: 5 }`, is up, `signal` aborts. The database is closed only once the job has ended. Hand `signal` to what
-  takes one, as `setTimeout` above, or check `signal.aborted` between steps, and return. A job that doesn't holds up
-  shutting down until it ends, or until Docker kills the app, 10 seconds after asking by default.
+  `{ minutes: 5 }` or `{ hours: 1 }`, is up, `signal` aborts. The database is closed only once the job has ended. Hand
+  `signal` to what takes one, as `setTimeout` above, or check `signal.aborted` between steps, and return. A job that
+  doesn't holds up shutting down until it ends, or until Docker kills the app, 10 seconds after asking by default.
 - Keep how far it is in [steps](#steps), or in a table as above, not in memory, so that starting it again goes on from
   there. Nothing starts it again by itself, unless it has `isResumed` or a `retry`.
 - With `isResumed: true`, one that's cut short as the app stops or crashes is `waiting`, and goes on by itself as the
   app starts again, in dev too. So does one that's started while the app is shutting down. It runs from its beginning,
   but for the [steps](#steps) that are done, so that has to be safe, as above, where it only selects what isn't sent
   yet. Without it, it's `stopped`. If the app crashes three times in a row while it runs, it has failed.
-- With `retry: { hours: 1 }`, one that failed runs again by itself an hour later, but for the [steps](#steps) that are
-  done, until it's done or cancelled. So that has to be safe, as it is above, where each email that's sent is marked.
-  If it's cut short as it's tried again, it's tried again after that too. One that failed before it had its `retry`
-  isn't.
+- With `retry: { hours: 1 }`, or `{ minutes: 5 }`, one that failed runs again by itself that long after, but for the
+  [steps](#steps) that are done, until it's done or cancelled. So that has to be safe, as it is above, where each email
+  that's sent is marked. If it's cut short as it's tried again, it's tried again after that too. One that failed before
+  it had its `retry` isn't.
 - A job can start another one with `startJob()`. The jobs service isn't among those it's given, and `getJobs()`, below,
   needs a request: in a job, it's `(await getTiny()).jobs`.
 - What it throws is reported with what its `context` gives, as [`captureError`](modules.md#errors-module) does: once,
