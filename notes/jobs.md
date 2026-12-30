@@ -852,7 +852,7 @@ during an email, cancelled, and with two that throw, each then started again.
 - [x] A changeset, `minor`, that begins with what an app has to do: name its jobs, copy `BACKUP_KEEP_DAYS` and
       `BACKUP_EVERY_HOURS` to a `jobs.ts` if it sets them, and rename a table of its own called `jobs` or `job_steps`.
       It also has `capitalize()`, new in `@ampatspell/tiny/utils/string`.
-- [ ] A new app from `tiny generate bootstrap`, and one that's updated from the last release, both built and started.
+- [x] A new app from `tiny generate bootstrap`, and one that's updated from the last release, both built and started.
 - [ ] What was decided goes in `decisions.md`, what's left in `open.md`, and this file goes.
 - [ ] Release.
 
