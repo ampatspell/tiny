@@ -25,11 +25,11 @@ Decided:
   [steps](#steps), which tiny saves and skips the next time, or in a table of the app's. There's no `state` with a
   schema, as was decided first: it had one place for how far a job is, and a job can have several tasks.
 - The admin has a list resource of the jobs, which shows each one's name, props, status, steps and error, and can start
-  one again. Jobs are in a table for that, from the first step on.
+  one again. Jobs are in a table for that, from the first part on.
 - The table is `jobs`, without a prefix, as `users` and `files` are.
 - Finished jobs stay in the list for a week, for now.
-- All three steps are to be built, in their order: names and the table, schedules, then going on after a restart.
-  They're released together, as the first two each need changes in apps.
+- All three parts are to be [built](#building-it), in their order: names and the table, schedules, then going on after a
+  restart. They're released together, as the first two each need changes in apps.
 
 ## Today
 
@@ -97,7 +97,7 @@ props })`, which give [jobs](#what-the-service-gives), and for one that has a ro
 - Each job has one row, by its name and props: starting it again reuses that. So the table is what there is now, not a
   history, and tidying, run each hour, is one row.
 - A row has the job's `name`, `props`, `status`, `error`, how often it crashed the app, when it was
-  started and ended, and when it's to start, if that's later (step 2).
+  started and ended, and when it's to start, if that's later (part 2).
 - `error` is the message of what a `failed` job threw, for the admin to show. The stack is in the log, and goes to
   `onError`. It's kept while the job runs again, until it's `done`: so a schedule that had one when it fails was failing
   already, and isn't reported again, after a restart too.
@@ -112,9 +112,9 @@ props })`, which give [jobs](#what-the-service-gives), and for one that has a ro
 
 | Status       | What it is                                                                                  |
 | ------------ | ------------------------------------------------------------------------------------------- |
-| `scheduled`  | To start at a later time (step 2)                                                           |
+| `scheduled`  | To start at a later time (part 2)                                                           |
 | `running`    | Running now                                                                                 |
-| `waiting`    | Cut short, or started while shutting down: runs at the next start (step 3)                  |
+| `waiting`    | Cut short, or started while shutting down: runs at the next start (part 3)                  |
 | `stopped`    | Cut short, and runs again only if it's started, or once it's next due                       |
 | `done`       | Finished                                                                                    |
 | `failed`     | Threw                                                                                       |
@@ -135,9 +135,9 @@ const { id, status } = await startJob({ name: 'sendPost', props: { id: post.id }
 | Status      | What it is                                                                                      |
 | ----------- | ----------------------------------------------------------------------------------------------- |
 | `started`   | It runs                                                                                         |
-| `scheduled` | It's to start at its `at` (step 2)                                                              |
+| `scheduled` | It's to start at its `at` (part 2)                                                              |
 | `running`   | It was running already, or `cancelling`: nothing was started                                    |
-| `stopping`  | The app is shutting down: it's `waiting` if it goes on after a restart (step 3), else `stopped` |
+| `stopping`  | The app is shutting down: it's `waiting` if it goes on after a restart (part 3), else `stopped` |
 
 - In a transaction, `trx` has to be given. The job's row is then saved with the rest, and it starts only if that's
   committed. Without it, `await startJob()` never ends, and holds up the database: the row waits for the transaction to
@@ -167,7 +167,7 @@ So a job written to stop as the app shuts down can be cancelled too, with nothin
   down, that isn't a failure, and isn't reported.
 - One that ignores its `signal` runs to its end, and is `cancelling` all the while. The admin says that it was asked to
   stop, not that it has.
-- One that's `scheduled` (step 2) is `cancelled` at once, and so is one that `failed` and has a `retry` to come.
+- One that's `scheduled` (part 2) is `cancelled` at once, and so is one that `failed` and has a `retry` to come.
 - One with `every` that waits for its next run, whether it's `scheduled` or `done`, is `cancelled` too, and skips that
   run: tomorrow's digest isn't sent, the one after it is, a week later if it's weekly. It skips one, so cancelling it
   again before then does nothing. To end a schedule for good, take it out of `jobs.ts`. If there's a `retry` to come,
@@ -368,8 +368,8 @@ sendWeekly: job({ every: { monday: '07:00' }, … }),
   once it's back, then at 07:00 again. A weekly one that was due on Monday can so run on Tuesday, and is next due on
   Monday.
 - A weekly one that fails is run again a week later, unless it has a [`retry`](#trying-again), so it likely needs one.
-- Clocks that change: a time that's skipped that day runs at the first moment after it, and one that comes twice runs
-  the first time. In Riga those are 03:00 to 03:59, so 00:00 is each day once.
+- Clocks that change: a time that's skipped that day runs as much later, 03:30 at 04:30, and one that comes twice runs
+  the first time, as `Temporal` has it. In Riga those are 03:00 to 03:59, so 00:00 is each day once.
 - One day or weekday, and one time: two are a type error. Two jobs can share a function, for Mondays and Thursdays.
 - Not a date of the month, until an app needs one.
 
@@ -440,7 +440,7 @@ sendInvites: job({ …, retry: { hours: 1 } }),
 
 ### tiny's own jobs
 
-They come with step 2, and are what tries it out. tiny has the jobs, and the app says whether and when each runs.
+They come with part 2, and are what tries it out. tiny has the jobs, and the app says whether and when each runs.
 `tiny generate jobs` writes a `jobs.ts` with them, and `tiny generate bootstrap` does too:
 
 ```ts
@@ -635,6 +635,104 @@ const job = <P extends Json = undefined>(definition: JobDefinition<P>): JobDefin
 The types were tried on 2026-12-30: `props`, a step's result and an item are typed where they're used. `P` is limited to
 JSON, `P extends Json`, and a schema that gives a `Date` is a type error.
 
+## Building it
+
+What there is to do, in order. Each part ends with `npm run flc`, trying it in the playground and a commit or more of
+its own. The docs of what a part changes are in its commits. Nothing is released before the last. Tick each as it's
+done.
+
+### Before
+
+- [ ] Release what's waiting on `main`, which asks nothing of apps.
+
+### Part 1: names and a table
+
+The server, `server/src`:
+
+- [ ] `database/migrations/<timestamp>_jobs.ts`, listed in `migrations/index.ts`: the `jobs` table, unique by `name` and
+      `props`, with the columns of part 2 too, `starts_at` and what `every` is counted from. Then generate the
+      types, the server's and the playground's.
+- [ ] `valibot` in its `package.json`.
+- [ ] In `utils.ts`, the stable JSON that [props](#the-same-props) are compared by.
+- [ ] `jobs/define.ts`: `job()`, `defineJobs()` and their types, from the prototypes in this file.
+- [ ] `jobs/index.ts`, the service: `list`, `byId`, `find`, `start`, `cancel` and `delete`, and `startJob()` with `trx`.
+- [ ] Running a job: once at a time, its own `signal`, `timeout`, `error` and `context`, and reporting a failure once.
+- [ ] As the app starts: rows left `running` or `cancelling`, 3 crashes in a row, and the props parsed again.
+- [ ] As it stops: the rows are changed before the signals abort, and `close()` waits for the jobs' last writes.
+- [ ] `createTinyServer()` takes `jobs`, in place of `startJob({ job, error })`. As the app is built, it's told to leave
+      the table alone.
+- [ ] What's running is kept on `globalThis`, by directory, for [dev reloads](#dev-reloads).
+- [ ] Tidying deletes the jobs done for a week.
+
+The Vite plugin, `vite`:
+
+- [ ] `src/modules/jobs.ts`, `virtual:tiny/jobs`, listed in `modules/index.ts` and declared in `client.d.ts`.
+
+The backend, `backend/src/lib`:
+
+- [ ] `jobs.ts`, public: `job` and `defineJobs`, typed with the app's services. Listed in `scripts/public.ts`, and in
+      the website's `api/modules.ts`. It can't import `server/index.ts` but for types, or `jobs.ts` is an import cycle.
+- [ ] `Tiny.Jobs` in `index.ts`, and `jobs` in the CLI's `tiny.d.ts` and the playground's.
+- [ ] In `server/index.ts`: `startJob()` by name, `getJobs()`, `locals.jobs`, and `jobs` in what `createTiny()` gives.
+- [ ] `job-did-change` in `events/define.ts`, sent to admins.
+- [ ] `resources/defined/jobs/`: the resource, its queries and commands, for admins only, the list and the screen, with
+      "Start again", "Cancel" and "Delete".
+
+To try: a job started twice, one that throws, one that ignores its `signal`, a `timeout`, `cancel()`, `trx` committed
+and rolled back, saving `emails.ts` while one runs, `kill -9` three times, and `npm run build` beside `npm run dev`.
+
+### Part 2: schedules
+
+- [ ] `server/src/jobs/due.ts`: when a job is next due, by its `every`, its last start, a skipped run and the time zone.
+      With `Temporal`, which Node 26 has, and no library: a day's `toZonedDateTime()`, from one day to the next until
+      it's later than the last start. Tried on 2026-12-30 with Riga's two clock changes, weekdays and another zone.
+- [ ] One timer, for whichever is due first, set again as a row changes, and in parts for more than 24.8 days.
+- [ ] `every`, `at` and `retry`, with their types. In dev, only `'start'`, `at` and starting by hand run one.
+- [ ] Cancelling skips the next run.
+- [ ] `tiny()`, with `backup`, `tidy` and `thumbnails`, given the directory, the bucket and the services by the server.
+      `virtual:tiny/jobs` has `tiny()` for an app without a `jobs.ts`.
+- [ ] What they replace goes: `s3/schedule.ts`, `repeat()`, `TIDY_EVERY_MINUTES`, and `backups` of `createTinyServer()`.
+- [ ] `BACKUP_EVERY_HOURS` and `BACKUP_KEEP_DAYS` go from `settings.ts`, and `tiny backup` has `--keep-days`.
+- [ ] The log says at each start what runs when, in which time zone, and which of tiny's are missing. No `backup` with a
+      bucket is reported.
+- [ ] A restore changes the rows in the download, before it's swapped in: done after, a crash between the two would run
+      them. The same for `--undo`. A backup from before the table has none to change.
+- [ ] In the admin: when each is next due, "Start now", which run a cancel skips, and that it doesn't run in dev.
+- [ ] The CLI: `JOBS_FILE` in `paths.ts`, `JOBS` in `generate/edits/define.ts`, `tiny generate jobs`, which adds the
+      resource and a `jobs.ts` with `...tiny()`, and that `jobs.ts` in `tiny generate bootstrap`. Then the same in the
+      playground.
+
+To try, in a production build with a bucket of its own: a backup when it's due and by hand, one that fails and is tried
+again, an app without a `jobs.ts` and one without `...tiny()`, a time that came while the app was down, and a restore
+with jobs in each status.
+
+### Part 3: going on after a restart
+
+- [ ] A migration for `job_steps`, `jobSteps` in the code, whose rows go with their job's.
+- [ ] `server/src/jobs/steps.ts`: `steps.run()` and `steps.forEach()`, with `afterCrash`, `pause`, a name used twice and
+      the `signal`.
+- [ ] `isResumed`, and `waiting` as the app stops and starts.
+- [ ] When steps are forgotten: starting one that's `done`, a run that's due by its `every`, and "Start over".
+- [ ] `steps` with their `progress` in what the service gives, and `items()`.
+- [ ] `job-did-change` for a step, once a second at most, and the last one always.
+- [ ] In the admin: the steps, the items that failed or are `unknown`, and "Start over".
+
+To try: the `sendInvites` above with 50 made-up `@example.com` addresses, stopped with Ctrl+C, killed with `kill -9`
+during an email, cancelled, and with two that throw, each then started again.
+
+### Last
+
+- [ ] `backend/docs/jobs.md`, listed in the README's table and the website's `docs/docs.ts`. `server.md`'s "Work that
+      outlives a request" goes, or becomes a link to it, and its example uses a job by name.
+- [ ] `backend/agents.md`: `startJob()` by name, and steps for a list.
+- [ ] The READMEs of `server`, `vite` and `cli`, and the one `tiny generate bootstrap` copies, without the two
+      variables.
+- [ ] A changeset, `minor`, that begins with what an app has to do: name its jobs, copy `BACKUP_KEEP_DAYS` and
+      `BACKUP_EVERY_HOURS` to a `jobs.ts` if it sets them, and rename a table of its own called `jobs` or `job_steps`.
+- [ ] A new app from `tiny generate bootstrap`, and one that's updated from the last release, both built and started.
+- [ ] What was decided goes in `decisions.md`, what's left in `open.md`, and this file goes.
+- [ ] Release.
+
 ## Dev reloads
 
 Saving `thumbnails.ts` or `emails.ts` in dev has the next request open another server, and `jobs.ts` would too. Saving a
@@ -657,9 +755,9 @@ stopped by it already. For the jobs here:
 ## What to watch for
 
 - **A restored backup has the rows too.** With production's data restored in development, or an older backup in
-  production, jobs that have finished since would start again: emails sent twice, to real people. Once a restore is
-  swapped in, each row that's `scheduled`, `running` or `waiting` has to become `stopped` before any runs, and a
-  `failed` one's `retry` be dropped. A schedule's last run goes back in time too. One with an interval that's due then
+  production, jobs that have finished since would start again: emails sent twice, to real people. Before a restore
+  is swapped in, each row in it that's `scheduled`, `running` or `waiting` has to become `stopped`, and a `failed`
+  one's `retry` be dropped. A schedule's last run goes back in time too. One with an interval that's due then
   runs at once, but one with a time of day waits for the next such time after the restore: otherwise a backup from
   06:00, restored at 15:00, would send the 07:00 digest again. Steps are as old as the backup too: starting such a job
   by hand does again what it did since.
