@@ -72,6 +72,7 @@ export {
 } from './files/index.js';
 export { createReport, type CaughtError, type OnError } from './errors.js';
 export { createId } from './id.js';
+export { defineJobs, job, type JobDefinition, type JobTools, type Json } from './jobs/define.js';
 export { backUp, type BackUpOptions, type BackUpResult } from './s3/backup.js';
 export {
   belongsTo,

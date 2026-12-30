@@ -1,0 +1,76 @@
+// What an app's background jobs are defined with: their props, what they run, and what of a failure is reported.
+import type { GenericSchema } from 'valibot';
+import type { CaughtError } from '../errors.js';
+import type { TinyServices } from '../index.js';
+import type { Any } from '../utils.js';
+
+/**
+ * What can be kept as JSON and read back the same: not a `Date`, a `Map` or a class of an app's own. A key that's
+ * `undefined` is left out.
+ */
+export type Json = string | number | boolean | null | readonly Json[] | { readonly [key: string]: Json | undefined };
+
+/** What a job is given beside the services. */
+export type JobTools = {
+  /**
+   * Aborts once the job is to stop: the app is asked to shut down, the job is cancelled or its `timeout` is up. The
+   * database is open until the job has ended, so check it between steps, and return.
+   */
+  signal: AbortSignal;
+  /**
+   * Says how the job is doing, for the admin to show: a line of text, or anything that's JSON, such as
+   * `{ sent: 12, total: 50 }`. Only the latest is kept. It isn't awaited, and can be called for each item of a list.
+   */
+  report: (report: Json) => void;
+};
+
+/**
+ * A background job, as `job()` takes and returns it. `P`: its props, what its `schema` gives, `undefined` without one.
+ * `S`: the services it's given, the server's or an app's.
+ */
+export type JobDefinition<P extends Json | undefined = undefined, S extends object = TinyServices> = {
+  /**
+   * The props it's started with, which say what it's about, such as a post's `id`: a job with the same name and the same
+   * props is the same job. What it gives is kept as JSON, and parsed again when it's read, so parsing that has to give
+   * the same. Without it, the job has no props.
+   */
+  schema?: GenericSchema<unknown, P & Json>;
+  /**
+   * How long it may run: then its `signal` aborts and it has failed. Without it, a job that waits for an answer that
+   * never comes runs until the app restarts.
+   */
+  timeout?: { minutes: number };
+  /**
+   * What its failure is reported with to `onError`, beside its name, such as `{ postId: id }`. The props aren't by
+   * themselves, as they can have what shouldn't get to an error tracker.
+   */
+  context?: (props: NoInfer<P>) => NonNullable<CaughtError['context']>;
+  /** The work, given the services, a `signal`, `report()` and the props. The job has failed if it rejects. */
+  run: (services: S & JobTools, props: NoInfer<P>) => Promise<void>;
+};
+
+/**
+ * Defines a job, with the props of what it runs typed by its `schema`:
+ *
+ *   job({
+ *     schema: v.object({ id: v.string() }),
+ *     run: async ({ signal, database }, { id }) => { … },
+ *   })
+ */
+// `NoInfer`: `defineJobs()` takes jobs of any props, which one without a schema would take on as its own
+export const job = <P extends Json | undefined = undefined>(
+  definition: JobDefinition<P>,
+): JobDefinition<NoInfer<P>> => {
+  return definition;
+};
+
+/**
+ * Defines the jobs, by the names they're started by:
+ *
+ *   defineJobs(() => ({
+ *     sendPost: job({ … }),
+ *   }))
+ */
+export const defineJobs = <J extends Record<string, JobDefinition<Any, Any>>>(cb: () => J) => {
+  return cb();
+};

@@ -718,7 +718,7 @@ The server, `server/src`:
       types, the server's and the playground's.
 - [x] `valibot` in its `package.json`.
 - [x] In `utils.ts`, the stable JSON that [props](#the-same-props) are compared by.
-- [ ] `jobs/define.ts`: `job()`, `defineJobs()` and their types, from the prototypes in this file.
+- [x] `jobs/define.ts`: `job()`, `defineJobs()` and their types, from the prototypes in this file.
 - [ ] `jobs/index.ts`, the service: `list`, `byId`, `find`, `start`, `cancel` and `delete`, and `startJob()` with `trx`.
       `ParseJSONResultsPlugin` parses any text that looks like an object or a list: `props` and `report` come parsed or
       as text, and an `error` that's JSON has to stay text.

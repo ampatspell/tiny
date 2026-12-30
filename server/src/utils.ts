@@ -1,5 +1,8 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type Any = any;
+
 /** Runs `cb` and returns its result: a value that takes a few statements, without a `let` or a nested ternary. */
 export const run = <T>(cb: () => T) => {
   return cb();
