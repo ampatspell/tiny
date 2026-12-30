@@ -5,6 +5,7 @@ import type { DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
 import { currentTimestamp, serverTablesOf, timestampAgo } from '../database/sql.js';
 import { createReport, type OnError } from '../errors.js';
+import type { ServerEvents } from '../events/index.js';
 import { createId } from '../id.js';
 import type { TinyServices } from '../index.js';
 import { createLog } from '../log.js';
@@ -218,6 +219,12 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     }
   };
 
+  /** Tells the admins that a job has changed, given its row as it is now: without a `status` once it's deleted. */
+  const sendDidChange = ({ id, name, status }: Pick<Row, 'id' | 'name'> & { status?: string }) => {
+    const data: ServerEvents['job-did-change'] = { id, name, status: status as JobStatus | undefined };
+    options.services.events.sendToRole('admin', 'job-did-change', data);
+  };
+
   const definitionOf = (name: string): JobDefinition<Any, Any> | undefined => {
     // Its own only, not such as `toString`
     if (Object.hasOwn(options.jobs, name)) {
@@ -358,7 +365,15 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
 
   const saveReport = async ({ id, name }: Row, json: string) => {
     try {
-      await db.updateTable('jobs').set({ report: json, updatedAt: currentTimestamp() }).where('id', '=', id).execute();
+      const row = await db
+        .updateTable('jobs')
+        .set({ report: json, updatedAt: currentTimestamp() })
+        .where('id', '=', id)
+        .returning(['id', 'name', 'status'])
+        .executeTakeFirst();
+      if (row) {
+        sendDidChange(row);
+      }
     } catch (error) {
       report({ message: `Saving the report of job "${name}" failed`, error });
     }
@@ -427,8 +442,11 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       .where('id', '=', row.id)
       // `stopped` by `stop()`, if it was shutting down as the job ended
       .where('status', 'in', [...ACTIVE, 'stopped'])
-      .returning('status')
+      .returning(['id', 'name', 'status'])
       .executeTakeFirst();
+    if (ended) {
+      sendDidChange(ended);
+    }
     if (ended?.status === 'failed' && outcome.status === 'failed' && !outcome.isReported) {
       reportFailure(row, outcome.error);
     }
@@ -447,6 +465,8 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       if (!row || !ACTIVE.some((status) => status === row.status)) {
         return;
       }
+      // Here, as one that's started in a transaction hasn't changed until that's committed
+      sendDidChange(row);
       if (row.status === 'cancelling') {
         controller.abort();
       }
@@ -561,23 +581,29 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       .set({ status: 'cancelling', updatedAt: currentTimestamp() })
       .where('id', '=', id)
       .where('status', '=', 'running')
-      .returning('id')
+      .returning(['id', 'name', 'status'])
       .executeTakeFirst();
     if (!row) {
       return false;
     }
+    sendDidChange(row);
     running.abort(id);
     return true;
   };
 
   const destroy = async (id: string) => {
     assertNotBuilding();
-    const result = await db
+    const row = await db
       .deleteFrom('jobs')
       .where('id', '=', id)
       .where('status', 'not in', ACTIVE)
+      .returning(['id', 'name'])
       .executeTakeFirst();
-    return result.numDeletedRows > 0n;
+    if (!row) {
+      return false;
+    }
+    sendDidChange(row);
+    return true;
   };
 
   /**

@@ -746,9 +746,11 @@ The backend, `backend/src/lib`:
       copies a `jobs.ts` with none, as `tiny.d.ts` needs the file.
 - [x] In `server/index.ts`: `startJob()` by name, `getJobs()`, `locals.jobs`, and `jobs` in what `getTiny()` gives.
       Not in what a job is given, `Services`: it starts another with `startJob()`.
-- [ ] `job-did-change` in `events/define.ts`, sent to admins.
+- [x] `job-did-change`, sent to admins: in the server's `ServerEvents`, beside `user-did-change`, as the server is what
+      changes the rows. Not as the app starts or stops, when no browser is connected, nor for each job it tidies.
 - [ ] `resources/defined/jobs/`: the resource, its queries and commands, for admins only, the list and the screen, with
-      "Start again", "Cancel" and "Delete".
+      "Start again", "Cancel" and "Delete". An open list has to refresh once the browser connects again too: what a
+      restart did to the jobs wasn't sent.
 
 To try: a job started twice, one that throws, one that ignores its `signal`, a `timeout`, `cancel()`, `tx` committed
 and rolled back, saving `emails.ts` while one runs, `kill -9` three times, and `npm run build` beside `npm run dev`.

@@ -160,8 +160,8 @@ export const sendPost = command(v.string(), async (id) => {
   needs a request: in a job, it's `(await getTiny()).jobs`.
 - What it throws is reported with what its `context` gives, as [`captureError`](modules.md#errors-module) does: once,
   until it has worked again. One that's stopped part way as the app shuts down, or cancelled, hasn't failed.
-- The command has responded by then, so a query it refreshes shows only the start. Send an [event](events.md) as it goes,
-  for the page to refresh the query with `useEvent()`.
+- The command has responded by then, so a query it refreshes shows only the start. Admins are sent `job-did-change` as it
+  goes, for the page to refresh the query with `useEvent()`. For others, send an [event](events.md) of the app's own.
 
 `getJobs()` gives the jobs that were started, in a request:
 

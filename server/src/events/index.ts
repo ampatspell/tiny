@@ -1,4 +1,5 @@
 import { createId } from '../id.js';
+import type { JobStatus } from '../jobs/index.js';
 import { createLog, formatDuration, paint } from '../log.js';
 import type { UsersService } from '../users/index.js';
 
@@ -12,6 +13,12 @@ export type ServerEvents = {
    * they connect again as they are now.
    */
   'user-did-change': { id: string };
+  /**
+   * Sent to admins once a background job starts, reports how it's doing, is asked to stop, ends or is deleted: without a
+   * `status` once it's deleted. While a job reports, that's once a second at most. Not as the app starts or shuts down,
+   * nor for the jobs it deletes by itself, `done` for a week.
+   */
+  'job-did-change': { id: string; name: string; status?: JobStatus };
 };
 
 /** Who a stream is for: a signed-in user, or no one (an anonymous visitor, who only gets `broadcast`s). */
