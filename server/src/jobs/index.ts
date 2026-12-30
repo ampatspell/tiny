@@ -11,6 +11,7 @@ import { createLog } from '../log.js';
 import { withTimestamp } from '../timestamps.js';
 import { run, toStableJson, type Any } from '../utils.js';
 import type { JobDefinition, Json } from './define.js';
+import { updateProps } from './props.js';
 import { createReporter } from './report.js';
 
 /** Jobs by name, as `defineJobs()` gives them. */
@@ -137,6 +138,8 @@ export type JobsOptions<J extends JobDefinitions> = {
   services: TinyServices<Any, Any, Any>;
   /** Stops the jobs that run once it aborts: the app is shutting down. None is started from then on. */
   signal: AbortSignal;
+  /** Whether it's development, where Ctrl+C ends the process: a job that's cut short by that isn't taken for a crash. */
+  isDev: boolean;
   /** Called with what a job throws, once it's logged: not again until it has worked. */
   onError?: OnError;
 };
@@ -154,6 +157,15 @@ const MINUTE_MS = 60 * 1000;
 
 /** The longest that a timer takes: one set for longer fires at once. */
 const MAX_TIMER_MS = 2 ** 31 - 1;
+
+/** How many times in a row the app can crash while a job runs, until the job has failed. */
+const MAX_CRASHES = 3;
+
+/** The `error` of a row whose job ran at each of the last crashes. */
+const CRASHED = `The app crashed ${MAX_CRASHES} times in a row while it ran`;
+
+/** The `error` of a row whose props have become those of another. */
+const DUPLICATE = 'Its props are the same as those of another one now, which changed later';
 
 const checkJobs = (jobs: JobDefinitions) => {
   for (const [name, { timeout }] of Object.entries(jobs)) {
@@ -391,6 +403,8 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
         return {
           status: eb.case().when(isCancelled).then('cancelled').else(outcome.status).end(),
           error: eb.case().when(isCancelled).then(eb.ref('error')).else(error).end(),
+          // It has ended, whichever way: the app didn't crash
+          crashes: 0,
           endedAt: currentTimestamp(),
           updatedAt: currentTimestamp(),
         };
@@ -493,6 +507,18 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     return { id, status: 'running' };
   };
 
+  /** Whether another row has the props of `job` as they come out now: `recover()` left it with its own. */
+  const isDuplicate = async ({ id, name, props }: Job<J>) => {
+    const other = await db
+      .selectFrom('jobs')
+      .select('id')
+      .where('name', '=', name)
+      .where('props', '=', toStableJson(props))
+      .where('id', '!=', id)
+      .executeTakeFirst();
+    return other !== undefined;
+  };
+
   const start = async (id: string): Promise<StartedJob | undefined> => {
     const job = await byId(id);
     if (!job) {
@@ -506,6 +532,9 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
         return "it's no longer in jobs.ts";
       });
       throw new Error(`[tiny] Job "${job.name}" can't be started: ${reason}`);
+    }
+    if (await isDuplicate(job)) {
+      throw new Error(`[tiny] Job "${job.name}" can't be started: ${DUPLICATE}`);
     }
     const values = startedValues();
     const started = await db
@@ -545,6 +574,86 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     return result.numDeletedRows > 0n;
   };
 
+  /**
+   * Ends the rows of jobs that were cut short, as the app ended before they did: those `cancelling` are `cancelled`, and
+   * the others `stopped`, or `failed` if it's a crash too many.
+   */
+  const endCutShort = async () => {
+    const ended = { endedAt: currentTimestamp(), updatedAt: currentTimestamp() };
+    const rows = await db.transaction().execute(async (tx) => {
+      await tx
+        .updateTable('jobs')
+        .set({ status: 'cancelled', crashes: 0, ...ended })
+        .where('status', '=', 'cancelling')
+        .execute();
+      const update = tx.updateTable('jobs').where('status', '=', 'running').returningAll();
+      if (options.isDev) {
+        return await update.set({ status: 'stopped', ...ended }).execute();
+      }
+      return await update
+        .set((eb) => {
+          const crashes = eb('crashes', '+', 1);
+          const isTooMany = eb(crashes, '>=', MAX_CRASHES);
+          return {
+            status: eb.case().when(isTooMany).then('failed').else('stopped').end(),
+            error: eb.case().when(isTooMany).then(CRASHED).else(eb.ref('error')).end(),
+            crashes,
+            ...ended,
+          };
+        })
+        .execute();
+    });
+    for (const row of rows) {
+      if (row.status === 'failed') {
+        // Even if it was failing already, as this is worse: it's only run again if it's started
+        report({ message: `Job "${row.name}" failed`, error: new Error(CRASHED), context: contextOf(row) });
+      } else {
+        log(`${row.name} was cut short as the app ended: it's stopped`);
+      }
+    }
+  };
+
+  /** Saves each row's props as its schema gives them now. Those that are another's then have `failed`. */
+  const parsePropsAgain = async () => {
+    const duplicates = await db.transaction().execute(async (tx) => {
+      const rows = await tx.selectFrom('jobs').selectAll().execute();
+      const { changed, duplicates } = updateProps(rows, (row) => {
+        const job = toJob(row);
+        if (job.isValid) {
+          return toStableJson(job.props);
+        }
+      });
+      // First out of the way, as two rows can trade theirs, and no two can have the same meanwhile
+      for (const { id } of changed) {
+        await tx.updateTable('jobs').set({ props: id }).where('id', '=', id).execute();
+      }
+      // Not `updatedAt`, which says which of two is kept
+      for (const { id, props } of changed) {
+        await tx.updateTable('jobs').set({ props }).where('id', '=', id).execute();
+      }
+      // The others were reported at a start before
+      const found = duplicates.filter((row) => row.error !== DUPLICATE);
+      for (const { id } of found) {
+        await tx.updateTable('jobs').set({ status: 'failed', error: DUPLICATE }).where('id', '=', id).execute();
+      }
+      return found;
+    });
+    for (const row of duplicates) {
+      report({ message: `Job "${row.name}" failed`, error: new Error(DUPLICATE), context: contextOf(row) });
+    }
+  };
+
+  /** Brings the rows in line with what runs, which is nothing, and with the app's jobs: before any is started. */
+  const recover = async () => {
+    await endCutShort();
+    try {
+      await parsePropsAgain();
+    } catch (error) {
+      // None was changed: the app can do without
+      report({ message: "Parsing the jobs' props again failed", error });
+    }
+  };
+
   const jobs: JobsService<J> = {
     list,
     byId,
@@ -553,5 +662,5 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     cancel,
     destroy,
   };
-  return { jobs, startJob };
+  return { jobs, startJob, recover };
 };

@@ -227,7 +227,9 @@ That's what the row has, and what's unique in the table, with the name.
   again when it's read from the row, so parsing it twice has to give the same as once.
 - As the app starts, the rows' props are parsed again, and saved as they come out. Otherwise a default added in a deploy
   would make other props of the same ones, and a post that's `scheduled` could be scheduled again beside it. If two rows
-  come out the same, the one changed last is kept, and the other is reported, `failed`, with its props as they were.
+  come out the same, the one changed last is kept, and the other is reported, `failed`, with its props as they were. If
+  those are what they both come out as, it gets the kept one's from before instead. It can't be started, only deleted,
+  for as long as the kept one is there.
 
 So props should say what a job is about, not have what it works on: `{ id }` of a post. With a list of emails in them,
 as in [`sendInvites`](#3-going-on-after-a-restart), one more email makes it another job, which sends to all of them
@@ -722,7 +724,7 @@ The server, `server/src`:
 - [x] `jobs/index.ts`, the service: `list`, `byId`, `find`, `start`, `cancel` and `destroy`, and `startJob()` with `tx`.
 - [x] Running a job: once at a time, its own `signal`, `timeout`, `error` and `context`, and reporting a failure once.
 - [x] `report()`, saved once a second at most, and the last one as the job ends.
-- [ ] As the app starts: rows left `running` or `cancelling`, 3 crashes in a row, and the props parsed again.
+- [x] As the app starts: rows left `running` or `cancelling`, 3 crashes in a row, and the props parsed again.
 - [ ] As it stops: the rows are changed before the signals abort, and `close()` waits for the jobs' last writes.
 - [ ] `createTinyServer()` takes `jobs`, in place of `startJob({ job, error })`. As the app is built, it's told to leave
       the table alone.
