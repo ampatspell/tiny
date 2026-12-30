@@ -846,10 +846,10 @@ during an email, cancelled, and with two that throw, each then started again.
 
 - [x] `backend/docs/jobs.md`, listed in the README's table and the website's `docs/docs.ts`. `server.md`'s "Work that
       outlives a request" goes, or becomes a link to it, and its example uses a job by name.
-- [ ] `backend/agents.md`: `startJob()` by name, and steps for a list.
-- [ ] The READMEs of `server`, `vite` and `cli`, and the one `tiny generate bootstrap` copies, without the two
+- [x] `backend/agents.md`: `startJob()` by name, and steps for a list.
+- [x] The READMEs of `server`, `vite` and `cli`, and the one `tiny generate bootstrap` copies, without the two
       variables.
-- [ ] A changeset, `minor`, that begins with what an app has to do: name its jobs, copy `BACKUP_KEEP_DAYS` and
+- [x] A changeset, `minor`, that begins with what an app has to do: name its jobs, copy `BACKUP_KEEP_DAYS` and
       `BACKUP_EVERY_HOURS` to a `jobs.ts` if it sets them, and rename a table of its own called `jobs` or `job_steps`.
       It also has `capitalize()`, new in `@ampatspell/tiny/utils/string`.
 - [ ] A new app from `tiny generate bootstrap`, and one that's updated from the last release, both built and started.
