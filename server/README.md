@@ -78,6 +78,9 @@ now.
   the app was down runs once as it starts. With `isDev`, only those with `'start'` run by themselves.
 - One that runs for longer than its `timeout` has failed. One that's cancelled hasn't, nor one that's stopped by
   `stop()`: that one is `stopped`, and runs again only if it's started, or once it's next due by its `every`.
+- `cancel(id)` has one that runs stop, by its `signal`: it's `cancelling` until it has ended, then `cancelled`.
+  Otherwise it cancels the next run, by the job's `at`, `retry` or `every`: for the last, only that one is skipped,
+  `skippedAt`, and those after it run.
 - One that failed runs again by its `retry`, from its beginning, until it's done or cancelled, or by its `every` if
   that's sooner. One that's cut short as it's tried again is still to be tried.
 - One that was running as the app crashed is `stopped` too, but has failed at the third crash in a row, and then runs
@@ -336,7 +339,7 @@ When a user is changed or deleted, their connections are sent `user-did-change` 
 connects again, as the user is now. Signing out closes that session's. `events.stop()` closes every connection, and any
 made after it, for shutting down. `E`, the app's events by type, types `type` and `data`.
 
-As a [job](#jobs) is scheduled, starts, reports, is asked to stop, ends or is deleted, admins are sent `job-did-change`
+As a [job](#jobs) is scheduled, starts, reports, is cancelled, ends or is deleted, admins are sent `job-did-change`
 (`{ id, name, status }`, without a `status` once it's deleted): once a second at most while it reports.
 
 Connections are kept in memory, in one process: an event reaches only the browsers connected to the process that sends

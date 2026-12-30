@@ -151,7 +151,7 @@ export const sendPost = command(v.string(), async (id) => {
 - To run it later, give `at`, a `Date`: `startJob({ name, props, at })`. It's `scheduled` until then, over restarts too,
   and in dev too. If the app is down at the time, it runs once that's back, and at once if the time has passed. Starting
   it again replaces the time, or runs it now without one, and deleting it keeps it from running. What it loads by its
-  props is as it is by then.
+  props is as it is by then. Cancelling it keeps it from running too, but leaves it in the list.
 - In a transaction, give that to `startJob()` as `tx`, or it never ends: `startJob({ name, props, tx })`. The job then
   starts once the transaction is committed, and doesn't if it's rolled back.
 - When the app is asked to [shut down](running.md#shutting-down), the job is cancelled or its `timeout`, such as
@@ -197,6 +197,8 @@ export default defineJobs(() => ({
 - It can be started by hand between its runs, but not with an `at`.
 - One that failed, or was stopped or cancelled, runs again when it's next due. But if the app crashed three times in a
   row while it ran, it runs only once it's started by hand.
+- Cancelling it between its runs, by `getJobs().cancel(id)` or in the admin, skips the next one, and only that: neither
+  a restart nor starting it by hand brings it back. `skippedAt` says which it is, until that has passed.
 - With a `retry` too, one that failed runs at whichever comes first: a weekly one likely needs that. In dev, it isn't
   tried again by itself.
 
@@ -211,15 +213,16 @@ job?.report; // what it last gave `report()`: `{ sent: 12, total: 50 }`
 job?.error; // the message of what it last threw, `null` once it has worked again
 ```
 
-It has `list()` and `byId(id)` too, and `start(id)`, `cancel(id)` and `destroy(id)` for one that's there. `start(id)`
-rejects with a `JobNotStartedError`, whose `reason` says why, if the job is gone from `jobs.ts` or its schema turns its
-props down now. One that's `done` is deleted a week later, unless it has an `every`: `destroy(id)` doesn't delete that
-either. `every` says when a job runs by itself, and `startsAt` when it's next to run.
+It has `list()` and `byId(id)` too, and `start(id)`, `cancel(id)` and `destroy(id)` for one that's there. `cancel(id)`
+stops one that runs, and otherwise cancels its next run, by its `at`, `retry` or `every`. `start(id)` rejects with a
+`JobNotStartedError`, whose `reason` says why, if the job is gone from `jobs.ts` or its schema turns its props down now.
+One that's `done` is deleted a week later, unless it has an `every`: `destroy(id)` doesn't delete that either. `every`
+says when a job runs by itself, and `startsAt` when it's next to run.
 
 To see them in the admin, add the jobs resource to `src/tiny/resources.ts`: a list of the jobs, each with its status,
-error, report and props, as it goes. Its buttons start a job again with the same props, cancel one that's running, and
-delete one that isn't and has no `every`. It takes the resource's options (`label`, `icon`, `isHidden`) too. All admins
-see the props, reports and errors, so they shouldn't have a token or a password in them.
+error, report and props, as it goes. Its buttons start a job again with the same props, cancel it or its next run, and
+delete one that isn't running and has no `every`. It takes the resource's options (`label`, `icon`, `isHidden`) too. All
+admins see the props, reports and errors, so they shouldn't have a token or a password in them.
 
 ```ts
 import { jobs } from '@ampatspell/tiny/resources/defined/jobs/jobs';

@@ -19,7 +19,8 @@ export type JobSummary = {
 };
 
 /** One of the app's background jobs, for the jobs resource's screen. */
-export type JobDetails = JobSummary & Pick<InvalidJob, 'error' | 'report' | 'every' | 'startedAt' | 'endedAt'>;
+export type JobDetails = JobSummary &
+  Pick<InvalidJob, 'error' | 'report' | 'every' | 'startsAt' | 'skippedAt' | 'startedAt' | 'endedAt'>;
 
 /** A job as the service gives it, whichever it is: `Tiny.Jobs` types each by its own props. */
 type AnyJob = Omit<JobDetails, 'props'> & { props?: Json };
@@ -29,8 +30,8 @@ const toSummary = ({ id, name, status, props = null }: AnyJob): JobSummary => {
 };
 
 const toDetails = (job: AnyJob): JobDetails => {
-  const { error, report, every, startedAt, endedAt } = job;
-  return { ...toSummary(job), error, report, every, startedAt, endedAt };
+  const { error, report, every, startsAt, skippedAt, startedAt, endedAt } = job;
+  return { ...toSummary(job), error, report, every, startsAt, skippedAt, startedAt, endedAt };
 };
 
 /** The app's background jobs, for the jobs resource's list: those running first. */
@@ -75,7 +76,7 @@ export const startJobAgain = command(v.string(), async (id) => {
   refreshJob(id);
 });
 
-/** Asks a job to stop, by its id. Nothing happens if it has ended meanwhile. */
+/** Asks a job to stop, by its id, or cancels its next run. Nothing happens if there's neither. */
 export const cancelJob = command(v.string(), async (id) => {
   await assertRole('admin');
   await getJobs().cancel(id);

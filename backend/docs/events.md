@@ -46,7 +46,7 @@ tiny's own events:
 | `job-did-change`   | Admins                      | Nothing: for the app to listen for, such as to show how a job is doing   |
 
 `job-did-change` has a [job](server.md#work-that-outlives-a-request)'s `id`, `name` and `status`, and is sent once it's
-scheduled, starts, reports how it's doing, is asked to stop, ends or is deleted, which leaves out the `status`. While it
+scheduled, starts, reports how it's doing, is cancelled, ends or is deleted, which leaves out the `status`. While it
 reports, that's once a second at most. It doesn't have the props or the report: a query with `getJobs()` gives those,
 after checking who asks. It isn't sent as the app starts or shuts down, which can stop jobs too.
 

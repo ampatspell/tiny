@@ -80,7 +80,8 @@ export const isEvery = (every: JobEvery) => {
   return isDay && typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 };
 
-const isLater = (a: Temporal.Instant, b: Temporal.Instant) => {
+/** Whether `a` is after `b`. */
+export const isLater = (a: Temporal.Instant, b: Temporal.Instant) => {
   return Temporal.Instant.compare(a, b) > 0;
 };
 

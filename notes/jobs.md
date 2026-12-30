@@ -200,8 +200,8 @@ So a job written to stop as the app shuts down can be cancelled too, with nothin
 - One that's `scheduled` (part 2) is `cancelled` at once, and so is one that `failed` and has a `retry` to come.
 - One with `every` that waits for its next run, whether it's `scheduled` or `done`, is `cancelled` too, and skips that
   run: tomorrow's digest isn't sent, the one after it is, a week later if it's weekly. It skips one, so cancelling it
-  again before then does nothing. To end a schedule for good, take it out of `jobs.ts`. If there's a `retry` to come,
-  only that is dropped.
+  again before then does nothing. To end a schedule for good, take it out of `jobs.ts`. If a `retry` comes first, only
+  that is dropped.
 - Its row stays, with its steps: one cancelled after 4 of 10 emails sends the other 6 if it's started again, and one
   that failed there, was to send the rest at midnight and was cancelled still knows of the 4. Deleting it would forget
   them.
@@ -254,6 +254,8 @@ type JobRow = {
   every: JobInterval | JobTime | 'start' | null;
   /** When it's to start: its `at`, or when its `every` or `retry` is next due. `null` if none. */
   startsAt: string | null;
+  /** The run by its `every` that was skipped, while that's to come. `null` if none. */
+  skippedAt: string | null;
   /** When it was last started; `null` if it wasn't yet. */
   startedAt: string | null;
   /** When it last ended; `null` if it hasn't yet, or runs now. */
@@ -779,7 +781,9 @@ and rolled back, saving `emails.ts` while one runs, `kill -9` three times, and `
       comes to the same, unless the `retry` was changed. One that was failing and is cut short as it's tried again is
       `stopped`, but still to be tried: a deploy at that moment would end it otherwise. One that failed before its job
       had a `retry` isn't tried, as that can be long ago: its `starts_at` is `null`.
-- [ ] Cancelling skips the next run.
+- [x] Cancelling skips the next run: `counted_from` becomes when that's due, and what's later than now there is a run
+      that was skipped. Of a `retry` and an `every`, the one that's due first is cancelled. In the admin, "Cancel" says
+      which run that is, and the screen has "Next run" and "Skipped run".
 - [ ] `tiny()`, with `backup`, `tidy` and `thumbnails`, given the directory, the bucket and the services by the server.
       `virtual:tiny/jobs` has `tiny()` for an app without a `jobs.ts`.
 - [ ] What they replace goes: `s3/schedule.ts`, `repeat()`, `TIDY_EVERY_MINUTES`, and `backups` of `createTinyServer()`.
@@ -789,7 +793,8 @@ and rolled back, saving `emails.ts` while one runs, `kill -9` three times, and `
 - [ ] A restore changes the rows in the download, before it's swapped in: done after, a crash between the two would run
       them. The same for `--undo`. A backup from before the table has none to change. `counted_from` is only for those at
       a time of day: one with an interval would wait, not run at once. The download doesn't say which is which.
-- [ ] In the admin: when each is next due, "Start now", which run a cancel skips, and that it doesn't run in dev.
+- [ ] In the admin: "Start now", a time of day with the app's time zone, the list's order, and that one with an interval
+      or a time of day doesn't run in dev.
 - [ ] The CLI: `JOBS_FILE` in `paths.ts`, `JOBS` in `generate/edits/define.ts`, `tiny generate jobs`, which adds the
       resource and a `jobs.ts` with `...tiny()`. The `jobs.ts` that `tiny generate bootstrap` copies gets it too, and
       the playground's.

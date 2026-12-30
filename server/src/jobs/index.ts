@@ -13,7 +13,7 @@ import { createLog } from '../log.js';
 import { withTimestamp } from '../timestamps.js';
 import { run, toStableJson, type Any } from '../utils.js';
 import type { JobDefinition, JobEvery, JobInterval, JobTime, Json } from './define.js';
-import { addHours, isAt, isEvery, isHours, nextDue, toInstant, toLaterTimestamp, toTimestamp } from './due.js';
+import { addHours, isAt, isEvery, isHours, isLater, nextDue, toInstant, toLaterTimestamp, toTimestamp } from './due.js';
 import { updateProps } from './props.js';
 import { createReporter } from './report.js';
 import { createRunning } from './running.js';
@@ -48,7 +48,7 @@ const ACTIVE = ['running', 'cancelling'] as const;
  * - `scheduled`: it's to run at the `at` it was started with, or for the first time by its `every`;
  * - `running`: it runs now;
  * - `cancelling`: it was asked to stop, and still runs;
- * - `cancelled`: it has ended after that;
+ * - `cancelled`: it has ended after that, or its next run was cancelled;
  * - `stopped`: it was cut short, or started, as the app was shutting down;
  * - `done`: it has finished;
  * - `failed`: it threw.
@@ -72,6 +72,8 @@ export type JobRow = {
    * too, where it doesn't run then. `null` if it runs now, or isn't due at a time.
    */
   startsAt: string | null;
+  /** The run by its `every` that `cancel()` skipped, while that's to come, written as `startsAt`; `null` if none. */
+  skippedAt: string | null;
   /** When it was last started, in UTC, as `2026-12-30 00:45:58`; `null` if it wasn't yet. */
   startedAt: string | null;
   /** When it last ended; `null` if it hasn't yet, or runs now. */
@@ -156,8 +158,10 @@ export type JobsService<J extends JobDefinitions = JobDefinitions> = {
    */
   start: (id: string) => Promise<StartedJob | undefined>;
   /**
-   * Asks the job with `id` to stop, by its `signal`: it's `cancelling` until it has ended. Resolves to whether there was
-   * anything to cancel, as it may have ended just before, or have been asked already.
+   * Asks the job with `id` to stop, by its `signal`, if it runs: it's `cancelling` until it has ended. Else cancels its
+   * next run, and it's `cancelled` at once: by its `at` or `retry`, or the next one by its `every`, but not those after
+   * it. Resolves to whether there was anything to cancel: it may have ended just before, or have been asked already,
+   * and only one run by its `every` is skipped, until that has passed.
    */
   cancel: (id: string) => Promise<boolean>;
   /** Deletes the job with `id`, unless it's running, or runs by its `every`. Resolves to whether it did. */
@@ -208,6 +212,11 @@ const CRASHED = `The app crashed ${MAX_CRASHES} times in a row while it ran`;
 /** Whether the job of `row` crashed the app too often to run again by itself: it'd never stay up. */
 const isCrashing = ({ status, crashes }: Row) => {
   return status === 'failed' && crashes >= MAX_CRASHES;
+};
+
+/** Whether a run of the job of `row` was skipped that's still to come. */
+const isSkipping = ({ countedFrom }: Row) => {
+  return countedFrom !== null && isLater(toInstant(countedFrom), Temporal.Now.instant());
 };
 
 /**
@@ -323,6 +332,12 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
   const toJob = (row: Row): Job<J> | InvalidJob => {
     const definition = definitionOf(row.name);
     const { id, name, error, startsAt, startedAt, endedAt } = row;
+    const skippedAt = run(() => {
+      if (!isSkipping(row)) {
+        return null;
+      }
+      return row.countedFrom;
+    });
     const report = run(() => {
       if (row.report === null) {
         return null;
@@ -343,6 +358,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       report,
       every,
       startsAt,
+      skippedAt,
       startedAt,
       endedAt,
     };
@@ -485,7 +501,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     }
     const now = Temporal.Now.instant();
     const ended = toInstant(endedAt);
-    if (Temporal.Instant.compare(ended, now) > 0) {
+    if (isLater(ended, now)) {
       // By a clock that was wrong
       return addHours(now, retry.hours);
     }
@@ -770,20 +786,61 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     return { id, status: 'running' };
   };
 
+  /** What a row is set to as its job is cancelled: `undefined` if there's nothing to cancel. */
+  const cancelledValues = (row: Row) => {
+    if (row.status === 'running') {
+      return { status: 'cancelling' };
+    }
+    if (row.startsAt === null) {
+      return;
+    }
+    const cancelled = { ...row, status: 'cancelled' };
+    const every = dueByEvery(row);
+    const retry = dueByRetry(row);
+    if (!every || (retry && isLater(every, retry))) {
+      // By its `at` or its `retry`: one with an `every` still runs when that's due
+      return { status: 'cancelled', startsAt: startsAtOf(cancelled) };
+    }
+    if (isSkipping(row)) {
+      return;
+    }
+    const now = Temporal.Now.instant();
+    const countedFrom = run(() => {
+      // In dev it can be long overdue, and so can the one after it
+      if (isLater(now, every)) {
+        return toTimestamp(now);
+      }
+      return toTimestamp(every);
+    });
+    return { status: 'cancelled', countedFrom, startsAt: startsAtOf({ ...cancelled, countedFrom }) };
+  };
+
   const cancel = async (id: string) => {
     assertNotBuilding();
-    const row = await db
-      .updateTable('jobs')
-      .set({ status: 'cancelling', updatedAt: currentTimestamp() })
-      .where('id', '=', id)
-      .where('status', '=', 'running')
-      .returning(['id', 'name', 'status'])
-      .executeTakeFirst();
-    if (!row) {
+    // So that it doesn't start or end in between
+    const changed = await db.transaction().execute(async (tx) => {
+      const row = await tx.selectFrom('jobs').selectAll().where('id', '=', id).executeTakeFirst();
+      if (!row) {
+        return;
+      }
+      const values = cancelledValues(row);
+      if (!values) {
+        return;
+      }
+      return await tx
+        .updateTable('jobs')
+        .set({ ...values, updatedAt: currentTimestamp() })
+        .where('id', '=', id)
+        .returning(['id', 'name', 'status'])
+        .executeTakeFirstOrThrow();
+    });
+    if (!changed) {
       return false;
     }
-    sendDidChange(row);
-    running.abort(id);
+    sendDidChange(changed);
+    if (changed.status === 'cancelling') {
+      running.abort(id);
+    }
     return true;
   };
 

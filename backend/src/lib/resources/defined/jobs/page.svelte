@@ -14,6 +14,12 @@
 <Form size="wide">
   <Content>
     <Detail label="Status">{sentenceCase(job.status)}</Detail>
+    {#if job.startsAt}
+      <Detail label="Next run">{formatTimestamp(job.startsAt)}</Detail>
+    {/if}
+    {#if job.skippedAt}
+      <Detail label="Skipped run">{formatTimestamp(job.skippedAt)}</Detail>
+    {/if}
     {#if job.startedAt}
       <Detail label="Started">{formatTimestamp(job.startedAt)}</Detail>
     {/if}

@@ -35,8 +35,15 @@ export class JobEditor extends ResourceEditor<JobDetails> {
   /** The job, as it is on the server. */
   readonly job = $derived(this.data);
 
-  /** Whether it hasn't ended: it can only be cancelled then. */
+  /** Whether it hasn't ended: it can only be cancelled then, or if it `isDue`. */
   readonly isActive = $derived(this.job.status === 'running' || this.job.status === 'cancelling');
+
+  /** Whether it's to run by itself, and that can be cancelled: only one run by its `every` can be skipped. */
+  readonly isDue = $derived.by(() => {
+    const { startsAt, skippedAt } = this.job;
+    // Its `retry` can be due before the run that was skipped. Written as they are, they compare as text
+    return startsAt !== null && (skippedAt === null || startsAt < skippedAt);
+  });
 
   readonly fields = this.define(() => ({}));
 
