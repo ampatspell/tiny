@@ -1,7 +1,7 @@
 # Background jobs
 
-A design for what `startJob()` doesn't do, as of 2026-12-30. None of it is built. Once it is, delete this file:
-what was decided goes in `decisions.md`, what's left in `open.md`.
+A design for what `startJob()` doesn't do, as of 2026-12-30. What's built is ticked in [Building it](#building-it).
+Once all of it is, delete this file: what was decided goes in `decisions.md`, what's left in `open.md`.
 
 Decided:
 
@@ -713,13 +713,15 @@ done.
 
 The server, `server/src`:
 
-- [ ] `database/migrations/<timestamp>_jobs.ts`, listed in `migrations/index.ts`: the `jobs` table, unique by `name` and
+- [x] `database/migrations/<timestamp>_jobs.ts`, listed in `migrations/index.ts`: the `jobs` table, unique by `name` and
       `props`, with the columns of part 2 too, `starts_at` and what `every` is counted from. Then generate the
       types, the server's and the playground's.
 - [ ] `valibot` in its `package.json`.
 - [ ] In `utils.ts`, the stable JSON that [props](#the-same-props) are compared by.
 - [ ] `jobs/define.ts`: `job()`, `defineJobs()` and their types, from the prototypes in this file.
 - [ ] `jobs/index.ts`, the service: `list`, `byId`, `find`, `start`, `cancel` and `delete`, and `startJob()` with `trx`.
+      `ParseJSONResultsPlugin` parses any text that looks like an object or a list: `props` and `report` come parsed or
+      as text, and an `error` that's JSON has to stay text.
 - [ ] Running a job: once at a time, its own `signal`, `timeout`, `error` and `context`, and reporting a failure once.
 - [ ] `report()`, saved once a second at most, and the last one as the job ends.
 - [ ] As the app starts: rows left `running` or `cancelling`, 3 crashes in a row, and the props parsed again.

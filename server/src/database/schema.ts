@@ -27,6 +27,23 @@ export interface FileVariants {
   width: number | null;
 }
 
+export interface Jobs {
+  countedFrom: string | null;
+  crashes: Generated<number>;
+  createdAt: Generated<string>;
+  endedAt: string | null;
+  error: string | null;
+  id: string;
+  isContinued: Generated<number>;
+  name: string;
+  props: string;
+  report: string | null;
+  startedAt: string | null;
+  startsAt: string | null;
+  status: string;
+  updatedAt: Generated<string>;
+}
+
 export interface Users {
   createdAt: Generated<string>;
   email: string;
@@ -47,6 +64,7 @@ export interface UserSessions {
 export interface DB {
   files: Files;
   fileVariants: FileVariants;
+  jobs: Jobs;
   users: Users;
   userSessions: UserSessions;
 }
