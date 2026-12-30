@@ -5,7 +5,7 @@
 ## SvelteKit's hooks
 
 `createTiny()` opens the database once, runs pending migrations, and resolves to
-`{ handle, handleError, database, files, users, auth, events, startJob }`. An app without its own
+`{ handle, handleError, database, files, users, auth, events, jobs, startJob }`. An app without its own
 `src/hooks.server.ts` gets one from the plugin. An app with its own calls it there:
 
 ```ts
@@ -19,7 +19,7 @@ export const handle = sequence(tiny.handle, myHandle);
 export const handleError = tiny.handleError;
 ```
 
-- `handle` puts the `database`, `files`, `users`, `auth` and `events` services on `event.locals`.
+- `handle` puts the `database`, `files`, `users`, `auth`, `events` and `jobs` services on `event.locals`.
 - `handleError` logs unknown errors, with their stack, and remote functions' invalid arguments, with the request that
   failed, and gives them to the app's [`onError`](modules.md#errors-module). It doesn't log `error()`s or 404s, and leaves the
   client SvelteKit's defaults.
@@ -40,6 +40,7 @@ In a remote function, a `load` or a `+server.ts` handler:
 | `getUsers()`                                           | The users service                                               |
 | `getAuth()`                                            | The auth service                                                |
 | `getEvents()`                                          | The events service: `events.send(userId, type, data)`           |
+| `getJobs()`                                            | The [jobs](#work-that-outlives-a-request) that were started     |
 | `assertUser()`, `assertRole(...roles)`, `assertId(id)` | The signed-in user, or an error                                 |
 | `assertNewId(table, id)`                               | An error if the table has the id: see [Resources](resources.md) |
 
@@ -80,87 +81,95 @@ checks neither.
 
 ## Work that outlives a request
 
-What takes longer than a request should, such as sending an email to each subscriber, a command starts with
-`startJob()`, without waiting for it. `getDatabase()` and the others need a request, so the job is given the services:
-`{ signal, database, files, users, auth, events }`.
+What takes longer than a request should, such as sending an email to each subscriber, is a background job, defined by
+name in `src/tiny/jobs.ts`. `getDatabase()` and the others need a request, so a job is given the services:
+`{ database, files, users, auth, events }`, a `signal` and `report()`.
 
 ```ts
-// src/tiny/resources/posts/sending.ts
-import '$app/server';
+// src/tiny/jobs.ts
 import { setTimeout } from 'node:timers/promises';
-import { sendEmail, startJob, type JobServices } from '@ampatspell/tiny/server';
+import { defineJobs, job } from '@ampatspell/tiny/jobs';
+import { sendEmail } from '@ampatspell/tiny/server';
+import * as v from 'valibot';
 
-type Post = { id: string; title: string };
+export default defineJobs(() => ({
+  sendPost: job({
+    // Its props, kept as JSON
+    schema: v.object({ id: v.string() }),
+    // What a failure is reported with
+    context: ({ id }) => ({ postId: id }),
+    run: async ({ signal, report, database: { db }, events }, { id }) => {
+      const post = await db.selectFrom('posts').select('title').where('id', '=', id).executeTakeFirstOrThrow();
+      const deliveries = await db
+        .selectFrom('postDeliveries')
+        .select(['id', 'email'])
+        .where('postId', '=', id)
+        .where('isSent', '=', 0)
+        .execute();
 
-const sending = new Set<string>();
+      const setSent = async (deliveryId: string, isSent: 0 | 1) => {
+        await db.updateTable('postDeliveries').set({ isSent }).where('id', '=', deliveryId).execute();
+      };
 
-/** Whether a post is being sent now. */
-export const isSending = (id: string) => sending.has(id);
-
-const send = async ({ signal, database, events }: JobServices, post: Post) => {
-  const { db } = database;
-  const deliveries = await db
-    .selectFrom('postDeliveries')
-    .select(['id', 'email'])
-    .where('postId', '=', post.id)
-    .where('isSent', '=', 0)
-    .execute();
-
-  const setSent = async (id: string, isSent: 0 | 1) => {
-    await db.updateTable('postDeliveries').set({ isSent }).where('id', '=', id).execute();
-  };
-
-  for (const { id, email } of deliveries) {
-    // Before it's sent: if the app stops in between, one email is lost, rather than sent twice
-    await setSent(id, 1);
-    try {
-      await sendEmail({ name: 'post', props: { title: post.title }, to: email });
-    } catch (error) {
-      await setSent(id, 0);
-      throw error;
-    }
-    events.sendToRole('admin', 'post-delivery', { id: post.id });
-    // Rejects at once when the app shuts down, which ends the job
-    await setTimeout(150, undefined, { signal });
-  }
-};
-
-/** Starts sending a post to those it wasn't sent to yet. */
-export const startSending = (post: Post) => {
-  sending.add(post.id);
-  startJob({
-    job: async (services) => {
-      try {
-        await send(services, post);
-      } finally {
-        sending.delete(post.id);
+      for (const [index, delivery] of deliveries.entries()) {
+        // Before it's sent: if the app stops in between, one email is lost, rather than sent twice
+        await setSent(delivery.id, 1);
+        try {
+          await sendEmail({ name: 'post', props: { title: post.title }, to: delivery.email });
+        } catch (error) {
+          await setSent(delivery.id, 0);
+          throw error;
+        }
+        report({ sent: index + 1, total: deliveries.length });
+        events.sendToRole('admin', 'post-delivery', { id });
+        // Rejects at once when the job is to stop, which ends it
+        await setTimeout(150, undefined, { signal });
       }
     },
-    error: { message: "Couldn't send a post", context: { postId: post.id } },
-  });
-};
+  }),
+}));
 ```
+
+A command starts it with `startJob()`, which resolves once it has started, not once it has ended:
 
 ```ts
 // In posts.remote.ts
 export const sendPost = command(v.string(), async (id) => {
   await assertRole('admin');
-  const post = await getPostRow(id);
-  // Nothing is awaited between this and starting it, so it can't be started twice
-  if (isSending(id)) {
+  const { status } = await startJob({ name: 'sendPost', props: { id } });
+  if (status === 'running') {
     error(409, 'Not sent', { reason: "It's already being sent" });
   }
-  startSending(post);
 });
 ```
 
-- When the app is asked to [shut down](running.md#shutting-down), `signal` aborts, and the database is closed only once the job
-  has ended. Hand `signal` to what takes one, as `setTimeout` above, or check `signal.aborted` between steps, and return.
-  A job that doesn't holds up shutting down until it ends, or until Docker kills the app, 10 seconds after asking by
-  default.
+- A job with the same name and the same props is the same job, and runs once at a time. So props say what it's about,
+  such as a post's `id`, not what it works on.
+- `status` is `started`, `running` if it was running already, or `stopping` if the app is shutting down, which doesn't
+  start it.
+- In a transaction, give that to `startJob()` as `tx`, or it never ends: `startJob({ name, props, tx })`. The job then
+  starts once the transaction is committed, and doesn't if it's rolled back.
+- When the app is asked to [shut down](running.md#shutting-down), the job is cancelled or its `timeout`, such as
+  `{ minutes: 5 }`, is up, `signal` aborts. The database is closed only once the job has ended. Hand `signal` to what
+  takes one, as `setTimeout` above, or check `signal.aborted` between steps, and return. A job that doesn't holds up
+  shutting down until it ends, or until Docker kills the app, 10 seconds after asking by default.
 - Keep how far it is in a table, not in memory, so that starting it again goes on from there. Nothing starts it again by
-  itself. Once the app is shutting down, a job isn't started.
-- What it throws is reported with `error`'s `message` and `context`, as [`captureError`](modules.md#errors-module) does, unless
-  `signal` has aborted by then: a job stopped part way hasn't failed.
+  itself.
+- A job can start another one with `startJob()`. The jobs service isn't among those it's given, and `getJobs()`, below,
+  needs a request: in a job, it's `(await createTiny()).jobs`.
+- What it throws is reported with what its `context` gives, as [`captureError`](modules.md#errors-module) does: once,
+  until it has worked again. One that's stopped part way as the app shuts down, or cancelled, hasn't failed.
 - The command has responded by then, so a query it refreshes shows only the start. Send an [event](events.md) as it goes,
   for the page to refresh the query with `useEvent()`.
+
+`getJobs()` gives the jobs that were started, in a request:
+
+```ts
+const job = await getJobs().find({ name: 'sendPost', props: { id } });
+job?.status; // `running`, `cancelling`, `cancelled`, `stopped`, `done` or `failed`
+job?.report; // what it last gave `report()`: `{ sent: 12, total: 50 }`
+job?.error; // the message of what it last threw, `null` once it has worked again
+```
+
+It has `list()` and `byId(id)` too, and `start(id)`, `cancel(id)` and `destroy(id)` for one that's there. One that's
+`done` is deleted a week later.

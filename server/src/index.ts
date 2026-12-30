@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { createAuth, type AuthService } from './auth/index.js';
 import { openDatabase, type DatabaseService, type DB, type Migration } from './database/index.js';
-import { createReport, type CaughtError, type OnError } from './errors.js';
+import { createReport, type OnError } from './errors.js';
 import { createEvents, type EventsMap, type EventsService } from './events/index.js';
 import { createFiles, type FileThumbnails, type FilesService } from './files/index.js';
 import { createJobs, type JobDefinitions, type JobsService, type StartJob } from './jobs/index.js';
@@ -226,14 +226,6 @@ export type TinyServices<T extends DB = DB, R extends string = string, E extends
   events: EventsService<E, R>;
 };
 
-/** What `startJobFunction()` takes: the job, given `S`, the services and a signal, and how its failure is reported. */
-export type JobOptions<S> = {
-  /** The work to run in the background. */
-  job: (services: S) => Promise<void>;
-  /** What it's reported with if it throws: `{ message: "Couldn't send a post", context: { postId } }`. */
-  error: Pick<CaughtError, 'message' | 'context'>;
-};
-
 /**
  * What `createTinyServer()` resolves to: the services, and what runs and stops them. `T`: the database's tables' types,
  * the server's (`DB`) or an app's that extend them. `R`: the app's roles, `options.roles`. `E`: the app's events, by
@@ -252,13 +244,6 @@ export type TinyServer<
    * after the command that starts it has responded. A job runs once at a time: starting one that's running does nothing.
    */
   startJob: StartJob<J>;
-  /**
-   * Runs `job`, one without a name, in the background, until the backend starts its jobs by name too. It's given the
-   * services, and a `signal` that aborts once the app is asked to shut down: the job ends at the next step, and `close()`
-   * waits for it before closing the database. Once that's asked, a job isn't started. What it throws is reported with
-   * `error`'s `message` and `context`, unless the signal has aborted by then: a job stopped part way isn't a failure.
-   */
-  startJobFunction: (options: JobOptions<TinyServices<T, R, E> & { signal: AbortSignal }>) => void;
   /**
    * Ends the event streams and the background jobs, such as making missing thumbnails: for when the app is asked to
    * shut down. Requests still being handled can go on using the rest.
@@ -347,7 +332,7 @@ export const createTinyServer = async <
     const events = createEvents<E, R>(users, { logging: logging.events });
     const auth = createAuth(database, users, { directory, onDidSignOut: events.disconnectSession });
     const services = { database, files, users, auth, events };
-    const appJobs = createJobs<T, J>(database, {
+    const jobs = createJobs<T, J>(database, {
       // Without any, `J` is its default: any names
       jobs: options.jobs ?? ({} as J),
       services,
@@ -355,7 +340,7 @@ export const createTinyServer = async <
       isBuilding: options.isBuilding ?? false,
       onError: options.onError,
     });
-    return { services, appJobs };
+    return { services, jobs };
   };
 
   const closeDatabase = async () => {
@@ -363,10 +348,10 @@ export const createTinyServer = async <
     opened.delete(entry);
   };
 
-  const { services, appJobs } = await run(async () => {
+  const { services, jobs } = await run(async () => {
     try {
       const created = createServices();
-      await created.appJobs.recover();
+      await created.jobs.recover();
       return created;
     } catch (error) {
       // So that it can be opened again, such as once a backup is restored
@@ -377,7 +362,7 @@ export const createTinyServer = async <
   const { files, users, events, auth } = services;
 
   const stopping = new AbortController();
-  /** The background jobs running now, but for `appJobs`': the database is closed once they're done. */
+  /** The background jobs running now, but for those of `jobs`: the database is closed once they're done. */
   const running = new Set<Promise<void>>();
   const runJob = async (job: () => Promise<void>) => {
     if (stopping.signal.aborted) {
@@ -395,7 +380,7 @@ export const createTinyServer = async <
   const logFiles = createLog('files', 'magenta', !logging.files);
   const tidy = async () => {
     await tidyFiles(files, logFiles, report);
-    await appJobs.tidy();
+    await jobs.tidy();
     if (options.restores) {
       await tidyRestores(directory, report);
     }
@@ -418,28 +403,15 @@ export const createTinyServer = async <
     });
   }
 
-  const startJobFunction: TinyServer<T, R, E>['startJobFunction'] = ({ job, error: { message, context } }) => {
-    const { signal } = stopping;
-    void runJob(async () => {
-      try {
-        await job({ ...services, signal });
-      } catch (error) {
-        if (!signal.aborted) {
-          report({ message, error, context });
-        }
-      }
-    });
-  };
-
   const stop = () => {
     stopping.abort();
-    appJobs.stop();
+    jobs.stop();
     events.stop();
   };
 
   const close = async () => {
     stop();
-    await Promise.all([...running, appJobs.close()]);
+    await Promise.all([...running, jobs.close()]);
     await closeDatabase();
   };
 
@@ -449,9 +421,8 @@ export const createTinyServer = async <
     users,
     auth,
     events,
-    jobs: appJobs.jobs,
-    startJob: appJobs.startJob,
-    startJobFunction,
+    jobs: jobs.service,
+    startJob: jobs.startJob,
     stop,
     close,
   };

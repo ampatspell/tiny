@@ -728,7 +728,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     await running.ended();
   };
 
-  const jobs: JobsService<J> = {
+  const service: JobsService<J> = {
     list,
     byId,
     find,
@@ -738,7 +738,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
   };
 
   return {
-    jobs,
+    service,
     startJob,
     recover,
     tidy,

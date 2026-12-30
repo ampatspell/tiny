@@ -11,19 +11,25 @@ import {
   readSettings,
   resolveLogging,
   type AuthService as ServerAuthService,
-  type JobOptions,
   type DatabaseService,
   type DB as ServerDB,
   type EventsService as ServerEventsService,
   type FilesService as ServerFilesService,
+  type Job as ServerJob,
+  type JobName as ServerJobName,
+  type JobsService as ServerJobsService,
+  type JobTools,
   type Session as ServerSession,
   type Settings,
+  type StartedJob,
+  type StartJobOptions as ServerStartJobOptions,
   type TinyServer,
   type User as ServerUser,
   type UsersService as ServerUsersService,
   version,
 } from '@ampatspell/tiny-server';
 import path from 'node:path';
+import { getJobDefinitions } from 'virtual:tiny/jobs';
 import { logging as loggingOption } from 'virtual:tiny/logging';
 import { migrations } from 'virtual:tiny/migrations';
 import { thumbnails } from 'virtual:tiny/thumbnails';
@@ -62,6 +68,19 @@ export type FilesService = ServerFilesService<Tiny.Thumbnail>;
  * its roles (`Tiny.Role`).
  */
 export type EventsService = ServerEventsService<Tiny.Events, Tiny.Role>;
+
+/**
+ * The jobs service, `JobsService` of `@ampatspell/tiny-server`, with the app's jobs (`Tiny.Jobs`): lists the background
+ * jobs that were started, starts them again, and cancels and deletes them.
+ */
+export type JobsService = ServerJobsService<Tiny.Jobs>;
+/** The names of the app's background jobs (`Tiny.Jobs`). */
+export type JobName = ServerJobName<Tiny.Jobs>;
+/** One of the app's background jobs that was started, as `getJobs()` gives it: a union by `name`, or only `N`'s. */
+export type Job<N extends JobName = JobName> = ServerJob<Tiny.Jobs, N>;
+/** What `startJob()` takes: the job's name, its props if it has a schema, and the transaction it's in, if any. */
+export type StartJobOptions<N extends JobName = JobName> = ServerStartJobOptions<Tiny.Jobs, N>;
+export type { InvalidJob, JobStatus, StartedJob } from '@ampatspell/tiny-server';
 
 /** A signed-in user with their token, and how to sign in. */
 export type Session = ServerSession<Tiny.Role>;
@@ -121,7 +140,12 @@ export type { ExpressionBuilder, OperandExpression, SqlBool } from '@ampatspell/
  */
 export type TinyDB = Tiny.Register extends { db: infer DB extends ServerDB } ? DB : ServerDB;
 
-/** The services: what `createTiny()` sets up, a request has on `event.locals`, and a job is given. */
+/**
+ * The services: what `createTiny()` sets up, a request has on `event.locals`, and a background job is given. The first
+ * two have the jobs service too, `jobs`.
+ */
+// `jobs` can't be in it: a job's `run` is typed by this, and the service by `Tiny.Jobs`, which is made of those jobs. One
+// that used it would be typed by itself, which `job()` fails to compile with
 export type Services = {
   /** The database service (`.tiny/database.sqlite`), migrated; typed with the app's tables. */
   database: DatabaseService<TinyDB>;
@@ -143,18 +167,22 @@ declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace App {
     /** The services, from `createTiny()`'s `handle`. */
-    // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-    interface Locals extends Services {}
+    interface Locals extends Services {
+      /** Lists the background jobs that were started, starts them again, and cancels and deletes them. */
+      jobs: JobsService;
+    }
   }
 }
 
 /** What `createTiny()` returns: SvelteKit's hooks and the services they set up. */
 export type Tiny = Services & {
+  /** Lists the background jobs that were started, starts them again, and cancels and deletes them. */
+  jobs: JobsService;
   /**
-   * The backend's server hook: puts the database, files, users, auth and events services on `event.locals.database`,
-   * `event.locals.files`, `event.locals.users`, `event.locals.auth` and `event.locals.events`. Compose
-   * with your own hooks using `sequence()`, before those that use it. It also logs each request, with
-   * `tiny({ logging })`'s `http`: those before it aren't timed.
+   * The backend's server hook: puts the database, files, users, auth, events and jobs services on
+   * `event.locals.database`, `event.locals.files`, `event.locals.users`, `event.locals.auth`, `event.locals.events` and
+   * `event.locals.jobs`. Compose with your own hooks using `sequence()`, before those that use it. It also logs each
+   * request, with `tiny({ logging })`'s `http`: those before it aren't timed.
    */
   handle: Handle;
   /**
@@ -163,12 +191,15 @@ export type Tiny = Services & {
    * `handleError`, or call it from your own.
    */
   handleError: HandleServerError;
-  /** Runs a job in the background, which shutting down stops and waits for: as `startJob()`. */
-  startJob: (options: JobOptions<JobServices>) => void;
+  /** Runs one of the app's jobs in the background: as `startJob()`. */
+  startJob: <N extends JobName>(options: StartJobOptions<N>) => Promise<StartedJob>;
 };
 
-/** What a job started with `startJob()` is given: the services, and a `signal` that aborts as the app shuts down. */
-export type JobServices = Services & { signal: AbortSignal };
+/**
+ * What a background job is given: the services, a `signal` that aborts once it's to stop, and `report()`, which says
+ * how it's doing. For a function that a job calls.
+ */
+export type JobServices = Services & JobTools;
 
 /**
  * The app's database (Kysely, typed with its tables), for the request being handled: call it in a remote function, a
@@ -198,8 +229,8 @@ export const getAuth = (): AuthService => {
 };
 
 /**
- * The events service, for the request being handled: as `getDatabase()`. A job started with `startJob()` is given it;
- * elsewhere on the server, `(await createTiny()).events`:
+ * The events service, for the request being handled: as `getDatabase()`. A background job is given it; elsewhere on the
+ * server, `(await createTiny()).events`:
  *
  *   getEvents().sendToRole('admin', 'order-paid', { id });
  */
@@ -208,26 +239,29 @@ export const getEvents = (): EventsService => {
 };
 
 /**
- * Runs `job` in the background, anywhere on the server: work that would take longer than a request should, such as
- * sending an email to each subscriber, which a command starts without waiting for it. It's given the services, as
- * `getDatabase()` and the others need a request, and a `signal` that aborts once the app is asked to shut down: the
- * database is closed only once the job has ended, so check it between steps, and return. Once the app is shutting
- * down, a job isn't started. What it throws is reported with `error`'s `message` and `context`, as `captureError()`
- * does, unless `signal` has aborted by then.
+ * The jobs service, for the request being handled: as `getDatabase()`. Elsewhere on the server,
+ * `(await createTiny()).jobs`:
  *
- *   startJob({
- *     job: async ({ signal, database, events }) => { … },
- *     error: { message: "Couldn't send a post", context: { postId } },
- *   });
+ *   const job = await getJobs().find({ name: 'sendPost', props: { id } });
+ *   job?.status;
  */
-export const startJob = (options: JobOptions<JobServices>) => {
-  createTiny()
-    .then((opened) => {
-      opened.startJob(options);
-    })
-    .catch((error: unknown) => {
-      report({ ...options.error, error });
-    });
+export const getJobs = (): JobsService => {
+  return getRequestEvent().locals.jobs;
+};
+
+/**
+ * Runs one of the app's background jobs, defined in `src/tiny/jobs.ts`, by its name and props, anywhere on the server:
+ *
+ *   const { id, status } = await startJob({ name: 'sendPost', props: { id: post.id } });
+ *
+ * Resolves once it has started, not once it has ended, to its `id` and what came of it. A job with the same name and
+ * props is the same job, and runs once at a time: starting one that's running does nothing, and its `status` is
+ * `running`. In a transaction, give it as `tx`: the job starts once that's committed. Rejects if the job's schema turns
+ * the props down.
+ */
+export const startJob = async <N extends JobName>(options: StartJobOptions<N>) => {
+  const opened = await createTiny();
+  return opened.startJob(options);
 };
 
 let tiny: Promise<Tiny> | undefined;
@@ -347,7 +381,7 @@ const open = async (): Promise<Tiny> => {
   const logging = resolveLogging(loggingOption);
   // The app's tables are registered from its own migrations' types (`tiny types`)
   const openServer = () => {
-    return createTinyServer<TinyDB, Tiny.Role, Tiny.Events>({
+    return createTinyServer<TinyDB, Tiny.Role, Tiny.Events, Tiny.Jobs>({
       directory,
       migrations,
       // `S3_…`, `BACKUP_EVERY_HOURS` and `BACKUP_KEEP_DAYS`
@@ -356,6 +390,8 @@ const open = async (): Promise<Tiny> => {
       thumbnails,
       // From `src/tiny/roles.ts`, the default ones included
       roles,
+      // From `src/tiny/jobs.ts`
+      jobs: getJobDefinitions() as Tiny.Jobs,
       logging,
       // From `tiny({ timezone })` in the app's Vite config
       timezone: timezone ?? localTimeZone,
@@ -379,7 +415,7 @@ const open = async (): Promise<Tiny> => {
     logBackups(settings);
   }
 
-  const { database, files, users, auth, events } = server;
+  const { database, files, users, auth, events, jobs, startJob } = server;
   const { logRequest, noteFailure } = createRequestLog(logging.http);
 
   const handle: Handle = ({ event, resolve }) => {
@@ -388,6 +424,7 @@ const open = async (): Promise<Tiny> => {
     event.locals.users = users;
     event.locals.auth = auth;
     event.locals.events = events;
+    event.locals.jobs = jobs;
     return logRequest(event, () => resolve(event));
   };
 
@@ -417,6 +454,7 @@ const open = async (): Promise<Tiny> => {
     users,
     auth,
     events,
-    startJob: server.startJobFunction,
+    jobs,
+    startJob,
   };
 };

@@ -82,8 +82,9 @@ The admin is light or dark: color what the app adds to it with tiny's tokens, su
 - The refreshes after a change aren't waited for: `void getPosts().refresh()`.
 - A button of the app's own in an editor's header is one of its `accessories`: `docs/resources.md` has what to make it
   with, a confirmation and the page's busy state included.
-- Work that outlives a request, such as an email to each subscriber, runs in `startJob()`, never a promise left to run:
-  it is given the services, and shutting down waits for it and aborts its `signal`, which it checks between steps.
+- Work that outlives a request, such as an email to each subscriber, is a job in `src/tiny/jobs.ts`, started with
+  `await startJob({ name, props })`, never a promise left to run: it is given the services, and shutting down waits for
+  it and aborts its `signal`, which it checks between steps.
 - In the browser, read what a query has after `await query.refresh()` with `await query`: a `$derived(await …)` of it
   may still have the old value, such as in a confirmation opened right after.
 - The root layout renders the pages with nothing around them, or the admin's layout breaks. The site's header, footer and

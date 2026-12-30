@@ -69,8 +69,6 @@ The `jobs` service has `list()`, `byId(id)` and `find({ name, props })`, which g
 - Props are parsed by the `schema` again as they're read, so what it gives has to be JSON that it takes, and gives back
   the same.
 
-`startJobFunction({ job, error })` runs a function without a name. It goes once the backend starts its jobs by name.
-
 ## Exports
 
 | Import                                     | What it is                                                                           |
