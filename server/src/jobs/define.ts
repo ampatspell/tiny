@@ -36,13 +36,15 @@ export type JobDefinition<P extends Json | undefined = undefined, S extends obje
    */
   schema?: GenericSchema<unknown, P & Json>;
   /**
-   * How long it may run: then its `signal` aborts and it has failed. Without it, a job that waits for an answer that
-   * never comes runs until the app restarts.
+   * How long it may run, up to 24 days: then its `signal` aborts, and it has failed. One that ignores its `signal` runs
+   * on, but its failure is reported as the time is up. Without it, a job that waits for an answer that never comes runs
+   * until the app restarts.
    */
   timeout?: { minutes: number };
   /**
    * What its failure is reported with to `onError`, beside its name, such as `{ postId: id }`. The props aren't by
-   * themselves, as they can have what shouldn't get to an error tracker.
+   * themselves, as they can have what shouldn't get to an error tracker. It's reported once, until the job has worked
+   * again.
    */
   context?: (props: NoInfer<P>) => NonNullable<CaughtError['context']>;
   /** The work, given the services, a `signal`, `report()` and the props. The job has failed if it rejects. */

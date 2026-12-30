@@ -7,6 +7,8 @@ import { currentTimestamp, serverTablesOf } from '../database/sql.js';
 import { createReport, type OnError } from '../errors.js';
 import { createId } from '../id.js';
 import type { TinyServices } from '../index.js';
+import { createLog } from '../log.js';
+import { withTimestamp } from '../timestamps.js';
 import { run, toStableJson, type Any } from '../utils.js';
 import type { JobDefinition, Json } from './define.js';
 
@@ -134,14 +136,38 @@ export type JobsOptions<J extends JobDefinitions> = {
   services: TinyServices<Any, Any, Any>;
   /** Stops the jobs that run once it aborts: the app is shutting down. None is started from then on. */
   signal: AbortSignal;
-  /** Called with what a job throws. */
+  /** Called with what a job throws, once it's logged: not again until it has worked. */
   onError?: OnError;
 };
 
 type Row = Selectable<DB['jobs']>;
 
 /** How a run ended, unless it was cancelled meanwhile. */
-type Outcome = { status: 'done' } | { status: 'failed'; error: unknown } | { status: 'stopped' };
+type Outcome =
+  | { status: 'done' }
+  // `isReported`: as its `timeout` was up, which can be long before it ended
+  | { status: 'failed'; error: unknown; isReported: boolean }
+  | { status: 'stopped' };
+
+const MINUTE_MS = 60 * 1000;
+
+/** The longest that a timer takes: one set for longer fires at once. */
+const MAX_TIMER_MS = 2 ** 31 - 1;
+
+const checkJobs = (jobs: JobDefinitions) => {
+  for (const [name, { timeout }] of Object.entries(jobs)) {
+    if (!timeout) {
+      continue;
+    }
+    const { minutes } = timeout;
+    const isValid = minutes > 0 && minutes * MINUTE_MS <= MAX_TIMER_MS;
+    if (!isValid) {
+      throw new Error(
+        `[tiny] The timeout of job "${name}" has to be above 0 minutes and up to 24 days, not ${minutes}`,
+      );
+    }
+  }
+};
 
 /** What a row's `error` is of what a job threw. */
 const messageOf = (error: unknown) => {
@@ -156,7 +182,10 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
   database: DatabaseService<T>,
   options: JobsOptions<J>,
 ) => {
+  checkJobs(options.jobs);
   const db = serverTablesOf(database);
+  // Whatever the server's `logging` is: that a job works again is rare, and worth knowing of
+  const log = createLog('jobs', 'blueBright', true);
   const report = createReport(options.onError);
   /** The jobs that run now, by id. */
   const running = new Map<string, { controller: AbortController; ended: Promise<void> }>();
@@ -250,36 +279,91 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     return toJob(row) as Job<J, N> | InvalidJob;
   };
 
-  /** Runs the job of `row`, unless `signal` has aborted already. */
-  const runJob = async (row: Row, signal: AbortSignal): Promise<Outcome> => {
-    if (signal.aborted) {
+  /** What the failure of the job of `row` is reported with, besides its name: what its `context` gives. */
+  const contextOf = (row: Row) => {
+    const job = toJob(row);
+    const context = definitionOf(job.name)?.context;
+    if (!job.isValid || !context) {
+      return;
+    }
+    try {
+      return context(job.props);
+    } catch (error) {
+      report({ message: `The context of job "${job.name}" failed`, error });
+    }
+  };
+
+  /**
+   * Reports that a job failed, given its `row` from before it ran: only logs it if that has an error, as the job was
+   * failing already, which was reported then.
+   */
+  const reportFailure = (row: Row, error: unknown) => {
+    if (row.error === null) {
+      report({ message: `Job "${row.name}" failed`, error, context: contextOf(row) });
+    } else {
+      console.error(withTimestamp(`[tiny] Job "${row.name}" failed again`), error);
+    }
+  };
+
+  /**
+   * Aborts the signal it returns once the job of `row` has run for its `timeout`, and reports that then, as a job that
+   * ignores its signal may not end: unless `asked`, the signal that it's asked to stop by, has aborted before. `clear()`
+   * is for once it has ended.
+   */
+  const startTimeout = (row: Row, asked: AbortSignal) => {
+    const controller = new AbortController();
+    const timeout = definitionOf(row.name)?.timeout;
+    if (!timeout) {
+      return { signal: controller.signal, clear: () => {} };
+    }
+    const onTimeout = () => {
+      if (asked.aborted) {
+        return;
+      }
+      const error = new Error(`It didn't end in ${timeout.minutes} minute(s), its timeout`);
+      reportFailure(row, error);
+      controller.abort(error);
+    };
+    const timer = setTimeout(onTimeout, timeout.minutes * MINUTE_MS).unref();
+    return { signal: controller.signal, clear: () => clearTimeout(timer) };
+  };
+
+  /** Runs the job of `row`, unless `asked`, the signal that it's asked to stop by, has aborted already. */
+  const runJob = async (row: Row, asked: AbortSignal): Promise<Outcome> => {
+    if (asked.aborted) {
       return { status: 'stopped' };
     }
+    const timeout = startTimeout(row, asked);
+    /** How it ended: as `outcome`, unless it was cut short, as one that returns then may have more to do. */
+    const unlessCutShort = (outcome: Outcome): Outcome => {
+      if (timeout.signal.aborted) {
+        return { status: 'failed', error: timeout.signal.reason, isReported: true };
+      }
+      if (options.signal.aborted) {
+        return { status: 'stopped' };
+      }
+      return outcome;
+    };
     try {
       const job = toJob(row);
       const definition = definitionOf(job.name);
       if (!job.isValid || !definition) {
         throw new Error("The app no longer has it, or its schema doesn't take its props");
       }
+      const signal = AbortSignal.any([asked, timeout.signal]);
       await definition.run({ ...options.services, signal, report: () => {} }, job.props);
     } catch (error) {
-      // One that's stopped part way isn't a failure
-      if (options.signal.aborted) {
-        return { status: 'stopped' };
-      }
-      return { status: 'failed', error };
+      return unlessCutShort({ status: 'failed', error, isReported: false });
+    } finally {
+      timeout.clear();
     }
-    // One that returns once it's asked to stop may have more to do
-    if (options.signal.aborted) {
-      return { status: 'stopped' };
-    }
-    return { status: 'done' };
+    return unlessCutShort({ status: 'done' });
   };
 
   /** Saves how a run ended: `cancelled`, whichever way it did, if it was asked to stop meanwhile. */
-  const saveOutcome = async ({ id, name }: Row, outcome: Outcome) => {
+  const saveOutcome = async (row: Row, outcome: Outcome) => {
     // One statement, so that a cancel can't come between checking for it and saving
-    const row = await db
+    const ended = await db
       .updateTable('jobs')
       .set((eb) => {
         const isCancelled = eb('status', '=', 'cancelling');
@@ -300,12 +384,15 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
           updatedAt: currentTimestamp(),
         };
       })
-      .where('id', '=', id)
+      .where('id', '=', row.id)
       .where('status', 'in', ACTIVE)
       .returning('status')
       .executeTakeFirst();
-    if (row?.status === 'failed' && outcome.status === 'failed') {
-      report({ message: `Job "${name}" failed`, error: outcome.error });
+    if (ended?.status === 'failed' && outcome.status === 'failed' && !outcome.isReported) {
+      reportFailure(row, outcome.error);
+    }
+    if (ended?.status === 'done' && row.error !== null) {
+      log(`${row.name} works again`);
     }
   };
 
