@@ -835,7 +835,8 @@ with jobs in each status.
       its `every`, and "Start over", `start(id, { isStartingOver: true })`.
 - [x] `steps` with their `progress` in what the service gives, and `items()`. A step that was running as the app crashed
       stays `running` in its row, which `afterCrash` goes by, and is given as `stopped` while its job doesn't run.
-- [ ] `job-did-change` for a step, once a second at most, and the last one always.
+- [x] `job-did-change` for a step, once a second at most, together with the report. The last one is always told of: by
+      the event as the job ends, if there's none before that.
 - [ ] In the admin: the steps, the items that failed or are `unknown`, and "Start over".
 
 To try: the `sendInvites` above with 50 made-up `@example.com` addresses, stopped with Ctrl+C, killed with `kill -9`

@@ -638,19 +638,30 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     return !every || isLater(every, retry);
   };
 
-  const saveReport = async ({ id, name }: Row, json: string) => {
+  const saveReport = (id: string, json: string) => {
+    return db
+      .updateTable('jobs')
+      .set({ report: json, updatedAt: currentTimestamp() })
+      .where('id', '=', id)
+      .returning(['id', 'name', 'status'])
+      .executeTakeFirst();
+  };
+
+  /** Tells the admins that a step of the job of `row` has changed, or its report, whose `json` is saved first. */
+  const didProgress = async ({ id, name }: Row, json: string | undefined) => {
     try {
-      const row = await db
-        .updateTable('jobs')
-        .set({ report: json, updatedAt: currentTimestamp() })
-        .where('id', '=', id)
-        .returning(['id', 'name', 'status'])
-        .executeTakeFirst();
+      const row = await run(() => {
+        if (json === undefined) {
+          // As it is now: it may be `cancelling`
+          return getRow(id);
+        }
+        return saveReport(id, json);
+      });
       if (row) {
         sendDidChange(row);
       }
     } catch (error) {
-      report({ message: `Saving the report of job "${name}" failed`, error });
+      report({ message: `Saving how job "${name}" is doing failed`, error });
     }
   };
 
@@ -661,7 +672,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       return cutShort;
     }
     const timeout = startTimeout(row, asked);
-    const reporter = createReporter((json) => saveReport(row, json));
+    const reporter = createReporter((json) => didProgress(row, json));
     /** How it ended: as `outcome`, unless it was cut short, as one that returns then may have more to do. */
     const unlessCutShort = (outcome: Outcome): Outcome => {
       if (timeout.signal.aborted) {
@@ -680,7 +691,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       }
       const signal = AbortSignal.any([asked, timeout.signal]);
       const services = withTools(options.services, { ...options.tools, tidyJobs: tidy });
-      const steps = createSteps({ db, job: row, signal });
+      const steps = createSteps({ db, job: row, signal, didChange: reporter.didChange });
       await definition.run({ ...services, signal, report: reporter.report, steps }, props);
       return unlessCutShort({ status: 'done' });
     } catch (error) {

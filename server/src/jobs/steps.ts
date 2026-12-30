@@ -62,6 +62,8 @@ export type StepsOptions = {
   job: { id: string; name: string };
   /** Aborts once the job is to stop: no step begins then. */
   signal: AbortSignal;
+  /** Called each time a step or an item is saved, which can be often. */
+  didChange: () => void;
 };
 
 /**
@@ -208,7 +210,7 @@ const toItemsByKey = <T>(name: string, items: readonly T[], keyOf: (item: T) => 
 };
 
 /** The `steps` that the job of a row is given for one run. */
-export const createSteps = ({ db, job, signal }: StepsOptions): Steps => {
+export const createSteps = ({ db, job, signal, didChange }: StepsOptions): Steps => {
   /** The names used in this run. */
   const used = new Set<string>();
 
@@ -232,6 +234,7 @@ export const createSteps = ({ db, job, signal }: StepsOptions): Steps => {
         return conflict.columns(['jobId', 'name', 'key']).doUpdateSet({ ...values, updatedAt: currentTimestamp() });
       })
       .execute();
+    didChange();
   };
 
   const rowsOf = (name: string) => {

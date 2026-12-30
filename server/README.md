@@ -414,8 +414,9 @@ When a user is changed or deleted, their connections are sent `user-did-change` 
 connects again, as the user is now. Signing out closes that session's. `events.stop()` closes every connection, and any
 made after it, for shutting down. `E`, the app's events by type, types `type` and `data`.
 
-As a [job](#jobs) is scheduled, starts, reports, is cancelled, ends or is deleted, admins are sent `job-did-change`
-(`{ id, name, status }`, without a `status` once it's deleted): once a second at most while it reports.
+As a [job](#jobs) is scheduled, starts, reports, goes on with its steps, is cancelled, ends or is deleted, admins are
+sent `job-did-change` (`{ id, name, status }`, without a `status` once it's deleted): once a second at most while it
+runs.
 
 Connections are kept in memory, in one process: an event reaches only the browsers connected to the process that sends
 it. That fits one SQLite database behind one Node server; behind several, they would need a shared bus.
