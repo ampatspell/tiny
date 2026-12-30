@@ -5,6 +5,7 @@ import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import {
   createTinyServer,
   logBackup,
+  logJobs,
   onRestartRequest,
   paint,
   readEnvironment,
@@ -16,6 +17,7 @@ import {
   type EventsService as ServerEventsService,
   type FilesService as ServerFilesService,
   type Job as ServerJob,
+  type JobDefinitions,
   type JobName as ServerJobName,
   type JobsService as ServerJobsService,
   type JobTools,
@@ -310,14 +312,28 @@ const logIntro = (milliseconds: number, directory: string) => {
   console.log(lines.join('\n'));
 };
 
-/** Whether the app is backed up to S3, and where to: `hasBackup`, whether it has tiny's `backup` job. */
-const logBackups = ({ s3 }: Settings, hasBackup: boolean) => {
-  if (s3 && hasBackup) {
-    logBackup(`backing up to S3: ${s3.endpoint}/${s3.bucket}/${s3.prefix}`);
-  } else if (s3) {
-    logBackup("not backing up to S3: src/tiny/jobs.ts has no backup job, tiny's own");
-  } else {
+/** Logs which of tiny's own jobs `definitions`, the app's, are without: not those it turned off, which are `false`. */
+const logMissingJobs = (definitions: JobDefinitions) => {
+  const missing = Object.keys(tinyJobs()).filter((name) => !Object.hasOwn(definitions, name));
+  if (missing.length > 0) {
+    logJobs(`src/tiny/jobs.ts is without tiny's own ${missing.join(', ')}: add ...tiny(), which can turn them off too`);
+  }
+};
+
+/**
+ * Logs whether the app is backed up to S3, and where to. With a bucket, but without tiny's `backup` job among
+ * `definitions`, that's reported, unless it's turned off: a mistake that can lose data.
+ */
+const logBackups = ({ s3 }: Settings, { backup }: JobDefinitions) => {
+  if (!s3) {
     logBackup("not backing up to S3: S3_ENDPOINT and the bucket's other variables aren't set");
+  } else if (backup) {
+    logBackup(`backing up to S3: ${s3.endpoint}/${s3.bucket}/${s3.prefix}`);
+  } else if (backup === false) {
+    logBackup('not backing up to S3: src/tiny/jobs.ts turns the backup job off');
+  } else {
+    const error = new Error("The bucket's variables are set, but src/tiny/jobs.ts has no backup job: add ...tiny()");
+    report({ message: "The app isn't backed up to S3", error });
   }
 };
 
@@ -384,7 +400,7 @@ const open = async (): Promise<Tiny> => {
   // From `tiny({ logging })` in the app's Vite config
   const logging = resolveLogging(loggingOption);
   // From `src/tiny/jobs.ts`, or only tiny's own without it
-  const jobDefinitions = getJobDefinitions() ?? tinyJobs();
+  const jobDefinitions = (getJobDefinitions() ?? tinyJobs()) as Tiny.Jobs;
   // The app's tables are registered from its own migrations' types (`tiny types`)
   const openServer = () => {
     return createTinyServer<TinyDB, Tiny.Role, Tiny.Events, Tiny.Jobs>({
@@ -396,7 +412,7 @@ const open = async (): Promise<Tiny> => {
       thumbnails,
       // From `src/tiny/roles.ts`, the default ones included
       roles,
-      jobs: jobDefinitions as Tiny.Jobs,
+      jobs: jobDefinitions,
       logging,
       // From `tiny({ timezone })` in the app's Vite config
       timezone: timezone ?? localTimeZone,
@@ -416,8 +432,11 @@ const open = async (): Promise<Tiny> => {
 
   closeOnShutdown(directory, server);
   logIntro(performance.now() - started, directory);
+  if (!building) {
+    logMissingJobs(jobDefinitions);
+  }
   if (!dev && !building) {
-    logBackups(settings, Boolean(jobDefinitions.backup));
+    logBackups(settings, jobDefinitions);
   }
 
   const { database, files, users, auth, events, jobs, startJob } = server;

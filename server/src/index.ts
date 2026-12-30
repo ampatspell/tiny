@@ -140,6 +140,7 @@ export {
   createLog,
   formatDuration,
   logBackup,
+  logJobs,
   logLine,
   paint,
   resolveLogging,

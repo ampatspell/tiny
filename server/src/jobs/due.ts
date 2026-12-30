@@ -80,6 +80,27 @@ export const isEvery = (every: JobEvery) => {
   return isDay && typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 };
 
+/** When a job runs by its `every`, for the log: `each 24 hours`, `each Monday at 07:00, Europe/Riga`. */
+export const describeEvery = (every: JobEvery, timezone: string) => {
+  if (every === 'start') {
+    return 'each time the app starts';
+  }
+  if (every.hours === 1) {
+    return 'each hour';
+  }
+  if (every.hours !== undefined && every.hours < 1) {
+    return `each ${Math.round(every.hours * 60)} minute(s)`;
+  }
+  if (every.hours !== undefined) {
+    return `each ${every.hours} hours`;
+  }
+  const [[day, time]] = Object.entries(every) as [[JobDay, string]];
+  if (day === 'day') {
+    return `each day at ${time}, ${timezone}`;
+  }
+  return `each ${day.charAt(0).toUpperCase()}${day.slice(1)} at ${time}, ${timezone}`;
+};
+
 /** Whether `a` is after `b`. */
 export const isLater = (a: Temporal.Instant, b: Temporal.Instant) => {
   return Temporal.Instant.compare(a, b) > 0;

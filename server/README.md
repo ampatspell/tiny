@@ -76,6 +76,8 @@ now.
   name between its runs.
 - Its runs never overlap: one that's due while the last still runs starts once that has ended. One that came due while
   the app was down runs once as it starts. With `isDev`, only those with `'start'` run by themselves.
+- As the server starts, but with `isDev`, it logs when each of them runs: `sendDigest runs each day at 07:00,
+Europe/Riga, next at 2026-12-31 07:00:00`.
 - One that runs for longer than its `timeout` has failed. One that's cancelled hasn't, nor one that's stopped by
   `stop()`: that one is `stopped`, and runs again only if it's started, or once it's next due by its `every`.
 - `cancel(id)` has one that runs stop, by its `signal`: it's `cancelling` until it has ended, then `cancelled`.

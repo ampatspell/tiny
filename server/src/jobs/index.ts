@@ -9,11 +9,22 @@ import { createReport, messageOf, type OnError } from '../errors.js';
 import type { ServerEvents } from '../events/index.js';
 import { createId } from '../id.js';
 import type { TinyServices } from '../index.js';
-import { createLog } from '../log.js';
-import { withTimestamp } from '../timestamps.js';
+import { logJobs } from '../log.js';
+import { toLogTime, withTimestamp } from '../timestamps.js';
 import { run, toStableJson, type Any } from '../utils.js';
 import type { JobDefinition, JobEvery, JobInterval, JobTime, Json } from './define.js';
-import { addHours, isAt, isEvery, isHours, isLater, nextDue, toInstant, toLaterTimestamp, toTimestamp } from './due.js';
+import {
+  addHours,
+  describeEvery,
+  isAt,
+  isEvery,
+  isHours,
+  isLater,
+  nextDue,
+  toInstant,
+  toLaterTimestamp,
+  toTimestamp,
+} from './due.js';
 import { updateProps } from './props.js';
 import { createReporter } from './report.js';
 import { createRunning } from './running.js';
@@ -281,8 +292,6 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
   }
   checkJobs(jobs);
   const db = serverTablesOf(database);
-  // Whatever the server's `logging` is: that a job works again is rare, and worth knowing of
-  const log = createLog('jobs', 'blueBright', true);
   const report = createReport(options.onError);
   /** Aborts as the app shuts down. */
   const stopping = new AbortController();
@@ -628,7 +637,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       reportFailure(row, outcome.error);
     }
     if (ended?.status === 'done' && row.error !== null) {
-      log(`${row.name} works again`);
+      logJobs(`${row.name} works again`);
     }
   };
 
@@ -904,7 +913,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
         // Even if it was failing already, as this is worse: it's only run again if it's started
         report({ message: `Job "${row.name}" failed`, error: new Error(CRASHED), context: contextOf(row) });
       } else {
-        log(`${row.name} was cut short as the app ended: it's stopped`);
+        logJobs(`${row.name} was cut short as the app ended: it's stopped`);
       }
     }
   };
@@ -1006,6 +1015,32 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     });
   };
 
+  /**
+   * Logs when each job with an `every` runs. Not in dev, where only those with `'start'` do, and each reload would log
+   * it again.
+   */
+  const logSchedule = async () => {
+    if (options.isDev || repeated.length === 0) {
+      return;
+    }
+    const rows = await db.selectFrom('jobs').selectAll().where(isRepeated()).execute();
+    for (const name of repeated) {
+      const every = describeEvery(jobs[name]!.every!, options.timezone);
+      const row = rows.find((row) => row.name === name);
+      if (row && isCrashing(row)) {
+        logJobs(
+          `${name} only runs once it's started by hand: the app crashed ${MAX_CRASHES} times in a row while it ran`,
+        );
+      } else if (!row || row.startsAt === null) {
+        logJobs(`${name} runs ${every}`);
+      } else if (isLater(toInstant(row.startsAt), Temporal.Now.instant())) {
+        logJobs(`${name} runs ${every}, next at ${toLogTime(toInstant(row.startsAt))}`);
+      } else {
+        logJobs(`${name} runs ${every}, and is due now`);
+      }
+    }
+  };
+
   /** Brings the rows in line with what runs and with the app's jobs, before any is started. */
   const recover = async () => {
     if (options.isBuilding) {
@@ -1021,6 +1056,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       }
       try {
         await schedule();
+        await logSchedule();
       } catch (error) {
         report({ message: 'Working out when the jobs are next due failed', error });
       }
@@ -1181,7 +1217,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     const { numDeletedRows } = await database.quietly(() => query.executeTakeFirstOrThrow());
     const deleted = Number(numDeletedRows);
     if (deleted > 0) {
-      log(`deleted ${deleted} job(s) done over ${KEEP_DONE_DAYS} days ago`);
+      logJobs(`deleted ${deleted} job(s) done over ${KEEP_DONE_DAYS} days ago`);
     }
     return deleted;
   };

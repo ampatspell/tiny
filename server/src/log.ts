@@ -78,6 +78,13 @@ export const createLog = (scope: string, color: Color, enabled: boolean): Log =>
  */
 export const logBackup = createLog('backup', 'green', true);
 
+/**
+ * Logs when the jobs run as the app starts, and what's rare and worth knowing of them, whatever `logging` is.
+ *
+ * @internal
+ */
+export const logJobs = createLog('jobs', 'blueBright', true);
+
 /** `bytes` for people: `512 B`, `34.2 KB`, `2.4 MB`. */
 export const formatSize = (bytes: number) => {
   const units = ['B', 'KB', 'MB', 'GB'];

@@ -192,6 +192,8 @@ export default defineJobs(() => ({
 - A time of day is in the app's time zone, set with
   [`tiny({ timezone })`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#time-zone). Without it, that's the
   local one of where the app runs, usually UTC in Docker.
+- As the app starts in production, it logs when each of them runs, a time of day with its time zone: `sendDigest runs
+each day at 07:00, Europe/Riga, next at 2026-12-31 07:00:00`.
 - In dev, only a job with `'start'` runs by itself, so that a digest can't go to real people from a copy of production's
   data. Another is started with `startJob({ name: 'sendDigest' })` or in the admin.
 - Its runs never overlap: one that's due while the last still runs starts once that has ended. If the app was down at
@@ -212,9 +214,11 @@ export default defineJobs(() => ({
 | `tidy`       | Deletes unused files, jobs done a week ago, and what backups and restores leave    | `{ hours: 1 }`, `'start'` in dev |
 | `thumbnails` | Makes the images' missing thumbnails, and deletes those that are no longer defined | `'start'`                        |
 
-An app without a `jobs.ts` has them all. One with it has to add them, `...tiny()`, or it isn't backed up. Each takes
-another `every`, or `false`, which leaves it out: `tiny({ tidy: { every: { day: '03:00' } }, thumbnails: false })`.
-`backup` takes `keepDays` too, how long a backup is kept, 30 days without it. Without [the bucket's
+An app without a `jobs.ts` has them all. One with it has to add them, `...tiny()`, or it isn't backed up: the log says
+as the app starts which are missing, and in production, no `backup` with a bucket set is reported to
+[`onError`](modules.md#errors-module). Each takes another `every`, or `false`, which leaves it out on purpose:
+`tiny({ tidy: { every: { day: '03:00' } }, thumbnails: false })`. `backup` takes `keepDays` too, how long a backup is
+kept, 30 days without it. Without [the bucket's
 variables](https://github.com/ampatspell/tiny/blob/main/server/README.md#settings), it doesn't run by itself. In dev
 it's only started by hand, in the admin, or by `npx tiny backup`.
 

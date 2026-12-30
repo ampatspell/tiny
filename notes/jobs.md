@@ -797,8 +797,10 @@ and rolled back, saving `emails.ts` while one runs, `kill -9` three times, and `
 - [x] `BACKUP_EVERY_HOURS` and `BACKUP_KEEP_DAYS` went from `settings.ts`, and `tiny backup` has `--keep-days`. It no
       longer knows the app's `keepDays`, which is only in `jobs.ts`: without the option it deletes no old backups, and
       with it, the number isn't checked against the job's, so a lower one deletes backups the job would keep.
-- [ ] The log says at each start what runs when, in which time zone, and which of tiny's are missing. No `backup` with a
-      bucket is reported.
+- [x] The log says at each start what runs when, in which time zone, and which of tiny's are missing. No `backup` with a
+      bucket is reported, but not if it's `false`. The server logs the first, only in production: in dev, each reload
+      would log it again, and most don't run. The backend logs what's missing, in dev too, as that's where `jobs.ts` is
+      written, and reports the last in production, as nothing is backed up in dev.
 - [ ] A restore changes the rows in the download, before it's swapped in: done after, a crash between the two would run
       them. The same for `--undo`. A backup from before the table has none to change. `counted_from` is only for those at
       a time of day: one with an interval would wait, not run at once. The download doesn't say which is which.
