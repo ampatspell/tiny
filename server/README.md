@@ -43,6 +43,7 @@ const jobs = defineJobs(() => ({
   sendPost: job({
     schema: v.object({ id: v.string() }), // optional: its props, kept as JSON
     timeout: { minutes: 5 }, // optional: how long it may run
+    retry: { hours: 1 }, // optional: how long after it failed it runs again by itself
     context: ({ id }) => ({ postId: id }), // optional: what its failure is reported with
     run: async ({ signal, report, database, events }, { id }) => { … },
   }),
@@ -77,6 +78,8 @@ now.
   the app was down runs once as it starts. With `isDev`, only those with `'start'` run by themselves.
 - One that runs for longer than its `timeout` has failed. One that's cancelled hasn't, nor one that's stopped by
   `stop()`: that one is `stopped`, and runs again only if it's started, or once it's next due by its `every`.
+- One that failed runs again by its `retry`, from its beginning, until it's done or cancelled, or by its `every` if
+  that's sooner. One that's cut short as it's tried again is still to be tried.
 - One that was running as the app crashed is `stopped` too, but has failed at the third crash in a row, and then runs
   only if it's started.
 - One that's `done` is deleted a week later. The others stay until they're started again, or deleted by `destroy(id)`,

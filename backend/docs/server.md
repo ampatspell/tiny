@@ -159,7 +159,10 @@ export const sendPost = command(v.string(), async (id) => {
   takes one, as `setTimeout` above, or check `signal.aborted` between steps, and return. A job that doesn't holds up
   shutting down until it ends, or until Docker kills the app, 10 seconds after asking by default.
 - Keep how far it is in a table, not in memory, so that starting it again goes on from there. Nothing starts it again by
-  itself.
+  itself, unless it has a `retry`.
+- With `retry: { hours: 1 }`, one that failed runs again by itself an hour later, from its beginning, until it's done or
+  cancelled. So that has to be safe, as it is above, where each email that's sent is marked. If it's cut short as it's
+  tried again, it's tried again after that too. One that failed before it had its `retry` isn't.
 - A job can start another one with `startJob()`. The jobs service isn't among those it's given, and `getJobs()`, below,
   needs a request: in a job, it's `(await getTiny()).jobs`.
 - What it throws is reported with what its `context` gives, as [`captureError`](modules.md#errors-module) does: once,
@@ -194,6 +197,8 @@ export default defineJobs(() => ({
 - It can be started by hand between its runs, but not with an `at`.
 - One that failed, or was stopped or cancelled, runs again when it's next due. But if the app crashed three times in a
   row while it ran, it runs only once it's started by hand.
+- With a `retry` too, one that failed runs at whichever comes first: a weekly one likely needs that. In dev, it isn't
+  tried again by itself.
 
 `getJobs()` gives the jobs that were started, and those with an interval or a time of day, in a request:
 

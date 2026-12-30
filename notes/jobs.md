@@ -475,6 +475,7 @@ sendInvites: job({ …, retry: { hours: 1 } }),
 - For any job, with `every` or without. It's opt-in, as running a job again has to be safe: it goes on from its steps,
   or runs from its beginning without any.
 - When it's due is in its row, as `startsAt`, so a restart doesn't put it off, or bring it forward.
+- One that's cut short as it's tried again is tried again that long after, though it's `stopped`.
 - In dev, one with an interval or a time of day isn't tried again by itself, as it isn't run.
 
 ### tiny's own jobs
@@ -774,8 +775,10 @@ and rolled back, saving `emails.ts` while one runs, `kill -9` three times, and `
       `startsAt` and no `counted_from` is by an `at`: it stays at a start, and one whose job is gone fails at its time.
       So one with an interval that never ran has no `startsAt` in dev, where it would only say that it's due now. `at`
       with an `every` throws: by its type, `job()` doesn't say whether it has one.
-- [ ] `retry`, with its type. Until then a `startsAt` of a row that isn't `scheduled` is taken to be by an `every`:
-      `scheduleTimed()` clears it if the job has none.
+- [x] `retry`, with its type, from a minute to a year. When it's due is worked out from `ended_at` at each start, which
+      comes to the same, unless the `retry` was changed. One that was failing and is cut short as it's tried again is
+      `stopped`, but still to be tried: a deploy at that moment would end it otherwise. One that failed before its job
+      had a `retry` isn't tried, as that can be long ago: its `starts_at` is `null`.
 - [ ] Cancelling skips the next run.
 - [ ] `tiny()`, with `backup`, `tidy` and `thumbnails`, given the directory, the bucket and the services by the server.
       `virtual:tiny/jobs` has `tiny()` for an app without a `jobs.ts`.

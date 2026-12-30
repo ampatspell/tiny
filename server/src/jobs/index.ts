@@ -13,7 +13,7 @@ import { createLog } from '../log.js';
 import { withTimestamp } from '../timestamps.js';
 import { run, toStableJson, type Any } from '../utils.js';
 import type { JobDefinition, JobEvery, JobInterval, JobTime, Json } from './define.js';
-import { isAt, isEvery, nextDue, toInstant, toLaterTimestamp, toTimestamp } from './due.js';
+import { addHours, isAt, isEvery, isHours, nextDue, toInstant, toLaterTimestamp, toTimestamp } from './due.js';
 import { updateProps } from './props.js';
 import { createReporter } from './report.js';
 import { createRunning } from './running.js';
@@ -68,8 +68,8 @@ export type JobRow = {
   /** When it runs by itself, by its definition; `null` if it doesn't. */
   every: JobEvery | null;
   /**
-   * When it's to run, by its `at` or `every`, in UTC, as `2026-12-30 00:45:58`: by its `every` in development too,
-   * where it doesn't run then. `null` if it runs now, or isn't due at a time.
+   * When it's to run, by its `at`, `every` or `retry`, in UTC, as `2026-12-30 00:45:58`: by its `every` in development
+   * too, where it doesn't run then. `null` if it runs now, or isn't due at a time.
    */
   startsAt: string | null;
   /** When it was last started, in UTC, as `2026-12-30 00:45:58`; `null` if it wasn't yet. */
@@ -225,7 +225,7 @@ const DUPLICATE = 'Its props are the same as those of another one now, which cha
 const NO_PROPS = toStableJson(undefined);
 
 const checkJobs = (jobs: JobDefinitions) => {
-  for (const [name, { every, schema, timeout }] of Object.entries(jobs)) {
+  for (const [name, { every, schema, timeout, retry }] of Object.entries(jobs)) {
     if (every !== undefined && !isEvery(every)) {
       throw new Error(
         `[tiny] The every of job "${name}" has to be such as { hours: 24 }, from a minute to a year, ` +
@@ -234,6 +234,9 @@ const checkJobs = (jobs: JobDefinitions) => {
     }
     if (every !== undefined && schema) {
       throw new Error(`[tiny] Job "${name}" can't have both an every and a schema: it runs by itself, without props`);
+    }
+    if (retry && !isHours(retry.hours)) {
+      throw new Error(`[tiny] The retry of job "${name}" has to be from a minute to a year, not ${retry.hours} hours`);
     }
     if (!timeout) {
       continue;
@@ -455,22 +458,55 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     }
   };
 
-  /**
-   * What a row's `startsAt` is while its job doesn't run: when it's next due by its `every`. `null` if it has none, or
-   * if it crashed the app too often.
-   */
-  const startsAtOf = (row: Row) => {
+  /** When the job of `row` is next due by its `every`, if it is. */
+  const dueByEvery = (row: Row) => {
     const { startedAt, countedFrom } = row;
     const every = timedOf(row);
-    if (!every || isCrashing(row)) {
-      return null;
+    if (!every) {
+      return;
     }
     if (options.isDev && every.hours !== undefined && startedAt === null && countedFrom === null) {
       // It's due at once, but doesn't run by itself
-      return null;
+      return;
     }
     const { timezone } = options;
-    return toTimestamp(nextDue({ every, startedAt, countedFrom, timezone, now: Temporal.Now.instant() }));
+    return nextDue({ every, startedAt, countedFrom, timezone, now: Temporal.Now.instant() });
+  };
+
+  /**
+   * When the job of `row` is tried again by its `retry`, if it is: as it failed, or was failing and then cut short as
+   * it was tried again.
+   */
+  const dueByRetry = ({ name, status, error, endedAt }: Row) => {
+    const retry = definitionOf(name)?.retry;
+    const isFailing = status === 'failed' || (status === 'stopped' && error !== null);
+    if (!retry || !isFailing || endedAt === null) {
+      return;
+    }
+    const now = Temporal.Now.instant();
+    const ended = toInstant(endedAt);
+    if (Temporal.Instant.compare(ended, now) > 0) {
+      // By a clock that was wrong
+      return addHours(now, retry.hours);
+    }
+    return addHours(ended, retry.hours);
+  };
+
+  /**
+   * What a row's `startsAt` is while its job doesn't run: when it's next due by its `every` or its `retry`, whichever
+   * is first. `null` if it isn't, or if it crashed the app too often.
+   */
+  const startsAtOf = (row: Row) => {
+    if (isCrashing(row)) {
+      return null;
+    }
+    const [first] = [dueByEvery(row), dueByRetry(row)]
+      .filter((due) => due !== undefined)
+      .sort(Temporal.Instant.compare);
+    if (!first) {
+      return null;
+    }
+    return toTimestamp(first);
   };
 
   const saveReport = async ({ id, name }: Row, json: string) => {
@@ -525,6 +561,8 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
 
   /** Saves how a run ended: `cancelled`, whichever way it did, if it was asked to stop meanwhile. */
   const saveOutcome = async (row: Row, outcome: Outcome) => {
+    // As the row is once that's saved
+    const after = { ...row, crashes: 0, endedAt: toTimestamp(Temporal.Now.instant()) };
     // One statement, so that a cancel can't come between checking for it and saving
     const ended = await db
       .updateTable('jobs')
@@ -545,7 +583,12 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
           error: eb.case().when(isCancelled).then(eb.ref('error')).else(error).end(),
           // It has ended, whichever way: the app didn't crash
           crashes: 0,
-          startsAt: startsAtOf(row),
+          startsAt: eb
+            .case()
+            .when(isCancelled)
+            .then(startsAtOf({ ...after, status: 'cancelled' }))
+            .else(startsAtOf({ ...after, status: outcome.status }))
+            .end(),
           endedAt: currentTimestamp(),
           updatedAt: currentTimestamp(),
         };
@@ -837,11 +880,12 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
   };
 
   /**
-   * Has a row for each job with an interval or a time of day, and works out when each is next due: again at each start,
-   * as its `every` or the time zone may have changed. One that has lost its `every` isn't due any more. Those
-   * started with an `at` stay as they are: if such a job is gone, it fails at its time.
+   * Has a row for each job with an interval or a time of day, and works out when each is next due, as well as those to
+   * be tried again: anew at each start, as the `every`, the `retry` or the time zone may have changed. One that has
+   * lost its `every` or `retry` isn't due any more. Those started with an `at` stay as they are: if such a job is gone,
+   * it fails at its time.
    */
-  const scheduleTimed = async () => {
+  const schedule = async () => {
     const now = toTimestamp(Temporal.Now.instant());
     await db.transaction().execute(async (tx) => {
       for (const name of timed.keys()) {
@@ -860,6 +904,8 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
             eb('status', '=', 'scheduled'),
             eb('startsAt', 'is not', null),
             eb('countedFrom', 'is not', null),
+            // Which may have been tried again as it was cut short
+            eb.and([eb('status', '=', 'stopped'), eb('error', 'is not', null)]),
           ]);
         })
         // Those that still run in the server before a reload have it as they end
@@ -884,7 +930,13 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
           }
           return null;
         });
-        const startsAt = startsAtOf({ ...row, countedFrom });
+        const startsAt = run(() => {
+          if (row.status === 'failed' && row.startsAt === null) {
+            // It failed before it had its `retry`, which can be long ago: only its `every` runs it
+            return startsAtOf({ ...row, countedFrom, endedAt: null });
+          }
+          return startsAtOf({ ...row, countedFrom });
+        });
         await tx.updateTable('jobs').set({ startsAt, countedFrom }).where('id', '=', row.id).execute();
       }
     });
@@ -904,7 +956,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
         report({ message: "Parsing the jobs' props again failed", error });
       }
       try {
-        await scheduleTimed();
+        await schedule();
       } catch (error) {
         report({ message: 'Working out when the jobs are next due failed', error });
       }

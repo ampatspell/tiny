@@ -6,7 +6,7 @@ const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'satur
 
 const HOUR_MS = 60 * 60 * 1000;
 
-/** The longest interval, a year: a mistake, if it's longer. */
+/** The longest interval, or time until a job is tried again, a year: a mistake, if it's longer. */
 const MAX_HOURS = 366 * 24;
 
 export type DueOptions = {
@@ -54,6 +54,15 @@ export const isAt = (at: Date) => {
   return at instanceof Date && at.getTime() <= MAX_AT_MS;
 };
 
+/** Whether a job can wait for that many hours: from a minute to a year. Its type says a number, but any. */
+export const isHours = (hours: unknown) => {
+  return typeof hours === 'number' && hours * 60 >= 1 && hours <= MAX_HOURS;
+};
+
+export const addHours = (instant: Temporal.Instant, hours: number) => {
+  return instant.add({ milliseconds: Math.round(hours * HOUR_MS) });
+};
+
 /** Whether `every` is one that a job can have: its type says so, but not of a value that's cast, or from JavaScript. */
 export const isEvery = (every: JobEvery) => {
   if (every === 'start') {
@@ -65,8 +74,7 @@ export const isEvery = (every: JobEvery) => {
   }
   const [[key, value]] = entries as [[string, unknown]];
   if (key === 'hours') {
-    // From a minute
-    return typeof value === 'number' && value * 60 >= 1 && value <= MAX_HOURS;
+    return isHours(value);
   }
   const isDay = key === 'day' || WEEKDAYS.includes(key);
   return isDay && typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
@@ -95,7 +103,7 @@ const nextTime = (instant: Temporal.Instant, day: JobDay, time: string, timezone
 /** When a job is due that last ran at `instant`. */
 const nextAfter = (instant: Temporal.Instant, every: JobInterval | JobTime, timezone: string) => {
   if (every.hours !== undefined) {
-    return instant.add({ milliseconds: Math.round(every.hours * HOUR_MS) });
+    return addHours(instant, every.hours);
   }
   const [[day, time]] = Object.entries(every) as [[JobDay, string]];
   return nextTime(instant, day, time, timezone);
