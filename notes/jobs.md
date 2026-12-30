@@ -17,9 +17,9 @@ Decided:
 - `startJob()` takes a job by its name only, not a function: there's one way, and each job shows in the admin. Even a
   small one has to be defined in `jobs.ts`.
 - A job is the same as another if it has the same name and [the same props](#the-same-props).
-- If it isn't in `jobs.ts`, it doesn't run: tiny's own jobs are there too, as `backup()`, `tidy()` and `thumbnails()`,
-  with the same API as the app's. `BACKUP_EVERY_HOURS` and `BACKUP_KEEP_DAYS` go, for `backup()`'s `every` and
-  `keepDays`.
+- If an app has a `jobs.ts`, what isn't in it doesn't run. tiny's own jobs, `backup`, `tidy` and `thumbnails`, are there
+  as `...tiny()`, which `tiny generate jobs` writes. An app without the file has those three. `BACKUP_EVERY_HOURS` and
+  `BACKUP_KEEP_DAYS` go, for the `every` and `keepDays` in `tiny({ backup: { … } })`.
 - `retry: { hours: 1 }` runs a job that failed again by itself.
 - A job goes on after a restart if it has `isResumed: true`. What it has done already it keeps in named
   [steps](#steps), which tiny saves and skips the next time, or in a table of the app's. There's no `state` with a
@@ -68,9 +68,7 @@ job, to say when it last ran, and to find its code again after a restart, which 
 ```ts
 // src/tiny/jobs.ts
 export default defineJobs(() => ({
-  backup: backup(),
-  tidy: tidy(),
-  thumbnails: thumbnails(),
+  ...tiny(),
   sendPost: job({
     schema: v.object({ id: v.string() }),
     run: async ({ signal, database, events }, { id }) => { … },
@@ -292,7 +290,7 @@ sending?.status; // whether it's valid or not
 ### In the admin
 
 A resource that comes with tiny, as `emails()` does, read only, from `@ampatspell/tiny/resources/defined/jobs/jobs`.
-`tiny generate jobs` adds it, with a `jobs.ts`:
+`tiny generate jobs` adds it, with a [`jobs.ts`](#tinys-own-jobs):
 
 ```ts
 export default defineResources(() => ({
@@ -444,44 +442,69 @@ sendInvites: job({ …, retry: { hours: 1 } }),
 
 ### tiny's own jobs
 
-They come with step 2, and are what tries it out. As `emails()` in `resources.ts`, tiny has the job, and the app says
-whether and when it runs. `tiny generate bootstrap` writes a `jobs.ts` with the three:
+They come with step 2, and are what tries it out. tiny has the jobs, and the app says whether and when each runs.
+`tiny generate jobs` writes a `jobs.ts` with them, and `tiny generate bootstrap` does too:
 
 ```ts
+// src/tiny/jobs.ts
 export default defineJobs(() => ({
-  backup: backup({ every: { hours: 24 }, keepDays: 30 }),
-  tidy: tidy(),
-  thumbnails: thumbnails(),
+  ...tiny({
+    backup: { every: { hours: 24 }, keepDays: 30 },
+    tidy: {},
+    thumbnails: {},
+  }),
 }));
 ```
 
-| Job            | Now                                                                | `every`, unless it's given       |
-| -------------- | ------------------------------------------------------------------ | -------------------------------- |
-| `backup()`     | When the latest in the bucket is old enough, asked at least hourly | `{ hours: 24 }`                  |
-| `tidy()`       | At each start, and an hour after each run ends                     | `{ hours: 1 }`, `'start'` in dev |
-| `thumbnails()` | Once at each start, as thumbnails only change with the app         | `'start'`                        |
+- Each takes an `every`, and `backup` a `keepDays` too. What's left out is as in the table, so `...tiny()` is the same
+  as the above: the generated file has them written out to show what there is to change.
+- `false` in place of the options leaves one out: `tiny({ thumbnails: false })`. It's `false` in `jobs.ts` too, so
+  tiny knows it from one that's missing by mistake, and `JobName` is without it.
+- It's one function, not one for each: a job that tiny adds later then comes with an update.
 
-- An app without one of them, or without `jobs.ts`, does without it: the log says which at each start. No `backup()`
-  with the bucket's variables set is also reported to `onError`, as that can lose data.
-- `backup()` is a job as any other, with `retry: { hours: 1 }` and `isResumed: true`, so one that a deploy cuts short
+```ts
+type TinyJobsOptions = {
+  backup?: { every?: JobInterval | JobTime; keepDays?: number } | false;
+  tidy?: { every?: JobInterval | JobTime | 'start' } | false;
+  thumbnails?: { every?: JobInterval | JobTime | 'start' } | false;
+};
+
+type TinyJobs<O extends TinyJobsOptions> = {
+  [K in keyof TinyJobsOptions]-?: O[K] extends false ? false : JobDefinition<undefined>;
+};
+
+const tiny = <const O extends TinyJobsOptions = {}>(options?: O): TinyJobs<O> => { … };
+```
+
+| Job          | Now                                                                | `every`, unless it's given       |
+| ------------ | ------------------------------------------------------------------ | -------------------------------- |
+| `backup`     | When the latest in the bucket is old enough, asked at least hourly | `{ hours: 24 }`                  |
+| `tidy`       | At each start, and an hour after each run ends                     | `{ hours: 1 }`, `'start'` in dev |
+| `thumbnails` | Once at each start, as thumbnails only change with the app         | `'start'`                        |
+
+- An app without a `jobs.ts` has `tiny()`: that's the default, as each of `src/tiny`'s files has one. They're in the
+  admin's list as any other, and `JobName` is their names.
+- A `jobs.ts` takes the default's place, and isn't added to it, so one written by hand for a first job of the app's can
+  lack `...tiny()` by mistake. The log says at each start which of the three are missing, but for those that are
+  `false`. No `backup` with the bucket's variables set is also reported to `onError`, as that can lose data.
+- `backup` is a job as any other, with `retry: { hours: 1 }` and `isResumed: true`, so one that a deploy cuts short
   runs at the next start. When it's due is in its row, not in the bucket: a `tiny backup` between two doesn't put the
   next one off, and only makes one more.
 - The first backup to another bucket is made when one is next due, or by hand, in the admin.
-- `keepDays` is how long a backup is kept, 30 days unless it's given. It's an option of `backup()`, not one of a job's
+- `keepDays` is how long a backup is kept, 30 days unless it's given. It's an option of `tiny()`, not one of the job's
   props: those say which job it is, so another number would make another job, with a row and a first run of its own.
 - Only the job deletes old backups, once it has made one. `tiny backup`, which doesn't load `jobs.ts`, only adds one.
   For an app without the job, `tiny backup --keep-days 30` deletes them too.
 - The bucket's variables stay in the environment: they're of where the app runs, and `tiny backup` and `tiny restore`
   read them. `BACKUP_KEEP_MIGRATIONS` stays too, which is for the copies made as migrations run. An app whose instances
   need other intervals can read a variable of its own in `jobs.ts`.
-- Without the bucket's variables, `backup()` isn't scheduled, and started by hand it fails, saying which are missing. In
+- Without the bucket's variables, `backup` isn't scheduled, and started by hand it fails, saying which are missing. In
   dev, where it doesn't run by itself, the admin's button does what `tiny backup` does.
 - A folder with another app's backups is an error as any other, reported once. A `tiny backup` that's running isn't a
   failure: the job is `done`, as a backup is being made.
 - They need what an app's jobs aren't given, such as the directory and the settings: tiny gives it to them by itself.
 - None runs as the app is built, as tidying and thumbnails do now.
 - `scheduleBackups` in `server/src/s3/schedule.ts` goes, and `repeat()` in `server/src/utils.ts`: nothing else uses it.
-- Later, maybe: the three at once, `...jobs()`, for an app that takes them as they are.
 
 ### 3. Going on after a restart
 
@@ -650,10 +673,10 @@ stopped by it already. For the jobs here:
 - **Import cycles.** `jobs.ts` would import `@ampatspell/tiny/server`, for `sendEmail()`, which loads `jobs.ts`. As with
   `src/tiny/server.ts`, that works only if the backend reads it when called, and the file uses what it imports inside
   its functions. `defineJobs` and `job` need a module of their own.
-- **Apps that update.** Without a `jobs.ts` they'd no longer back up, tidy or make thumbnails: the changeset says so
-  first, with the three lines to add. `BACKUP_EVERY_HOURS` and `BACKUP_KEEP_DAYS` do nothing then, so their numbers have
-  to be copied to `every` and `keepDays` before updating: an app that keeps 90 days would be back at 30, and its first
-  backup would delete all that's older.
+- **Apps that update.** Without a `jobs.ts` they go on backing up, tidying and making thumbnails, by the default. But
+  `BACKUP_EVERY_HOURS` and `BACKUP_KEEP_DAYS` do nothing then, so an app that sets either needs a `jobs.ts` with those
+  numbers as `every` and `keepDays` before it updates: one that keeps 90 days would be back at 30, and its first backup
+  would delete all that's older. The changeset says so first.
 - **An app with a `jobs` or `jobSteps` table.** The server's tables are in the app's database, so the migration that
   adds these fails there, and the app doesn't start until its own is renamed. The changeset has to say so, and that
   `tiny generate list` needs another name than `jobs`.
