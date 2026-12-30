@@ -20,6 +20,7 @@ Decided:
   elsewhere. Not both, which the type sees to: a `state` is only for going on.
 - The admin has a list resource of the jobs, which shows each one's name, props, status, state and error, and can start
   one again. Jobs are in a table for that, from the first step on.
+- The table is `jobs`, without a prefix, as `users` and `files` are.
 - Finished jobs stay in the list for a day.
 - All three steps are to be built, in their order: names and the table, schedules, then going on after a restart.
 
@@ -415,4 +416,6 @@ stopped by it already. For the jobs here:
 - **Import cycles.** `jobs.ts` would import `@ampatspell/tiny/server`, for `sendEmail()`, which loads `jobs.ts`. As with
   `src/tiny/server.ts`, that works only if the backend reads it when called, and the file uses what it imports inside
   its functions. `defineJobs` and `job` need a module of their own.
-- **The table's name.** The server's tables are in the app's database, and an app may well want `jobs` for itself.
+- **An app with a `jobs` table.** The server's tables are in the app's database, so the migration that adds this one
+  fails there, and the app doesn't start until its own is renamed. The changeset has to say so, and that `tiny generate
+list` needs another name than `jobs`.
