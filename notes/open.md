@@ -40,6 +40,16 @@ What an error can't say yet:
 what's running. [jobs.md](jobs.md) has the design, which is decided, and what's to be done to build it, in three
 parts.
 
+## Jobs when data moves between instances
+
+A restore stops or cancels the jobs in the data it swaps in that hadn't ended (`server/src/jobs/restored.ts`), as what
+they do may have been done since. `tiny restore --from`, which moves data to another instance, does too. When an app
+moves to a new server for good, nothing else runs those jobs, so emails still to be sent never are, unless each is
+started by hand.
+
+- To decide: whether it needs an option that leaves the jobs in the target's database as they are, so they go on there.
+  Only safe once the instance the data is from has stopped, or both run them.
+
 ## Users as a resource of tiny's
 
 `users()` from `@ampatspell/tiny/resources/defined/users/users`, as `emails()` and `jobs()` are. Now `tiny generate users`
