@@ -17,7 +17,7 @@ export const up = async (db: Kysely<unknown>) => {
     // Which item of the step's list it is. Empty for the step itself: SQLite takes each `NULL` as different from the
     // others, so it could have more than one row
     .addColumn('key', 'text', (column) => column.notNull().defaultTo(''))
-    // `running`, `done`, `failed` or `unknown`
+    // `running`, `done`, `failed`, `stopped` or `unknown`
     .addColumn('status', 'text', (column) => column.notNull())
     // JSON, what the step gave, for when it's skipped; `null` for an item
     .addColumn('result', 'text')

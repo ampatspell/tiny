@@ -57,11 +57,12 @@ const { startJob } = await createTinyServer({ …, jobs });
 const { id, status } = await startJob({ name: 'sendPost', props: { id } });
 ```
 
-`startJob()` runs a job in the background, given the services above, a `signal` that aborts once it's to stop, and
-`report()`, which says how it's doing. Each job has one row in the database, in `jobs`, by its name and props: starting it
-again reuses that, and does nothing if it's running, which `status` says. In a transaction, `tx` has to be given: the job
-then starts once that's committed. With `at`, a `Date`, it's `scheduled` until then, over restarts too, and runs as the
-server starts if it was down at the time. Starting it again replaces the time, or runs it now without one.
+`startJob()` runs a job in the background, given the services above, a `signal` that aborts once it's to stop,
+`report()`, which says how it's doing, and [`steps`](#steps), which it doesn't do again once they're done. Each job has
+one row in the database, in `jobs`, by its name and props: starting it again reuses that, and does nothing if it's
+running, which `status` says. In a transaction, `tx` has to be given: the job then starts once that's committed. With
+`at`, a `Date`, it's `scheduled` until then, over restarts too, and runs as the server starts if it was down at the
+time. Starting it again replaces the time, or runs it now without one.
 
 The `jobs` service has `list()`, `byId(id)` and `find({ name, props })`, which give jobs with their `status`, `error`
 and `report`, their `every` and when they're next due, `startsAt`, and `start(id)`, `cancel(id)` and `destroy(id)`.
@@ -76,21 +77,51 @@ now.
   name between its runs.
 - Its runs never overlap: one that's due while the last still runs starts once that has ended. One that came due while
   the app was down runs once as it starts. With `isDev`, only those with `'start'` run by themselves.
-- As the server starts, but with `isDev`, it logs when each of them runs: `sendDigest runs each day at 07:00,
-Europe/Riga, next at 2026-12-31 07:00:00`.
+- As the server starts, but with `isDev`, it logs when each of them runs:
+  `sendDigest runs each day at 07:00, Europe/Riga, next at 2026-12-31 07:00:00`.
 - One that runs for longer than its `timeout` has failed. One that's cancelled hasn't, nor one that's stopped by
   `stop()`: that one is `stopped`, and runs again only if it's started, or once it's next due by its `every`.
 - `cancel(id)` has one that runs stop, by its `signal`: it's `cancelling` until it has ended, then `cancelled`.
   Otherwise it cancels the next run, by the job's `at`, `retry` or `every`: for the last, only that one is skipped,
   `skippedAt`, and those after it run.
-- One that failed runs again by its `retry`, from its beginning, until it's done or cancelled, or by its `every` if
-  that's sooner. One that's cut short as it's tried again is still to be tried.
+- One that failed runs again by its `retry`, but for the steps that are done, until it's done or cancelled, or by its
+  `every` if that's sooner. One that's cut short as it's tried again is still to be tried.
 - One that was running as the app crashed is `stopped` too, but has failed at the third crash in a row, and then runs
   only if it's started.
 - One that's `done` is deleted a week later. The others stay until they're started again, or deleted by `destroy(id)`,
   which doesn't delete one with an `every`.
 - Props are parsed by the `schema` again as they're read, so what it gives has to be JSON that it takes, and gives back
   the same.
+
+### Steps
+
+A job that shouldn't do again what it has done already does it in named steps. Each is a row in `job_steps`, which goes
+with its job, and one that's done is skipped as the job runs again after it failed or was cut short:
+
+```ts
+run: async ({ steps }, { emails }) => {
+  const { url } = await steps.run({ name: 'export', run: () => exportList() });
+  await steps.forEach({
+    name: 'invite',
+    items: emails,
+    key: (email) => email,
+    pause: 150,
+    afterCrash: 'skip',
+    run: (email) => invite(email, url),
+  });
+},
+```
+
+- `run()` resolves to what its step gives, kept as JSON, and to the same when the step is skipped.
+- `forEach()` runs a step for each item, one after another, `pause` milliseconds apart. An item is known by its `key`,
+  text that isn't empty, so the list can be another the next time. It goes on after one that fails, and rejects at the
+  end, `2 of 50 failed: …`: the next time runs those two. Once all are done, it's skipped whole.
+- A name is used once in a run: a second time throws.
+- Once the `signal` has aborted, no step or item begins, and both reject with its reason. The one that runs can end, and
+  is then done. If it throws, it's `stopped`, not `failed`, and runs again.
+- If the app crashed as a step ran, nothing says whether it was done. It runs again, or with `afterCrash: 'skip'`, it's
+  left `unknown`, which is logged: `run()` then resolves to `undefined`. One that throws runs again either way.
+- In a transaction, they wait for it, and never end.
 
 ### tiny's own jobs
 

@@ -636,8 +636,8 @@ When one fails:
   one's message. The next time runs those two. Ending at the first would have one bad address keep the emails from all
   after it, at each try.
 - Once the `signal` has aborted, no step or item begins, and a `pause` ends at once. The one that's running can go on
-  to its end, and is saved, as the database is open until the job has ended. If it throws then, it isn't `failed`, and
-  runs again.
+  to its end, and is saved, as the database is open until the job has ended. If it throws then, it isn't `failed` but
+  `stopped`, and runs again, with `'skip'` too.
 
 If the app is killed as a step runs, nothing says whether it did what it's for: an email may have been sent or not.
 `afterCrash` says what to do with it the next time:
@@ -657,8 +657,9 @@ If the app is killed as a step runs, nothing says whether it did what it's for: 
 
 #### How steps are kept
 
-A step is `running`, `done`, `failed` or `unknown`. They're in a table of their own, `jobSteps`, with a row for each,
-and for each item of a `forEach()`: as JSON in the job's row, each of thousands of emails would write all of them again.
+A step is `running`, `done`, `failed`, `stopped` or `unknown`. They're in a table of their own, `jobSteps`, with a row
+for each, and for each item of a `forEach()`: as JSON in the job's row, each of thousands of emails would write all of
+them again.
 
 - A row has the job's id, the step's `name`, the item's `key`, `status`, `result`, `error` and `total`, unique by the
   first three, and goes with its job. The `key` of a step itself is `''`, as SQLite takes each `NULL` as different, so
@@ -822,7 +823,7 @@ with jobs in each status.
 
 - [x] A migration for `job_steps`, `jobSteps` in the code, whose rows go with their job's. The `id` counts up, for the
       order a job came to its steps in, and `total` is on the row of a `forEach()` itself.
-- [ ] `server/src/jobs/steps.ts`: `steps.run()` and `steps.forEach()`, with `afterCrash`, `pause`, a name used twice and
+- [x] `server/src/jobs/steps.ts`: `steps.run()` and `steps.forEach()`, with `afterCrash`, `pause`, a name used twice and
       the `signal`.
 - [ ] `isResumed`, `waiting` as the app stops and starts, and `isContinued`. A restore stops those that are `waiting`.
 - [ ] When steps are forgotten, and the report with them: starting one that's `done`, a run that's due by

@@ -33,6 +33,7 @@ import {
 } from './due.js';
 import { updateProps } from './props.js';
 import { createReporter } from './report.js';
+import { createSteps } from './steps.js';
 import { createRunning } from './running.js';
 import { createTimer } from './timer.js';
 import { withBucket, withTools, type TinyTools } from './tiny.js';
@@ -194,7 +195,7 @@ export type JobsService<J extends JobDefinitions = JobDefinitions> = {
 export type JobsOptions<J extends JobDefinitions> = {
   /** The app's jobs, by name. */
   jobs: J;
-  /** What each job is given, besides its `signal` and `report()`. */
+  /** What each job is given, besides its `signal`, `report()` and `steps`. */
   services: TinyServices<Any, Any, Any>;
   /** Whether it's development, where Ctrl+C ends the process: a job that's cut short by that isn't taken for a crash. */
   isDev: boolean;
@@ -597,7 +598,8 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       }
       const signal = AbortSignal.any([asked, timeout.signal]);
       const services = withTools(options.services, { ...options.tools, tidyJobs: tidy });
-      await definition.run({ ...services, signal, report: reporter.report }, job.props);
+      const steps = createSteps({ db, job: row, signal });
+      await definition.run({ ...services, signal, report: reporter.report, steps }, job.props);
       return unlessCutShort({ status: 'done' });
     } catch (error) {
       return unlessCutShort({ status: 'failed', error, isReported: false });

@@ -83,6 +83,7 @@ export {
   type Json,
   type TimeOfDay,
 } from './jobs/define.js';
+export type { AfterCrash, Steps } from './jobs/steps.js';
 export { createTinyJobs, type TinyJobs, type TinyJobsOptions } from './jobs/tiny.js';
 export { describeEvery } from './jobs/due.js';
 export { JobNotStartedError } from './jobs/index.js';

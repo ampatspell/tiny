@@ -84,7 +84,7 @@ checks neither.
 
 What takes longer than a request should, such as sending an email to each subscriber, is a background job, defined by
 name in `src/tiny/jobs.ts`. `getDatabase()` and the others need a request, so a job is given the services:
-`{ database, files, users, auth, events }`, a `signal` and `report()`.
+`{ database, files, users, auth, events }`, a `signal`, `report()` and [`steps`](#steps).
 
 ```ts
 // src/tiny/jobs.ts
@@ -159,11 +159,12 @@ export const sendPost = command(v.string(), async (id) => {
   `{ minutes: 5 }`, is up, `signal` aborts. The database is closed only once the job has ended. Hand `signal` to what
   takes one, as `setTimeout` above, or check `signal.aborted` between steps, and return. A job that doesn't holds up
   shutting down until it ends, or until Docker kills the app, 10 seconds after asking by default.
-- Keep how far it is in a table, not in memory, so that starting it again goes on from there. Nothing starts it again by
-  itself, unless it has a `retry`.
-- With `retry: { hours: 1 }`, one that failed runs again by itself an hour later, from its beginning, until it's done or
-  cancelled. So that has to be safe, as it is above, where each email that's sent is marked. If it's cut short as it's
-  tried again, it's tried again after that too. One that failed before it had its `retry` isn't.
+- Keep how far it is in [steps](#steps), or in a table as above, not in memory, so that starting it again goes on from
+  there. Nothing starts it again by itself, unless it has a `retry`.
+- With `retry: { hours: 1 }`, one that failed runs again by itself an hour later, but for the [steps](#steps) that are
+  done, until it's done or cancelled. So that has to be safe, as it is above, where each email that's sent is marked.
+  If it's cut short as it's tried again, it's tried again after that too. One that failed before it had its `retry`
+  isn't.
 - A job can start another one with `startJob()`. The jobs service isn't among those it's given, and `getJobs()`, below,
   needs a request: in a job, it's `(await getTiny()).jobs`.
 - What it throws is reported with what its `context` gives, as [`captureError`](modules.md#errors-module) does: once,
@@ -192,8 +193,8 @@ export default defineJobs(() => ({
 - A time of day is in the app's time zone, set with
   [`tiny({ timezone })`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#time-zone). Without it, that's the
   local one of where the app runs, usually UTC in Docker.
-- As the app starts in production, it logs when each of them runs, a time of day with its time zone: `sendDigest runs
-each day at 07:00, Europe/Riga, next at 2026-12-31 07:00:00`.
+- As the app starts in production, it logs when each of them runs, a time of day with its time zone:
+  `sendDigest runs each day at 07:00, Europe/Riga, next at 2026-12-31 07:00:00`.
 - In dev, only a job with `'start'` runs by itself, so that a digest can't go to real people from a copy of production's
   data. Another is started with `startJob({ name: 'sendDigest' })` or in the admin.
 - Its runs never overlap: one that's due while the last still runs starts once that has ended. If the app was down at
@@ -225,6 +226,60 @@ kept, 30 days without it. Without [the bucket's
 variables](https://github.com/ampatspell/tiny/blob/main/server/README.md#settings), it doesn't run by itself. In dev
 it's only started by hand, in the admin, or by `npx tiny backup`.
 
+### Steps
+
+A job that shouldn't do again what it has done already can do it in named steps. Tiny remembers each that's done, and
+skips it as the job runs again after it failed or was cut short:
+
+```ts
+sendInvites: job({
+  schema: v.object({ emails: v.array(v.string()) }),
+  run: async ({ steps }, { emails }) => {
+    const { url } = await steps.run({ name: 'export', run: () => exportList() });
+
+    await steps.forEach({
+      name: 'invite',
+      items: emails,
+      // What an item is known by, so the list can be another the next time
+      key: (email) => email,
+      // Milliseconds between two items
+      pause: 150,
+      afterCrash: 'skip',
+      run: (email) => sendEmail({ name: 'invite', props: { url }, to: email }),
+    });
+
+    await steps.run({ name: 'notify', run: () => notifyAdmins() });
+  },
+}),
+```
+
+Stopped after 12 of 50 emails, it has the same `url` when it's started again, sends the other 38, then runs `notify`.
+
+- `run()` resolves to what its step gives, which is kept as JSON, so not a `Date`. What an item gives isn't kept.
+- What a `run()` throws ends the job, unless the job catches it. `forEach()` goes on with the other items, and throws at
+  the end, `2 of 50 failed: …`. The next time runs those two.
+- Two items with the same `key` are one, so an address that's in the list twice gets one email. A `forEach()` whose
+  items are all done is skipped whole: it doesn't look for new ones.
+- A name is used once in a run: a second time throws. In a loop, use `forEach()`, or put a number in the name.
+- A step whose name changes runs again. If it gives something else than it did, change its name: what's kept isn't
+  checked.
+- Once `signal` aborts, no step or item begins, and the `pause` ends. The one that's running can end, and is then done.
+- Don't call them in a transaction, which they wait for: neither would end.
+
+If the app is killed as a step runs, nothing says whether it was done: an email may have been sent or not. `afterCrash`
+says what to do with it the next time:
+
+| `afterCrash` | The step                            | For                                                               |
+| ------------ | ----------------------------------- | ----------------------------------------------------------------- |
+| `'rerun'`    | Runs again. It's so without one     | Most work, which can be done twice                                |
+| `'skip'`     | Is left as `unknown`, and is logged | What's worse twice than not at all: an email, or charging someone |
+
+In a `forEach()`, that's the one item that was running. A `run()` that's skipped so resolves to `undefined`. It isn't
+"exactly once": one that throws runs again with `'skip'` too, so an email that was accepted, but whose answer timed out,
+is sent twice.
+
+### Finding jobs
+
 `getJobs()` gives the jobs that were started, and those with an interval or a time of day, in a request:
 
 ```ts
@@ -241,6 +296,8 @@ stops one that runs, and otherwise cancels its next run, by its `at`, `retry` or
 `JobNotStartedError`, whose `reason` says why, if the job is gone from `jobs.ts` or its schema turns its props down now.
 One that's `done` is deleted a week later, unless it has an `every`: `destroy(id)` doesn't delete that either. `every`
 says when a job runs by itself, and `startsAt` when it's next to run.
+
+### Jobs in the admin
 
 To see them in the admin, run `npx tiny generate jobs`, or add the jobs resource to `src/tiny/resources.ts`: a list of
 the jobs, those running first, then those scheduled, each with its status, error, report and props, as it goes, and when

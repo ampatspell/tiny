@@ -3,6 +3,7 @@ import type { GenericSchema } from 'valibot';
 import type { CaughtError } from '../errors.js';
 import type { TinyServices } from '../index.js';
 import type { Any } from '../utils.js';
+import type { Steps } from './steps.js';
 
 /**
  * What can be kept as JSON and read back the same: not a `Date`, a `Map` or a class of an app's own. A key that's
@@ -23,6 +24,8 @@ export type JobTools = {
    * It isn't awaited, and can be called for each item of a list: it's saved once a second at most.
    */
   report: (report: Json) => void;
+  /** What it does in named steps: those that are done are skipped as it runs again after it failed or was cut short. */
+  steps: Steps;
 };
 
 type Digit = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;

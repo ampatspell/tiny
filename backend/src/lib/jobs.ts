@@ -11,12 +11,14 @@ import type { Any } from '#lib/utils/utils.js';
 import type { Services } from './server/index';
 
 export type {
+  AfterCrash,
   JobDay,
   JobEvery,
   JobInterval,
   JobTime,
   JobTools,
   Json,
+  Steps,
   TimeOfDay,
   TinyJobs,
   TinyJobsOptions,
@@ -29,8 +31,9 @@ export type {
 export type JobDefinition<P extends Json | undefined = undefined> = ServerJobDefinition<P, Services>;
 
 /**
- * Defines a background job: what it runs, given the services, a `signal` that aborts once it's to stop, `report()`, which
- * says how it's doing, and its props, typed by its `schema`.
+ * Defines a background job: what it runs, given the services, a `signal` that aborts once it's to stop, `report()`,
+ * which says how it's doing, `steps`, which it doesn't do again once they're done, and its props, typed by its
+ * `schema`.
  */
 // `NoInfer`: `defineJobs()` takes jobs of any props, which one without a schema would take on as its own
 export const job = <P extends Json | undefined = undefined>(

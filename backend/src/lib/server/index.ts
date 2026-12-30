@@ -202,8 +202,8 @@ export type Tiny = Services & {
 };
 
 /**
- * What a background job is given: the services, a `signal` that aborts once it's to stop, and `report()`, which says
- * how it's doing. For a function that a job calls.
+ * What a background job is given: the services, a `signal` that aborts once it's to stop, `report()`, which says how
+ * it's doing, and `steps`, which it doesn't do again once they're done. For a function that a job calls.
  */
 export type JobServices = Services & JobTools;
 
