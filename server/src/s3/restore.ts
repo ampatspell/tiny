@@ -466,7 +466,7 @@ export const swapRestored = async ({ directory, migrations, isOpen, report }: Sw
  * Deletes what backups and restores leave in `directory`: what a crash cut short, a download the app didn't start with
  * within a day, and what a restore replaced a week ago. Not while one is running.
  */
-export const tidyRestores = async (directory: string, report: Report) => {
+export const tidyRestores = async (directory: string) => {
   const tidy = async () => {
     removeUpload(directory);
     const request = readRequest(directory);
@@ -487,7 +487,7 @@ export const tidyRestores = async (directory: string, report: Report) => {
     await withLock(directory, tidy);
   } catch (error) {
     if (!(error instanceof LockedError)) {
-      report({ message: 'Deleting what backups and restores left failed', error });
+      throw error;
     }
   }
 };

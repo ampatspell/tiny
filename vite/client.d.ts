@@ -86,10 +86,10 @@ declare module 'virtual:tiny/emails' {
 declare module 'virtual:tiny/jobs' {
   /**
    * The app's background jobs, by name: the default export of `<dir>/jobs.ts` (`defineJobs()` from
-   * `@ampatspell/tiny/jobs`), or none. To be called once the modules have loaded, not as they do: the app's `jobs.ts`
-   * can import the backend's server module. For the server only. Typed by the backend.
+   * `@ampatspell/tiny/jobs`), or `undefined` without the file. To be called once the modules have loaded, not as they
+   * do: the app's `jobs.ts` can import the backend's server module. For the server only. Typed by the backend.
    */
-  export const getJobDefinitions: () => Record<string, unknown>;
+  export const getJobDefinitions: () => Record<string, unknown> | undefined;
 }
 
 declare module 'virtual:tiny/markdown' {

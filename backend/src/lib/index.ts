@@ -41,7 +41,7 @@ declare global {
     export type Emails = Register extends { emails: infer E } ? E : Record<string, import('./emails').EmailDefinition>;
 
     /** The app's background jobs by name, each with its props (`src/tiny/jobs.ts`); any until they are registered. */
-    export type Jobs = Register extends { jobs: infer J } ? J : import('@ampatspell/tiny-server').JobDefinitions;
+    export type Jobs = Register extends { jobs: infer J } ? J : import('@ampatspell/tiny-server').TinyJobs;
 
     /** The app's `src/tiny/server.ts`, all its exports; any until it is registered. */
     export type Server = Register extends { server: infer S } ? S : Record<string, Any>;

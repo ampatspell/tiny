@@ -94,7 +94,7 @@ Adds tiny's defaults, in order. It adds what the app doesn't have yet, so it's s
   backend;
 - `src/tiny/server.ts`: what the app's server code shares, which the browser can't load: nothing yet. It sends
   no emails until `generate resend`;
-- `src/tiny/jobs.ts`, the app's background jobs: none yet;
+- `src/tiny/jobs.ts`, the app's background jobs: only tiny's own yet;
 - `src/tiny/emails.ts`, with a welcome email, and the emails' `layout.svelte`;
 - `src/tiny/markdown.ts`, the components markdown can use, with a `Goose`, `markdown/goose.svelte`;
 - `src/lib/global.scss`, `src/lib/markdown.scss` and `src/routes/+layout.svelte`: the reset, those styles and fonts;

@@ -18,6 +18,14 @@ export type CaughtError = {
  */
 export type OnError = (caught: CaughtError) => void | Promise<void>;
 
+/** The message of what was thrown, which can be anything. */
+export const messageOf = (error: unknown) => {
+  if (error instanceof Error) {
+    return error.message;
+  }
+  return String(error);
+};
+
 /** A function that logs each error tiny caught with `console.error`, then gives it to `onError`, if there is one. */
 export const createReport = (onError: OnError | undefined) => {
   return (caught: CaughtError) => {

@@ -30,6 +30,7 @@ import {
 } from '@ampatspell/tiny-server';
 import path from 'node:path';
 import { getJobDefinitions } from 'virtual:tiny/jobs';
+import { tiny as tinyJobs } from '../jobs';
 import { logging as loggingOption } from 'virtual:tiny/logging';
 import { migrations } from 'virtual:tiny/migrations';
 import { thumbnails } from 'virtual:tiny/thumbnails';
@@ -393,8 +394,8 @@ const open = async (): Promise<Tiny> => {
       thumbnails,
       // From `src/tiny/roles.ts`, the default ones included
       roles,
-      // From `src/tiny/jobs.ts`
-      jobs: getJobDefinitions() as Tiny.Jobs,
+      // From `src/tiny/jobs.ts`, or only tiny's own without it
+      jobs: (getJobDefinitions() ?? tinyJobs()) as Tiny.Jobs,
       logging,
       // From `tiny({ timezone })` in the app's Vite config
       timezone: timezone ?? localTimeZone,

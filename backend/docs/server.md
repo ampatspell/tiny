@@ -89,11 +89,12 @@ name in `src/tiny/jobs.ts`. `getDatabase()` and the others need a request, so a 
 ```ts
 // src/tiny/jobs.ts
 import { setTimeout } from 'node:timers/promises';
-import { defineJobs, job } from '@ampatspell/tiny/jobs';
+import { defineJobs, job, tiny } from '@ampatspell/tiny/jobs';
 import { sendEmail } from '@ampatspell/tiny/server';
 import * as v from 'valibot';
 
 export default defineJobs(() => ({
+  ...tiny(),
   sendPost: job({
     // Its props, kept as JSON
     schema: v.object({ id: v.string() }),
@@ -174,6 +175,7 @@ A job without props can run by itself, by its `every`:
 
 ```ts
 export default defineJobs(() => ({
+  ...tiny(),
   sendDigest: job({
     every: { day: '07:00' },
     run: async ({ signal, database }) => { … },
@@ -201,6 +203,16 @@ export default defineJobs(() => ({
   a restart nor starting it by hand brings it back. `skippedAt` says which it is, until that has passed.
 - With a `retry` too, one that failed runs at whichever comes first: a weekly one likely needs that. In dev, it isn't
   tried again by itself.
+
+`tiny()` gives tiny's own jobs, which do what nothing else does:
+
+| Job          | What it does                                                                       | `every`                          |
+| ------------ | ---------------------------------------------------------------------------------- | -------------------------------- |
+| `tidy`       | Deletes unused files, jobs done a week ago, and what backups and restores leave    | `{ hours: 1 }`, `'start'` in dev |
+| `thumbnails` | Makes the images' missing thumbnails, and deletes those that are no longer defined | `'start'`                        |
+
+An app without a `jobs.ts` has both. One with it has to add them, `...tiny()`, or unused files stay. Each takes another
+`every`, or `false`, which leaves it out: `tiny({ tidy: { every: { day: '03:00' } }, thumbnails: false })`.
 
 `getJobs()` gives the jobs that were started, and those with an interval or a time of day, in a request:
 

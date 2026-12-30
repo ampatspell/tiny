@@ -97,10 +97,9 @@ catch it first.
 
 It is given the errors tiny catches and carries on from, once they're logged, to report them, such as to Sentry:
 
-- on the server, a request's unknown error, or a remote function's invalid arguments (`handleError` from
-  `getTiny()`), an `onSignedUp` that threw, a test email that couldn't be sent, and the files and users services'
-  own, such as a thumbnail that couldn't be made, or deleting unused files failing in the background, and what an
-  app's [job](server.md#work-that-outlives-a-request) throws;
+- on the server, a request's unknown error, or a remote function's invalid arguments (`handleError` from `getTiny()`),
+  an `onSignedUp` that threw, a test email that couldn't be sent, and the files and users services' own, such as a
+  thumbnail that couldn't be made, and what a [job](server.md#work-that-outlives-a-request) throws, the app's or tiny's;
 - in the browser, a page's unknown error (`handleError` from `@ampatspell/tiny/client`), and the events' own, such as a
   listener that threw.
 

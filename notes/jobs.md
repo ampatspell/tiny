@@ -784,9 +784,13 @@ and rolled back, saving `emails.ts` while one runs, `kill -9` three times, and `
 - [x] Cancelling skips the next run: `counted_from` becomes when that's due, and what's later than now there is a run
       that was skipped. Of a `retry` and an `every`, the one that's due first is cancelled. In the admin, "Cancel" says
       which run that is, and the screen has "Next run" and "Skipped run".
-- [ ] `tiny()`, with `backup`, `tidy` and `thumbnails`, given the directory, the bucket and the services by the server.
-      `virtual:tiny/jobs` has `tiny()` for an app without a `jobs.ts`.
-- [ ] What they replace goes: `s3/schedule.ts`, `repeat()`, `TIDY_EVERY_MINUTES`, and `backups` of `createTinyServer()`.
+- [x] `tiny()`, with `tidy` and `thumbnails`, in `jobs/tiny.ts` of the server, `createTinyJobs()`, which the backend's
+      `tiny()` gives whether it's dev. What they need that an app's jobs aren't given is in their services by a symbol.
+      The backend has `tiny()` for an app without a `jobs.ts`, not `virtual:tiny/jobs`, which would have to import it.
+      `repeat()` and `TIDY_EVERY_MINUTES` went. What `tidy` can't delete fails the job, once it has done the rest.
+      The `jobs.ts` that `tiny generate bootstrap` copies has them, and the playground's.
+- [ ] `backup` in `tiny()`, and in those two files. What it replaces goes: `s3/schedule.ts`, and `backups` of
+      `createTinyServer()`.
 - [ ] `BACKUP_EVERY_HOURS` and `BACKUP_KEEP_DAYS` go from `settings.ts`, and `tiny backup` has `--keep-days`.
 - [ ] The log says at each start what runs when, in which time zone, and which of tiny's are missing. No `backup` with a
       bucket is reported.
@@ -796,8 +800,7 @@ and rolled back, saving `emails.ts` while one runs, `kill -9` three times, and `
 - [ ] In the admin: "Start now", a time of day with the app's time zone, the list's order, and that one with an interval
       or a time of day doesn't run in dev.
 - [ ] The CLI: `JOBS_FILE` in `paths.ts`, `JOBS` in `generate/edits/define.ts`, `tiny generate jobs`, which adds the
-      resource and a `jobs.ts` with `...tiny()`. The `jobs.ts` that `tiny generate bootstrap` copies gets it too, and
-      the playground's.
+      resource and a `jobs.ts` with `...tiny()`.
 
 To try, in a production build with a bucket of its own: a backup when it's due and by hand, one that fails and is tried
 again, an app without a `jobs.ts` and one without `...tiny()`, a time that came while the app was down, and a restore

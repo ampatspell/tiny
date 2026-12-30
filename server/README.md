@@ -26,8 +26,8 @@ const { database, files, users, auth, events, jobs, startJob, stop, close } = aw
 ```
 
 It opens `<directory>/database.sqlite`, backs it up if there are migrations to run, and runs them; if one fails, it
-rejects and the app doesn't start. It also deletes unused files and old jobs, at once and every hour after (see
-[Files](#files) and [Jobs](#jobs)).
+rejects and the app doesn't start. Deleting unused files and making missing thumbnails are [jobs](#tinys-own-jobs) of
+tiny's own, which `jobs` has to have.
 
 To shut down, call `stop()`, then `close()` once no request needs the database. `stop()` ends the event streams, which
 would keep their requests open, and the background jobs: making missing thumbnails stops after the image it's at, and a
@@ -89,6 +89,25 @@ now.
   which doesn't delete one with an `every`.
 - Props are parsed by the `schema` again as they're read, so what it gives has to be JSON that it takes, and gives back
   the same.
+
+### tiny's own jobs
+
+```ts
+import { createTinyJobs, defineJobs, job } from '@ampatspell/tiny-server';
+
+const jobs = defineJobs(() => ({
+  ...createTinyJobs({ tidy: { every: { hours: 6 } } }, { isDev: false }),
+  sendPost: job({ … }),
+}));
+```
+
+| Job          | What it does                                                                                     | `every`                          |
+| ------------ | ------------------------------------------------------------------------------------------------ | -------------------------------- |
+| `tidy`       | Deletes unused [files](#files), jobs done a week ago, and what backups and restores leave behind | `{ hours: 1 }`, `'start'` in dev |
+| `thumbnails` | Makes the images' missing thumbnails, and deletes those no longer defined                        | `'start'`                        |
+
+The server doesn't do either by itself. `false` in place of a job's options leaves it out, and is what the job then is
+in `jobs` too. Each says what it did with `report()`, and has failed if it couldn't, as any other job.
 
 ## Exports
 
@@ -189,11 +208,11 @@ So code only deletes or changes its own rows, never files, and uploads whose sav
 ['400x400'])` gives each file only those variants, so a public page needn't give out its originals.
 
 Each thumbnail (`FileThumbnail`) is made when an image is saved, or, with `lazy: true`, when it's first read by
-`files.variant()`. A lazy thumbnail needs a `plan`, which gives its content type and dimensions from the original's,
-so its variant has them from the start; its `size` is `null` until it's made. Where the thumbnail made differs, such
-as a pixel off from how sharp rounds, its variant takes the made one's. A variant read many times at once is
-made once. On start, `files.thumbnails()` makes the missing thumbnails and plans the missing lazy ones, and makes the
-planned ones that are no longer lazy.
+`files.variant()`. A lazy thumbnail needs a `plan`, which gives its content type and dimensions from the original's, so
+its variant has them from the start; its `size` is `null` until it's made. Where the thumbnail made differs, such as a
+pixel off from how sharp rounds, its variant takes the made one's. A variant read many times at once is made once.
+`files.thumbnails()`, which the [`thumbnails` job](#tinys-own-jobs) calls, makes the missing thumbnails and plans the
+missing lazy ones, and makes the planned ones that are no longer lazy.
 
 ## Backups to S3
 
@@ -381,10 +400,10 @@ await db
 
 ## Errors
 
-Errors the server catches and carries on from, such as a thumbnail it can't make, or deleting unused files failing in
-the background, are logged with `console.error`, then given to `onError`, if there is one: `{ message, error, context }`.
-`message` is what failed, as logged; `context` what it failed for, such as `{ fileId }`. Nothing waits for `onError`,
-and if it throws or rejects, that is only logged. `createFiles()` and `createUsers()` take an `onError` of their own.
+Errors the server catches and carries on from, such as a thumbnail it can't make, or a job that fails, are logged with
+`console.error`, then given to `onError`, if there is one: `{ message, error, context }`. `message` is what failed, as
+logged; `context` what it failed for, such as `{ fileId }`. Nothing waits for `onError`, and if it throws or rejects,
+that is only logged. `createFiles()` and `createUsers()` take an `onError` of their own.
 
 ```ts
 import { createTinyServer, type OnError } from '@ampatspell/tiny-server';

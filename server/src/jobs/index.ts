@@ -5,7 +5,7 @@ import { parse, safeParse } from 'valibot';
 import type { DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
 import { currentTimestamp, serverTablesOf, timestampAgo } from '../database/sql.js';
-import { createReport, type OnError } from '../errors.js';
+import { createReport, messageOf, type OnError } from '../errors.js';
 import type { ServerEvents } from '../events/index.js';
 import { createId } from '../id.js';
 import type { TinyServices } from '../index.js';
@@ -18,15 +18,20 @@ import { updateProps } from './props.js';
 import { createReporter } from './report.js';
 import { createRunning } from './running.js';
 import { createTimer } from './timer.js';
+import { withTools, type TinyTools } from './tiny.js';
 
-/** Jobs by name, as `defineJobs()` gives them. */
-export type JobDefinitions = Record<string, JobDefinition<Any, Any>>;
+/** Jobs by name, as `defineJobs()` gives them: `false` for one of tiny's own that's left out. */
+export type JobDefinitions = Record<string, JobDefinition<Any, Any> | false>;
 
 /** The names of the jobs `J`. */
-export type JobName<J extends JobDefinitions = JobDefinitions> = keyof J & string;
+export type JobName<J extends JobDefinitions = JobDefinitions> = {
+  [K in keyof J & string]: J[K] extends false ? never : K;
+}[keyof J & string];
 
 /** The props of `J`'s job `N`, as its schema gives them: `undefined` for one without a schema. */
-export type JobProps<J extends JobDefinitions, N extends JobName<J>> = Parameters<J[N]['run']>[1];
+export type JobProps<J extends JobDefinitions, N extends JobName<J>> = Parameters<
+  Extract<J[N], JobDefinition<Any, Any>>['run']
+>[1];
 
 /** Thrown when a job that's kept can't be started again as it is, for `reason`: it can only be deleted. */
 export class JobNotStartedError extends Error {
@@ -184,6 +189,8 @@ export type JobsOptions<J extends JobDefinitions> = {
   timezone: string;
   /** Called with what a job throws, once it's logged: not again until it has worked. */
   onError?: OnError;
+  /** What tiny's own jobs are given besides. */
+  tools: Omit<TinyTools, 'tidyJobs'>;
 };
 
 type Row = Selectable<DB['jobs']>;
@@ -233,7 +240,7 @@ const DUPLICATE = 'Its props are the same as those of another one now, which cha
 /** What's kept as the props of a job without any. */
 const NO_PROPS = toStableJson(undefined);
 
-const checkJobs = (jobs: JobDefinitions) => {
+const checkJobs = (jobs: Record<string, JobDefinition<Any, Any>>) => {
   for (const [name, { every, schema, timeout, retry }] of Object.entries(jobs)) {
     if (every !== undefined && !isEvery(every)) {
       throw new Error(
@@ -260,20 +267,19 @@ const checkJobs = (jobs: JobDefinitions) => {
   }
 };
 
-/** What a row's `error` is of what a job threw. */
-const messageOf = (error: unknown) => {
-  if (error instanceof Error) {
-    return error.message;
-  }
-  return String(error);
-};
-
 /** The jobs service, over the database service (migrated: the server's `jobs` table), and `startJob()`. */
 export const createJobs = <T extends DB, J extends JobDefinitions>(
   database: DatabaseService<T>,
   options: JobsOptions<J>,
 ) => {
-  checkJobs(options.jobs);
+  /** The app's jobs, without those that are left out. */
+  const jobs: Record<string, JobDefinition<Any, Any>> = {};
+  for (const [name, definition] of Object.entries(options.jobs)) {
+    if (definition) {
+      jobs[name] = definition;
+    }
+  }
+  checkJobs(jobs);
   const db = serverTablesOf(database);
   // Whatever the server's `logging` is: that a job works again is rare, and worth knowing of
   const log = createLog('jobs', 'blueBright', true);
@@ -285,7 +291,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
   const repeated: string[] = [];
   /** The jobs whose `every` is an interval or a time of day, by name. */
   const timed = new Map<string, JobInterval | JobTime>();
-  for (const [name, { every }] of Object.entries(options.jobs)) {
+  for (const [name, { every }] of Object.entries(jobs)) {
     if (every !== undefined) {
       repeated.push(name);
     }
@@ -309,8 +315,8 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
 
   const definitionOf = (name: string): JobDefinition<Any, Any> | undefined => {
     // Its own only, not such as `toString`
-    if (Object.hasOwn(options.jobs, name)) {
-      return options.jobs[name];
+    if (Object.hasOwn(jobs, name)) {
+      return jobs[name];
     }
   };
 
@@ -565,7 +571,8 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
         throw new Error("The app no longer has it, or its schema doesn't take its props");
       }
       const signal = AbortSignal.any([asked, timeout.signal]);
-      await definition.run({ ...options.services, signal, report: reporter.report }, job.props);
+      const services = withTools(options.services, { ...options.tools, tidyJobs: tidy });
+      await definition.run({ ...services, signal, report: reporter.report }, job.props);
       return unlessCutShort({ status: 'done' });
     } catch (error) {
       return unlessCutShort({ status: 'failed', error, isReported: false });
@@ -1130,7 +1137,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     }
     for (const name of repeated) {
       if (!timed.has(name)) {
-        queue(() => startAtStart(name));
+        queue(() => startAtStart(name as JobName<J>));
       }
     }
     checkDue();
@@ -1162,26 +1169,21 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
   };
 
   /**
-   * Deletes the jobs that have been `done` for a week. Those that failed, or were stopped or cancelled, stay, until
-   * they're started again or deleted, and those with an `every`. Logs how many it deleted, or reports that it failed.
+   * Deletes the jobs that have been `done` for a week, and resolves to how many. Those that failed, or were stopped or
+   * cancelled, stay, until they're started again or deleted, and those with an `every`.
    */
   const tidy = async () => {
-    if (options.isBuilding) {
-      return;
+    const query = db
+      .deleteFrom('jobs')
+      .where('status', '=', 'done')
+      .where((eb) => eb.not(isRepeated()))
+      .where('endedAt', '<', timestampAgo(KEEP_DONE_DAYS, 'days'));
+    const { numDeletedRows } = await database.quietly(() => query.executeTakeFirstOrThrow());
+    const deleted = Number(numDeletedRows);
+    if (deleted > 0) {
+      log(`deleted ${deleted} job(s) done over ${KEEP_DONE_DAYS} days ago`);
     }
-    try {
-      const query = db
-        .deleteFrom('jobs')
-        .where('status', '=', 'done')
-        .where((eb) => eb.not(isRepeated()))
-        .where('endedAt', '<', timestampAgo(KEEP_DONE_DAYS, 'days'));
-      const { numDeletedRows } = await database.quietly(() => query.executeTakeFirstOrThrow());
-      if (numDeletedRows > 0n) {
-        log(`deleted ${numDeletedRows} job(s) done over ${KEEP_DONE_DAYS} days ago`);
-      }
-    } catch (error) {
-      report({ message: 'Deleting old jobs failed', error });
-    }
+    return deleted;
   };
 
   let stopped: Promise<void> | undefined;
@@ -1214,7 +1216,6 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     startJob,
     recover,
     begin,
-    tidy,
     stop,
     close,
   };

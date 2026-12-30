@@ -116,7 +116,9 @@ export const job = <P extends Json | undefined = undefined>(
  *   defineJobs(() => ({
  *     sendPost: job({ … }),
  *   }))
+ *
+ * One that's `false` is left out, as `createTinyJobs()` has those that are turned off.
  */
-export const defineJobs = <J extends Record<string, JobDefinition<Any, Any>>>(cb: () => J) => {
+export const defineJobs = <J extends Record<string, JobDefinition<Any, Any> | false>>(cb: () => J) => {
   return cb();
 };

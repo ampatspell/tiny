@@ -59,7 +59,7 @@ An app describes itself to the backend in `src/tiny/`, through these helpers:
 | `validate.ts`      | `defineValidate()` from `@ampatspell/tiny/validate`          | Who may see which pages                                             |
 | `thumbnails.ts`    | `defineThumbnails()` from `@ampatspell/tiny/thumbnails`      | Thumbnails made of each uploaded image                              |
 | `emails.ts`        | `defineEmails()` from `@ampatspell/tiny/emails`              | The app's emails                                                    |
-| `jobs.ts`          | `defineJobs()` from `@ampatspell/tiny/jobs`                  | The app's background jobs                                           |
+| `jobs.ts`          | `defineJobs()` from `@ampatspell/tiny/jobs`                  | The app's background jobs, and tiny's own: only those without it    |
 | `markdown.ts`      | `defineMarkdown()` from `@ampatspell/tiny/markdown/define`   | Markdown's variants: their components, code highlighting and themes |
 | `theme.ts`         | `defineTheme()` from `@ampatspell/tiny/theme`                | tiny's colors, light and dark, font and sizes                       |
 | `server.ts`        | None: a plain module                                         | What the app's server code shares, and its hooks                    |

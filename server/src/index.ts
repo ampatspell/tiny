@@ -6,13 +6,13 @@ import { createReport, type OnError } from './errors.js';
 import { createEvents, type EventsMap, type EventsService } from './events/index.js';
 import { createFiles, type FileThumbnails, type FilesService } from './files/index.js';
 import { createJobs, type JobDefinitions, type JobsService, type StartJob } from './jobs/index.js';
-import { createLog, resolveLogging, type Log, type LoggingOption } from './log.js';
+import { createLog, resolveLogging, type LoggingOption } from './log.js';
 import { createBackupFolder } from './s3/folder.js';
-import { swapRestored, tidyRestores } from './s3/restore.js';
+import { swapRestored } from './s3/restore.js';
 import { scheduleBackups } from './s3/schedule.js';
 import type { Settings } from './settings.js';
 import { stampLogs } from './timestamps.js';
-import { repeat, run } from './utils.js';
+import { run } from './utils.js';
 import { createUsers, type UsersService } from './users/index.js';
 
 export {
@@ -85,6 +85,7 @@ export {
   type Json,
   type TimeOfDay,
 } from './jobs/define.js';
+export { createTinyJobs, type TinyJobs, type TinyJobsOptions } from './jobs/tiny.js';
 export { JobNotStartedError } from './jobs/index.js';
 export type {
   InvalidJob,
@@ -178,7 +179,10 @@ export type TinyServerOptions<J extends JobDefinitions = JobDefinitions> = {
   migrations: Record<string, Migration>;
   /** Thumbnails made of each image saved, keyed by variant name. @default {} */
   thumbnails?: FileThumbnails;
-  /** The jobs `startJob()` runs in the background, by name: what `defineJobs()` gives. @default {} */
+  /**
+   * The jobs `startJob()` runs in the background, by name: what `defineJobs()` gives. Without those of
+   * `createTinyJobs()`, nothing that's no longer used is deleted, nor are missing thumbnails made. @default {}
+   */
   jobs?: J;
   /** Backs the app up to S3 on a schedule, if `s3` is set: what `readSettings()` gives. Not at all without it. */
   backups?: Pick<Settings, 's3' | 'everyHours' | 'keepDays'>;
@@ -187,8 +191,8 @@ export type TinyServerOptions<J extends JobDefinitions = JobDefinitions> = {
   /** All roles a user can have: `defaultRoles` and the app's own. @default defaultRoles */
   roles?: readonly string[];
   /**
-   * Puts what `tiny restore` has ready in place before the database is opened, and deletes what backups and restores
-   * leave behind. @default false
+   * Puts what `tiny restore` has ready in place before the database is opened, and has the `tidy` job of
+   * `createTinyJobs()` delete what backups and restores leave behind. @default false
    */
   restores?: boolean;
   /** Whether it's development, where a job that's cut short isn't taken for a crash of the app. @default false */
@@ -215,12 +219,6 @@ export type TinyServerOptions<J extends JobDefinitions = JobDefinitions> = {
    */
   onError?: OnError;
 };
-
-/** How often files nothing has, folders with no file, and old jobs are deleted. */
-const TIDY_EVERY_MINUTES = 60;
-
-/** Logs an error the server caught, then gives it to the app's `onError`. */
-type Report = ReturnType<typeof createReport>;
 
 /**
  * The services of `createTinyServer()`. `T`: the database's tables' types, the server's (`DB`) or an app's that extend
@@ -264,43 +262,6 @@ export type TinyServer<
   stop: () => void;
   /** Stops, waits for the background jobs to end, and closes the database: once no request needs it any more. */
   close: () => Promise<void>;
-};
-
-/** Deletes the files nothing has, then the folders with no file; logs what it deleted, or reports that it failed. */
-const tidyFiles = async (files: FilesService, log: Log, report: Report) => {
-  try {
-    const collected = await files.collect();
-    const swept = await files.sweep();
-    if (collected.length > 0) {
-      log(`deleted ${collected.length} unused file(s)`);
-    }
-    if (swept.length > 0) {
-      log(`deleted ${swept.length} leftover folder(s)`);
-    }
-  } catch (error) {
-    report({ message: 'Deleting unused files failed', error });
-  }
-};
-
-/**
- * Makes (or plans) the images' missing thumbnails and deletes the ones no longer defined; logs what it did, or reports
- * that it failed. Stops after the image it's at once `signal` aborts.
- */
-const updateThumbnails = async (files: FilesService, log: Log, report: Report, signal: AbortSignal) => {
-  try {
-    const { made, planned, deleted } = await files.thumbnails({ signal });
-    if (made.length > 0) {
-      log(`made ${made.length} missing thumbnail(s)`);
-    }
-    if (planned.length > 0) {
-      log(`planned ${planned.length} missing lazy thumbnail(s), made when first read`);
-    }
-    if (deleted.length > 0) {
-      log(`deleted ${deleted.length} thumbnail(s) no longer defined`);
-    }
-  } catch (error) {
-    report({ message: 'Updating thumbnails failed', error });
-  }
 };
 
 /**
@@ -353,6 +314,12 @@ export const createTinyServer = async <
       isBuilding: options.isBuilding ?? false,
       timezone: options.timezone ?? Temporal.Now.timeZoneId(),
       onError: options.onError,
+      tools: {
+        directory,
+        hasRestores: options.restores ?? false,
+        // Without `logging` too: with it, the files service says it all
+        logFiles: createLog('files', 'magenta', !logging.files),
+      },
     });
     return { services, jobs };
   };
@@ -376,7 +343,7 @@ export const createTinyServer = async <
   const { files, users, events, auth } = services;
 
   const stopping = new AbortController();
-  /** The background jobs running now, but for those of `jobs`: the database is closed once they're done. */
+  /** The backup running now, if any: the database is closed once it's done. */
   const running = new Set<Promise<void>>();
   const runJob = async (job: () => Promise<void>) => {
     if (stopping.signal.aborted) {
@@ -390,19 +357,6 @@ export const createTinyServer = async <
       running.delete(ended);
     }
   };
-  // What the background jobs did to the files is logged without `logging` too: with it, the files service says it all
-  const logFiles = createLog('files', 'magenta', !logging.files);
-  const tidy = async () => {
-    await tidyFiles(files, logFiles, report);
-    await jobs.tidy();
-    if (options.restores) {
-      await tidyRestores(directory, report);
-    }
-  };
-  // Now and an hour after each run ends: starting up doesn't wait for it, and a failure is only reported
-  repeat(() => runJob(tidy), TIDY_EVERY_MINUTES, stopping.signal);
-  // Once, as the thumbnails only change with the app: starting up doesn't wait for it either
-  void runJob(() => updateThumbnails(files, logFiles, report, stopping.signal));
   if (options.backups?.s3) {
     const { s3, everyHours, keepDays } = options.backups;
     scheduleBackups({
