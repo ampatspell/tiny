@@ -707,7 +707,7 @@ done.
 
 ### Before
 
-- [ ] Release what's waiting on `main`, which asks nothing of apps.
+- [x] Release what's waiting on `main`, which asks nothing of apps: 0.53.0, on 2026-12-30.
 
 ### Part 1: names and a table
 
