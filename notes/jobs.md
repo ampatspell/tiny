@@ -233,7 +233,7 @@ type JobStep = {
   /** The message of what it last threw, until it's `done`; `null` if there's none. */
   error: string | null;
   /** How many of a `forEach()`'s items there are, and how many are which; `null` for a `run()`. */
-  items: { total: number; done: number; failed: number; unknown: number } | null;
+  progress: { total: number; done: number; failed: number; unknown: number } | null;
 };
 
 /** One item of a `forEach()`, by its `key`. */
@@ -270,7 +270,7 @@ const job = await getJobs().byId(id);
 if (job?.isValid && job.name === 'sendInvites') {
   job.props.emails; // string[]
   const invite = job.steps.find((step) => step.name === 'invite');
-  invite?.items?.done; // number, such as 12 of `total`
+  invite?.progress?.done; // number | undefined, such as 12 of `total`: it may not have come to that step yet
 }
 
 const sending = await getJobs().find({ name: 'sendPost', props: { id } });
