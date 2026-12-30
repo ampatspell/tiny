@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { S3Settings } from '../settings.js';
+import { toDigits } from '../utils.js';
 import { createS3Client } from './client.js';
 
 /**
@@ -55,7 +56,7 @@ const FILE_ID = /^[\w-]+$/;
 
 /** A backup's name, made at `date`. */
 export const backupName = (date: Date) => {
-  return date.toISOString().replace(/\D/g, '');
+  return toDigits(date);
 };
 
 /** When the backup `name` was made. */

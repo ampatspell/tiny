@@ -1,12 +1,11 @@
 // Auth: signing up, in and out with email and password, as JWTs. Where a token is kept (a cookie, …) is up to the caller.
 import { jwtVerify, SignJWT } from 'jose';
-import { sql } from 'kysely';
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
-import { serverTablesOf } from '../database/sql.js';
+import { nowToTimestamp, serverTablesOf, toTimestamp } from '../database/sql.js';
 import { createId } from '../id.js';
 import type { AddUserOptions, User, UsersService } from '../users/index.js';
 import { createAttempts, TooManyAttemptsError } from './attempts.js';
@@ -69,12 +68,7 @@ export type VerifiedToken<R extends string = string> = {
 
 /** When a token made now stops being valid. */
 const expiresFromNow = () => {
-  return new Date(Date.now() + EXPIRES_IN_DAYS * 24 * 60 * 60 * 1000);
-};
-
-/** `date` as SQLite writes its timestamps (UTC `YYYY-MM-DD HH:MM:SS`). */
-const toTimestamp = (date: Date) => {
-  return sql<string>`datetime(${Math.floor(date.getTime() / 1000)}, 'unixepoch')`;
+  return Temporal.Now.instant().add({ hours: EXPIRES_IN_DAYS * 24 });
 };
 
 /** The secret in `directory`'s `secret` file, written with a random one first if there is none. */
@@ -141,12 +135,12 @@ export const createAuth = <T extends DB, R extends string>(
     const id = createId();
     const expires = expiresFromNow();
     // Those whose tokens are no longer valid, whoever's they are
-    await db.deleteFrom('userSessions').where('expiresAt', '<', toTimestamp(new Date())).execute();
+    await db.deleteFrom('userSessions').where('expiresAt', '<', nowToTimestamp()).execute();
     await db
       .insertInto('userSessions')
       .values({ id, userId: user.id, expiresAt: toTimestamp(expires) })
       .execute();
-    return createToken(user, id, expires);
+    return createToken(user, id, new Date(expires.epochMilliseconds));
   };
 
   const verifyToken = async (token: string): Promise<VerifiedToken<R> | undefined> => {

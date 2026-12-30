@@ -13,6 +13,21 @@ export const timestampAgo = (amount: number, unit: 'minutes' | 'days') => {
   return sql<string>`datetime('now', ${`-${amount} ${unit}`})`;
 };
 
+/** A time as the database has it, in UTC: `2026-12-30 00:45:58`. */
+export const toInstant = (timestamp: string) => {
+  return Temporal.Instant.from(`${timestamp.replace(' ', 'T')}Z`);
+};
+
+/** `instant` as the database has it, in whole seconds: what's left of one is dropped, as SQLite does. */
+export const toTimestamp = (instant: Temporal.Instant) => {
+  return instant.toString({ smallestUnit: 'second' }).replace('T', ' ').replace('Z', '');
+};
+
+/** Now, as the database has it: what `currentTimestamp()` gives, but as a value, not as SQL. */
+export const nowToTimestamp = () => {
+  return toTimestamp(Temporal.Now.instant());
+};
+
 /** A query's parameter that logs leave out: the driver takes its value out of it as the query runs. */
 export class Secret {
   // Private, so that it doesn't show in an object that's logged or made JSON either

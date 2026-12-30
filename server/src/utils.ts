@@ -6,6 +6,11 @@ export const run = <T>(cb: () => T) => {
   return cb();
 };
 
+/** `date` as its digits, in UTC, to name what's made then: `YYYYMMDDHHMMSSmmm`. Such names sort by when that was. */
+export const toDigits = (date: Date) => {
+  return date.toISOString().replace(/\D/g, '');
+};
+
 /**
  * `value` as JSON with each object's keys sorted, so that values that are the same but for the order of their keys are
  * the same text. `undefined` is `null`.

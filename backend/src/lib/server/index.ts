@@ -396,7 +396,7 @@ const open = async (): Promise<Tiny> => {
   // Where it's built is where it's developed too, unless that's an image, which has no `.env`
   const settings = readSettings(readEnvironment(root, { dotenv: dev || building }));
   // In dev the log is read where it's written: naming the local time zone leaves out its offset
-  const localTimeZone = dev ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined;
+  const localTimeZone = dev ? Temporal.Now.timeZoneId() : undefined;
   // From `tiny({ logging })` in the app's Vite config
   const logging = resolveLogging(loggingOption);
   // From `src/tiny/jobs.ts`, or only tiny's own without it

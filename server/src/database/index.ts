@@ -8,6 +8,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createLog, createQueryLogger, logLine } from '../log.js';
+import { toDigits } from '../utils.js';
 import { createBackup, deleteBackup, pruneBackups } from './backups.js';
 import { TransactionalSqliteDialect } from './dialect.js';
 import { migrations as serverMigrations } from './migrations/index.js';
@@ -522,7 +523,7 @@ export const addMigration = (directory: string, description: string) => {
     throw new Error('[tiny] A migration needs a description');
   }
 
-  const timestamp = new Date().toISOString().replace(/\D/g, '').slice(0, 14);
+  const timestamp = toDigits(new Date()).slice(0, 14);
   const name = `${timestamp}_${slug}`;
   const file = path.join(directory, `${name}.ts`);
   fs.mkdirSync(directory, { recursive: true });

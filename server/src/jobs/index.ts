@@ -4,7 +4,14 @@ import { expressionBuilder, type Selectable, type Transaction } from 'kysely';
 import { parse, safeParse } from 'valibot';
 import type { DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
-import { currentTimestamp, serverTablesOf, timestampAgo } from '../database/sql.js';
+import {
+  currentTimestamp,
+  nowToTimestamp,
+  serverTablesOf,
+  timestampAgo,
+  toInstant,
+  toTimestamp,
+} from '../database/sql.js';
 import { createReport, messageOf, type OnError } from '../errors.js';
 import type { ServerEvents } from '../events/index.js';
 import { createId } from '../id.js';
@@ -20,10 +27,9 @@ import {
   isEvery,
   isHours,
   isLater,
+  isToCome,
   nextDue,
-  toInstant,
   toLaterTimestamp,
-  toTimestamp,
 } from './due.js';
 import { updateProps } from './props.js';
 import { createReporter } from './report.js';
@@ -234,7 +240,7 @@ const isCrashing = ({ status, crashes }: Row) => {
 
 /** Whether a run of the job of `row` was skipped that's still to come. */
 const isSkipping = ({ countedFrom }: Row) => {
-  return countedFrom !== null && isLater(toInstant(countedFrom), Temporal.Now.instant());
+  return countedFrom !== null && isToCome(toInstant(countedFrom));
 };
 
 /**
@@ -594,7 +600,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
   /** Saves how a run ended: `cancelled`, whichever way it did, if it was asked to stop meanwhile. */
   const saveOutcome = async (row: Row, outcome: Outcome) => {
     // As the row is once that's saved
-    const after = { ...row, crashes: 0, endedAt: toTimestamp(Temporal.Now.instant()) };
+    const after = { ...row, crashes: 0, endedAt: nowToTimestamp() };
     // One statement, so that a cancel can't come between checking for it and saving
     const ended = await db
       .updateTable('jobs')
@@ -959,7 +965,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
    * it fails at its time.
    */
   const schedule = async () => {
-    const now = toTimestamp(Temporal.Now.instant());
+    const now = nowToTimestamp();
     await db.transaction().execute(async (tx) => {
       for (const name of timed.keys()) {
         await tx
@@ -1033,7 +1039,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
         );
       } else if (!row || row.startsAt === null) {
         logJobs(`${name} runs ${every}`);
-      } else if (isLater(toInstant(row.startsAt), Temporal.Now.instant())) {
+      } else if (isToCome(toInstant(row.startsAt))) {
         logJobs(`${name} runs ${every}, next at ${toLogTime(toInstant(row.startsAt))}`);
       } else {
         logJobs(`${name} runs ${every}, and is due now`);
@@ -1085,7 +1091,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     for (const { id, startsAt } of rows) {
       const at = toInstant(startsAt);
       // By the clock, as a timer can be a little early: started then, it'd be due again at once
-      if (at.epochMilliseconds > Date.now()) {
+      if (isToCome(at)) {
         timer.set(at);
         return;
       }

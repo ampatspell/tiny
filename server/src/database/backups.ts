@@ -3,6 +3,7 @@ import type { Database } from 'better-sqlite3';
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { toDigits } from '../utils.js';
 
 /** How many backups are kept: the latest. */
 const KEEP = 5;
@@ -28,7 +29,7 @@ export const deleteBackup = (file: string) => {
 /** Copies `sqlite`, as it is now, into the backups in `directory`. Resolves to the copy's path. */
 export const createBackup = async (sqlite: Database, directory: string) => {
   const backups = backupsDirectory(directory);
-  const timestamp = new Date().toISOString().replace(/\D/g, '');
+  const timestamp = toDigits(new Date());
   // Random too, as another process may make one in the same millisecond
   const file = path.join(backups, `${timestamp}-${randomBytes(3).toString('hex')}.sqlite`);
   // Named as a backup only once it's whole

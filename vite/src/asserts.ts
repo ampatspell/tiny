@@ -52,7 +52,7 @@ export const assertTimeZone = (timeZone: string | undefined) => {
     return;
   }
   try {
-    new Intl.DateTimeFormat(undefined, { timeZone });
+    Temporal.Now.zonedDateTimeISO(timeZone);
   } catch {
     throw new Error(
       `[tiny] tiny({ timezone }) has to be a time zone, such as "Europe/Riga" or "UTC", not "${timeZone}"`,

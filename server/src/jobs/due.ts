@@ -1,4 +1,5 @@
 // When a job that runs by its `every` is next due.
+import { toInstant, toTimestamp } from '../database/sql.js';
 import type { JobDay, JobEvery, JobInterval, JobTime } from './define.js';
 
 /** The days of the week, by their number in `Temporal`, from 1. */
@@ -22,16 +23,6 @@ export type DueOptions = {
   /** The app's time zone, such as `Europe/Riga`. */
   timezone: string;
   now: Temporal.Instant;
-};
-
-/** A time as the database has it, in UTC: `2026-12-30 00:45:58`. */
-export const toInstant = (timestamp: string) => {
-  return Temporal.Instant.from(`${timestamp.replace(' ', 'T')}Z`);
-};
-
-/** `instant` as the database has it, in whole seconds: what's left of one is dropped, as SQLite does. */
-export const toTimestamp = (instant: Temporal.Instant) => {
-  return instant.toString({ smallestUnit: 'second' }).replace('T', ' ').replace('Z', '');
 };
 
 /**
@@ -104,6 +95,11 @@ export const describeEvery = (every: JobEvery, timezone: string) => {
 /** Whether `a` is after `b`. */
 export const isLater = (a: Temporal.Instant, b: Temporal.Instant) => {
   return Temporal.Instant.compare(a, b) > 0;
+};
+
+/** Whether `instant` is still to come. */
+export const isToCome = (instant: Temporal.Instant) => {
+  return isLater(instant, Temporal.Now.instant());
 };
 
 /** The first time after `instant` that it's `time` in `timezone`, on `day`. */
