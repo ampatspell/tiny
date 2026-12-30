@@ -736,7 +736,8 @@ The server, `server/src`:
 
 The Vite plugin, `vite`:
 
-- [ ] `src/modules/jobs.ts`, `virtual:tiny/jobs`, listed in `modules/index.ts` and declared in `client.d.ts`.
+- [x] `src/modules/jobs.ts`, `virtual:tiny/jobs`, listed in `modules/index.ts` and declared in `client.d.ts`.
+      It gives a function that reads `jobs.ts` when called, for the [import cycle](#what-to-watch-for).
 
 The backend, `backend/src/lib`:
 

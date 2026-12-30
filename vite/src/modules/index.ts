@@ -7,6 +7,7 @@
  * - `virtual:tiny/validate`, who may see which pages: a module of its own, as it imports the backend's;
  * - `virtual:tiny/migrations`, the app's migrations;
  * - `virtual:tiny/emails`, the app's emails;
+ * - `virtual:tiny/jobs`, the app's background jobs;
  * - `virtual:tiny/markdown`, the components markdown can use;
  * - `virtual:tiny/dashboard`, the admin's dashboard;
  * - `virtual:tiny/server`, the app's server-only module;
@@ -20,6 +21,7 @@ import type { VirtualModule } from './define.js';
 import { errorsModule } from './errors.js';
 import { emailsModule } from './emails.js';
 import { eventsModule } from './events.js';
+import { jobsModule } from './jobs.js';
 import { loggingModule } from './logging.js';
 import { markdownModule } from './markdown.js';
 import { migrationsModule } from './migrations.js';
@@ -40,6 +42,7 @@ const modules = [
   validateModule,
   migrationsModule,
   emailsModule,
+  jobsModule,
   markdownModule,
   dashboardModule,
   serverModule,
