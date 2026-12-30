@@ -84,6 +84,7 @@ export {
   type TimeOfDay,
 } from './jobs/define.js';
 export { createTinyJobs, type TinyJobs, type TinyJobsOptions } from './jobs/tiny.js';
+export { describeEvery } from './jobs/due.js';
 export { JobNotStartedError } from './jobs/index.js';
 export type {
   InvalidJob,

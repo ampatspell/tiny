@@ -71,7 +71,11 @@ export const isEvery = (every: JobEvery) => {
   return isDay && typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 };
 
-/** When a job runs by its `every`, for the log: `each 24 hours`, `each Monday at 07:00, Europe/Riga`. */
+/**
+ * When a job runs by its `every`, for people: `each 24 hours`, `each Monday at 07:00, Europe/Riga`.
+ *
+ * @internal
+ */
 export const describeEvery = (every: JobEvery, timezone: string) => {
   if (every === 'start') {
     return 'each time the app starts';

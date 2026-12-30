@@ -2,7 +2,7 @@
   import Content from '#lib/form/content/content.svelte';
   import Form from '#lib/form/form.svelte';
   import Json from '#lib/json.svelte';
-  import { sentenceCase } from '#lib/utils/string.js';
+  import { capitalize, sentenceCase } from '#lib/utils/string.js';
   import { formatTimestamp } from '#lib/utils/time.js';
   import Detail from './detail.svelte';
   import type { JobEditor } from './jobs.svelte';
@@ -14,6 +14,11 @@
 <Form size="wide">
   <Content>
     <Detail label="Status">{sentenceCase(job.status)}</Detail>
+    {#if job.runs !== null}
+      <Detail label="Runs">
+        {capitalize(job.runs)}{#if editor.isByHand}, but in development only when it's started by hand{/if}
+      </Detail>
+    {/if}
     {#if job.startsAt}
       <Detail label="Next run">{formatTimestamp(job.startsAt)}</Detail>
     {/if}

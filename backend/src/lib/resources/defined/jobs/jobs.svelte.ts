@@ -1,3 +1,4 @@
+import { dev } from '$app/env';
 import { useEvent, useEventsConnected } from '#lib/events/events.svelte.js';
 import { sentenceCase } from '#lib/utils/string.js';
 import { ResourceEditor } from '../../editor.svelte';
@@ -44,6 +45,12 @@ export class JobEditor extends ResourceEditor<JobDetails> {
     // Its `retry` can be due before the run that was skipped. Written as they are, they compare as text
     return startsAt !== null && (skippedAt === null || startsAt < skippedAt);
   });
+
+  /** Whether it waits for its time, or never ran: it's then started now, not again. */
+  readonly isWaiting = $derived(this.job.status === 'scheduled' || this.job.startedAt === null);
+
+  /** Whether it has an `every` that it doesn't run by, as this is development: only one with `'start'` does there. */
+  readonly isByHand = $derived(dev && this.job.every !== null && this.job.every !== 'start');
 
   readonly fields = this.define(() => ({}));
 

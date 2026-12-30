@@ -24,6 +24,11 @@ export const widow = (text: string) => {
   return `${start}\u00A0${last}`;
 };
 
+/** `text` with its first letter in upper case, and the rest as it is, which `sentenceCase()` changes. */
+export const capitalize = (text: string) => {
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+};
+
 /**
  * A control's name for screen readers: its label, such as a field's, and its value, as in `Status: Draft`, or
  * `Status: None` without one.

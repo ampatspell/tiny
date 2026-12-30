@@ -807,8 +807,9 @@ and rolled back, saving `emails.ts` while one runs, `kill -9` three times, and `
       server has the app's jobs as it starts, so it knows which are at a time of day, and only those get a
       `counted_from`: one with an interval would wait, not run at once. What waited for its `at` or `retry` is
       `cancelled`, not `stopped`: one that's `stopped` and was failing is tried again.
-- [ ] In the admin: "Start now", a time of day with the app's time zone, the list's order, and that one with an interval
-      or a time of day doesn't run in dev.
+- [x] In the admin: "Start now", a time of day with the app's time zone, the list's order, and that one with an interval
+      or a time of day doesn't run in dev. "Start now" is also for one that never ran, such as one that was cancelled
+      before its time.
 - [ ] The CLI: `JOBS_FILE` in `paths.ts`, `JOBS` in `generate/edits/define.ts`, `tiny generate jobs`, which adds the
       resource and a `jobs.ts` with `...tiny()`.
 
@@ -840,6 +841,7 @@ during an email, cancelled, and with two that throw, each then started again.
       variables.
 - [ ] A changeset, `minor`, that begins with what an app has to do: name its jobs, copy `BACKUP_KEEP_DAYS` and
       `BACKUP_EVERY_HOURS` to a `jobs.ts` if it sets them, and rename a table of its own called `jobs` or `job_steps`.
+      It also has `capitalize()`, new in `@ampatspell/tiny/utils/string`.
 - [ ] A new app from `tiny generate bootstrap`, and one that's updated from the last release, both built and started.
 - [ ] What was decided goes in `decisions.md`, what's left in `open.md`, and this file goes.
 - [ ] Release.

@@ -3,6 +3,7 @@
   import { useConfirm } from '#lib/confirm.js';
   import { ErrorCode, isErrorCode } from '#lib/errors.js';
   import Button from '#lib/header/button.svelte';
+  import TablerPlayerPlay from '#lib/icons/tabler--player-play.svelte';
   import TablerRefresh from '#lib/icons/tabler--refresh.svelte';
   import { startJobAgain } from './jobs.remote';
   import type { JobEditor } from './jobs.svelte';
@@ -34,5 +35,9 @@
 </script>
 
 {#if !editor.isActive}
-  <Button label="Start again" icon={TablerRefresh} {onClick} isDisabled={busy.isBusy} />
+  {#if editor.isWaiting}
+    <Button label="Start now" icon={TablerPlayerPlay} {onClick} isDisabled={busy.isBusy} />
+  {:else}
+    <Button label="Start again" icon={TablerRefresh} {onClick} isDisabled={busy.isBusy} />
+  {/if}
 {/if}

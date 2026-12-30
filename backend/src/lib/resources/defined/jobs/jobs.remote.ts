@@ -1,6 +1,8 @@
+import { describeEvery } from '@ampatspell/tiny-server';
 import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
+import { timezone } from 'virtual:tiny/timezone';
 import { assertRole, getJobs, JobNotStartedError, type InvalidJob, type JobStatus } from '#lib/server/index.js';
 import { ErrorCode } from '#lib/errors.js';
 import type { Json } from '#lib/jobs.js';
@@ -20,10 +22,13 @@ export type JobSummary = {
 
 /** One of the app's background jobs, for the jobs resource's screen. */
 export type JobDetails = JobSummary &
-  Pick<InvalidJob, 'error' | 'report' | 'every' | 'startsAt' | 'skippedAt' | 'startedAt' | 'endedAt'>;
+  Pick<InvalidJob, 'error' | 'report' | 'every' | 'startsAt' | 'skippedAt' | 'startedAt' | 'endedAt'> & {
+    /** Its `every` for people, a time of day with the app's time zone; `null` if it has none. */
+    runs: string | null;
+  };
 
 /** A job as the service gives it, whichever it is: `Tiny.Jobs` types each by its own props. */
-type AnyJob = Omit<JobDetails, 'props'> & { props?: Json };
+type AnyJob = Omit<JobDetails, 'props' | 'runs'> & { props?: Json };
 
 const toSummary = ({ id, name, status, props = null }: AnyJob): JobSummary => {
   return { id, name, status, props };
@@ -31,10 +36,16 @@ const toSummary = ({ id, name, status, props = null }: AnyJob): JobSummary => {
 
 const toDetails = (job: AnyJob): JobDetails => {
   const { error, report, every, startsAt, skippedAt, startedAt, endedAt } = job;
-  return { ...toSummary(job), error, report, every, startsAt, skippedAt, startedAt, endedAt };
+  const runs = run(() => {
+    if (every === null) {
+      return null;
+    }
+    return describeEvery(every, timezone ?? Temporal.Now.timeZoneId());
+  });
+  return { ...toSummary(job), error, report, every, runs, startsAt, skippedAt, startedAt, endedAt };
 };
 
-/** The app's background jobs, for the jobs resource's list: those running first. */
+/** The app's background jobs, for the jobs resource's list: those running first, then those scheduled. */
 export const getJobList = query(async () => {
   await assertRole('admin');
   const jobs: AnyJob[] = await getJobs().list();

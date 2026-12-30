@@ -167,7 +167,8 @@ export type StartJob<J extends JobDefinitions = JobDefinitions> = <N extends Job
 export type JobsService<J extends JobDefinitions = JobDefinitions> = {
   /**
    * All jobs that were started and aren't deleted, and those with an interval or a time of day, which are there before
-   * their first run too: those running first, then the one started last.
+   * their first run too: those running first, then those `scheduled`, the next one to run first, then the others, the
+   * one started last first.
    */
   list: () => Promise<(Job<J> | InvalidJob)[]>;
   /** The job with `id`, or `undefined` if there is none. */
@@ -400,6 +401,15 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       .selectFrom('jobs')
       .selectAll()
       .orderBy((eb) => eb('status', 'in', ACTIVE), 'desc')
+      .orderBy((eb) => eb('status', '=', 'scheduled'), 'desc')
+      // Last, one without a time: with an interval, it isn't due by itself in dev
+      .orderBy((eb) => {
+        return eb
+          .case()
+          .when('status', '=', 'scheduled')
+          .then(eb.fn.coalesce('startsAt', eb.val('9999')))
+          .end();
+      })
       .orderBy('startedAt', 'desc')
       .orderBy('name')
       .orderBy('props')

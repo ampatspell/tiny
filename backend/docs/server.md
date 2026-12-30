@@ -242,10 +242,11 @@ stops one that runs, and otherwise cancels its next run, by its `at`, `retry` or
 One that's `done` is deleted a week later, unless it has an `every`: `destroy(id)` doesn't delete that either. `every`
 says when a job runs by itself, and `startsAt` when it's next to run.
 
-To see them in the admin, add the jobs resource to `src/tiny/resources.ts`: a list of the jobs, each with its status,
-error, report and props, as it goes. Its buttons start a job again with the same props, cancel it or its next run, and
-delete one that isn't running and has no `every`. It takes the resource's options (`label`, `icon`, `isHidden`) too. All
-admins see the props, reports and errors, so they shouldn't have a token or a password in them.
+To see them in the admin, add the jobs resource to `src/tiny/resources.ts`: a list of the jobs, those running first,
+then those scheduled, each with its status, error, report and props, as it goes, and when it runs by itself. Its buttons
+start a job with the props it has, now or again, cancel it or its next run, and delete one that isn't running and has no
+`every`. It takes the resource's options (`label`, `icon`, `isHidden`) too. All admins see the props, reports and
+errors, so they shouldn't have a token or a password in them.
 
 ```ts
 import { jobs } from '@ampatspell/tiny/resources/defined/jobs/jobs';
