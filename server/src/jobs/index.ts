@@ -13,6 +13,7 @@ import { run, toStableJson, type Any } from '../utils.js';
 import type { JobDefinition, Json } from './define.js';
 import { updateProps } from './props.js';
 import { createReporter } from './report.js';
+import { createRunning } from './running.js';
 
 /** Jobs by name, as `defineJobs()` gives them. */
 export type JobDefinitions = Record<string, JobDefinition<Any, Any>>;
@@ -205,8 +206,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
   const report = createReport(options.onError);
   /** Aborts as the app shuts down. */
   const stopping = new AbortController();
-  /** The jobs that run now, by id. */
-  const running = new Map<string, { controller: AbortController; ended: Promise<void> }>();
+  const running = createRunning(database.file);
 
   /** Throws as the app is built, for what changes the jobs. */
   const assertNotBuilding = () => {
@@ -438,9 +438,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
    * Runs the job with `id` if its row says that it's `running`: not if it was started in a transaction that's rolled
    * back since, which the query for the row waits for.
    */
-  const runStarted = async (id: string, controller: AbortController, previous: Promise<void> | undefined) => {
-    // It may have saved that it ended, but not be gone from `running` yet
-    await previous;
+  const runStarted = async (id: string, controller: AbortController) => {
     try {
       const row = await getRow(id);
       if (!row || !ACTIVE.some((status) => status === row.status)) {
@@ -454,18 +452,6 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     } catch (error) {
       report({ message: 'Running a job failed', error, context: { jobId: id } });
     }
-  };
-
-  /** Runs the job with `id` in the background, once its row says that it's `running`. */
-  const launch = (id: string) => {
-    const controller = new AbortController();
-    const entry = { controller, ended: runStarted(id, controller, running.get(id)?.ended) };
-    running.set(id, entry);
-    void entry.ended.then(() => {
-      if (running.get(id) === entry) {
-        running.delete(id);
-      }
-    });
   };
 
   /** What a row is set to as its job is started, from its beginning: only `stopped` if the app is shutting down. */
@@ -487,7 +473,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     if (values.status === 'stopped') {
       return { id, status: 'stopping' };
     }
-    launch(id);
+    running.add(id, (controller) => runStarted(id, controller));
     return { id, status: 'started' };
   };
 
@@ -577,7 +563,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     if (!row) {
       return false;
     }
-    running.get(id)?.controller.abort();
+    running.abort(id);
     return true;
   };
 
@@ -593,17 +579,19 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
 
   /**
    * Ends the rows of jobs that were cut short, as the app ended before they did: those `cancelling` are `cancelled`, and
-   * the others `stopped`, or `failed` if it's a crash too many.
+   * the others `stopped`, or `failed` if it's a crash too many. Not of those that still run in the server before a reload.
    */
   const endCutShort = async () => {
     const ended = { endedAt: currentTimestamp(), updatedAt: currentTimestamp() };
+    const alive = running.ids();
     const rows = await db.transaction().execute(async (tx) => {
       await tx
         .updateTable('jobs')
         .set({ status: 'cancelled', crashes: 0, ...ended })
         .where('status', '=', 'cancelling')
+        .where('id', 'not in', alive)
         .execute();
-      const update = tx.updateTable('jobs').where('status', '=', 'running').returningAll();
+      const update = tx.updateTable('jobs').where('status', '=', 'running').where('id', 'not in', alive).returningAll();
       if (options.isDev) {
         return await update.set({ status: 'stopped', ...ended }).execute();
       }
@@ -660,7 +648,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     }
   };
 
-  /** Brings the rows in line with what runs, which is nothing, and with the app's jobs: before any is started. */
+  /** Brings the rows in line with what runs and with the app's jobs, before any is started. */
   const recover = async () => {
     if (options.isBuilding) {
       return;
@@ -679,10 +667,11 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
   /**
    * Has the rows of the jobs that run say `stopped`, and those jobs stop, by their `signal`. The rows aren't left for as
    * they end: one that ignores its `signal` may be killed before that, which would be taken for a crash. One that ends
-   * in time still has how it did saved.
+   * in time still has how it did saved. In dev they are left: no crash is counted, and a job can run on after a reload,
+   * which the new server then sees by its row.
    */
   const stopRunning = async () => {
-    if (options.isBuilding) {
+    if (options.isBuilding || options.isDev) {
       stopping.abort();
       return;
     }
@@ -711,10 +700,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
   const close = async () => {
     stop();
     await stopped;
-    // One can start another before it ends, which then says that it's `stopped`
-    while (running.size > 0) {
-      await Promise.all([...running.values()].map(({ ended }) => ended));
-    }
+    await running.ended();
   };
 
   const jobs: JobsService<J> = {
