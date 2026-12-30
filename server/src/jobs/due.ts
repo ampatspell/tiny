@@ -67,20 +67,34 @@ export const isWait = (duration: JobDuration) => {
   return milliseconds >= MINUTE_MS && milliseconds <= MAX_WAIT_MS;
 };
 
-/** `duration` for people: `1 hour(s) 30 minute(s)`. */
-export const describeDuration = ({ hours = 0, minutes = 0 }: JobDuration) => {
-  const parts: string[] = [];
-  if (hours > 0) {
-    parts.push(`${hours} hour(s)`);
+const toCount = (count: number, what: string) => {
+  if (count === 1) {
+    return `1 ${what}`;
   }
-  if (minutes > 0) {
-    parts.push(`${minutes} minute(s)`);
+  return `${count} ${what}s`;
+};
+
+/** `duration` for people, however it's written: `15 minutes`, `24 hours`, `1 hour 30 minutes`. */
+export const describeDuration = (duration: JobDuration) => {
+  const total = toMilliseconds(duration) / MINUTE_MS;
+  const hours = Math.floor(total / 60);
+  const minutes = Number((total % 60).toFixed(2));
+  if (hours === 0) {
+    return toCount(minutes, 'minute');
   }
-  return parts.join(' ');
+  if (minutes === 0) {
+    return toCount(hours, 'hour');
+  }
+  return `${toCount(hours, 'hour')} ${toCount(minutes, 'minute')}`;
 };
 
 export const addDuration = (instant: Temporal.Instant, duration: JobDuration) => {
   return instant.add({ milliseconds: toMilliseconds(duration) });
+};
+
+/** Whether `every` is an interval, not a time of day or `'start'`. */
+export const isInterval = (every: JobEvery): every is JobInterval => {
+  return every !== 'start' && (every.hours !== undefined || every.minutes !== undefined);
 };
 
 /** Whether `every` is one that a job can have: its type says so, but not of a value that's cast, or from JavaScript. */
@@ -88,14 +102,14 @@ export const isEvery = (every: JobEvery) => {
   if (every === 'start') {
     return true;
   }
+  if (isInterval(every)) {
+    return isWait(every);
+  }
   const entries = Object.entries(every);
   if (entries.length !== 1) {
     return false;
   }
   const [[key, value]] = entries as [[string, unknown]];
-  if (key === 'hours') {
-    return isWait({ hours: value as number });
-  }
   const isDay = key === 'day' || WEEKDAYS.includes(key);
   return isDay && typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 };
@@ -109,14 +123,9 @@ export const describeEvery = (every: JobEvery, timezone: string) => {
   if (every === 'start') {
     return 'each time the app starts';
   }
-  if (every.hours === 1) {
-    return 'each hour';
-  }
-  if (every.hours !== undefined && every.hours < 1) {
-    return `each ${Math.round(every.hours * 60)} minute(s)`;
-  }
-  if (every.hours !== undefined) {
-    return `each ${every.hours} hours`;
+  if (isInterval(every)) {
+    // `each hour`, not `each 1 hour`
+    return `each ${describeDuration(every).replace(/^1 (hour|minute)$/, '$1')}`;
   }
   const [[day, time]] = Object.entries(every) as [[JobDay, string]];
   if (day === 'day') {
@@ -153,8 +162,8 @@ const nextTime = (instant: Temporal.Instant, day: JobDay, time: string, timezone
 
 /** When a job is due that last ran at `instant`. */
 const nextAfter = (instant: Temporal.Instant, every: JobInterval | JobTime, timezone: string) => {
-  if (every.hours !== undefined) {
-    return addDuration(instant, { hours: every.hours });
+  if (isInterval(every)) {
+    return addDuration(instant, every);
   }
   const [[day, time]] = Object.entries(every) as [[JobDay, string]];
   return nextTime(instant, day, time, timezone);
@@ -187,7 +196,7 @@ export const nextDue = ({ every, startedAt, countedFrom, timezone, now }: DueOpt
   if (last) {
     return nextAfter(last, every, timezone);
   }
-  if (every.hours !== undefined) {
+  if (isInterval(every)) {
     return now;
   }
   return nextAfter(now, every, timezone);

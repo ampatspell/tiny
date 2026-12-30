@@ -426,10 +426,10 @@ type TimeOfDay = `${Hour}:${Minute}`;
 
 /** A time, by its day. Each has the others as `never`: a union alone would take two of them. */
 type JobTime = {
-  [K in JobDay]: { [P in K]: TimeOfDay } & { [P in Exclude<JobDay, K> | 'hours']?: never };
+  [K in JobDay]: { [P in K]: TimeOfDay } & { [P in Exclude<JobDay, K> | 'hours' | 'minutes']?: never };
 }[JobDay];
 
-type JobInterval = { hours: number } & { [P in JobDay]?: never };
+type JobInterval = JobDuration & { [P in JobDay]?: never };
 ```
 
 A time that isn't one, such as `25:00`, `24:00` or `7:00`, is a type error, which suggests `07:00` for the last. It's a
@@ -473,7 +473,7 @@ await startJob({ name: 'sendPost', props: { id }, at });
 sendInvites: job({ …, retry: { hours: 1 } }),
 ```
 
-- It takes `hours`, `minutes` or both, as `timeout` does.
+- It takes `hours`, `minutes` or both, as `timeout` and the interval of `every` do.
 - One that `failed` runs again by itself that long after it ended, or when its `every` is due, if that's sooner. It's
   tried until it's `done`, or cancelled, and only the first failure is reported.
 - For any job, with `every` or without. It's opt-in, as running a job again has to be safe: it goes on from its steps,

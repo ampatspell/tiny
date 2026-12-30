@@ -26,6 +26,7 @@ import {
   describeEvery,
   isAt,
   isEvery,
+  isInterval,
   isLater,
   isToCome,
   isWait,
@@ -278,8 +279,8 @@ const checkJobs = (jobs: Record<string, JobDefinition<Any, Any>>) => {
   for (const [name, { every, schema, timeout, retry }] of Object.entries(jobs)) {
     if (every !== undefined && !isEvery(every)) {
       throw new Error(
-        `[tiny] The every of job "${name}" has to be such as { hours: 24 }, from a minute to a year, ` +
-          `{ day: '07:00' }, { monday: '07:00' } or 'start', not ${JSON.stringify(every)}`,
+        `[tiny] The every of job "${name}" has to be such as { hours: 24 } or { minutes: 15 }, ` +
+          `from a minute to a year, { day: '07:00' }, { monday: '07:00' } or 'start', not ${JSON.stringify(every)}`,
       );
     }
     if (every !== undefined && schema) {
@@ -550,7 +551,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     if (!every) {
       return;
     }
-    if (options.isDev && every.hours !== undefined && startedAt === null && countedFrom === null) {
+    if (options.isDev && isInterval(every) && startedAt === null && countedFrom === null) {
       // It's due at once, but doesn't run by itself
       return;
     }
@@ -1154,7 +1155,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
         }
         const countedFrom = run(() => {
           // At a time of day, it's first due after the app has it: not at once, as one with an interval is
-          if (every && every.hours === undefined && row.countedFrom === null) {
+          if (every && !isInterval(every) && row.countedFrom === null) {
             return now;
           }
           if (every) {

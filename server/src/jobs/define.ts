@@ -41,16 +41,16 @@ export type JobDuration = { hours: number; minutes?: number } | { minutes: numbe
 /** The day a job runs on: each `day`, or a day of the week. */
 export type JobDay = 'day' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
 
-/** How long there is between two runs of a job, from the start of one to the next's: `{ hours: 24 }`. */
-export type JobInterval = { hours: number } & { [K in JobDay]?: never };
+/** How long there is from the start of one run of a job to the next's: `{ hours: 24 }`, `{ minutes: 15 }`. */
+export type JobInterval = JobDuration & { [K in JobDay]?: never };
 
 /**
  * When a job runs, in the app's time zone: each day at a time, `{ day: '07:00' }`, or each week, `{ monday: '07:00' }`. Of
  * one day or weekday only.
  */
-// Each has the others, and `hours`, as `never`: a union alone would take two of them
+// Each has the others, `hours` and `minutes` as `never`: a union alone would take two of them
 export type JobTime = {
-  [K in JobDay]: { [P in K]: TimeOfDay } & { [P in Exclude<JobDay, K> | 'hours']?: never };
+  [K in JobDay]: { [P in K]: TimeOfDay } & { [P in Exclude<JobDay, K> | 'hours' | 'minutes']?: never };
 }[JobDay];
 
 /** When a job runs by itself: by an interval, at a time of day, or once each time the app starts. */
@@ -70,7 +70,8 @@ export type JobDefinition<P extends Json | undefined = undefined, S extends obje
   /**
    * When it runs by itself, for a job without props:
    *
-   * - `{ hours: 24 }`: that long after its last run started, and the first time at once, as the app starts with it;
+   * - `{ hours: 24 }` or `{ minutes: 15 }`, from a minute to a year: that long after its last run started, and the
+   *   first time at once, as the app starts with it;
    * - `{ day: '07:00' }` or `{ monday: '07:00' }`: at that time, in the app's time zone, each day or on that weekday;
    * - `'start'`: once each time the app starts.
    *

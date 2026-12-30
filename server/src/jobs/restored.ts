@@ -4,6 +4,7 @@ import { nowToTimestamp } from '../database/sql.js';
 import { hasTable } from '../s3/contents.js';
 import { run } from '../utils.js';
 import type { JobDefinition, JobEvery } from './define.js';
+import { isInterval } from './due.js';
 import type { JobDefinitions } from './index.js';
 
 /** What of a job's row says whether it runs by itself, as the database has it. */
@@ -20,7 +21,7 @@ type RestoredRow = {
 
 /** Whether `every` is a time of day, which isn't made up for after a restore. */
 const isTimeOfDay = (every: JobEvery | undefined) => {
-  return every !== undefined && every !== 'start' && every.hours === undefined;
+  return every !== undefined && every !== 'start' && !isInterval(every);
 };
 
 /** Whether the job of `row` waits for the `at` it was started with, given its `every` now. */

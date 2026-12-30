@@ -79,7 +79,7 @@ with a `JobNotStartedError` if the app no longer has the job, or its schema turn
   the app was down runs once as it starts. With `isDev`, only those with `'start'` run by themselves.
 - As the server starts, but with `isDev`, it logs when each of them runs:
   `sendDigest runs each day at 07:00, Europe/Riga, next at 2026-12-31 07:00:00`.
-- `timeout` and `retry` take `hours`, `minutes` or both: `{ hours: 1, minutes: 30 }`.
+- `timeout`, `retry` and the interval of `every` take `hours`, `minutes` or both: `{ hours: 1, minutes: 30 }`.
 - One that runs for longer than its `timeout` has failed. One that's cancelled hasn't, nor one that's cut short by
   `stop()`: that one is `stopped`, and runs again only if it's started, or once it's next due by its `every`.
 - With `isResumed: true`, one that's cut short is `waiting` instead, and goes on as the server next starts, with `isDev`

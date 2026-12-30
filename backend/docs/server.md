@@ -192,7 +192,7 @@ export default defineJobs(() => ({
 
 | `every`                                     | When it runs                                                                       |
 | ------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `{ hours: 24 }`                             | That long after its last run started; the first time at once, as the app starts    |
+| `{ hours: 24 }` or `{ minutes: 15 }`        | That long after its last run started; the first time at once, as the app starts    |
 | `{ day: '07:00' }` or `{ monday: '07:00' }` | At that time, each day or on that weekday; not as it's deployed, but the next time |
 | `'start'`                                   | Once each time the app starts                                                      |
 
