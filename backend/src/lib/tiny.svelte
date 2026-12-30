@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { hasFloaters } from './floating/floaters/model.svelte';
-  import DisableZoom from './_disable-zoom.svelte';
+  import NoZoom from './_no-zoom.svelte';
   import Tiny from './_tiny.svelte';
 
   let {
@@ -23,7 +23,7 @@
 
 <!-- A nested one's too: the admin can't be zoomed, even if the app's pages can -->
 {#if isZoomDisabled}
-  <DisableZoom />
+  <NoZoom />
 {/if}
 
 {#if isNested}
