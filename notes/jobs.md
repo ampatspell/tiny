@@ -5,13 +5,15 @@ what was decided goes in `decisions.md`, what's left in `open.md`.
 
 Decided:
 
-- Schedules are `every: { hours: 24 }`, counted from the last run's start, the first run at once. No times of day, which
-  need a time zone and an answer for when clocks change.
+- Schedules are `every: { hours: 24 }`, counted from the last run's start, the first run at once, or a time of day,
+  `every: { day: '00:00' }`.
+- The app has one [time zone](#the-time-zone), for its log and its jobs: the log's, not released yet, is made the app's.
 - `startJob()` takes `at`, a moment to start the job at, once: such as emails at midnight, set up at 5pm.
 - A job can be [cancelled](#cancelling), before it starts and while it runs: `cancelled` is a status of its own. One
   that runs is asked to stop, by its `signal`, not killed.
 - `every: 'start'` runs a job once each time the app starts. A job has one `every`, not a list.
-- In dev, jobs with an interval are in the admin, but don't start by themselves. Those with `every: 'start'` do.
+- In dev, jobs with an interval or a time of day are in the admin, but don't start by themselves. Those with `every:
+'start'` do.
 - `startJob()` takes a job by its name only, not a function: there's one way, and each job shows in the admin. A small
   one takes an entry in `jobs.ts` too.
 - A job is the same as another if it has the same name and [the same props](#the-same-props).
@@ -26,6 +28,7 @@ Decided:
 - The table is `jobs`, without a prefix, as `users` and `files` are.
 - Finished jobs stay in the list for a day.
 - All three steps are to be built, in their order: names and the table, schedules, then going on after a restart.
+  They're released together, as the first two each need changes in apps.
 
 ## Today
 
@@ -94,14 +97,15 @@ props })`, which give [jobs](#what-the-service-gives), and for one that has a ro
 
 - Each job has one row, by its name and props: starting it again reuses that. So the table is what there is now, not a
   history, and tidying, run each hour, is one row.
-- A row has the job's `name`, `props`, `status`, `state` (step 3), `error`, when it was started and ended, and when it's
-  to start, if that's later (step 2).
+- A row has the job's `name`, `props`, `status`, `state` (step 3), `error`, how often it crashed the app, when it was
+  started and ended, and when it's to start, if that's later (step 2).
 - `error` is the message of what a `failed` job threw, for the admin to show. The stack is in the log, and goes to
   `onError`. It's kept while the job runs again, until it's `done`: so a schedule that had one when it fails was failing
   already, and isn't reported again, after a restart too.
-- A job runs once at a time: starting one that's running does nothing. `startJob()` resolves to whether it was started,
-  or why not: it's running already, or the app is shutting down. A command or a query can ask the service what's
+- A job runs once at a time: starting one that's running does nothing. A command or a query can ask the service what's
   running, in place of the `Set`.
+- Other jobs run beside it, as many as there are: no limit, until that's a problem, such as with 50 posts scheduled for
+  midnight.
 - An error is reported with the job's name, so `startJob()`'s `error` option goes. Not with its props, which can have
   emails in them that shouldn't get to Sentry: a job says what to add, `context: ({ id }) => ({ postId: id })`.
 - Tidying deletes the rows of jobs done for a day, but for those with `every`. Failed and cancelled ones stay until
@@ -120,6 +124,40 @@ props })`, which give [jobs](#what-the-service-gives), and for one that has a ro
 
 A row that says `running` as the app starts was cut short by a crash: it's `waiting` if the job is one that goes on
 after a restart, else `stopped`. One that says `cancelling` is `cancelled`.
+
+### Starting one
+
+```ts
+const { id, status } = await startJob({ name: 'sendPost', props: { id: post.id }, trx });
+```
+
+`status` is what came of it:
+
+| Status      | What it is                                                                                      |
+| ----------- | ----------------------------------------------------------------------------------------------- |
+| `started`   | It runs                                                                                         |
+| `scheduled` | It's to start at its `at` (step 2)                                                              |
+| `running`   | It was running already, or `cancelling`: nothing was started                                    |
+| `stopping`  | The app is shutting down: it's `waiting` if it goes on after a restart (step 3), else `stopped` |
+
+- In a transaction, `trx` has to be given. The job's row is then saved with the rest, and it starts only if that's
+  committed. Without it, `await startJob()` never ends, and holds up the database: the row waits for the transaction to
+  end, as SQLite has one connection, and the transaction for `startJob()`.
+- Kysely has no hook for a commit, and needs none: once the row is inserted with `trx`, a query for it on `db`, which
+  isn't awaited, waits for the transaction to end, and then finds the row, or doesn't. Tried on 2026-12-30, the hang
+  too.
+
+### Jobs that hang or crash
+
+- `timeout: { minutes: 5 }` on a job aborts its `signal` once it has run for that long. It has `failed` then, with an
+  error that says so, and is tried again if it has a `retry`. One that ignores its `signal` stays `running`, but it's
+  reported as the time is up. Without a `timeout`, a job that waits for an answer that never comes is `running` until
+  the app restarts, and nothing says so.
+- A job that crashes the app would do so at each start, if it's run again then: the app would never stay up. So its row
+  counts how often it said `running` as the app started. At 3 in a row it's `failed`, is reported, and runs only if it's
+  started by hand, one with `every` too. Any other end sets the count back.
+- Shutting down isn't a crash: the rows of the jobs that run are changed as it begins, not as they end, so one that
+  ignores its `signal` and is killed isn't counted. Nor is any in dev, where Ctrl+C ends the process.
 
 ### Cancelling
 
@@ -174,7 +212,7 @@ type JobRow = {
   /** The message of what it last threw, until it's `done`; `null` if there's none. */
   error: string | null;
   /** When it runs by itself: its definition's. `null` if it doesn't. */
-  every: JobInterval | 'start' | null;
+  every: JobInterval | JobTime | 'start' | null;
   /** When it's to start: its `at`, or when its `every` or `retry` is next due. `null` if none. */
   startsAt: string | null;
   /** When it was last started; `null` if it wasn't yet. */
@@ -268,13 +306,13 @@ screen refresh their queries on it, so a job's progress shows as it goes, and an
 
 ### 2. Schedules
 
-- `every` is counted from the last run's start, which is kept in its row: counted in memory, a restart would either run
-  each job again or put it off, and an app deployed daily might never run a daily one.
+- An interval is counted from the last run's start, which is kept in its row: counted in memory, a restart would either
+  run each job again or put it off, and an app deployed daily might never run a daily one.
 - The first run, with no last one to count from, is at once, as the app starts with the job: so a deploy shows whether
   it works, as with backups now. It also means that a new digest is sent as it's deployed.
-- So a job has no time of day, and the one it runs at can move. One that started at 15:32 is due at 15:32 the next day,
-  but if the app is down then and back at 18:00, it runs at 18:00 from then on. Running it by hand moves it too, a
-  restart alone doesn't. That's for work nobody waits for, such as deleting what's old.
+- So the time of day it runs at can move. One that started at 15:32 is due at 15:32 the next day, but if the app is down
+  then and back at 18:00, it runs at 18:00 from then on. Running it by hand moves it too, a restart alone doesn't.
+  That's for work nobody waits for, such as deleting what's old: the rest takes a [time of day](#at-a-time-of-day).
 - Runs of a job never overlap. One that's due while the last still runs starts once that has ended.
 - One that came due while the app was down runs once at the start, not once for each time missed.
 - A last run later than now is by a clock that was wrong, and counts as none, as with backups.
@@ -284,11 +322,41 @@ screen refresh their queries on it, so a job's progress shows as it goes, and an
   too.
 - There's no `'shutdown'`. A crash or a kill would skip it, Docker gives the app 10 seconds by default, and jobs are
   being stopped by then. An app has adapter-node's `sveltekit:shutdown` for what it can do there.
-- In dev, one with an interval doesn't start by itself: it's in the admin, with when it's next due, its screen says that
-  it doesn't, and the button there runs it. So a digest can't go to real people from a copy of production's data, and no
-  job needs an option for it.
+- In dev, one with an interval or a time of day doesn't start by itself: it's in the admin, with when it's next due, its
+  screen says that it doesn't, and the button there runs it. So a digest can't go to real people from a copy of
+  production's data, and no job needs an option for it.
 - None runs as the app is built.
 - A job with `every` has no props. It can be started by name too, between its runs.
+
+### At a time of day
+
+```ts
+sendDigest: job({ every: { day: '07:00' }, … }),
+```
+
+- Each day at that time, in the app's time zone. When it's next due is the first such time after its last start, or,
+  before its first, after the app first started with it: so it isn't run as it's deployed, as one with an interval is.
+- It doesn't move. Running it by hand at 10:00 leaves it at 07:00, and one that came due while the app was down runs
+  once it's back, then at 07:00 again.
+- Clocks that change: a time that's skipped that day runs at the first moment after it, and one that comes twice runs
+  the first time. In Riga those are 03:00 to 03:59, so 00:00 is each day once.
+- Only a day, not a weekday or a date of the month, until an app needs one.
+
+### The time zone
+
+`TINY_LOG_TIME_ZONE` and `tiny({ logging: { timezone } })` become `TINY_TIME_ZONE` and `tiny({ timezone })`, for the log
+and for `every: { day }`:
+
+- As the log's now: the variable, of where the app runs, wins over the option, which is part of the build, and one that
+  doesn't exist fails as the app starts or builds.
+- Without either, it's the local time of where the app runs, usually UTC in Docker. An app with a job at a time of day
+  then logs which zone that is as it starts, as 07:00 is likely not the one that's meant.
+- When a job is due is worked out again as the app starts, so another zone applies to those that have run before too.
+- Nothing else depends on it: intervals are lengths of time, `at` is one moment, and what's saved is in UTC. A midnight
+  that someone picks is made in their browser, `date.setHours(24, 0, 0, 0)`, not on the server.
+- The admin shows times in the browser's zone, and a time of day with the app's: `Each day at 07:00, Europe/Riga`.
+- The log's setting isn't released: rename it before it is, with its changeset, `log-timestamps.md`, and "Timestamps in
+  the log" in `decisions.md`.
 
 ### At a later time
 
@@ -319,7 +387,7 @@ sendInvites: job({ …, retry: { hours: 1 } }),
 - For any job, with `every` or without. It's opt-in, as running a job again has to be safe: it goes on from its `state`,
   or runs from its beginning without one.
 - When it's due is in its row, as `startsAt`, so a restart doesn't put it off, or bring it forward.
-- In dev, one with an interval as its `every` isn't tried again by itself, as it isn't run.
+- In dev, one with an interval or a time of day isn't tried again by itself, as it isn't run.
 
 ### tiny's own jobs
 
@@ -378,6 +446,10 @@ export default defineJobs(() => ({
 - A row whose job is gone, or whose props or state the schemas turn down now, is reported, `failed`, and not run.
   Starting over instead could send emails twice.
 
+A state begins with what its schema makes of `{}`, so each field needs a default, or to be optional: `sent:
+v.optional(v.number(), 0)`. One without is a type error, as below. `state.set()` replaces it whole, checked by the
+schema.
+
 The state is JSON in the row, so a job that's only a list to get through needs no table:
 
 ```ts
@@ -406,16 +478,19 @@ a restart by selecting those with `isSent` at 0, with `isResumed: true`.
 Having both is a type error, as is `isResumed: false`, and `run` is given `state` only if there's a schema for it:
 
 ```ts
-type JobDefinition<P extends Json, S extends Json> = {
+/** `unknown` for a schema that takes `{}`, which a state begins with: else a type nothing fits, that says why. */
+type HasDefaults<I> = {} extends I ? unknown : { error: 'Each field of a state needs a default' };
+
+type JobDefinition<P extends Json, S extends Json, I = Any> = {
   schema?: v.GenericSchema<Any, P>;
   // The same for both, by `S`: with a `run` in each half of the union, its arguments have no types where it's written
   run: (services: [S] extends [never] ? JobServices : JobServices & { state: State<S> }, props: P) => Promise<void>;
-  // `every`, `context`, …
-} & ({ state: v.GenericSchema<Any, S>; isResumed?: never } | { state?: never; isResumed?: true });
+  // `every`, `retry`, `timeout`, `context`, …
+} & ({ state: v.GenericSchema<I, S> & HasDefaults<I>; isResumed?: never } | { state?: never; isResumed?: true });
 
 // `NoInfer`: `defineJobs()` takes jobs of any props and state, which one without a schema would take on as its own
-const job = <P extends Json = undefined, S extends Json = never>(
-  definition: JobDefinition<P, S>,
+const job = <P extends Json = undefined, S extends Json = never, I = Any>(
+  definition: JobDefinition<P, S, I>,
 ): JobDefinition<NoInfer<P>, NoInfer<S>> => definition;
 ```
 
