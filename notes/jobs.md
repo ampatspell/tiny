@@ -716,7 +716,7 @@ The server, `server/src`:
 - [x] `database/migrations/<timestamp>_jobs.ts`, listed in `migrations/index.ts`: the `jobs` table, unique by `name` and
       `props`, with the columns of part 2 too, `starts_at` and what `every` is counted from. Then generate the
       types, the server's and the playground's.
-- [ ] `valibot` in its `package.json`.
+- [x] `valibot` in its `package.json`.
 - [ ] In `utils.ts`, the stable JSON that [props](#the-same-props) are compared by.
 - [ ] `jobs/define.ts`: `job()`, `defineJobs()` and their types, from the prototypes in this file.
 - [ ] `jobs/index.ts`, the service: `list`, `byId`, `find`, `start`, `cancel` and `delete`, and `startJob()` with `trx`.
