@@ -15,7 +15,10 @@ Decided:
 - `startJob()` takes a job by its name only, not a function: there's one way, and each job shows in the admin. A small
   one takes an entry in `jobs.ts` too.
 - A job is the same as another if it has the same name and [the same props](#the-same-props).
-- tiny's own jobs run with the same API as the app's.
+- If it isn't in `jobs.ts`, it doesn't run: tiny's own jobs are there too, as `backup()`, `tidy()` and `thumbnails()`,
+  with the same API as the app's. `BACKUP_EVERY_HOURS` and `BACKUP_KEEP_DAYS` go, for `backup()`'s `every` and
+  `keepDays`.
+- `retry: { hours: 1 }` runs a job that failed again by itself.
 - A job goes on after a restart if it has a `state`, a schema for how far it is, or `isResumed: true`, if it keeps that
   elsewhere. Not both, which the type sees to: a `state` is only for going on.
 - The admin has a list resource of the jobs, which shows each one's name, props, status, state and error, and can start
@@ -40,8 +43,8 @@ What an app has to do itself, or can't:
 4. **Know that a job wasn't started.** From `SIGTERM` until the last request is done, `startJob()` does nothing, and
    nothing says so: a command can respond as if it had.
 
-tiny's own three go through `runJob` in `server/src/index.ts`, each repeating in its own way: see [tiny's own
-jobs](#tinys-own-jobs).
+tiny's own three, which nothing in the app names, go through `runJob` in `server/src/index.ts`, each repeating in its
+own way: see [tiny's own jobs](#tinys-own-jobs).
 
 ## Not for this
 
@@ -61,6 +64,9 @@ job, to say when it last ran, and to find its code again after a restart, which 
 ```ts
 // src/tiny/jobs.ts
 export default defineJobs(() => ({
+  backup: backup(),
+  tidy: tidy(),
+  thumbnails: thumbnails(),
   sendPost: job({
     schema: v.object({ id: v.string() }),
     run: async ({ signal, database, events }, { id }) => { … },
@@ -77,8 +83,8 @@ export default defineJobs(() => ({
 await startJob({ name: 'sendPost', props: { id } });
 ```
 
-`createTinyServer()` takes them as an option, as it does the thumbnails, and adds its own, named `tiny:…`. So `job()`
-and what runs jobs are in `tiny-server`, which would need valibot, for the schemas.
+`createTinyServer()` takes them as an option, as it does the thumbnails. So `job()` and what runs jobs are in
+`tiny-server`, which would need valibot, for the schemas.
 
 ### 1. Names, and a table
 
@@ -87,7 +93,7 @@ props })`, which give [jobs](#what-the-service-gives), and for one that has a ro
 `delete(id)`. `startJob()` stays a function of its own, as it's called outside requests too.
 
 - Each job has one row, by its name and props: starting it again reuses that. So the table is what there is now, not a
-  history, and tiny's backup job, run each 15 minutes, is one row.
+  history, and tidying, run each hour, is one row.
 - A row has the job's `name`, `props`, `status`, `state` (step 3), `error`, when it was started and ended, and when it's
   to start, if that's later (step 2).
 - `error` is the message of what a `failed` job threw, for the admin to show. The stack is in the log, and goes to
@@ -124,7 +130,7 @@ So a job written to stop as the app shuts down can be cancelled too, with nothin
   down, that isn't a failure, and isn't reported.
 - One that ignores its `signal` runs to its end, and is `cancelling` all the while. The admin says that it was asked to
   stop, not that it has.
-- One that's `scheduled` (step 2) is `cancelled` at once.
+- One that's `scheduled` (step 2) is `cancelled` at once, and so is one that `failed` and has a `retry` to come.
 - Its row stays, with its state: one cancelled after 4 of 10 emails sends the other 6 if it's started again, and one
   that failed there, was to send the rest at midnight and was cancelled still knows of the 4. Deleting it would forget
   them.
@@ -169,7 +175,7 @@ type JobRow = {
   error: string | null;
   /** When it runs by itself: its definition's. `null` if it doesn't. */
   every: JobInterval | 'start' | null;
-  /** When it's to start: its `at`, or when its `every` is next due. `null` if neither. */
+  /** When it's to start: its `at`, or when its `every` or `retry` is next due. `null` if none. */
   startsAt: string | null;
   /** When it was last started; `null` if it wasn't yet. */
   startedAt: string | null;
@@ -177,7 +183,7 @@ type JobRow = {
   endedAt: string | null;
 };
 
-/** One of the jobs `jobs.ts` defines, or tiny's: a union by `name`, or only `N`'s. */
+/** One of the jobs `jobs.ts` defines: a union by `name`, or only `N`'s. */
 type Job<N extends JobName = JobName> = {
   [K in N]: JobRow & { isValid: true; name: K; props: PropsOf<K>; state: StateOf<K> };
 }[N];
@@ -218,8 +224,7 @@ sending?.status; // whether it's valid or not
   are. The admin shows such a job too, as JSON.
 - Times are as the other tables' are, SQLite's text in UTC, `2026-12-30 00:45:58`.
 - `find()` compares the props as [`startJob()`](#the-same-props) does, and leaves them out for a job that has none.
-- `JobName` is the names in `Tiny.Jobs`: the app's, once `tiny.d.ts` registers `jobs.ts`, and tiny's `tiny:…`, as
-  `Tiny.Events` has both.
+- `JobName` is the names in `Tiny.Jobs`, those in `jobs.ts`, once `tiny.d.ts` registers it.
 - `PropsOf` and `StateOf` are read from the arguments of the job's `run`, which have the exact types, and not from
   `schema` and `state`, which are optional.
 
@@ -234,12 +239,12 @@ export default defineResources(() => ({
 }));
 ```
 
-- The list has tiny's jobs and the app's, each by its name and status, those running first, then those scheduled, by
-  when they start. Those with `every` are there before their first run too.
+- The list has the jobs, each by its name and status, those running first, then those scheduled, by when they start.
+  Those with `every` are there before their first run too.
 - A job's screen shows its name, status, when it was started, ended and is next to start, its error, and its props and
   state as JSON.
-- Its header has "Cancel", for one that's running or `scheduled`, and buttons for a job that isn't running, whichever
-  its status, each run with the props in its row:
+- Its header has "Cancel", for one that's running, `scheduled` or to be tried again, and buttons for a job that isn't
+  running, whichever its status, each run with the props in its row:
   - "Start again" goes on from the state it has, if it `failed`, was cut short or was cancelled. One that's `done`, or
     has no state, runs from its beginning. It's also how a schedule is run by hand.
   - "Start over", only for one that has a state to go on from, begins with the state's default. It asks first, as it can
@@ -273,8 +278,8 @@ screen refresh their queries on it, so a job's progress shows as it goes, and an
 - Runs of a job never overlap. One that's due while the last still runs starts once that has ended.
 - One that came due while the app was down runs once at the start, not once for each time missed.
 - A last run later than now is by a clock that was wrong, and counts as none, as with backups.
-- One that fails runs next when it's next due. It's reported when it starts failing, not each time, and the log says
-  when it works again, as backups do now.
+- One that fails runs next when it's next due, or after its `retry`. It's reported when it starts failing, not each
+  time, and the log says when it works again, as backups do now.
 - `every: 'start'` runs a job once each time the app starts, whenever it last ran, without holding up the start. In dev
   too.
 - There's no `'shutdown'`. A crash or a kill would skip it, Docker gives the app 10 seconds by default, and jobs are
@@ -303,26 +308,59 @@ await startJob({ name: 'sendPost', props: { id }, at });
 - Node's timers take 24.8 days at most, and one set for longer fires at once: the time left has to be waited for in
   parts.
 
+### Trying again
+
+```ts
+sendInvites: job({ …, retry: { hours: 1 } }),
+```
+
+- One that `failed` runs again by itself that long after it ended, or when its `every` is due, if that's sooner. It's
+  tried until it's `done`, or cancelled, and only the first failure is reported.
+- For any job, with `every` or without. It's opt-in, as running a job again has to be safe: it goes on from its `state`,
+  or runs from its beginning without one.
+- When it's due is in its row, as `startsAt`, so a restart doesn't put it off, or bring it forward.
+- In dev, one with an interval as its `every` isn't tried again by itself, as it isn't run.
+
 ### tiny's own jobs
 
-They come with step 2, and are what tries it out.
+They come with step 2, and are what tries it out. As `emails()` in `resources.ts`, tiny has the job, and the app says
+whether and when it runs. `tiny generate bootstrap` writes a `jobs.ts` with the three:
 
-| Job               | Now                                                                | Then                                        |
-| ----------------- | ------------------------------------------------------------------ | ------------------------------------------- |
-| `tiny:tidy`       | At each start, and an hour after each run ends                     | `every: { hours: 1 }`                       |
-| `tiny:thumbnails` | Once at each start, as thumbnails only change with the app         | `every: 'start'`                            |
-| `tiny:backup`     | When the latest in the bucket is old enough, asked at least hourly | `every: { minutes: 15 }`, to ask the bucket |
+```ts
+export default defineJobs(() => ({
+  backup: backup({ every: { hours: 24 }, keepDays: 30 }),
+  tidy: tidy(),
+  thumbnails: thumbnails(),
+}));
+```
 
-- The bucket still says when a backup is due, not the table: `tiny backup` makes them too. So `BACKUP_EVERY_HOURS` isn't
-  the job's `every`, only what it compares the latest's date with.
-- Asked hourly, `BACKUP_EVERY_HOURS=1` would give one every other hour: the latest is a few seconds short of an hour old
-  each second time. Hence 15 minutes, and a backup is up to that late. One that fails is also tried again after 15
-  minutes, not an hour.
-- `scheduleBackups` loses its timer, and its reporting of when backups start failing and work again. What stays is that
-  a folder with another app's backups is reported once, and that a running `tiny backup` isn't a failure.
-- Tidying is `every: isDev ? 'start' : { hours: 1 }`, picked as the app opens: in dev, where intervals don't run, unused
-  files would pile up. In production it no longer runs at each start, only when it's due, and never as the app is built.
-- `repeat()` in `server/src/utils.ts` goes: nothing else uses it.
+| Job            | Now                                                                | `every`, unless it's given       |
+| -------------- | ------------------------------------------------------------------ | -------------------------------- |
+| `backup()`     | When the latest in the bucket is old enough, asked at least hourly | `{ hours: 24 }`                  |
+| `tidy()`       | At each start, and an hour after each run ends                     | `{ hours: 1 }`, `'start'` in dev |
+| `thumbnails()` | Once at each start, as thumbnails only change with the app         | `'start'`                        |
+
+- An app without one of them, or without `jobs.ts`, does without it: the log says which at each start. No `backup()`
+  with the bucket's variables set is also reported to `onError`, as that can lose data.
+- `backup()` is a job as any other, with `retry: { hours: 1 }` and `isResumed: true`, so one that a deploy cuts short
+  runs at the next start. When it's due is in its row, not in the bucket: a `tiny backup` between two doesn't put the
+  next one off, and only makes one more.
+- The first backup to another bucket is made when one is next due, or by hand, in the admin.
+- `keepDays` is how long a backup is kept, 30 days unless it's given. It's an option of `backup()`, not one of a job's
+  props: those say which job it is, so another number would make another job, with a row and a first run of its own.
+- Only the job deletes old backups, once it has made one. `tiny backup`, which doesn't load `jobs.ts`, only adds one.
+  For an app without the job, `tiny backup --keep-days 30` deletes them too.
+- The bucket's variables stay in the environment: they're of where the app runs, and `tiny backup` and `tiny restore`
+  read them. `BACKUP_KEEP_MIGRATIONS` stays too, which is for the copies made as migrations run. An app whose instances
+  need other intervals can read a variable of its own in `jobs.ts`.
+- Without the bucket's variables, `backup()` isn't scheduled, and started by hand it fails, saying which are missing. In
+  dev, where it doesn't run by itself, the admin's button does what `tiny backup` does.
+- A folder with another app's backups is an error as any other, reported once. A `tiny backup` that's running isn't a
+  failure: the job is `done`, as a backup is being made.
+- They need what an app's jobs aren't given, such as the directory and the settings: tiny gives it to them by itself.
+- None runs as the app is built, as tidying and thumbnails do now.
+- `scheduleBackups` in `server/src/s3/schedule.ts` goes, and `repeat()` in `server/src/utils.ts`: nothing else uses it.
+- Later, maybe: the three at once, `...jobs()`, for an app that takes them as they are.
 
 ### 3. Going on after a restart
 
@@ -334,9 +372,9 @@ They come with step 2, and are what tries it out.
   it had just finished, it finds nothing left to do.
 - That also settles point 4 of [Today](#today): one started while shutting down is `waiting`, and runs at the next
   start.
-- One that throws keeps its state, and isn't tried again by itself: starting it again goes on from there, and deleting
-  it in the admin discards it. Starting one that's `done` begins with the state's default. Until then its last one
-  stays, for the admin to show.
+- One that throws keeps its state, and without a `retry` isn't tried again by itself: starting it again goes on from
+  there, and deleting it in the admin discards it. Starting one that's `done` begins with the state's default. Until
+  then its last one stays, for the admin to show.
 - A row whose job is gone, or whose props or state the schemas turn down now, is reported, `failed`, and not run.
   Starting over instead could send emails twice.
 
@@ -407,8 +445,8 @@ stopped by it already. For the jobs here:
 
 - **A restored backup has the rows too.** With production's data restored in development, or an older backup in
   production, jobs that have finished since would start again: emails sent twice, to real people. Once a restore is
-  swapped in, each row that's `scheduled`, `running` or `waiting` has to become `stopped` before any runs. A schedule's
-  last run goes back in time too, so what's due runs at once.
+  swapped in, each row that's `scheduled`, `running` or `waiting` has to become `stopped` before any runs, and a
+  `failed` one's `retry` be dropped. A schedule's last run goes back in time too, so what's due runs at once.
 - **Props and state are kept.** They're in the table, so in backups too, and any admin sees them: no tokens or passwords
   in them. Nor in an error's message, which is in `error`.
 - **Building beside dev.** `npm run build` opens the same `.tiny` as an `npm run dev` that's running, from another
@@ -416,6 +454,10 @@ stopped by it already. For the jobs here:
 - **Import cycles.** `jobs.ts` would import `@ampatspell/tiny/server`, for `sendEmail()`, which loads `jobs.ts`. As with
   `src/tiny/server.ts`, that works only if the backend reads it when called, and the file uses what it imports inside
   its functions. `defineJobs` and `job` need a module of their own.
+- **Apps that update.** Without a `jobs.ts` they'd no longer back up, tidy or make thumbnails: the changeset says so
+  first, with the three lines to add. `BACKUP_EVERY_HOURS` and `BACKUP_KEEP_DAYS` do nothing then, so their numbers have
+  to be copied to `every` and `keepDays` before updating: an app that keeps 90 days would be back at 30, and its first
+  backup would delete all that's older.
 - **An app with a `jobs` table.** The server's tables are in the app's database, so the migration that adds this one
   fails there, and the app doesn't start until its own is renamed. The changeset has to say so, and that `tiny generate
 list` needs another name than `jobs`.
