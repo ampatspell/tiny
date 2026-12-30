@@ -744,7 +744,7 @@ The backend, `backend/src/lib`:
       the website's `api/modules.ts`. It can't import `server/index.ts` but for types, or `jobs.ts` is an import cycle.
 - [x] `Tiny.Jobs` in `index.ts`, and `jobs` in the CLI's `tiny.d.ts` and the playground's. `tiny generate bootstrap`
       copies a `jobs.ts` with none, as `tiny.d.ts` needs the file.
-- [x] In `server/index.ts`: `startJob()` by name, `getJobs()`, `locals.jobs`, and `jobs` in what `createTiny()` gives.
+- [x] In `server/index.ts`: `startJob()` by name, `getJobs()`, `locals.jobs`, and `jobs` in what `getTiny()` gives.
       Not in what a job is given, `Services`: it starts another with `startJob()`.
 - [ ] `job-did-change` in `events/define.ts`, sent to admins.
 - [ ] `resources/defined/jobs/`: the resource, its queries and commands, for admins only, the list and the screen, with

@@ -8,7 +8,7 @@ import type {} from '@ampatspell/tiny/server';
 declare global {
   namespace Tiny {
     interface Register {
-      /** `createTiny()`'s `database.db`: the app's tables and the server's. */
+      /** `getTiny()`'s `database.db`: the app's tables and the server's. */
       db: import('./database').DB;
       /** `Tiny.Thumbnail`: `original` and these thumbnails' names. */
       thumbnails: typeof import('./thumbnails').default;

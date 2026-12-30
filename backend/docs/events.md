@@ -22,7 +22,7 @@ getEvents().sendToRole('admin', 'order-paid', { id }); // to everyone with that 
 getEvents().broadcast('order-paid', { id }); // to everyone connected
 ```
 
-A [job](server.md#work-that-outlives-a-request) is given `events`; elsewhere outside a request, `(await createTiny()).events`. A
+A [job](server.md#work-that-outlives-a-request) is given `events`; elsewhere outside a request, `(await getTiny()).events`. A
 component listens with `useEvent()` from `@ampatspell/tiny/events/events.svelte`, in an `$effect` of its own, until it
 is destroyed; so does a resource list's or editor's `effect`, until the list or editor is gone:
 

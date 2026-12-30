@@ -4,16 +4,17 @@
 
 ## SvelteKit's hooks
 
-`createTiny()` opens the database once, runs pending migrations, and resolves to
-`{ handle, handleError, database, files, users, auth, events, jobs, startJob }`. An app without its own
-`src/hooks.server.ts` gets one from the plugin. An app with its own calls it there:
+`getTiny()` resolves to the app's only server side,
+`{ handle, handleError, database, files, users, auth, events, jobs, startJob }`: the first call opens the database and
+runs pending migrations. An app without its own `src/hooks.server.ts` gets one from the plugin. An app with its own
+calls it there:
 
 ```ts
 // src/hooks.server.ts
 import { sequence } from '@sveltejs/kit/hooks';
-import { createTiny } from '@ampatspell/tiny/server';
+import { getTiny } from '@ampatspell/tiny/server';
 
-const tiny = await createTiny();
+const tiny = await getTiny();
 
 export const handle = sequence(tiny.handle, myHandle);
 export const handleError = tiny.handleError;
@@ -24,8 +25,8 @@ export const handleError = tiny.handleError;
   failed, and gives them to the app's [`onError`](modules.md#errors-module). It doesn't log `error()`s or 404s, and leaves the
   client SvelteKit's defaults.
 
-Every call to `createTiny()` resolves to the same services, so server code outside a request can use
-`const { database } = await createTiny()`.
+Every call to `getTiny()` resolves to the same services, so server code outside a request can use
+`const { database } = await getTiny()`.
 
 The browser's side, `src/hooks.client.ts`, is under [Errors module](modules.md#errors-module).
 
@@ -156,7 +157,7 @@ export const sendPost = command(v.string(), async (id) => {
 - Keep how far it is in a table, not in memory, so that starting it again goes on from there. Nothing starts it again by
   itself.
 - A job can start another one with `startJob()`. The jobs service isn't among those it's given, and `getJobs()`, below,
-  needs a request: in a job, it's `(await createTiny()).jobs`.
+  needs a request: in a job, it's `(await getTiny()).jobs`.
 - What it throws is reported with what its `context` gives, as [`captureError`](modules.md#errors-module) does: once,
   until it has worked again. One that's stopped part way as the app shuts down, or cancelled, hasn't failed.
 - The command has responded by then, so a query it refreshes shows only the start. Send an [event](events.md) as it goes,

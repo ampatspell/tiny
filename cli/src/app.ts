@@ -45,7 +45,7 @@ export const isBuild = (root: string) => {
   return !isSource && hasAppFile(root, BUILD_DIR);
 };
 
-/** The database directory of the app at `root`; the same as `createTiny()` in `@ampatspell/tiny/server` uses. */
+/** The database directory of the app at `root`; the same as `getTiny()` in `@ampatspell/tiny/server` uses. */
 export const databaseDirectory = (root: string) => {
   return path.resolve(root, DATA_DIR);
 };

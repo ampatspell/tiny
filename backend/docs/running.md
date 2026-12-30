@@ -62,4 +62,4 @@ In dev, saving a file that tiny's server is made with, such as `src/tiny/thumbna
 request open it again. The one before is stopped, as when the app shuts down: its event streams end, and the browsers
 connect to the new one, and the `signal` of each [job](server.md#work-that-outlives-a-request) that runs aborts. Its
 database is closed 10 seconds later, once its jobs have ended, so that requests it still handles can end. What was kept
-from an earlier `await createTiny()` can't use the database after that: call it each time.
+from an earlier `await getTiny()` can't use the database after that: call it each time.

@@ -72,7 +72,7 @@ The admin is light or dark: color what the app adds to it with tiny's tokens, su
 - tiny's hooks are exported by `src/tiny/server.ts` (`onSignedUp`, `deliverEmail`) and `src/tiny/errors.ts` (`onError`):
   see `docs/modules.md` for what each is given. Type each with its type, `OnSignedUp`, `DeliverEmail` or `OnError`: one
   that isn't a function stops the app as it starts.
-- An app's own `src/hooks.server.ts` takes the place of the one tiny's plugin gives: it calls `createTiny()`, puts
+- An app's own `src/hooks.server.ts` takes the place of the one tiny's plugin gives: it calls `getTiny()`, puts
   `tiny.handle` first in `sequence()`, and exports tiny's `handleError` or calls it from its own. An app's own
   `src/hooks.client.ts` exports `handleError` from `@ampatspell/tiny/client` the same way. See SvelteKit's hooks in
   `docs/server.md`, and Errors module in `docs/modules.md`. Hooks that turn requests away let `/_public/health` through.

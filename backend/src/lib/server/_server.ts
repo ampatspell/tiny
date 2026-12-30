@@ -48,7 +48,7 @@ export const getHooks = () => {
   return getModule() as Hooks;
 };
 
-/** Throws if a hook `src/tiny/server.ts` exports isn't a function: called as `createTiny()` starts, once it's loaded. */
+/** Throws if a hook `src/tiny/server.ts` exports isn't a function: called as `getTiny()` starts, once it's loaded. */
 export const assertServerHooks = () => {
   assertHooks('server.ts', getModule(), ['onSignedUp', 'deliverEmail'] satisfies (keyof Hooks)[]);
 };

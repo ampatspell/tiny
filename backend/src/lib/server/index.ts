@@ -141,7 +141,7 @@ export type { ExpressionBuilder, OperandExpression, SqlBool } from '@ampatspell/
 export type TinyDB = Tiny.Register extends { db: infer DB extends ServerDB } ? DB : ServerDB;
 
 /**
- * The services: what `createTiny()` sets up, a request has on `event.locals`, and a background job is given. The first
+ * The services: what `getTiny()` sets up, a request has on `event.locals`, and a background job is given. The first
  * two have the jobs service too, `jobs`.
  */
 // `jobs` can't be in it: a job's `run` is typed by this, and the service by `Tiny.Jobs`, which is made of those jobs. One
@@ -166,7 +166,7 @@ declare global {
   // SvelteKit's way of typing `event.locals`
   // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace App {
-    /** The services, from `createTiny()`'s `handle`. */
+    /** The services, from `getTiny()`'s `handle`. */
     interface Locals extends Services {
       /** Lists the background jobs that were started, starts them again, and cancels and deletes them. */
       jobs: JobsService;
@@ -174,7 +174,7 @@ declare global {
   }
 }
 
-/** What `createTiny()` returns: SvelteKit's hooks and the services they set up. */
+/** What `getTiny()` returns: SvelteKit's hooks and the services they set up. */
 export type Tiny = Services & {
   /** Lists the background jobs that were started, starts them again, and cancels and deletes them. */
   jobs: JobsService;
@@ -203,7 +203,7 @@ export type JobServices = Services & JobTools;
 
 /**
  * The app's database (Kysely, typed with its tables), for the request being handled: call it in a remote function, a
- * `load` or a `+server.ts` handler. Elsewhere on the server, `(await createTiny()).database.db`.
+ * `load` or a `+server.ts` handler. Elsewhere on the server, `(await getTiny()).database.db`.
  */
 // Typed explicitly: an inferred type would be fixed to the server's tables when the package is built
 export const getDatabase = (): DatabaseService<TinyDB>['db'] => {
@@ -230,7 +230,7 @@ export const getAuth = (): AuthService => {
 
 /**
  * The events service, for the request being handled: as `getDatabase()`. A background job is given it; elsewhere on the
- * server, `(await createTiny()).events`:
+ * server, `(await getTiny()).events`:
  *
  *   getEvents().sendToRole('admin', 'order-paid', { id });
  */
@@ -240,7 +240,7 @@ export const getEvents = (): EventsService => {
 
 /**
  * The jobs service, for the request being handled: as `getDatabase()`. Elsewhere on the server,
- * `(await createTiny()).jobs`:
+ * `(await getTiny()).jobs`:
  *
  *   const job = await getJobs().find({ name: 'sendPost', props: { id } });
  *   job?.status;
@@ -260,24 +260,24 @@ export const getJobs = (): JobsService => {
  * the props down.
  */
 export const startJob = async <N extends JobName>(options: StartJobOptions<N>) => {
-  const opened = await createTiny();
+  const opened = await getTiny();
   return opened.startJob(options);
 };
 
 let tiny: Promise<Tiny> | undefined;
 
 /**
- * Sets up the backend's server side: opens the database and runs pending migrations, once:
- * every call resolves to the same `Tiny`. Call it in `src/hooks.server.ts`:
+ * The backend's server side, the app's only one: every call resolves to the same `Tiny`. The first opens the database
+ * and runs pending migrations. Call it in `src/hooks.server.ts`:
  *
- *   const tiny = await createTiny();
+ *   const tiny = await getTiny();
  *   export const handle = tiny.handle; // or sequence(tiny.handle, …)
  *   export const handleError = tiny.handleError;
  *
  * Requests have the database as `event.locals.database` (`locals.database` in a `load` or
- * action); elsewhere on the server, `const { database } = await createTiny()`.
+ * action); elsewhere on the server, `const { database } = await getTiny()`.
  */
-export const createTiny = (): Promise<Tiny> => {
+export const getTiny = (): Promise<Tiny> => {
   tiny ??= open().catch((error: unknown) => {
     // Let a later call try again (e.g. after a failed migration is fixed)
     tiny = undefined;

@@ -33,9 +33,9 @@ export const serverHooksFile = (root: string) => {
     root,
     'server',
     dedent`
-      import { createTiny } from ${JSON.stringify(`${BACKEND_PACKAGE}/server`)};
+      import { getTiny } from ${JSON.stringify(`${BACKEND_PACKAGE}/server`)};
 
-      const tiny = await createTiny();
+      const tiny = await getTiny();
 
       export const handle = tiny.handle;
       export const handleError = tiny.handleError;

@@ -87,7 +87,7 @@ local one of where the app runs. The app doesn't build, or start in dev, with on
 - **Root layout.** The app's root `+layout.svelte` is wrapped in the backend's, so every page renders inside it. An app
   without one gets one.
 - **Error page.** An app without a root `+error.svelte` gets the backend's.
-- **Server hooks.** An app without `src/hooks.server.{ts,js}` gets one that calls `createTiny()`. An app with its own
+- **Server hooks.** An app without `src/hooks.server.{ts,js}` gets one that calls `getTiny()`. An app with its own
   hooks calls it itself (see [backend](https://github.com/ampatspell/tiny/blob/main/backend/docs/server.md)).
 - **Client hooks.** An app without `src/hooks.client.{ts,js}` gets one that exports the backend's `handleError`, from
   `@ampatspell/tiny/client`. An app with its own exports it, or calls it from its own (see

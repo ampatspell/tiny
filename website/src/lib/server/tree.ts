@@ -30,7 +30,7 @@ const textOf = (node: Node): string => {
   return node.type === 'text' ? node.value : '';
 };
 
-/** Gives each heading an `id`, as GitHub makes them, which the docs' links count on: `createTiny()` → `createtiny`. */
+/** Gives each heading an `id`, as GitHub makes them, which the docs' links count on: `getTiny()` → `gettiny`. */
 export const addIds = (elements: Element[]) => {
   const counts = new Map<string, number>();
   return elements

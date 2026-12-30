@@ -51,7 +51,7 @@ type DeliverEmail = (email: {
 ```
 
 An export that's `undefined`, such as `deliverWithResend()`'s without its settings, is as if there were none. One that's
-neither, such as `export const onSignedUp = {}`, stops `createTiny()`, so the app doesn't start. Typing it, as
+neither, such as `export const onSignedUp = {}`, stops `getTiny()`, so the app doesn't start. Typing it, as
 `onSignedUp` below, has the type check catch it first.
 
 Signing up waits for `onSignedUp`. If it throws, the error is logged and the user is signed up anyway. Users an admin
@@ -92,13 +92,13 @@ type OnError = (caught: {
 ```
 
 An `onError` that's `undefined`, such as `reportToSentry()`'s without a `dsn`, is as if there were none: errors are only
-logged. One that's neither stops `createTiny()`, so the app doesn't start. Typing it as `OnError` has the type check
+logged. One that's neither stops `getTiny()`, so the app doesn't start. Typing it as `OnError` has the type check
 catch it first.
 
 It is given the errors tiny catches and carries on from, once they're logged, to report them, such as to Sentry:
 
 - on the server, a request's unknown error, or a remote function's invalid arguments (`handleError` from
-  `createTiny()`), an `onSignedUp` that threw, a test email that couldn't be sent, and the files and users services'
+  `getTiny()`), an `onSignedUp` that threw, a test email that couldn't be sent, and the files and users services'
   own, such as a thumbnail that couldn't be made, or deleting unused files failing in the background, and what an
   app's [job](server.md#work-that-outlives-a-request) throws;
 - in the browser, a page's unknown error (`handleError` from `@ampatspell/tiny/client`), and the events' own, such as a

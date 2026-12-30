@@ -11,7 +11,7 @@ export type TinyOptions = {
    *   (the backend's included) renders inside it. With no root layout, one is provided;
    * - with no root `+error.svelte`, one is provided that renders the backend's `error.svelte`;
    * - with no `src/hooks.server.{ts,js}` of the app's own, one is provided that sets up the
-   *   backend's server side. An app with its own hooks calls `createTiny()` from
+   *   backend's server side. An app with its own hooks calls `getTiny()` from
    *   `@ampatspell/tiny/server` itself.
    *
    * Pass `false` for none of it (e.g. the standalone backend).
@@ -26,14 +26,14 @@ export type TinyOptions = {
   /**
    * Log the server's operations to the console as they happen, in dev and in production: the database's queries, the
    * files' operations, the events sent to browsers and the requests. `false` for none, or an object to leave some out,
-   * `{ database: false }`. Passed to `createTiny()` through `virtual:tiny/logging`. In dev, SvelteKit logs requests
+   * `{ database: false }`. Passed to `getTiny()` through `virtual:tiny/logging`. In dev, SvelteKit logs requests
    * itself with `false`.
    * @default true
    */
   logging?: boolean | { database?: boolean; files?: boolean; events?: boolean; http?: boolean };
   /**
    * The app's time zone, such as `Europe/Riga`: that of the time each message logged starts with. Passed
-   * to `createTiny()` through `virtual:tiny/timezone`.
+   * to `getTiny()` through `virtual:tiny/timezone`.
    * @default the local one
    */
   timezone?: string;

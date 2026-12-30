@@ -7,7 +7,7 @@ declare global {
      * Filled in by the app's `src/tiny/tiny.d.ts` (`tiny generate bootstrap` copies it), with what it defines in `src/tiny`:
      *
      *   interface Register {
-     *     // `createTiny()`'s `database.db`: the app's tables and the server's (`tiny types`)
+     *     // `getTiny()`'s `database.db`: the app's tables and the server's (`tiny types`)
      *     db: import('./database').DB;
      *     // `Thumbnail`: `original` and these thumbnails' names
      *     thumbnails: typeof import('./thumbnails').default;

@@ -46,7 +46,7 @@ Of tiny's, which `src/tiny/server.ts` and `errors.ts` export, and SvelteKit's, i
 `src/hooks.client.ts`.
 
 What a tiny hook is given doesn't show: `export const onError = reportToSentry(…)` doesn't say, nor does the type check
-catch a wrong one. `createTiny()` throws on a hook that isn't a function (2026-12-21), but only as the app starts. Left
+catch a wrong one. `getTiny()` throws on a hook that isn't a function (2026-12-21), but only as the app starts. Left
 for later:
 
 - `tiny generate sentry` writing it as a typed function, with Sentry set up once at the top level:
@@ -62,7 +62,7 @@ redirect doesn't know what they replaced. For now `backend/agents.md` warns of i
 `tiny generate bootstrap` should write both files, with tiny's hooks in them, so they're the app's from the start and
 editing one shows what's there. Then the plugin's would only be for apps bootstrapped before, or go, with a note to add
 the files. To decide: whether the plugin keeps providing them, and whether it should warn about an app's
-`hooks.server.ts` that never calls `createTiny()`.
+`hooks.server.ts` that never calls `getTiny()`.
 
 ## Sign-in and sign-up
 

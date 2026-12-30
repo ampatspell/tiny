@@ -20,7 +20,7 @@ export const onError = (caught: CaughtError) => {
 /** Logs an error the backend caught, on the server or in the browser, then gives it to the app's `onError`. */
 export const report = createReport(onError);
 
-/** Throws if `src/tiny/errors.ts`'s `onError` isn't a function: called as `createTiny()` starts, once it's loaded. */
+/** Throws if `src/tiny/errors.ts`'s `onError` isn't a function: called as `getTiny()` starts, once it's loaded. */
 export const assertErrorsHooks = () => {
   assertHooks('errors.ts', getErrors(), ['onError'] satisfies (keyof Hooks)[]);
 };
