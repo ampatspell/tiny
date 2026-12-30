@@ -93,7 +93,7 @@ await startJob({ name: 'sendPost', props: { id } });
 
 A `jobs` service beside `files` and `users`, `getJobs()` in a remote function: `list()`, `byId(id)` and `find({ name,
 props })`, which give [jobs](#what-the-service-gives), and for one that has a row, `start(id)`, `cancel(id)` and
-`delete(id)`. `startJob()` stays a function of its own, as it's called outside requests too.
+`destroy(id)`. `startJob()` stays a function of its own, as it's called outside requests too.
 
 - Each job has one row, by its name and props: starting it again reuses that. So the table is what there is now, not a
   history, and tidying, run each hour, is one row.
@@ -128,7 +128,7 @@ after a restart, else `stopped`. One that says `cancelling` is `cancelled`.
 ### Starting one
 
 ```ts
-const { id, status } = await startJob({ name: 'sendPost', props: { id: post.id }, trx });
+const { id, status } = await startJob({ name: 'sendPost', props: { id: post.id }, tx });
 ```
 
 `status` is what came of it:
@@ -140,10 +140,10 @@ const { id, status } = await startJob({ name: 'sendPost', props: { id: post.id }
 | `running`   | It was running already, or `cancelling`: nothing was started                                    |
 | `stopping`  | The app is shutting down: it's `waiting` if it goes on after a restart (part 3), else `stopped` |
 
-- In a transaction, `trx` has to be given. The job's row is then saved with the rest, and it starts only if that's
+- In a transaction, `tx` has to be given. The job's row is then saved with the rest, and it starts only if that's
   committed. Without it, `await startJob()` never ends, and holds up the database: the row waits for the transaction to
   end, as SQLite has one connection, and the transaction for `startJob()`.
-- Kysely has no hook for a commit, and needs none: once the row is inserted with `trx`, a query for it on `db`, which
+- Kysely has no hook for a commit, and needs none: once the row is inserted with `tx`, a query for it on `db`, which
   isn't awaited, waits for the transaction to end, and then finds the row, or doesn't. Tried on 2026-12-30, the hang
   too.
 
@@ -291,7 +291,7 @@ type JobsService = {
   find: <N extends JobName>(key: JobKey<N> & { name: N }) => Promise<Job<N> | InvalidJob | undefined>;
   /** The items of a step, such as those that failed. */
   items: (options: { id: string; step: string; status?: StepStatus }) => Promise<JobStepItem[]>;
-  // `start`, `cancel`, `delete`
+  // `start`, `cancel`, `destroy`
 };
 ```
 
@@ -351,7 +351,7 @@ export default defineResources(() => ({
 - One whose props no longer fit its schema, or that's gone from `jobs.ts`, says so in a popup, and can only be deleted.
 
 The buttons call commands of tiny's, for admins only, on the service: `getJobs().start(id)`, and with `{ isStartingOver:
-true }`, `cancel(id)` and `delete(id)`. An app's own page can call it too, in a command of its own.
+true }`, `cancel(id)` and `destroy(id)`. An app's own page can call it too, in a command of its own.
 
 Admins are sent `job-did-change`, `{ id, name, status }`, when a job is scheduled, cancelled or deleted, starts, is
 asked to stop or ends, and when its report or one of its steps changes. Of one that's deleted, `status` is `undefined`.
@@ -719,10 +719,10 @@ The server, `server/src`:
 - [x] `valibot` in its `package.json`.
 - [x] In `utils.ts`, the stable JSON that [props](#the-same-props) are compared by.
 - [x] `jobs/define.ts`: `job()`, `defineJobs()` and their types, from the prototypes in this file.
-- [ ] `jobs/index.ts`, the service: `list`, `byId`, `find`, `start`, `cancel` and `delete`, and `startJob()` with `trx`.
-      `ParseJSONResultsPlugin` parses any text that looks like an object or a list: `props` and `report` come parsed or
-      as text, and an `error` that's JSON has to stay text.
+- [x] `jobs/index.ts`, the service: `list`, `byId`, `find`, `start`, `cancel` and `destroy`, and `startJob()` with `tx`.
 - [ ] Running a job: once at a time, its own `signal`, `timeout`, `error` and `context`, and reporting a failure once.
+      It runs once at a time, with its own `signal` and its `error` saved, since the service. Left are `timeout` and
+      `context`, and reporting only the first failure.
 - [ ] `report()`, saved once a second at most, and the last one as the job ends.
 - [ ] As the app starts: rows left `running` or `cancelling`, 3 crashes in a row, and the props parsed again.
 - [ ] As it stops: the rows are changed before the signals abort, and `close()` waits for the jobs' last writes.
@@ -745,7 +745,7 @@ The backend, `backend/src/lib`:
 - [ ] `resources/defined/jobs/`: the resource, its queries and commands, for admins only, the list and the screen, with
       "Start again", "Cancel" and "Delete".
 
-To try: a job started twice, one that throws, one that ignores its `signal`, a `timeout`, `cancel()`, `trx` committed
+To try: a job started twice, one that throws, one that ignores its `signal`, a `timeout`, `cancel()`, `tx` committed
 and rolled back, saving `emails.ts` while one runs, `kill -9` three times, and `npm run build` beside `npm run dev`.
 
 ### Part 2: schedules

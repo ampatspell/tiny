@@ -1,0 +1,459 @@
+// Background jobs: a row for each name and props in the database, and running the ones that are started.
+import type { Selectable, Transaction } from 'kysely';
+import { parse, safeParse } from 'valibot';
+import type { DatabaseService } from '../database/index.js';
+import type { DB } from '../database/schema.js';
+import { currentTimestamp, serverTablesOf } from '../database/sql.js';
+import { createReport, type OnError } from '../errors.js';
+import { createId } from '../id.js';
+import type { TinyServices } from '../index.js';
+import { run, toStableJson, type Any } from '../utils.js';
+import type { JobDefinition, Json } from './define.js';
+
+/** Jobs by name, as `defineJobs()` gives them. */
+export type JobDefinitions = Record<string, JobDefinition<Any, Any>>;
+
+/** The names of the jobs `J`. */
+export type JobName<J extends JobDefinitions = JobDefinitions> = keyof J & string;
+
+/** The props of `J`'s job `N`, as its schema gives them: `undefined` for one without a schema. */
+export type JobProps<J extends JobDefinitions, N extends JobName<J>> = Parameters<J[N]['run']>[1];
+
+/** The statuses of a job that hasn't ended. */
+const ACTIVE = ['running', 'cancelling'] as const;
+
+/**
+ * How a job is:
+ *
+ * - `running`: it runs now;
+ * - `cancelling`: it was asked to stop, and still runs;
+ * - `cancelled`: it has ended after that;
+ * - `stopped`: it was cut short, or started, as the app was shutting down;
+ * - `done`: it has finished;
+ * - `failed`: it threw.
+ */
+export type JobStatus = 'running' | 'cancelling' | 'cancelled' | 'stopped' | 'done' | 'failed';
+
+/** What's kept of a job, besides its name and props. */
+export type JobRow = {
+  /** From `createId()`: it stays the same each time the job is started. */
+  id: string;
+  /** How it is now. */
+  status: JobStatus;
+  /** The message of what it last threw, until it's `done`; `null` if there's none. */
+  error: string | null;
+  /** What it last gave `report()`; `null` if nothing since it was last started. */
+  report: Json;
+  /** When it was last started, in UTC, as `2026-12-30 00:45:58`; `null` if it wasn't yet. */
+  startedAt: string | null;
+  /** When it last ended; `null` if it hasn't yet, or runs now. */
+  endedAt: string | null;
+};
+
+/** One of the jobs `J`: a union by `name`, or only `N`'s. */
+export type Job<J extends JobDefinitions = JobDefinitions, N extends JobName<J> = JobName<J>> = {
+  [K in N]: JobRow & {
+    /** Whether the app still has the job, and its schema takes the props. */
+    isValid: true;
+    /** The job's name. */
+    name: K;
+    /** What it's about, as its schema gives it. */
+    props: JobProps<J, K>;
+  };
+}[N];
+
+/** A job the app no longer has, or whose props its schema turns down now. */
+export type InvalidJob = JobRow & {
+  /** Whether the app still has the job, and its schema takes the props. */
+  isValid: false;
+  /** The name it was started by. */
+  name: string;
+  /** Its props as they were kept. */
+  props: Json;
+};
+
+/** What a job is found by: its name and props, which one without a schema leaves out. */
+export type JobKey<J extends JobDefinitions, N extends JobName<J>> =
+  undefined extends JobProps<J, N>
+    ? { /** The job's name. */ name: N; /** None. */ props?: JobProps<J, N> }
+    : { /** The job's name. */ name: N; /** What it's about. */ props: JobProps<J, N> };
+
+/** What `startJob()` takes: which job, and the transaction it's started in, if any. */
+export type StartJobOptions<J extends JobDefinitions, N extends JobName<J>> = JobKey<J, N> & {
+  // What `N` is inferred from: it can't be from `JobKey`, which depends on it
+  name: N;
+  /**
+   * The transaction this is called in: the job then starts once that's committed, and doesn't if it's rolled back. It
+   * has to be given there, as without it `await startJob()` waits for the transaction, which waits for it.
+   */
+  tx?: Transaction<Any>;
+};
+
+/** What came of starting a job. */
+export type StartedJob = {
+  /** The job's id. */
+  id: string;
+  /**
+   * `started`: it runs, or will once the transaction is committed. `running`: it was running already, so nothing was
+   * started. `stopping`: the app is shutting down, so it's `stopped`.
+   */
+  status: 'started' | 'running' | 'stopping';
+};
+
+/** Starts one of the jobs `J`, by its name and props. */
+export type StartJob<J extends JobDefinitions = JobDefinitions> = <N extends JobName<J>>(
+  options: StartJobOptions<J, N>,
+) => Promise<StartedJob>;
+
+/** The jobs service. `J`: the app's jobs. */
+export type JobsService<J extends JobDefinitions = JobDefinitions> = {
+  /** All jobs that were started and aren't deleted: those running first, then the one started last. */
+  list: () => Promise<(Job<J> | InvalidJob)[]>;
+  /** The job with `id`, or `undefined` if there is none. */
+  byId: (id: string) => Promise<Job<J> | InvalidJob | undefined>;
+  /** The job with a name and props, or `undefined` if it was never started. Rejects if its schema turns them down. */
+  find: <N extends JobName<J>>(key: JobKey<J, N> & { name: N }) => Promise<Job<J, N> | InvalidJob | undefined>;
+  /**
+   * Starts the job with `id` again, with the props it has. Resolves to `undefined` if there is none. Rejects if the app
+   * no longer has it, or its schema turns the props down now.
+   */
+  start: (id: string) => Promise<StartedJob | undefined>;
+  /**
+   * Asks the job with `id` to stop, by its `signal`: it's `cancelling` until it has ended. Resolves to whether there was
+   * anything to cancel, as it may have ended just before, or have been asked already.
+   */
+  cancel: (id: string) => Promise<boolean>;
+  /** Deletes the job with `id`, unless it's running. Resolves to whether it did. */
+  destroy: (id: string) => Promise<boolean>;
+};
+
+export type JobsOptions<J extends JobDefinitions> = {
+  /** The app's jobs, by name. */
+  jobs: J;
+  /** What each job is given, besides its `signal` and `report()`. */
+  services: TinyServices<Any, Any, Any>;
+  /** Stops the jobs that run once it aborts: the app is shutting down. None is started from then on. */
+  signal: AbortSignal;
+  /** Called with what a job throws. */
+  onError?: OnError;
+};
+
+type Row = Selectable<DB['jobs']>;
+
+/** How a run ended, unless it was cancelled meanwhile. */
+type Outcome = { status: 'done' } | { status: 'failed'; error: unknown } | { status: 'stopped' };
+
+/** What a row's `error` is of what a job threw. */
+const messageOf = (error: unknown) => {
+  if (error instanceof Error) {
+    return error.message;
+  }
+  return String(error);
+};
+
+/** The jobs service, over the database service (migrated: the server's `jobs` table), and `startJob()`. */
+export const createJobs = <T extends DB, J extends JobDefinitions>(
+  database: DatabaseService<T>,
+  options: JobsOptions<J>,
+) => {
+  const db = serverTablesOf(database);
+  const report = createReport(options.onError);
+  /** The jobs that run now, by id. */
+  const running = new Map<string, { controller: AbortController; ended: Promise<void> }>();
+
+  const definitionOf = (name: string): JobDefinition<Any, Any> | undefined => {
+    // Its own only, not such as `toString`
+    if (Object.hasOwn(options.jobs, name)) {
+      return options.jobs[name];
+    }
+  };
+
+  /** What's kept as the props of the job `name`: JSON, `null` if it has none. Throws if its schema turns them down. */
+  const toPropsText = (name: string, props: unknown) => {
+    const definition = definitionOf(name);
+    if (!definition) {
+      throw new Error(`[tiny] There's no job "${name}" in jobs.ts`);
+    }
+    if (!definition.schema) {
+      if (props !== undefined) {
+        throw new Error(`[tiny] Job "${name}" has no schema, so it takes no props`);
+      }
+      return toStableJson(undefined);
+    }
+    return toStableJson(parse(definition.schema, props));
+  };
+
+  const toJob = (row: Row): Job<J> | InvalidJob => {
+    const { id, name, error, startedAt, endedAt } = row;
+    const report = run(() => {
+      if (row.report === null) {
+        return null;
+      }
+      return JSON.parse(row.report) as Json;
+    });
+    const job: JobRow = {
+      id,
+      status: row.status as JobStatus,
+      error,
+      report,
+      startedAt,
+      endedAt,
+    };
+    const props = JSON.parse(row.props) as Json;
+    const definition = definitionOf(name);
+    if (definition?.schema) {
+      const parsed = safeParse(definition.schema, props);
+      if (parsed.success) {
+        return { ...job, isValid: true, name, props: parsed.output } as Job<J>;
+      }
+    } else if (definition && props === null) {
+      return { ...job, isValid: true, name, props: undefined } as Job<J>;
+    }
+    return { ...job, isValid: false, name, props };
+  };
+
+  const list = async () => {
+    const rows = await db
+      .selectFrom('jobs')
+      .selectAll()
+      .orderBy((eb) => eb('status', 'in', ACTIVE), 'desc')
+      .orderBy('startedAt', 'desc')
+      .orderBy('name')
+      .orderBy('props')
+      .execute();
+    return rows.map(toJob);
+  };
+
+  const getRow = (id: string) => {
+    return db.selectFrom('jobs').selectAll().where('id', '=', id).executeTakeFirst();
+  };
+
+  const byId = async (id: string) => {
+    const row = await getRow(id);
+    if (!row) {
+      return;
+    }
+    return toJob(row);
+  };
+
+  const find = async <N extends JobName<J>>(key: JobKey<J, N> & { name: N }) => {
+    const row = await db
+      .selectFrom('jobs')
+      .selectAll()
+      .where('name', '=', key.name)
+      .where('props', '=', toPropsText(key.name, key.props))
+      .executeTakeFirst();
+    if (!row) {
+      return;
+    }
+    // Its name is the one that's asked for
+    return toJob(row) as Job<J, N> | InvalidJob;
+  };
+
+  /** Runs the job of `row`, unless `signal` has aborted already. */
+  const runJob = async (row: Row, signal: AbortSignal): Promise<Outcome> => {
+    if (signal.aborted) {
+      return { status: 'stopped' };
+    }
+    try {
+      const job = toJob(row);
+      const definition = definitionOf(job.name);
+      if (!job.isValid || !definition) {
+        throw new Error("The app no longer has it, or its schema doesn't take its props");
+      }
+      await definition.run({ ...options.services, signal, report: () => {} }, job.props);
+    } catch (error) {
+      // One that's stopped part way isn't a failure
+      if (options.signal.aborted) {
+        return { status: 'stopped' };
+      }
+      return { status: 'failed', error };
+    }
+    // One that returns once it's asked to stop may have more to do
+    if (options.signal.aborted) {
+      return { status: 'stopped' };
+    }
+    return { status: 'done' };
+  };
+
+  /** Saves how a run ended: `cancelled`, whichever way it did, if it was asked to stop meanwhile. */
+  const saveOutcome = async ({ id, name }: Row, outcome: Outcome) => {
+    // One statement, so that a cancel can't come between checking for it and saving
+    const row = await db
+      .updateTable('jobs')
+      .set((eb) => {
+        const isCancelled = eb('status', '=', 'cancelling');
+        const error = run(() => {
+          if (outcome.status === 'done') {
+            return eb.val(null);
+          }
+          if (outcome.status === 'failed') {
+            return eb.val(messageOf(outcome.error));
+          }
+          // One that's stopped keeps why it failed before
+          return eb.ref('error');
+        });
+        return {
+          status: eb.case().when(isCancelled).then('cancelled').else(outcome.status).end(),
+          error: eb.case().when(isCancelled).then(eb.ref('error')).else(error).end(),
+          endedAt: currentTimestamp(),
+          updatedAt: currentTimestamp(),
+        };
+      })
+      .where('id', '=', id)
+      .where('status', 'in', ACTIVE)
+      .returning('status')
+      .executeTakeFirst();
+    if (row?.status === 'failed' && outcome.status === 'failed') {
+      report({ message: `Job "${name}" failed`, error: outcome.error });
+    }
+  };
+
+  /**
+   * Runs the job with `id` if its row says that it's `running`: not if it was started in a transaction that's rolled
+   * back since, which the query for the row waits for.
+   */
+  const runStarted = async (id: string, controller: AbortController, previous: Promise<void> | undefined) => {
+    // It may have saved that it ended, but not be gone from `running` yet
+    await previous;
+    try {
+      const row = await getRow(id);
+      if (!row || !ACTIVE.some((status) => status === row.status)) {
+        return;
+      }
+      if (row.status === 'cancelling') {
+        controller.abort();
+      }
+      const signal = AbortSignal.any([options.signal, controller.signal]);
+      await saveOutcome(row, await runJob(row, signal));
+    } catch (error) {
+      report({ message: 'Running a job failed', error, context: { jobId: id } });
+    }
+  };
+
+  /** Runs the job with `id` in the background, once its row says that it's `running`. */
+  const launch = (id: string) => {
+    const controller = new AbortController();
+    const entry = { controller, ended: runStarted(id, controller, running.get(id)?.ended) };
+    running.set(id, entry);
+    void entry.ended.then(() => {
+      if (running.get(id) === entry) {
+        running.delete(id);
+      }
+    });
+  };
+
+  /** What a row is set to as its job is started, from its beginning: only `stopped` if the app is shutting down. */
+  const startedValues = () => {
+    if (options.signal.aborted) {
+      return { status: 'stopped', updatedAt: currentTimestamp() };
+    }
+    return {
+      status: 'running',
+      report: null,
+      startedAt: currentTimestamp(),
+      endedAt: null,
+      updatedAt: currentTimestamp(),
+    };
+  };
+
+  /** Runs the job with `id`, whose row was just set to `values`. */
+  const didStart = (id: string, values: ReturnType<typeof startedValues>): StartedJob => {
+    if (values.status === 'stopped') {
+      return { id, status: 'stopping' };
+    }
+    launch(id);
+    return { id, status: 'started' };
+  };
+
+  const startJob: StartJob<J> = async ({ name, props, tx }) => {
+    const key = { name, props: toPropsText(name, props) };
+    const connection = run(() => {
+      if (tx) {
+        return tx as Transaction<DB>;
+      }
+      return db;
+    });
+    const values = startedValues();
+    const started = await connection
+      .insertInto('jobs')
+      .values({ id: createId(), ...key, ...values })
+      .onConflict((conflict) => {
+        return conflict.columns(['name', 'props']).doUpdateSet(values).where('jobs.status', 'not in', ACTIVE);
+      })
+      .returning('id')
+      .executeTakeFirst();
+    if (started) {
+      return didStart(started.id, values);
+    }
+    const { id } = await connection
+      .selectFrom('jobs')
+      .select('id')
+      .where('name', '=', key.name)
+      .where('props', '=', key.props)
+      .executeTakeFirstOrThrow();
+    return { id, status: 'running' };
+  };
+
+  const start = async (id: string): Promise<StartedJob | undefined> => {
+    const job = await byId(id);
+    if (!job) {
+      return;
+    }
+    if (!job.isValid) {
+      const reason = run(() => {
+        if (definitionOf(job.name)) {
+          return 'its schema no longer takes its props';
+        }
+        return "it's no longer in jobs.ts";
+      });
+      throw new Error(`[tiny] Job "${job.name}" can't be started: ${reason}`);
+    }
+    const values = startedValues();
+    const started = await db
+      .updateTable('jobs')
+      .set(values)
+      .where('id', '=', id)
+      .where('status', 'not in', ACTIVE)
+      .returning('id')
+      .executeTakeFirst();
+    if (started) {
+      return didStart(id, values);
+    }
+    return { id, status: 'running' };
+  };
+
+  const cancel = async (id: string) => {
+    const row = await db
+      .updateTable('jobs')
+      .set({ status: 'cancelling', updatedAt: currentTimestamp() })
+      .where('id', '=', id)
+      .where('status', '=', 'running')
+      .returning('id')
+      .executeTakeFirst();
+    if (!row) {
+      return false;
+    }
+    running.get(id)?.controller.abort();
+    return true;
+  };
+
+  const destroy = async (id: string) => {
+    const result = await db
+      .deleteFrom('jobs')
+      .where('id', '=', id)
+      .where('status', 'not in', ACTIVE)
+      .executeTakeFirst();
+    return result.numDeletedRows > 0n;
+  };
+
+  const jobs: JobsService<J> = {
+    list,
+    byId,
+    find,
+    start,
+    cancel,
+    destroy,
+  };
+  return { jobs, startJob };
+};
