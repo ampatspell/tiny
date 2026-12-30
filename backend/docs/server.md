@@ -146,8 +146,12 @@ export const sendPost = command(v.string(), async (id) => {
 
 - A job with the same name and the same props is the same job, and runs once at a time. So props say what it's about,
   such as a post's `id`, not what it works on.
-- `status` is `started`, `running` if it was running already, or `stopping` if the app is shutting down, which doesn't
-  start it.
+- `status` is `started`, `scheduled` with an `at`, `running` if it was running already, or `stopping` if the app is
+  shutting down, which doesn't start it.
+- To run it later, give `at`, a `Date`: `startJob({ name, props, at })`. It's `scheduled` until then, over restarts too,
+  and in dev too. If the app is down at the time, it runs once that's back, and at once if the time has passed. Starting
+  it again replaces the time, or runs it now without one, and deleting it keeps it from running. What it loads by its
+  props is as it is by then.
 - In a transaction, give that to `startJob()` as `tx`, or it never ends: `startJob({ name, props, tx })`. The job then
   starts once the transaction is committed, and doesn't if it's rolled back.
 - When the app is asked to [shut down](running.md#shutting-down), the job is cancelled or its `timeout`, such as
@@ -187,6 +191,7 @@ export default defineJobs(() => ({
   data. Another is started with `startJob({ name: 'sendDigest' })` or in the admin.
 - Its runs never overlap: one that's due while the last still runs starts once that has ended. If the app was down at
   the time, it runs once as the app starts, however many times it missed.
+- It can be started by hand between its runs, but not with an `at`.
 - One that failed, or was stopped or cancelled, runs again when it's next due. But if the app crashed three times in a
   row while it ran, it runs only once it's started by hand.
 
@@ -194,7 +199,8 @@ export default defineJobs(() => ({
 
 ```ts
 const job = await getJobs().find({ name: 'sendPost', props: { id } });
-// `running`, `cancelling`, `cancelled`, `stopped`, `done` or `failed`; `scheduled` before its first run by its `every`
+// `running`, `cancelling`, `cancelled`, `stopped`, `done` or `failed`
+// `scheduled` until its `at`, or its first run by its `every`
 job?.status;
 job?.report; // what it last gave `report()`: `{ sent: 12, total: 50 }`
 job?.error; // the message of what it last threw, `null` once it has worked again
@@ -203,7 +209,7 @@ job?.error; // the message of what it last threw, `null` once it has worked agai
 It has `list()` and `byId(id)` too, and `start(id)`, `cancel(id)` and `destroy(id)` for one that's there. `start(id)`
 rejects with a `JobNotStartedError`, whose `reason` says why, if the job is gone from `jobs.ts` or its schema turns its
 props down now. One that's `done` is deleted a week later, unless it has an `every`: `destroy(id)` doesn't delete that
-either. `every` and `startsAt` say when a job runs by itself, and when it's next due.
+either. `every` says when a job runs by itself, and `startsAt` when it's next to run.
 
 To see them in the admin, add the jobs resource to `src/tiny/resources.ts`: a list of the jobs, each with its status,
 error, report and props, as it goes. Its buttons start a job again with the same props, cancel one that's running, and

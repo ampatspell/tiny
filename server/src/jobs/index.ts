@@ -13,7 +13,7 @@ import { createLog } from '../log.js';
 import { withTimestamp } from '../timestamps.js';
 import { run, toStableJson, type Any } from '../utils.js';
 import type { JobDefinition, JobEvery, JobInterval, JobTime, Json } from './define.js';
-import { isEvery, nextDue, toInstant, toTimestamp } from './due.js';
+import { isAt, isEvery, nextDue, toInstant, toLaterTimestamp, toTimestamp } from './due.js';
 import { updateProps } from './props.js';
 import { createReporter } from './report.js';
 import { createRunning } from './running.js';
@@ -45,7 +45,7 @@ const ACTIVE = ['running', 'cancelling'] as const;
 /**
  * How a job is:
  *
- * - `scheduled`: it hasn't run yet, and is to by its `every`;
+ * - `scheduled`: it's to run at the `at` it was started with, or for the first time by its `every`;
  * - `running`: it runs now;
  * - `cancelling`: it was asked to stop, and still runs;
  * - `cancelled`: it has ended after that;
@@ -68,8 +68,8 @@ export type JobRow = {
   /** When it runs by itself, by its definition; `null` if it doesn't. */
   every: JobEvery | null;
   /**
-   * When it's next due by its `every`, in UTC, as `2026-12-30 00:45:58`: in development too, where it doesn't run then.
-   * `null` if it runs now, or isn't due at a time.
+   * When it's to run, by its `at` or `every`, in UTC, as `2026-12-30 00:45:58`: by its `every` in development too,
+   * where it doesn't run then. `null` if it runs now, or isn't due at a time.
    */
   startsAt: string | null;
   /** When it was last started, in UTC, as `2026-12-30 00:45:58`; `null` if it wasn't yet. */
@@ -115,6 +115,11 @@ export type StartJobOptions<J extends JobDefinitions, N extends JobName<J>> = Jo
    * has to be given there, as without it `await startJob()` waits for the transaction, which waits for it.
    */
   tx?: Transaction<Any>;
+  /**
+   * When it's to run: until then it's `scheduled`, over restarts too. If the app is down at the time, it runs as that
+   * starts again. Now, if it has passed, or without it. Not for a job with an `every`.
+   */
+  at?: Date;
 };
 
 /** What came of starting a job. */
@@ -122,10 +127,11 @@ export type StartedJob = {
   /** The job's id. */
   id: string;
   /**
-   * `started`: it runs, or will once the transaction is committed. `running`: it was running already, so nothing was
-   * started. `stopping`: the app is shutting down, so it's `stopped`.
+   * `started`: it runs, or will once the transaction is committed. `scheduled`: it will at its `at`, which replaces the
+   * one it had. `running`: it was running already, so nothing was started. `stopping`: the app is shutting down, so
+   * it's `stopped`.
    */
-  status: 'started' | 'running' | 'stopping';
+  status: 'started' | 'scheduled' | 'running' | 'stopping';
 };
 
 /** Starts one of the jobs `J`, by its name and props. */
@@ -202,6 +208,14 @@ const CRASHED = `The app crashed ${MAX_CRASHES} times in a row while it ran`;
 /** Whether the job of `row` crashed the app too often to run again by itself: it'd never stay up. */
 const isCrashing = ({ status, crashes }: Row) => {
   return status === 'failed' && crashes >= MAX_CRASHES;
+};
+
+/**
+ * Whether the job of `row` is `scheduled` as it was started with an `at`, if its job has no interval or time of day:
+ * one that had one hasn't a `startsAt`, or has a `countedFrom` too.
+ */
+const isStartedAt = ({ status, startsAt, countedFrom }: Row) => {
+  return status === 'scheduled' && startsAt !== null && countedFrom === null;
 };
 
 /** The `error` of a row whose props have become those of another. */
@@ -434,14 +448,25 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     return eb.and([eb('name', 'in', repeated), eb('props', '=', NO_PROPS)]);
   };
 
+  /** The interval or time of day of a row's job, if it has one. */
+  const timedOf = ({ name, props }: Row) => {
+    if (props === NO_PROPS) {
+      return timed.get(name);
+    }
+  };
+
   /**
    * What a row's `startsAt` is while its job doesn't run: when it's next due by its `every`. `null` if it has none, or
    * if it crashed the app too often.
    */
   const startsAtOf = (row: Row) => {
-    const { name, props, startedAt, countedFrom } = row;
-    const every = timed.get(name);
-    if (!every || props !== NO_PROPS || isCrashing(row)) {
+    const { startedAt, countedFrom } = row;
+    const every = timedOf(row);
+    if (!every || isCrashing(row)) {
+      return null;
+    }
+    if (options.isDev && every.hours !== undefined && startedAt === null && countedFrom === null) {
+      // It's due at once, but doesn't run by itself
       return null;
     }
     const { timezone } = options;
@@ -579,16 +604,51 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     };
   };
 
-  /** Runs the job with `id`, whose row was just set to `values`. */
-  const didStart = (id: string, values: ReturnType<typeof startedValues>): StartedJob => {
-    if (values.status === 'stopped') {
+  /** Tells the admins that the job with `id` is scheduled, and has the timer set for it: once that's committed. */
+  const didSchedule = (id: string) => {
+    queue(async () => {
+      try {
+        const row = await getRow(id);
+        if (row) {
+          sendDidChange(row);
+        }
+      } catch (error) {
+        report({ message: 'Telling the admins of a scheduled job failed', error });
+      }
+    });
+    checkDue();
+  };
+
+  /** Runs the job with `id`, whose row was just set to `values`, or has it wait for its time. */
+  const didStart = (id: string, { status }: { status: string }): StartedJob => {
+    if (status === 'stopped') {
       return { id, status: 'stopping' };
+    }
+    if (status === 'scheduled') {
+      didSchedule(id);
+      return { id, status: 'scheduled' };
     }
     running.add(id, (controller) => runStarted(id, controller));
     return { id, status: 'started' };
   };
 
-  const startJob: StartJob<J> = async ({ name, props, tx }) => {
+  /** What a row is set to as the job `name` is started `at` a time: as without one, if that has passed. */
+  const valuesAt = (name: string, at: Date) => {
+    if (!isAt(at)) {
+      throw new Error(`[tiny] The at of job "${name}" has to be a Date, before the year 10000, not ${String(at)}`);
+    }
+    if (repeated.includes(name)) {
+      throw new Error(`[tiny] Job "${name}" can't be started with an at: it has an every`);
+    }
+    const startsAt = toLaterTimestamp(at);
+    if (startsAt === undefined) {
+      return startedValues();
+    }
+    // As the app shuts down too: it's for the next start. What the last run left stays until the next one
+    return { status: 'scheduled', startsAt, countedFrom: null, updatedAt: currentTimestamp() };
+  };
+
+  const startJob: StartJob<J> = async ({ name, props, tx, at }) => {
     assertNotBuilding();
     const key = { name, props: toPropsText(name, props) };
     const connection = run(() => {
@@ -597,7 +657,12 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       }
       return db;
     });
-    const values = startedValues();
+    const values = run(() => {
+      if (at !== undefined) {
+        return valuesAt(name, at);
+      }
+      return startedValues();
+    });
     const started = await connection
       .insertInto('jobs')
       .values({ id: createId(), ...key, ...values })
@@ -758,7 +823,11 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       // The others were reported at a start before
       const found = duplicates.filter((row) => row.error !== DUPLICATE);
       for (const { id } of found) {
-        await tx.updateTable('jobs').set({ status: 'failed', error: DUPLICATE }).where('id', '=', id).execute();
+        await tx
+          .updateTable('jobs')
+          .set({ status: 'failed', error: DUPLICATE, startsAt: null })
+          .where('id', '=', id)
+          .execute();
       }
       return found;
     });
@@ -769,7 +838,8 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
 
   /**
    * Has a row for each job with an interval or a time of day, and works out when each is next due: again at each start,
-   * as its `every` or the time zone may have changed. One that has lost its `every` isn't due any more.
+   * as its `every` or the time zone may have changed. One that has lost its `every` isn't due any more. Those
+   * started with an `at` stay as they are: if such a job is gone, it fails at its time.
    */
   const scheduleTimed = async () => {
     const now = toTimestamp(Temporal.Now.instant());
@@ -785,16 +855,27 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
         .selectFrom('jobs')
         .selectAll()
         .where((eb) => {
-          const isScheduled = eb.or([eb('startsAt', 'is not', null), eb('countedFrom', 'is not', null)]);
-          return eb.or([isScheduled, eb('name', 'in', [...timed.keys()])]);
+          return eb.or([
+            eb('name', 'in', [...timed.keys()]),
+            eb('status', '=', 'scheduled'),
+            eb('startsAt', 'is not', null),
+            eb('countedFrom', 'is not', null),
+          ]);
         })
         // Those that still run in the server before a reload have it as they end
         .where('status', 'not in', ACTIVE)
         .execute();
       for (const row of rows) {
+        const every = timedOf(row);
+        if (!every && isStartedAt(row)) {
+          continue;
+        }
+        if (!every && row.status === 'scheduled') {
+          await tx.deleteFrom('jobs').where('id', '=', row.id).execute();
+          continue;
+        }
         const countedFrom = run(() => {
           // At a time of day, it's first due after the app has it: not at once, as one with an interval is
-          const every = timed.get(row.name);
           if (every && every.hours === undefined && row.countedFrom === null) {
             return now;
           }
@@ -804,11 +885,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
           return null;
         });
         const startsAt = startsAtOf({ ...row, countedFrom });
-        if (startsAt === null && row.status === 'scheduled') {
-          await tx.deleteFrom('jobs').where('id', '=', row.id).execute();
-        } else {
-          await tx.updateTable('jobs').set({ startsAt, countedFrom }).where('id', '=', row.id).execute();
-        }
+        await tx.updateTable('jobs').set({ startsAt, countedFrom }).where('id', '=', row.id).execute();
       }
     });
   };
@@ -836,11 +913,17 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
 
   /** Starts the jobs that are due, and sets the timer for the one that's due next. */
   const startDue = async () => {
+    const byHand = run(() => {
+      if (options.isDev) {
+        return [...timed.keys()];
+      }
+      return [];
+    });
     const rows = await database.quietly(() => {
       return db
         .selectFrom('jobs')
         .select(['id', 'startsAt'])
-        .where('name', 'in', [...timed.keys()])
+        .where('name', 'not in', byHand)
         .where('startsAt', 'is not', null)
         .where('status', 'not in', ACTIVE)
         .orderBy('startsAt')
@@ -891,9 +974,9 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     });
   };
 
-  /** Starts the jobs that are due. In dev, they're only started by hand. */
+  /** Starts the jobs that are due. In dev, not those with an interval or a time of day, which are started by hand. */
   const checkDue = () => {
-    if (options.isDev || options.isBuilding || timed.size === 0) {
+    if (options.isBuilding) {
       return;
     }
     queue(async () => {

@@ -34,6 +34,26 @@ export const toTimestamp = (instant: Temporal.Instant) => {
   return instant.toString({ smallestUnit: 'second' }).replace('T', ' ').replace('Z', '');
 };
 
+/**
+ * When `at` is, as the database has it, in whole seconds: the next one, as it isn't to be early. `undefined` if it's
+ * now or has passed.
+ */
+export const toLaterTimestamp = (at: Date) => {
+  if (at.getTime() <= Date.now()) {
+    return;
+  }
+  const instant = Temporal.Instant.fromEpochMilliseconds(at.getTime());
+  return toTimestamp(instant.round({ smallestUnit: 'second', roundingMode: 'ceil' }));
+};
+
+/** The last moment a job can be started at: later years have more digits, so they'd come first as text. */
+const MAX_AT_MS = Date.UTC(9999, 11, 31);
+
+/** Whether a job can be started at `at`: not if it's an `Invalid Date`, or something else from JavaScript. */
+export const isAt = (at: Date) => {
+  return at instanceof Date && at.getTime() <= MAX_AT_MS;
+};
+
 /** Whether `every` is one that a job can have: its type says so, but not of a value that's cast, or from JavaScript. */
 export const isEvery = (every: JobEvery) => {
   if (every === 'start') {

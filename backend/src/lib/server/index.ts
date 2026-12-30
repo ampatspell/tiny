@@ -78,7 +78,7 @@ export type JobsService = ServerJobsService<Tiny.Jobs>;
 export type JobName = ServerJobName<Tiny.Jobs>;
 /** One of the app's background jobs that was started, as `getJobs()` gives it: a union by `name`, or only `N`'s. */
 export type Job<N extends JobName = JobName> = ServerJob<Tiny.Jobs, N>;
-/** What `startJob()` takes: the job's name, its props if it has a schema, and the transaction it's in, if any. */
+/** What `startJob()` takes: the job's name, its props if it has a schema, and if any, its transaction and its time. */
 export type StartJobOptions<N extends JobName = JobName> = ServerStartJobOptions<Tiny.Jobs, N>;
 export type { InvalidJob, JobStatus, StartedJob } from '@ampatspell/tiny-server';
 
@@ -259,8 +259,8 @@ export const getJobs = (): JobsService => {
  *
  * Resolves once it has started, not once it has ended, to its `id` and what came of it. A job with the same name and
  * props is the same job, and runs once at a time: starting one that's running does nothing, and its `status` is
- * `running`. In a transaction, give it as `tx`: the job starts once that's committed. Rejects if the job's schema turns
- * the props down.
+ * `running`. In a transaction, give it as `tx`: the job starts once that's committed. With `at`, a `Date`, it's
+ * `scheduled`, and runs then. Rejects if the job's schema turns the props down.
  */
 export const startJob = async <N extends JobName>(options: StartJobOptions<N>) => {
   const opened = await getTiny();

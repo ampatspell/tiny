@@ -770,9 +770,12 @@ and rolled back, saving `emails.ts` while one runs, `kill -9` three times, and `
       is `scheduled` before its first run, and has its `startsAt` whenever it doesn't run, worked out again at each
       start. In dev, one with `'start'` that still runs in the server before a reload runs again once it has ended
       there.
-- [ ] `at` and `retry`, with their types. In dev, `at` runs one too. Until then a `scheduled` row, or any `startsAt`, is
-      taken to be by an `every`: `scheduleTimed()` deletes or clears one whose job has none, and `startDue()` starts
-      only those with one.
+- [x] `at`, with its type: a `Date`, before the year 10000. In dev it runs one too. A row that's `scheduled` with a
+      `startsAt` and no `counted_from` is by an `at`: it stays at a start, and one whose job is gone fails at its time.
+      So one with an interval that never ran has no `startsAt` in dev, where it would only say that it's due now. `at`
+      with an `every` throws: by its type, `job()` doesn't say whether it has one.
+- [ ] `retry`, with its type. Until then a `startsAt` of a row that isn't `scheduled` is taken to be by an `every`:
+      `scheduleTimed()` clears it if the job has none.
 - [ ] Cancelling skips the next run.
 - [ ] `tiny()`, with `backup`, `tidy` and `thumbnails`, given the directory, the bucket and the services by the server.
       `virtual:tiny/jobs` has `tiny()` for an app without a `jobs.ts`.

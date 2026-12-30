@@ -59,7 +59,8 @@ const { id, status } = await startJob({ name: 'sendPost', props: { id } });
 `startJob()` runs a job in the background, given the services above, a `signal` that aborts once it's to stop, and
 `report()`, which says how it's doing. Each job has one row in the database, in `jobs`, by its name and props: starting it
 again reuses that, and does nothing if it's running, which `status` says. In a transaction, `tx` has to be given: the job
-then starts once that's committed.
+then starts once that's committed. With `at`, a `Date`, it's `scheduled` until then, over restarts too, and runs as the
+server starts if it was down at the time. Starting it again replaces the time, or runs it now without one.
 
 The `jobs` service has `list()`, `byId(id)` and `find({ name, props })`, which give jobs with their `status`, `error`
 and `report`, their `every` and when they're next due, `startsAt`, and `start(id)`, `cancel(id)` and `destroy(id)`.
@@ -332,7 +333,7 @@ When a user is changed or deleted, their connections are sent `user-did-change` 
 connects again, as the user is now. Signing out closes that session's. `events.stop()` closes every connection, and any
 made after it, for shutting down. `E`, the app's events by type, types `type` and `data`.
 
-As a [job](#jobs) starts, reports, is asked to stop, ends or is deleted, admins are sent `job-did-change`
+As a [job](#jobs) is scheduled, starts, reports, is asked to stop, ends or is deleted, admins are sent `job-did-change`
 (`{ id, name, status }`, without a `status` once it's deleted): once a second at most while it reports.
 
 Connections are kept in memory, in one process: an event reaches only the browsers connected to the process that sends
