@@ -717,7 +717,7 @@ The server, `server/src`:
       `props`, with the columns of part 2 too, `starts_at` and what `every` is counted from. Then generate the
       types, the server's and the playground's.
 - [x] `valibot` in its `package.json`.
-- [ ] In `utils.ts`, the stable JSON that [props](#the-same-props) are compared by.
+- [x] In `utils.ts`, the stable JSON that [props](#the-same-props) are compared by.
 - [ ] `jobs/define.ts`: `job()`, `defineJobs()` and their types, from the prototypes in this file.
 - [ ] `jobs/index.ts`, the service: `list`, `byId`, `find`, `start`, `cancel` and `delete`, and `startJob()` with `trx`.
       `ParseJSONResultsPlugin` parses any text that looks like an object or a list: `props` and `report` come parsed or

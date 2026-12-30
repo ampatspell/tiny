@@ -24,6 +24,21 @@ export const repeat = (cb: () => Promise<void>, minutes: number, signal: AbortSi
   void next();
 };
 
+/**
+ * `value` as JSON with each object's keys sorted, so that values that are the same but for the order of their keys are
+ * the same text. `undefined` is `null`.
+ */
+export const toStableJson = (value: unknown) => {
+  const sortKeys = (_key: string, value: unknown) => {
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+      return value;
+    }
+    // By their code units, not as a locale sorts them, which can change
+    return Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)));
+  };
+  return JSON.stringify(value ?? null, sortKeys);
+};
+
 /** Runs `fn` for each of `items`, `limit` at a time. Once one rejects, no more are started, and it rejects with that. */
 export const forEachOf = async <T>(items: Iterable<T>, limit: number, fn: (item: T) => Promise<void>) => {
   // Shared by the workers, so each takes the next one
