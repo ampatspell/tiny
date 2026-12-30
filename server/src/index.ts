@@ -289,7 +289,7 @@ export const createTinyServer = async <
   const report = createReport(options.onError);
   if (options.restores) {
     const isOpen = [...opened].some((server) => server.directory === directory);
-    await swapRestored({ directory, migrations, isOpen, report });
+    await swapRestored({ directory, migrations, jobs: options.jobs ?? {}, isOpen, report });
   }
   const database = await openDatabase<T>({ ...options, logging: logging.database });
   const entry = { directory };

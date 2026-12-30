@@ -13,7 +13,9 @@ import path from 'node:path';
 import { databaseFile, serverMigrations, type Migration } from '../database/index.js';
 import type { createReport } from '../errors.js';
 import { filesDirectory, ORIGINAL } from '../files/index.js';
-import { formatSize, logBackup } from '../log.js';
+import type { JobDefinitions } from '../jobs/index.js';
+import { stopRestoredJobs } from '../jobs/restored.js';
+import { formatSize, logBackup, logJobs } from '../log.js';
 import { forEachOf, run } from '../utils.js';
 import { CONCURRENCY, removeUpload } from './backup.js';
 import { countUsers, fileIds, hasTable } from './contents.js';
@@ -382,6 +384,8 @@ export type SwapRestoredOptions = {
   directory: string;
   /** The app's migrations, keyed by name: a backup with others isn't swapped in. */
   migrations: Record<string, Migration>;
+  /** The app's jobs, by name: what of those in the backup still runs by itself. */
+  jobs: JobDefinitions;
   /** Whether this process has opened the database there already: then nothing is swapped. */
   isOpen: boolean;
   report: Report;
@@ -403,7 +407,7 @@ const expire = (directory: string, request: RestoreRequest) => {
  * starts, before it opens the database. Finishes a swap that was cut short. A backup with migrations the app doesn't
  * have is dropped, and reported: the app then starts with the data it has.
  */
-export const swapRestored = async ({ directory, migrations, isOpen, report }: SwapRestoredOptions) => {
+export const swapRestored = async ({ directory, migrations, jobs, isOpen, report }: SwapRestoredOptions) => {
   // It has just started
   remove(path.join(directory, RESTART_FILE));
   const request = readRequest(directory);
@@ -420,6 +424,14 @@ export const swapRestored = async ({ directory, migrations, isOpen, report }: Sw
     logBackup('`tiny restore` has data ready: stop the dev server and start it again to swap it in');
     return;
   }
+
+  const stopJobs = (file: string) => {
+    if (!fs.existsSync(file)) {
+      // The app had no data yet, which a restore replaced
+      return 0;
+    }
+    return stopRestoredJobs(file, jobs);
+  };
 
   const swapNow = async () => {
     if (isExpired(request)) {
@@ -439,11 +451,17 @@ export const swapRestored = async ({ directory, migrations, isOpen, report }: Sw
       report({ message, error: new Error(`This one doesn't have its migrations: ${unknown.join(', ')}`) });
       return;
     }
+    // Before it's in place: a crash in between would start them. Not as it's downloaded, up to a day before, as the app
+    // runs on until now
+    const stopped = stopJobs(databaseFile(path.join(directory, request.source)));
     swap(directory, request);
     if (request.source === DOWNLOAD) {
       logBackup('restored the backup; what it replaced is kept for a week: `tiny restore --undo`');
     } else {
       logBackup('undid the restore; what it had is kept for a week: `tiny restore --undo`');
+    }
+    if (stopped > 0) {
+      logJobs(`${stopped} job(s) hadn't ended in what's restored: they only run again if they're started by hand`);
     }
   };
   try {

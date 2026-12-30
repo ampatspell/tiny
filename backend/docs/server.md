@@ -203,6 +203,9 @@ each day at 07:00, Europe/Riga, next at 2026-12-31 07:00:00`.
   row while it ran, it runs only once it's started by hand.
 - Cancelling it between its runs, by `getJobs().cancel(id)` or in the admin, skips the next one, and only that: neither
   a restart nor starting it by hand brings it back. `skippedAt` says which it is, until that has passed.
+- Once a backup is [restored](https://github.com/ampatspell/tiny/blob/main/server/README.md#restoring), one at a time of
+  day runs at the next such time, and one with an interval at once, if it's due. Jobs without an `every` that hadn't
+  ended in the backup only run again if they're started by hand.
 - With a `retry` too, one that failed runs at whichever comes first: a weekly one likely needs that. In dev, it isn't
   tried again by itself.
 

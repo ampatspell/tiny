@@ -364,6 +364,10 @@ With `--yes` it asks nothing: it takes the latest backup, if none is named, and 
 `--from` takes the other instance's `S3_PREFIX`, in the same bucket, and needs a key that can read it: see [Moving data
 between instances](https://github.com/ampatspell/tiny/blob/main/server/README.md#moving-data-between-instances).
 
+[Jobs](https://github.com/ampatspell/tiny/blob/main/backend/docs/server.md#work-that-outlives-a-request) that hadn't
+ended in what's restored, such as emails still to be sent, only run again if they're started by hand, in the admin: they
+may have been done since.
+
 What a restore replaces is kept for a week, or until the next one. `--undo` swaps it back, and can itself be undone.
 
 ### purge

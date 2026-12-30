@@ -801,9 +801,12 @@ and rolled back, saving `emails.ts` while one runs, `kill -9` three times, and `
       bucket is reported, but not if it's `false`. The server logs the first, only in production: in dev, each reload
       would log it again, and most don't run. The backend logs what's missing, in dev too, as that's where `jobs.ts` is
       written, and reports the last in production, as nothing is backed up in dev.
-- [ ] A restore changes the rows in the download, before it's swapped in: done after, a crash between the two would run
-      them. The same for `--undo`. A backup from before the table has none to change. `counted_from` is only for those at
-      a time of day: one with an interval would wait, not run at once. The download doesn't say which is which.
+- [x] A restore changes the rows in what's swapped in, `jobs/restored.ts`, right before it is: done after, a crash
+      between the two would run them. Not as it's downloaded, up to a day before, as the app runs on meanwhile: a digest
+      it sends then would be sent again. The same for `--undo`. A backup from before the table has none to change. The
+      server has the app's jobs as it starts, so it knows which are at a time of day, and only those get a
+      `counted_from`: one with an interval would wait, not run at once. What waited for its `at` or `retry` is
+      `cancelled`, not `stopped`: one that's `stopped` and was failing is tried again.
 - [ ] In the admin: "Start now", a time of day with the app's time zone, the list's order, and that one with an interval
       or a time of day doesn't run in dev.
 - [ ] The CLI: `JOBS_FILE` in `paths.ts`, `JOBS` in `generate/edits/define.ts`, `tiny generate jobs`, which adds the
@@ -818,7 +821,7 @@ with jobs in each status.
 - [ ] A migration for `job_steps`, `jobSteps` in the code, whose rows go with their job's.
 - [ ] `server/src/jobs/steps.ts`: `steps.run()` and `steps.forEach()`, with `afterCrash`, `pause`, a name used twice and
       the `signal`.
-- [ ] `isResumed`, `waiting` as the app stops and starts, and `isContinued`.
+- [ ] `isResumed`, `waiting` as the app stops and starts, and `isContinued`. A restore stops those that are `waiting`.
 - [ ] When steps are forgotten, and the report with them: starting one that's `done`, a run that's due by
       its `every`, and "Start over".
 - [ ] `steps` with their `progress` in what the service gives, and `items()`.
@@ -864,11 +867,11 @@ stopped by it already. For the jobs here:
 
 - **A restored backup has the rows too.** With production's data restored in development, or an older backup in
   production, jobs that have finished since would start again: emails sent twice, to real people. Before a restore
-  is swapped in, each row in it that's `scheduled`, `running` or `waiting` has to become `stopped`, and a `failed`
-  one's `retry` be dropped. A schedule's last run goes back in time too. One with an interval that's due then
-  runs at once, but one with a time of day waits for the next such time after the restore: otherwise a backup from
-  06:00, restored at 15:00, would send the 07:00 digest again. Steps are as old as the backup too: starting such a job
-  by hand does again what it did since.
+  is swapped in, each row in it that's `running` or `waiting` has to become `stopped`, and one that's `scheduled` by
+  its `at`, or to be tried again, `cancelled`. A schedule's last run goes back in time too. One with an interval that's
+  due then runs at once, but one with a time of day waits for the next such time after the restore: otherwise a backup
+  from 06:00, restored at 15:00, would send the 07:00 digest again. Steps are as old as the backup too: starting such a
+  job by hand does again what it did since.
 - **Props, reports and steps are kept.** They're in the tables, so in backups too, and any admin sees them: no tokens or
   passwords in props, in a report, in what a step returns or in an item's `key`. Nor in an error's message, which is
   in `error`.

@@ -278,6 +278,10 @@ be started by hand. In dev, stop the dev server and start it again.
 - Migrations then run as usual, so an older backup is brought up to date. One from a newer build, with migrations this
   one doesn't have, isn't swapped in: that goes to `onError`, and the app starts with the data it had.
 - Thumbnails are made again: lazy ones when first read, the others as the app starts.
+- [Jobs](#jobs) that hadn't ended don't run again by themselves, as what they do may have been done since, such as an
+  email sent: one that ran is `stopped`, and one that waited for its `at` or `retry` is `cancelled`. The log says how
+  many, and they can be started by hand. A job with an `every` goes on: at a time of day from the next such time, and
+  with an interval at once, if it's due. So it is with `--undo`.
 - A download waits for a day, then it's deleted: a deploy weeks later would put old data back.
 - The swap is made of renames. One cut short, such as by a power cut, is finished at the next start.
 - On a new server, deploy the app, then restore: from then on `S3_PREFIX`'s folder is this server's.
