@@ -422,7 +422,9 @@ type Minute = `${0 | 1 | 2 | 3 | 4 | 5}${Digit}`;
 type TimeOfDay = `${Hour}:${Minute}`;
 
 /** A time, by its day. Each has the others as `never`: a union alone would take two of them. */
-type JobTime = { [K in JobDay]: { [P in K]: TimeOfDay } & { [P in Exclude<JobDay, K>]?: never } }[JobDay];
+type JobTime = {
+  [K in JobDay]: { [P in K]: TimeOfDay } & { [P in Exclude<JobDay, K> | 'hours']?: never };
+}[JobDay];
 
 type JobInterval = { hours: number } & { [P in JobDay]?: never };
 ```
@@ -757,10 +759,12 @@ and rolled back, saving `emails.ts` while one runs, `kill -9` three times, and `
 
 ### Part 2: schedules
 
-- [ ] `server/src/jobs/due.ts`: when a job is next due, by its `every`, its last start, a skipped run and the time zone.
+- [x] `server/src/jobs/due.ts`: when a job is next due, by its `every`, its last start, a skipped run and the time zone.
       With `Temporal`, which Node 26 has, and no library: a day's `toZonedDateTime()`, from one day to the next until
       it's later than the last start. Tried on 2026-12-30 with Riga's two clock changes, weekdays and another zone.
-- [ ] One timer, for whichever is due first, set again as a row changes, and in parts for more than 24.8 days.
+      A run that was skipped counts though it's later than now, up to two runs ahead: further is by a wrong clock.
+- [ ] One timer, for whichever is due first, set again as a row changes, and in parts for more than 24.8 days. Once it
+      fires, check that the job is due by the clock: started a moment early, it would be due again at once.
 - [ ] `every`, `at` and `retry`, with their types. In dev, only `'start'`, `at` and starting by hand run one.
 - [ ] Cancelling skips the next run.
 - [ ] `tiny()`, with `backup`, `tidy` and `thumbnails`, given the directory, the bucket and the services by the server.
@@ -770,7 +774,8 @@ and rolled back, saving `emails.ts` while one runs, `kill -9` three times, and `
 - [ ] The log says at each start what runs when, in which time zone, and which of tiny's are missing. No `backup` with a
       bucket is reported.
 - [ ] A restore changes the rows in the download, before it's swapped in: done after, a crash between the two would run
-      them. The same for `--undo`. A backup from before the table has none to change.
+      them. The same for `--undo`. A backup from before the table has none to change. `counted_from` is only for those at
+      a time of day: one with an interval would wait, not run at once. The download doesn't say which is which.
 - [ ] In the admin: when each is next due, "Start now", which run a cancel skips, and that it doesn't run in dev.
 - [ ] The CLI: `JOBS_FILE` in `paths.ts`, `JOBS` in `generate/edits/define.ts`, `tiny generate jobs`, which adds the
       resource and a `jobs.ts` with `...tiny()`. The `jobs.ts` that `tiny generate bootstrap` copies gets it too, and

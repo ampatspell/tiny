@@ -25,6 +25,28 @@ export type JobTools = {
   report: (report: Json) => void;
 };
 
+type Digit = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+type Hour = `${0 | 1}${Digit}` | `2${0 | 1 | 2 | 3}`;
+type Minute = `${0 | 1 | 2 | 3 | 4 | 5}${Digit}`;
+
+/** A time of day, `00:00` to `23:59`. */
+export type TimeOfDay = `${Hour}:${Minute}`;
+
+/** The day a job runs on: each `day`, or a day of the week. */
+export type JobDay = 'day' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
+
+/** How long there is between two runs of a job, from the start of one to the next's: `{ hours: 24 }`. */
+export type JobInterval = { hours: number } & { [K in JobDay]?: never };
+
+/**
+ * When a job runs, in the app's time zone: each day at a time, `{ day: '07:00' }`, or each week, `{ monday: '07:00' }`. Of
+ * one day or weekday only.
+ */
+// Each has the others, and `hours`, as `never`: a union alone would take two of them
+export type JobTime = {
+  [K in JobDay]: { [P in K]: TimeOfDay } & { [P in Exclude<JobDay, K> | 'hours']?: never };
+}[JobDay];
+
 /**
  * A background job, as `job()` takes and returns it. `P`: its props, what its `schema` gives, `undefined` without one.
  * `S`: the services it's given, the server's or an app's.
