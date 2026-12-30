@@ -81,9 +81,9 @@ and what runs jobs are in `tiny-server`, which would need valibot, for the schem
 
 ### 1. Names, and a table
 
-A `jobs` service beside `files` and `users`, `getJobs()` in a remote function: `list()`, `byId(id)`, and for one that
-has a row, `start(id)`, `cancel(id)` and `delete(id)`. `startJob()` stays a function of its own, as it's called outside
-requests too.
+A `jobs` service beside `files` and `users`, `getJobs()` in a remote function: `list()`, `byId(id)` and `find({ name,
+props })`, which give [jobs](#what-the-service-gives), and for one that has a row, `start(id)`, `cancel(id)` and
+`delete(id)`. `startJob()` stays a function of its own, as it's called outside requests too.
 
 - Each job has one row, by its name and props: starting it again reuses that. So the table is what there is now, not a
   history, and tiny's backup job, run each 15 minutes, is one row.
@@ -154,6 +154,73 @@ That's what the row has, and what's unique in the table, with the name.
 So props should say what a job is about, not have what it works on: `{ id }` of a post. With a list of emails in them,
 as in [`sendInvites`](#3-going-on-after-a-restart), one more email makes it another job, which sends to all of them
 again.
+
+### What the service gives
+
+`byId(id)` resolves to the job with that id, or `undefined`. `list()` resolves to all of them, and `find()` to the one
+with a name and props, for a page that has a post's id and not its job's.
+
+```ts
+type JobRow = {
+  id: string;
+  status: JobStatus;
+  /** The message of what it last threw, until it's `done`; `null` if there's none. */
+  error: string | null;
+  /** When it runs by itself: its definition's. `null` if it doesn't. */
+  every: JobInterval | 'start' | null;
+  /** When it's to start: its `at`, or when its `every` is next due. `null` if neither. */
+  startsAt: string | null;
+  /** When it was last started; `null` if it wasn't yet. */
+  startedAt: string | null;
+  /** When it last ended; `null` if it hasn't yet, or runs now. */
+  endedAt: string | null;
+};
+
+/** One of the jobs `jobs.ts` defines, or tiny's: a union by `name`, or only `N`'s. */
+type Job<N extends JobName = JobName> = {
+  [K in N]: JobRow & { isValid: true; name: K; props: PropsOf<K>; state: StateOf<K> };
+}[N];
+
+/** One whose job is gone from `jobs.ts`, or whose props or state its schemas turn down now: as they are in the row. */
+type InvalidJob = JobRow & { isValid: false; name: string; props: Json; state: Json };
+
+/** What a job is found by: its name and props, which one without a schema leaves out. */
+type JobKey<N extends JobName> =
+  undefined extends PropsOf<N> ? { name: N; props?: undefined } : { name: N; props: PropsOf<N> };
+
+type JobsService = {
+  list: () => Promise<(Job | InvalidJob)[]>;
+  byId: (id: string) => Promise<Job | InvalidJob | undefined>;
+  // `& { name: N }` is what `N` is inferred from: it can't be from `JobKey`, which depends on it
+  find: <N extends JobName>(key: JobKey<N> & { name: N }) => Promise<Job<N> | InvalidJob | undefined>;
+  // `start`, `cancel`, `delete`
+};
+```
+
+An id doesn't say which job it is, so `byId()` gives any of them, and `isValid` and `name` tell which. `find()` is given
+the name, so only `isValid` is left to check:
+
+```ts
+const job = await getJobs().byId(id);
+if (job?.isValid && job.name === 'sendInvites') {
+  job.props.emails; // string[]
+  job.state.sent; // number
+}
+
+const sending = await getJobs().find({ name: 'sendPost', props: { id } });
+sending?.status; // whether it's valid or not
+```
+
+- `props` and `state` are what the schemas give, parsed as the row is read. A job without a schema has `undefined` for
+  `props`, and one without a `state` for `state`.
+- `isValid` is for a row from before a deploy. Without it, the types would say that its props are what they no longer
+  are. The admin shows such a job too, as JSON.
+- Times are as the other tables' are, SQLite's text in UTC, `2026-12-30 00:45:58`.
+- `find()` compares the props as [`startJob()`](#the-same-props) does, and leaves them out for a job that has none.
+- `JobName` is the names in `Tiny.Jobs`: the app's, once `tiny.d.ts` registers `jobs.ts`, and tiny's `tiny:…`, as
+  `Tiny.Events` has both.
+- `PropsOf` and `StateOf` are read from the arguments of the job's `run`, which have the exact types, and not from
+  `schema` and `state`, which are optional.
 
 ### In the admin
 
@@ -307,11 +374,14 @@ type JobDefinition<P extends Json, S extends Json> = {
   // `every`, `context`, …
 } & ({ state: v.GenericSchema<Any, S>; isResumed?: never } | { state?: never; isResumed?: true });
 
-const job = <P extends Json = undefined, S extends Json = never>(definition: JobDefinition<P, S>) => definition;
+// `NoInfer`: `defineJobs()` takes jobs of any props and state, which one without a schema would take on as its own
+const job = <P extends Json = undefined, S extends Json = never>(
+  definition: JobDefinition<P, S>,
+): JobDefinition<NoInfer<P>, NoInfer<S>> => definition;
 ```
 
-Tried on 2026-12-30: `props` and `state` are typed in `run`, whatever order they're written in. `P` is limited to JSON,
-`P extends Json`, and a schema that gives a `Date` is a type error.
+Tried on 2026-12-30, with what the service gives: `props` and `state` are typed in `run`, whatever order they're written
+in. `P` is limited to JSON, `P extends Json`, and a schema that gives a `Date` is a type error.
 
 ## Dev reloads
 
