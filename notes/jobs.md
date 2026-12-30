@@ -732,7 +732,7 @@ The server, `server/src`:
       name: then it goes, with `JobOptions`, and what the server's README says of it.
 - [x] What's running is kept on `globalThis`, by the database's file, for [dev reloads](#dev-reloads). In dev, stopping
       leaves the rows to the jobs' ends, so that one that runs on after a reload still says `running`.
-- [ ] Tidying deletes the jobs done for a week.
+- [x] Tidying deletes the jobs done for a week. Not yet those with `every`, which part 2 has to leave out.
 
 The Vite plugin, `vite`:
 

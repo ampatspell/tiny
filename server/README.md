@@ -26,7 +26,8 @@ const { database, files, users, auth, events, jobs, startJob, stop, close } = aw
 ```
 
 It opens `<directory>/database.sqlite`, backs it up if there are migrations to run, and runs them; if one fails, it
-rejects and the app doesn't start. It also deletes unused files, at once and every hour after (see [Files](#files)).
+rejects and the app doesn't start. It also deletes unused files and old jobs, at once and every hour after (see
+[Files](#files) and [Jobs](#jobs)).
 
 To shut down, call `stop()`, then `close()` once no request needs the database. `stop()` ends the event streams, which
 would keep their requests open, and the background jobs: making missing thumbnails stops after the image it's at, and a
@@ -64,6 +65,7 @@ The `jobs` service has `list()`, `byId(id)` and `find({ name, props })`, which g
 - One that runs for longer than its `timeout` has failed. One that's cancelled hasn't, nor one that's stopped by `stop()`:
   that one is `stopped`, and runs again only if it's started.
 - One that was running as the app crashed is `stopped` too, but has failed at the third crash in a row.
+- One that's `done` is deleted a week later. The others stay until they're started again, or deleted by `destroy(id)`.
 - Props are parsed by the `schema` again as they're read, so what it gives has to be JSON that it takes, and gives back
   the same.
 

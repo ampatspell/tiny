@@ -3,7 +3,7 @@ import type { Selectable, Transaction } from 'kysely';
 import { parse, safeParse } from 'valibot';
 import type { DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
-import { currentTimestamp, serverTablesOf } from '../database/sql.js';
+import { currentTimestamp, serverTablesOf, timestampAgo } from '../database/sql.js';
 import { createReport, type OnError } from '../errors.js';
 import { createId } from '../id.js';
 import type { TinyServices } from '../index.js';
@@ -156,6 +156,9 @@ type Outcome =
   // `isReported`: as its `timeout` was up, which can be long before it ended
   | { status: 'failed'; error: unknown; isReported: boolean }
   | { status: 'stopped' };
+
+/** How long a job that's `done` stays in the list, from when it ended. */
+const KEEP_DONE_DAYS = 7;
 
 const MINUTE_MS = 60 * 1000;
 
@@ -689,6 +692,28 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     }
   };
 
+  /**
+   * Deletes the jobs that have been `done` for a week. Those that failed, or were stopped or cancelled, stay, until
+   * they're started again or deleted. Logs how many it deleted, or reports that it failed.
+   */
+  const tidy = async () => {
+    if (options.isBuilding) {
+      return;
+    }
+    try {
+      const query = db
+        .deleteFrom('jobs')
+        .where('status', '=', 'done')
+        .where('endedAt', '<', timestampAgo(KEEP_DONE_DAYS, 'days'));
+      const { numDeletedRows } = await database.quietly(() => query.executeTakeFirstOrThrow());
+      if (numDeletedRows > 0n) {
+        log(`deleted ${numDeletedRows} job(s) done over ${KEEP_DONE_DAYS} days ago`);
+      }
+    } catch (error) {
+      report({ message: 'Deleting old jobs failed', error });
+    }
+  };
+
   let stopped: Promise<void> | undefined;
 
   /** Stops the jobs that run. None is started from then on. */
@@ -716,6 +741,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     jobs,
     startJob,
     recover,
+    tidy,
     stop,
     close,
   };

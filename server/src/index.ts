@@ -203,7 +203,7 @@ export type TinyServerOptions<J extends JobDefinitions = JobDefinitions> = {
   onError?: OnError;
 };
 
-/** How often files nothing has, and folders with no file, are deleted. */
+/** How often files nothing has, folders with no file, and old jobs are deleted. */
 const TIDY_EVERY_MINUTES = 60;
 
 /** Logs an error the server caught, then gives it to the app's `onError`. */
@@ -395,6 +395,7 @@ export const createTinyServer = async <
   const logFiles = createLog('files', 'magenta', !logging.files);
   const tidy = async () => {
     await tidyFiles(files, logFiles, report);
+    await appJobs.tidy();
     if (options.restores) {
       await tidyRestores(directory, report);
     }
