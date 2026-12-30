@@ -21,9 +21,10 @@ Decided:
   with the same API as the app's. `BACKUP_EVERY_HOURS` and `BACKUP_KEEP_DAYS` go, for `backup()`'s `every` and
   `keepDays`.
 - `retry: { hours: 1 }` runs a job that failed again by itself.
-- A job goes on after a restart if it has a `state`, a schema for how far it is, or `isResumed: true`, if it keeps that
-  elsewhere. Not both, which the type sees to: a `state` is only for going on.
-- The admin has a list resource of the jobs, which shows each one's name, props, status, state and error, and can start
+- A job goes on after a restart if it has `isResumed: true`. What it has done already it keeps in named
+  [steps](#steps), which tiny saves and skips the next time, or in a table of the app's. There's no `state` with a
+  schema, as was decided first: it had one place for how far a job is, and a job can have several tasks.
+- The admin has a list resource of the jobs, which shows each one's name, props, status, steps and error, and can start
   one again. Jobs are in a table for that, from the first step on.
 - The table is `jobs`, without a prefix, as `users` and `files` are.
 - Finished jobs stay in the list for a day.
@@ -97,7 +98,7 @@ props })`, which give [jobs](#what-the-service-gives), and for one that has a ro
 
 - Each job has one row, by its name and props: starting it again reuses that. So the table is what there is now, not a
   history, and tidying, run each hour, is one row.
-- A row has the job's `name`, `props`, `status`, `state` (step 3), `error`, how often it crashed the app, when it was
+- A row has the job's `name`, `props`, `status`, `error`, how often it crashed the app, when it was
   started and ended, and when it's to start, if that's later (step 2).
 - `error` is the message of what a `failed` job threw, for the admin to show. The stack is in the log, and goes to
   `onError`. It's kept while the job runs again, until it's `done`: so a schedule that had one when it fails was failing
@@ -172,7 +173,7 @@ So a job written to stop as the app shuts down can be cancelled too, with nothin
 - One with `every` that waits for its next run, whether it's `scheduled` or `done`, is `cancelled` too, and skips that
   run: tomorrow's digest isn't sent, the day after's is. It skips one, so cancelling it again before then does nothing.
   To end a schedule for good, take it out of `jobs.ts`. If there's a `retry` to come, only that is dropped.
-- Its row stays, with its state: one cancelled after 4 of 10 emails sends the other 6 if it's started again, and one
+- Its row stays, with its steps: one cancelled after 4 of 10 emails sends the other 6 if it's started again, and one
   that failed there, was to send the rest at midnight and was cancelled still knows of the 4. Deleting it would forget
   them.
 - It isn't run again by itself, as one that's `waiting` is: not after a restart either, even if the app shuts down
@@ -222,15 +223,29 @@ type JobRow = {
   startedAt: string | null;
   /** When it last ended; `null` if it hasn't yet, or runs now. */
   endedAt: string | null;
+  /** The steps it has come to, in that order: a `forEach()` is one. */
+  steps: JobStep[];
 };
+
+type JobStep = {
+  name: string;
+  status: StepStatus;
+  /** The message of what it last threw, until it's `done`; `null` if there's none. */
+  error: string | null;
+  /** How many of a `forEach()`'s items there are, and how many are which; `null` for a `run()`. */
+  items: { total: number; done: number; failed: number; unknown: number } | null;
+};
+
+/** One item of a `forEach()`, by its `key`. */
+type JobStepItem = { key: string; status: StepStatus; error: string | null };
 
 /** One of the jobs `jobs.ts` defines: a union by `name`, or only `N`'s. */
 type Job<N extends JobName = JobName> = {
-  [K in N]: JobRow & { isValid: true; name: K; props: PropsOf<K>; state: StateOf<K> };
+  [K in N]: JobRow & { isValid: true; name: K; props: PropsOf<K> };
 }[N];
 
-/** One whose job is gone from `jobs.ts`, or whose props or state its schemas turn down now: as they are in the row. */
-type InvalidJob = JobRow & { isValid: false; name: string; props: Json; state: Json };
+/** One whose job is gone from `jobs.ts`, or whose props its schema turns down now: as they are in the row. */
+type InvalidJob = JobRow & { isValid: false; name: string; props: Json };
 
 /** What a job is found by: its name and props, which one without a schema leaves out. */
 type JobKey<N extends JobName> =
@@ -241,6 +256,8 @@ type JobsService = {
   byId: (id: string) => Promise<Job | InvalidJob | undefined>;
   // `& { name: N }` is what `N` is inferred from: it can't be from `JobKey`, which depends on it
   find: <N extends JobName>(key: JobKey<N> & { name: N }) => Promise<Job<N> | InvalidJob | undefined>;
+  /** The items of a step, such as those that failed. */
+  items: (options: { id: string; step: string; status?: StepStatus }) => Promise<JobStepItem[]>;
   // `start`, `cancel`, `delete`
 };
 ```
@@ -252,22 +269,24 @@ the name, so only `isValid` is left to check:
 const job = await getJobs().byId(id);
 if (job?.isValid && job.name === 'sendInvites') {
   job.props.emails; // string[]
-  job.state.sent; // number
+  const invite = job.steps.find((step) => step.name === 'invite');
+  invite?.items?.done; // number, such as 12 of `total`
 }
 
 const sending = await getJobs().find({ name: 'sendPost', props: { id } });
 sending?.status; // whether it's valid or not
 ```
 
-- `props` and `state` are what the schemas give, parsed as the row is read. A job without a schema has `undefined` for
-  `props`, and one without a `state` for `state`.
+- `props` are what the schema gives, parsed as the row is read: `undefined` for a job without one.
+- A step's name is any string to the types, as steps are only known by running the job. The items aren't in `steps`, as
+  there can be thousands.
 - `isValid` is for a row from before a deploy. Without it, the types would say that its props are what they no longer
   are. The admin shows such a job too, as JSON.
 - Times are as the other tables' are, SQLite's text in UTC, `2026-12-30 00:45:58`.
 - `find()` compares the props as [`startJob()`](#the-same-props) does, and leaves them out for a job that has none.
 - `JobName` is the names in `Tiny.Jobs`, those in `jobs.ts`, once `tiny.d.ts` registers it.
-- `PropsOf` and `StateOf` are read from the arguments of the job's `run`, which have the exact types, and not from
-  `schema` and `state`, which are optional.
+- `PropsOf` is read from the arguments of the job's `run`, which have the exact type, and not from `schema`, which is
+  optional.
 
 ### In the admin
 
@@ -282,31 +301,32 @@ export default defineResources(() => ({
 
 - The list has the jobs, each by its name and status, those running first, then those scheduled, by when they start.
   Those with `every` are there before their first run too.
-- A job's screen shows its name, status, when it was started, ended and is next to start, its error, and its props and
-  state as JSON.
+- A job's screen shows its name, status, when it was started, ended and is next to start, its error, its props as JSON,
+  and its steps: `report` done, `invite` 12 of 50, 2 failed. Those it hasn't come to yet aren't there, as tiny can't
+  know of them. A `forEach()` lists its items that failed or are `unknown`, by their `key`.
 - Its header has "Cancel", for one that's running, `scheduled`, to be tried again or to run next by its `every`. For the
   last, it says which run is skipped, and when the one after is.
 - It also has buttons for a job that isn't running, whichever its status, each run with the props in its row:
-  - "Start again" goes on from the state it has, if it `failed`, was cut short or was cancelled. One that's `done`, or
-    has no state, runs from its beginning. It's also how a schedule is run by hand.
-  - "Start over", only for one that has a state to go on from, begins with the state's default. It asks first, as it can
-    do again what's done already, such as send the same emails.
+  - "Start again" goes on from the steps it has, if it `failed`, was cut short or was cancelled. One that's `done`, or
+    has none, runs from its beginning. It's also how a schedule is run by hand.
+  - "Start over", only for one that has steps to go on from, forgets them first. It asks before that, as it can do again
+    what's done already, such as send the same emails.
   - "Start now", in place of "Start again", runs one that's `scheduled` without waiting for its time.
-  - "Delete" discards one without `every`, its state too.
-- One with `isResumed: true` has no "Start over": how far it is is in the app's table, which tiny can't reset.
+  - "Delete" discards one without `every`, its steps too.
+- One that keeps how far it is in a table of the app's has no "Start over", as it has no steps: tiny can't reset that.
 - One whose props no longer fit its schema, or that's gone from `jobs.ts`, says so in a popup, and can only be deleted.
 
 The buttons call commands of tiny's, for admins only, on the service: `getJobs().start(id)`, and with `{ isStartingOver:
 true }`, `cancel(id)` and `delete(id)`. An app's own page can call it too, in a command of its own.
 
 Admins are sent `job-did-change`, `{ id, name, status }`, when a job is scheduled, cancelled or deleted, starts, is
-asked to stop or ends, and when its state changes. Of one that's deleted, `status` is `undefined`. The list and the
-screen refresh their queries on it, so a job's progress shows as it goes, and an app's own page can do the same with
+asked to stop or ends, and when one of its steps changes. Of one that's deleted, `status` is `undefined`. The list and
+the screen refresh their queries on it, so a job's progress shows as it goes, and an app's own page can do the same with
 `useEvent()`.
 
-- It doesn't have the props or the state: the queries give those, after checking who asks.
-- A state that changes many times a second is sent once a second at most, and the last change always. Otherwise each
-  email sent would be a query from each admin's open tab.
+- It doesn't have the props or the steps: the queries give those, after checking who asks.
+- For steps that's once a second at most, and the last change always. Otherwise each email sent would be a query from
+  each admin's open tab.
 
 ### 2. Schedules
 
@@ -389,8 +409,8 @@ sendInvites: job({ …, retry: { hours: 1 } }),
 
 - One that `failed` runs again by itself that long after it ended, or when its `every` is due, if that's sooner. It's
   tried until it's `done`, or cancelled, and only the first failure is reported.
-- For any job, with `every` or without. It's opt-in, as running a job again has to be safe: it goes on from its `state`,
-  or runs from its beginning without one.
+- For any job, with `every` or without. It's opt-in, as running a job again has to be safe: it goes on from its steps,
+  or runs from its beginning without any.
 - When it's due is in its row, as `startsAt`, so a restart doesn't put it off, or bring it forward.
 - In dev, one with an interval or a time of day isn't tried again by itself, as it isn't run.
 
@@ -437,78 +457,135 @@ export default defineJobs(() => ({
 
 ### 3. Going on after a restart
 
-- Opt-in for each job, as running it again has to be safe. One is run again if it has a `state`, a schema for how far it
-  is, or `isResumed: true`, if it keeps that in a table of the app's, or needs nothing to go on.
-- Without either, a job that was cut short by a restart is `stopped`, and one with `every` runs when it's next due.
-- tiny runs the job again from its beginning, with the same props. What's done already is for the job to skip.
+- Opt-in for each job, with `isResumed: true`, as running it again has to be safe. Without it, a job that was cut short
+  by a restart is `stopped`, and one with `every` runs when it's next due.
+- tiny runs the job again from its beginning, with the same props. What's done already is skipped: by tiny, if it's in
+  [steps](#steps), or else by the job.
 - Its row is there from when it's started. If shutting down stops it, it's `waiting`, and the next start runs it. If
   it had just finished, it finds nothing left to do.
 - That also settles point 4 of [Today](#today): one started while shutting down is `waiting`, and runs at the next
   start.
-- One that throws keeps its state, and without a `retry` isn't tried again by itself: starting it again goes on from
-  there, and deleting it in the admin discards it. Starting one that's `done` begins with the state's default. Until
-  then its last one stays, for the admin to show.
-- A row whose job is gone, or whose props or state the schemas turn down now, is reported, `failed`, and not run.
-  Starting over instead could send emails twice.
+- One that throws keeps its steps, and without a `retry` isn't tried again by itself: starting it again goes on from
+  there, and deleting it in the admin discards them. One that's `stopped` keeps them too, so `isResumed` only says
+  whether it's run again by itself.
+- Starting one that's `done` forgets its steps first. Until then they stay, for the admin to show.
+- So does a run that's due by its `every`, however the last one ended: today's digest isn't the rest of yesterday's, and
+  goes to those who got that too. Only a `retry`, a restart or starting it by hand goes on with the last run.
+- A row whose job is gone, or whose props the schema turns down now, is reported, `failed`, and not run.
 
-A state begins with what its schema makes of `{}`, so each field needs a default, or to be optional: `sent:
-v.optional(v.number(), 0)`. One without is a type error, as below. `state.set()` replaces it whole, checked by the
-schema.
+### Steps
 
-The state is JSON in the row, so a job that's only a list to get through needs no table:
+A job is one or more named steps, and tiny remembers each that's done:
 
 ```ts
 sendInvites: job({
   schema: v.object({ emails: v.array(v.string()) }),
-  state: v.object({ sent: v.optional(v.number(), 0) }),
-  run: async ({ signal, state }, { emails }) => {
-    for (const email of emails.slice(state.current.sent)) {
-      const { sent } = state.current;
-      // Before it's sent: if the app is killed in between, one email is lost, rather than sent twice
-      await state.set({ sent: sent + 1 });
-      try {
-        await sendEmail({ name: 'invite', props: {}, to: email });
-      } catch (error) {
-        // It wasn't sent: the job begins with this one when it's started again
-        await state.set({ sent });
-        throw error;
-      }
-      // Rejects at once when the app shuts down, or the job is cancelled, which ends it
-      await setTimeout(150, undefined, { signal });
-    }
+  isResumed: true,
+  run: async ({ steps }, { emails }) => {
+    const { url } = await steps.run({ name: 'report', run: () => createReport() });
+
+    await steps.forEach({
+      name: 'invite',
+      items: emails,
+      key: (email) => email,
+      pause: 150,
+      afterCrash: 'skip',
+      run: (email) => sendEmail({ name: 'invite', props: { url }, to: email }),
+    });
+
+    await steps.run({ name: 'notify', run: () => notifyAdmins() });
   },
 }),
 ```
 
-Stopped after 4 of 10, it starts again with `sent` at 4, and sends the other 6. If the 5th can't be sent, the job has
-`failed` with `sent` at 4 too, so that one isn't skipped. `state.set()` works after the `signal` has aborted, as the
-database is open until the job has ended. The admin shows the state as it goes, and an app's own page can say "4 of 10".
+Stopped after 12 of 50 emails, it starts again with `report` skipped, its `url` as it was, sends the other 38, and then
+runs `notify`.
 
-It's not for what outlives the job: who got the email, trying one person again, or sending to new subscribers later. The
-docs' example, which sends a post "to those it wasn't sent to yet", keeps its `postDeliveries` table, and goes on after
-a restart by selecting those with `isSent` at 0, with `isResumed: true`.
+- `run()` resolves to what its step returns, which is saved as JSON, and given again when the step is skipped. A `Date`
+  is a type error, as in props.
+- `forEach()` runs its items one at a time, `pause` milliseconds apart. Each is found by its `key`, not its position, so
+  the list can be another the next time. Two with the same `key` are one, so an address that's in the list twice gets
+  one email. What an item returns isn't saved.
+- A name is used once in a run: a second time throws, as that step would be skipped. One that's in a loop is a
+  `forEach()`.
+- A step whose name changes in a deploy runs again. So one that returns something else than before needs another name:
+  what's saved isn't checked.
+- A step that's done is skipped whole: a `forEach()` doesn't look for new items once all of its own are done.
 
-Having both is a type error, as is `isResumed: false`, and `run` is given `state` only if there's a schema for it:
+When one fails:
+
+- What a `run()` throws ends the job, unless the job catches it, and the step runs again the next time.
+- `forEach()` goes on with the other items, and throws once it has been through them: "2 of 50 failed", with the first
+  one's message. The next time runs those two. Ending at the first would have one bad address keep the emails from all
+  after it, at each try.
+- Once the `signal` has aborted, no step or item begins, and a `pause` ends at once. The one that's running can go on
+  to its end, and is saved, as the database is open until the job has ended. If it throws then, it isn't `failed`, and
+  runs again.
+
+If the app is killed as a step runs, nothing says whether it did what it's for: an email may have been sent or not.
+`afterCrash` says what to do with it the next time:
+
+| `afterCrash` | The step          | For                                                               |
+| ------------ | ----------------- | ----------------------------------------------------------------- |
+| `'rerun'`    | Runs again        | Most work, which can be done twice. It's so unless it's given     |
+| `'skip'`     | Is left `unknown` | What's worse twice than not at all: an email, or charging someone |
+
+- For a `forEach()`, that's the one item that was running, not the rest.
+- One that's `unknown` isn't an error, and the job can be `done` with it. The log and the admin say which it is, for
+  someone to look into. Only "Start over" runs it again.
+- A `run()` with `'skip'` resolves to `undefined` if it's `unknown`, which its type says.
+- Being killed as it's shutting down, as Docker does after 10 seconds, counts as a crash here.
+- It isn't "exactly once". A step that throws runs again, with `'skip'` too: if an email was accepted, but the answer
+  timed out, it's sent twice.
+
+A step is `running`, `done`, `failed` or `unknown`. They're in a table of their own, `jobSteps`, with a row for each,
+and for each item of a `forEach()`: as JSON in the job's row, each of thousands of emails would write all of them again.
+
+- A row has the job's id, the step's `name`, the item's `key`, `status`, `result` and `error`, unique by the first
+  three, and goes with its job. The `key` of a step itself is `''`, as SQLite takes each `NULL` as different, so an
+  item's can't be empty.
+- Each is saved as `running` before it runs, and again as it ends: two small writes for each email.
+- A `forEach()`'s `total` is saved as it begins: the items done before, and those left. So it's right for a list of only
+  what's left, too.
+
+Steps go with their job: they're forgotten once it's started anew, or tidied. What outlives it, such as who got the
+email, or sending to new subscribers later, is for a table of the app's. The docs' example, which sends a post "to those
+it wasn't sent to yet", keeps its `postDeliveries`, and goes on after a restart by selecting those with `isSent` at 0,
+with `isResumed: true` and no steps.
 
 ```ts
-/** `unknown` for a schema that takes `{}`, which a state begins with: else a type nothing fits, that says why. */
-type HasDefaults<I> = {} extends I ? unknown : { error: 'Each field of a state needs a default' };
+type AfterCrash = 'rerun' | 'skip';
 
-type JobDefinition<P extends Json, S extends Json, I = Any> = {
+type Steps = {
+  run: <R extends Json | void, C extends AfterCrash = 'rerun'>(options: {
+    name: string;
+    afterCrash?: C;
+    run: () => R | Promise<R>;
+  }) => Promise<C extends 'skip' ? R | undefined : R>;
+  forEach: <T>(options: {
+    name: string;
+    items: readonly T[];
+    key: (item: T) => string;
+    /** Milliseconds between two items. */
+    pause?: number;
+    afterCrash?: AfterCrash;
+    run: (item: T) => unknown;
+  }) => Promise<void>;
+};
+
+type JobDefinition<P extends Json> = {
   schema?: v.GenericSchema<Any, P>;
-  // The same for both, by `S`: with a `run` in each half of the union, its arguments have no types where it's written
-  run: (services: [S] extends [never] ? JobServices : JobServices & { state: State<S> }, props: P) => Promise<void>;
+  isResumed?: boolean;
+  run: (services: JobServices & { steps: Steps }, props: P) => Promise<void>;
   // `every`, `retry`, `timeout`, `context`, …
-} & ({ state: v.GenericSchema<I, S> & HasDefaults<I>; isResumed?: never } | { state?: never; isResumed?: true });
+};
 
-// `NoInfer`: `defineJobs()` takes jobs of any props and state, which one without a schema would take on as its own
-const job = <P extends Json = undefined, S extends Json = never, I = Any>(
-  definition: JobDefinition<P, S, I>,
-): JobDefinition<NoInfer<P>, NoInfer<S>> => definition;
+// `NoInfer`: `defineJobs()` takes jobs of any props, which one without a schema would take on as its own
+const job = <P extends Json = undefined>(definition: JobDefinition<P>): JobDefinition<NoInfer<P>> => definition;
 ```
 
-Tried on 2026-12-30, with what the service gives: `props` and `state` are typed in `run`, whatever order they're written
-in. `P` is limited to JSON, `P extends Json`, and a schema that gives a `Date` is a type error.
+The types were tried on 2026-12-30: `props`, a step's result and an item are typed where they're used. `P` is limited to
+JSON, `P extends Json`, and a schema that gives a `Date` is a type error.
 
 ## Dev reloads
 
@@ -536,11 +613,12 @@ stopped by it already. For the jobs here:
   swapped in, each row that's `scheduled`, `running` or `waiting` has to become `stopped` before any runs, and a
   `failed` one's `retry` be dropped. A schedule's last run goes back in time too. One with an interval that's due then
   runs at once, but one with a time of day waits for the next such time after the restore: otherwise a backup from
-  06:00, restored at 15:00, would send the 07:00 digest again.
-- **Props and state are kept.** They're in the table, so in backups too, and any admin sees them: no tokens or passwords
-  in them. Nor in an error's message, which is in `error`.
+  06:00, restored at 15:00, would send the 07:00 digest again. Steps are as old as the backup too: starting such a job
+  by hand does again what it did since.
+- **Props and steps are kept.** They're in the tables, so in backups too, and any admin sees them: no tokens or
+  passwords in props, in what a step returns or in an item's `key`. Nor in an error's message, which is in `error`.
 - **Building beside dev.** `npm run build` opens the same `.tiny` as an `npm run dev` that's running, from another
-  process: it has to leave the jobs' table alone, or it'd take the jobs running there for ones a crash cut short.
+  process: it has to leave the jobs' tables alone, or it'd take the jobs running there for ones a crash cut short.
 - **Import cycles.** `jobs.ts` would import `@ampatspell/tiny/server`, for `sendEmail()`, which loads `jobs.ts`. As with
   `src/tiny/server.ts`, that works only if the backend reads it when called, and the file uses what it imports inside
   its functions. `defineJobs` and `job` need a module of their own.
@@ -548,6 +626,6 @@ stopped by it already. For the jobs here:
   first, with the three lines to add. `BACKUP_EVERY_HOURS` and `BACKUP_KEEP_DAYS` do nothing then, so their numbers have
   to be copied to `every` and `keepDays` before updating: an app that keeps 90 days would be back at 30, and its first
   backup would delete all that's older.
-- **An app with a `jobs` table.** The server's tables are in the app's database, so the migration that adds this one
-  fails there, and the app doesn't start until its own is renamed. The changeset has to say so, and that `tiny generate
-list` needs another name than `jobs`.
+- **An app with a `jobs` or `jobSteps` table.** The server's tables are in the app's database, so the migration that
+  adds these fails there, and the app doesn't start until its own is renamed. The changeset has to say so, and that
+  `tiny generate list` needs another name than `jobs`.
