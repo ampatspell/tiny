@@ -63,6 +63,8 @@ tiny's own errors are, unless `signal` has aborted by then.
 Columns are snake_case in the database, as migrations write them (`gallery_id`), and camelCase in queries, their
 results and the generated types (`galleryId`): `db` converts them with Kysely's `CamelCasePlugin`.
 
+Text is given as it's kept, JSON too, so a query's result is what the generated types say: JSON is for the app to parse.
+
 ### Migrations
 
 The server has its own

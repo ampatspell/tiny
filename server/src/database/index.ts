@@ -2,7 +2,7 @@
 // scaffolding new migrations, and generating Kysely types from the migrated schema.
 import SQLite from 'better-sqlite3';
 import dedent from 'dedent';
-import { CamelCasePlugin, Kysely, type LogEvent, ParseJSONResultsPlugin, SafeNullComparisonPlugin, sql } from 'kysely';
+import { CamelCasePlugin, Kysely, type LogEvent, SafeNullComparisonPlugin, sql } from 'kysely';
 import { Migrator, type Migration } from 'kysely/migration';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import fs from 'node:fs';
@@ -156,7 +156,7 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
   }
   const db = new Kysely<T>({
     dialect: new TransactionalSqliteDialect({ database: sqlite }),
-    plugins: [new CamelCasePlugin(), new ParseJSONResultsPlugin(), new SafeNullComparisonPlugin()],
+    plugins: [new CamelCasePlugin(), new SafeNullComparisonPlugin()],
     ...(options.logging && { log: logQueries }),
   });
 
