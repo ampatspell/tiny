@@ -35,8 +35,8 @@ Decided:
 ## Today
 
 `startJob({ job, error })` (2026-12-21) runs a function in the background, given the services and a `signal`
-([server.md](../backend/docs/server.md#work-that-outlives-a-request)). Shutting down aborts the signal, and the database
-is closed once the job has ended. What it throws is reported.
+([jobs.md](../backend/docs/jobs.md)). Shutting down aborts the signal, and the database is closed once the job has ended.
+What it throws is reported.
 
 What an app has to do itself, or can't:
 
@@ -844,7 +844,7 @@ during an email, cancelled, and with two that throw, each then started again.
 
 ### Last
 
-- [ ] `backend/docs/jobs.md`, listed in the README's table and the website's `docs/docs.ts`. `server.md`'s "Work that
+- [x] `backend/docs/jobs.md`, listed in the README's table and the website's `docs/docs.ts`. `server.md`'s "Work that
       outlives a request" goes, or becomes a link to it, and its example uses a job by name.
 - [ ] `backend/agents.md`: `startJob()` by name, and steps for a list.
 - [ ] The READMEs of `server`, `vite` and `cli`, and the one `tiny generate bootstrap` copies, without the two

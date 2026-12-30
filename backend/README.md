@@ -13,7 +13,8 @@ topic, which ships with the package, in `node_modules/@ampatspell/tiny/docs`:
 | File                                                                                                             | What it covers                                                                            |
 | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | [guides/getting-started.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/guides/getting-started.md) | A new app, then a list of posts, from its table to the site's page                        |
-| [server.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/server.md)                                 | `getTiny()` and SvelteKit's hooks, what remote functions use, work after a request        |
+| [server.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/server.md)                                 | `getTiny()` and SvelteKit's hooks, and what remote functions use                          |
+| [jobs.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/jobs.md)                                     | Background jobs: started, scheduled, tried again, going on after a restart                |
 | [resources.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/resources.md)                           | What the admin edits: list and single resources, their lists and editors                  |
 | [fields.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/fields.md)                                 | An editor's fields, rendering and saving them, and why a save failed                      |
 | [pages.md](https://github.com/ampatspell/tiny/blob/main/backend/docs/pages.md)                                   | tiny's components, fields and popups on an app's own pages, outside the admin             |

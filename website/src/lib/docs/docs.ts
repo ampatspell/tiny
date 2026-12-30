@@ -67,8 +67,14 @@ export const groups: DocsGroup[] = [
       {
         name: 'server',
         title: 'Server',
-        description: "SvelteKit's hooks, what remote functions use, and work after a request",
+        description: "SvelteKit's hooks, and what remote functions use",
         source: 'backend/docs/server.md',
+      },
+      {
+        name: 'jobs',
+        title: 'Jobs',
+        description: 'Background jobs: started, scheduled, tried again, going on after a restart',
+        source: 'backend/docs/jobs.md',
       },
       {
         name: 'access',

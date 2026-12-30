@@ -214,8 +214,7 @@ with no files. Each warns of the thumbnails it uses that `src/tiny/thumbnails.ts
   show them, with npm as a dependency, unless the app has it;
 - `users`: the app's users, their emails, full names and roles;
 - `emails`: the app's emails, each rendered with its sample;
-- `jobs`: the app's [background
-  jobs](https://github.com/ampatspell/tiny/blob/main/backend/docs/server.md#work-that-outlives-a-request), each with how
+- `jobs`: the app's [background jobs](https://github.com/ampatspell/tiny/blob/main/backend/docs/jobs.md), each with how
   it's doing, to start and cancel. It also adds tiny's own jobs, `...tiny({ … })`, to `src/tiny/jobs.ts`, first, unless
   it has them, as without them the app isn't backed up. If there's no `jobs.ts`, it adds the one
   `tiny generate bootstrap` copies.
@@ -370,9 +369,8 @@ With `--yes` it asks nothing: it takes the latest backup, if none is named, and 
 `--from` takes the other instance's `S3_PREFIX`, in the same bucket, and needs a key that can read it: see [Moving data
 between instances](https://github.com/ampatspell/tiny/blob/main/server/README.md#moving-data-between-instances).
 
-[Jobs](https://github.com/ampatspell/tiny/blob/main/backend/docs/server.md#work-that-outlives-a-request) that hadn't
-ended in what's restored, such as emails still to be sent, only run again if they're started by hand, in the admin: they
-may have been done since.
+[Jobs](https://github.com/ampatspell/tiny/blob/main/backend/docs/jobs.md) that hadn't ended in what's restored, such as
+emails still to be sent, only run again if they're started by hand, in the admin: they may have been done since.
 
 What a restore replaces is kept for a week, or until the next one. `--undo` swaps it back, and can itself be undone.
 

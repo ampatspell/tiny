@@ -188,9 +188,9 @@ const { parse } = await loadMarkdown();
 const { tree, error } = await parse(source, { variant: 'docs' }); // <Tree {tree} />
 ```
 
-`parse` runs in the app's code, in the browser, a request, or a [job](server.md#work-that-outlives-a-request): it
-reads the variants from `src/tiny/markdown.ts` through the Vite plugin, so not in a script outside the app's build. For
-a page in the admin, give it `isBackend: true` too, for code in the admin's themes, as `markdown.svelte` does there.
+`parse` runs in the app's code, in the browser, a request, or a [job](jobs.md): it reads the variants from
+`src/tiny/markdown.ts` through the Vite plugin, so not in a script outside the app's build. For a page in the admin,
+give it `isBackend: true` too, for code in the admin's themes, as `markdown.svelte` does there.
 
 ## Formatting it
 

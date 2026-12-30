@@ -62,7 +62,7 @@ await sendEmail({ name: 'welcome', props: { name, url }, to: user.email });
 `to` takes several addresses, for one email that they all get, and all see who else did. To send to people who don't
 know each other, such as subscribers, call `sendEmail()` once for each: none sees the others' addresses, and each can
 have props of their own, such as a link to unsubscribe. Pause between them, as a service limits how many it takes a
-second, and do it [after the request](server.md#work-that-outlives-a-request).
+second, and do it in a [job](jobs.md).
 
 Nothing is ever sent to an address at `example.com`, such as a user added to try the app with: it's logged instead, in
 dev with what it says, and `deliverEmail` is only given the other addresses, if there are any.

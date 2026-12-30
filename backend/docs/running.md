@@ -45,10 +45,9 @@ away, such as those of anyone not signed in, has to let it through.
 
 In production, when the app is asked to stop (`SIGTERM`, as Docker does, or Ctrl+C), tiny ends its
 [event streams](events.md), as adapter-node waits for every connection to close, for up to its `SHUTDOWN_TIMEOUT` of 30
-seconds. The browsers connect again by themselves. It also aborts the `signal` of each
-[job](server.md#work-that-outlives-a-request) the app started. Once the last request is done, and the jobs have ended, it closes
-the database: it's on adapter-node's `sveltekit:shutdown`, so an app's own listener for that can't count on the
-database.
+seconds. The browsers connect again by themselves. It also aborts the `signal` of each [job](jobs.md) the app started.
+Once the last request is done, and the jobs have ended, it closes the database: it's on adapter-node's
+`sveltekit:shutdown`, so an app's own listener for that can't count on the database.
 
 The process then ends by itself, if nothing of the app's keeps it alive, such as a timer that isn't `unref()`ed.
 
@@ -60,6 +59,6 @@ seconds.
 
 In dev, saving a file that tiny's server is made with, such as `src/tiny/thumbnails.ts` or `emails.ts`, has the next
 request open it again. The one before is stopped, as when the app shuts down: its event streams end, and the browsers
-connect to the new one, and the `signal` of each [job](server.md#work-that-outlives-a-request) that runs aborts. Its
-database is closed 10 seconds later, once its jobs have ended, so that requests it still handles can end. What was kept
-from an earlier `await getTiny()` can't use the database after that: call it each time.
+connect to the new one, and the `signal` of each [job](jobs.md) that runs aborts. Its database is closed 10 seconds
+later, once its jobs have ended, so that requests it still handles can end. What was kept from an earlier
+`await getTiny()` can't use the database after that: call it each time.

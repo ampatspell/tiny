@@ -22,9 +22,9 @@ getEvents().sendToRole('admin', 'order-paid', { id }); // to everyone with that 
 getEvents().broadcast('order-paid', { id }); // to everyone connected
 ```
 
-A [job](server.md#work-that-outlives-a-request) is given `events`; elsewhere outside a request, `(await getTiny()).events`. A
-component listens with `useEvent()` from `@ampatspell/tiny/events/events.svelte`, in an `$effect` of its own, until it
-is destroyed; so does a resource list's or editor's `effect`, until the list or editor is gone:
+A [job](jobs.md) is given `events`; elsewhere outside a request, `(await getTiny()).events`. A component listens with
+`useEvent()` from `@ampatspell/tiny/events/events.svelte`, in an `$effect` of its own, until it is destroyed; so does a
+resource list's or editor's `effect`, until the list or editor is gone:
 
 ```svelte
 <script lang="ts">
@@ -45,11 +45,10 @@ tiny's own events:
 | `user-did-sign-up` | Admins                      | Nothing: for the app to listen for, such as to refresh its list of users |
 | `job-did-change`   | Admins                      | Nothing: for the app to listen for, such as to show how a job is doing   |
 
-`job-did-change` has a [job](server.md#work-that-outlives-a-request)'s `id`, `name` and `status`, and is sent once it's
-scheduled, starts, reports how it's doing, goes on with its steps, is cancelled, ends or is deleted, which leaves out
-the `status`. While it runs, that's once a second at most. It doesn't have the props, the report or the steps: a query
-with `getJobs()` gives those, after checking who asks. It isn't sent as the app starts or shuts down, which can stop
-jobs too.
+`job-did-change` has a [job](jobs.md)'s `id`, `name` and `status`, and is sent once it's scheduled, starts, reports how
+it's doing, goes on with its steps, is cancelled, ends or is deleted, which leaves out the `status`. While it runs,
+that's once a second at most. It doesn't have the props, the report or the steps: a query with `getJobs()` gives those,
+after checking who asks. It isn't sent as the app starts or shuts down, which can stop jobs too.
 
 An editor's save sends `did-save` through the `didSave` command, so other devices refresh too, not only other tabs. For
 what else changes data, such as a button of the app's own in the admin, `notifyDidSave()` from
