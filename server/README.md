@@ -9,16 +9,19 @@ it for SvelteKit, and the [`tiny` command](https://github.com/ampatspell/tiny/bl
 ```ts
 import { createTinyServer } from '@ampatspell/tiny-server';
 
-const { database, files, users, auth, events, startJob, stop, close } = await createTinyServer({
+const { database, files, users, auth, events, jobs, startJob, stop, close } = await createTinyServer({
   directory: '/path/to/app/.tiny', // database, files and the signing secret
   migrations, // the app's, keyed by file name
   thumbnails, // optional: made of each image saved
+  jobs: defineJobs(() => ({ … })), // optional: what `startJob()` runs in the background, by name
   roles, // optional: all roles, the default ones included
   logging: true, // optional: log queries, file operations and events sent
   timezone: 'Europe/Riga', // optional: the time zone of the log's timestamps, the local one without it
   backups, // optional: back up to S3 on a schedule, what `readSettings()` gives
   restores: true, // optional: swap in what `tiny restore` has ready, before the database is opened
   onError, // optional: report the errors it catches, such as to Sentry
+  isDev: false, // optional: in development, a job that's cut short isn't taken for a crash
+  isBuilding: false, // optional: as the app is built, the jobs are left alone, and none can be started
 });
 ```
 
@@ -29,10 +32,42 @@ To shut down, call `stop()`, then `close()` once no request needs the database. 
 would keep their requests open, and the background jobs: making missing thumbnails stops after the image it's at, and a
 backup to S3 at once, and the next start goes on from there. `close()` waits for those jobs, then closes the database.
 
-`startJob({ job: ({ signal, database, events }) => …, error: { message, context } })` runs one of the app's own in the
-background, as one of those jobs, given the services above: `stop()` aborts its `signal`, and `close()` waits for it.
-Once `stop()` is called, a job isn't started. What it throws is reported with `error`'s `message` and `context`, as
-tiny's own errors are, unless `signal` has aborted by then.
+## Jobs
+
+```ts
+import { createTinyServer, defineJobs, job } from '@ampatspell/tiny-server';
+import * as v from 'valibot';
+
+const jobs = defineJobs(() => ({
+  sendPost: job({
+    schema: v.object({ id: v.string() }), // optional: its props, kept as JSON
+    timeout: { minutes: 5 }, // optional: how long it may run
+    context: ({ id }) => ({ postId: id }), // optional: what its failure is reported with
+    run: async ({ signal, report, database, events }, { id }) => { … },
+  }),
+}));
+
+const { startJob } = await createTinyServer({ …, jobs });
+const { id, status } = await startJob({ name: 'sendPost', props: { id } });
+```
+
+`startJob()` runs a job in the background, given the services above, a `signal` that aborts once it's to stop, and
+`report()`, which says how it's doing. Each job has one row in the database, in `jobs`, by its name and props: starting it
+again reuses that, and does nothing if it's running, which `status` says. In a transaction, `tx` has to be given: the job
+then starts once that's committed.
+
+The `jobs` service has `list()`, `byId(id)` and `find({ name, props })`, which give jobs with their `status`, `error` and
+`report`, and `start(id)`, `cancel(id)` and `destroy(id)`.
+
+- What a job throws is its `error`, and is reported to `onError` with what its `context` gives: once, until it has worked
+  again, and only logged meanwhile.
+- One that runs for longer than its `timeout` has failed. One that's cancelled hasn't, nor one that's stopped by `stop()`:
+  that one is `stopped`, and runs again only if it's started.
+- One that was running as the app crashed is `stopped` too, but has failed at the third crash in a row.
+- Props are parsed by the `schema` again as they're read, so what it gives has to be JSON that it takes, and gives back
+  the same.
+
+`startJobFunction({ job, error })` runs a function without a name. It goes once the backend starts its jobs by name.
 
 ## Exports
 

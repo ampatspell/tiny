@@ -363,6 +363,8 @@ const open = async (): Promise<Tiny> => {
       onError,
       // What `tiny restore` has ready is swapped in here, but not as the app is built
       restores: !building,
+      isDev: dev,
+      isBuilding: building,
     });
   };
   // In dev, the one open before a reload
@@ -407,5 +409,14 @@ const open = async (): Promise<Tiny> => {
     // gets SvelteKit's defaults, `'Internal Error'` for an unknown error.
   };
 
-  return { handle, handleError, database, files, users, auth, events, startJob: server.startJob };
+  return {
+    handle,
+    handleError,
+    database,
+    files,
+    users,
+    auth,
+    events,
+    startJob: server.startJobFunction,
+  };
 };

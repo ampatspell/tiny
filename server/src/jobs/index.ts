@@ -138,6 +138,11 @@ export type JobsOptions<J extends JobDefinitions> = {
   services: TinyServices<Any, Any, Any>;
   /** Whether it's development, where Ctrl+C ends the process: a job that's cut short by that isn't taken for a crash. */
   isDev: boolean;
+  /**
+   * Whether the app is being built, which can be beside one that runs, with the same database: nothing is changed in it
+   * then, and no job can be started.
+   */
+  isBuilding: boolean;
   /** Called with what a job throws, once it's logged: not again until it has worked. */
   onError?: OnError;
 };
@@ -202,6 +207,13 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
   const stopping = new AbortController();
   /** The jobs that run now, by id. */
   const running = new Map<string, { controller: AbortController; ended: Promise<void> }>();
+
+  /** Throws as the app is built, for what changes the jobs. */
+  const assertNotBuilding = () => {
+    if (options.isBuilding) {
+      throw new Error("[tiny] Jobs can't be started, cancelled or deleted as the app is built");
+    }
+  };
 
   const definitionOf = (name: string): JobDefinition<Any, Any> | undefined => {
     // Its own only, not such as `toString`
@@ -480,6 +492,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
   };
 
   const startJob: StartJob<J> = async ({ name, props, tx }) => {
+    assertNotBuilding();
     const key = { name, props: toPropsText(name, props) };
     const connection = run(() => {
       if (tx) {
@@ -521,6 +534,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
   };
 
   const start = async (id: string): Promise<StartedJob | undefined> => {
+    assertNotBuilding();
     const job = await byId(id);
     if (!job) {
       return;
@@ -552,6 +566,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
   };
 
   const cancel = async (id: string) => {
+    assertNotBuilding();
     const row = await db
       .updateTable('jobs')
       .set({ status: 'cancelling', updatedAt: currentTimestamp() })
@@ -567,6 +582,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
   };
 
   const destroy = async (id: string) => {
+    assertNotBuilding();
     const result = await db
       .deleteFrom('jobs')
       .where('id', '=', id)
@@ -646,13 +662,18 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
 
   /** Brings the rows in line with what runs, which is nothing, and with the app's jobs: before any is started. */
   const recover = async () => {
-    await endCutShort();
-    try {
-      await parsePropsAgain();
-    } catch (error) {
-      // None was changed: the app can do without
-      report({ message: "Parsing the jobs' props again failed", error });
+    if (options.isBuilding) {
+      return;
     }
+    await database.quietly(async () => {
+      await endCutShort();
+      try {
+        await parsePropsAgain();
+      } catch (error) {
+        // None was changed: the app can do without
+        report({ message: "Parsing the jobs' props again failed", error });
+      }
+    });
   };
 
   /**
@@ -661,6 +682,10 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
    * in time still has how it did saved.
    */
   const stopRunning = async () => {
+    if (options.isBuilding) {
+      stopping.abort();
+      return;
+    }
     try {
       const updated = db
         .updateTable('jobs')

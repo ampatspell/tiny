@@ -5,6 +5,7 @@ import { openDatabase, type DatabaseService, type DB, type Migration } from './d
 import { createReport, type CaughtError, type OnError } from './errors.js';
 import { createEvents, type EventsMap, type EventsService } from './events/index.js';
 import { createFiles, type FileThumbnails, type FilesService } from './files/index.js';
+import { createJobs, type JobDefinitions, type JobsService, type StartJob } from './jobs/index.js';
 import { createLog, resolveLogging, type Log, type LoggingOption } from './log.js';
 import { createBackupFolder } from './s3/folder.js';
 import { swapRestored, tidyRestores } from './s3/restore.js';
@@ -73,6 +74,20 @@ export {
 export { createReport, type CaughtError, type OnError } from './errors.js';
 export { createId } from './id.js';
 export { defineJobs, job, type JobDefinition, type JobTools, type Json } from './jobs/define.js';
+export type {
+  InvalidJob,
+  Job,
+  JobDefinitions,
+  JobKey,
+  JobName,
+  JobProps,
+  JobRow,
+  JobsService,
+  JobStatus,
+  StartedJob,
+  StartJob,
+  StartJobOptions,
+} from './jobs/index.js';
 export { backUp, type BackUpOptions, type BackUpResult } from './s3/backup.js';
 export {
   belongsTo,
@@ -143,13 +158,16 @@ export {
   type UsersService,
 } from './users/index.js';
 
-export type TinyServerOptions = {
+/** What `createTinyServer()` takes. `J`: the app's jobs. */
+export type TinyServerOptions<J extends JobDefinitions = JobDefinitions> = {
   /** Absolute path of the directory with the database and files (e.g. `<app>/.tiny`). */
   directory: string;
   /** The app's migrations, keyed by name. Run together with the server's own. */
   migrations: Record<string, Migration>;
   /** Thumbnails made of each image saved, keyed by variant name. @default {} */
   thumbnails?: FileThumbnails;
+  /** The jobs `startJob()` runs in the background, by name: what `defineJobs()` gives. @default {} */
+  jobs?: J;
   /** Backs the app up to S3 on a schedule, if `s3` is set: what `readSettings()` gives. Not at all without it. */
   backups?: Pick<Settings, 's3' | 'everyHours' | 'keepDays'>;
   /** Reports each migration run. @default `console.log`, after the time */
@@ -161,6 +179,13 @@ export type TinyServerOptions = {
    * leave behind. @default false
    */
   restores?: boolean;
+  /** Whether it's development, where a job that's cut short isn't taken for a crash of the app. @default false */
+  isDev?: boolean;
+  /**
+   * Whether it's opened to build the app, which can be beside one that runs, with the same `directory`: the jobs are
+   * left alone then, and none can be started. @default false
+   */
+  isBuilding?: boolean;
   /**
    * Logs the database's queries, the files' operations and the events sent as they happen: `true` for all, or
    * `{ database: false }` for all but some. @default false
@@ -201,7 +226,7 @@ export type TinyServices<T extends DB = DB, R extends string = string, E extends
   events: EventsService<E, R>;
 };
 
-/** What `startJob()` takes: the job, given `S`, the services and a signal, and how its failure is reported. */
+/** What `startJobFunction()` takes: the job, given `S`, the services and a signal, and how its failure is reported. */
 export type JobOptions<S> = {
   /** The work to run in the background. */
   job: (services: S) => Promise<void>;
@@ -212,21 +237,28 @@ export type JobOptions<S> = {
 /**
  * What `createTinyServer()` resolves to: the services, and what runs and stops them. `T`: the database's tables' types,
  * the server's (`DB`) or an app's that extend them. `R`: the app's roles, `options.roles`. `E`: the app's events, by
- * type.
+ * type. `J`: the app's jobs, `options.jobs`.
  */
-export type TinyServer<T extends DB = DB, R extends string = string, E extends object = EventsMap> = TinyServices<
-  T,
-  R,
-  E
-> & {
+export type TinyServer<
+  T extends DB = DB,
+  R extends string = string,
+  E extends object = EventsMap,
+  J extends JobDefinitions = JobDefinitions,
+> = TinyServices<T, R, E> & {
+  /** Lists the jobs that were started, starts them again, and cancels and deletes them. */
+  jobs: JobsService<J>;
   /**
-   * Runs `job` in the background, such as sending an email to each subscriber after the command that starts it has
-   * responded. It's given the services, and a `signal` that aborts once the app is asked to shut down: the job ends at
-   * the next step, and `close()` waits for it before closing the database. Once that's asked, a job isn't started. What
-   * it throws is reported with `error`'s `message` and `context`, unless the signal has aborted by then: a job stopped
-   * part way isn't a failure.
+   * Runs one of `options.jobs` in the background, by its name and props, such as sending an email to each subscriber
+   * after the command that starts it has responded. A job runs once at a time: starting one that's running does nothing.
    */
-  startJob: (options: JobOptions<TinyServices<T, R, E> & { signal: AbortSignal }>) => void;
+  startJob: StartJob<J>;
+  /**
+   * Runs `job`, one without a name, in the background, until the backend starts its jobs by name too. It's given the
+   * services, and a `signal` that aborts once the app is asked to shut down: the job ends at the next step, and `close()`
+   * waits for it before closing the database. Once that's asked, a job isn't started. What it throws is reported with
+   * `error`'s `message` and `context`, unless the signal has aborted by then: a job stopped part way isn't a failure.
+   */
+  startJobFunction: (options: JobOptions<TinyServices<T, R, E> & { signal: AbortSignal }>) => void;
   /**
    * Ends the event streams and the background jobs, such as making missing thumbnails: for when the app is asked to
    * shut down. Requests still being handled can go on using the rest.
@@ -285,9 +317,14 @@ const opened = ((globalThis as Record<symbol, unknown>)[Symbol.for('@ampatspell/
  * Opens the database in `directory` (creating it if needed) and runs all pending migrations.
  * Rejects if a migration fails.
  */
-export const createTinyServer = async <T extends DB = DB, R extends string = string, E extends object = EventsMap>(
-  options: TinyServerOptions,
-): Promise<TinyServer<T, R, E>> => {
+export const createTinyServer = async <
+  T extends DB = DB,
+  R extends string = string,
+  E extends object = EventsMap,
+  J extends JobDefinitions = JobDefinitions,
+>(
+  options: TinyServerOptions<J>,
+): Promise<TinyServer<T, R, E, J>> => {
   const { directory, migrations } = options;
   const logging = resolveLogging(options.logging);
   stampLogs(options.timezone);
@@ -309,7 +346,16 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
     });
     const events = createEvents<E, R>(users, { logging: logging.events });
     const auth = createAuth(database, users, { directory, onDidSignOut: events.disconnectSession });
-    return { files, users, events, auth };
+    const services = { database, files, users, auth, events };
+    const appJobs = createJobs<T, J>(database, {
+      // Without any, `J` is its default: any names
+      jobs: options.jobs ?? ({} as J),
+      services,
+      isDev: options.isDev ?? false,
+      isBuilding: options.isBuilding ?? false,
+      onError: options.onError,
+    });
+    return { services, appJobs };
   };
 
   const closeDatabase = async () => {
@@ -317,9 +363,11 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
     opened.delete(entry);
   };
 
-  const services = await run(async () => {
+  const { services, appJobs } = await run(async () => {
     try {
-      return createServices();
+      const created = createServices();
+      await created.appJobs.recover();
+      return created;
     } catch (error) {
       // So that it can be opened again, such as once a backup is restored
       await closeDatabase();
@@ -329,18 +377,18 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
   const { files, users, events, auth } = services;
 
   const stopping = new AbortController();
-  /** The background jobs running now: the database is closed once they're done. */
-  const jobs = new Set<Promise<void>>();
+  /** The background jobs running now, but for `appJobs`': the database is closed once they're done. */
+  const running = new Set<Promise<void>>();
   const runJob = async (job: () => Promise<void>) => {
     if (stopping.signal.aborted) {
       return;
     }
-    const running = job();
-    jobs.add(running);
+    const ended = job();
+    running.add(ended);
     try {
-      await running;
+      await ended;
     } finally {
-      jobs.delete(running);
+      running.delete(ended);
     }
   };
   // What the background jobs did to the files is logged without `logging` too: with it, the files service says it all
@@ -369,14 +417,11 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
     });
   }
 
-  /** What a job of the app's is given, with its signal. */
-  const forJobs = { database, files, users, auth, events };
-
-  const startJob: TinyServer<T, R, E>['startJob'] = ({ job, error: { message, context } }) => {
+  const startJobFunction: TinyServer<T, R, E>['startJobFunction'] = ({ job, error: { message, context } }) => {
     const { signal } = stopping;
     void runJob(async () => {
       try {
-        await job({ ...forJobs, signal });
+        await job({ ...services, signal });
       } catch (error) {
         if (!signal.aborted) {
           report({ message, error, context });
@@ -387,12 +432,13 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
 
   const stop = () => {
     stopping.abort();
+    appJobs.stop();
     events.stop();
   };
 
   const close = async () => {
     stop();
-    await Promise.all(jobs);
+    await Promise.all([...running, appJobs.close()]);
     await closeDatabase();
   };
 
@@ -402,7 +448,9 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
     users,
     auth,
     events,
-    startJob,
+    jobs: appJobs.jobs,
+    startJob: appJobs.startJob,
+    startJobFunction,
     stop,
     close,
   };
