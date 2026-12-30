@@ -837,7 +837,7 @@ with jobs in each status.
       stays `running` in its row, which `afterCrash` goes by, and is given as `stopped` while its job doesn't run.
 - [x] `job-did-change` for a step, once a second at most, together with the report. The last one is always told of: by
       the event as the job ends, if there's none before that.
-- [ ] In the admin: the steps, the items that failed or are `unknown`, and "Start over".
+- [x] In the admin: the steps, the items that failed or are `unknown`, the first 50 of them, and "Start over".
 
 To try: the `sendInvites` above with 50 made-up `@example.com` addresses, stopped with Ctrl+C, killed with `kill -9`
 during an email, cancelled, and with two that throw, each then started again.

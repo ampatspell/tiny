@@ -6,6 +6,7 @@
   import { formatTimestamp } from '#lib/utils/time.js';
   import Detail from './detail.svelte';
   import type { JobEditor } from './jobs.svelte';
+  import Steps from './steps.svelte';
 
   let { editor }: { editor: JobEditor } = $props();
   let job = $derived(editor.job);
@@ -35,6 +36,9 @@
     {/if}
     {#if job.error !== null}
       <Detail label="Error" isCritical>{job.error}</Detail>
+    {/if}
+    {#if job.steps.length > 0}
+      <Detail label="Steps"><Steps steps={job.steps} /></Detail>
     {/if}
     {#if typeof job.report === 'string'}
       <Detail label="Report">{job.report}</Detail>

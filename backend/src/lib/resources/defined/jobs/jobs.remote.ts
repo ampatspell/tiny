@@ -3,7 +3,15 @@ import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
 import { timezone } from 'virtual:tiny/timezone';
-import { assertRole, getJobs, JobNotStartedError, type InvalidJob, type JobStatus } from '#lib/server/index.js';
+import {
+  assertRole,
+  getJobs,
+  JobNotStartedError,
+  type InvalidJob,
+  type JobStatus,
+  type JobStep,
+  type JobStepItem,
+} from '#lib/server/index.js';
 import { ErrorCode } from '#lib/errors.js';
 import type { Json } from '#lib/jobs.js';
 import { run } from '#lib/utils/utils.js';
@@ -20,6 +28,14 @@ export type JobSummary = {
   props: Json;
 };
 
+/** A step of a job, for the jobs resource's screen. */
+export type JobStepDetails = JobStep & {
+  /** Its items that failed, then those that are `unknown`: the first of them, if there are many. */
+  items: JobStepItem[];
+  /** How many more of those there are. */
+  moreItems: number;
+};
+
 /** One of the app's background jobs, for the jobs resource's screen. */
 export type JobDetails = JobSummary &
   Pick<
@@ -28,16 +44,32 @@ export type JobDetails = JobSummary &
   > & {
     /** Its `every` for people, a time of day with the app's time zone; `null` if it has none. */
     runs: string | null;
+    /** The steps it has come to. */
+    steps: JobStepDetails[];
   };
 
 /** A job as the service gives it, whichever it is: `Tiny.Jobs` types each by its own props. */
-type AnyJob = Omit<JobDetails, 'props' | 'runs'> & { props?: Json };
+type AnyJob = Omit<JobDetails, 'props' | 'runs' | 'steps'> & { props?: Json; steps: JobStep[] };
+
+/** How many items of a step are shown, at most. */
+const MAX_ITEMS = 50;
 
 const toSummary = ({ id, name, status, props = null }: AnyJob): JobSummary => {
   return { id, name, status, props };
 };
 
-const toDetails = (job: AnyJob): JobDetails => {
+const toStepDetails = async (id: string, step: JobStep): Promise<JobStepDetails> => {
+  const found: JobStepItem[] = [];
+  for (const status of ['failed', 'unknown'] as const) {
+    if (step.progress && step.progress[status] > 0) {
+      found.push(...(await getJobs().items({ id, step: step.name, status })));
+    }
+  }
+  const items = found.slice(0, MAX_ITEMS);
+  return { ...step, items, moreItems: found.length - items.length };
+};
+
+const toDetails = async (job: AnyJob): Promise<JobDetails> => {
   const { error, report, isContinued, every, startsAt, skippedAt, startedAt, endedAt } = job;
   const runs = run(() => {
     if (every === null) {
@@ -45,7 +77,9 @@ const toDetails = (job: AnyJob): JobDetails => {
     }
     return describeEvery(every, timezone ?? Temporal.Now.timeZoneId());
   });
-  return { ...toSummary(job), error, report, isContinued, every, runs, startsAt, skippedAt, startedAt, endedAt };
+  const steps = await Promise.all(job.steps.map((step) => toStepDetails(job.id, step)));
+  const times = { startsAt, skippedAt, startedAt, endedAt };
+  return { ...toSummary(job), error, report, isContinued, every, runs, ...times, steps };
 };
 
 /** The app's background jobs, for the jobs resource's list: those running first, then those scheduled. */
@@ -62,7 +96,7 @@ export const getJob = query(v.string(), async (id) => {
   if (!job) {
     error(404, 'Not found', { code: ErrorCode.notFound });
   }
-  return toDetails(job);
+  return await toDetails(job);
 });
 
 const refreshJob = (id: string) => {
@@ -70,11 +104,15 @@ const refreshJob = (id: string) => {
   void getJob(id).refresh();
 };
 
-/** Starts a job again by its id. Rejects with a 409, whose `reason` says why, if it can't be started. */
-export const startJobAgain = command(v.string(), async (id) => {
+/**
+ * Starts a job again by its id: from its steps, or with `isStartingOver`, from its beginning. Rejects with a 409, whose
+ * `reason` says why, if it can't be started.
+ */
+export const startJobAgain = command(v.object({ id: v.string(), isStartingOver: v.boolean() }), async (options) => {
+  const { id, isStartingOver } = options;
   await assertRole('admin');
   try {
-    const started = await getJobs().start(id);
+    const started = await getJobs().start(id, { isStartingOver });
     if (!started) {
       error(404, 'Not found', { code: ErrorCode.notFound });
     }

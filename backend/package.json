@@ -317,6 +317,10 @@
       "types": "./dist/icons/tabler--player-play.svelte.d.ts",
       "svelte": "./dist/icons/tabler--player-play.svelte"
     },
+    "./icons/tabler--player-skip-back.svelte": {
+      "types": "./dist/icons/tabler--player-skip-back.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--player-skip-back.svelte"
+    },
     "./icons/tabler--player-stop.svelte": {
       "types": "./dist/icons/tabler--player-stop.svelte.d.ts",
       "svelte": "./dist/icons/tabler--player-stop.svelte"

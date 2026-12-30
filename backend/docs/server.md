@@ -329,10 +329,12 @@ either. `every` says when a job runs by itself, and `startsAt` when it's next to
 ### Jobs in the admin
 
 To see them in the admin, run `npx tiny generate jobs`, or add the jobs resource to `src/tiny/resources.ts`: a list of
-the jobs, those running first, then those scheduled, each with its status, error, report and props, as it goes, and when
-it runs by itself. Its buttons start a job with the props it has, now or again, cancel it or its next run, and delete
-one that isn't running and has no `every`. It takes the resource's options (`label`, `icon`, `isHidden`) too. All admins
-see the props, reports and errors, so they shouldn't have a token or a password in them.
+the jobs, those running first, then those scheduled, each with its status, error, steps, report and props, as it goes,
+and when it runs by itself. A step that goes through a list shows how far it is, and the items that failed or are
+`unknown`, by their `key`. Its buttons start a job with the props it has, now or again, cancel it or its next run, and
+delete one that isn't running and has no `every`. One that has steps to go on from can also start over, which does them
+all again. It takes the resource's options (`label`, `icon`, `isHidden`) too. All admins see the props, reports, errors
+and keys, so they shouldn't have a token or a password in them.
 
 ```ts
 import { jobs } from '@ampatspell/tiny/resources/defined/jobs/jobs';

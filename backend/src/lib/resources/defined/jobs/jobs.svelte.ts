@@ -55,6 +55,9 @@ export class JobEditor extends ResourceEditor<JobDetails> {
     return status === 'scheduled' || status === 'waiting' || startedAt === null;
   });
 
+  /** Whether it has steps that it goes on from as it's started: one that's `done` begins from its beginning anyway. */
+  readonly hasStepsLeft = $derived(this.job.status !== 'done' && this.job.steps.length > 0);
+
   /** Whether it has an `every` that it doesn't run by, as this is development: only one with `'start'` does there. */
   readonly isByHand = $derived(dev && this.job.every !== null && this.job.every !== 'start');
 
