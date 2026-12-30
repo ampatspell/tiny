@@ -1,27 +1,31 @@
 // Timestamps of what's logged, once a server is made: not in the browser, nor in what `tiny` prints. No Node in it, as
 // `errors.ts` has none.
 
-const DATE_AND_TIME = {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-} as const;
-
-let format: Intl.DateTimeFormat | undefined;
+/** The time zone of the time, and whether that has its offset; `undefined` until `stampLogs()` is called. */
+let stamp: { timeZone: string; offset: 'auto' | 'never' } | undefined;
 
 /**
  * Has `withTimestamp()` add the time from now on, for the whole process: in `timeZone`, or if it's `undefined`, the
- * local time with its offset.
+ * local time with its offset. Throws if there's no such time zone.
  */
 export const stampLogs = (timeZone: string | undefined) => {
-  // Swedish, as its dates are ISO 8601's
-  format = new Intl.DateTimeFormat('sv-SE', {
-    ...DATE_AND_TIME,
-    ...(timeZone ? { timeZone } : { timeZoneName: 'longOffset' }),
-  });
+  if (timeZone === undefined) {
+    stamp = { timeZone: Temporal.Now.timeZoneId(), offset: 'auto' };
+    return;
+  }
+  // Only to throw now, not at the first message
+  Temporal.Now.zonedDateTimeISO(timeZone);
+  stamp = { timeZone, offset: 'never' };
+};
+
+/**
+ * `instant` for a message, as the time that messages start with: `2026-12-29 15:29:04`, or `2026-12-29 15:29:04+02:00`
+ * without a time zone set. In UTC until `stampLogs()` is called.
+ */
+export const toLogTime = (instant: Temporal.Instant) => {
+  const { timeZone, offset } = stamp ?? { timeZone: 'UTC', offset: 'auto' };
+  const time = instant.toZonedDateTimeISO(timeZone);
+  return time.toString({ smallestUnit: 'second', timeZoneName: 'never', offset }).replace('T', ' ');
 };
 
 /**
@@ -31,10 +35,9 @@ export const stampLogs = (timeZone: string | undefined) => {
  * @internal
  */
 export const withTimestamp = (text: string) => {
-  if (!format) {
+  // In the browser too, which may have no `Temporal`
+  if (!stamp) {
     return text;
   }
-  // An offset is ` GMT−05:00`, with a minus sign that isn't ASCII's
-  const time = format.format(new Date()).replace(' GMT', '').replace('−', '-');
-  return `${time} ${text}`;
+  return `${toLogTime(Temporal.Now.instant())} ${text}`;
 };
