@@ -3,7 +3,7 @@ import type { Any } from '#lib/utils/utils.js';
 // Only its types: the app's `jobs.ts` imports this module, and the backend's server module loads that one
 import type { Services } from './server/index';
 
-export type { JobTools, Json } from '@ampatspell/tiny-server';
+export type { JobDay, JobEvery, JobInterval, JobTime, JobTools, Json, TimeOfDay } from '@ampatspell/tiny-server';
 
 /**
  * One of the app's background jobs, as `job()` takes and returns it: `JobDefinition` of `@ampatspell/tiny-server`, given

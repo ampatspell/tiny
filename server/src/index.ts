@@ -73,7 +73,18 @@ export {
 } from './files/index.js';
 export { createReport, type CaughtError, type OnError } from './errors.js';
 export { createId } from './id.js';
-export { defineJobs, job, type JobDefinition, type JobTools, type Json } from './jobs/define.js';
+export {
+  defineJobs,
+  job,
+  type JobDay,
+  type JobDefinition,
+  type JobEvery,
+  type JobInterval,
+  type JobTime,
+  type JobTools,
+  type Json,
+  type TimeOfDay,
+} from './jobs/define.js';
 export { JobNotStartedError } from './jobs/index.js';
 export type {
   InvalidJob,
@@ -193,7 +204,8 @@ export type TinyServerOptions<J extends JobDefinitions = JobDefinitions> = {
    */
   logging?: LoggingOption;
   /**
-   * The app's time zone, such as `Europe/Riga`: that of the time each message logged starts with, by the whole process.
+   * The app's time zone, such as `Europe/Riga`: that of the jobs' times of day, and of the time each message logged
+   * starts with, by the whole process.
    * @default the local one, with its offset in the log
    */
   timezone?: string;
@@ -339,6 +351,7 @@ export const createTinyServer = async <
       services,
       isDev: options.isDev ?? false,
       isBuilding: options.isBuilding ?? false,
+      timezone: options.timezone ?? Temporal.Now.timeZoneId(),
       onError: options.onError,
     });
     return { services, jobs };
@@ -403,6 +416,8 @@ export const createTinyServer = async <
       signal: stopping.signal,
     });
   }
+
+  jobs.begin();
 
   const stop = () => {
     stopping.abort();

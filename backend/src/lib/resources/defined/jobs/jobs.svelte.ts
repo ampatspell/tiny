@@ -58,7 +58,8 @@ export class JobEditor extends ResourceEditor<JobDetails> {
   protected readonly create = undefined;
   protected readonly save = async () => {};
   protected readonly destroy = $derived.by(() => {
-    if (this.isActive) {
+    // One that runs by itself would only be back as the app starts again
+    if (this.isActive || this.job.every !== null) {
       return undefined;
     }
     return async (id: string) => {

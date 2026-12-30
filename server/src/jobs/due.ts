@@ -1,10 +1,13 @@
 // When a job that runs by its `every` is next due.
-import type { JobDay, JobInterval, JobTime } from './define.js';
+import type { JobDay, JobEvery, JobInterval, JobTime } from './define.js';
 
 /** The days of the week, by their number in `Temporal`, from 1. */
 const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
 const HOUR_MS = 60 * 60 * 1000;
+
+/** The longest interval, a year: a mistake, if it's longer. */
+const MAX_HOURS = 366 * 24;
 
 export type DueOptions = {
   /** When the job runs, by its definition. */
@@ -22,8 +25,31 @@ export type DueOptions = {
 };
 
 /** A time as the database has it, in UTC: `2026-12-30 00:45:58`. */
-const toInstant = (timestamp: string) => {
+export const toInstant = (timestamp: string) => {
   return Temporal.Instant.from(`${timestamp.replace(' ', 'T')}Z`);
+};
+
+/** `instant` as the database has it, in whole seconds: what's left of one is dropped, as SQLite does. */
+export const toTimestamp = (instant: Temporal.Instant) => {
+  return instant.toString({ smallestUnit: 'second' }).replace('T', ' ').replace('Z', '');
+};
+
+/** Whether `every` is one that a job can have: its type says so, but not of a value that's cast, or from JavaScript. */
+export const isEvery = (every: JobEvery) => {
+  if (every === 'start') {
+    return true;
+  }
+  const entries = Object.entries(every);
+  if (entries.length !== 1) {
+    return false;
+  }
+  const [[key, value]] = entries as [[string, unknown]];
+  if (key === 'hours') {
+    // From a minute
+    return typeof value === 'number' && value * 60 >= 1 && value <= MAX_HOURS;
+  }
+  const isDay = key === 'day' || WEEKDAYS.includes(key);
+  return isDay && typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 };
 
 const isLater = (a: Temporal.Instant, b: Temporal.Instant) => {

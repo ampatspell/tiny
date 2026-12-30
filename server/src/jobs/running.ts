@@ -63,6 +63,11 @@ export const createRunning = (file: string) => {
     running.get(id)?.controller.abort();
   };
 
+  /** Resolves once the job with `id` has ended, at once if it doesn't run. */
+  const endedById = async (id: string) => {
+    await running.get(id)?.ended;
+  };
+
   /** The ids of all that run. */
   const ids = () => {
     return [...running.keys()];
@@ -75,5 +80,5 @@ export const createRunning = (file: string) => {
     }
   };
 
-  return { add, abort, ids, ended };
+  return { add, abort, endedById, ids, ended };
 };

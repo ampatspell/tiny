@@ -163,22 +163,51 @@ export const sendPost = command(v.string(), async (id) => {
 - The command has responded by then, so a query it refreshes shows only the start. Admins are sent `job-did-change` as it
   goes, for the page to refresh the query with `useEvent()`. For others, send an [event](events.md) of the app's own.
 
-`getJobs()` gives the jobs that were started, in a request:
+A job without props can run by itself, by its `every`:
+
+```ts
+export default defineJobs(() => ({
+  sendDigest: job({
+    every: { day: '07:00' },
+    run: async ({ signal, database }) => { … },
+  }),
+}));
+```
+
+| `every`                                     | When it runs                                                                       |
+| ------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `{ hours: 24 }`                             | That long after its last run started; the first time at once, as the app starts    |
+| `{ day: '07:00' }` or `{ monday: '07:00' }` | At that time, each day or on that weekday; not as it's deployed, but the next time |
+| `'start'`                                   | Once each time the app starts                                                      |
+
+- A time of day is in the app's time zone, set with
+  [`tiny({ timezone })`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#time-zone). Without it, that's the
+  local one of where the app runs, usually UTC in Docker.
+- In dev, only a job with `'start'` runs by itself, so that a digest can't go to real people from a copy of production's
+  data. Another is started with `startJob({ name: 'sendDigest' })` or in the admin.
+- Its runs never overlap: one that's due while the last still runs starts once that has ended. If the app was down at
+  the time, it runs once as the app starts, however many times it missed.
+- One that failed, or was stopped or cancelled, runs again when it's next due. But if the app crashed three times in a
+  row while it ran, it runs only once it's started by hand.
+
+`getJobs()` gives the jobs that were started, and those with an interval or a time of day, in a request:
 
 ```ts
 const job = await getJobs().find({ name: 'sendPost', props: { id } });
-job?.status; // `running`, `cancelling`, `cancelled`, `stopped`, `done` or `failed`
+// `running`, `cancelling`, `cancelled`, `stopped`, `done` or `failed`; `scheduled` before its first run by its `every`
+job?.status;
 job?.report; // what it last gave `report()`: `{ sent: 12, total: 50 }`
 job?.error; // the message of what it last threw, `null` once it has worked again
 ```
 
 It has `list()` and `byId(id)` too, and `start(id)`, `cancel(id)` and `destroy(id)` for one that's there. `start(id)`
 rejects with a `JobNotStartedError`, whose `reason` says why, if the job is gone from `jobs.ts` or its schema turns its
-props down now. One that's `done` is deleted a week later.
+props down now. One that's `done` is deleted a week later, unless it has an `every`: `destroy(id)` doesn't delete that
+either. `every` and `startsAt` say when a job runs by itself, and when it's next due.
 
-To see them in the admin, add the jobs resource to `src/tiny/resources.ts`: a list of the jobs that were started, each
-with its status, error, report and props, as it goes. Its buttons start a job again with the same props, cancel one
-that's running, and delete one that isn't. It takes the resource's options (`label`, `icon`, `isHidden`) too. All admins
+To see them in the admin, add the jobs resource to `src/tiny/resources.ts`: a list of the jobs, each with its status,
+error, report and props, as it goes. Its buttons start a job again with the same props, cancel one that's running, and
+delete one that isn't and has no `every`. It takes the resource's options (`label`, `icon`, `isHidden`) too. All admins
 see the props, reports and errors, so they shouldn't have a token or a password in them.
 
 ```ts

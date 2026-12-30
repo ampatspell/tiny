@@ -16,7 +16,7 @@ const { database, files, users, auth, events, jobs, startJob, stop, close } = aw
   jobs: defineJobs(() => ({ … })), // optional: what `startJob()` runs in the background, by name
   roles, // optional: all roles, the default ones included
   logging: true, // optional: log queries, file operations and events sent
-  timezone: 'Europe/Riga', // optional: the time zone of the log's timestamps, the local one without it
+  timezone: 'Europe/Riga', // optional: the time zone of the jobs' times of day and the log's, the local one without it
   backups, // optional: back up to S3 on a schedule, what `readSettings()` gives
   restores: true, // optional: swap in what `tiny restore` has ready, before the database is opened
   onError, // optional: report the errors it catches, such as to Sentry
@@ -46,6 +46,10 @@ const jobs = defineJobs(() => ({
     context: ({ id }) => ({ postId: id }), // optional: what its failure is reported with
     run: async ({ signal, report, database, events }, { id }) => { … },
   }),
+  sendDigest: job({
+    every: { day: '07:00' }, // optional, without a `schema`: when it runs by itself
+    run: async ({ database }) => { … },
+  }),
 }));
 
 const { startJob } = await createTinyServer({ …, jobs });
@@ -57,16 +61,25 @@ const { id, status } = await startJob({ name: 'sendPost', props: { id } });
 again reuses that, and does nothing if it's running, which `status` says. In a transaction, `tx` has to be given: the job
 then starts once that's committed.
 
-The `jobs` service has `list()`, `byId(id)` and `find({ name, props })`, which give jobs with their `status`, `error` and
-`report`, and `start(id)`, `cancel(id)` and `destroy(id)`. `start(id)` rejects with a
-`JobNotStartedError` if the app no longer has the job, or its schema turns its props down now.
+The `jobs` service has `list()`, `byId(id)` and `find({ name, props })`, which give jobs with their `status`, `error`
+and `report`, their `every` and when they're next due, `startsAt`, and `start(id)`, `cancel(id)` and `destroy(id)`.
+`start(id)` rejects with a `JobNotStartedError` if the app no longer has the job, or its schema turns its props down
+now.
 
 - What a job throws is its `error`, and is reported to `onError` with what its `context` gives: once, until it has worked
   again, and only logged meanwhile.
-- One that runs for longer than its `timeout` has failed. One that's cancelled hasn't, nor one that's stopped by `stop()`:
-  that one is `stopped`, and runs again only if it's started.
-- One that was running as the app crashed is `stopped` too, but has failed at the third crash in a row.
-- One that's `done` is deleted a week later. The others stay until they're started again, or deleted by `destroy(id)`.
+- `every` is `{ hours: 24 }`, counted from the last run's start, the first run at once; a time of day in `timezone`,
+  `{ day: '07:00' }` or `{ monday: '07:00' }`; or `'start'`, once each time the server starts. One that's wrong throws.
+  Such a job, but for one with `'start'`, has a row before its first run too, which is `scheduled`. It can be started by
+  name between its runs.
+- Its runs never overlap: one that's due while the last still runs starts once that has ended. One that came due while
+  the app was down runs once as it starts. With `isDev`, only those with `'start'` run by themselves.
+- One that runs for longer than its `timeout` has failed. One that's cancelled hasn't, nor one that's stopped by
+  `stop()`: that one is `stopped`, and runs again only if it's started, or once it's next due by its `every`.
+- One that was running as the app crashed is `stopped` too, but has failed at the third crash in a row, and then runs
+  only if it's started.
+- One that's `done` is deleted a week later. The others stay until they're started again, or deleted by `destroy(id)`,
+  which doesn't delete one with an `every`.
 - Props are parsed by the `schema` again as they're read, so what it gives has to be JSON that it takes, and gives back
   the same.
 

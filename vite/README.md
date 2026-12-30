@@ -75,8 +75,9 @@ release of it changes that, they show again, beside tiny's.
 
 ### Time zone
 
-`tiny({ timezone: 'Europe/Riga' })` is the app's time zone: what tiny logs has the time there. Without it, it's the
-local one of where the app runs. The app doesn't build, or start in dev, with one that doesn't exist.
+`tiny({ timezone: 'Europe/Riga' })` is the app's time zone: what tiny logs has the time there, and jobs at a time of day
+run by it. Without it, it's the local one of where the app runs. The app doesn't build, or start in dev, with one that
+doesn't exist.
 
 ## What it adds to the app
 

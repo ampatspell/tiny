@@ -4,6 +4,7 @@ import * as v from 'valibot';
 import { assertRole, getJobs, JobNotStartedError, type InvalidJob, type JobStatus } from '#lib/server/index.js';
 import { ErrorCode } from '#lib/errors.js';
 import type { Json } from '#lib/jobs.js';
+import { run } from '#lib/utils/utils.js';
 
 /** One of the app's background jobs in the jobs resource's list. */
 export type JobSummary = {
@@ -18,7 +19,7 @@ export type JobSummary = {
 };
 
 /** One of the app's background jobs, for the jobs resource's screen. */
-export type JobDetails = JobSummary & Pick<InvalidJob, 'error' | 'report' | 'startedAt' | 'endedAt'>;
+export type JobDetails = JobSummary & Pick<InvalidJob, 'error' | 'report' | 'every' | 'startedAt' | 'endedAt'>;
 
 /** A job as the service gives it, whichever it is: `Tiny.Jobs` types each by its own props. */
 type AnyJob = Omit<JobDetails, 'props'> & { props?: Json };
@@ -28,11 +29,11 @@ const toSummary = ({ id, name, status, props = null }: AnyJob): JobSummary => {
 };
 
 const toDetails = (job: AnyJob): JobDetails => {
-  const { error, report, startedAt, endedAt } = job;
-  return { ...toSummary(job), error, report, startedAt, endedAt };
+  const { error, report, every, startedAt, endedAt } = job;
+  return { ...toSummary(job), error, report, every, startedAt, endedAt };
 };
 
-/** The app's background jobs that were started, for the jobs resource's list: those running first. */
+/** The app's background jobs, for the jobs resource's list: those running first. */
 export const getJobList = query(async () => {
   await assertRole('admin');
   const jobs: AnyJob[] = await getJobs().list();
@@ -81,13 +82,20 @@ export const cancelJob = command(v.string(), async (id) => {
   refreshJob(id);
 });
 
-/** Deletes a job by its id. Rejects with a 409 if it's running. */
+/** Deletes a job by its id. Rejects with a 409, whose `reason` says why, if it's running or has an `every`. */
 export const deleteJob = command(v.string(), async (id) => {
   await assertRole('admin');
   const jobs = getJobs();
   const isDeleted = await jobs.destroy(id);
-  if (!isDeleted && (await jobs.byId(id))) {
-    error(409, 'Not deleted', { reason: "It's running" });
+  const job: AnyJob | undefined = await jobs.byId(id);
+  if (!isDeleted && job) {
+    const reason = run(() => {
+      if (job.every !== null) {
+        return 'It runs by itself';
+      }
+      return "It's running";
+    });
+    error(409, 'Not deleted', { reason });
   }
   void getJobList().refresh();
 });

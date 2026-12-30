@@ -733,7 +733,7 @@ The server, `server/src`:
       the table alone, and starting a job throws.
 - [x] What's running is kept on `globalThis`, by the database's file, for [dev reloads](#dev-reloads). In dev, stopping
       leaves the rows to the jobs' ends, so that one that runs on after a reload still says `running`.
-- [x] Tidying deletes the jobs done for a week. Not yet those with `every`, which part 2 has to leave out.
+- [x] Tidying deletes the jobs done for a week, but for those with `every`.
 
 The Vite plugin, `vite`:
 
@@ -763,9 +763,16 @@ and rolled back, saving `emails.ts` while one runs, `kill -9` three times, and `
       With `Temporal`, which Node 26 has, and no library: a day's `toZonedDateTime()`, from one day to the next until
       it's later than the last start. Tried on 2026-12-30 with Riga's two clock changes, weekdays and another zone.
       A run that was skipped counts though it's later than now, up to two runs ahead: further is by a wrong clock.
-- [ ] One timer, for whichever is due first, set again as a row changes, and in parts for more than 24.8 days. Once it
-      fires, check that the job is due by the clock: started a moment early, it would be due again at once.
-- [ ] `every`, `at` and `retry`, with their types. In dev, only `'start'`, `at` and starting by hand run one.
+- [x] One timer, for whichever is due first, set again as a row changes, and in parts for more than 24.8 days. Once it
+      fires, check that the job is due by the clock: started a moment early, it would be due again at once. In
+      `timer.ts`: it's set again as each run ends, and waits an hour at most, as it doesn't follow a clock that's set.
+- [x] `every`, with its type, and a check as the app starts. In dev, only `'start'` and starting by hand run one. A row
+      is `scheduled` before its first run, and has its `startsAt` whenever it doesn't run, worked out again at each
+      start. In dev, one with `'start'` that still runs in the server before a reload runs again once it has ended
+      there.
+- [ ] `at` and `retry`, with their types. In dev, `at` runs one too. Until then a `scheduled` row, or any `startsAt`, is
+      taken to be by an `every`: `scheduleTimed()` deletes or clears one whose job has none, and `startDue()` starts
+      only those with one.
 - [ ] Cancelling skips the next run.
 - [ ] `tiny()`, with `backup`, `tidy` and `thumbnails`, given the directory, the bucket and the services by the server.
       `virtual:tiny/jobs` has `tiny()` for an app without a `jobs.ts`.

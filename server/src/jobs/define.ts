@@ -47,6 +47,9 @@ export type JobTime = {
   [K in JobDay]: { [P in K]: TimeOfDay } & { [P in Exclude<JobDay, K> | 'hours']?: never };
 }[JobDay];
 
+/** When a job runs by itself: by an interval, at a time of day, or once each time the app starts. */
+export type JobEvery = JobInterval | JobTime | 'start';
+
 /**
  * A background job, as `job()` takes and returns it. `P`: its props, what its `schema` gives, `undefined` without one.
  * `S`: the services it's given, the server's or an app's.
@@ -58,6 +61,18 @@ export type JobDefinition<P extends Json | undefined = undefined, S extends obje
    * the same. Without it, the job has no props.
    */
   schema?: GenericSchema<unknown, P & Json>;
+  /**
+   * When it runs by itself, for a job without props:
+   *
+   * - `{ hours: 24 }`: that long after its last run started, and the first time at once, as the app starts with it;
+   * - `{ day: '07:00' }` or `{ monday: '07:00' }`: at that time, in the app's time zone, each day or on that weekday;
+   * - `'start'`: once each time the app starts.
+   *
+   * Its runs never overlap: one that's due while the last still runs starts once that has ended. If the app was down at
+   * the time, it runs once as the app starts, however many it missed. In development only `'start'` runs by itself.
+   * Without it, or between its runs, `startJob()` runs the job.
+   */
+  every?: [P] extends [undefined] ? JobEvery : never;
   /**
    * How long it may run, up to 24 days: then its `signal` aborts, and it has failed. One that ignores its `signal` runs
    * on, but its failure is reported as the time is up. Without it, a job that waits for an answer that never comes runs
