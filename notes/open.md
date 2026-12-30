@@ -49,6 +49,20 @@ All that's to be set about jobs should be in `src/tiny/jobs.ts`, with its defaul
 
 The thumbnails themselves stay in `src/tiny/thumbnails.ts`: only when their job runs is in `jobs.ts`.
 
+### Next: jobs run in dev too
+
+In dev, jobs with an interval or a time of day don't run by themselves, only those with `'start'`, so that a digest
+can't go to real people from a copy of production's data. That makes sense, but it can feel like a bug, or make dev
+odd: someone writes `every: { minutes: 1 }`, and nothing happens. Only the job's screen in the admin says why, not the
+log.
+
+Decided 2026-12-31: they run in dev after all, and something else keeps emails from real people. To decide:
+
+- What that is: `sendEmail()` is where all of an app's emails go through, a job's or not.
+- What of the rest a job can do to the outside, such as calling another service's API.
+- `backup`: a dev server with the bucket's variables in its `.env` mustn't back up to production's folder by itself.
+- `retry`, which is held back in dev for the same jobs.
+
 ## An app's own services
 
 Let an app add services of its own beside tiny's (`database`, `files`, `users`, `auth` and `events`), and give them to
