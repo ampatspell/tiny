@@ -15,6 +15,8 @@ declare global {
      *     roles: typeof import('./roles').default;
      *     // `Emails`: these emails, with their props
      *     emails: typeof import('./emails').default;
+     *     // `Jobs`: these background jobs, with their props
+     *     jobs: typeof import('./jobs').default;
      *     // `Server`: this module's exports
      *     server: typeof import('./server');
      *     // `Events`: tiny's events and these
@@ -37,6 +39,9 @@ declare global {
 
     /** The app's emails by name, each a component and sample props for it; any until they are registered. */
     export type Emails = Register extends { emails: infer E } ? E : Record<string, import('./emails').EmailDefinition>;
+
+    /** The app's background jobs by name, each with its props (`src/tiny/jobs.ts`); any until they are registered. */
+    export type Jobs = Register extends { jobs: infer J } ? J : import('@ampatspell/tiny-server').JobDefinitions;
 
     /** The app's `src/tiny/server.ts`, all its exports; any until it is registered. */
     export type Server = Register extends { server: infer S } ? S : Record<string, Any>;

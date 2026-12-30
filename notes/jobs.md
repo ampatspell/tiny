@@ -743,7 +743,8 @@ The backend, `backend/src/lib`:
 
 - [x] `jobs.ts`, public: `job` and `defineJobs`, typed with the app's services. Listed in `scripts/public.ts`, and in
       the website's `api/modules.ts`. It can't import `server/index.ts` but for types, or `jobs.ts` is an import cycle.
-- [ ] `Tiny.Jobs` in `index.ts`, and `jobs` in the CLI's `tiny.d.ts` and the playground's.
+- [x] `Tiny.Jobs` in `index.ts`, and `jobs` in the CLI's `tiny.d.ts` and the playground's. `tiny generate bootstrap`
+      copies a `jobs.ts` with none, as `tiny.d.ts` needs the file.
 - [ ] In `server/index.ts`: `startJob()` by name, `getJobs()`, `locals.jobs`, and `jobs` in what `createTiny()` gives.
 - [ ] `job-did-change` in `events/define.ts`, sent to admins.
 - [ ] `resources/defined/jobs/`: the resource, its queries and commands, for admins only, the list and the screen, with
@@ -770,8 +771,8 @@ and rolled back, saving `emails.ts` while one runs, `kill -9` three times, and `
       them. The same for `--undo`. A backup from before the table has none to change.
 - [ ] In the admin: when each is next due, "Start now", which run a cancel skips, and that it doesn't run in dev.
 - [ ] The CLI: `JOBS_FILE` in `paths.ts`, `JOBS` in `generate/edits/define.ts`, `tiny generate jobs`, which adds the
-      resource and a `jobs.ts` with `...tiny()`, and that `jobs.ts` in `tiny generate bootstrap`. Then the same in the
-      playground.
+      resource and a `jobs.ts` with `...tiny()`. The `jobs.ts` that `tiny generate bootstrap` copies gets it too, and
+      the playground's.
 
 To try, in a production build with a bucket of its own: a backup when it's due and by hand, one that fails and is tried
 again, an app without a `jobs.ts` and one without `...tiny()`, a time that came while the app was down, and a restore

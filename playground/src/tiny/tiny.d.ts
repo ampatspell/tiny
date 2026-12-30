@@ -16,6 +16,8 @@ declare global {
       roles: typeof import('./roles').default;
       /** `getEmails()` from `@ampatspell/tiny/server`: these emails, with their props. */
       emails: typeof import('./emails').default;
+      /** `Tiny.Jobs`: these background jobs, with their props. */
+      jobs: typeof import('./jobs').default;
       /** `getServer()` from `@ampatspell/tiny/server`: this module's exports. */
       server: typeof import('./server');
       /** `Tiny.Events`: tiny's events and these. */

@@ -59,6 +59,7 @@ An app describes itself to the backend in `src/tiny/`, through these helpers:
 | `validate.ts`      | `defineValidate()` from `@ampatspell/tiny/validate`          | Who may see which pages                                             |
 | `thumbnails.ts`    | `defineThumbnails()` from `@ampatspell/tiny/thumbnails`      | Thumbnails made of each uploaded image                              |
 | `emails.ts`        | `defineEmails()` from `@ampatspell/tiny/emails`              | The app's emails                                                    |
+| `jobs.ts`          | `defineJobs()` from `@ampatspell/tiny/jobs`                  | The app's background jobs                                           |
 | `markdown.ts`      | `defineMarkdown()` from `@ampatspell/tiny/markdown/define`   | Markdown's variants: their components, code highlighting and themes |
 | `theme.ts`         | `defineTheme()` from `@ampatspell/tiny/theme`                | tiny's colors, light and dark, font and sizes                       |
 | `server.ts`        | None: a plain module                                         | What the app's server code shares, and its hooks                    |
@@ -70,9 +71,10 @@ The [playground](https://github.com/ampatspell/tiny/tree/main/playground/src/tin
 ### Types
 
 `tiny generate bootstrap` copies the app's `src/tiny/tiny.d.ts`, which fills in `Tiny.Register` with the app's tables,
-roles, thumbnails, emails, server module and events. From it, `getDatabase()` is typed with the app's tables,
-`Tiny.Role` lists its roles, `Tiny.Thumbnail` its thumbnails, `Tiny.Emails` its emails, with their props, `Tiny.Server`
-its server module's exports, and `Tiny.Events` its events, with their data, and tiny's.
+roles, thumbnails, emails, jobs, server module and events. From it, `getDatabase()` is typed with the app's tables,
+`Tiny.Role` lists its roles, `Tiny.Thumbnail` its thumbnails, `Tiny.Emails` its emails and `Tiny.Jobs`
+its background jobs, both with their props, `Tiny.Server` its server module's exports, and `Tiny.Events` its events,
+with their data, and tiny's.
 
 The server's tables' types are re-exported as `@ampatspell/tiny/database`.
 
