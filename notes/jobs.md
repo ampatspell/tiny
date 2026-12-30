@@ -169,11 +169,14 @@ So a job written to stop as the app shuts down can be cancelled too, with nothin
 - One that ignores its `signal` runs to its end, and is `cancelling` all the while. The admin says that it was asked to
   stop, not that it has.
 - One that's `scheduled` (step 2) is `cancelled` at once, and so is one that `failed` and has a `retry` to come.
+- One with `every` that waits for its next run, whether it's `scheduled` or `done`, is `cancelled` too, and skips that
+  run: tomorrow's digest isn't sent, the day after's is. It skips one, so cancelling it again before then does nothing.
+  To end a schedule for good, take it out of `jobs.ts`. If there's a `retry` to come, only that is dropped.
 - Its row stays, with its state: one cancelled after 4 of 10 emails sends the other 6 if it's started again, and one
   that failed there, was to send the rest at midnight and was cancelled still knows of the 4. Deleting it would forget
   them.
 - It isn't run again by itself, as one that's `waiting` is: not after a restart either, even if the app shuts down
-  before it has ended. One with `every` runs when it's next due.
+  before it has ended. One with `every` runs when it's next due, after the run that was skipped, if one was.
 - `cancelled` is a status, not an error in `error`: that says what the job threw, and would lose why it failed before.
 - `cancel(id)` resolves to whether there was anything to cancel: a job may have ended just before.
 
@@ -281,8 +284,9 @@ export default defineResources(() => ({
   Those with `every` are there before their first run too.
 - A job's screen shows its name, status, when it was started, ended and is next to start, its error, and its props and
   state as JSON.
-- Its header has "Cancel", for one that's running, `scheduled` or to be tried again, and buttons for a job that isn't
-  running, whichever its status, each run with the props in its row:
+- Its header has "Cancel", for one that's running, `scheduled`, to be tried again or to run next by its `every`. For the
+  last, it says which run is skipped, and when the one after is.
+- It also has buttons for a job that isn't running, whichever its status, each run with the props in its row:
   - "Start again" goes on from the state it has, if it `failed`, was cut short or was cancelled. One that's `done`, or
     has no state, runs from its beginning. It's also how a schedule is run by hand.
   - "Start over", only for one that has a state to go on from, begins with the state's default. It asks first, as it can
@@ -313,6 +317,8 @@ screen refresh their queries on it, so a job's progress shows as it goes, and an
 - So the time of day it runs at can move. One that started at 15:32 is due at 15:32 the next day, but if the app is down
   then and back at 18:00, it runs at 18:00 from then on. Running it by hand moves it too, a restart alone doesn't.
   That's for work nobody waits for, such as deleting what's old: the rest takes a [time of day](#at-a-time-of-day).
+- The time of a run that was [skipped](#cancelling) is in the row too, and what's next due is counted from that if it's
+  later than the last start. So neither a restart nor running the job by hand brings the skipped one back.
 - Runs of a job never overlap. One that's due while the last still runs starts once that has ended.
 - One that came due while the app was down runs once at the start, not once for each time missed.
 - A last run later than now is by a clock that was wrong, and counts as none, as with backups.
@@ -336,6 +342,7 @@ sendDigest: job({ every: { day: '07:00' }, … }),
 
 - Each day at that time, in the app's time zone. When it's next due is the first such time after its last start, or,
   before its first, after the app first started with it: so it isn't run as it's deployed, as one with an interval is.
+- After a [restore](#what-to-watch-for), it's the first such time after that.
 - It doesn't move. Running it by hand at 10:00 leaves it at 07:00, and one that came due while the app was down runs
   once it's back, then at 07:00 again.
 - Clocks that change: a time that's skipped that day runs at the first moment after it, and one that comes twice runs
@@ -456,9 +463,16 @@ sendInvites: job({
   state: v.object({ sent: v.optional(v.number(), 0) }),
   run: async ({ signal, state }, { emails }) => {
     for (const email of emails.slice(state.current.sent)) {
+      const { sent } = state.current;
       // Before it's sent: if the app is killed in between, one email is lost, rather than sent twice
-      await state.set({ sent: state.current.sent + 1 });
-      await sendEmail({ name: 'invite', props: {}, to: email });
+      await state.set({ sent: sent + 1 });
+      try {
+        await sendEmail({ name: 'invite', props: {}, to: email });
+      } catch (error) {
+        // It wasn't sent: the job begins with this one when it's started again
+        await state.set({ sent });
+        throw error;
+      }
       // Rejects at once when the app shuts down, or the job is cancelled, which ends it
       await setTimeout(150, undefined, { signal });
     }
@@ -466,8 +480,9 @@ sendInvites: job({
 }),
 ```
 
-Stopped after 4 of 10, it starts again with `sent` at 4, and sends the other 6. The admin shows the state as it goes,
-and an app's own page can say "4 of 10".
+Stopped after 4 of 10, it starts again with `sent` at 4, and sends the other 6. If the 5th can't be sent, the job has
+`failed` with `sent` at 4 too, so that one isn't skipped. `state.set()` works after the `signal` has aborted, as the
+database is open until the job has ended. The admin shows the state as it goes, and an app's own page can say "4 of 10".
 
 It's not for what outlives the job: who got the email, trying one person again, or sending to new subscribers later. The
 docs' example, which sends a post "to those it wasn't sent to yet", keeps its `postDeliveries` table, and goes on after
@@ -519,7 +534,9 @@ stopped by it already. For the jobs here:
 - **A restored backup has the rows too.** With production's data restored in development, or an older backup in
   production, jobs that have finished since would start again: emails sent twice, to real people. Once a restore is
   swapped in, each row that's `scheduled`, `running` or `waiting` has to become `stopped` before any runs, and a
-  `failed` one's `retry` be dropped. A schedule's last run goes back in time too, so what's due runs at once.
+  `failed` one's `retry` be dropped. A schedule's last run goes back in time too. One with an interval that's due then
+  runs at once, but one with a time of day waits for the next such time after the restore: otherwise a backup from
+  06:00, restored at 15:00, would send the 07:00 digest again.
 - **Props and state are kept.** They're in the table, so in backups too, and any admin sees them: no tokens or passwords
   in them. Nor in an error's message, which is in `error`.
 - **Building beside dev.** `npm run build` opens the same `.tiny` as an `npm run dev` that's running, from another
