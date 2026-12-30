@@ -84,10 +84,18 @@ export type JobDefinition<P extends Json | undefined = undefined, S extends obje
   timeout?: { minutes: number };
   /**
    * How long after it has failed it runs again by itself, from a minute to a year: until it's `done` or cancelled, over
-   * restarts too. One with an `every` runs when that's due, if it's sooner. It runs from its beginning, so that has to
-   * be safe. Without it, one that failed is only started by hand, or by its `every`.
+   * restarts too. One with an `every` runs when that's due, if it's sooner. It skips the `steps` that are done, and
+   * does the rest again, so that has to be safe. Without it, one that failed is only started by hand, or by its
+   * `every`.
    */
   retry?: { hours: number };
+  /**
+   * Whether it runs again by itself as the app starts, if it was cut short as the app stopped or crashed, or was
+   * started as it was stopping. It skips the `steps` that are done, and does the rest again, so that has to be safe.
+   * Not once the app has crashed three times in a row while it ran. Without it, it's `stopped`, until it's started by
+   * hand or is due by its `every`. @default false
+   */
+  isResumed?: boolean;
   /**
    * What its failure is reported with to `onError`, beside its name, such as `{ postId: id }`. The props aren't by
    * themselves, as they can have what shouldn't get to an error tracker. It's reported once, until the job has worked

@@ -15,8 +15,9 @@ import { job, type JobDefinition, type JobEvery, type JobInterval, type JobTime 
 /** When tiny's own jobs run, by their name: `false` leaves one out. */
 export type TinyJobsOptions = {
   /**
-   * Backs the app up to S3, if a bucket is set, and tries again an hour after it failed. `every`: when it does.
-   * @default { hours: 24 }. `keepDays`: how many days a backup is kept, before the job deletes it. @default 30
+   * Backs the app up to S3, if a bucket is set. It's tried again an hour after it failed, and as the app starts if it
+   * was cut short. `every`: when it does. @default { hours: 24 }. `keepDays`: how many days a backup is kept, before
+   * the job deletes it. @default 30
    */
   backup?: { every?: JobInterval | JobTime; keepDays?: number } | false;
   /**
@@ -74,7 +75,7 @@ export const withBucket = (definition: JobDefinition<Any, Any>, { s3 }: Pick<Tin
   if (s3 || !(NEEDS_BUCKET in definition)) {
     return definition;
   }
-  return { ...definition, every: undefined, retry: undefined };
+  return { ...definition, every: undefined, retry: undefined, isResumed: undefined };
 };
 
 const toolsOf = (services: TinyServices) => {
@@ -97,6 +98,8 @@ const createBackup = (every: JobInterval | JobTime, keepDays: number) => {
   const definition = job({
     every,
     retry: { hours: 1 },
+    // What it has uploaded isn't uploaded again
+    isResumed: true,
     run: async ({ signal, report, ...services }) => {
       const tools = toolsOf(services);
       const { directory, s3 } = tools;

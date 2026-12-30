@@ -22,7 +22,10 @@ export type JobSummary = {
 
 /** One of the app's background jobs, for the jobs resource's screen. */
 export type JobDetails = JobSummary &
-  Pick<InvalidJob, 'error' | 'report' | 'every' | 'startsAt' | 'skippedAt' | 'startedAt' | 'endedAt'> & {
+  Pick<
+    InvalidJob,
+    'error' | 'report' | 'isContinued' | 'every' | 'startsAt' | 'skippedAt' | 'startedAt' | 'endedAt'
+  > & {
     /** Its `every` for people, a time of day with the app's time zone; `null` if it has none. */
     runs: string | null;
   };
@@ -35,14 +38,14 @@ const toSummary = ({ id, name, status, props = null }: AnyJob): JobSummary => {
 };
 
 const toDetails = (job: AnyJob): JobDetails => {
-  const { error, report, every, startsAt, skippedAt, startedAt, endedAt } = job;
+  const { error, report, isContinued, every, startsAt, skippedAt, startedAt, endedAt } = job;
   const runs = run(() => {
     if (every === null) {
       return null;
     }
     return describeEvery(every, timezone ?? Temporal.Now.timeZoneId());
   });
-  return { ...toSummary(job), error, report, every, runs, startsAt, skippedAt, startedAt, endedAt };
+  return { ...toSummary(job), error, report, isContinued, every, runs, startsAt, skippedAt, startedAt, endedAt };
 };
 
 /** The app's background jobs, for the jobs resource's list: those running first, then those scheduled. */

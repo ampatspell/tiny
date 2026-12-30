@@ -30,9 +30,10 @@ const isWaiting = ({ status, starts_at }: RestoredRow, every: JobEvery | undefin
 
 /**
  * Has the jobs in the database `file`, which is about to take the app's place, not run again by themselves: what they
- * do may have been done since, such as an email sent. One that ran is `stopped`, and one that waited for its `at` or its
- * `retry` is `cancelled`. Those with an `every` go on by it: one at a time of day from now on, and one with an interval
- * at once, if it's due. Returns how many of the others it stopped or cancelled. Doing it twice changes nothing more.
+ * do may have been done since, such as an email sent. One that ran, or was `waiting` to go on, is `stopped`, and one
+ * that waited for its `at` or its `retry` is `cancelled`. Those with an `every` go on by it: one at a time of day from
+ * now on, and one with an interval at once, if it's due. Returns how many of the others it stopped or cancelled. Doing
+ * it twice changes nothing more.
  */
 export const stopRestoredJobs = (file: string, jobs: JobDefinitions) => {
   const now = nowToTimestamp();
@@ -57,7 +58,7 @@ export const stopRestoredJobs = (file: string, jobs: JobDefinitions) => {
     if (isWaiting(row, every)) {
       return { ...row, status: 'cancelled', starts_at: null };
     }
-    if (row.status === 'running') {
+    if (row.status === 'running' || row.status === 'waiting') {
       // One that was failing would be tried again
       const status = run(() => {
         if (hasRetry && row.error !== null) {

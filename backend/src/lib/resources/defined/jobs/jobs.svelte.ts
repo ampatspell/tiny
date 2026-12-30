@@ -41,13 +41,19 @@ export class JobEditor extends ResourceEditor<JobDetails> {
 
   /** Whether it's to run by itself, and that can be cancelled: only one run by its `every` can be skipped. */
   readonly isDue = $derived.by(() => {
-    const { startsAt, skippedAt } = this.job;
+    const { status, startsAt, skippedAt } = this.job;
+    if (status === 'waiting') {
+      return true;
+    }
     // Its `retry` can be due before the run that was skipped. Written as they are, they compare as text
     return startsAt !== null && (skippedAt === null || startsAt < skippedAt);
   });
 
-  /** Whether it waits for its time, or never ran: it's then started now, not again. */
-  readonly isWaiting = $derived(this.job.status === 'scheduled' || this.job.startedAt === null);
+  /** Whether it waits for its time, or for the app to start again, or never ran: it's then started now, not again. */
+  readonly isWaiting = $derived.by(() => {
+    const { status, startedAt } = this.job;
+    return status === 'scheduled' || status === 'waiting' || startedAt === null;
+  });
 
   /** Whether it has an `every` that it doesn't run by, as this is development: only one with `'start'` does there. */
   readonly isByHand = $derived(dev && this.job.every !== null && this.job.every !== 'start');

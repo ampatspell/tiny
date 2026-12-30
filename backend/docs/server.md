@@ -98,6 +98,8 @@ export default defineJobs(() => ({
   sendPost: job({
     // Its props, kept as JSON
     schema: v.object({ id: v.string() }),
+    // Goes on as the app starts, if a deploy cuts it short
+    isResumed: true,
     // What a failure is reported with
     context: ({ id }) => ({ postId: id }),
     run: async ({ signal, report, database: { db }, events }, { id }) => {
@@ -148,7 +150,7 @@ export const sendPost = command(v.string(), async (id) => {
 - A job with the same name and the same props is the same job, and runs once at a time. So props say what it's about,
   such as a post's `id`, not what it works on.
 - `status` is `started`, `scheduled` with an `at`, `running` if it was running already, or `stopping` if the app is
-  shutting down, which doesn't start it.
+  shutting down, which doesn't start it: with `isResumed`, it runs once the app is back.
 - To run it later, give `at`, a `Date`: `startJob({ name, props, at })`. It's `scheduled` until then, over restarts too,
   and in dev too. If the app is down at the time, it runs once that's back, and at once if the time has passed. Starting
   it again replaces the time, or runs it now without one, and deleting it keeps it from running. What it loads by its
@@ -160,7 +162,11 @@ export const sendPost = command(v.string(), async (id) => {
   takes one, as `setTimeout` above, or check `signal.aborted` between steps, and return. A job that doesn't holds up
   shutting down until it ends, or until Docker kills the app, 10 seconds after asking by default.
 - Keep how far it is in [steps](#steps), or in a table as above, not in memory, so that starting it again goes on from
-  there. Nothing starts it again by itself, unless it has a `retry`.
+  there. Nothing starts it again by itself, unless it has `isResumed` or a `retry`.
+- With `isResumed: true`, one that's cut short as the app stops or crashes is `waiting`, and goes on by itself as the
+  app starts again, in dev too. So does one that's started while the app is shutting down. It runs from its beginning,
+  but for the [steps](#steps) that are done, so that has to be safe, as above, where it only selects what isn't sent
+  yet. Without it, it's `stopped`. If the app crashes three times in a row while it runs, it has failed.
 - With `retry: { hours: 1 }`, one that failed runs again by itself an hour later, but for the [steps](#steps) that are
   done, until it's done or cancelled. So that has to be safe, as it is above, where each email that's sent is marked.
   If it's cut short as it's tried again, it's tried again after that too. One that failed before it had its `retry`
@@ -209,6 +215,7 @@ export default defineJobs(() => ({
   ended in the backup only run again if they're started by hand.
 - With a `retry` too, one that failed runs at whichever comes first: a weekly one likely needs that. In dev, it isn't
   tried again by itself.
+- With `isResumed`, one that was cut short first ends that run. One that came due meanwhile runs once that has ended.
 
 `tiny()` gives tiny's own jobs, which do what nothing else does:
 
@@ -234,6 +241,7 @@ skips it as the job runs again after it failed or was cut short:
 ```ts
 sendInvites: job({
   schema: v.object({ emails: v.array(v.string()) }),
+  isResumed: true,
   run: async ({ steps }, { emails }) => {
     const { url } = await steps.run({ name: 'export', run: () => exportList() });
 
@@ -253,7 +261,8 @@ sendInvites: job({
 }),
 ```
 
-Stopped after 12 of 50 emails, it has the same `url` when it's started again, sends the other 38, then runs `notify`.
+Stopped after 12 of 50 emails, it goes on as the app starts again: with the same `url`, it sends the other 38, then runs
+`notify`.
 
 - `run()` resolves to what its step gives, which is kept as JSON, so not a `Date`. What an item gives isn't kept.
 - What a `run()` throws ends the job, unless the job catches it. `forEach()` goes on with the other items, and throws at
@@ -266,8 +275,9 @@ Stopped after 12 of 50 emails, it has the same `url` when it's started again, se
 - Once `signal` aborts, no step or item begins, and the `pause` ends. The one that's running can end, and is then done.
 - Don't call them in a transaction, which they wait for: neither would end.
 - A job that's `done` forgets its steps when it's started again, and does it all anew. So does each run by its `every`,
-  however the last one ended: today's digest goes to those who got yesterday's too. A `retry`, or starting one that
-  failed, was stopped or was cancelled, goes on from its steps, and keeps its report until it gives another.
+  however the last one ended: today's digest goes to those who got yesterday's too. A `retry`, `isResumed`, or starting
+  one that failed, was stopped or was cancelled, goes on from its steps, and keeps its report until it gives another:
+  it `isContinued` then.
 - To do again what's done already, `getJobs().start(id, { isStartingOver: true })` forgets them first.
 
 If the app is killed as a step runs, nothing says whether it was done: an email may have been sent or not. `afterCrash`
@@ -288,7 +298,7 @@ is sent twice.
 
 ```ts
 const job = await getJobs().find({ name: 'sendPost', props: { id } });
-// `running`, `cancelling`, `cancelled`, `stopped`, `done` or `failed`
+// `running`, `cancelling`, `cancelled`, `waiting`, `stopped`, `done` or `failed`
 // `scheduled` until its `at`, or its first run by its `every`
 job?.status;
 job?.report; // what it last gave `report()`: `{ sent: 12, total: 50 }`

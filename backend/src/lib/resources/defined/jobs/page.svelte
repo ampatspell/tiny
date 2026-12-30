@@ -13,7 +13,9 @@
 
 <Form size="wide">
   <Content>
-    <Detail label="Status">{sentenceCase(job.status)}</Detail>
+    <Detail label="Status">
+      {sentenceCase(job.status)}{#if job.isContinued && !editor.isWaiting}, continued{/if}
+    </Detail>
     {#if job.runs !== null}
       <Detail label="Runs">
         {capitalize(job.runs)}{#if editor.isByHand}, but in development only when it's started by hand{/if}

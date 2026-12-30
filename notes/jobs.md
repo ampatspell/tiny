@@ -795,8 +795,7 @@ and rolled back, saving `emails.ts` while one runs, `kill -9` three times, and `
 - [x] `backup` in `tiny()`, and in those two files. `s3/schedule.ts` went, and `createTinyServer()` takes `s3`, not
       `backups`. Without a bucket, the job has no `every` and no `retry`, so it has no row either until it's started by
       hand. Old backups that can't be deleted are reported, but don't fail it: the `retry` would make another backup.
-      One that's cut short waits for its next run until part 3 has `isResumed`: then the server's README says again that
-      the next start goes on from there.
+      One that's cut short goes on at the next start, by `isResumed`.
 - [x] `BACKUP_EVERY_HOURS` and `BACKUP_KEEP_DAYS` went from `settings.ts`, and `tiny backup` has `--keep-days`. It no
       longer knows the app's `keepDays`, which is only in `jobs.ts`: without the option it deletes no old backups, and
       with it, the number isn't checked against the job's, so a lower one deletes backups the job would keep.
@@ -827,7 +826,10 @@ with jobs in each status.
       order a job came to its steps in, and `total` is on the row of a `forEach()` itself.
 - [x] `server/src/jobs/steps.ts`: `steps.run()` and `steps.forEach()`, with `afterCrash`, `pause`, a name used twice and
       the `signal`.
-- [ ] `isResumed`, `waiting` as the app stops and starts, and `isContinued`. A restore stops those that are `waiting`.
+- [x] `isResumed`, `waiting` as the app stops and starts, and `isContinued`. A restore stops those that are `waiting`.
+      One that goes on keeps its `started_at`, which its `every` is counted from: a digest that came due meanwhile runs
+      once the last one's rest has ended, and isn't lost. `is_continued` is 1 if it began with steps, whichever way it
+      was started: one that keeps how far it is in a table of the app's has none. The admin shows it beside the status.
 - [x] When steps are forgotten, and the report with them: starting one that's `done`, a run that's due by
       its `every`, and "Start over", `start(id, { isStartingOver: true })`.
 - [ ] `steps` with their `progress` in what the service gives, and `items()`.
