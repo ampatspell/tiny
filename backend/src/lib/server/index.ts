@@ -350,8 +350,6 @@ const open = async (): Promise<Tiny> => {
     return createTinyServer<TinyDB, Tiny.Role, Tiny.Events>({
       directory,
       migrations,
-      // From the environment, `BACKUP_KEEP_MIGRATIONS`
-      keepBackups: settings.keepMigrations,
       // `S3_…`, `BACKUP_EVERY_HOURS` and `BACKUP_KEEP_DAYS`
       backups: hasSchedule ? settings : undefined,
       // From `src/tiny/thumbnails.ts`
@@ -359,8 +357,8 @@ const open = async (): Promise<Tiny> => {
       // From `src/tiny/roles.ts`, the default ones included
       roles,
       logging,
-      // `TINY_TIME_ZONE`, or else `tiny({ timezone })` in the app's Vite config
-      timezone: settings.timeZone ?? timezone ?? localTimeZone,
+      // From `tiny({ timezone })` in the app's Vite config
+      timezone: timezone ?? localTimeZone,
       // From `src/tiny/errors.ts`
       onError,
       // What `tiny restore` has ready is swapped in here, but not as the app is built

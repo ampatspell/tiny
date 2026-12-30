@@ -32,8 +32,8 @@ export type TinyOptions = {
    */
   logging?: boolean | { database?: boolean; files?: boolean; events?: boolean; http?: boolean };
   /**
-   * The app's time zone, such as `Europe/Riga`: that of the time each message logged starts with. `TINY_TIME_ZONE`, set
-   * where the app runs, wins over it. Passed to `createTiny()` through `virtual:tiny/timezone`.
+   * The app's time zone, such as `Europe/Riga`: that of the time each message logged starts with. Passed
+   * to `createTiny()` through `virtual:tiny/timezone`.
    * @default the local one
    */
   timezone?: string;

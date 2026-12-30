@@ -96,8 +96,7 @@ export const withApp = async <T>(fn: (vite: ViteDevServer) => Promise<T>): Promi
 };
 
 /**
- * The options to open the app's database (`.tiny`) with: its directory, its migrations, how many backups to keep and the
- * CLI's log.
+ * The options to open the app's database (`.tiny`) with: its directory, its migrations and the CLI's log.
  */
 const databaseOptions = async (vite: ViteDevServer) => {
   // The app's migrations are bundled by `@ampatspell/tiny/vite` (`virtual:tiny/migrations`)
@@ -105,8 +104,7 @@ const databaseOptions = async (vite: ViteDevServer) => {
     migrations: Record<string, Migration>;
   };
   const { root } = vite.config;
-  const { keepMigrations } = appSettings(root);
-  return { directory: databaseDirectory(root), migrations, keepBackups: keepMigrations, log: log.step };
+  return { directory: databaseDirectory(root), migrations, log: log.step };
 };
 
 /** Opens the app's database (`.tiny`) with its migrations, and runs those pending. */

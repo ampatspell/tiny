@@ -376,8 +376,6 @@ export const createDatabase = <T extends DB = DB>(options: DatabaseOptions = {})
  * @internal
  */
 export type MigrateOptions = DatabaseOptions & {
-  /** How many backups are kept: the latest. @default 5 */
-  keepBackups?: number;
   /** Logs a line. @default `console.log`, after the time once a server is made */
   log?: (message: string) => void;
 };
@@ -389,7 +387,7 @@ export type MigrateOptions = DatabaseOptions & {
  */
 const withBackup = async <R>(
   database: Pick<DatabaseService, 'backup'>,
-  { directory, keepBackups, log = logLine }: MigrateOptions,
+  { directory, log = logLine }: MigrateOptions,
   fn: () => Promise<R>,
   isChanged: (result: R) => boolean = () => true,
 ) => {
@@ -409,7 +407,7 @@ const withBackup = async <R>(
     return result;
   }
   log(`[tiny] backed up the database to ${backup} first`);
-  pruneBackups(directory, keepBackups);
+  pruneBackups(directory);
   return result;
 };
 

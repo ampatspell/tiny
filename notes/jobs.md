@@ -396,12 +396,10 @@ variable of the environment, has to be cast, so the time is checked as the app s
 
 ### The time zone
 
-`TINY_TIME_ZONE`, or else `tiny({ timezone })`, is the app's. It's built for the log (2026-12-30), and jobs at a time of
-day are to use it too:
+`tiny({ timezone })` is the app's. It's built for the log (2026-12-30), and jobs at a time of day are to use it too:
 
-- The variable, of where the app runs, wins over the option, which is part of the build, and one that doesn't exist
-  fails as the app starts or builds.
-- Without either, it's the local time of where the app runs, usually UTC in Docker. An app with a job at a time of day
+- There's no variable for it, and the build fails with one that doesn't exist.
+- Without it, it's the local time of where the app runs, usually UTC in Docker. An app with a job at a time of day
   then logs which zone that is as it starts, as 07:00 is likely not the one that's meant.
 - When a job is due is worked out again as the app starts, so another zone applies to those that have run before too.
 - Nothing else depends on it: intervals are lengths of time, `at` is one moment, and what's saved is in UTC. A midnight
@@ -496,8 +494,7 @@ const tiny = <const O extends TinyJobsOptions = {}>(options?: O): TinyJobs<O> =>
 - Only the job deletes old backups, once it has made one. `tiny backup`, which doesn't load `jobs.ts`, only adds one.
   For an app without the job, `tiny backup --keep-days 30` deletes them too.
 - The bucket's variables stay in the environment: they're of where the app runs, and `tiny backup` and `tiny restore`
-  read them. `BACKUP_KEEP_MIGRATIONS` stays too, which is for the copies made as migrations run. An app whose instances
-  need other intervals can read a variable of its own in `jobs.ts`.
+  read them. An app whose instances need other intervals can read a variable of its own in `jobs.ts`.
 - Without the bucket's variables, `backup` isn't scheduled, and started by hand it fails, saying which are missing. In
   dev, where it doesn't run by itself, the admin's button does what `tiny backup` does.
 - A folder with another app's backups is an error as any other, reported once. A `tiny backup` that's running isn't a

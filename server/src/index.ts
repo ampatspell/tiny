@@ -149,8 +149,6 @@ export type TinyServerOptions = {
   migrations: Record<string, Migration>;
   /** Thumbnails made of each image saved, keyed by variant name. @default {} */
   thumbnails?: FileThumbnails;
-  /** How many of the database's copies made before migrations are kept: the latest. @default 5 */
-  keepBackups?: number;
   /** Backs the app up to S3 on a schedule, if `s3` is set: what `readSettings()` gives. Not at all without it. */
   backups?: Pick<Settings, 's3' | 'everyHours' | 'keepDays'>;
   /** Reports each migration run. @default `console.log`, after the time */

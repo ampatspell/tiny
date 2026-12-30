@@ -89,9 +89,8 @@ is safe, dropping or renaming one the previous build uses isn't. Do that in a la
 
 Before pending migrations run, or one is rolled back, the database is copied to
 `<directory>/backups/<timestamp>-<random>.sqlite` (UTC, `YYYYMMDDHHMMSSmmm`), unless it's new. If it can't be, such as
-on a full disk, nothing is migrated and the app doesn't start. The latest 5 are kept, or as many as
-[`BACKUP_KEEP_MIGRATIONS`](#settings) says; one made for migrations that then fail, or that another process runs first,
-is deleted.
+on a full disk, nothing is migrated and the app doesn't start. The latest 5 are kept; one made for migrations that then
+fail, or that another process runs first, is deleted.
 
 They're for undoing a migration, not for losing the disk: they're on the same one, and are only of the database, not
 of `files` ([backups to S3](#backups-to-s3) are for that). To go back to one, losing what was written since:
@@ -297,9 +296,9 @@ aren't logged; each migration that runs is reported by name. Colors follow the c
 piped.
 
 Each message starts with the time, errors and migrations included: the local time with its offset, or with a `timezone`,
-such as `Europe/Riga` or `UTC`, the time there, without one. An app sets that with [`TINY_TIME_ZONE`](#settings), or
-else with [`tiny({ timezone })`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#time-zone); in dev, its
-local time has no offset either:
+such as `Europe/Riga` or `UTC`, the time there, without one. An app sets that with [`tiny({ timezone
+})`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#time-zone); in dev, its local time has no offset
+either:
 
 ```
 2026-12-29 15:29:04+02:00 [tiny] http    12.3ms   GET /about 200
@@ -340,23 +339,20 @@ const onError: OnError = ({ message, error, context }) => {
 variables alone, which the app and the [`tiny` command](https://github.com/ampatspell/tiny/blob/main/cli/README.md) both
 read, so that they do the same:
 
-| Variable                 | Default     | What it is                                                                                           |
-| ------------------------ | ----------- | ---------------------------------------------------------------------------------------------------- |
-| `S3_ENDPOINT`            |             | The S3-compatible service's URL, such as `https://s3.eu-central-1.amazonaws.com`                     |
-| `S3_REGION`              | `us-east-1` | The bucket's region                                                                                  |
-| `S3_BUCKET`              |             | The bucket                                                                                           |
-| `S3_PREFIX`              |             | The app's folder in the bucket, such as `portfolio`: each instance needs its own                     |
-| `S3_ACCESS_KEY_ID`       |             | The key that can read, write, list and delete in it                                                  |
-| `S3_SECRET_ACCESS_KEY`   |             | Its secret                                                                                           |
-| `BACKUP_EVERY_HOURS`     | 24          | Hours between [backups to S3](#backups-to-s3)                                                        |
-| `BACKUP_KEEP_DAYS`       | 30          | Days a backup in S3 is kept, with the files it needs                                                 |
-| `BACKUP_KEEP_MIGRATIONS` | 5           | How many copies of the database, made before migrations, are kept in `.tiny/backups`                 |
-| `TINY_WAIT_ON_ERROR`     | `false`     | With `true`, an app that can't open its database [waits for a restore](#when-the-app-cant-start)     |
-| `TINY_TIME_ZONE`         |             | The app's time zone, such as `Europe/Riga`, that of the [log](#logging), over `tiny({ timezone })`'s |
+| Variable               | Default     | What it is                                                                                       |
+| ---------------------- | ----------- | ------------------------------------------------------------------------------------------------ |
+| `S3_ENDPOINT`          |             | The S3-compatible service's URL, such as `https://s3.eu-central-1.amazonaws.com`                 |
+| `S3_REGION`            | `us-east-1` | The bucket's region                                                                              |
+| `S3_BUCKET`            |             | The bucket                                                                                       |
+| `S3_PREFIX`            |             | The app's folder in the bucket, such as `portfolio`: each instance needs its own                 |
+| `S3_ACCESS_KEY_ID`     |             | The key that can read, write, list and delete in it                                              |
+| `S3_SECRET_ACCESS_KEY` |             | Its secret                                                                                       |
+| `BACKUP_EVERY_HOURS`   | 24          | Hours between [backups to S3](#backups-to-s3)                                                    |
+| `BACKUP_KEEP_DAYS`     | 30          | Days a backup in S3 is kept, with the files it needs                                             |
+| `TINY_WAIT_ON_ERROR`   | `false`     | With `true`, an app that can't open its database [waits for a restore](#when-the-app-cant-start) |
 
 Numbers are whole, 1 or more. One that's empty counts as not set. With one that makes no sense, such as
-`BACKUP_KEEP_MIGRATIONS=0` or a time zone that doesn't exist, or only some of the bucket's, the app doesn't start, and
-the error names it.
+`BACKUP_KEEP_DAYS=0`, or only some of the bucket's, the app doesn't start, and the error names it.
 
 They're read from `process.env`, and in dev, or as the app is built, from the app's `.env` too, so they aren't declared
 in `src/env.ts`. `readSettings(environment)` gives them, from what `readEnvironment(root, { dotenv })` reads;
