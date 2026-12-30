@@ -660,9 +660,9 @@ If the app is killed as a step runs, nothing says whether it did what it's for: 
 A step is `running`, `done`, `failed` or `unknown`. They're in a table of their own, `jobSteps`, with a row for each,
 and for each item of a `forEach()`: as JSON in the job's row, each of thousands of emails would write all of them again.
 
-- A row has the job's id, the step's `name`, the item's `key`, `status`, `result` and `error`, unique by the first
-  three, and goes with its job. The `key` of a step itself is `''`, as SQLite takes each `NULL` as different, so an
-  item's can't be empty.
+- A row has the job's id, the step's `name`, the item's `key`, `status`, `result`, `error` and `total`, unique by the
+  first three, and goes with its job. The `key` of a step itself is `''`, as SQLite takes each `NULL` as different, so
+  an item's can't be empty.
 - Each is saved as `running` before it runs, and again as it ends: two small writes for each email.
 - A `forEach()`'s `total` is saved as it begins: the items done before, and those left. So it's right for a list of only
   what's left, too.
@@ -820,7 +820,8 @@ with jobs in each status.
 
 ### Part 3: going on after a restart
 
-- [ ] A migration for `job_steps`, `jobSteps` in the code, whose rows go with their job's.
+- [x] A migration for `job_steps`, `jobSteps` in the code, whose rows go with their job's. The `id` counts up, for the
+      order a job came to its steps in, and `total` is on the row of a `forEach()` itself.
 - [ ] `server/src/jobs/steps.ts`: `steps.run()` and `steps.forEach()`, with `afterCrash`, `pause`, a name used twice and
       the `signal`.
 - [ ] `isResumed`, `waiting` as the app stops and starts, and `isContinued`. A restore stops those that are `waiting`.

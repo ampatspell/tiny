@@ -44,6 +44,19 @@ export interface Jobs {
   updatedAt: Generated<string>;
 }
 
+export interface JobSteps {
+  createdAt: Generated<string>;
+  error: string | null;
+  id: Generated<number>;
+  jobId: string;
+  key: Generated<string>;
+  name: string;
+  result: string | null;
+  status: string;
+  total: number | null;
+  updatedAt: Generated<string>;
+}
+
 export interface Users {
   createdAt: Generated<string>;
   email: string;
@@ -65,6 +78,7 @@ export interface DB {
   files: Files;
   fileVariants: FileVariants;
   jobs: Jobs;
+  jobSteps: JobSteps;
   users: Users;
   userSessions: UserSessions;
 }
