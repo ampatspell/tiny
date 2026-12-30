@@ -136,8 +136,6 @@ export type JobsOptions<J extends JobDefinitions> = {
   jobs: J;
   /** What each job is given, besides its `signal` and `report()`. */
   services: TinyServices<Any, Any, Any>;
-  /** Stops the jobs that run once it aborts: the app is shutting down. None is started from then on. */
-  signal: AbortSignal;
   /** Whether it's development, where Ctrl+C ends the process: a job that's cut short by that isn't taken for a crash. */
   isDev: boolean;
   /** Called with what a job throws, once it's logged: not again until it has worked. */
@@ -200,6 +198,8 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
   // Whatever the server's `logging` is: that a job works again is rare, and worth knowing of
   const log = createLog('jobs', 'blueBright', true);
   const report = createReport(options.onError);
+  /** Aborts as the app shuts down. */
+  const stopping = new AbortController();
   /** The jobs that run now, by id. */
   const running = new Map<string, { controller: AbortController; ended: Promise<void> }>();
 
@@ -361,7 +361,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       if (timeout.signal.aborted) {
         return { status: 'failed', error: timeout.signal.reason, isReported: true };
       }
-      if (options.signal.aborted) {
+      if (stopping.signal.aborted) {
         return { status: 'stopped' };
       }
       return outcome;
@@ -410,7 +410,8 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
         };
       })
       .where('id', '=', row.id)
-      .where('status', 'in', ACTIVE)
+      // `stopped` by `stop()`, if it was shutting down as the job ended
+      .where('status', 'in', [...ACTIVE, 'stopped'])
       .returning('status')
       .executeTakeFirst();
     if (ended?.status === 'failed' && outcome.status === 'failed' && !outcome.isReported) {
@@ -436,7 +437,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       if (row.status === 'cancelling') {
         controller.abort();
       }
-      const signal = AbortSignal.any([options.signal, controller.signal]);
+      const signal = AbortSignal.any([stopping.signal, controller.signal]);
       await saveOutcome(row, await runJob(row, signal));
     } catch (error) {
       report({ message: 'Running a job failed', error, context: { jobId: id } });
@@ -457,7 +458,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
 
   /** What a row is set to as its job is started, from its beginning: only `stopped` if the app is shutting down. */
   const startedValues = () => {
-    if (options.signal.aborted) {
+    if (stopping.signal.aborted) {
       return { status: 'stopped', updatedAt: currentTimestamp() };
     }
     return {
@@ -654,6 +655,43 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     }
   };
 
+  /**
+   * Has the rows of the jobs that run say `stopped`, and those jobs stop, by their `signal`. The rows aren't left for as
+   * they end: one that ignores its `signal` may be killed before that, which would be taken for a crash. One that ends
+   * in time still has how it did saved.
+   */
+  const stopRunning = async () => {
+    try {
+      const updated = db
+        .updateTable('jobs')
+        .set({ status: 'stopped', crashes: 0, endedAt: currentTimestamp(), updatedAt: currentTimestamp() })
+        .where('status', '=', 'running')
+        .execute();
+      // Not once that's done: a job can have a transaction open until its signal aborts, which the update waits for
+      stopping.abort();
+      await updated;
+    } catch (error) {
+      report({ message: 'Stopping the jobs failed', error });
+    }
+  };
+
+  let stopped: Promise<void> | undefined;
+
+  /** Stops the jobs that run. None is started from then on. */
+  const stop = () => {
+    stopped ??= stopRunning();
+  };
+
+  /** Stops the jobs that run, and resolves once they have ended and all is saved: the database can be closed then. */
+  const close = async () => {
+    stop();
+    await stopped;
+    // One can start another before it ends, which then says that it's `stopped`
+    while (running.size > 0) {
+      await Promise.all([...running.values()].map(({ ended }) => ended));
+    }
+  };
+
   const jobs: JobsService<J> = {
     list,
     byId,
@@ -662,5 +700,12 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     cancel,
     destroy,
   };
-  return { jobs, startJob, recover };
+
+  return {
+    jobs,
+    startJob,
+    recover,
+    stop,
+    close,
+  };
 };
