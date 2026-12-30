@@ -24,6 +24,7 @@ export const modules = [
   './resources/define',
   './resources/defined/emails/emails',
   './resources/defined/jobs/jobs',
+  './resources/defined/users/users',
   './roles',
   './theme',
   './thumbnails',

@@ -62,3 +62,23 @@ header the client's is in, such as `x-forwarded-for`, which the `Dockerfile` fro
 only behind a proxy that sets the header itself: otherwise anyone could make theirs up.
 
 No one checks that an email is its user's. An `onSignedUp` that sends an email sends it to whatever address was given.
+
+## Users in the admin
+
+To manage the app's users in the admin, add the users resource to `src/tiny/resources.ts`:
+
+```ts
+import { users } from '@ampatspell/tiny/resources/defined/users/users';
+
+export default defineResources(() => ({
+  // …
+  users: users(),
+}));
+```
+
+It's a list of the users, each with its email, full name and role, any of the app's, and a field for a new password.
+Admins, and only they, add, change and delete them there. Who signs up shows in the list at once.
+
+It takes the resource's options (`label`, `icon`, `isHidden`) too. To extend it, with columns of the app's own in the
+`users` table or more on its screen, run `npx tiny generate users` instead: it copies the whole resource into the app,
+to be changed there.

@@ -57,14 +57,6 @@ started by hand.
 - To decide: whether it needs an option that leaves the jobs in the target's database as they are, so they go on there.
   Only safe once the instance the data is from has stopped, or both run them.
 
-## Users as a resource of tiny's
-
-`users()` from `@ampatspell/tiny/resources/defined/users/users`, as `emails()` and `jobs()` are. Now `tiny generate users`
-copies the whole resource into an app, so a fix to it reaches only new apps.
-
-- To decide: how an app adds to it, as the playground does with a button that sends the welcome email, and whether the
-  copy stays for an app that needs more.
-
 ## What taking a resource out of the admin doesn't do
 
 Removing a resource from `src/tiny/resources.ts`, or hiding it with `isHidden`, only changes what the admin shows. It

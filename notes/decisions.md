@@ -340,3 +340,12 @@ the time zone that's set without one, as whoever set it knows which it is.
 - `console` isn't patched: what the app and SvelteKit log stays as it is.
 - `tiny-sentry`'s own lines, `[tiny] sentry …`, have no time, on purpose: it doesn't depend on `tiny-server`, which adds
   it, and logs whether errors are reported before the time zone is set. The error itself is logged with the time.
+
+## Users: a resource of tiny's, and a copy to extend
+
+Decided 2026-12-31: `users()` from `@ampatspell/tiny/resources/defined/users/users` is the resource as it is, and
+`tiny generate users` still copies the whole of it into an app, unlike `emails` and `jobs`.
+
+- The copy is for an app that extends the `users` table or the resource's screen, as the playground does with a button
+  that sends the welcome email. So `users()` takes only a resource's own options, nothing to add to it with.
+- The two are kept the same: a fix to one goes in the other, `cli/templates/users`, too.

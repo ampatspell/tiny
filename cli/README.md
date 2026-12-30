@@ -212,7 +212,9 @@ with no files. Each warns of the thumbnails it uses that `src/tiny/thumbnails.ts
   each with an address of its own. It installs
   [`@ampatspell/tiny-images`](https://github.com/ampatspell/tiny/blob/main/images/README.md), whose carousel and grid
   show them, with npm as a dependency, unless the app has it;
-- `users`: the app's users, their emails, full names and roles;
+- `users`: the app's users, their emails, full names and roles, for an app that extends the `users` table or their
+  screen. One that doesn't can add the backend's own, `users: users()`, by hand instead: see
+  [Users in the admin](https://github.com/ampatspell/tiny/blob/main/backend/docs/access.md#users-in-the-admin);
 - `emails`: the app's emails, each rendered with its sample;
 - `jobs`: the app's [background jobs](https://github.com/ampatspell/tiny/blob/main/backend/docs/jobs.md), each with how
   it's doing, to start and cancel. It also adds tiny's own jobs, `...tiny({ … })`, to `src/tiny/jobs.ts`, first, unless
