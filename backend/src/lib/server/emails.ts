@@ -10,7 +10,7 @@ import { parseDocument } from 'htmlparser2';
 import { filter, findOne, isComment, removeElement, textContent } from 'domutils';
 import serialize from 'dom-serializer';
 import { getEmails as getModules } from 'virtual:tiny/emails';
-import type { Any } from '../utils/utils';
+import { run, type Any } from '../utils/utils';
 import { text } from './_text';
 import { getHooks } from './_server';
 // `Tiny.Emails`, which the app's `src/tiny/tiny.d.ts` fills in
@@ -118,8 +118,40 @@ export type SendEmailOptions<N extends keyof Tiny.Emails & string = keyof Tiny.E
   to: string | string[];
 };
 
-/** An address at `example.com`, bare or in `Name <address>`: reserved for examples, such as a user for trying the app. */
-const EXAMPLE_ADDRESS = /@example\.com\s*>?\s*$/i;
+/** What came of `sendEmail()`. */
+export type SentEmail = {
+  /** The addresses it was delivered to, as they were given: none if it was only logged. */
+  delivered: string[];
+};
+
+/** The address in `to`, in lower case: all of it, or what's in the brackets of `Name <address>`. */
+const toAddress = (to: string) => {
+  const [, address = to] = /<([^<>]*)>\s*$/.exec(to) ?? [];
+  return address.trim().toLowerCase();
+};
+
+/** Whether it's at `example.com`: reserved for examples, such as a user for trying the app. */
+const isExample = (to: string) => {
+  return toAddress(to).endsWith('@example.com');
+};
+
+/** Whether `to` really gets emails: in dev, only if the app's `devEmails` have it, or its domain. */
+const isAllowed = (to: string) => {
+  if (!dev) {
+    return true;
+  }
+  const address = toAddress(to);
+  return (getHooks().devEmails ?? []).some((value) => {
+    if (!value) {
+      return false;
+    }
+    const allowed = toAddress(value);
+    if (allowed.startsWith('@')) {
+      return address.endsWith(allowed);
+    }
+    return address === allowed;
+  });
+};
 
 /** Logs an email that isn't sent, and why: in dev, with what it says. */
 const logUnsent = (name: string, email: OutgoingEmail, reason: string) => {
@@ -134,33 +166,58 @@ const NO_DELIVER_EMAIL =
   'deliverEmail in src/tiny/server.ts is missing or undefined. ' +
   'If it is exported, check that the environment variables it needs are set, such as RESEND_API_KEY and EMAIL_FROM';
 
+/** Why an email isn't sent in dev. */
+const NOT_IN_DEV_EMAILS = 'in dev, only those in devEmails in src/tiny/server.ts are sent emails';
+
 /**
  * Renders the app's email `name` with `props`, and delivers it to `to` with the app's `deliverEmail`, exported from its
- * `src/tiny/server.ts`. Rejects if that throws. Without one, logs the email in dev, and rejects in production. Never
- * delivers to an address at `example.com`: logs that instead.
+ * `src/tiny/server.ts`. Resolves to who it was delivered to, and rejects if that throws. Without one, logs the email in
+ * dev, and rejects in production. Never delivers to an address at `example.com`, and in dev only to those in
+ * `devEmails`, exported from there too: logs it for the others.
  */
-export const sendEmail = async <N extends keyof Tiny.Emails & string>({ name, props, to }: SendEmailOptions<N>) => {
+export const sendEmail = async <N extends keyof Tiny.Emails & string>({
+  name,
+  props,
+  to,
+}: SendEmailOptions<N>): Promise<SentEmail> => {
   const definition = (getEmails() as Record<string, { component: Component<Any> } | undefined>)[name];
   if (!definition) {
     throw new Error(`[tiny] There's no email named ${name} in src/tiny/emails.ts`);
   }
   const rendered = await renderEmail(definition.component, props as Record<string, Any>);
-  const addresses = [to].flat();
-  const examples = addresses.filter((address) => EXAMPLE_ADDRESS.test(address));
-  if (examples.length > 0) {
-    logUnsent(name, { to: examples, ...rendered }, 'nothing is sent to @example.com');
-  }
-  const others = addresses.filter((address) => !examples.includes(address));
-  if (examples.length > 0 && others.length === 0) {
-    return;
-  }
-  const email = { to: examples.length > 0 ? others : to, ...rendered };
   const deliver = getHooks().deliverEmail;
+
+  /** Logs it for those of `addresses` that `isUnsent` is true for, and gives the others. */
+  const withoutUnsent = (addresses: string[], isUnsent: (to: string) => boolean, reason: string) => {
+    const unsent = addresses.filter(isUnsent);
+    if (unsent.length > 0) {
+      logUnsent(name, { to: unsent, ...rendered }, reason);
+    }
+    return addresses.filter((address) => !unsent.includes(address));
+  };
+
+  const all = [to].flat();
+  let addresses = withoutUnsent(all, isExample, 'nothing is sent to @example.com');
+  if (deliver) {
+    addresses = withoutUnsent(addresses, (address) => !isAllowed(address), NOT_IN_DEV_EMAILS);
+  }
+  if (all.length > 0 && addresses.length === 0) {
+    return { delivered: [] };
+  }
+
+  const email = run(() => {
+    if (addresses.length === all.length) {
+      return { to, ...rendered };
+    }
+    return { to: addresses, ...rendered };
+  });
   if (deliver) {
     await deliver(email);
-  } else if (dev) {
-    logUnsent(name, email, NO_DELIVER_EMAIL);
-  } else {
-    throw new Error(`[tiny] Can't send ${name}: ${NO_DELIVER_EMAIL}`);
+    return { delivered: addresses };
   }
+  if (dev) {
+    logUnsent(name, email, NO_DELIVER_EMAIL);
+    return { delivered: [] };
+  }
+  throw new Error(`[tiny] Can't send ${name}: ${NO_DELIVER_EMAIL}`);
 };

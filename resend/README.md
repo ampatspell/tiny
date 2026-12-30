@@ -9,9 +9,11 @@ installs it in an app, and adds the below to it.
 `deliverWithResend({ apiKey, from })` is a `deliverEmail` that sends each email `sendEmail()` renders, from `from`
 (such as `App <hello@example.com>`) with `apiKey`. It rejects if Resend doesn't send it.
 
-Without an `apiKey` or a `from` it is `undefined`, as if `server.ts` exported no `deliverEmail`: `sendEmail()` logs
-each email in dev, and rejects in production. `tiny generate resend` gives it `RESEND_API_KEY` and
-`EMAIL_FROM`, optional environment variables it declares in `src/env.ts`:
+Without an `apiKey` or a `from` it is `undefined`, as if `server.ts` exported no `deliverEmail`: `sendEmail()` logs each
+email in dev, and rejects in production. In dev, only the
+[addresses the app lists](https://github.com/ampatspell/tiny/blob/main/backend/docs/emails.md#who-gets-emails-in-dev)
+are sent any with them too. `tiny generate resend` gives it `RESEND_API_KEY` and `EMAIL_FROM`, optional environment
+variables it declares in `src/env.ts`:
 
 ```ts
 // src/tiny/server.ts

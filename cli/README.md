@@ -158,7 +158,8 @@ have yet, so it's safe to rerun:
 
 - `package.json`: `@ampatspell/tiny-resend`, installed with npm as a dependency;
 - `src/env.ts`: `RESEND_API_KEY` and `EMAIL_FROM` (such as `App <hello@example.com>`), both optional: set them in `.env`
-  and where the app runs. Without them, emails are logged in dev, and fail in production;
+  and where the app runs. Without them, emails fail in production. In dev they're logged with them too, but for [those
+  the app lists](https://github.com/ampatspell/tiny/blob/main/backend/docs/emails.md#who-gets-emails-in-dev);
 - `src/tiny/server.ts`: `deliverEmail`, which sends them; and `onSignedUp`, which sends bootstrap's welcome email to
   whoever signs up, if `src/tiny/emails.ts` still has it. Either is kept if the app has its own.
 

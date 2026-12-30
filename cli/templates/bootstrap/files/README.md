@@ -29,10 +29,10 @@ This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database
 - `theme.ts`, which `npx tiny generate theme` adds, to change how tiny looks (`defineTheme()`): its colors, light and
   dark, and its font, in the admin and as `var(--tiny-…)` on the app's pages, and the themes of highlighted code
 - `server.ts`: what the app's server code shares, such as an API client with its key, as `getServer()` from
-  `@ampatspell/tiny/server`; the browser can't load it. `sendEmail()` sends emails with the
-  `deliverEmail` it exports: until there is one, it logs them in dev, and fails in production. `npx tiny generate resend`
-  adds one that sends them with [Resend](https://resend.com), and an `onSignedUp` that sends the welcome email to
-  whoever signs up
+  `@ampatspell/tiny/server`; the browser can't load it. `sendEmail()` sends emails with the `deliverEmail` it exports,
+  and fails in production until there is one. In dev it logs them, but for those to the addresses in `devEmails`, which
+  it can export too. `npx tiny generate resend` adds one that sends them with [Resend](https://resend.com), and an
+  `onSignedUp` that sends the welcome email to whoever signs up
 - `tiny.d.ts`: registers these with the backend (copied by bootstrap; don't edit)
 
 `AGENTS.md` has a section for coding agents on how to build with tiny, which `CLAUDE.md` imports.

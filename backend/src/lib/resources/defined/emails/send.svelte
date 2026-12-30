@@ -26,7 +26,13 @@
   /** Sends the email to the signed-in admin: what came of it, where it went or why it didn't. */
   let send = async (id: string) => {
     try {
-      let to = await sendTestEmail(id);
+      let { to, isDelivered } = await sendTestEmail(id);
+      if (!isDelivered) {
+        return {
+          title: 'Only logged',
+          description: `It wasn't sent to ${to}: the server's log says why.`,
+        };
+      }
       return {
         title: 'Sent',
         description: `To ${to}, with its sample props.`,

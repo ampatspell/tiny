@@ -7,11 +7,11 @@ const optional = (value: string | undefined) => value || undefined;
 // `$app/env/private` and `$app/env/public` have each, validated as the app starts
 export const variables = defineEnvVars({
   RESEND_API_KEY: {
-    description: "Resend's API key, which `src/tiny/server.ts` sends emails with: in dev, they're logged without it",
+    description: "Resend's API key, which `src/tiny/server.ts` sends emails with",
     schema: optional,
   },
   EMAIL_FROM: {
-    description: 'Who emails are from, such as `App <hello@example.com>`: in dev, they are logged without it',
+    description: 'Who emails are from, such as `App <hello@example.com>`',
     schema: optional,
   },
 });

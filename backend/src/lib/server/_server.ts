@@ -37,10 +37,19 @@ export type OnSignedUp = (signedUp: SignedUp) => void | Promise<void>;
  */
 export type DeliverEmail = (email: OutgoingEmail) => void | Promise<void>;
 
-/** The hooks the backend calls, those `src/tiny/server.ts` exports. */
+/**
+ * Who `sendEmail()` really sends to in development: addresses, `me@mycompany.com`, or all of a domain's,
+ * `@test.mycompany.com`. Export it as `devEmails` from the app's `src/tiny/server.ts`. The emails to anyone else are
+ * logged there, and all of them without it. Production sends to everyone. One that's `undefined` or empty, such as a
+ * variable that isn't set, is as if it weren't there.
+ */
+export type DevEmails = readonly (string | undefined)[];
+
+/** The hooks the backend calls, those `src/tiny/server.ts` exports, and what it reads there. */
 type Hooks = {
   onSignedUp?: OnSignedUp;
   deliverEmail?: DeliverEmail;
+  devEmails?: DevEmails;
 };
 
 /** The hooks the app's `src/tiny/server.ts` exports: read as it's called, as that file imports the backend too. */
@@ -48,7 +57,31 @@ export const getHooks = () => {
   return getModule() as Hooks;
 };
 
-/** Throws if a hook `src/tiny/server.ts` exports isn't a function: called as `getTiny()` starts, once it's loaded. */
+/** Whether `value` is an address, or a domain with its `@`. */
+const isAddressOrDomain = (value: unknown) => {
+  return typeof value === 'string' && /@[^\s@]+$/.test(value.trim());
+};
+
+/** Throws if the `devEmails` that `src/tiny/server.ts` exports has anything but addresses and domains. */
+const assertDevEmails = (devEmails: unknown) => {
+  if (devEmails === undefined) {
+    return;
+  }
+  const isValid = Array.isArray(devEmails) && devEmails.every((value) => !value || isAddressOrDomain(value));
+  if (!isValid) {
+    throw new Error(
+      "[tiny] devEmails in src/tiny/server.ts has to be a list of addresses, 'me@mycompany.com', " +
+        `or domains, '@mycompany.com', not ${JSON.stringify(devEmails)}`,
+    );
+  }
+};
+
+/**
+ * Throws if a hook `src/tiny/server.ts` exports isn't a function, or its `devEmails` aren't addresses: called as
+ * `getTiny()` starts, once it's loaded.
+ */
 export const assertServerHooks = () => {
-  assertHooks('server.ts', getModule(), ['onSignedUp', 'deliverEmail'] satisfies (keyof Hooks)[]);
+  const module = getModule();
+  assertHooks('server.ts', module, ['onSignedUp', 'deliverEmail'] satisfies (keyof Hooks)[]);
+  assertDevEmails(module.devEmails);
 };

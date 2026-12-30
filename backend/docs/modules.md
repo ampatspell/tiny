@@ -43,7 +43,8 @@ type OnSignedUp = (signedUp: {
 }) => void | Promise<void>;
 
 type DeliverEmail = (email: {
-  to: string | string[]; // who it's to, as `sendEmail()` was given, less any address at `example.com`
+  // Who it's to, as `sendEmail()` was given, less any address at `example.com`, and in dev, any not in `devEmails`
+  to: string | string[];
   subject: string;
   html: string; // with its CSS inlined
   text: string;
@@ -53,6 +54,10 @@ type DeliverEmail = (email: {
 An export that's `undefined`, such as `deliverWithResend()`'s without its settings, is as if there were none. One that's
 neither, such as `export const onSignedUp = {}`, stops `getTiny()`, so the app doesn't start. Typing it, as
 `onSignedUp` below, has the type check catch it first.
+
+Beside `deliverEmail`, the file can export `devEmails`, a list of
+[who is sent emails in dev](emails.md#who-gets-emails-in-dev). It isn't a hook, but the app doesn't start with a wrong
+one either.
 
 Signing up waits for `onSignedUp`. If it throws, the error is logged and the user is signed up anyway. Users an admin
 adds don't call it.

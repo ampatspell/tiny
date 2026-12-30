@@ -56,12 +56,13 @@ can't go to real people from a copy of production's data. That makes sense, but 
 odd: someone writes `every: { minutes: 1 }`, and nothing happens. Only the job's screen in the admin says why, not the
 log.
 
-Decided 2026-12-31: they run in dev after all, and something else keeps emails from real people. To decide:
+Decided 2026-12-31: they run in dev after all, and something else keeps emails from real people. That's built: in dev,
+`sendEmail()` only sends to the `devEmails` that `src/tiny/server.ts` exports. Left:
 
-- What that is: `sendEmail()` is where all of an app's emails go through, a job's or not.
-- What of the rest a job can do to the outside, such as calling another service's API.
-- `backup`: a dev server with the bucket's variables in its `.env` mustn't back up to production's folder by itself.
-- `retry`, which is held back in dev for the same jobs.
+- `every` and `retry` run jobs in dev as in production, and `tidy` is `{ hours: 1 }` there too.
+- `isManualInDev: true`, a job's option, keeps it from running by itself in dev: for what calls another service, such as
+  one for payments, and for `backup`. With production's bucket in its `.env`, dev's backups could become production's
+  latest.
 
 ## An app's own services
 

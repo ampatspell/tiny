@@ -48,18 +48,19 @@ export const getEmail = query(v.string(), async (id) => {
 
 /**
  * Sends one of the app's emails by its name, with its sample props, to the signed-in admin, with the app's
- * `deliverEmail`: resolves to the address it went to. Rejects with a 502 and why, if it couldn't be delivered.
+ * `deliverEmail`: resolves to their address, and whether it was delivered there, or only logged, as in dev. Rejects
+ * with a 502 and why, if it couldn't be.
  */
 export const sendTestEmail = command(v.string(), async (id) => {
   const user = await assertRole('admin');
   const definition = getDefinition(id);
   try {
-    await sendEmail({ name: id, props: definition.sample, to: user.email });
+    const { delivered } = await sendEmail({ name: id, props: definition.sample, to: user.email });
+    return { to: user.email, isDelivered: delivered.length > 0 };
   } catch (err) {
     report({ message: `${id} to ${user.email} failed`, error: err, context: { email: id, userId: user.id } });
     // An admin's: they see why, as the app's own errors only reach the client as "Internal Error"
     const message = err instanceof Error ? err.message : String(err);
     error(502, message, { code: ErrorCode.emailNotSent });
   }
-  return user.email;
 });

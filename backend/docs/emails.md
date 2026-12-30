@@ -50,8 +50,8 @@ export default defineEmails(() => ({
 
 `sendEmail({ name, props, to })` from `@ampatspell/tiny/server` renders the app's email by its name, its props checked
 against its component's, and hands `{ to, subject, html, text }` to `deliverEmail`, exported from `src/tiny/server.ts`
-(see [Hooks](modules.md#hooks)), and rejects if that throws. Without a `deliverEmail`, it logs the email in dev, and rejects in
-production.
+(see [Hooks](modules.md#hooks)), and rejects if that throws. Without a `deliverEmail`, it logs the email in dev, and
+rejects in production. It resolves to `{ delivered }`, the addresses it was delivered to: none, if it was only logged.
 
 ```ts
 import { sendEmail } from '@ampatspell/tiny/server';
@@ -66,6 +66,8 @@ second, and do it in a [job](jobs.md).
 
 Nothing is ever sent to an address at `example.com`, such as a user added to try the app with: it's logged instead, in
 dev with what it says, and `deliverEmail` is only given the other addresses, if there are any.
+
+In dev, the others are only logged too, but for [those the app lists](#who-gets-emails-in-dev).
 
 `deliverWithResend({ apiKey, from })`, from its own package,
 [`@ampatspell/tiny-resend`](https://github.com/ampatspell/tiny/blob/main/resend/README.md), is a `deliverEmail` that
@@ -84,7 +86,7 @@ export const deliverEmail = deliverWithResend({ apiKey: RESEND_API_KEY, from: EM
 To see them in the admin, add the emails resource to `src/tiny/resources.ts`: a list of the app's emails, each shown
 rendered with its `sample`. It takes the resource's options (`label`, `icon`, `isHidden`) too, and its
 name in the admin's URLs is its key. In dev, an edited email shows at once. Its mail button sends the email, with its
-sample, to the signed-in admin with `sendEmail()`, and tells where it went, or why it didn't.
+sample, to the signed-in admin with `sendEmail()`, and tells where it went, or that it didn't.
 
 ```ts
 import { emails } from '@ampatspell/tiny/resources/defined/emails/emails';
@@ -106,3 +108,20 @@ import { getEmails, renderEmail } from '@ampatspell/tiny/server';
 
 const { subject, html, text } = await renderEmail(getEmails().welcome.component, { name, url });
 ```
+
+## Who gets emails in dev
+
+In dev, no one is sent an email, unless `src/tiny/server.ts` says who, as its database can be a copy of production's,
+with real people in it. The rest are logged, with what they say:
+
+```ts
+// src/tiny/server.ts
+import type { DevEmails } from '@ampatspell/tiny/server';
+
+// Addresses, or all of a domain's
+export const devEmails: DevEmails = ['me@mycompany.com', '@test.mycompany.com'];
+```
+
+To keep an address out of the repo, or for each developer to have their own, read it from a variable that `src/env.ts`
+declares: `[DEV_EMAIL]`. One that isn't set is left out. It's only for `npm run dev`: a production build sends to
+everyone, on a developer's computer too. An app that sends emails without `sendEmail()` has to see to it itself.

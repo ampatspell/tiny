@@ -129,10 +129,11 @@ export {
   type OutgoingEmail,
   type RenderedEmail,
   type SendEmailOptions,
+  type SentEmail,
 } from './emails';
 
 /** The app's `src/tiny/server.ts`, all its exports: what its server code shares, such as clients with secrets. */
-export { getServer, type DeliverEmail, type OnSignedUp, type SignedUp } from './_server';
+export { getServer, type DeliverEmail, type DevEmails, type OnSignedUp, type SignedUp } from './_server';
 
 /**
  * Logs an error the app's server code caught and carries on from, then gives it to the app's `onError`, from

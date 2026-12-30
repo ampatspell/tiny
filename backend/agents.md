@@ -117,7 +117,8 @@ The admin is light or dark: color what the app adds to it with tiny's tokens, su
 and whoever signs up after that is a visitor: tell the person you work for, who becomes an admin with
 `npx tiny user <email> --role admin` once signed up. Leave the users you didn't add as they are.
 
-Use `@example.com` addresses for users you make up: tiny never sends those an email, it logs it.
+Use `@example.com` addresses for users you make up: tiny never sends those an email, it logs it. In dev it logs all
+emails, but those to `devEmails`, exported from `src/tiny/server.ts`: don't add anyone there without asking.
 
 ## Seeing it in a browser
 
