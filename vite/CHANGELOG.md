@@ -1,5 +1,13 @@
 # @ampatspell/tiny-vite
 
+## 0.53.0
+
+### Minor Changes
+
+- 2caf892: Each message tiny logs on the server starts with the time: the local time with its offset, `2026-12-29 15:29:04+02:00 [tiny] …`, or without one the time in the app's time zone set with `tiny({ timezone: 'Europe/Riga' })` in the Vite config. In dev, the local time has no offset either. With a time zone that doesn't exist, the app doesn't build, or start in dev.
+- 2caf892: An object as `logging`, in `tiny()` and `createTinyServer()`, logs all but what's `false` in it: `{ database: false }` leaves out the queries. In dev, SvelteKit's own lines for requests only show with `logging: false`.
+- f85a285: The package comes with its `CHANGELOG.md`.
+
 ## 0.52.0
 
 ### Minor Changes

@@ -19,16 +19,16 @@
     "cloc": "cloc --vcs=git --not-match-f='package-lock\\.json' ."
   },
   "dependencies": {
-    "@ampatspell/tiny": "^0.52.0",
+    "@ampatspell/tiny": "^0.53.0",
     "valibot": "^1.6.0"
   },
   "devDependencies": {
-    "@ampatspell/tiny-cli": "^0.52.0",
-    "@ampatspell/tiny-images": "^0.52.0",
-    "@ampatspell/tiny-resend": "^0.52.0",
-    "@ampatspell/tiny-sentry": "^0.52.0",
-    "@ampatspell/tiny-server": "^0.52.0",
-    "@ampatspell/tiny-vite": "^0.52.0",
+    "@ampatspell/tiny-cli": "^0.53.0",
+    "@ampatspell/tiny-images": "^0.53.0",
+    "@ampatspell/tiny-resend": "^0.53.0",
+    "@ampatspell/tiny-sentry": "^0.53.0",
+    "@ampatspell/tiny-server": "^0.53.0",
+    "@ampatspell/tiny-vite": "^0.53.0",
     "@sveltejs/adapter-node": "^6.0.6",
     "@sveltejs/kit": "^3.5.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",

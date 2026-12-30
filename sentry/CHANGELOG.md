@@ -1,5 +1,11 @@
 # @ampatspell/tiny-sentry
 
+## 0.53.0
+
+### Minor Changes
+
+- f85a285: The package comes with its `CHANGELOG.md`.
+
 ## 0.52.0
 
 ### Minor Changes

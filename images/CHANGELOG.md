@@ -1,5 +1,22 @@
 # @ampatspell/tiny-images
 
+## 0.53.0
+
+### Minor Changes
+
+- f85a285: The package comes with its `CHANGELOG.md`.
+
+### Patch Changes
+
+- Updated dependencies [7843e87]
+- Updated dependencies [a26456e]
+- Updated dependencies [2caf892]
+- Updated dependencies [2caf892]
+- Updated dependencies [9b8f57f]
+- Updated dependencies [024b6e3]
+- Updated dependencies [f85a285]
+  - @ampatspell/tiny@0.53.0
+
 ## 0.52.0
 
 ### Minor Changes

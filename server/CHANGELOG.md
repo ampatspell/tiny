@@ -1,5 +1,15 @@
 # @ampatspell/tiny-server
 
+## 0.53.0
+
+### Minor Changes
+
+- 7843e87: In dev, saving a file that tiny's server is made with, such as `src/tiny/thumbnails.ts` or `emails.ts`, no longer leaves the server from before running beside the new one, with its event streams, background jobs, hourly tidying and database. It's stopped as the new one opens, as when the app shuts down, and its database is closed 10 seconds later.
+- a26456e: `BACKUP_KEEP_MIGRATIONS` is gone, and `createTinyServer()`'s `keepBackups`: the latest 5 copies of the database, made before migrations, are kept.
+- 2caf892: Each message tiny logs on the server starts with the time: the local time with its offset, `2026-12-29 15:29:04+02:00 [tiny] …`, or without one the time in the app's time zone set with `tiny({ timezone: 'Europe/Riga' })` in the Vite config. In dev, the local time has no offset either. With a time zone that doesn't exist, the app doesn't build, or start in dev.
+- 2caf892: An object as `logging`, in `tiny()` and `createTinyServer()`, logs all but what's `false` in it: `{ database: false }` leaves out the queries. In dev, SvelteKit's own lines for requests only show with `logging: false`.
+- f85a285: The package comes with its `CHANGELOG.md`.
+
 ## 0.52.0
 
 ### Minor Changes

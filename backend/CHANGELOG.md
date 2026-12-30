@@ -1,5 +1,28 @@
 # @ampatspell/tiny
 
+## 0.53.0
+
+### Minor Changes
+
+- 7843e87: In dev, saving a file that tiny's server is made with, such as `src/tiny/thumbnails.ts` or `emails.ts`, no longer leaves the server from before running beside the new one, with its event streams, background jobs, hourly tidying and database. It's stopped as the new one opens, as when the app shuts down, and its database is closed 10 seconds later.
+- a26456e: `BACKUP_KEEP_MIGRATIONS` is gone, and `createTinyServer()`'s `keepBackups`: the latest 5 copies of the database, made before migrations, are kept.
+- 2caf892: Each message tiny logs on the server starts with the time: the local time with its offset, `2026-12-29 15:29:04+02:00 [tiny] …`, or without one the time in the app's time zone set with `tiny({ timezone: 'Europe/Riga' })` in the Vite config. In dev, the local time has no offset either. With a time zone that doesn't exist, the app doesn't build, or start in dev.
+- 2caf892: An object as `logging`, in `tiny()` and `createTinyServer()`, logs all but what's `false` in it: `{ database: false }` leaves out the queries. In dev, SvelteKit's own lines for requests only show with `logging: false`.
+- 9b8f57f: `docs/models.md` shows how an app makes models of its own with `Model` and `OptionsModel`, from `utils/models`, and options that follow state with `getter()`, from `utils/options`.
+- 024b6e3: `useColorScheme()`, from `@ampatspell/tiny/color-scheme.svelte`, tells any page of an app which color scheme is `picked`, light, dark or as the system is, and which one shows, its `current`. On the server, which doesn't know the system's, that's the `fallback` in `src/tiny/theme.ts`, `light` unless it's set. `pick()` picks one, as the dashboard's switch does.
+- f85a285: The package comes with its `CHANGELOG.md`.
+
+### Patch Changes
+
+- Updated dependencies [7843e87]
+- Updated dependencies [a26456e]
+- Updated dependencies [2caf892]
+- Updated dependencies [2caf892]
+- Updated dependencies [f85a285]
+  - @ampatspell/tiny-server@0.53.0
+  - @ampatspell/tiny-cli@0.53.0
+  - @ampatspell/tiny-vite@0.53.0
+
 ## 0.52.0
 
 ### Minor Changes
