@@ -523,7 +523,8 @@ const tiny = <const O extends TinyJobsOptions = {}>(options?: O): TinyJobs<O> =>
 
 ### Steps
 
-A job is one or more named steps, and tiny remembers each that's done:
+A job doesn't need any: most just do their work in `run`, and begin again if they're run again. One that shouldn't do
+again what it has done already can have named steps, and tiny remembers each that's done:
 
 ```ts
 sendInvites: job({
@@ -555,10 +556,36 @@ runs `notify`.
   the list can be another the next time. Two with the same `key` are one, so an address that's in the list twice gets
   one email. What an item returns isn't saved.
 - A name is used once in a run: a second time throws, as that step would be skipped. One that's in a loop is a
-  `forEach()`.
+  `forEach()`, or has a number in its name, if there's [no list yet](#pages-of-a-list).
 - A step whose name changes in a deploy runs again. So one that returns something else than before needs another name:
   what's saved isn't checked.
 - A step that's done is skipped whole: a `forEach()` doesn't look for new items once all of its own are done.
+
+#### Pages of a list
+
+A `forEach()` needs its whole list. What comes a page at a time, each with where the next begins, has a step for each
+page, whose result is that:
+
+```ts
+importPosts: job({
+  isResumed: true,
+  run: async ({ steps }) => {
+    let cursor: string | null = null;
+    let page = 1;
+    do {
+      const from: string | null = cursor;
+      // Saves the page's posts, and resolves to where the next page begins, or to `null` after the last
+      cursor = await steps.run({ name: `page-${page}`, run: () => importPage(from) });
+      page += 1;
+    } while (cursor !== null);
+  },
+}),
+```
+
+Stopped at page 7, it starts again with the first 6 skipped, and the cursor that the 6th gave. If the app is killed
+during a page, that page is imported again, so saving a post twice has to be the same as once.
+
+#### Steps that fail
 
 When one fails:
 
@@ -585,6 +612,8 @@ If the app is killed as a step runs, nothing says whether it did what it's for: 
 - Being killed as it's shutting down, as Docker does after 10 seconds, counts as a crash here.
 - It isn't "exactly once". A step that throws runs again, with `'skip'` too: if an email was accepted, but the answer
   timed out, it's sent twice.
+
+#### How steps are kept
 
 A step is `running`, `done`, `failed` or `unknown`. They're in a table of their own, `jobSteps`, with a row for each,
 and for each item of a `forEach()`: as JSON in the job's row, each of thousands of emails would write all of them again.
