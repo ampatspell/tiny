@@ -41,6 +41,10 @@ export const groups: ModulesGroup[] = [
         'tiny/resources/defined/emails/emails',
         "A resource that lists the app's emails, each rendered with its sample",
       ),
+      define(
+        'tiny/resources/defined/jobs/jobs',
+        "A resource that lists the app's background jobs, with how each is doing",
+      ),
       define('tiny/thumbnails', 'The sizes images are served in: src/tiny/thumbnails.ts'),
       define('tiny/emails', 'The emails an app sends: src/tiny/emails.ts'),
       define('tiny/jobs', 'The jobs an app runs in the background: src/tiny/jobs.ts'),

@@ -748,9 +748,9 @@ The backend, `backend/src/lib`:
       Not in what a job is given, `Services`: it starts another with `startJob()`.
 - [x] `job-did-change`, sent to admins: in the server's `ServerEvents`, beside `user-did-change`, as the server is what
       changes the rows. Not as the app starts or stops, when no browser is connected, nor for each job it tidies.
-- [ ] `resources/defined/jobs/`: the resource, its queries and commands, for admins only, the list and the screen, with
-      "Start again", "Cancel" and "Delete". An open list has to refresh once the browser connects again too: what a
-      restart did to the jobs wasn't sent.
+- [x] `resources/defined/jobs/`: the resource, its queries and commands, for admins only, the list and the screen, with
+      "Start again", "Cancel" and "Delete". The list has each job's props too, or those of one name look the same. Both
+      refresh once the browser connects to the events again, as what a restart did to the jobs wasn't sent.
 
 To try: a job started twice, one that throws, one that ignores its `signal`, a `timeout`, `cancel()`, `tx` committed
 and rolled back, saving `emails.ts` while one runs, `kill -9` three times, and `npm run build` beside `npm run dev`.

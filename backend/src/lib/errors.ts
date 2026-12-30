@@ -25,6 +25,8 @@ export const ErrorCode = {
   idTaken: 'id-taken',
   /** 409: the email is already used by another user. */
   emailTaken: 'email-taken',
+  /** 409: a background job can't be started again as it is: `reason` says why. */
+  jobNotStarted: 'job-not-started',
   /** 429: signing in or up was tried too often, and may be again in a while. */
   tooManyAttempts: 'too-many-attempts',
   /** 502: an email couldn't be delivered: the app's `deliverEmail` threw, or it has none in production. */

@@ -74,6 +74,7 @@ export {
 export { createReport, type CaughtError, type OnError } from './errors.js';
 export { createId } from './id.js';
 export { defineJobs, job, type JobDefinition, type JobTools, type Json } from './jobs/define.js';
+export { JobNotStartedError } from './jobs/index.js';
 export type {
   InvalidJob,
   Job,

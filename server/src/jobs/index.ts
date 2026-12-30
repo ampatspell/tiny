@@ -25,6 +25,17 @@ export type JobName<J extends JobDefinitions = JobDefinitions> = keyof J & strin
 /** The props of `J`'s job `N`, as its schema gives them: `undefined` for one without a schema. */
 export type JobProps<J extends JobDefinitions, N extends JobName<J>> = Parameters<J[N]['run']>[1];
 
+/** Thrown when a job that's kept can't be started again as it is, for `reason`: it can only be deleted. */
+export class JobNotStartedError extends Error {
+  constructor(
+    readonly job: string,
+    readonly reason: string,
+  ) {
+    super(`[tiny] Job "${job}" can't be started: ${reason}`);
+    this.name = 'JobNotStartedError';
+  }
+}
+
 /** The statuses of a job that hasn't ended. */
 const ACTIVE = ['running', 'cancelling'] as const;
 
@@ -120,8 +131,8 @@ export type JobsService<J extends JobDefinitions = JobDefinitions> = {
   /** The job with a name and props, or `undefined` if it was never started. Rejects if its schema turns them down. */
   find: <N extends JobName<J>>(key: JobKey<J, N> & { name: N }) => Promise<Job<J, N> | InvalidJob | undefined>;
   /**
-   * Starts the job with `id` again, with the props it has. Resolves to `undefined` if there is none. Rejects if the app
-   * no longer has it, or its schema turns the props down now.
+   * Starts the job with `id` again, with the props it has. Resolves to `undefined` if there is none. Rejects with a
+   * `JobNotStartedError` if the app no longer has it, or its schema turns the props down now.
    */
   start: (id: string) => Promise<StartedJob | undefined>;
   /**
@@ -551,14 +562,14 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     if (!job.isValid) {
       const reason = run(() => {
         if (definitionOf(job.name)) {
-          return 'its schema no longer takes its props';
+          return 'Its schema no longer takes its props';
         }
-        return "it's no longer in jobs.ts";
+        return "It's no longer in jobs.ts";
       });
-      throw new Error(`[tiny] Job "${job.name}" can't be started: ${reason}`);
+      throw new JobNotStartedError(job.name, reason);
     }
     if (await isDuplicate(job)) {
-      throw new Error(`[tiny] Job "${job.name}" can't be started: ${DUPLICATE}`);
+      throw new JobNotStartedError(job.name, DUPLICATE);
     }
     const values = startedValues();
     const started = await db

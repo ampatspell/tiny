@@ -37,3 +37,14 @@ export const createClock = (interval = 1000) => {
     };
   });
 };
+
+/**
+ * A time as the database has it, in UTC, in the local time zone: `2026-12-30 13:19:40` as `2026-12-30 15:19:40`.
+ *
+ * @internal
+ */
+export const formatTimestamp = (timestamp: string) => {
+  const instant = Temporal.Instant.from(`${timestamp.replace(' ', 'T')}Z`);
+  const local = instant.toZonedDateTimeISO(Temporal.Now.timeZoneId()).toPlainDateTime();
+  return local.toString({ smallestUnit: 'second' }).replace('T', ' ');
+};

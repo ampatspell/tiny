@@ -12,6 +12,7 @@ import { getUser, getUserList } from './resources/users/users.remote';
 import { DailyItemEditor, DailyList } from './resources/daily/daily.svelte';
 import { getDaily, getDailyItem } from './resources/daily/daily.remote';
 import { emails } from '@ampatspell/tiny/resources/defined/emails/emails';
+import { jobs } from '@ampatspell/tiny/resources/defined/jobs/jobs';
 
 export default defineResources(() => ({
   message: single({
@@ -44,6 +45,7 @@ export default defineResources(() => ({
     },
   }),
   emails: emails(),
+  jobs: jobs(),
   users: list({
     icon: TablerUser,
     list: {

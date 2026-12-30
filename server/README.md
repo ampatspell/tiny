@@ -58,7 +58,8 @@ again reuses that, and does nothing if it's running, which `status` says. In a t
 then starts once that's committed.
 
 The `jobs` service has `list()`, `byId(id)` and `find({ name, props })`, which give jobs with their `status`, `error` and
-`report`, and `start(id)`, `cancel(id)` and `destroy(id)`.
+`report`, and `start(id)`, `cancel(id)` and `destroy(id)`. `start(id)` rejects with a
+`JobNotStartedError` if the app no longer has the job, or its schema turns its props down now.
 
 - What a job throws is its `error`, and is reported to `onError` with what its `context` gives: once, until it has worked
   again, and only logged meanwhile.

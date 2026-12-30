@@ -237,6 +237,10 @@
       "types": "./dist/icons/tabler--circle-x.svelte.d.ts",
       "svelte": "./dist/icons/tabler--circle-x.svelte"
     },
+    "./icons/tabler--clock-play.svelte": {
+      "types": "./dist/icons/tabler--clock-play.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--clock-play.svelte"
+    },
     "./icons/tabler--cloud-filled.svelte": {
       "types": "./dist/icons/tabler--cloud-filled.svelte.d.ts",
       "svelte": "./dist/icons/tabler--cloud-filled.svelte"
@@ -308,6 +312,10 @@
     "./icons/tabler--photo.svelte": {
       "types": "./dist/icons/tabler--photo.svelte.d.ts",
       "svelte": "./dist/icons/tabler--photo.svelte"
+    },
+    "./icons/tabler--player-stop.svelte": {
+      "types": "./dist/icons/tabler--player-stop.svelte.d.ts",
+      "svelte": "./dist/icons/tabler--player-stop.svelte"
     },
     "./icons/tabler--power.svelte": {
       "types": "./dist/icons/tabler--power.svelte.d.ts",
@@ -414,6 +422,10 @@
     "./resources/defined/emails/emails": {
       "types": "./dist/resources/defined/emails/emails.d.ts",
       "default": "./dist/resources/defined/emails/emails.js"
+    },
+    "./resources/defined/jobs/jobs": {
+      "types": "./dist/resources/defined/jobs/jobs.d.ts",
+      "default": "./dist/resources/defined/jobs/jobs.js"
     },
     "./resources/editor.svelte": {
       "types": "./dist/resources/editor.svelte.d.ts",

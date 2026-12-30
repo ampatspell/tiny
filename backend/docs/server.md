@@ -172,5 +172,20 @@ job?.report; // what it last gave `report()`: `{ sent: 12, total: 50 }`
 job?.error; // the message of what it last threw, `null` once it has worked again
 ```
 
-It has `list()` and `byId(id)` too, and `start(id)`, `cancel(id)` and `destroy(id)` for one that's there. One that's
-`done` is deleted a week later.
+It has `list()` and `byId(id)` too, and `start(id)`, `cancel(id)` and `destroy(id)` for one that's there. `start(id)`
+rejects with a `JobNotStartedError`, whose `reason` says why, if the job is gone from `jobs.ts` or its schema turns its
+props down now. One that's `done` is deleted a week later.
+
+To see them in the admin, add the jobs resource to `src/tiny/resources.ts`: a list of the jobs that were started, each
+with its status, error, report and props, as it goes. Its buttons start a job again with the same props, cancel one
+that's running, and delete one that isn't. It takes the resource's options (`label`, `icon`, `isHidden`) too. All admins
+see the props, reports and errors, so they shouldn't have a token or a password in them.
+
+```ts
+import { jobs } from '@ampatspell/tiny/resources/defined/jobs/jobs';
+
+export default defineResources(() => ({
+  // …
+  jobs: jobs(),
+}));
+```

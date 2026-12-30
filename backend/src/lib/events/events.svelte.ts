@@ -2,6 +2,7 @@ import { createId } from '@ampatspell/tiny-server/id';
 import { browser } from '$app/env';
 import { refreshAll } from '$app/navigation';
 import { resolve } from '$app/paths';
+import { untrack } from 'svelte';
 import { getCurrentUser, type CurrentUser } from '#lib/auth/auth.remote.js';
 import { report } from '#lib/_report.js';
 import { Model } from '#lib/utils/models.js';
@@ -280,6 +281,24 @@ export const onEvent = <K extends EventType>(type: K, listener: (data: Tiny.Even
 export const useEvent = <K extends EventType>(type: K, listener: (data: Tiny.Events[K]) => void) => {
   $effect(() => {
     return onEvent(type, listener);
+  });
+};
+
+/**
+ * Calls `listener` each time the browser connects to the events, in an `$effect`: what changed until then, such as while
+ * the app restarted, wasn't sent. Not if it's connected already.
+ *
+ * @internal
+ */
+export const useEventsConnected = (listener: () => void) => {
+  const events = getBrowserEvents();
+  let wasConnected = untrack(() => events.isConnected);
+  $effect(() => {
+    const { isConnected } = events;
+    if (isConnected && !wasConnected) {
+      untrack(listener);
+    }
+    wasConnected = isConnected;
   });
 };
 

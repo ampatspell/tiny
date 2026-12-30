@@ -82,6 +82,9 @@ export type Job<N extends JobName = JobName> = ServerJob<Tiny.Jobs, N>;
 export type StartJobOptions<N extends JobName = JobName> = ServerStartJobOptions<Tiny.Jobs, N>;
 export type { InvalidJob, JobStatus, StartedJob } from '@ampatspell/tiny-server';
 
+/** What `getJobs().start(id)` rejects with when the job can't be started as it is, with the `reason`. */
+export { JobNotStartedError } from '@ampatspell/tiny-server';
+
 /** A signed-in user with their token, and how to sign in. */
 export type Session = ServerSession<Tiny.Role>;
 export type { SignInOptions } from '@ampatspell/tiny-server';

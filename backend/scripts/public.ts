@@ -23,6 +23,7 @@ export const modules = [
   './markdown/define',
   './resources/define',
   './resources/defined/emails/emails',
+  './resources/defined/jobs/jobs',
   './roles',
   './theme',
   './thumbnails',
