@@ -9,15 +9,21 @@ import { convert } from 'html-to-text';
 import { parseDocument } from 'htmlparser2';
 import { filter, findOne, isComment, removeElement, textContent } from 'domutils';
 import serialize from 'dom-serializer';
-import { emails as modules } from 'virtual:tiny/emails';
+import { getEmails as getModules } from 'virtual:tiny/emails';
 import type { Any } from '../utils/utils';
 import { text } from './_text';
-import { hooks } from './_server';
+import { getHooks } from './_server';
 // `Tiny.Emails`, which the app's `src/tiny/tiny.d.ts` fills in
 import type {} from '../index';
 
-/** The app's emails, by name: the default export of `src/tiny/emails.ts` (`defineEmails()`), or none. */
-export const emails = modules as Tiny.Emails;
+/**
+ * The app's emails, by name: the default export of `src/tiny/emails.ts` (`defineEmails()`), or none. Call it inside a
+ * function, not at a module's top level, where that file may not have loaded yet.
+ */
+// Typed explicitly: an inferred type would be fixed to an app's without an `emails.ts` when the package is built
+export const getEmails = (): Tiny.Emails => {
+  return getModules() as Tiny.Emails;
+};
 
 // Parses Svelte's output without its comments, the hydration markers (`<!--[-->`, `<!---->`): nothing hydrates an email
 const parse = (html: string) => {
@@ -134,7 +140,7 @@ const NO_DELIVER_EMAIL =
  * delivers to an address at `example.com`: logs that instead.
  */
 export const sendEmail = async <N extends keyof Tiny.Emails & string>({ name, props, to }: SendEmailOptions<N>) => {
-  const definition = (emails as Record<string, { component: Component<Any> } | undefined>)[name];
+  const definition = (getEmails() as Record<string, { component: Component<Any> } | undefined>)[name];
   if (!definition) {
     throw new Error(`[tiny] There's no email named ${name} in src/tiny/emails.ts`);
   }
@@ -149,7 +155,7 @@ export const sendEmail = async <N extends keyof Tiny.Emails & string>({ name, pr
     return;
   }
   const email = { to: examples.length > 0 ? others : to, ...rendered };
-  const deliver = hooks.deliverEmail;
+  const deliver = getHooks().deliverEmail;
   if (deliver) {
     await deliver(email);
   } else if (dev) {

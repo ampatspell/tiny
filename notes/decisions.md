@@ -111,6 +111,21 @@ Decided 2026-12-26: each `define…()` takes a function giving what it defines, 
 so that `src/tiny`'s files are all written alike. Resources, emails and `validate.ts` were already; markdown, roles,
 thumbnails and events took objects or lists. Roles are in one object with their options, not a list before them.
 
+## What reads src/tiny: a getter, or a constant
+
+Decided 2026-12-30. What gives a file of `src/tiny`, from a virtual module or a public one, is:
+
+- a function, `getServer()`, `getErrors()`, `getEmails()` or `getJobDefinitions()`, for a file that can import the
+  backend's server code, itself or through a component: `server.ts`, `errors.ts`, `emails.ts` and `jobs.ts`. That's an
+  import cycle, and in a build the app's file may not have run yet as the backend's does: a constant would stay empty,
+  with no error. It's called inside a function, never as a module loads;
+- a constant, such as `roles`, for a plain definition: `roles.ts`, `thumbnails.ts`, `events.ts`, `theme.ts` and the
+  others. No cycle leads back to them, and the backend works out others from them as it loads, such as `uploadRoles`.
+
+Getters for all of them, only to be alike, were turned down: that a value has to be waited for wouldn't show, and what's
+worked out as modules load would call them there, or have to be functions too. If one of the others gets such a cycle,
+it becomes a getter.
+
 ## Markdown variants
 
 Decided 2026-12-26, and built: `defineMarkdown()` takes variants by name, each with its `components`, `highlight` and

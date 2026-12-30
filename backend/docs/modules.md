@@ -6,9 +6,10 @@ each with the hooks tiny calls.
 ## Server module
 
 `src/tiny/server.ts` is a plain module, for what the app's server code shares, such as an API client with its key.
-`server` from `@ampatspell/tiny/server` is all its exports, typed with them once `src/tiny/tiny.d.ts` registers it,
-or `{}` if the app has none. Only server code may import it: the Vite plugin fails the load if the browser's code
-does, so it may hold secrets.
+`getServer()` from `@ampatspell/tiny/server` gives all its exports, typed with them once `src/tiny/tiny.d.ts` registers
+it, or `{}` if the app has none. Call it inside a function, not at a module's top level, where `server.ts` may not have
+loaded yet. Only server code may import it: the Vite plugin fails the load if the browser's code does, so it may hold
+secrets.
 
 ```ts
 // src/tiny/server.ts
@@ -19,9 +20,9 @@ export const api = createClient(env.API_KEY);
 ```
 
 ```ts
-import { server } from '@ampatspell/tiny/server';
+import { getServer } from '@ampatspell/tiny/server';
 
-await server.api.fetch(…);
+await getServer().api.fetch(…);
 ```
 
 ### Hooks

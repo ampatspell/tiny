@@ -13,5 +13,5 @@ export const isServerOnly = (id: string, root: string) => {
 
 /** Why the browser can't load the app's `src/tiny/server.ts`. */
 export const SERVER_ONLY_MESSAGE =
-  `[tiny] ${SERVER_FILE.slice(1)} is for server code only: import it, or \`server\` from ` +
+  `[tiny] ${SERVER_FILE.slice(1)} is for server code only: import it, or \`getServer()\` from ` +
   '`@ampatspell/tiny/server`, in a remote function, `hooks.server.ts` or a `+server.ts`, never in code the browser loads';

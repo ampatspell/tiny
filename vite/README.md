@@ -140,6 +140,12 @@ Each is a module of its own: the app's resources and `validate.ts` import the ba
 import can't also import them without a cycle. They are compiled in the app's build, so they can import the app's
 `#lib`, stores and styles.
 
+The app's `server.ts`, `errors.ts`, `emails.ts` and `jobs.ts` can import the backend's modules that import theirs, which
+is a cycle. In a build, which of the two runs first depends on what the app's code imports first, so
+`virtual:tiny/server`, `virtual:tiny/errors`, `virtual:tiny/emails` and `virtual:tiny/jobs` each export a function,
+`getServer()`, `getErrors()`, `getEmails()` and `getJobDefinitions()`, that reads the app's file when it's called: once
+the modules have loaded, not as they do.
+
 ## DevTools
 
 In `vite dev`, the plugin adds the [Vite DevTools](https://devtools.vite.dev/) dock with

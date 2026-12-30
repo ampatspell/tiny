@@ -75,8 +75,12 @@ declare module 'virtual:tiny/migrations' {
 }
 
 declare module 'virtual:tiny/emails' {
-  /** The app's emails, by name: the default export of `<dir>/emails.ts` (`defineEmails()`), or none. Typed by the backend. */
-  export const emails: Record<string, unknown>;
+  /**
+   * The app's emails, by name: the default export of `<dir>/emails.ts` (`defineEmails()`), or none. To be called once
+   * the modules have loaded, not as they do: an email's component can import the backend's server module. Typed by the
+   * backend.
+   */
+  export const getEmails: () => Record<string, unknown>;
 }
 
 declare module 'virtual:tiny/jobs' {
@@ -105,16 +109,19 @@ declare module 'virtual:tiny/dashboard' {
 }
 
 declare module 'virtual:tiny/server' {
-  /** The app's `<dir>/server.ts`, all its exports, or none. For the server only. Typed by the backend. */
-  export const server: Record<string, unknown>;
+  /**
+   * The app's `<dir>/server.ts`, all its exports, or none. To be called once the modules have loaded, not as they do:
+   * the app's `server.ts` can import the backend's server module. For the server only. Typed by the backend.
+   */
+  export const getServer: () => Record<string, unknown>;
 }
 
 declare module 'virtual:tiny/errors' {
   /**
-   * The app's `<dir>/errors.ts`, all its exports, or none: on the server and in the browser both. Typed by the
-   * backend.
+   * The app's `<dir>/errors.ts`, all its exports, or none: on the server and in the browser both. To be called once the
+   * modules have loaded, not as they do: the app's `errors.ts` can import the backend's modules. Typed by the backend.
    */
-  export const errors: Record<string, unknown>;
+  export const getErrors: () => Record<string, unknown>;
 }
 
 declare module 'virtual:tiny/theme' {

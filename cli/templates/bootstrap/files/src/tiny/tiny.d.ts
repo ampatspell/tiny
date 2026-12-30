@@ -14,9 +14,9 @@ declare global {
       thumbnails: typeof import('./thumbnails').default;
       /** `Tiny.Role`: the default roles and these. */
       roles: typeof import('./roles').default;
-      /** `emails` from `@ampatspell/tiny/server`: these emails, with their props. */
+      /** `getEmails()` from `@ampatspell/tiny/server`: these emails, with their props. */
       emails: typeof import('./emails').default;
-      /** `server` from `@ampatspell/tiny/server`: this module's exports. */
+      /** `getServer()` from `@ampatspell/tiny/server`: this module's exports. */
       server: typeof import('./server');
       /** `Tiny.Events`: tiny's events and these. */
       events: typeof import('./events').default;

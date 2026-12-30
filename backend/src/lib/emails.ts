@@ -25,7 +25,7 @@ export const email = <C extends Component<Any>>(definition: EmailDefinition<C>) 
  *     welcome: email({ component: Welcome, sample: { name: 'Zeeba', url: 'https://example.com' } }),
  *   }));
  *
- * `tiny generate bootstrap` sets it up: copies the CLI's template, and registers it, so `emails` from
+ * `tiny generate bootstrap` sets it up: copies the CLI's template, and registers it, so `getEmails()` from
  * `@ampatspell/tiny/server` is typed with each email's props. Without it, the app has none.
  */
 export const defineEmails = <E extends Record<string, EmailDefinition>>(cb: () => E) => {

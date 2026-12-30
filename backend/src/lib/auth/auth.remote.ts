@@ -17,7 +17,7 @@ import {
 import { ErrorCode } from '#lib/errors.js';
 import { CurrentPasswordSchema, EmailSchema, PasswordSchema } from '#lib/utils/schema.js';
 import { report } from '../_report';
-import { hooks } from '../server/_server';
+import { getHooks } from '../server/_server';
 
 /** An email and password to sign in with: neither empty, else a 400. */
 const SignInSchema = v.object({
@@ -138,7 +138,7 @@ export const signUp = command(SignUpSchema, async ({ email, password }): Promise
   setCookie(session);
   getEvents().sendToRole('admin', 'user-did-sign-up', { id: session.user.id, email: session.user.email });
   try {
-    await hooks.onSignedUp?.({ user: session.user, event: getRequestEvent() });
+    await getHooks().onSignedUp?.({ user: session.user, event: getRequestEvent() });
   } catch (err) {
     // The user has signed up anyway: the app's hook failing doesn't undo that
     report({

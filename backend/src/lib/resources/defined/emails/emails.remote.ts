@@ -1,16 +1,15 @@
 import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
-import { assertRole, emails, renderEmail, sendEmail } from '#lib/server/index.js';
+import { assertRole, getEmails, renderEmail, sendEmail } from '#lib/server/index.js';
 import { report } from '#lib/_report.js';
 import { ErrorCode } from '#lib/errors.js';
 import type { EmailDefinition } from '#lib/emails.js';
 
 /** One of the app's emails by its name; a 404 if there is none. */
 const getDefinition = (id: string) => {
-  // `Tiny.Emails` is typed by each email's own props: here any email, rendered with its own sample. Read when called, not
-  // as this loads: an email's component may import what imports this, and `emails` isn't set until it has loaded
-  const definition = (emails as Record<string, EmailDefinition | undefined>)[id];
+  // `Tiny.Emails` is typed by each email's own props: here any email, rendered with its own sample
+  const definition = (getEmails() as Record<string, EmailDefinition | undefined>)[id];
   if (!definition) {
     error(404, 'Not found', { code: ErrorCode.notFound });
   }
@@ -31,7 +30,7 @@ export type EmailSample = Awaited<ReturnType<typeof renderSample>>;
 export const getEmailList = query(async () => {
   await assertRole('admin');
   return await Promise.all(
-    Object.keys(emails).map(async (id) => {
+    Object.keys(getEmails()).map(async (id) => {
       const { subject } = await renderSample(id);
       return { id, subject };
     }),

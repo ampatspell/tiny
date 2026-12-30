@@ -98,11 +98,11 @@ export default defineResources(() => ({
 To render one without sending it, `renderEmail(component, props)` from `@ampatspell/tiny/server` resolves to
 `{ subject, html, text }`: the `<title>`'s text, the HTML with its CSS inlined and its custom properties resolved (by
 [juice](https://github.com/Automattic/juice)), and the body as plain text (by
-[html-to-text](https://github.com/html-to-text/node-html-to-text)). `emails` from `@ampatspell/tiny/server` has the
-app's, typed with their props once `src/tiny/tiny.d.ts` registers them:
+[html-to-text](https://github.com/html-to-text/node-html-to-text)). `getEmails()` from `@ampatspell/tiny/server`
+gives the app's, typed with their props once `src/tiny/tiny.d.ts` registers them:
 
 ```ts
-import { emails, renderEmail } from '@ampatspell/tiny/server';
+import { getEmails, renderEmail } from '@ampatspell/tiny/server';
 
-const { subject, html, text } = await renderEmail(emails.welcome.component, { name, url });
+const { subject, html, text } = await renderEmail(getEmails().welcome.component, { name, url });
 ```

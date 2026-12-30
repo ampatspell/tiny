@@ -89,7 +89,7 @@ export { arrayChanges, handleArrayChanges, type ArrayChange, type ArrayChangesHa
  * to send one, through the app's `deliverEmail`.
  */
 export {
-  emails,
+  getEmails,
   renderEmail,
   sendEmail,
   type OutgoingEmail,
@@ -98,7 +98,7 @@ export {
 } from './emails';
 
 /** The app's `src/tiny/server.ts`, all its exports: what its server code shares, such as clients with secrets. */
-export { server, type DeliverEmail, type OnSignedUp, type SignedUp } from './_server';
+export { getServer, type DeliverEmail, type OnSignedUp, type SignedUp } from './_server';
 
 /**
  * Logs an error the app's server code caught and carries on from, then gives it to the app's `onError`, from

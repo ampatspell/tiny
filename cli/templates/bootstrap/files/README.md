@@ -16,8 +16,8 @@ This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database
   signed in get them too
 - `validate.ts`: who may see which pages (`defineValidate()`, a tree of paths and their roles); by default, `/_admin`
   is for admins
-- `emails.ts`: the app's emails by name (`defineEmails()`), each with demo props, for `emails` and `renderEmail()` from
-  `@ampatspell/tiny/server`
+- `emails.ts`: the app's emails by name (`defineEmails()`), each with demo props, for `getEmails()` and `renderEmail()`
+  from `@ampatspell/tiny/server`
 - `emails/`: those emails, a Svelte component each, and the layout they share
 - `markdown.ts`: the variants of markdown (`defineMarkdown()`) and the components each can use, such as `<Goose />`, for
   `@ampatspell/tiny/markdown/markdown.svelte`, the theme it highlights fenced code in, and variants
@@ -26,7 +26,7 @@ This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database
   defaults with the app's changes
 - `theme.ts`, which `npx tiny generate theme` adds, to change how tiny looks (`defineTheme()`): its colors, light and
   dark, and its font, in the admin and as `var(--tiny-…)` on the app's pages, and the themes of highlighted code
-- `server.ts`: what the app's server code shares, such as an API client with its key, as `server` from
+- `server.ts`: what the app's server code shares, such as an API client with its key, as `getServer()` from
   `@ampatspell/tiny/server`; the browser can't load it. `sendEmail()` sends emails with the
   `deliverEmail` it exports: until there is one, it logs them in dev, and fails in production. `npx tiny generate resend`
   adds one that sends them with [Resend](https://resend.com), and an `onSignedUp` that sends the welcome email to
