@@ -40,6 +40,14 @@ What an error can't say yet:
 what's running. [jobs.md](jobs.md) has the design, which is decided, and what's to be done to build it, in three
 parts.
 
+## Users as a resource of tiny's
+
+`users()` from `@ampatspell/tiny/resources/defined/users/users`, as `emails()` and `jobs()` are. Now `tiny generate users`
+copies the whole resource into an app, so a fix to it reaches only new apps.
+
+- To decide: how an app adds to it, as the playground does with a button that sends the welcome email, and whether the
+  copy stays for an app that needs more.
+
 ## Hooks
 
 Of tiny's, which `src/tiny/server.ts` and `errors.ts` export, and SvelteKit's, in `src/hooks.server.ts` and
