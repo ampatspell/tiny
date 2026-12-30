@@ -27,6 +27,7 @@ import path from 'node:path';
 import { logging as loggingOption } from 'virtual:tiny/logging';
 import { migrations } from 'virtual:tiny/migrations';
 import { thumbnails } from 'virtual:tiny/thumbnails';
+import { timezone } from 'virtual:tiny/timezone';
 import { roles } from '../auth/roles';
 import { assertErrorsHooks, onError, report } from '../_report';
 import { keepOpened, stopReplaced } from './_reload';
@@ -342,9 +343,8 @@ const open = async (): Promise<Tiny> => {
   const hasSchedule = !dev && !building;
   // In dev the log is read where it's written: naming the local time zone leaves out its offset
   const localTimeZone = dev ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined;
-  // From `tiny({ logging })` in the app's Vite config, but for the time zone if `TINY_LOG_TIME_ZONE` is set
-  const configured = resolveLogging(loggingOption);
-  const logging = { ...configured, timezone: settings.logTimeZone ?? configured.timezone ?? localTimeZone };
+  // From `tiny({ logging })` in the app's Vite config
+  const logging = resolveLogging(loggingOption);
   // The app's tables are registered from its own migrations' types (`tiny types`)
   const openServer = () => {
     return createTinyServer<TinyDB, Tiny.Role, Tiny.Events>({
@@ -359,6 +359,8 @@ const open = async (): Promise<Tiny> => {
       // From `src/tiny/roles.ts`, the default ones included
       roles,
       logging,
+      // `TINY_TIME_ZONE`, or else `tiny({ timezone })` in the app's Vite config
+      timezone: settings.timeZone ?? timezone ?? localTimeZone,
       // From `src/tiny/errors.ts`
       onError,
       // What `tiny restore` has ready is swapped in here, but not as the app is built

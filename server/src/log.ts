@@ -4,7 +4,7 @@ import { styleText } from 'node:util';
 import { Secret } from './database/sql.js';
 import { withTimestamp } from './timestamps.js';
 
-/** What the server logs as it happens, and in which time zone: each of the four is logged unless it's `false`. */
+/** What the server logs as it happens: each is logged unless it's `false`. */
 export type Logging = {
   /** Each query: its SQL with its parameters, how long it took, and its error if it failed. */
   database?: boolean;
@@ -14,23 +14,21 @@ export type Logging = {
   events?: boolean;
   /** Each request: logged by `@ampatspell/tiny`, as this package doesn't handle them. */
   http?: boolean;
-  /** The time zone of the time each message starts with, such as `Europe/Riga`. @default the local one, with its offset */
-  timezone?: string;
 };
 
 /** `true` logs everything, `false` nothing, and an object all that isn't `false` in it. */
 export type LoggingOption = boolean | Logging;
 
 /**
- * `option` with each scope `true` or `false`, and its time zone, if it has one.
+ * `option` with each scope `true` or `false`.
  *
  * @internal
  */
 export const resolveLogging = (option: LoggingOption = false) => {
   const isLogged = option !== false;
   const logging: Logging = typeof option === 'object' ? option : {};
-  const { database = isLogged, files = isLogged, events = isLogged, http = isLogged, timezone } = logging;
-  return { database, files, events, http, timezone };
+  const { database = isLogged, files = isLogged, events = isLogged, http = isLogged } = logging;
+  return { database, files, events, http };
 };
 
 type Color = Parameters<typeof styleText>[0];

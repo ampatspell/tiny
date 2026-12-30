@@ -77,8 +77,8 @@ export type Settings = {
   keepMigrations: number;
   /** Whether an app that can't open its database waits for `tiny restore`, instead of exiting: `TINY_WAIT_ON_ERROR`. */
   waitOnError: boolean;
-  /** The time zone of the log's timestamps, `TINY_LOG_TIME_ZONE`. `undefined` for the local time, with its offset. */
-  logTimeZone: string | undefined;
+  /** The app's time zone, `TINY_TIME_ZONE`: that of the log's timestamps. `undefined` if it isn't set. */
+  timeZone: string | undefined;
 };
 
 /** The bucket backups go to, and the app's folder in it; `undefined` if none is set. Throws if only some of it is. */
@@ -138,6 +138,6 @@ export const readSettings = (environment: Environment): Settings => {
     keepDays: readCount(environment, 'BACKUP_KEEP_DAYS', 30),
     keepMigrations: readCount(environment, 'BACKUP_KEEP_MIGRATIONS', 5),
     waitOnError: readFlag(environment, 'TINY_WAIT_ON_ERROR'),
-    logTimeZone: readTimeZone(environment, 'TINY_LOG_TIME_ZONE'),
+    timeZone: readTimeZone(environment, 'TINY_TIME_ZONE'),
   };
 };

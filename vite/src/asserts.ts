@@ -46,7 +46,7 @@ const findPlugin = <T extends Plugin>(config: ResolvedConfig, name: string) => {
   return config.plugins.find((p) => p.name === name) as T | undefined;
 };
 
-/** Throws if `tiny({ logging: { timezone } })` doesn't exist: else the app would, only as it starts. */
+/** Throws if `tiny({ timezone })` doesn't exist: else the app would, only as it starts. */
 export const assertTimeZone = (timeZone: string | undefined) => {
   if (timeZone === undefined) {
     return;
@@ -55,7 +55,7 @@ export const assertTimeZone = (timeZone: string | undefined) => {
     new Intl.DateTimeFormat(undefined, { timeZone });
   } catch {
     throw new Error(
-      `[tiny] tiny({ logging: { timezone } }) has to be a time zone, such as "Europe/Riga" or "UTC", not "${timeZone}"`,
+      `[tiny] tiny({ timezone }) has to be a time zone, such as "Europe/Riga" or "UTC", not "${timeZone}"`,
     );
   }
 };

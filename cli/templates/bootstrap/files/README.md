@@ -80,8 +80,8 @@ BACKUP_EVERY_HOURS=
 BACKUP_KEEP_DAYS=
 BACKUP_KEEP_MIGRATIONS=
 
-# The time zone of the log's timestamps, such as Europe/Riga: without it, tiny({ logging: { timezone } })'s, or local time
-TINY_LOG_TIME_ZONE=
+# The app's time zone, that of its log, such as Europe/Riga: without it, tiny({ timezone })'s, or the local one
+TINY_TIME_ZONE=
 ```
 
 `vite dev` and the `docker-compose.yml` from `npx tiny generate docker` read `.env`; `node build` alone doesn't, so set

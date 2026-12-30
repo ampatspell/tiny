@@ -7,7 +7,7 @@ Decided:
 
 - Schedules are `every: { hours: 24 }`, counted from the last run's start, the first run at once, or a time of day,
   `every: { day: '00:00' }`.
-- The app has one [time zone](#the-time-zone), for its log and its jobs: the log's, not released yet, is made the app's.
+- The app has one [time zone](#the-time-zone), for its log and its jobs.
 - `startJob()` takes `at`, a moment to start the job at, once: such as emails at midnight, set up at 5pm.
 - A job can be [cancelled](#cancelling), before it starts and while it runs: `cancelled` is a status of its own. One
   that runs is asked to stop, by its `signal`, not killed.
@@ -344,19 +344,17 @@ sendDigest: job({ every: { day: '07:00' }, … }),
 
 ### The time zone
 
-`TINY_LOG_TIME_ZONE` and `tiny({ logging: { timezone } })` become `TINY_TIME_ZONE` and `tiny({ timezone })`, for the log
-and for `every: { day }`:
+`TINY_TIME_ZONE`, or else `tiny({ timezone })`, is the app's. It's built for the log (2026-12-30), and `every: { day }`
+is to use it too:
 
-- As the log's now: the variable, of where the app runs, wins over the option, which is part of the build, and one that
-  doesn't exist fails as the app starts or builds.
+- The variable, of where the app runs, wins over the option, which is part of the build, and one that doesn't exist
+  fails as the app starts or builds.
 - Without either, it's the local time of where the app runs, usually UTC in Docker. An app with a job at a time of day
   then logs which zone that is as it starts, as 07:00 is likely not the one that's meant.
 - When a job is due is worked out again as the app starts, so another zone applies to those that have run before too.
 - Nothing else depends on it: intervals are lengths of time, `at` is one moment, and what's saved is in UTC. A midnight
   that someone picks is made in their browser, `date.setHours(24, 0, 0, 0)`, not on the server.
 - The admin shows times in the browser's zone, and a time of day with the app's: `Each day at 07:00, Europe/Riga`.
-- The log's setting isn't released: rename it before it is, with its changeset, `log-timestamps.md`, and "Timestamps in
-  the log" in `decisions.md`.
 
 ### At a later time
 

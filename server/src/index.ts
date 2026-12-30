@@ -164,10 +164,14 @@ export type TinyServerOptions = {
   restores?: boolean;
   /**
    * Logs the database's queries, the files' operations and the events sent as they happen: `true` for all, or
-   * `{ database: false }` for all but some. Its `timezone` is that of the time each message starts with, by the whole
-   * process, whatever else is logged. @default false
+   * `{ database: false }` for all but some. @default false
    */
   logging?: LoggingOption;
+  /**
+   * The app's time zone, such as `Europe/Riga`: that of the time each message logged starts with, by the whole process.
+   * @default the local one, with its offset in the log
+   */
+  timezone?: string;
   /**
    * Called with each error the server catches and carries on from, once it's logged, such as a background job's: to
    * report it, such as to Sentry.
@@ -287,7 +291,7 @@ export const createTinyServer = async <T extends DB = DB, R extends string = str
 ): Promise<TinyServer<T, R, E>> => {
   const { directory, migrations } = options;
   const logging = resolveLogging(options.logging);
-  stampLogs(logging.timezone);
+  stampLogs(options.timezone);
   const report = createReport(options.onError);
   if (options.restores) {
     const isOpen = [...opened].some((server) => server.directory === directory);
