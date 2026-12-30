@@ -15,6 +15,8 @@ export const RESOURCES_FILE = `${TINY_DIR}/resources.ts`;
 export const EMAILS_FILE = `${TINY_DIR}/emails.ts`;
 /** The app's email components, and their `layout.svelte`. */
 export const EMAILS_DIR = `${TINY_DIR}/emails`;
+/** The app's background jobs, by name, and tiny's own: `defineJobs()`. */
+export const JOBS_FILE = `${TINY_DIR}/jobs.ts`;
 /** What the app's server code shares, and the hooks the backend calls. */
 export const SERVER_FILE = `${TINY_DIR}/server.ts`;
 /** The thumbnails made of each image uploaded. */

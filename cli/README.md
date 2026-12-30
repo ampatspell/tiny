@@ -36,6 +36,7 @@ In this repository, run it in the playground with `npm run tiny -w playground`.
 | `generate galleries`                  | Add photo galleries, each with a public page                     |
 | `generate users`                      | Add the users' accounts and roles to the admin                   |
 | `generate emails`                     | Add the app's emails to the admin, each rendered with its sample |
+| `generate jobs`                       | Add the app's background jobs to the admin, and tiny's own jobs  |
 | `generate single [name]`              | Add a single resource                                            |
 | `generate list [name]`                | Add a list resource: `--item` names one of its items             |
 | `generate daily [name]`               | Add a daily resource: a photo a day, with its public page        |
@@ -196,12 +197,12 @@ Adds an email, named as given or asked for: lower case letters and digits, such 
 Write its subject, content and props from there. It warns if the app has no `layout.svelte`, which
 `tiny generate bootstrap` copies.
 
-#### generate message, galleries, users and emails
+#### generate message, galleries, users, emails and jobs
 
 Add a ready-made resource, named as its template: its files (asking before overwriting one), its migration, and its
 entry in `src/tiny/resources.ts`, `<name>: single({ … })` or `<name>: list({ … })`, with `single` or `list` imported
-beside `defineResources`. `emails` is the backend's own resource, `emails: emails()`, with no files. Each warns of the
-thumbnails it uses that `src/tiny/thumbnails.ts` doesn't define:
+beside `defineResources`. `emails` and `jobs` are the backend's own resources, `emails: emails()` and `jobs: jobs()`,
+with no files. Each warns of the thumbnails it uses that `src/tiny/thumbnails.ts` doesn't define:
 
 - `message`: a single resource, the message, the index page (`src/routes/+page.svelte`) that renders it over a
   background photo, and the admin's dashboard (`src/tiny/dashboard.svelte`) that shows it;
@@ -212,7 +213,12 @@ thumbnails it uses that `src/tiny/thumbnails.ts` doesn't define:
   [`@ampatspell/tiny-images`](https://github.com/ampatspell/tiny/blob/main/images/README.md), whose carousel and grid
   show them, with npm as a dependency, unless the app has it;
 - `users`: the app's users, their emails, full names and roles;
-- `emails`: the app's emails, each rendered with its sample.
+- `emails`: the app's emails, each rendered with its sample;
+- `jobs`: the app's [background
+  jobs](https://github.com/ampatspell/tiny/blob/main/backend/docs/server.md#work-that-outlives-a-request), each with how
+  it's doing, to start and cancel. It also adds tiny's own jobs, `...tiny({ … })`, to `src/tiny/jobs.ts`, first, unless
+  it has them, as without them the app isn't backed up. If there's no `jobs.ts`, it adds the one
+  `tiny generate bootstrap` copies.
 
 #### generate single
 

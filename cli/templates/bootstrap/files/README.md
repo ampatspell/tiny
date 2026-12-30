@@ -16,6 +16,8 @@ This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database
   signed in get them too
 - `validate.ts`: who may see which pages (`defineValidate()`, a tree of paths and their roles); by default, `/_admin`
   is for admins
+- `jobs.ts`: the app's background jobs by name (`defineJobs()`), which `startJob()` from `@ampatspell/tiny/server` runs,
+  and tiny's own, such as backups. `npx tiny generate jobs` adds them all to the admin
 - `emails.ts`: the app's emails by name (`defineEmails()`), each with demo props, for `getEmails()` and `renderEmail()`
   from `@ampatspell/tiny/server`
 - `emails/`: those emails, a Svelte component each, and the layout they share

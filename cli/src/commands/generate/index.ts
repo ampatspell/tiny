@@ -5,6 +5,7 @@ import { generatorCommand, type Generator } from './generator.js';
 import { bootstrap } from './generators/bootstrap.js';
 import { docker } from './generators/docker.js';
 import { email } from './generators/email.js';
+import { jobs } from './generators/jobs.js';
 import { migration } from './generators/migration.js';
 import { resend } from './generators/resend.js';
 import { resource } from './generators/resource.js';
@@ -42,6 +43,7 @@ const GENERATORS: Record<string, Generator> = {
     hint: "the app's emails in the admin, each rendered with its sample",
     about: ["The backend's emails resource: the app's emails in the admin, each rendered with its sample."],
   }),
+  jobs,
   single: resource('single', {
     hint: 'a single resource: one row, edited in the admin',
     about: [
@@ -76,7 +78,8 @@ export const generate: Group = {
   hint: "add tiny's defaults (bootstrap), a section, a resource, an email or a migration",
   description: [
     "Adds to the app from the CLI's templates: tiny's defaults (bootstrap), Docker, Resend, Sentry, a theme, a section",
-    '(message, galleries, users, emails), a resource made from a template and named (single, list, daily), an email or a migration.',
+    '(message, galleries, users, emails, jobs), a resource made from a template and named (single, list, daily), an',
+    'email or a migration.',
     'One that needs a name asks for it if not given; the others ask nothing, but before overwriting a file (or --overwrite).',
     "After one that adds migrations, migrates and writes the app's tables' types (as `tiny types`).",
     'Last, formats the app with its `format` script, if it has one.',

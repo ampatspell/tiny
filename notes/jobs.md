@@ -810,8 +810,9 @@ and rolled back, saving `emails.ts` while one runs, `kill -9` three times, and `
 - [x] In the admin: "Start now", a time of day with the app's time zone, the list's order, and that one with an interval
       or a time of day doesn't run in dev. "Start now" is also for one that never ran, such as one that was cancelled
       before its time.
-- [ ] The CLI: `JOBS_FILE` in `paths.ts`, `JOBS` in `generate/edits/define.ts`, `tiny generate jobs`, which adds the
-      resource and a `jobs.ts` with `...tiny()`.
+- [x] The CLI: `JOBS_FILE` in `paths.ts`, `JOBS` in `generate/edits/define.ts`, `tiny generate jobs`, which adds the
+      resource and a `jobs.ts` with `...tiny()`, the one bootstrap copies. To a `jobs.ts` without `tiny()`, it adds
+      that, first, so that a job of the app's by the same name stays.
 
 To try, in a production build with a bucket of its own: a backup when it's due and by hand, one that fails and is tried
 again, an app without a `jobs.ts` and one without `...tiny()`, a time that came while the app was down, and a restore
