@@ -24,6 +24,7 @@ Decided:
 - A job goes on after a restart if it has `isResumed: true`. What it has done already it keeps in named
   [steps](#steps), which tiny saves and skips the next time, or in a table of the app's. There's no `state` with a
   schema, as was decided first: it had one place for how far a job is, and a job can have several tasks.
+- `setOutput()` has a job [say something](#what-a-job-says), text or JSON, that the admin shows. It needs no steps.
 - The admin has a list resource of the jobs, which shows each one's name, props, status, steps and error, and can start
   one again. Jobs are in a table for that, from the first part on.
 - The table is `jobs`, without a prefix, as `users` and `files` are.
@@ -96,8 +97,8 @@ props })`, which give [jobs](#what-the-service-gives), and for one that has a ro
 
 - Each job has one row, by its name and props: starting it again reuses that. So the table is what there is now, not a
   history, and tidying, run each hour, is one row.
-- A row has the job's `name`, `props`, `status`, `error`, how often it crashed the app, when it was
-  started and ended, and when it's to start, if that's later (part 2).
+- A row has the job's `name`, `props`, `status`, `error`, [`output`](#what-a-job-says), how often it crashed the app,
+  when it was started and ended, and when it's to start, if that's later (part 2).
 - `error` is the message of what a `failed` job threw, for the admin to show. The stack is in the log, and goes to
   `onError`. It's kept while the job runs again, until it's `done`: so a schedule that had one when it fails was failing
   already, and isn't reported again, after a restart too.
@@ -158,6 +159,31 @@ const { id, status } = await startJob({ name: 'sendPost', props: { id: post.id }
 - Shutting down isn't a crash: the rows of the jobs that run are changed as it begins, not as they end, so one that
   ignores its `signal` and is killed isn't counted. Nor is any in dev, where Ctrl+C ends the process.
 
+### What a job says
+
+```ts
+indexPosts: job({
+  every: { day: '03:00' },
+  run: async ({ database, setOutput }) => {
+    const posts = await getPosts(database);
+    for (const [index, post] of posts.entries()) {
+      setOutput({ indexed: index, total: posts.length });
+      await indexPost(database, post);
+    }
+    setOutput(`Indexed ${posts.length} posts`);
+  },
+}),
+```
+
+- `setOutput()` takes a line of text, or anything that's JSON, for the admin to show. It's for people: nothing goes on
+  from it, which is what [steps](#steps) are for, and a job needs none to use it.
+- There's one, the latest, in the job's row: each replaces the one before. It isn't a history, which the log is.
+- It isn't awaited. It's saved once a second at most, and the last one always, as the job ends: so it can be called for
+  each item of a long list. What's given is turned into JSON at once, so it can be changed after.
+- It stays once the job has ended, whichever way: one that `failed` has both `{ indexed: 31, total: 50 }` and its error.
+  The next run begins without one.
+- tiny's own jobs have one too: "Deleted 4 unused files", or how big the backup was.
+
 ### Cancelling
 
 Each job has a `signal` of its own, `AbortSignal.any()` of the one for shutting down and one that `cancel(id)` aborts.
@@ -214,6 +240,8 @@ type JobRow = {
   status: JobStatus;
   /** The message of what it last threw, until it's `done`; `null` if there's none. */
   error: string | null;
+  /** What it last gave `setOutput()`; `null` if nothing since it was last started. */
+  output: Json;
   /** When it runs by itself: its definition's. `null` if it doesn't. */
   every: JobInterval | JobTime | 'start' | null;
   /** When it's to start: its `at`, or when its `every` or `retry` is next due. `null` if none. */
@@ -300,9 +328,10 @@ export default defineResources(() => ({
 
 - The list has the jobs, each by its name and status, those running first, then those scheduled, by when they start.
   Those with `every` are there before their first run too.
-- A job's screen shows its name, status, when it was started, ended and is next to start, its error, its props as JSON,
-  and its steps: `report` done, `invite` 12 of 50, 2 failed. Those it hasn't come to yet aren't there, as tiny can't
-  know of them. A `forEach()` lists its items that failed or are `unknown`, by their `key`.
+- A job's screen shows its name, status, when it was started, ended and is next to start, its error, its output, as it
+  is if it's text or else as JSON, its props as JSON, and its steps: `report` done, `invite` 12 of 50, 2 failed. Those
+  it hasn't come to yet aren't there, as tiny can't know of them. A `forEach()` lists its items that failed or are
+  `unknown`, by their `key`.
 - Its header has "Cancel", for one that's running, `scheduled`, to be tried again or to run next by its `every`. For the
   last, it says which run is skipped, and when the one after is.
 - It also has buttons for a job that isn't running, whichever its status, each run with the props in its row:
@@ -319,13 +348,13 @@ The buttons call commands of tiny's, for admins only, on the service: `getJobs()
 true }`, `cancel(id)` and `delete(id)`. An app's own page can call it too, in a command of its own.
 
 Admins are sent `job-did-change`, `{ id, name, status }`, when a job is scheduled, cancelled or deleted, starts, is
-asked to stop or ends, and when one of its steps changes. Of one that's deleted, `status` is `undefined`. The list and
-the screen refresh their queries on it, so a job's progress shows as it goes, and an app's own page can do the same with
-`useEvent()`.
+asked to stop or ends, and when its output or one of its steps changes. Of one that's deleted, `status` is `undefined`.
+The list and the screen refresh their queries on it, so a job's progress shows as it goes, and an app's own page can do
+the same with `useEvent()`.
 
-- It doesn't have the props or the steps: the queries give those, after checking who asks.
-- For steps that's once a second at most, and the last change always. Otherwise each email sent would be a query from
-  each admin's open tab.
+- It doesn't have the props, the output or the steps: the queries give those, after checking who asks.
+- For the output and the steps that's once a second at most, and the last change always. Otherwise each email sent would
+  be a query from each admin's open tab.
 
 ### 2. Schedules
 
@@ -653,7 +682,7 @@ type Steps = {
 type JobDefinition<P extends Json> = {
   schema?: v.GenericSchema<Any, P>;
   isResumed?: boolean;
-  run: (services: JobServices & { steps: Steps }, props: P) => Promise<void>;
+  run: (services: JobServices & { steps: Steps; setOutput: (output: Json) => void }, props: P) => Promise<void>;
   // `every`, `retry`, `timeout`, `context`, …
 };
 
@@ -686,6 +715,7 @@ The server, `server/src`:
 - [ ] `jobs/define.ts`: `job()`, `defineJobs()` and their types, from the prototypes in this file.
 - [ ] `jobs/index.ts`, the service: `list`, `byId`, `find`, `start`, `cancel` and `delete`, and `startJob()` with `trx`.
 - [ ] Running a job: once at a time, its own `signal`, `timeout`, `error` and `context`, and reporting a failure once.
+- [ ] `setOutput()`, saved once a second at most, and the last one as the job ends.
 - [ ] As the app starts: rows left `running` or `cancelling`, 3 crashes in a row, and the props parsed again.
 - [ ] As it stops: the rows are changed before the signals abort, and `close()` waits for the jobs' last writes.
 - [ ] `createTinyServer()` takes `jobs`, in place of `startJob({ job, error })`. As the app is built, it's told to leave
@@ -790,8 +820,9 @@ stopped by it already. For the jobs here:
   runs at once, but one with a time of day waits for the next such time after the restore: otherwise a backup from
   06:00, restored at 15:00, would send the 07:00 digest again. Steps are as old as the backup too: starting such a job
   by hand does again what it did since.
-- **Props and steps are kept.** They're in the tables, so in backups too, and any admin sees them: no tokens or
-  passwords in props, in what a step returns or in an item's `key`. Nor in an error's message, which is in `error`.
+- **Props, output and steps are kept.** They're in the tables, so in backups too, and any admin sees them: no tokens or
+  passwords in props, in the output, in what a step returns or in an item's `key`. Nor in an error's message, which is
+  in `error`.
 - **Building beside dev.** `npm run build` opens the same `.tiny` as an `npm run dev` that's running, from another
   process: it has to leave the jobs' tables alone, or it'd take the jobs running there for ones a crash cut short.
 - **Import cycles.** `jobs.ts` would import `@ampatspell/tiny/server`, for `sendEmail()`, which loads `jobs.ts`. As with
