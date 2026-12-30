@@ -36,8 +36,10 @@ export const toStableJson = (value: unknown) => {
     if (typeof value !== 'object' || value === null || Array.isArray(value)) {
       return value;
     }
-    // By their code units, not as a locale sorts them, which can change
-    return Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)));
+    const object = value as Record<string, unknown>;
+    // `sort()` goes by their code units, not by a locale, whose order can change
+    const keys = Object.keys(object).sort();
+    return Object.fromEntries(keys.map((key) => [key, object[key]]));
   };
   return JSON.stringify(value ?? null, sortKeys);
 };
