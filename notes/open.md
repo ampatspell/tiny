@@ -65,6 +65,13 @@ copies the whole resource into an app, so a fix to it reaches only new apps.
 - To decide: how an app adds to it, as the playground does with a button that sends the welcome email, and whether the
   copy stays for an app that needs more.
 
+## What taking a resource out of the admin doesn't do
+
+Removing a resource from `src/tiny/resources.ts`, or hiding it with `isHidden`, only changes what the admin shows. It
+doesn't turn off what's behind it: background logic, such as jobs, still runs, and remote functions can still be called.
+The docs have to make that clear. `backend/docs/resources.md` only says that a hidden resource's screens still open by
+URL.
+
 ## Hooks
 
 Of tiny's, which `src/tiny/server.ts` and `errors.ts` export, and SvelteKit's, in `src/hooks.server.ts` and
