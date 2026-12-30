@@ -86,7 +86,10 @@ export type JobRow = {
   status: JobStatus;
   /** The message of what it last threw, until it's `done`; `null` if there's none. */
   error: string | null;
-  /** What it last gave `report()`, up to a second late as it runs; `null` if nothing since it was last started. */
+  /**
+   * What it last gave `report()`, up to a second late as it runs; `null` if nothing since it last began. One that goes
+   * on from its steps keeps it until it gives another.
+   */
   report: Json;
   /** When it runs by itself, by its definition; `null` if it doesn't. */
   every: JobEvery | null;
@@ -177,10 +180,11 @@ export type JobsService<J extends JobDefinitions = JobDefinitions> = {
   /** The job with a name and props, or `undefined` if there is none. Rejects if its schema turns them down. */
   find: <N extends JobName<J>>(key: JobKey<J, N> & { name: N }) => Promise<Job<J, N> | InvalidJob | undefined>;
   /**
-   * Starts the job with `id` again, with the props it has. Resolves to `undefined` if there is none. Rejects with a
-   * `JobNotStartedError` if the app no longer has it, or its schema turns the props down now.
+   * Starts the job with `id` again, with the props it has. It goes on from its steps, unless it's `done`: with
+   * `isStartingOver`, it forgets them first, and does again what it has done already. Resolves to `undefined` if there
+   * is none. Rejects with a `JobNotStartedError` if the app no longer has it, or its schema turns the props down now.
    */
-  start: (id: string) => Promise<StartedJob | undefined>;
+  start: (id: string, options?: { isStartingOver?: boolean }) => Promise<StartedJob | undefined>;
   /**
    * Asks the job with `id` to stop, by its `signal`, if it runs: it's `cancelling` until it has ended. Else cancels its
    * next run, and it's `cancelled` at once: by its `at` or `retry`, or the next one by its `every`, but not those after
@@ -213,6 +217,9 @@ export type JobsOptions<J extends JobDefinitions> = {
 };
 
 type Row = Selectable<DB['jobs']>;
+
+/** What a row is found by. */
+type RowKey = { id: string; startsAt?: string } | Pick<Row, 'name' | 'props'>;
 
 /** How a run ended, unless it was cancelled meanwhile. */
 type Outcome =
@@ -557,6 +564,17 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     return toTimestamp(first);
   };
 
+  /** Whether the next run of the job of `row` is by its `retry`, not by its `every`. */
+  const isDueByRetry = (row: Row) => {
+    const retry = dueByRetry(row);
+    // Not one that failed before it had its `retry`, which `schedule()` leaves to its `every`
+    if (!retry || toTimestamp(retry) !== row.startsAt) {
+      return false;
+    }
+    const every = dueByEvery(row);
+    return !every || isLater(every, retry);
+  };
+
   const saveReport = async ({ id, name }: Row, json: string) => {
     try {
       const row = await db
@@ -639,7 +657,8 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
             .then(startsAtOf({ ...after, status: 'cancelled' }))
             .else(startsAtOf({ ...after, status: outcome.status }))
             .end(),
-          endedAt: currentTimestamp(),
+          // What its `retry` is counted from
+          endedAt: after.endedAt,
           updatedAt: currentTimestamp(),
         };
       })
@@ -682,19 +701,45 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     }
   };
 
-  /** What a row is set to as its job is started, from its beginning: only `stopped` if the app is shutting down. */
+  /**
+   * Forgets the steps of a job that's `done`, as its next run isn't the rest of the last one, or of any that begins
+   * `anew`. Before the row changes, in the same transaction: nothing says that it was `done` after that.
+   */
+  const forgetSteps = async (tx: Transaction<DB>, key: RowKey, { isAnew }: { isAnew: boolean }) => {
+    const ids = tx
+      .selectFrom('jobs')
+      .select('id')
+      .where((eb) => eb.and(key))
+      .where('status', 'not in', ACTIVE)
+      .$if(!isAnew, (query) => query.where('status', '=', 'done'));
+    await tx.deleteFrom('jobSteps').where('jobId', 'in', ids).execute();
+  };
+
+  /** What a row is set to as its job is started: only `stopped` if the app is shutting down. */
   const startedValues = () => {
     if (stopping.signal.aborted) {
       return { status: 'stopped', updatedAt: currentTimestamp() };
     }
     return {
       status: 'running',
-      report: null,
       startsAt: null,
       startedAt: currentTimestamp(),
       endedAt: null,
       updatedAt: currentTimestamp(),
     };
+  };
+
+  /**
+   * `values` for a row that's there already, whose steps are forgotten by now if they're to be. A job that has none
+   * begins from its beginning, so without its last report too.
+   */
+  const withReport = <V extends { status: string }>(values: V) => {
+    if (values.status !== 'running') {
+      return values;
+    }
+    const eb = expressionBuilder<DB, 'jobs'>();
+    const steps = eb.selectFrom('jobSteps').select('jobSteps.id').whereRef('jobSteps.jobId', '=', 'jobs.id');
+    return { ...values, report: eb.case().when(eb.exists(steps)).then(eb.ref('jobs.report')).else(null).end() };
   };
 
   /** Tells the admins that the job with `id` is scheduled, and has the timer set for it: once that's committed. */
@@ -737,43 +782,86 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     if (startsAt === undefined) {
       return startedValues();
     }
-    // As the app shuts down too: it's for the next start. What the last run left stays until the next one
+    // As the app shuts down too: it's for the next start. What the last run left stays until the next one, but for its
+    // steps if it was `done`
     return { status: 'scheduled', startsAt, countedFrom: null, updatedAt: currentTimestamp() };
   };
 
-  const startJob: StartJob<J> = async ({ name, props, tx, at }) => {
+  /** Runs `cb` in `tx`, or in a transaction of its own without one. */
+  const inTransaction = <T>(tx: Transaction<DB> | undefined, cb: (tx: Transaction<DB>) => Promise<T>) => {
+    if (tx) {
+      return cb(tx);
+    }
+    return db.transaction().execute(cb);
+  };
+
+  /** Starts a job as `startJob()` does. With `isAnew`, from its beginning, however its last run ended. */
+  const startByName = async <N extends JobName<J>>(
+    { name, props, tx, at }: StartJobOptions<J, N>,
+    { isAnew }: { isAnew: boolean },
+  ): Promise<StartedJob> => {
     assertNotBuilding();
     const key = { name, props: toPropsText(name, props) };
-    const connection = run(() => {
-      if (tx) {
-        return tx as Transaction<DB>;
-      }
-      return db;
-    });
     const values = run(() => {
       if (at !== undefined) {
         return valuesAt(name, at);
       }
       return startedValues();
     });
-    const started = await connection
-      .insertInto('jobs')
-      .values({ id: createId(), ...key, ...values })
-      .onConflict((conflict) => {
-        return conflict.columns(['name', 'props']).doUpdateSet(values).where('jobs.status', 'not in', ACTIVE);
-      })
-      .returning('id')
-      .executeTakeFirst();
-    if (started) {
-      return didStart(started.id, values);
+    const { id, isStarted } = await inTransaction(tx, async (tx) => {
+      await forgetSteps(tx, key, { isAnew });
+      const started = await tx
+        .insertInto('jobs')
+        .values({ id: createId(), ...key, ...values })
+        .onConflict((conflict) => {
+          return conflict
+            .columns(['name', 'props'])
+            .doUpdateSet(withReport(values))
+            .where('jobs.status', 'not in', ACTIVE);
+        })
+        .returning('id')
+        .executeTakeFirst();
+      if (started) {
+        return { id: started.id, isStarted: true };
+      }
+      const { id } = await tx
+        .selectFrom('jobs')
+        .select('id')
+        .where('name', '=', key.name)
+        .where('props', '=', key.props)
+        .executeTakeFirstOrThrow();
+      return { id, isStarted: false };
+    });
+    if (isStarted) {
+      return didStart(id, values);
     }
-    const { id } = await connection
-      .selectFrom('jobs')
-      .select('id')
-      .where('name', '=', key.name)
-      .where('props', '=', key.props)
-      .executeTakeFirstOrThrow();
     return { id, status: 'running' };
+  };
+
+  const startJob: StartJob<J> = (options) => {
+    return startByName(options, { isAnew: false });
+  };
+
+  /**
+   * Sets the row with `key` to `values`, `startedValues()`, unless it runs, and resolves to whether it did. With
+   * `isAnew`, its job begins from its beginning, however its last run ended.
+   */
+  const startRow = async (
+    key: RowKey & { id: string },
+    values: ReturnType<typeof startedValues>,
+    { isAnew }: { isAnew: boolean },
+  ) => {
+    const started = await db.transaction().execute(async (tx) => {
+      await forgetSteps(tx, key, { isAnew });
+      return await tx
+        .updateTable('jobs')
+        .set(withReport(values))
+        .where((eb) => eb.and(key))
+        .where('status', 'not in', ACTIVE)
+        .returning('id')
+        .executeTakeFirst();
+    });
+    return started !== undefined;
   };
 
   /** Whether another row has the props of `job` as they come out now: `recover()` left it with its own. */
@@ -788,7 +876,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     return other !== undefined;
   };
 
-  const start = async (id: string): Promise<StartedJob | undefined> => {
+  const start: JobsService<J>['start'] = async (id, { isStartingOver = false } = {}) => {
     assertNotBuilding();
     const job = await byId(id);
     if (!job) {
@@ -807,14 +895,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       throw new JobNotStartedError(job.name, DUPLICATE);
     }
     const values = startedValues();
-    const started = await db
-      .updateTable('jobs')
-      .set(values)
-      .where('id', '=', id)
-      .where('status', 'not in', ACTIVE)
-      .returning('id')
-      .executeTakeFirst();
-    if (started) {
+    if (await startRow({ id }, values, { isAnew: isStartingOver })) {
       return didStart(id, values);
     }
     return { id, status: 'running' };
@@ -830,8 +911,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     }
     const cancelled = { ...row, status: 'cancelled' };
     const every = dueByEvery(row);
-    const retry = dueByRetry(row);
-    if (!every || (retry && isLater(every, retry))) {
+    if (!every || isDueByRetry(row)) {
       // By its `at` or its `retry`: one with an `every` still runs when that's due
       return { status: 'cancelled', startsAt: startsAtOf(cancelled) };
     }
@@ -861,6 +941,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       if (!values) {
         return;
       }
+      await forgetSteps(tx, { id }, { isAnew: false });
       return await tx
         .updateTable('jobs')
         .set({ ...values, updatedAt: currentTimestamp() })
@@ -957,6 +1038,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       // The others were reported at a start before
       const found = duplicates.filter((row) => row.error !== DUPLICATE);
       for (const { id } of found) {
+        await forgetSteps(tx, { id }, { isAnew: false });
         await tx
           .updateTable('jobs')
           .set({ status: 'failed', error: DUPLICATE, startsAt: null })
@@ -1092,7 +1174,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     const rows = await database.quietly(() => {
       return db
         .selectFrom('jobs')
-        .select(['id', 'startsAt'])
+        .selectAll()
         .where('name', 'not in', byHand)
         .where('startsAt', 'is not', null)
         .where('status', 'not in', ACTIVE)
@@ -1100,7 +1182,8 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
         .$narrowType<{ startsAt: string }>()
         .execute();
     });
-    for (const { id, startsAt } of rows) {
+    for (const row of rows) {
+      const { id, startsAt } = row;
       const at = toInstant(startsAt);
       // By the clock, as a timer can be a little early: started then, it'd be due again at once
       if (isToCome(at)) {
@@ -1111,16 +1194,10 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       if (values.status === 'stopped') {
         return;
       }
-      const started = await db
-        .updateTable('jobs')
-        .set(values)
-        .where('id', '=', id)
-        .where('status', 'not in', ACTIVE)
-        // It may have been started by hand meanwhile, and have ended
-        .where('startsAt', '=', startsAt)
-        .returning('id')
-        .executeTakeFirst();
-      if (started) {
+      // By its `every`, it isn't the rest of the last run: today's digest goes to those who got yesterday's too
+      const isAnew = timedOf(row) !== undefined && !isDueByRetry(row);
+      // With its `startsAt`, as it may have been started by hand meanwhile, and have ended
+      if (await startRow({ id, startsAt }, values, { isAnew })) {
         didStart(id, values);
       }
     }
@@ -1178,7 +1255,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
         void running.endedById(row.id).then(() => queue(() => startAtStart(name)));
         return;
       }
-      await startJob({ name } as StartJobOptions<J, JobName<J>>);
+      await startByName({ name } as StartJobOptions<J, JobName<J>>, { isAnew: true });
     } catch (error) {
       report({ message: `Starting job "${name}" failed`, error });
     }

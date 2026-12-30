@@ -182,9 +182,10 @@ indexPosts: job({
 - It isn't awaited. It's saved once a second at most, and the last one always, as the job ends: so it can be called for
   each item of a long list. What's given is turned into JSON at once, so it can be changed after.
 - It stays once the job has ended, whichever way: one that `failed` has both `{ indexed: 31, total: 50 }` and its error.
-- A run from the beginning begins without one. One that goes on, after a restart, by a `retry` or by hand, keeps the
-  last one until the job gives another, as its steps are kept: those that are skipped don't say anything again. The
-  admin says "continued" beside its status, by `isContinued`: the report itself is only ever the job's.
+- A run from the beginning begins without one, as does any of a job that has no steps. One that goes on, after a
+  restart, by a `retry` or by hand, keeps the last one until the job gives another, as its steps are kept: those that
+  are skipped don't say anything again. The admin says "continued" beside its status, by `isContinued`: the report
+  itself is only ever the job's.
 - It can be called in a [step](#steps) too, as it's in the same `run`. It's still the job's, not the step's.
 - tiny's own jobs have one too: "Deleted 4 unused files", or how big the backup was.
 
@@ -558,7 +559,8 @@ const tiny = <const O extends TinyJobsOptions = {}>(options?: O): TinyJobs<O> =>
 - One that throws keeps its steps, and without a `retry` isn't tried again by itself: starting it again goes on from
   there, and deleting it in the admin discards them. One that's `stopped` keeps them too, so `isResumed` only says
   whether it's run again by itself.
-- Starting one that's `done` forgets its steps first. Until then they stay, for the admin to show.
+- Starting one that's `done` forgets its steps first. Until then they stay, for the admin to show. Giving it an `at`, or
+  skipping its next run, forgets them at once: it's no longer `done` then, and nothing else says that it was.
 - So does a run that's due by its `every`, however the last one ended: today's digest isn't the rest of yesterday's, and
   goes to those who got that too. Only a `retry`, a restart or starting it by hand goes on with the last run.
 - A row whose job is gone, or whose props the schema turns down now, is reported, `failed`, and not run.
@@ -826,8 +828,8 @@ with jobs in each status.
 - [x] `server/src/jobs/steps.ts`: `steps.run()` and `steps.forEach()`, with `afterCrash`, `pause`, a name used twice and
       the `signal`.
 - [ ] `isResumed`, `waiting` as the app stops and starts, and `isContinued`. A restore stops those that are `waiting`.
-- [ ] When steps are forgotten, and the report with them: starting one that's `done`, a run that's due by
-      its `every`, and "Start over".
+- [x] When steps are forgotten, and the report with them: starting one that's `done`, a run that's due by
+      its `every`, and "Start over", `start(id, { isStartingOver: true })`.
 - [ ] `steps` with their `progress` in what the service gives, and `items()`.
 - [ ] `job-did-change` for a step, once a second at most, and the last one always.
 - [ ] In the admin: the steps, the items that failed or are `unknown`, and "Start over".

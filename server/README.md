@@ -66,8 +66,8 @@ time. Starting it again replaces the time, or runs it now without one.
 
 The `jobs` service has `list()`, `byId(id)` and `find({ name, props })`, which give jobs with their `status`, `error`
 and `report`, their `every` and when they're next due, `startsAt`, and `start(id)`, `cancel(id)` and `destroy(id)`.
-`start(id)` rejects with a `JobNotStartedError` if the app no longer has the job, or its schema turns its props down
-now.
+`start(id)` goes on from the job's [steps](#steps), or with `{ isStartingOver: true }`, forgets them first. It rejects
+with a `JobNotStartedError` if the app no longer has the job, or its schema turns its props down now.
 
 - What a job throws is its `error`, and is reported to `onError` with what its `context` gives: once, until it has worked
   again, and only logged meanwhile.
@@ -122,6 +122,10 @@ run: async ({ steps }, { emails }) => {
 - If the app crashed as a step ran, nothing says whether it was done. It runs again, or with `afterCrash: 'skip'`, it's
   left `unknown`, which is logged: `run()` then resolves to `undefined`. One that throws runs again either way.
 - In a transaction, they wait for it, and never end.
+- The next run goes on from them if it's by a `retry`, or if the job is started and wasn't `done`. They're forgotten
+  first if it was, and for each run by its `every`, however the last one ended. Until then they stay, but for those of a
+  job that's `done` and then given an `at`, or whose next run is cancelled.
+- A run that has steps to go on from keeps the last `report()` until it gives another. Any other begins without one.
 
 ### tiny's own jobs
 

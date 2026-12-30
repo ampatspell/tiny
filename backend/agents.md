@@ -85,10 +85,10 @@ The admin is light or dark: color what the app adds to it with tiny's tokens, su
 - Work that outlives a request, such as an email to each subscriber, is a job in `src/tiny/jobs.ts`, started with
   `await startJob({ name, props })`, never a promise left to run: it is given the services, and shutting down waits for
   it and aborts its `signal`, which it checks between steps. For a list, use `steps.forEach({ name, items, key, run })`,
-  given beside the services: it skips what's done when the job runs again. One without props can run by itself, by its
-  `every`: `{ hours: 24 }`, `{ day: '07:00' }` or `'start'`. `startJob()` takes an `at`, a `Date`, to run one later.
-  With `retry: { hours: 1 }`, one that failed runs again. Keep `...tiny()` in that file: it's what backs the app up,
-  deletes unused files and makes missing thumbnails.
+  given beside the services: it skips what's done when a job that failed runs again. One without props can run by
+  itself, by its `every`: `{ hours: 24 }`, `{ day: '07:00' }` or `'start'`. `startJob()` takes an `at`, a `Date`, to run
+  one later. With `retry: { hours: 1 }`, one that failed runs again. Keep `...tiny()` in that file: it's what backs the
+  app up, deletes unused files and makes missing thumbnails.
 - In the browser, read what a query has after `await query.refresh()` with `await query`: a `$derived(await …)` of it
   may still have the old value, such as in a confirmation opened right after.
 - The root layout renders the pages with nothing around them, or the admin's layout breaks. The site's header, footer and

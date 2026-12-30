@@ -265,6 +265,10 @@ Stopped after 12 of 50 emails, it has the same `url` when it's started again, se
   checked.
 - Once `signal` aborts, no step or item begins, and the `pause` ends. The one that's running can end, and is then done.
 - Don't call them in a transaction, which they wait for: neither would end.
+- A job that's `done` forgets its steps when it's started again, and does it all anew. So does each run by its `every`,
+  however the last one ended: today's digest goes to those who got yesterday's too. A `retry`, or starting one that
+  failed, was stopped or was cancelled, goes on from its steps, and keeps its report until it gives another.
+- To do again what's done already, `getJobs().start(id, { isStartingOver: true })` forgets them first.
 
 If the app is killed as a step runs, nothing says whether it was done: an email may have been sent or not. `afterCrash`
 says what to do with it the next time:
