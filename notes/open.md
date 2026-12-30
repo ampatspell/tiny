@@ -36,9 +36,18 @@ What an error can't say yet:
 
 ## Background jobs
 
-`startJob()` runs work that outlives a request, but not on a schedule, nor again after a restart, and nothing lists
-what's running. [jobs.md](jobs.md) has the design, which is decided, and what's to be done to build it, in three
-parts.
+They're built, in the branch `jobs` (2026-12-31), and wait for a release: why they're as they are is in
+`decisions.md`.
+
+All that's to be set about jobs should be in `src/tiny/jobs.ts`, with its defaults written out in the one that
+`tiny generate bootstrap` copies. Now `backup`'s `every` and `keepDays` are, but not:
+
+- how long jobs that are done stay in the list, a week: `KEEP_DONE_DAYS` in `server/src/jobs/index.ts`;
+- how long `tidy` keeps what a restore replaced, a week too: `KEEP_REPLACED_MS` in `server/src/s3/restore.ts`;
+- the rest of what tiny's own jobs do by default: the `every` of `tidy` and `thumbnails`, which can be set there but
+  aren't written out, and `backup`'s `retry`, an hour, which can't be set (`server/src/jobs/tiny.ts`).
+
+The thumbnails themselves stay in `src/tiny/thumbnails.ts`: only when their job runs is in `jobs.ts`.
 
 ## An app's own services
 

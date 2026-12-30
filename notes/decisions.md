@@ -331,8 +331,7 @@ Decided 2026-12-29: each message tiny logs on the server starts with the time, l
 the time zone that's set without one, as whoever set it knows which it is.
 
 - In dev, the local time has no offset either: the log is read where it's written.
-- It's the app's time zone, `tiny({ timezone })`, not only the log's: jobs at a time of day are to use it too
-  (2026-12-30, see [jobs.md](jobs.md#the-time-zone)).
+- It's the app's time zone, `tiny({ timezone })`, not only the log's: jobs at a time of day are in it too (2026-12-30).
 - There's no variable for it, as `TINY_TIME_ZONE` was for a day: it says what the app is, not where it runs, and the
   option is checked as it's built. Without the option, Node's own `TZ` sets the local one, but with one that doesn't
   exist it's UTC, and nothing says so.
@@ -349,3 +348,69 @@ Decided 2026-12-31: `users()` from `@ampatspell/tiny/resources/defined/users/use
 - The copy is for an app that extends the `users` table or the resource's screen, as the playground does with a button
   that sends the welcome email. So `users()` takes only a resource's own options, nothing to add to it with.
 - The two are kept the same: a fix to one goes in the other, `cli/templates/users`, too.
+
+## Background jobs
+
+Decided 2026-12-30, and built by 2026-12-31. [docs/jobs.md](../backend/docs/jobs.md) says how they work. Why they do:
+
+By name:
+
+- `startJob()` takes a job by its name only, not a function too: there's one way, each shows in the admin, and after a
+  restart a name is what finds its code again. Even a small one is in `jobs.ts`.
+- The same name and props are the same job, with one row: what there is now, not a history. Who got an email is for a
+  table of the app's.
+- The props are compared as JSON with sorted keys, by a unique index. So what a schema gives is JSON, and no `Date`. A
+  job without props has the text `null`: SQLite takes each `NULL` as different.
+- As the app starts, the rows' props are parsed again. Otherwise a default added in a deploy would make another job of
+  the same one.
+- Errors are reported without the props, which can have emails that shouldn't get to an error tracker: `context` says
+  what to add.
+- `tx` has to be given in a transaction. SQLite has one connection, so without it each waits for the other.
+- `Services`, what a job is given, is without `jobs`: a job's type would be made of itself, which doesn't compile.
+
+Running:
+
+- One process, as events and sign-in attempts count on too: no locks or leases. No limit on how many jobs run at once,
+  until that's a problem.
+- Cancelling asks a job to stop, by its `signal`, and doesn't kill it: for that, it'd need a process or thread of its
+  own.
+- Three crashes in a row while a job runs, and it has failed: the app would never stay up otherwise. In dev none is
+  counted, as Ctrl+C ends the process.
+- `isResumed` and `retry` are opt-in, as running a job again has to be safe.
+- Building opens the same database as a dev server that runs, so it leaves the jobs alone.
+- What runs is kept on `globalThis`, so that after a dev reload the new server knows of a job that still runs in the
+  old one.
+
+By themselves:
+
+- An interval is counted from the last start, kept in the row. Counted in memory, an app that's deployed daily might
+  never run a daily job.
+- An interval's first run is at once, so a deploy shows whether it works. A time of day waits for the next such time,
+  so that a digest isn't sent as it's deployed.
+- In dev, only `'start'` runs by itself: a digest can't go to real people from a copy of production's data.
+- Cancelling skips one run. To end a schedule, take it out of `jobs.ts`.
+- One `every` for a job, not a list. No `'shutdown'`, which a crash would skip and Docker gives 10 seconds. No date of
+  the month, until an app needs one.
+- `Temporal` works out the times, not a library.
+
+Steps:
+
+- What a job has done is in named steps, not in a `state` with a schema, as was decided first: that had one place for
+  how far a job is, and a job can have several tasks.
+- They're rows of their own, one for each item: as JSON in the job's row, each email sent would write all of them again.
+- `forEach()` goes on after an item that fails. Otherwise one bad address would keep the emails from all after it.
+- There's no "exactly once": the app can be killed between doing something and noting it. `afterCrash` says which is
+  worse, twice or not at all.
+- A run by its `every` forgets the last one's steps, however that ended: today's digest isn't the rest of yesterday's.
+
+tiny's own:
+
+- `backup`, `tidy` and `thumbnails` are jobs as any other, and `jobs.ts` says when they run, not variables. An app whose
+  instances differ can read one of its own there.
+- They're one `tiny()`, not a function for each, so that one added later comes with an update. A `jobs.ts` takes the
+  default's place, and can lack it by mistake: the log says so, and no backup is reported.
+- `tiny backup` doesn't load `jobs.ts`, so it doesn't know `keepDays`, and only deletes old backups with `--keep-days`.
+- Old backups that can't be deleted don't fail the job: its `retry` would make another backup.
+
+A restore stops or cancels the jobs in it that hadn't ended, right before it's swapped in: they may have been done
+since, and emails would be sent twice. Not as it's downloaded, as the app runs on until the swap.
