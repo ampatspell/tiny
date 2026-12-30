@@ -5,6 +5,7 @@ import * as v from 'valibot';
 // The app's background jobs, by name: work that outlives a request
 export default defineJobs(() => ({
   ...tiny({
+    backup: { every: { hours: 24 }, keepDays: 30 },
     tidy: {},
     thumbnails: {},
   }),

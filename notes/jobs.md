@@ -789,9 +789,14 @@ and rolled back, saving `emails.ts` while one runs, `kill -9` three times, and `
       The backend has `tiny()` for an app without a `jobs.ts`, not `virtual:tiny/jobs`, which would have to import it.
       `repeat()` and `TIDY_EVERY_MINUTES` went. What `tidy` can't delete fails the job, once it has done the rest.
       The `jobs.ts` that `tiny generate bootstrap` copies has them, and the playground's.
-- [ ] `backup` in `tiny()`, and in those two files. What it replaces goes: `s3/schedule.ts`, and `backups` of
-      `createTinyServer()`.
-- [ ] `BACKUP_EVERY_HOURS` and `BACKUP_KEEP_DAYS` go from `settings.ts`, and `tiny backup` has `--keep-days`.
+- [x] `backup` in `tiny()`, and in those two files. `s3/schedule.ts` went, and `createTinyServer()` takes `s3`, not
+      `backups`. Without a bucket, the job has no `every` and no `retry`, so it has no row either until it's started by
+      hand. Old backups that can't be deleted are reported, but don't fail it: the `retry` would make another backup.
+      One that's cut short waits for its next run until part 3 has `isResumed`: then the server's README says again that
+      the next start goes on from there.
+- [x] `BACKUP_EVERY_HOURS` and `BACKUP_KEEP_DAYS` went from `settings.ts`, and `tiny backup` has `--keep-days`. It no
+      longer knows the app's `keepDays`, which is only in `jobs.ts`: without the option it deletes no old backups, and
+      with it, the number isn't checked against the job's, so a lower one deletes backups the job would keep.
 - [ ] The log says at each start what runs when, in which time zone, and which of tiny's are missing. No `backup` with a
       bucket is reported.
 - [ ] A restore changes the rows in the download, before it's swapped in: done after, a crash between the two would run

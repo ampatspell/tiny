@@ -208,11 +208,15 @@ export default defineJobs(() => ({
 
 | Job          | What it does                                                                       | `every`                          |
 | ------------ | ---------------------------------------------------------------------------------- | -------------------------------- |
+| `backup`     | Backs the app up to S3, if a bucket is set, and deletes old backups                | `{ hours: 24 }`                  |
 | `tidy`       | Deletes unused files, jobs done a week ago, and what backups and restores leave    | `{ hours: 1 }`, `'start'` in dev |
 | `thumbnails` | Makes the images' missing thumbnails, and deletes those that are no longer defined | `'start'`                        |
 
-An app without a `jobs.ts` has both. One with it has to add them, `...tiny()`, or unused files stay. Each takes another
-`every`, or `false`, which leaves it out: `tiny({ tidy: { every: { day: '03:00' } }, thumbnails: false })`.
+An app without a `jobs.ts` has them all. One with it has to add them, `...tiny()`, or it isn't backed up. Each takes
+another `every`, or `false`, which leaves it out: `tiny({ tidy: { every: { day: '03:00' } }, thumbnails: false })`.
+`backup` takes `keepDays` too, how long a backup is kept, 30 days without it. Without [the bucket's
+variables](https://github.com/ampatspell/tiny/blob/main/server/README.md#settings), it doesn't run by itself. In dev
+it's only started by hand, in the admin, or by `npx tiny backup`.
 
 `getJobs()` gives the jobs that were started, and those with an interval or a time of day, in a request:
 

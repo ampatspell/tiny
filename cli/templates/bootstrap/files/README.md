@@ -67,17 +67,14 @@ SENTRY_URL=
 SENTRY_PROJECT=
 SENTRY_AUTH_TOKEN=
 
-# Backups to S3: all of these or none, but for S3_REGION (us-east-1). S3_PREFIX is the app's own folder in the bucket
+# Backups to S3: all of these or none, but for S3_REGION (us-east-1). S3_PREFIX is the app's own folder in the bucket.
+# `backup` in src/tiny/jobs.ts says how often, and how long they're kept
 S3_ENDPOINT=
 S3_REGION=
 S3_BUCKET=
 S3_PREFIX=
 S3_ACCESS_KEY_ID=
 S3_SECRET_ACCESS_KEY=
-
-# Hours between backups (24), and days they're kept (30)
-BACKUP_EVERY_HOURS=
-BACKUP_KEEP_DAYS=
 ```
 
 `vite dev` and the `docker-compose.yml` from `npx tiny generate docker` read `.env`; `node build` alone doesn't, so set

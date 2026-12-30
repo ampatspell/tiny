@@ -47,12 +47,14 @@ export const job = <P extends Json | undefined = undefined>(
  *     sendPost: job({ … }),
  *   }));
  *
+ * - `backup` backs the app up to S3, if a bucket is set: each 24 hours, but in development. It deletes backups older
+ *   than its `keepDays`, 30 without it.
  * - `tidy` deletes the files that nothing has, jobs that were done a week ago, and what backups and restores leave
  *   behind: each hour, and in development once as the app starts.
  * - `thumbnails` makes the images' missing thumbnails, and deletes those that are no longer defined: once each time the
  *   app starts.
  *
- * Nothing else does what they do. Each takes an `every`, `tiny({ tidy: { every: { day: '03:00' } } })`, and `false`
+ * Nothing else does what they do. Each takes an `every`, `tiny({ backup: { every: { day: '03:00' } } })`, and `false`
  * leaves it out: `tiny({ thumbnails: false })`. An app without a `src/tiny/jobs.ts` has them all.
  */
 export const tiny = <const O extends TinyJobsOptions = TinyJobsOptions>(options?: O): TinyJobs<O> => {

@@ -7,10 +7,8 @@ import { createEvents, type EventsMap, type EventsService } from './events/index
 import { createFiles, type FileThumbnails, type FilesService } from './files/index.js';
 import { createJobs, type JobDefinitions, type JobsService, type StartJob } from './jobs/index.js';
 import { createLog, resolveLogging, type LoggingOption } from './log.js';
-import { createBackupFolder } from './s3/folder.js';
 import { swapRestored } from './s3/restore.js';
-import { scheduleBackups } from './s3/schedule.js';
-import type { Settings } from './settings.js';
+import type { S3Settings } from './settings.js';
 import { stampLogs } from './timestamps.js';
 import { run } from './utils.js';
 import { createUsers, type UsersService } from './users/index.js';
@@ -101,7 +99,7 @@ export type {
   StartJob,
   StartJobOptions,
 } from './jobs/index.js';
-export { backUp, type BackUpOptions, type BackUpResult } from './s3/backup.js';
+export { backUp, describeBackup, type BackUpOptions, type BackUpResult } from './s3/backup.js';
 export {
   belongsTo,
   createBackupFolder,
@@ -123,7 +121,6 @@ export {
   type DataCounts,
   type PrepareRestoreOptions,
 } from './s3/restore.js';
-export { describeBackup } from './s3/schedule.js';
 export {
   readEnvironment,
   readPrefix,
@@ -181,11 +178,12 @@ export type TinyServerOptions<J extends JobDefinitions = JobDefinitions> = {
   thumbnails?: FileThumbnails;
   /**
    * The jobs `startJob()` runs in the background, by name: what `defineJobs()` gives. Without those of
-   * `createTinyJobs()`, nothing that's no longer used is deleted, nor are missing thumbnails made. @default {}
+   * `createTinyJobs()`, the app isn't backed up, nothing unused is deleted, and missing thumbnails aren't made.
+   * @default {}
    */
   jobs?: J;
-  /** Backs the app up to S3 on a schedule, if `s3` is set: what `readSettings()` gives. Not at all without it. */
-  backups?: Pick<Settings, 's3' | 'everyHours' | 'keepDays'>;
+  /** The bucket that `createTinyJobs()`'s `backup` job backs the app up to: what `readSettings()` gives as `s3`. */
+  s3?: S3Settings;
   /** Reports each migration run. @default `console.log`, after the time */
   log?: (message: string) => void;
   /** All roles a user can have: `defaultRoles` and the app's own. @default defaultRoles */
@@ -316,7 +314,9 @@ export const createTinyServer = async <
       onError: options.onError,
       tools: {
         directory,
+        s3: options.s3,
         hasRestores: options.restores ?? false,
+        report,
         // Without `logging` too: with it, the files service says it all
         logFiles: createLog('files', 'magenta', !logging.files),
       },
@@ -342,46 +342,16 @@ export const createTinyServer = async <
   });
   const { files, users, events, auth } = services;
 
-  const stopping = new AbortController();
-  /** The backup running now, if any: the database is closed once it's done. */
-  const running = new Set<Promise<void>>();
-  const runJob = async (job: () => Promise<void>) => {
-    if (stopping.signal.aborted) {
-      return;
-    }
-    const ended = job();
-    running.add(ended);
-    try {
-      await ended;
-    } finally {
-      running.delete(ended);
-    }
-  };
-  if (options.backups?.s3) {
-    const { s3, everyHours, keepDays } = options.backups;
-    scheduleBackups({
-      directory,
-      folder: createBackupFolder(s3),
-      keepDays,
-      everyHours,
-      copyDatabase: database.copy,
-      report,
-      runJob,
-      signal: stopping.signal,
-    });
-  }
-
   jobs.begin();
 
   const stop = () => {
-    stopping.abort();
     jobs.stop();
     events.stop();
   };
 
   const close = async () => {
     stop();
-    await Promise.all([...running, jobs.close()]);
+    await jobs.close();
     await closeDatabase();
   };
 

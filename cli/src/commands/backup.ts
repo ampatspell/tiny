@@ -5,15 +5,27 @@ import { appSettings, databaseDirectory, requireS3 } from '../app.js';
 import type { Args } from '../args.js';
 import { confirmOrExit, showProgress } from '../prompts.js';
 
+/** The number of days `--keep-days` has, if it's given. */
+const readKeepDays = (value: string | undefined) => {
+  if (value === undefined) {
+    return;
+  }
+  if (!/^\d+$/.test(value) || Number(value) < 1) {
+    throw new Error(`--keep-days has to be a whole number, 1 or more, not "${value}"`);
+  }
+  return Number(value);
+};
+
 /**
- * Backs the app's data (`.tiny`) up to its folder in the bucket, as the running app does on schedule. Asks first, or
- * takes `--yes`, if the folder has another instance's backups.
+ * Backs the app's data (`.tiny`) up to its folder in the bucket, as the running app's `backup` job does, and deletes
+ * the backups there older than `--keep-days`, if that's given. Asks first, or takes `--yes`, if the folder has another
+ * instance's backups.
  */
-export const backup = async ({ yes = false }: Args) => {
+export const backup = async ({ yes = false, 'keep-days': days }: Args) => {
+  const keepDays = readKeepDays(days);
   const root = process.cwd();
   const directory = databaseDirectory(root);
-  const settings = appSettings(root);
-  const folder = createBackupFolder(requireS3(settings));
+  const folder = createBackupFolder(requireS3(appSettings(root)));
   if (!fs.existsSync(databaseFile(directory))) {
     throw new Error(`No database at ${databaseFile(directory)} to back up yet`);
   }
@@ -31,7 +43,7 @@ export const backup = async ({ yes = false }: Args) => {
   }
 
   const result = await showProgress('Backing up', (onProgress) => {
-    return backUp({ directory, folder, keepDays: settings.keepDays, onProgress });
+    return backUp({ directory, folder, keepDays, onProgress });
   });
   if (result.pruneError !== undefined) {
     log.warn(`Deleting old backups failed: ${String(result.pruneError)}`);

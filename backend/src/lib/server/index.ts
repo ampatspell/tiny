@@ -310,10 +310,12 @@ const logIntro = (milliseconds: number, directory: string) => {
   console.log(lines.join('\n'));
 };
 
-/** Whether the app is backed up to S3, and where to. */
-const logBackups = ({ s3, everyHours }: Settings) => {
-  if (s3) {
-    logBackup(`backing up to S3 every ${everyHours} hour(s): ${s3.endpoint}/${s3.bucket}/${s3.prefix}`);
+/** Whether the app is backed up to S3, and where to: `hasBackup`, whether it has tiny's `backup` job. */
+const logBackups = ({ s3 }: Settings, hasBackup: boolean) => {
+  if (s3 && hasBackup) {
+    logBackup(`backing up to S3: ${s3.endpoint}/${s3.bucket}/${s3.prefix}`);
+  } else if (s3) {
+    logBackup("not backing up to S3: src/tiny/jobs.ts has no backup job, tiny's own");
   } else {
     logBackup("not backing up to S3: S3_ENDPOINT and the bucket's other variables aren't set");
   }
@@ -377,25 +379,24 @@ const open = async (): Promise<Tiny> => {
   const directory = path.join(root, '.tiny');
   // Where it's built is where it's developed too, unless that's an image, which has no `.env`
   const settings = readSettings(readEnvironment(root, { dotenv: dev || building }));
-  // In dev, `tiny backup` makes them
-  const hasSchedule = !dev && !building;
   // In dev the log is read where it's written: naming the local time zone leaves out its offset
   const localTimeZone = dev ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined;
   // From `tiny({ logging })` in the app's Vite config
   const logging = resolveLogging(loggingOption);
+  // From `src/tiny/jobs.ts`, or only tiny's own without it
+  const jobDefinitions = getJobDefinitions() ?? tinyJobs();
   // The app's tables are registered from its own migrations' types (`tiny types`)
   const openServer = () => {
     return createTinyServer<TinyDB, Tiny.Role, Tiny.Events, Tiny.Jobs>({
       directory,
       migrations,
-      // `S3_…`, `BACKUP_EVERY_HOURS` and `BACKUP_KEEP_DAYS`
-      backups: hasSchedule ? settings : undefined,
+      // `S3_…`: in dev, the `backup` job is only started by hand
+      s3: settings.s3,
       // From `src/tiny/thumbnails.ts`
       thumbnails,
       // From `src/tiny/roles.ts`, the default ones included
       roles,
-      // From `src/tiny/jobs.ts`, or only tiny's own without it
-      jobs: (getJobDefinitions() ?? tinyJobs()) as Tiny.Jobs,
+      jobs: jobDefinitions as Tiny.Jobs,
       logging,
       // From `tiny({ timezone })` in the app's Vite config
       timezone: timezone ?? localTimeZone,
@@ -415,8 +416,8 @@ const open = async (): Promise<Tiny> => {
 
   closeOnShutdown(directory, server);
   logIntro(performance.now() - started, directory);
-  if (hasSchedule) {
-    logBackups(settings);
+  if (!dev && !building) {
+    logBackups(settings, Boolean(jobDefinitions.backup));
   }
 
   const { database, files, users, auth, events, jobs, startJob } = server;

@@ -6,6 +6,7 @@ import { pipeline } from 'node:stream/promises';
 import { createGzip } from 'node:zlib';
 import { databaseFile } from '../database/index.js';
 import { filesDirectory, ORIGINAL } from '../files/index.js';
+import { formatSize } from '../log.js';
 import { forEachOf } from '../utils.js';
 import { countUsers, fileIds } from './contents.js';
 import { backupName, setOwner, type BackupContents, type BackupFile, type BackupFolder } from './folder.js';
@@ -31,8 +32,8 @@ export type BackUpOptions = {
   directory: string;
   /** Where it goes. */
   folder: BackupFolder;
-  /** Days a backup is kept: older ones are deleted, once this one is made. */
-  keepDays: number;
+  /** Days a backup is kept: older ones are deleted, once this one is made. Without it, none is. */
+  keepDays?: number;
   /**
    * Copies the database to a file. By default over a connection of its own, at once: an app that has it open gives its
    * own way, which lets others in meanwhile.
@@ -108,7 +109,8 @@ const prune = async (
   name: string,
   contents: BackupContents,
   uploaded: Map<string, number>,
-  { folder, keepDays, signal }: BackUpOptions,
+  { folder, signal }: BackUpOptions,
+  keepDays: number,
 ) => {
   const { backups, incomplete } = await folder.list(signal);
   const oldest = Date.now() - keepDays * DAY_MS;
@@ -138,14 +140,14 @@ const prune = async (
 };
 
 /**
- * Backs the app's data up to its folder in a bucket, which it then belongs to (`belongsTo()`), and deletes the backups
- * there that are too old. The database is uploaded last, so one in the bucket has all its files there. Rejects with a
- * `LockedError` if another backup or a restore is running.
+ * Backs the app's data up to its folder in a bucket, which it then belongs to (`belongsTo()`), and with `keepDays`,
+ * deletes the backups there that are too old. The database is uploaded last, so one in the bucket has all its files
+ * there. Rejects with a `LockedError` if another backup or a restore is running.
  *
  * @internal
  */
 export const backUp = async (options: BackUpOptions) => {
-  const { directory, folder, signal, onProgress } = options;
+  const { directory, folder, keepDays, signal, onProgress } = options;
   const { copyDatabase = (file) => copyDatabaseIn(directory, file) } = options;
 
   const upload = async (local: string) => {
@@ -190,11 +192,15 @@ export const backUp = async (options: BackUpOptions) => {
       /** How many of those were uploaded: the rest were there already. */
       uploaded: count,
     };
+    const none = { backups: 0, files: 0 };
+    if (keepDays === undefined) {
+      return { ...made, deleted: none, pruneError: undefined };
+    }
     onProgress?.('Deleting old backups');
     try {
-      return { ...made, deleted: await prune(name, contents, uploaded, options), pruneError: undefined };
+      return { ...made, deleted: await prune(name, contents, uploaded, options, keepDays), pruneError: undefined };
     } catch (error) {
-      return { ...made, deleted: { backups: 0, files: 0 }, pruneError: error };
+      return { ...made, deleted: none, pruneError: error };
     }
   });
 };
@@ -205,6 +211,19 @@ export const backUp = async (options: BackUpOptions) => {
  * @internal
  */
 export type BackUpResult = Awaited<ReturnType<typeof backUp>>;
+
+/**
+ * What `backUp()` did, in a line.
+ *
+ * @internal
+ */
+export const describeBackup = ({ name, size, files, uploaded, deleted }: BackUpResult) => {
+  const parts = [`${name}, the database ${formatSize(size)}`, `${files} file(s), ${uploaded} of them uploaded`];
+  if (deleted.backups > 0 || deleted.files > 0) {
+    parts.push(`deleted ${deleted.backups} old backup(s) and ${deleted.files} file(s) only they had`);
+  }
+  return parts.join('; ');
+};
 
 /** Deletes what a backup cut short by a crash left in `directory`: only to be called with it locked. */
 export const removeUpload = (directory: string) => {

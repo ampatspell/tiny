@@ -17,7 +17,7 @@ const { database, files, users, auth, events, jobs, startJob, stop, close } = aw
   roles, // optional: all roles, the default ones included
   logging: true, // optional: log queries, file operations and events sent
   timezone: 'Europe/Riga', // optional: the time zone of the jobs' times of day and the log's, the local one without it
-  backups, // optional: back up to S3 on a schedule, what `readSettings()` gives
+  s3, // optional: the bucket that the `backup` job backs up to, what `readSettings()` gives
   restores: true, // optional: swap in what `tiny restore` has ready, before the database is opened
   onError, // optional: report the errors it catches, such as to Sentry
   isDev: false, // optional: in development, a job that's cut short isn't taken for a crash
@@ -26,12 +26,12 @@ const { database, files, users, auth, events, jobs, startJob, stop, close } = aw
 ```
 
 It opens `<directory>/database.sqlite`, backs it up if there are migrations to run, and runs them; if one fails, it
-rejects and the app doesn't start. Deleting unused files and making missing thumbnails are [jobs](#tinys-own-jobs) of
-tiny's own, which `jobs` has to have.
+rejects and the app doesn't start. Backing it up, deleting unused files and making missing thumbnails are
+[jobs](#tinys-own-jobs) of tiny's own, which `jobs` has to have.
 
 To shut down, call `stop()`, then `close()` once no request needs the database. `stop()` ends the event streams, which
 would keep their requests open, and the background jobs: making missing thumbnails stops after the image it's at, and a
-backup to S3 at once, and the next start goes on from there. `close()` waits for those jobs, then closes the database.
+backup to S3 at once. `close()` waits for those jobs, then closes the database.
 
 ## Jobs
 
@@ -96,17 +96,18 @@ now.
 import { createTinyJobs, defineJobs, job } from '@ampatspell/tiny-server';
 
 const jobs = defineJobs(() => ({
-  ...createTinyJobs({ tidy: { every: { hours: 6 } } }, { isDev: false }),
+  ...createTinyJobs({ backup: { keepDays: 90 }, tidy: { every: { hours: 6 } } }, { isDev: false }),
   sendPost: job({ … }),
 }));
 ```
 
 | Job          | What it does                                                                                     | `every`                          |
 | ------------ | ------------------------------------------------------------------------------------------------ | -------------------------------- |
+| `backup`     | Backs the app [up to S3](#backups-to-s3), and deletes the backups older than its `keepDays`, 30  | `{ hours: 24 }`                  |
 | `tidy`       | Deletes unused [files](#files), jobs done a week ago, and what backups and restores leave behind | `{ hours: 1 }`, `'start'` in dev |
 | `thumbnails` | Makes the images' missing thumbnails, and deletes those no longer defined                        | `'start'`                        |
 
-The server doesn't do either by itself. `false` in place of a job's options leaves it out, and is what the job then is
+The server does none of it by itself. `false` in place of a job's options leaves it out, and is what the job then is
 in `jobs` too. Each says what it did with `report()`, and has failed if it couldn't, as any other job.
 
 ## Exports
@@ -229,13 +230,15 @@ bucket, where `<app>` is `S3_PREFIX`:
 Each backup is a full copy of the database. Files never change, so each is uploaded once. Thumbnails aren't, as they're
 made from the originals, nor is the signing secret: without it, everyone just signs in again.
 
-- **On a schedule:** in production, the app makes one when the latest in the bucket is `BACKUP_EVERY_HOURS` old, so
-  restarting it doesn't put one off. In dev, and at any time, `tiny backup` makes one.
-- **Old ones** are deleted once a new one is made: those older than `BACKUP_KEEP_DAYS`, then the files that none of
-  those left needs. The latest is never deleted.
+- **On a schedule:** in production, [tiny's `backup` job](#tinys-own-jobs) makes one by its `every`, each 24 hours
+  unless it says otherwise. When the next one is due is kept in the database, so restarting the app doesn't put it off,
+  nor does a `tiny backup` in between, which makes one at any time. In dev, the job only runs if it's started by hand.
+- **Old ones** are deleted by the job, once it has made one: those older than its `keepDays`, 30 unless it says
+  otherwise, then the files that none of those left needs. The latest is never deleted. `tiny backup` deletes them only
+  with `--keep-days`.
 - **One that fails** is tried again an hour later. It goes to `onError` when they start failing, not each time, and the
   log says when they work again.
-- **Shutting down** stops one that runs: the next start goes on from there.
+- **Shutting down** stops one that runs. What it had uploaded isn't uploaded again by the next one.
 - **Only one at a time** runs, `tiny backup` included: `.tiny/backup.lock` sees to that.
 - **Each instance has a folder of its own,** such as `portfolio` and `portfolio-dev`: `.tiny` remembers the one it was
   last backed up to, or restored from. If `S3_PREFIX` is another one, with backups in it, such as on a new server, the
@@ -245,14 +248,14 @@ made from the originals, nor is the signing secret: without it, everyone just si
 What to mind:
 
 - The bucket must be private: the database has emails and password hashes.
-- What changed since the last backup is lost with the server. A lower `BACKUP_EVERY_HOURS` only sends the database more
-  often, but each copy is kept for `BACKUP_KEEP_DAYS`.
+- What changed since the last backup is lost with the server. Backing up more often only sends the database more often,
+  but each copy is kept for `keepDays`.
 - What's deleted in the app, users included, stays in its backups until they're deleted.
 - Whoever gets into the server can delete the backups too, with its key. Versioning or object lock on the bucket guards
   against that, with a rule that expires old versions, or it only grows.
 - The database, compressed, and each file are uploaded in one request, which S3 limits to 5 GB.
 
-`createTinyServer({ backups })` takes the settings; `backUp()` makes one, to a folder from `createBackupFolder()`.
+`createTinyServer({ s3 })` takes the bucket, for the job; `backUp()` makes one, to a folder from `createBackupFolder()`.
 
 ### Restoring
 
@@ -427,12 +430,10 @@ read, so that they do the same:
 | `S3_PREFIX`            |             | The app's folder in the bucket, such as `portfolio`: each instance needs its own                 |
 | `S3_ACCESS_KEY_ID`     |             | The key that can read, write, list and delete in it                                              |
 | `S3_SECRET_ACCESS_KEY` |             | Its secret                                                                                       |
-| `BACKUP_EVERY_HOURS`   | 24          | Hours between [backups to S3](#backups-to-s3)                                                    |
-| `BACKUP_KEEP_DAYS`     | 30          | Days a backup in S3 is kept, with the files it needs                                             |
 | `TINY_WAIT_ON_ERROR`   | `false`     | With `true`, an app that can't open its database [waits for a restore](#when-the-app-cant-start) |
 
-Numbers are whole, 1 or more. One that's empty counts as not set. With one that makes no sense, such as
-`BACKUP_KEEP_DAYS=0`, or only some of the bucket's, the app doesn't start, and the error names it.
+One that's empty counts as not set. With one that makes no sense, such as `TINY_WAIT_ON_ERROR=1`, or only some of the
+bucket's, the app doesn't start, and the error names it.
 
 They're read from `process.env`, and in dev, or as the app is built, from the app's `.env` too, so they aren't declared
 in `src/env.ts`. `readSettings(environment)` gives them, from what `readEnvironment(root, { dotenv })` reads;

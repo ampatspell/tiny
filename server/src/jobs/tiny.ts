@@ -1,15 +1,24 @@
-// tiny's own background jobs, which an app adds to its own: deleting what nothing uses, and keeping thumbnails up to
-// date.
-import { messageOf } from '../errors.js';
+// tiny's own background jobs, which an app adds to its own: backing it up, deleting what nothing uses, and keeping
+// thumbnails up to date.
+import { messageOf, type createReport } from '../errors.js';
 import type { FilesService } from '../files/index.js';
-import type { Log } from '../log.js';
 import type { TinyServices } from '../index.js';
+import { logBackup, type Log } from '../log.js';
+import { backUp, describeBackup } from '../s3/backup.js';
+import { belongsTo, createBackupFolder } from '../s3/folder.js';
+import { LockedError } from '../s3/lock.js';
 import { tidyRestores } from '../s3/restore.js';
-import { run } from '../utils.js';
-import { job, type JobDefinition, type JobEvery } from './define.js';
+import type { S3Settings } from '../settings.js';
+import { run, type Any } from '../utils.js';
+import { job, type JobDefinition, type JobEvery, type JobInterval, type JobTime } from './define.js';
 
 /** When tiny's own jobs run, by their name: `false` leaves one out. */
 export type TinyJobsOptions = {
+  /**
+   * Backs the app up to S3, if a bucket is set, and tries again an hour after it failed. `every`: when it does.
+   * @default { hours: 24 }. `keepDays`: how many days a backup is kept, before the job deletes it. @default 30
+   */
+  backup?: { every?: JobInterval | JobTime; keepDays?: number } | false;
   /**
    * Deletes the files that nothing has, folders with no file, jobs that were done a week ago, and what backups and
    * restores leave behind. `every`: when it runs. @default { hours: 1 }, 'start' in development
@@ -31,10 +40,14 @@ export type TinyJobs<O extends TinyJobsOptions = TinyJobsOptions> = {
 export type TinyTools = {
   /** The directory of the database and files. */
   directory: string;
+  /** The bucket it's backed up to, if any. */
+  s3: S3Settings | undefined;
   /** Whether what backups and restores leave behind is deleted. */
   hasRestores: boolean;
   /** Logs what they did to the files. */
   logFiles: Log;
+  /** Reports what failed, but isn't a failure of the job. */
+  report: ReturnType<typeof createReport>;
   /** Deletes the jobs that were done a week ago, and resolves to how many. */
   tidyJobs: () => Promise<number>;
 };
@@ -50,6 +63,20 @@ export const withTools = <S extends object>(services: S, tools: TinyTools): S =>
   return { ...services, [TOOLS]: tools };
 };
 
+/** What the `backup` job is marked with. */
+const NEEDS_BUCKET = Symbol.for('@ampatspell/tiny-server/jobs/needs-bucket');
+
+/**
+ * `definition` as the app has it: without a bucket, `backup` doesn't run by itself. Started by hand, it says what's
+ * missing.
+ */
+export const withBucket = (definition: JobDefinition<Any, Any>, { s3 }: Pick<TinyTools, 's3'>) => {
+  if (s3 || !(NEEDS_BUCKET in definition)) {
+    return definition;
+  }
+  return { ...definition, every: undefined, retry: undefined };
+};
+
 const toolsOf = (services: TinyServices) => {
   return (services as unknown as Record<typeof TOOLS, TinyTools>)[TOOLS];
 };
@@ -61,6 +88,50 @@ const describe = (did: string, counts: { count: number; what: string }[]) => {
     return;
   }
   return `${did} ${parts.join(', ')}`;
+};
+
+const createBackup = (every: JobInterval | JobTime, keepDays: number) => {
+  if (!Number.isSafeInteger(keepDays) || keepDays < 1) {
+    throw new Error(`[tiny] The keepDays of tiny's backup job has to be a whole number, 1 or more, not ${keepDays}`);
+  }
+  const definition = job({
+    every,
+    retry: { hours: 1 },
+    run: async ({ signal, report, ...services }) => {
+      const tools = toolsOf(services);
+      const { directory, s3 } = tools;
+      if (!s3) {
+        throw new Error("There's no bucket to back up to: S3_ENDPOINT and the bucket's other variables aren't set");
+      }
+      const folder = createBackupFolder(s3);
+      const { backups } = await folder.list(signal);
+      if (backups.length > 0 && !belongsTo(directory, folder)) {
+        // This one would become the latest, and push the others out
+        throw new Error(
+          `${folder.location} has backups of other data than this app's: run \`tiny restore\` to continue from its ` +
+            'latest, or `tiny backup` to add to them',
+        );
+      }
+      const copyDatabase = services.database.copy;
+      try {
+        const result = await backUp({ directory, folder, keepDays, copyDatabase, signal, onProgress: report });
+        const description = describeBackup(result);
+        logBackup(`backed up to S3: ${description}`);
+        report(description);
+        // Not a failure: it'd be tried again, which would make another backup
+        if (result.pruneError !== undefined && !signal.aborted) {
+          tools.report({ message: 'Deleting old backups from S3 failed', error: result.pruneError });
+        }
+      } catch (error) {
+        if (!(error instanceof LockedError)) {
+          throw error;
+        }
+        // Such as by `tiny backup`
+        report('Not backed up: a backup or a restore was running already');
+      }
+    },
+  });
+  return { ...definition, [NEEDS_BUCKET]: true };
 };
 
 const tidyFiles = async (files: FilesService, log: Log) => {
@@ -162,15 +233,21 @@ const createThumbnails = (every: JobEvery) => {
 };
 
 /**
- * tiny's own jobs, `tidy` and `thumbnails`, for `createTinyServer()`'s `jobs`, beside an app's own: nothing else does
- * what they do. `isDev`: whether it's development, where those with an interval don't run by themselves.
+ * tiny's own jobs, `backup`, `tidy` and `thumbnails`, for `createTinyServer()`'s `jobs`, beside an app's own: nothing
+ * else does what they do. `isDev`: whether it's development, where those with an interval don't run by themselves.
  */
 export const createTinyJobs = <const O extends TinyJobsOptions = TinyJobsOptions>(
   options: O | undefined,
   { isDev }: { isDev: boolean },
 ): TinyJobs<O> => {
-  const { tidy = {}, thumbnails = {} }: TinyJobsOptions = options ?? {};
+  const { backup = {}, tidy = {}, thumbnails = {} }: TinyJobsOptions = options ?? {};
   const jobs = {
+    backup: run(() => {
+      if (backup === false) {
+        return false;
+      }
+      return createBackup(backup.every ?? { hours: 24 }, backup.keepDays ?? 30);
+    }),
     tidy: run(() => {
       if (tidy === false) {
         return false;

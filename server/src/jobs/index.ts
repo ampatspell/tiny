@@ -18,7 +18,7 @@ import { updateProps } from './props.js';
 import { createReporter } from './report.js';
 import { createRunning } from './running.js';
 import { createTimer } from './timer.js';
-import { withTools, type TinyTools } from './tiny.js';
+import { withBucket, withTools, type TinyTools } from './tiny.js';
 
 /** Jobs by name, as `defineJobs()` gives them: `false` for one of tiny's own that's left out. */
 export type JobDefinitions = Record<string, JobDefinition<Any, Any> | false>;
@@ -276,7 +276,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
   const jobs: Record<string, JobDefinition<Any, Any>> = {};
   for (const [name, definition] of Object.entries(options.jobs)) {
     if (definition) {
-      jobs[name] = definition;
+      jobs[name] = withBucket(definition, options.tools);
     }
   }
   checkJobs(jobs);

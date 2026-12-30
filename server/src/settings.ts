@@ -20,18 +20,6 @@ export const readEnvironment = (root: string, { dotenv }: ReadEnvironmentOptions
   return { ...parseEnv(fs.readFileSync(file, 'utf8')), ...process.env };
 };
 
-/** The whole number, 1 or more, that the variable `name` has; `fallback` if it isn't set, or is empty. */
-const readCount = (environment: Environment, name: string, fallback: number) => {
-  const value = environment[name]?.trim();
-  if (!value) {
-    return fallback;
-  }
-  if (!/^\d+$/.test(value) || Number(value) < 1) {
-    throw new Error(`[tiny] ${name} has to be a whole number, 1 or more, not "${value}"`);
-  }
-  return Number(value);
-};
-
 /** The variables that turn backups to S3 on: all of them, or none. */
 const S3_VARIABLES = ['S3_ENDPOINT', 'S3_BUCKET', 'S3_PREFIX', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'] as const;
 
@@ -69,10 +57,6 @@ export type S3Settings = {
 export type Settings = {
   /** The bucket the app is backed up to, and the app's folder in it: `S3_…`. `undefined` if it isn't. */
   s3: S3Settings | undefined;
-  /** Hours between backups to S3: `BACKUP_EVERY_HOURS`. */
-  everyHours: number;
-  /** Days a backup in S3 is kept: `BACKUP_KEEP_DAYS`. */
-  keepDays: number;
   /** Whether an app that can't open its database waits for `tiny restore`, instead of exiting: `TINY_WAIT_ON_ERROR`. */
   waitOnError: boolean;
 };
@@ -116,8 +100,6 @@ const readFlag = (environment: Environment, name: string) => {
 export const readSettings = (environment: Environment): Settings => {
   return {
     s3: readS3(environment),
-    everyHours: readCount(environment, 'BACKUP_EVERY_HOURS', 24),
-    keepDays: readCount(environment, 'BACKUP_KEEP_DAYS', 30),
     waitOnError: readFlag(environment, 'TINY_WAIT_ON_ERROR'),
   };
 };
