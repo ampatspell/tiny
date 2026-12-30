@@ -267,7 +267,7 @@ type JobRow = {
 
 type JobStep = {
   name: string;
-  status: StepStatus;
+  status: JobStepStatus;
   /** The message of what it last threw, until it's `done`; `null` if there's none. */
   error: string | null;
   /** How many of a `forEach()`'s items there are, and how many are which; `null` for a `run()`. */
@@ -275,7 +275,7 @@ type JobStep = {
 };
 
 /** One item of a `forEach()`, by its `key`. */
-type JobStepItem = { key: string; status: StepStatus; error: string | null };
+type JobStepItem = { key: string; status: JobStepStatus; error: string | null };
 
 /** One of the jobs `jobs.ts` defines: a union by `name`, or only `N`'s. */
 type Job<N extends JobName = JobName> = {
@@ -295,7 +295,7 @@ type JobsService = {
   // `& { name: N }` is what `N` is inferred from: it can't be from `JobKey`, which depends on it
   find: <N extends JobName>(key: JobKey<N> & { name: N }) => Promise<Job<N> | InvalidJob | undefined>;
   /** The items of a step, such as those that failed. */
-  items: (options: { id: string; step: string; status?: StepStatus }) => Promise<JobStepItem[]>;
+  items: (options: { id: string; step: string; status?: JobStepStatus }) => Promise<JobStepItem[]>;
   // `start`, `cancel`, `destroy`
 };
 ```
@@ -833,7 +833,8 @@ with jobs in each status.
       was started: one that keeps how far it is in a table of the app's has none. The admin shows it beside the status.
 - [x] When steps are forgotten, and the report with them: starting one that's `done`, a run that's due by
       its `every`, and "Start over", `start(id, { isStartingOver: true })`.
-- [ ] `steps` with their `progress` in what the service gives, and `items()`.
+- [x] `steps` with their `progress` in what the service gives, and `items()`. A step that was running as the app crashed
+      stays `running` in its row, which `afterCrash` goes by, and is given as `stopped` while its job doesn't run.
 - [ ] `job-did-change` for a step, once a second at most, and the last one always.
 - [ ] In the admin: the steps, the items that failed or are `unknown`, and "Start over".
 

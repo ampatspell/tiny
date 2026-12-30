@@ -305,11 +305,26 @@ job?.report; // what it last gave `report()`: `{ sent: 12, total: 50 }`
 job?.error; // the message of what it last threw, `null` once it has worked again
 ```
 
-It has `list()` and `byId(id)` too, and `start(id)`, `cancel(id)` and `destroy(id)` for one that's there. `cancel(id)`
-stops one that runs, and otherwise cancels its next run, by its `at`, `retry` or `every`. `start(id)` rejects with a
-`JobNotStartedError`, whose `reason` says why, if the job is gone from `jobs.ts` or its schema turns its props down now.
-One that's `done` is deleted a week later, unless it has an `every`: `destroy(id)` doesn't delete that either. `every`
-says when a job runs by itself, and `startsAt` when it's next to run.
+A job's `steps` are those it has come to, in that order. One of `forEach()` says how far it is, and `items()` gives its
+items, all it has come to or those with a `status`:
+
+```ts
+const invite = job?.steps.find((step) => step.name === 'invite');
+invite?.status; // `running`, `done`, `failed`, `stopped` if it was cut short, or `unknown`
+invite?.progress; // `{ total: 50, done: 12, failed: 2, unknown: 0 }`, `null` for one of `run()`
+
+if (job) {
+  const failed = await getJobs().items({ id: job.id, step: 'invite', status: 'failed' });
+  failed[0]?.key; // which item it is
+  failed[0]?.error; // the message of what it threw
+}
+```
+
+The jobs service has `list()` and `byId(id)` too, and `start(id)`, `cancel(id)` and `destroy(id)` for one that's there.
+`cancel(id)` stops one that runs, and otherwise cancels its next run, by its `at`, `retry` or `every`. `start(id)`
+rejects with a `JobNotStartedError`, whose `reason` says why, if the job is gone from `jobs.ts` or its schema turns its
+props down now. One that's `done` is deleted a week later, unless it has an `every`: `destroy(id)` doesn't delete that
+either. `every` says when a job runs by itself, and `startsAt` when it's next to run.
 
 ### Jobs in the admin
 

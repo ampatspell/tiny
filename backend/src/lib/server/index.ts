@@ -74,7 +74,7 @@ export type EventsService = ServerEventsService<Tiny.Events, Tiny.Role>;
 
 /**
  * The jobs service, `JobsService` of `@ampatspell/tiny-server`, with the app's jobs (`Tiny.Jobs`): lists the background
- * jobs that were started, starts them again, and cancels and deletes them.
+ * jobs that were started and their steps, starts them again, and cancels and deletes them.
  */
 export type JobsService = ServerJobsService<Tiny.Jobs>;
 /** The names of the app's background jobs (`Tiny.Jobs`). */
@@ -83,7 +83,16 @@ export type JobName = ServerJobName<Tiny.Jobs>;
 export type Job<N extends JobName = JobName> = ServerJob<Tiny.Jobs, N>;
 /** What `startJob()` takes: the job's name, its props if it has a schema, and if any, its transaction and its time. */
 export type StartJobOptions<N extends JobName = JobName> = ServerStartJobOptions<Tiny.Jobs, N>;
-export type { InvalidJob, JobStatus, StartedJob } from '@ampatspell/tiny-server';
+export type {
+  InvalidJob,
+  JobStatus,
+  JobStep,
+  JobStepItem,
+  JobStepItemsOptions,
+  JobStepProgress,
+  JobStepStatus,
+  StartedJob,
+} from '@ampatspell/tiny-server';
 
 /** What `getJobs().start(id)` rejects with when the job can't be started as it is, with the `reason`. */
 export { JobNotStartedError } from '@ampatspell/tiny-server';

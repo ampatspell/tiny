@@ -1,5 +1,5 @@
 // A job's named steps, which it doesn't do again once they're done: each is a row, and so is each item of a list.
-import type { Kysely } from 'kysely';
+import { expressionBuilder, type Kysely } from 'kysely';
 import { setTimeout } from 'node:timers/promises';
 import type { DB } from '../database/schema.js';
 import { currentTimestamp } from '../database/sql.js';
@@ -64,13 +64,132 @@ export type StepsOptions = {
   signal: AbortSignal;
 };
 
+/**
+ * How a step of a job, or an item of its list, is:
+ *
+ * - `running`: it runs now;
+ * - `done`: it has finished, and isn't run again as the job goes on;
+ * - `failed`: it threw, or for a list, some of its items did;
+ * - `stopped`: it was cut short, as the job was to stop or the app crashed, and is run again as the job goes on, unless
+ *   it's to be left as `unknown` then;
+ * - `unknown`: the app crashed as it ran, so it may have done what it's for or not. `afterCrash: 'skip'` leaves it so.
+ */
+export type JobStepStatus = 'running' | 'done' | 'failed' | 'stopped' | 'unknown';
+
+/** How far a step is that goes through a list. */
+export type JobStepProgress = {
+  /** How many items there are: those left as it last began, and those that were `done` or `unknown` by then. */
+  total: number;
+  /** How many are `done`. */
+  done: number;
+  /** How many `failed`, and haven't been run again since. */
+  failed: number;
+  /** How many are `unknown`. */
+  unknown: number;
+};
+
+/** A step that a job has come to. */
+export type JobStep = {
+  /** Its name in the job. */
+  name: string;
+  /** How it is now. */
+  status: JobStepStatus;
+  /** The message of what it last threw, until it's `done`; `null` if there's none. */
+  error: string | null;
+  /** How far it is, for one of `steps.forEach()`; `null` for one of `steps.run()`. */
+  progress: JobStepProgress | null;
+};
+
+/** An item of the list that a step goes through, which it has come to. */
+export type JobStepItem = {
+  /** What it's known by, from the step's `key`. */
+  key: string;
+  /** How it is now. */
+  status: JobStepStatus;
+  /** The message of what it last threw, until it's `done`; `null` if there's none. */
+  error: string | null;
+};
+
 /** The `key` of a step itself, not of an item of its list. */
 const STEP = '';
 
-/** How a step, or an item, is: `stopped` if it was cut short as the job was to stop, so it runs again. */
-type StepStatus = 'running' | 'done' | 'failed' | 'stopped' | 'unknown';
+type StepValues = { status: JobStepStatus; result?: string | null; error?: string | null; total?: number };
 
-type StepValues = { status: StepStatus; result?: string | null; error?: string | null; total?: number };
+/** The rows of steps and items, and their status now: one that's `running` in a job that isn't was cut short. */
+const selectSteps = (db: Kysely<DB>) => {
+  const eb = expressionBuilder<DB, 'jobs' | 'jobSteps'>();
+  const isRunning = eb('jobs.status', 'in', ['running', 'cancelling']);
+  const status = eb
+    .case()
+    .when(eb.and([eb('jobSteps.status', '=', 'running'), eb.not(isRunning)]))
+    .then('stopped')
+    .else(eb.ref('jobSteps.status'))
+    .end()
+    .$castTo<JobStepStatus>();
+  return { status, query: db.selectFrom('jobSteps').innerJoin('jobs', 'jobs.id', 'jobSteps.jobId') };
+};
+
+/** The steps that jobs have come to, in that order, by the job's id: all of them, or only those of `jobId`. */
+export const findSteps = async (db: Kysely<DB>, jobId?: string) => {
+  const { query, status } = selectSteps(db);
+  const found = query.$if(jobId !== undefined, (query) => query.where('jobSteps.jobId', '=', jobId!));
+  const rows = await found
+    .where('jobSteps.key', '=', STEP)
+    .select(['jobSteps.jobId', 'jobSteps.name', 'jobSteps.error', 'jobSteps.total', status.as('status')])
+    .orderBy('jobSteps.id')
+    .execute();
+  const counts = await found
+    .where('jobSteps.key', '!=', STEP)
+    .select((eb) => ['jobSteps.jobId', 'jobSteps.name', 'jobSteps.status', eb.fn.countAll<number>().as('count')])
+    .groupBy(['jobSteps.jobId', 'jobSteps.name', 'jobSteps.status'])
+    .execute();
+
+  const countKey = (...parts: string[]) => JSON.stringify(parts);
+  const countByKey = new Map(counts.map((row) => [countKey(row.jobId, row.name, row.status), row.count]));
+
+  const steps = new Map<string, JobStep[]>();
+  for (const { jobId, name, status, error, total } of rows) {
+    const countOf = (status: JobStepStatus) => {
+      return countByKey.get(countKey(jobId, name, status)) ?? 0;
+    };
+    const progress = run(() => {
+      if (total === null) {
+        return null;
+      }
+      return { total, done: countOf('done'), failed: countOf('failed'), unknown: countOf('unknown') };
+    });
+    const ofJob = steps.get(jobId) ?? [];
+    ofJob.push({ name, status, error, progress });
+    steps.set(jobId, ofJob);
+  }
+  return steps;
+};
+
+/** Which items of a step to find. */
+export type JobStepItemsOptions = {
+  /** The job's id. */
+  id: string;
+  /** The step's name. */
+  step: string;
+  /** Only the items with it: all without. */
+  status?: JobStepStatus;
+};
+
+/** The items that a step has come to, in that order. */
+export const findStepItems = async (
+  db: Kysely<DB>,
+  { id, step, status: only }: JobStepItemsOptions,
+): Promise<JobStepItem[]> => {
+  const { query, status } = selectSteps(db);
+  return await query
+    .where('jobSteps.jobId', '=', id)
+    .where('jobSteps.name', '=', step)
+    .where('jobSteps.key', '!=', STEP)
+    .$if(only !== undefined, (query) => query.where(status, '=', only!))
+    .select(['jobSteps.key', 'jobSteps.error', status.as('status')])
+    .orderBy('jobSteps.id')
+    .execute();
+};
 
 /** The items of a list by their keys, the first of those with the same one. */
 const toItemsByKey = <T>(name: string, items: readonly T[], keyOf: (item: T) => string) => {

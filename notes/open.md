@@ -40,6 +40,13 @@ What an error can't say yet:
 what's running. [jobs.md](jobs.md) has the design, which is decided, and what's to be done to build it, in three
 parts.
 
+## An app's own services
+
+Let an app add services of its own beside tiny's (`database`, `files`, `users`, `auth` and `events`), and give them to
+its jobs too: a job's `run` is given only tiny's.
+
+- To decide: where an app defines them, how its remote functions get them, and how their types reach a job's `run`.
+
 ## Jobs when data moves between instances
 
 A restore stops or cancels the jobs in the data it swaps in that hadn't ended (`server/src/jobs/restored.ts`), as what

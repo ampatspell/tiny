@@ -36,7 +36,14 @@ import {
 } from './due.js';
 import { updateProps } from './props.js';
 import { createReporter } from './report.js';
-import { createSteps } from './steps.js';
+import {
+  createSteps,
+  findStepItems,
+  findSteps,
+  type JobStepItemsOptions,
+  type JobStep,
+  type JobStepItem,
+} from './steps.js';
 import { createRunning } from './running.js';
 import { createTimer } from './timer.js';
 import { withBucket, withTools, type TinyTools } from './tiny.js';
@@ -114,6 +121,8 @@ export type JobRow = {
   startedAt: string | null;
   /** When it last ended; `null` if it hasn't yet, or runs now. */
   endedAt: string | null;
+  /** The steps it has come to, in that order: none for a job without any, or once it's to begin from its beginning. */
+  steps: JobStep[];
 };
 
 /** One of the jobs `J`: a union by `name`, or only `N`'s. */
@@ -189,6 +198,11 @@ export type JobsService<J extends JobDefinitions = JobDefinitions> = {
   byId: (id: string) => Promise<Job<J> | InvalidJob | undefined>;
   /** The job with a name and props, or `undefined` if there is none. Rejects if its schema turns them down. */
   find: <N extends JobName<J>>(key: JobKey<J, N> & { name: N }) => Promise<Job<J, N> | InvalidJob | undefined>;
+  /**
+   * The items that a step of `steps.forEach()` has come to, in that order: `items({ id, step: 'invite' })`, or only
+   * those with a `status`, such as the `failed` ones. None if there's no such job or step.
+   */
+  items: (options: JobStepItemsOptions) => Promise<JobStepItem[]>;
   /**
    * Starts the job with `id` again, with the props it has. It goes on from its steps, unless it's `done`: with
    * `isStartingOver`, it forgets them first, and does again what it has done already. Resolves to `undefined` if there
@@ -389,7 +403,22 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     return toStableJson(parse(definition.schema, props));
   };
 
-  const toJob = (row: Row): Job<J> | InvalidJob => {
+  /** The props of a row as its job's schema gives them now, or as they were kept if it turns them down or is gone. */
+  const parseProps = (row: Row): { isValid: true; props: Any } | { isValid: false; props: Json } => {
+    const definition = definitionOf(row.name);
+    const props = JSON.parse(row.props) as Json;
+    if (definition?.schema) {
+      const parsed = safeParse(definition.schema, props);
+      if (parsed.success) {
+        return { isValid: true, props: parsed.output };
+      }
+    } else if (definition && props === null) {
+      return { isValid: true, props: undefined };
+    }
+    return { isValid: false, props };
+  };
+
+  const toJob = (row: Row, steps: JobStep[] = []) => {
     const definition = definitionOf(row.name);
     const { id, name, error, startsAt, startedAt, endedAt } = row;
     const skippedAt = run(() => {
@@ -422,17 +451,9 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       skippedAt,
       startedAt,
       endedAt,
+      steps,
     };
-    const props = JSON.parse(row.props) as Json;
-    if (definition?.schema) {
-      const parsed = safeParse(definition.schema, props);
-      if (parsed.success) {
-        return { ...job, isValid: true, name, props: parsed.output } as Job<J>;
-      }
-    } else if (definition && props === null) {
-      return { ...job, isValid: true, name, props: undefined } as Job<J>;
-    }
-    return { ...job, isValid: false, name, props };
+    return { ...job, name, ...parseProps(row) } as Job<J> | InvalidJob;
   };
 
   const list = async () => {
@@ -453,11 +474,18 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       .orderBy('name')
       .orderBy('props')
       .execute();
-    return rows.map(toJob);
+    const steps = await findSteps(db);
+    return rows.map((row) => toJob(row, steps.get(row.id)));
   };
 
   const getRow = (id: string) => {
     return db.selectFrom('jobs').selectAll().where('id', '=', id).executeTakeFirst();
+  };
+
+  /** `row` as the service gives it. */
+  const load = async (row: Row) => {
+    const steps = await findSteps(db, row.id);
+    return toJob(row, steps.get(row.id));
   };
 
   const byId = async (id: string) => {
@@ -465,7 +493,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     if (!row) {
       return;
     }
-    return toJob(row);
+    return await load(row);
   };
 
   const find = async <N extends JobName<J>>(key: JobKey<J, N> & { name: N }) => {
@@ -479,20 +507,24 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       return;
     }
     // Its name is the one that's asked for
-    return toJob(row) as Job<J, N> | InvalidJob;
+    return (await load(row)) as Job<J, N> | InvalidJob;
+  };
+
+  const items = (options: JobStepItemsOptions) => {
+    return findStepItems(db, options);
   };
 
   /** What the failure of the job of `row` is reported with, besides its name: what its `context` gives. */
   const contextOf = (row: Row) => {
-    const job = toJob(row);
-    const context = definitionOf(job.name)?.context;
-    if (!job.isValid || !context) {
+    const { isValid, props } = parseProps(row);
+    const context = definitionOf(row.name)?.context;
+    if (!isValid || !context) {
       return;
     }
     try {
-      return context(job.props);
+      return context(props);
     } catch (error) {
-      report({ message: `The context of job "${job.name}" failed`, error });
+      report({ message: `The context of job "${row.name}" failed`, error });
     }
   };
 
@@ -641,15 +673,15 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       return outcome;
     };
     try {
-      const job = toJob(row);
-      const definition = definitionOf(job.name);
-      if (!job.isValid || !definition) {
+      const { isValid, props } = parseProps(row);
+      const definition = definitionOf(row.name);
+      if (!isValid || !definition) {
         throw new Error("The app no longer has it, or its schema doesn't take its props");
       }
       const signal = AbortSignal.any([asked, timeout.signal]);
       const services = withTools(options.services, { ...options.tools, tidyJobs: tidy });
       const steps = createSteps({ db, job: row, signal });
-      await definition.run({ ...services, signal, report: reporter.report, steps }, job.props);
+      await definition.run({ ...services, signal, report: reporter.report, steps }, props);
       return unlessCutShort({ status: 'done' });
     } catch (error) {
       return unlessCutShort({ status: 'failed', error, isReported: false });
@@ -912,7 +944,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
   };
 
   /** Whether another row has the props of `job` as they come out now: `recover()` left it with its own. */
-  const isDuplicate = async ({ id, name, props }: Job<J>) => {
+  const isDuplicate = async ({ id, name, props }: Pick<Job<J>, 'id' | 'name' | 'props'>) => {
     const other = await db
       .selectFrom('jobs')
       .select('id')
@@ -1082,9 +1114,9 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     const duplicates = await db.transaction().execute(async (tx) => {
       const rows = await tx.selectFrom('jobs').selectAll().execute();
       const { changed, duplicates } = updateProps(rows, (row) => {
-        const job = toJob(row);
-        if (job.isValid) {
-          return toStableJson(job.props);
+        const { isValid, props } = parseProps(row);
+        if (isValid) {
+          return toStableJson(props);
         }
       });
       // First out of the way, as two rows can trade theirs, and no two can have the same meanwhile
@@ -1445,6 +1477,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     list,
     byId,
     find,
+    items,
     start,
     cancel,
     destroy,
