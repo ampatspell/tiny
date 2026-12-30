@@ -97,8 +97,8 @@ props })`, which give [jobs](#what-the-service-gives), and for one that has a ro
 
 - Each job has one row, by its name and props: starting it again reuses that. So the table is what there is now, not a
   history, and tidying, run each hour, is one row.
-- A row has the job's `name`, `props`, `status`, `error`, [`report`](#what-a-job-says), how often it crashed the app,
-  when it was started and ended, and when it's to start, if that's later (part 2).
+- A row has the job's `name`, `props`, `status`, `error`, [`report`](#what-a-job-says), whether it's continued, how
+  often it crashed the app, when it was started and ended, and when it's to start, if that's later (part 2).
 - `error` is the message of what a `failed` job threw, for the admin to show. The stack is in the log, and goes to
   `onError`. It's kept while the job runs again, until it's `done`: so a schedule that had one when it fails was failing
   already, and isn't reported again, after a restart too.
@@ -183,7 +183,8 @@ indexPosts: job({
   each item of a long list. What's given is turned into JSON at once, so it can be changed after.
 - It stays once the job has ended, whichever way: one that `failed` has both `{ indexed: 31, total: 50 }` and its error.
 - A run from the beginning begins without one. One that goes on, after a restart, by a `retry` or by hand, keeps the
-  last one until the job gives another, as its steps are kept: those that are skipped don't say anything again.
+  last one until the job gives another, as its steps are kept: those that are skipped don't say anything again. The
+  admin says "continued" beside its status, by `isContinued`: the report itself is only ever the job's.
 - It can be called in a [step](#steps) too, as it's in the same `run`. It's still the job's, not the step's.
 - tiny's own jobs have one too: "Deleted 4 unused files", or how big the backup was.
 
@@ -245,6 +246,8 @@ type JobRow = {
   error: string | null;
   /** What it last gave `report()`; `null` if nothing since it was last started from its beginning. */
   report: Json;
+  /** Whether it was last started to go on with the run before: after a restart, by a `retry` or by hand. */
+  isContinued: boolean;
   /** When it runs by itself: its definition's. `null` if it doesn't. */
   every: JobInterval | JobTime | 'start' | null;
   /** When it's to start: its `at`, or when its `every` or `retry` is next due. `null` if none. */
@@ -331,10 +334,10 @@ export default defineResources(() => ({
 
 - The list has the jobs, each by its name and status, those running first, then those scheduled, by when they start.
   Those with `every` are there before their first run too.
-- A job's screen shows its name, status, when it was started, ended and is next to start, its error, its report, as it
-  is if it's text or else as JSON, its props as JSON, and its steps: `export` done, `invite` 12 of 50, 2 failed. Those
-  it hasn't come to yet aren't there, as tiny can't know of them. A `forEach()` lists its items that failed or are
-  `unknown`, by their `key`.
+- A job's screen shows its name, status, whether it's continued, when it was started, ended and is next to start, its
+  error, its report, as it is if it's text or else as JSON, its props as JSON, and its steps: `export` done, `invite` 12
+  of 50, 2 failed. Those it hasn't come to yet aren't there, as tiny can't know of them. A `forEach()` lists its items
+  that failed or are `unknown`, by their `key`.
 - Its header has "Cancel", for one that's running, `scheduled`, to be tried again or to run next by its `every`. For the
   last, it says which run is skipped, and when the one after is.
 - It also has buttons for a job that isn't running, whichever its status, each run with the props in its row:
@@ -773,7 +776,7 @@ with jobs in each status.
 - [ ] A migration for `job_steps`, `jobSteps` in the code, whose rows go with their job's.
 - [ ] `server/src/jobs/steps.ts`: `steps.run()` and `steps.forEach()`, with `afterCrash`, `pause`, a name used twice and
       the `signal`.
-- [ ] `isResumed`, and `waiting` as the app stops and starts.
+- [ ] `isResumed`, `waiting` as the app stops and starts, and `isContinued`.
 - [ ] When steps are forgotten, and the report with them: starting one that's `done`, a run that's due by
       its `every`, and "Start over".
 - [ ] `steps` with their `progress` in what the service gives, and `items()`.
