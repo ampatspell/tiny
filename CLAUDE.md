@@ -40,6 +40,9 @@
   as a `const` above the `return`, and return them by shorthand (`return { byId, attach }`), their docs on those, or on
   the type if it's written out.
 - Functions are arrows, `const fn = () => {}`, not `function fn() {}`; generators, which can't be arrows, excepted.
+- A job's `steps.run()` saves what its `run` returns, as JSON. When the result isn't used, drop it with braces:
+  `run: async () => { await c.setup(); }`, not `run: c.setup` or `run: () => c.setup()`. An unexpected return would
+  otherwise be kept in the database, or, if it can't be JSON, fail a step whose work is done, which then runs again.
 - Types are `type X = { … }`, not `interface X { … }`, unless merging needs an interface (`App.Locals`, `Tiny.Register`).
   kysely-codegen's generated `DB` types stay as it writes them.
 - Svelte classes: toggle a class with an object in the `class` attribute, `class={['item', { selected: isSelected }]}`,
