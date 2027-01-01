@@ -44,10 +44,6 @@ They're built, in the branch `jobs` (2026-12-31), and wait for a release: why th
 
 ### Loose ends
 
-- `BACKUP_EVERY_HOURS` can't set a time of day, only hours: a backup can't be made each night at 03:00, as another job
-  can with `{ day: '03:00' }`. It has to stay a variable, for the reasons in `decisions.md`.
-- To decide: whether how many crashes in a row make a job fail, 3 (`MAX_CRASHES` in `server/src/jobs/index.ts`), can
-  be set. It's more of a safety limit than a setting.
 - A list's default row (`ResourceListItemLabel` in `backend/src/lib/resources/list.svelte.ts`) only shows a `label` and a
   `description`. For the jobs' list, it also needs:
   - Accessories: icons, each with an optional tooltip.
