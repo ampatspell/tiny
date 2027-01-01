@@ -14,6 +14,9 @@ It has four sections:
 - `users`: user accounts and their roles;
 - `daily`: a photo a day, with its public page at `/daily`.
 
+To see a background job run its steps, start the `countdown` one at http://localhost:5173/_admin/countdown, which then
+shows it in the admin's jobs. Nothing links to it.
+
 ## Docker
 
 `docker compose up --build` here builds the playground as an app on its own and serves it at http://localhost:3000. It
