@@ -44,10 +44,6 @@ They're built, in the branch `jobs` (2026-12-31), and wait for a release: why th
 
 ### Loose ends
 
-- A list's default row (`ResourceListItemLabel` in `backend/src/lib/resources/list.svelte.ts`) only shows a `label` and a
-  `description`. For the jobs' list, it also needs:
-  - Accessories: icons, each with an optional tooltip.
-  - States, such as faded and critical.
 - A way to schedule a one-off job from the jobs resource's "+" ("Add new"), which it doesn't have now: pick one of the
   app's jobs, its props and when it runs, as `startJob({ name, props, at })` does in code. To decide: how its props are
   edited, as all that's known of them is the job's valibot schema.
@@ -102,6 +98,16 @@ that `users` goes on copying, change with it.
 - To decide: where the copied code comes from. The users' is a template kept the same as `resources/defined/users` by
   hand, which would be three to keep so.
 - The emails' and jobs' code imports what an app can't, as it's private: `_report` and `form/content/label.svelte`.
+
+## More in a list's default row
+
+A list resource's default row (`ResourceListItemLabel` in `backend/src/lib/resources/list.svelte.ts`) only shows a
+`label` and a `description`. It also needs:
+
+- Accessories: icons, each with an optional tooltip.
+- States, such as faded and critical.
+
+The jobs' list would use both, such as for the jobs that failed.
 
 ## Searching, filtering and sorting a list resource
 
