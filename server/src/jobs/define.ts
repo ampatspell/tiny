@@ -58,15 +58,16 @@ export type JobEvery = JobInterval | JobTime | 'start';
 
 /**
  * A background job, as `job()` takes and returns it. `P`: its props, what its `schema` gives, `undefined` without one.
- * `S`: the services it's given, the server's or an app's.
+ * `S`: the services it's given, the server's or an app's. `I`: the props it's started with, what its `schema` takes.
  */
-export type JobDefinition<P extends Json | undefined = undefined, S extends object = TinyServices> = {
+export type JobDefinition<P extends Json | undefined = undefined, S extends object = TinyServices, I = P> = {
   /**
    * The props it's started with, which say what it's about, such as a post's `id`: a job with the same name and the same
    * props is the same job. What it gives is kept as JSON, and parsed again when it's read, so parsing that has to give
-   * the same. Without it, the job has no props.
+   * the same. A prop with a default, `v.optional(v.boolean(), false)`, can be left out as it's started. Without a
+   * schema, the job has no props.
    */
-  schema?: GenericSchema<unknown, P & Json>;
+  schema?: GenericSchema<I, P & Json>;
   /**
    * When it runs by itself, for a job without props:
    *
@@ -119,9 +120,9 @@ export type JobDefinition<P extends Json | undefined = undefined, S extends obje
  *   })
  */
 // `NoInfer`: `defineJobs()` takes jobs of any props, which one without a schema would take on as its own
-export const job = <P extends Json | undefined = undefined>(
-  definition: JobDefinition<P>,
-): JobDefinition<NoInfer<P>> => {
+export const job = <P extends Json | undefined = undefined, I = P>(
+  definition: JobDefinition<P, TinyServices, I>,
+): JobDefinition<NoInfer<P>, TinyServices, NoInfer<I>> => {
   return definition;
 };
 

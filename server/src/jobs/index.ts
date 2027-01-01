@@ -1,7 +1,7 @@
 // Background jobs: a row for each name and props in the database, and running the ones that are started.
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { expressionBuilder, type Selectable, type Transaction } from 'kysely';
-import { parse, safeParse } from 'valibot';
+import { parse, safeParse, type InferInput } from 'valibot';
 import type { DatabaseService } from '../database/index.js';
 import type { DB } from '../database/schema.js';
 import {
@@ -56,6 +56,9 @@ export type JobName<J extends JobDefinitions = JobDefinitions> = keyof J & strin
 
 /** The props of `J`'s job `N`, as its schema gives them: `undefined` for one without a schema. */
 export type JobProps<J extends JobDefinitions, N extends JobName<J>> = Parameters<J[N]['run']>[1];
+
+/** The props `J`'s job `N` is started with, as its schema takes them: one with a default can be left out. */
+export type JobPropsInput<J extends JobDefinitions, N extends JobName<J>> = InferInput<NonNullable<J[N]['schema']>>;
 
 /** Thrown when a job that's kept can't be started again as it is, for `reason`: it can only be deleted. */
 export class JobNotStartedError extends Error {
@@ -145,9 +148,14 @@ export type InvalidJob = JobRow & {
 
 /** What a job is found by: its name and props, which one without a schema leaves out. */
 export type JobKey<J extends JobDefinitions, N extends JobName<J>> =
-  undefined extends JobProps<J, N>
-    ? { /** The job's name. */ name: N; /** None. */ props?: JobProps<J, N> }
-    : { /** The job's name. */ name: N; /** What it's about. */ props: JobProps<J, N> };
+  undefined extends JobPropsInput<J, N>
+    ? {
+        /** The job's name. */
+        name: N;
+        /** What it's about: none without a schema, and its default if that has one. */
+        props?: JobPropsInput<J, N>;
+      }
+    : { /** The job's name. */ name: N; /** What it's about. */ props: JobPropsInput<J, N> };
 
 /** What `startJob()` takes: which job, and the transaction it's started in, if any. */
 export type StartJobOptions<J extends JobDefinitions, N extends JobName<J>> = JobKey<J, N> & {

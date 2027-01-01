@@ -97,7 +97,7 @@ app no longer has the job, or its schema turns its props down now.
 - One that's `done` is deleted a week later. The others stay until they're started again, or deleted by `destroy(id)`,
   which doesn't delete one with an `every`.
 - Props are parsed by the `schema` again as they're read, so what it gives has to be JSON that it takes, and gives back
-  the same.
+  the same. Those with a default in it can be left out of `startJob()` and `find()`.
 
 ### Steps
 

@@ -104,6 +104,7 @@ export type {
   JobKey,
   JobName,
   JobProps,
+  JobPropsInput,
   JobRow,
   JobsService,
   JobStatus,

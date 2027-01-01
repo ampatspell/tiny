@@ -61,7 +61,8 @@ can start another one with `startJob()`.
 
 `startJob()` from `@ampatspell/tiny/server` resolves once the job has started, not once it has ended. A job with the
 same name and the same props is the same job, and runs once at a time. So props say what it's about, such as a post's
-`id`, not what it works on.
+`id`, not what it works on. One with a default in the schema, such as `isTest: v.optional(v.boolean(), false)`, can be
+left out: it's then the same job as with `isTest: false`.
 
 | `status`    | What came of it                                                                             |
 | ----------- | ------------------------------------------------------------------------------------------- |

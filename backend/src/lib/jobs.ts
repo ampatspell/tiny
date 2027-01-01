@@ -18,9 +18,10 @@ export type {
 
 /**
  * One of the app's background jobs, as `job()` takes and returns it: `JobDefinition` of `@ampatspell/tiny-server`, given
- * the app's services. `P`: its props, what its `schema` gives, `undefined` without one.
+ * the app's services. `P`: its props, what its `schema` gives, `undefined` without one. `I`: the props it's started
+ * with, what its `schema` takes.
  */
-export type JobDefinition<P extends Json | undefined = undefined> = ServerJobDefinition<P, Services>;
+export type JobDefinition<P extends Json | undefined = undefined, I = P> = ServerJobDefinition<P, Services, I>;
 
 /**
  * Defines a background job: what it runs, given the services, a `signal` that aborts once it's to stop, `report()`,
@@ -28,9 +29,9 @@ export type JobDefinition<P extends Json | undefined = undefined> = ServerJobDef
  * `schema`.
  */
 // `NoInfer`: `defineJobs()` takes jobs of any props, which one without a schema would take on as its own
-export const job = <P extends Json | undefined = undefined>(
-  definition: JobDefinition<P>,
-): JobDefinition<NoInfer<P>> => {
+export const job = <P extends Json | undefined = undefined, I = P>(
+  definition: JobDefinition<P, I>,
+): JobDefinition<NoInfer<P>, NoInfer<I>> => {
   return definition;
 };
 
