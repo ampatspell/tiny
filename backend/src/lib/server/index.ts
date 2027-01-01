@@ -33,7 +33,6 @@ import { getJobDefinitions } from 'virtual:tiny/jobs';
 import { logging as loggingOption } from 'virtual:tiny/logging';
 import { migrations } from 'virtual:tiny/migrations';
 import { thumbnails } from 'virtual:tiny/thumbnails';
-import { timezone } from 'virtual:tiny/timezone';
 import { roles } from '../auth/roles';
 import { assertErrorsHooks, onError, report } from '../_report';
 import { keepOpened, stopReplaced } from './_reload';
@@ -206,6 +205,12 @@ export type Tiny = Services & {
   handleError: HandleServerError;
   /** Runs one of the app's jobs in the background: as `startJob()`. */
   startJob: <N extends JobName>(options: StartJobOptions<N>) => Promise<StartedJob>;
+  /**
+   * The app's time zone: `TIMEZONE`, or the local one without it.
+   *
+   * @internal
+   */
+  timezone: string;
 };
 
 /**
@@ -404,8 +409,8 @@ const open = async (): Promise<Tiny> => {
       // From `src/tiny/jobs.ts`, if there is one: the server adds tiny's own
       jobs: getJobDefinitions() as Tiny.Jobs | undefined,
       logging,
-      // From `tiny({ timezone })` in the app's Vite config
-      timezone: timezone ?? localTimeZone,
+      // `TIMEZONE`
+      timezone: settings.timezone ?? localTimeZone,
       // From `src/tiny/errors.ts`
       onError,
       // What `tiny restore` has ready is swapped in here, but not as the app is built
@@ -467,5 +472,6 @@ const open = async (): Promise<Tiny> => {
     events,
     jobs,
     startJob,
+    timezone: settings.timezone ?? Temporal.Now.timeZoneId(),
   };
 };

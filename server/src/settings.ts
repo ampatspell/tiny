@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseEnv } from 'node:util';
+import { isTimeZone } from './timestamps.js';
 
 /** Environment variables, by name. */
 export type Environment = Record<string, string | undefined>;
@@ -73,6 +74,11 @@ export type Settings = {
   everyHours: number;
   /** Days a backup in S3 is kept: `BACKUP_KEEP_DAYS`. */
   keepDays: number;
+  /**
+   * The app's time zone, such as `Europe/Riga`, of the jobs' times of day and the log's: `TIMEZONE`. `undefined` if it
+   * isn't set, for the local one.
+   */
+  timezone: string | undefined;
   /** Whether an app that can't open its database waits for `tiny restore`, instead of exiting: `TINY_WAIT_ON_ERROR`. */
   waitOnError: boolean;
 };
@@ -112,12 +118,25 @@ const readFlag = (environment: Environment, name: string) => {
   return value === 'true';
 };
 
+/** The time zone in `TIMEZONE`; `undefined` if it isn't set, or is empty. */
+const readTimezone = (environment: Environment) => {
+  const value = environment['TIMEZONE']?.trim();
+  if (!value) {
+    return;
+  }
+  if (!isTimeZone(value)) {
+    throw new Error(`[tiny] TIMEZONE has to be a time zone, such as "Europe/Riga" or "UTC", not "${value}"`);
+  }
+  return value;
+};
+
 /** The settings in `environment`. Throws, naming the variable, if one makes no sense. */
 export const readSettings = (environment: Environment): Settings => {
   return {
     s3: readS3(environment),
     everyHours: readCount(environment, 'BACKUP_EVERY_HOURS', 24),
     keepDays: readCount(environment, 'BACKUP_KEEP_DAYS', 30),
+    timezone: readTimezone(environment),
     waitOnError: readFlag(environment, 'TINY_WAIT_ON_ERROR'),
   };
 };

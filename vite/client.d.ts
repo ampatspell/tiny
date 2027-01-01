@@ -136,8 +136,3 @@ declare module 'virtual:tiny/logging' {
   /** What the server logs as it happens: `tiny({ logging })`. */
   export const logging: boolean | { database?: boolean; files?: boolean; events?: boolean; http?: boolean };
 }
-
-declare module 'virtual:tiny/timezone' {
-  /** The app's time zone: `tiny({ timezone })`, or `undefined` without one. */
-  export const timezone: string | undefined;
-}

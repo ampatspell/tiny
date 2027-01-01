@@ -21,8 +21,8 @@ Each request is logged once it's responded to, in dev and in production, unless
 - A remote function's request has its kind and name. One that fails is responded to with a 200 all the same, with the
   error in the body: the line has the error's status instead, such as 400 for invalid arguments. So does a command's
   when a query it refreshes fails. `handleError` notes those, so an app with its own calls tiny's from it.
-- The time is local, with its offset but in dev, or in the app's time zone, if it's set with [`tiny({ timezone
-})`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#time-zone).
+- The time is local, with its offset but in dev, or in the app's time zone, if it's set with
+  [`TIMEZONE`](https://github.com/ampatspell/tiny/blob/main/server/README.md#settings).
 - Query strings aren't logged, as queries' arguments are in them, nor are bodies, IP addresses or users.
 - An event stream is logged as it opens, not how long it stays open. The [events](events.md) sent on it are a scope of
   their own, `events`: `did-save → everyone (3 connection(s))`, without their data.

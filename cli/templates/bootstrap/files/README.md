@@ -80,6 +80,9 @@ S3_SECRET_ACCESS_KEY=
 # Hours between backups (24), and days they're kept (30)
 BACKUP_EVERY_HOURS=
 BACKUP_KEEP_DAYS=
+
+# The app's time zone, such as Europe/Riga, for jobs at a time of day and the log: where it runs without it, often UTC
+TIMEZONE=
 ```
 
 `vite dev` and the `docker-compose.yml` from `npx tiny generate docker` read `.env`; `node build` alone doesn't, so set

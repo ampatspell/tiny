@@ -45,18 +45,3 @@ const missingRemoteFunctions = (config: ResolvedConfig) => {
 const findPlugin = <T extends Plugin>(config: ResolvedConfig, name: string) => {
   return config.plugins.find((p) => p.name === name) as T | undefined;
 };
-
-/** Throws if `tiny({ timezone })` doesn't exist: else the app would, only as it starts. */
-export const assertTimeZone = (timeZone: string | undefined) => {
-  if (timeZone === undefined) {
-    return;
-  }
-  try {
-    // Not by `Temporal`, which also takes a full date and time, such as `2026-01-01T00:00Z`, for its time zone
-    new Intl.DateTimeFormat(undefined, { timeZone });
-  } catch {
-    throw new Error(
-      `[tiny] tiny({ timezone }) has to be a time zone, such as "Europe/Riga" or "UTC", not "${timeZone}"`,
-    );
-  }
-};

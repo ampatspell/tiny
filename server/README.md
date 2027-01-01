@@ -425,9 +425,8 @@ aren't logged; each migration that runs is reported by name. Colors follow the c
 piped.
 
 Each message starts with the time, errors and migrations included: the local time with its offset, or with a `timezone`,
-such as `Europe/Riga` or `UTC`, the time there, without one. An app sets that with [`tiny({ timezone
-})`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#time-zone); in dev, its local time has no offset
-either:
+such as `Europe/Riga` or `UTC`, the time there, without one. An app sets that with [`TIMEZONE`](#settings); in dev, its
+local time has no offset either:
 
 ```
 2026-12-29 15:29:04+02:00 [tiny] http    12.3ms   GET /about 200
@@ -478,6 +477,7 @@ read, so that they do the same:
 | `S3_SECRET_ACCESS_KEY` |             | Its secret                                                                                       |
 | `BACKUP_EVERY_HOURS`   | 24          | Hours between [backups to S3](#backups-to-s3)                                                    |
 | `BACKUP_KEEP_DAYS`     | 30          | Days a backup in S3 is kept, with the files it needs                                             |
+| `TIMEZONE`             | local       | The time zone of the [jobs'](#jobs) times of day and the [log](#logging), such as `Europe/Riga`  |
 | `TINY_WAIT_ON_ERROR`   | `false`     | With `true`, an app that can't open its database [waits for a restore](#when-the-app-cant-start) |
 
 Numbers are whole, 1 or more. One that's empty counts as not set. With one that makes no sense, such as

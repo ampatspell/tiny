@@ -13,8 +13,7 @@
  * - `virtual:tiny/server`, the app's server-only module;
  * - `virtual:tiny/errors`, what the app reports caught errors with, on the server and in the browser;
  * - `virtual:tiny/theme`, how the admin looks, light and dark;
- * - `virtual:tiny/logging`, what the server logs;
- * - `virtual:tiny/timezone`, the app's time zone.
+ * - `virtual:tiny/logging`, what the server logs.
  */
 import { dashboardModule } from './dashboard.js';
 import type { VirtualModule } from './define.js';
@@ -30,7 +29,6 @@ import { rolesModule } from './roles.js';
 import { serverModule } from './server.js';
 import { themeModule } from './theme.js';
 import { thumbnailsModule } from './thumbnails.js';
-import { timezoneModule } from './timezone.js';
 import { validateModule } from './validate.js';
 import type { ResolvedOptions } from '../options.js';
 
@@ -49,7 +47,6 @@ const modules = [
   errorsModule,
   themeModule,
   loggingModule,
-  timezoneModule,
 ];
 
 /** The first module's answer that isn't `undefined`. */

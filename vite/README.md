@@ -36,7 +36,6 @@ For the virtual modules' types, add to `src/app.d.ts`:
 | `backend`  | `true`         | Embed the backend. `false` for the virtual modules only (the standalone backend)          |
 | `routes`   | `'src/routes'` | The app's routes directory, if it isn't the default                                       |
 | `logging`  | `true`         | Log each database query, file operation, event sent and request (see [Logging](#logging)) |
-| `timezone` | the local one  | The app's time zone, such as `'Europe/Riga'` (see [Time zone](#time-zone))                |
 | `devtools` | `true`         | Svelte DevTools in the Vite DevTools dock, in `vite dev` only                             |
 
 ### Logging
@@ -48,7 +47,8 @@ by default, nothing with `false`, and with an object all but what's `false` in i
 [request](https://github.com/ampatspell/tiny/blob/main/backend/docs/running.md#request-logging).
 
 Each message starts with the [time](https://github.com/ampatspell/tiny/blob/main/server/README.md#logging): local, with
-its offset but in dev, or in the app's [time zone](#time-zone).
+its offset but in dev, or in the app's time zone, set with
+[`TIMEZONE`](https://github.com/ampatspell/tiny/blob/main/server/README.md#settings).
 
 In dev, SvelteKit logs requests too. Its lines are dropped unless `logging` is `false`:
 
@@ -72,12 +72,6 @@ export default defineConfig(({ command }) => ({
 
 SvelteKit has no option to turn its lines off, so the plugin drops them from Vite's logger by how they look: if a
 release of it changes that, they show again, beside tiny's.
-
-### Time zone
-
-`tiny({ timezone: 'Europe/Riga' })` is the app's time zone: what tiny logs has the time there, and jobs at a time of day
-run by it. Without it, it's the local one of where the app runs. The app doesn't build, or start in dev, with one that
-doesn't exist.
 
 ## What it adds to the app
 
@@ -135,7 +129,6 @@ The backend imports these. Most are generated from the app's `src/tiny/` directo
 | `virtual:tiny/errors`     | `src/tiny/errors.ts`        | What caught errors are reported with           |
 | `virtual:tiny/theme`      | `src/tiny/theme.ts`         | How the admin looks, light and dark            |
 | `virtual:tiny/logging`    | `tiny({ logging })`         | What the server logs                           |
-| `virtual:tiny/timezone`   | `tiny({ timezone })`        | The app's time zone                            |
 
 Each is a module of its own: the app's resources and `validate.ts` import the backend's modules, so a module those
 import can't also import them without a cycle. They are compiled in the app's build, so they can import the app's

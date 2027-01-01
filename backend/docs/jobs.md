@@ -97,9 +97,9 @@ export default defineJobs(() => ({
 | `{ day: '07:00' }` or `{ monday: '07:00' }` | At that time, each day or on that weekday; not as it's deployed, but the next time |
 | `'start'`                                   | Once each time the app starts                                                      |
 
-- A time of day is in the app's time zone, set with
-  [`tiny({ timezone })`](https://github.com/ampatspell/tiny/blob/main/vite/README.md#time-zone). Without it, that's the
-  local one of where the app runs, usually UTC in Docker.
+- A time of day is in the app's time zone, set with the environment variable
+  [`TIMEZONE`](https://github.com/ampatspell/tiny/blob/main/server/README.md#settings), such as `Europe/Riga`. Without
+  it, that's the local one of where the app runs, usually UTC in Docker.
 - As the app starts in production, it logs when each of them runs, a time of day with its time zone:
   `sendDigest runs each day at 07:00, Europe/Riga, next at 2026-12-31 07:00:00`.
 - Its runs never overlap: one that's due while the last still runs starts once that has ended. If the app was down at

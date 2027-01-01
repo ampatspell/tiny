@@ -2,10 +2,10 @@ import { describeEvery } from '@ampatspell/tiny-server';
 import { error } from '@sveltejs/kit';
 import { command, query } from '$app/server';
 import * as v from 'valibot';
-import { timezone } from 'virtual:tiny/timezone';
 import {
   assertRole,
   getJobs,
+  getTiny,
   JobNotStartedError,
   type InvalidJob,
   type JobStatus,
@@ -71,11 +71,12 @@ const toStepDetails = async (id: string, step: JobStep): Promise<JobStepDetails>
 
 const toDetails = async (job: AnyJob): Promise<JobDetails> => {
   const { error, report, isContinued, every, startsAt, skippedAt, startedAt, endedAt } = job;
+  const { timezone } = await getTiny();
   const runs = run(() => {
     if (every === null) {
       return null;
     }
-    return describeEvery(every, timezone ?? Temporal.Now.timeZoneId());
+    return describeEvery(every, timezone);
   });
   const steps = await Promise.all(job.steps.map((step) => toStepDetails(job.id, step)));
   const times = { startsAt, skippedAt, startedAt, endedAt };

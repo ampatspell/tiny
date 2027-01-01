@@ -1,5 +1,4 @@
 import path from 'node:path';
-import { assertTimeZone } from './asserts.js';
 
 /** What the Vite plugin takes. */
 export type TinyOptions = {
@@ -32,12 +31,6 @@ export type TinyOptions = {
    */
   logging?: boolean | { database?: boolean; files?: boolean; events?: boolean; http?: boolean };
   /**
-   * The app's time zone, such as `Europe/Riga`: that of the jobs' times of day, and of the time each message logged
-   * starts with. Passed to `getTiny()` through `virtual:tiny/timezone`.
-   * @default the local one
-   */
-  timezone?: string;
-  /**
    * Svelte DevTools in the Vite DevTools dock, with the Svelte Inspector (alt-x), in dev. Left out when the app sets
    * Vite's `devtools` option itself.
    * @default true
@@ -46,7 +39,6 @@ export type TinyOptions = {
 };
 
 export const resolveOptions = (options: TinyOptions) => {
-  assertTimeZone(options.timezone);
   return {
     ...options,
     backend: options.backend ?? true,

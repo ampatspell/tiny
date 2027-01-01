@@ -4,6 +4,17 @@
 /** The time zone of the time, and whether that has its offset; `undefined` until `stampLogs()` is called. */
 let stamp: { timeZone: string; offset: 'auto' | 'never' } | undefined;
 
+/** Whether there's a time zone by that name, such as `Europe/Riga` or `UTC`. */
+export const isTimeZone = (timeZone: string) => {
+  try {
+    // Not by `Temporal`, which also takes a full date and time, such as `2026-01-01T00:00Z`, for its time zone
+    new Intl.DateTimeFormat(undefined, { timeZone });
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 /**
  * Has `withTimestamp()` add the time from now on, for the whole process: in `timeZone`, or if it's `undefined`, the
  * local time with its offset. Throws if there's no such time zone.
@@ -13,8 +24,10 @@ export const stampLogs = (timeZone: string | undefined) => {
     stamp = { timeZone: Temporal.Now.timeZoneId(), offset: 'auto' };
     return;
   }
-  // To throw now, not at the first message. Not by `Temporal`, which also takes a full date and time for its time zone
-  new Intl.DateTimeFormat(undefined, { timeZone });
+  // Now, not at the first message
+  if (!isTimeZone(timeZone)) {
+    throw new Error(`[tiny] The timezone has to be one such as "Europe/Riga" or "UTC", not "${timeZone}"`);
+  }
   stamp = { timeZone, offset: 'never' };
 };
 

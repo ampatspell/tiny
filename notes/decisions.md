@@ -331,10 +331,10 @@ Decided 2026-12-29: each message tiny logs on the server starts with the time, l
 the time zone that's set without one, as whoever set it knows which it is.
 
 - In dev, the local time has no offset either: the log is read where it's written.
-- It's the app's time zone, `tiny({ timezone })`, not only the log's: jobs at a time of day are in it too (2026-12-30).
-- There's no variable for it, as `TINY_TIME_ZONE` was for a day: it says what the app is, not where it runs, and the
-  option is checked as it's built. Without the option, Node's own `TZ` sets the local one, but with one that doesn't
-  exist it's UTC, and nothing says so.
+- It's the app's time zone, not only the log's: jobs at a time of day are in it too (2026-12-30).
+- It's set with a variable, `TIMEZONE` (2027-01-02), no longer with `tiny({ timezone })`. The app doesn't start with one
+  that doesn't exist. Without it, Node's own `TZ` sets the local one, but with one that doesn't exist that's UTC, and
+  nothing says so.
 - Not in the browser, whose console has times of its own, nor in what the `tiny` command prints.
 - `console` isn't patched: what the app and SvelteKit log stays as it is.
 - `tiny-sentry`'s own lines, `[tiny] sentry …`, have no time, on purpose: it doesn't depend on `tiny-server`, which adds
