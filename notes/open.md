@@ -48,11 +48,13 @@ They're built, in the branch `jobs` (2026-12-31), and wait for a release: why th
   can with `{ day: '03:00' }`. It has to stay a variable, for the reasons in `decisions.md`.
 - To decide: whether how many crashes in a row make a job fail, 3 (`MAX_CRASHES` in `server/src/jobs/index.ts`), can
   be set. It's more of a safety limit than a setting.
-- A prop with a default in the job's `props` still has to be given to `startJob()`. Leaving it out would work as it
-  runs, but `job()` needs a second type for it, of what the schema takes.
-- The Vite plugin's `tiny({ timezone })` also takes a full date and time, such as `2026-01-01T00:00Z`, as UTC:
-  `Temporal` does.
-- The admin's jobs haven't been tried on a narrow screen, or in dark colors.
+- A list's default row (`ResourceListItemLabel` in `backend/src/lib/resources/list.svelte.ts`) only shows a `label` and a
+  `description`. For the jobs' list, it also needs:
+  - Accessories: icons, each with an optional tooltip.
+  - States, such as faded and critical.
+- A way to schedule a one-off job from the jobs resource's "+" ("Add new"), which it doesn't have now: pick one of the
+  app's jobs, its props and when it runs, as `startJob({ name, props, at })` does in code. To decide: how its props are
+  edited, as all that's known of them is the job's valibot schema.
 
 ### Release
 
@@ -78,14 +80,29 @@ started by hand.
 - To decide: whether it needs an option that leaves the jobs in the target's database as they are, so they go on there.
   Only safe once the instance the data is from has stopped, or both run them.
 
-## `tiny generate users` copies the resource
+## `--expand` for the generators of tiny's own resources
 
-It should just add the backend's own, `users: users()` from `@ampatspell/tiny/resources/defined/users/users`, to
-`resources.ts`, as `emails` and `jobs` do. Now it copies a whole resource into the app (`cli/templates/users`), so a
-later fix only reaches new apps. The copied files go from the template, and `cli/README.md` and `backend/docs/access.md`
-change with it, as does the decision of 2026-12-31 in `decisions.md` that it goes on copying.
+`tiny generate users`, `emails` and `jobs` should take a boolean option, `expand`:
 
-- To decide: what an app that extends the `users` table or their screen starts from then, as the copy is for that now.
+- Without it, `resources.ts` gets tiny's own resource, such as `users: users()` from
+  `@ampatspell/tiny/resources/defined/users/users`. `emails` and `jobs` do only this now.
+- With it, the resource's source code is copied into the app, in `src/tiny/resources`, for its developer to customize.
+  `users` does only this now (`cli/templates/users`), so a later fix to it only reaches new apps.
+
+`cli/README.md`, `backend/docs` (`access.md`, `emails.md`, `jobs.md`) and the decision of 2026-12-31 in `decisions.md`,
+that `users` goes on copying, change with it.
+
+- To decide: where the copied code comes from. The users' is a template kept the same as `resources/defined/users` by
+  hand, which would be three to keep so.
+- The emails' and jobs' code imports what an app can't, as it's private: `_report` and `form/content/label.svelte`.
+
+## Searching, filtering and sorting a list resource
+
+A list resource's sidebar shows its items as its `list.load` returns them, all of them and in that order. Let whoever
+uses the admin search, filter and sort them there.
+
+- To decide: how a resource says what its items can be searched, filtered and sorted by, and whether that's done in the
+  browser, on the items it has, or by `list.load`, which takes no arguments now.
 
 ## What taking a resource out of the admin doesn't do
 
