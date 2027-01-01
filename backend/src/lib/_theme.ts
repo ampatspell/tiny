@@ -41,7 +41,7 @@ const toColors = (choose: Choose) => {
   };
 };
 
-// A card's, a tooltip's and a screen's. In the dark, where a shadow hardly shows, with a line around it
+// A card's and a tooltip's. In the dark, where a shadow hardly shows, with a line around it
 const toShadow = (choose: Choose) => {
   return [
     `0px 0px 0px 1px ${choose('transparent', 'var(--tiny-border-color)')}`,
