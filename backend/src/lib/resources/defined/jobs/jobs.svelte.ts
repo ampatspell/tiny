@@ -1,4 +1,3 @@
-import { dev } from '$app/env';
 import { useEvent, useEventsConnected } from '#lib/events/events.svelte.js';
 import { sentenceCase } from '#lib/utils/string.js';
 import { ResourceEditor } from '../../editor.svelte';
@@ -57,9 +56,6 @@ export class JobEditor extends ResourceEditor<JobDetails> {
 
   /** Whether it has steps that it goes on from as it's started: one that's `done` begins from its beginning anyway. */
   readonly hasStepsLeft = $derived(this.job.status !== 'done' && this.job.steps.length > 0);
-
-  /** Whether it has an `every` that it doesn't run by, as this is development: only one with `'start'` does there. */
-  readonly isByHand = $derived(dev && this.job.every !== null && this.job.every !== 'start');
 
   readonly fields = this.define(() => ({}));
 

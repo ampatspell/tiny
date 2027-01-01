@@ -23,33 +23,33 @@ In this repository, run it in the playground with `npm run tiny -w playground`.
 
 ## Commands
 
-| Command                               | What it does                                                     |
-| ------------------------------------- | ---------------------------------------------------------------- |
-| `generate bootstrap`                  | Add tiny's defaults to an app made with `sv create`              |
-| `generate docker`                     | Add a Dockerfile and docker-compose.yml                          |
-| `generate resend`                     | Send the app's emails with Resend                                |
-| `generate sentry`                     | Report the app's errors to Sentry, and upload its source maps    |
-| `generate theme`                      | Add a `theme.ts`, to change tiny's colors and font               |
-| `generate migration [desc…]`          | Add a migration                                                  |
-| `generate email [name]`               | Add an email                                                     |
-| `generate message`                    | Add an index page: a message over a background photo             |
-| `generate galleries`                  | Add photo galleries, each with a public page                     |
-| `generate users`                      | Add the users' accounts and roles to the admin                   |
-| `generate emails`                     | Add the app's emails to the admin, each rendered with its sample |
-| `generate jobs`                       | Add the app's background jobs to the admin, and tiny's own jobs  |
-| `generate single [name]`              | Add a single resource                                            |
-| `generate list [name]`                | Add a list resource: `--item` names one of its items             |
-| `generate daily [name]`               | Add a daily resource: a photo a day, with its public page        |
-| `migrate`                             | Run pending migrations                                           |
-| `rollback [--yes]`                    | Undo the app's latest migration                                  |
-| `types`                               | Generate the app's tables' types into `src/tiny/database.ts`     |
-| `user [email]`                        | Add a user with a role, an admin by default, or change one       |
-| `check`                               | Format the app, check its types, lint it and build it            |
-| `db`                                  | Open the database in litecli, or sqlite3                         |
-| `s3 [--all]`                          | Open the app's folder in the bucket in rclone                    |
-| `backup [--keep-days <days>] [--yes]` | Back the app's data up to S3                                     |
-| `restore [backup]`                    | Replace the app's data with a backup from S3                     |
-| `purge [--yes]`                       | Delete the app's data (`.tiny/`)                                 |
+| Command                      | What it does                                                     |
+| ---------------------------- | ---------------------------------------------------------------- |
+| `generate bootstrap`         | Add tiny's defaults to an app made with `sv create`              |
+| `generate docker`            | Add a Dockerfile and docker-compose.yml                          |
+| `generate resend`            | Send the app's emails with Resend                                |
+| `generate sentry`            | Report the app's errors to Sentry, and upload its source maps    |
+| `generate theme`             | Add a `theme.ts`, to change tiny's colors and font               |
+| `generate migration [desc…]` | Add a migration                                                  |
+| `generate email [name]`      | Add an email                                                     |
+| `generate message`           | Add an index page: a message over a background photo             |
+| `generate galleries`         | Add photo galleries, each with a public page                     |
+| `generate users`             | Add the users' accounts and roles to the admin                   |
+| `generate emails`            | Add the app's emails to the admin, each rendered with its sample |
+| `generate jobs`              | Add a `jobs.ts`, and the app's background jobs to the admin      |
+| `generate single [name]`     | Add a single resource                                            |
+| `generate list [name]`       | Add a list resource: `--item` names one of its items             |
+| `generate daily [name]`      | Add a daily resource: a photo a day, with its public page        |
+| `migrate`                    | Run pending migrations                                           |
+| `rollback [--yes]`           | Undo the app's latest migration                                  |
+| `types`                      | Generate the app's tables' types into `src/tiny/database.ts`     |
+| `user [email]`               | Add a user with a role, an admin by default, or change one       |
+| `check`                      | Format the app, check its types, lint it and build it            |
+| `db`                         | Open the database in litecli, or sqlite3                         |
+| `s3 [--all]`                 | Open the app's folder in the bucket in rclone                    |
+| `backup [--yes]`             | Back the app's data up to S3                                     |
+| `restore [backup]`           | Replace the app's data with a backup from S3                     |
+| `purge [--yes]`              | Delete the app's data (`.tiny/`)                                 |
 
 A command refuses options and arguments it doesn't take, and shows its usage, before it does anything.
 
@@ -95,7 +95,6 @@ Adds tiny's defaults, in order. It adds what the app doesn't have yet, so it's s
   backend;
 - `src/tiny/server.ts`: what the app's server code shares, which the browser can't load: nothing yet. It sends
   no emails until `generate resend`;
-- `src/tiny/jobs.ts`, the app's background jobs: only tiny's own yet, which back it up and tidy up;
 - `src/tiny/emails.ts`, with a welcome email, and the emails' `layout.svelte`;
 - `src/tiny/markdown.ts`, the components markdown can use, with a `Goose`, `markdown/goose.svelte`;
 - `src/lib/global.scss`, `src/lib/markdown.scss` and `src/routes/+layout.svelte`: the reset, those styles and fonts;
@@ -217,10 +216,9 @@ with no files. Each warns of the thumbnails it uses that `src/tiny/thumbnails.ts
   screen. One that doesn't can add the backend's own, `users: users()`, by hand instead: see
   [Users in the admin](https://github.com/ampatspell/tiny/blob/main/backend/docs/access.md#users-in-the-admin);
 - `emails`: the app's emails, each rendered with its sample;
-- `jobs`: the app's [background jobs](https://github.com/ampatspell/tiny/blob/main/backend/docs/jobs.md), each with how
-  it's doing, to start and cancel. It also adds tiny's own jobs, `...tiny({ … })`, to `src/tiny/jobs.ts`, first, unless
-  it has them, as without them the app isn't backed up. If there's no `jobs.ts`, it adds the one
-  `tiny generate bootstrap` copies.
+- `jobs`: the app's [background jobs](https://github.com/ampatspell/tiny/blob/main/backend/docs/jobs.md), and
+  tiny's own, each with how it's doing, to start and cancel. It also adds `src/tiny/jobs.ts`, where the app defines its
+  own, unless it has one.
 
 #### generate single
 
@@ -338,13 +336,11 @@ be able to list all of it.
 ### backup
 
 Backs `.tiny` up to the app's folder in an S3-compatible bucket: a copy of the database, and the files that aren't there
-yet (see [Backups to S3](https://github.com/ampatspell/tiny/blob/main/server/README.md#backups-to-s3)). The bucket is in
-the environment, `S3_ENDPOINT` and the [others](https://github.com/ampatspell/tiny/blob/main/server/README.md#settings),
-or in dev in `.env`. In production, the app's `backup` job does the same on a schedule; this is for dev, or for making
-one now, such as before a risky deploy.
-
-It deletes none, as how long they're kept is the job's to say. For an app without that job, `--keep-days 30` deletes
-those older than 30 days, once the new one is made, and the files only they had.
+yet, then deletes the backups older than `BACKUP_KEEP_DAYS` (see [Backups to
+S3](https://github.com/ampatspell/tiny/blob/main/server/README.md#backups-to-s3)). The bucket is in the environment,
+`S3_ENDPOINT` and the [others](https://github.com/ampatspell/tiny/blob/main/server/README.md#settings), or in dev in
+`.env`. In production, the app's `backup` job does the same on a schedule; this is for dev, or for making one now, such
+as before a risky deploy.
 
 If the folder has another instance's backups, it asks first (or takes `--yes`): this data becomes the latest there.
 

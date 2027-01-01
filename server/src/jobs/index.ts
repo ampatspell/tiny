@@ -46,20 +46,16 @@ import {
 } from './steps.js';
 import { createRunning } from './running.js';
 import { createTimer } from './timer.js';
-import { withBucket, withTools, type TinyTools } from './tiny.js';
+import { withTools, type TinyTools } from './tiny.js';
 
-/** Jobs by name, as `defineJobs()` gives them: `false` for one of tiny's own that's left out. */
-export type JobDefinitions = Record<string, JobDefinition<Any, Any> | false>;
+/** Jobs by name, as `defineJobs()` gives them. */
+export type JobDefinitions = Record<string, JobDefinition<Any, Any>>;
 
 /** The names of the jobs `J`. */
-export type JobName<J extends JobDefinitions = JobDefinitions> = {
-  [K in keyof J & string]: J[K] extends false ? never : K;
-}[keyof J & string];
+export type JobName<J extends JobDefinitions = JobDefinitions> = keyof J & string;
 
 /** The props of `J`'s job `N`, as its schema gives them: `undefined` for one without a schema. */
-export type JobProps<J extends JobDefinitions, N extends JobName<J>> = Parameters<
-  Extract<J[N], JobDefinition<Any, Any>>['run']
->[1];
+export type JobProps<J extends JobDefinitions, N extends JobName<J>> = Parameters<J[N]['run']>[1];
 
 /** Thrown when a job that's kept can't be started again as it is, for `reason`: it can only be deleted. */
 export class JobNotStartedError extends Error {
@@ -108,8 +104,8 @@ export type JobRow = {
   /** When it runs by itself, by its definition; `null` if it doesn't. */
   every: JobEvery | null;
   /**
-   * When it's to run, by its `at`, `every` or `retry`, in UTC, as `2026-12-30 00:45:58`: by its `every` in development
-   * too, where it doesn't run then. `null` if it runs now, or isn't due at a time.
+   * When it's to run, by its `at`, `every` or `retry`, in UTC, as `2026-12-30 00:45:58`. `null` if it runs now, or
+   * isn't due at a time.
    */
   startsAt: string | null;
   /** The run by its `every` that `cancel()` skipped, while that's to come, written as `startsAt`; `null` if none. */
@@ -221,7 +217,7 @@ export type JobsService<J extends JobDefinitions = JobDefinitions> = {
 };
 
 export type JobsOptions<J extends JobDefinitions> = {
-  /** The app's jobs, by name. */
+  /** The app's jobs and tiny's own, by name. */
   jobs: J;
   /** What each job is given, besides its `signal`, `report()` and `steps`. */
   services: TinyServices<Any, Any, Any>;
@@ -325,13 +321,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
   database: DatabaseService<T>,
   options: JobsOptions<J>,
 ) => {
-  /** The app's jobs, without those that are left out. */
-  const jobs: Record<string, JobDefinition<Any, Any>> = {};
-  for (const [name, definition] of Object.entries(options.jobs)) {
-    if (definition) {
-      jobs[name] = withBucket(definition, options.tools);
-    }
-  }
+  const jobs: JobDefinitions = options.jobs;
   checkJobs(jobs);
   const db = serverTablesOf(database);
   const report = createReport(options.onError);
@@ -462,14 +452,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       .selectAll()
       .orderBy((eb) => eb('status', 'in', ACTIVE), 'desc')
       .orderBy((eb) => eb('status', '=', 'scheduled'), 'desc')
-      // Last, one without a time: with an interval, it isn't due by itself in dev
-      .orderBy((eb) => {
-        return eb
-          .case()
-          .when('status', '=', 'scheduled')
-          .then(eb.fn.coalesce('startsAt', eb.val('9999')))
-          .end();
-      })
+      .orderBy((eb) => eb.case().when('status', '=', 'scheduled').then(eb.ref('startsAt')).end())
       .orderBy('startedAt', 'desc')
       .orderBy('name')
       .orderBy('props')
@@ -569,6 +552,11 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     return eb.and([eb('name', 'in', repeated), eb('props', '=', NO_PROPS)]);
   };
 
+  /** Whether the job `name` runs as the app starts, by its `every`. */
+  const isAtStart = (name: string) => {
+    return definitionOf(name)?.every === 'start';
+  };
+
   /** The interval or time of day of a row's job, if it has one. */
   const timedOf = ({ name, props }: Row) => {
     if (props === NO_PROPS) {
@@ -581,10 +569,6 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     const { startedAt, countedFrom } = row;
     const every = timedOf(row);
     if (!every) {
-      return;
-    }
-    if (options.isDev && isInterval(every) && startedAt === null && countedFrom === null) {
-      // It's due at once, but doesn't run by itself
       return;
     }
     const { timezone } = options;
@@ -1219,8 +1203,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
   };
 
   /**
-   * Logs when each job with an `every` runs. Not in dev, where only those with `'start'` do, and each reload would log
-   * it again.
+   * Logs when each job with an `every` runs. Not in dev, where each reload would log it again.
    */
   const logSchedule = async () => {
     if (options.isDev || repeated.length === 0) {
@@ -1268,17 +1251,10 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
 
   /** Starts the jobs that are due, and sets the timer for the one that's due next. */
   const startDue = async () => {
-    const byHand = run(() => {
-      if (options.isDev) {
-        return [...timed.keys()];
-      }
-      return [];
-    });
     const rows = await database.quietly(() => {
       return db
         .selectFrom('jobs')
         .selectAll()
-        .where('name', 'not in', byHand)
         .where('startsAt', 'is not', null)
         .where('status', 'not in', ACTIVE)
         .orderBy('startsAt')
@@ -1324,7 +1300,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     });
   };
 
-  /** Starts the jobs that are due. In dev, not those with an interval or a time of day, which are started by hand. */
+  /** Starts the jobs that are due. */
   const checkDue = () => {
     if (options.isBuilding) {
       return;
@@ -1364,8 +1340,7 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     try {
       const rows = await db.selectFrom('jobs').selectAll().where('status', '=', 'waiting').execute();
       for (const row of rows) {
-        const isAtStart = repeated.includes(row.name) && !timed.has(row.name) && row.props === NO_PROPS;
-        if (!isAtStart) {
+        if (!isAtStart(row.name) || row.props !== NO_PROPS) {
           await goOn(row);
         }
       }
@@ -1405,6 +1380,19 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
   };
 
   /**
+   * Has the jobs that have just ended in the server before a reload run by what this one has: that one said when
+   * they're next due by its own `every` and `retry`, which the reload may have changed.
+   */
+  const goOnAfterReload = async () => {
+    try {
+      await schedule();
+    } catch (error) {
+      report({ message: 'Working out when the jobs are next due failed', error });
+    }
+    await goOnAll();
+  };
+
+  /**
    * Starts the jobs that are `waiting`, and those whose `every` is `'start'`, and from now on those that are due: once
    * the app is ready.
    */
@@ -1413,14 +1401,17 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
       return;
     }
     for (const name of repeated) {
-      if (!timed.has(name)) {
+      if (isAtStart(name)) {
         queue(() => startAtStart(name as JobName<J>));
       }
     }
     queue(goOnAll);
     // In dev, those that still run in the server before a reload, which is about to stop them: once it has
     for (const id of running.ids()) {
-      void running.endedById(id).then(() => queue(goOnAll));
+      void running.endedById(id).then(() => {
+        queue(goOnAfterReload);
+        checkDue();
+      });
     }
     checkDue();
   };

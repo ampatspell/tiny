@@ -6,9 +6,10 @@ import { createReport, type OnError } from './errors.js';
 import { createEvents, type EventsMap, type EventsService } from './events/index.js';
 import { createFiles, type FileThumbnails, type FilesService } from './files/index.js';
 import { createJobs, type JobDefinitions, type JobsService, type StartJob } from './jobs/index.js';
+import { withTinyJobs, type TinyJobs } from './jobs/tiny.js';
 import { createLog, resolveLogging, type LoggingOption } from './log.js';
 import { swapRestored } from './s3/restore.js';
-import type { S3Settings } from './settings.js';
+import type { Settings } from './settings.js';
 import { stampLogs } from './timestamps.js';
 import { run } from './utils.js';
 import { createUsers, type UsersService } from './users/index.js';
@@ -93,7 +94,7 @@ export type {
   JobStepStatus,
   Steps,
 } from './jobs/steps.js';
-export { createTinyJobs, type TinyJobs, type TinyJobsOptions } from './jobs/tiny.js';
+export type { TinyJobs } from './jobs/tiny.js';
 export { describeEvery } from './jobs/due.js';
 export { JobNotStartedError } from './jobs/index.js';
 export type {
@@ -189,23 +190,28 @@ export type TinyServerOptions<J extends JobDefinitions = JobDefinitions> = {
   /** Thumbnails made of each image saved, keyed by variant name. @default {} */
   thumbnails?: FileThumbnails;
   /**
-   * The jobs `startJob()` runs in the background, by name: what `defineJobs()` gives. Without those of
-   * `createTinyJobs()`, the app isn't backed up, nothing unused is deleted, and missing thumbnails aren't made.
-   * @default {}
+   * The app's jobs, which `startJob()` runs in the background, by name: what `defineJobs()` gives. Tiny's own
+   * (`TinyJobs`) are always there beside them: one of the app's can't have the name of one of those. @default {}
    */
   jobs?: J;
-  /** The bucket that `createTinyJobs()`'s `backup` job backs the app up to: what `readSettings()` gives as `s3`. */
-  s3?: S3Settings;
+  /**
+   * The bucket that the `backup` job backs the app up to, if `s3` is set, how often, and how long a backup is kept:
+   * what `readSettings()` gives. Without it, the app isn't backed up.
+   */
+  backups?: Pick<Settings, 's3' | 'everyHours' | 'keepDays'>;
   /** Reports each migration run. @default `console.log`, after the time */
   log?: (message: string) => void;
   /** All roles a user can have: `defaultRoles` and the app's own. @default defaultRoles */
   roles?: readonly string[];
   /**
-   * Puts what `tiny restore` has ready in place before the database is opened, and has the `tidy` job of
-   * `createTinyJobs()` delete what backups and restores leave behind. @default false
+   * Puts what `tiny restore` has ready in place before the database is opened, and has the `tidy` job delete what
+   * backups and restores leave behind. @default false
    */
   restores?: boolean;
-  /** Whether it's development, where a job that's cut short isn't taken for a crash of the app. @default false */
+  /**
+   * Whether it's development, where a job that's cut short isn't taken for a crash of the app, and the `backup` job
+   * doesn't run by itself. @default false
+   */
   isDev?: boolean;
   /**
    * Whether it's opened to build the app, which can be beside one that runs, with the same `directory`: the jobs are
@@ -259,12 +265,13 @@ export type TinyServer<
   J extends JobDefinitions = JobDefinitions,
 > = TinyServices<T, R, E> & {
   /** Lists the jobs that were started, starts them again, and cancels and deletes them. */
-  jobs: JobsService<J>;
+  jobs: JobsService<J & TinyJobs>;
   /**
-   * Runs one of `options.jobs` in the background, by its name and props, such as sending an email to each subscriber
-   * after the command that starts it has responded. A job runs once at a time: starting one that's running does nothing.
+   * Runs one of `options.jobs`, or of tiny's own, in the background, by its name and props, such as sending an email to
+   * each subscriber after the command that starts it has responded. A job runs once at a time: starting one that's
+   * running does nothing.
    */
-  startJob: StartJob<J>;
+  startJob: StartJob<J & TinyJobs>;
   /**
    * Ends the event streams and the background jobs, such as making missing thumbnails: for when the app is asked to
    * shut down. Requests still being handled can go on using the rest.
@@ -298,9 +305,12 @@ export const createTinyServer = async <
   const logging = resolveLogging(options.logging);
   stampLogs(options.timezone);
   const report = createReport(options.onError);
+  const { backups, isDev = false } = options;
+  // Without any of the app's, `J` is its default: any names
+  const definitions = withTinyJobs(options.jobs ?? ({} as J), { backups, isDev });
   if (options.restores) {
     const isOpen = [...opened].some((server) => server.directory === directory);
-    await swapRestored({ directory, migrations, jobs: options.jobs ?? {}, isOpen, report });
+    await swapRestored({ directory, migrations, jobs: definitions, isOpen, report });
   }
   const database = await openDatabase<T>({ ...options, logging: logging.database });
   const entry = { directory };
@@ -316,17 +326,16 @@ export const createTinyServer = async <
     const events = createEvents<E, R>(users, { logging: logging.events });
     const auth = createAuth(database, users, { directory, onDidSignOut: events.disconnectSession });
     const services = { database, files, users, auth, events };
-    const jobs = createJobs<T, J>(database, {
-      // Without any, `J` is its default: any names
-      jobs: options.jobs ?? ({} as J),
+    const jobs = createJobs(database, {
+      jobs: definitions,
       services,
-      isDev: options.isDev ?? false,
+      isDev,
       isBuilding: options.isBuilding ?? false,
       timezone: options.timezone ?? Temporal.Now.timeZoneId(),
       onError: options.onError,
       tools: {
         directory,
-        s3: options.s3,
+        backups,
         hasRestores: options.restores ?? false,
         report,
         // Without `logging` too: with it, the files service says it all

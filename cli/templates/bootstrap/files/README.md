@@ -16,8 +16,8 @@ This app embeds tiny: a backend with an admin UI at `/_admin`, a SQLite database
   signed in get them too
 - `validate.ts`: who may see which pages (`defineValidate()`, a tree of paths and their roles); by default, `/_admin`
   is for admins
-- `jobs.ts`: the app's background jobs by name (`defineJobs()`), which `startJob()` from `@ampatspell/tiny/server` runs,
-  and tiny's own, such as backups. `npx tiny generate jobs` adds them all to the admin
+- `jobs.ts`, which `npx tiny generate jobs` adds, for the app's background jobs by name (`defineJobs()`): `startJob()`
+  from `@ampatspell/tiny/server` runs them. It adds them to the admin too, with tiny's own, such as backups
 - `emails.ts`: the app's emails by name (`defineEmails()`), each with demo props, for `getEmails()` and `renderEmail()`
   from `@ampatspell/tiny/server`
 - `emails/`: those emails, a Svelte component each, and the layout they share
@@ -69,14 +69,17 @@ SENTRY_URL=
 SENTRY_PROJECT=
 SENTRY_AUTH_TOKEN=
 
-# Backups to S3: all of these or none, but for S3_REGION (us-east-1). S3_PREFIX is the app's own folder in the bucket.
-# `backup` in src/tiny/jobs.ts says how often, and how long they're kept
+# Backups to S3: all of these or none, but for S3_REGION (us-east-1). S3_PREFIX is the app's own folder in the bucket
 S3_ENDPOINT=
 S3_REGION=
 S3_BUCKET=
 S3_PREFIX=
 S3_ACCESS_KEY_ID=
 S3_SECRET_ACCESS_KEY=
+
+# Hours between backups (24), and days they're kept (30)
+BACKUP_EVERY_HOURS=
+BACKUP_KEEP_DAYS=
 ```
 
 `vite dev` and the `docker-compose.yml` from `npx tiny generate docker` read `.env`; `node build` alone doesn't, so set

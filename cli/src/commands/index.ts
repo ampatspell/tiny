@@ -123,16 +123,15 @@ export const commands: Record<string, Command | Group> = {
   },
   backup: {
     hint: "back the app's data up to S3",
-    args: '[--keep-days <days>] [--yes]',
-    options: ['keep-days', 'yes'],
+    args: '[--yes]',
+    options: ['yes'],
     description:
       "Uploads a copy of .tiny/database.sqlite, and the files that aren't there yet, to the app's folder in the bucket\n" +
       'that S3_ENDPOINT, S3_BUCKET, S3_PREFIX, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY name, in the environment or,\n' +
-      'in dev, in .env.\n' +
-      '--keep-days <days>: then deletes the backups there older than that. None is deleted without it.\n' +
+      'in dev, in .env. Then deletes the backups there older than BACKUP_KEEP_DAYS.\n' +
       "It's always the app's own folder: to move data to another instance, run tiny restore --from <prefix> there.\n" +
       "If the folder has another instance's backups, it's made this app's, once confirmed (or with --yes).\n" +
-      "In production, the app's backup job in src/tiny/jobs.ts does the same, and deletes by its keepDays.",
+      "In production, the app's backup job does the same each BACKUP_EVERY_HOURS.",
     build: true,
     run: backup,
   },

@@ -17,7 +17,7 @@ const { database, files, users, auth, events, jobs, startJob, stop, close } = aw
   roles, // optional: all roles, the default ones included
   logging: true, // optional: log queries, file operations and events sent
   timezone: 'Europe/Riga', // optional: the time zone of the jobs' times of day and the log's, the local one without it
-  s3, // optional: the bucket that the `backup` job backs up to, what `readSettings()` gives
+  backups, // optional: where the `backup` job backs up to, how often, and for how long: what `readSettings()` gives
   restores: true, // optional: swap in what `tiny restore` has ready, before the database is opened
   onError, // optional: report the errors it catches, such as to Sentry
   isDev: false, // optional: in development, a job that's cut short isn't taken for a crash
@@ -27,7 +27,7 @@ const { database, files, users, auth, events, jobs, startJob, stop, close } = aw
 
 It opens `<directory>/database.sqlite`, backs it up if there are migrations to run, and runs them; if one fails, it
 rejects and the app doesn't start. Backing it up, deleting unused files and making missing thumbnails are
-[jobs](#tinys-own-jobs) of tiny's own, which `jobs` has to have.
+[jobs](#tinys-own-jobs) of tiny's own, which it adds to `jobs`.
 
 To shut down, call `stop()`, then `close()` once no request needs the database. `stop()` ends the event streams, which
 would keep their requests open, and the background jobs: making missing thumbnails stops after the image it's at, and a
@@ -77,7 +77,7 @@ app no longer has the job, or its schema turns its props down now.
   Such a job, but for one with `'start'`, has a row before its first run too, which is `scheduled`. It can be started by
   name between its runs.
 - Its runs never overlap: one that's due while the last still runs starts once that has ended. One that came due while
-  the app was down runs once as it starts. With `isDev`, only those with `'start'` run by themselves.
+  the app was down runs once as it starts.
 - As the server starts, but with `isDev`, it logs when each of them runs:
   `sendDigest runs each day at 07:00, Europe/Riga, next at 2026-12-31 07:00:00`.
 - `timeout`, `retry` and the interval of `every` take `hours`, `minutes` or both: `{ hours: 1, minutes: 30 }`.
@@ -140,23 +140,16 @@ run: async ({ steps }, { emails }) => {
 
 ### tiny's own jobs
 
-```ts
-import { createTinyJobs, defineJobs, job } from '@ampatspell/tiny-server';
+The server adds these to an app's `jobs`, which can't have one by any of their names:
 
-const jobs = defineJobs(() => ({
-  ...createTinyJobs({ backup: { keepDays: 90 }, tidy: { every: { hours: 6 } } }, { isDev: false }),
-  sendPost: job({ … }),
-}));
-```
+| Job          | What it does                                                                                     | `every`        |
+| ------------ | ------------------------------------------------------------------------------------------------ | -------------- |
+| `backup`     | Backs the app [up to S3](#backups-to-s3), and deletes the backups that are too old               | `everyHours`   |
+| `tidy`       | Deletes unused [files](#files), jobs done a week ago, and what backups and restores leave behind | `{ hours: 1 }` |
+| `thumbnails` | Makes the images' missing thumbnails, and deletes those no longer defined                        | `'start'`      |
 
-| Job          | What it does                                                                                     | `every`                          |
-| ------------ | ------------------------------------------------------------------------------------------------ | -------------------------------- |
-| `backup`     | Backs the app [up to S3](#backups-to-s3), and deletes the backups older than its `keepDays`, 30  | `{ hours: 24 }`                  |
-| `tidy`       | Deletes unused [files](#files), jobs done a week ago, and what backups and restores leave behind | `{ hours: 1 }`, `'start'` in dev |
-| `thumbnails` | Makes the images' missing thumbnails, and deletes those no longer defined                        | `'start'`                        |
-
-The server does none of it by itself. `false` in place of a job's options leaves it out, and is what the job then is
-in `jobs` too. Each says what it did with `report()`, and has failed if it couldn't, as any other job.
+`everyHours` and `keepDays` are in the server's `backups`, and the rest can't be changed. Each says what it did with
+`report()`, and has failed if it couldn't, as any other job.
 
 ## Exports
 
@@ -278,12 +271,11 @@ bucket, where `<app>` is `S3_PREFIX`:
 Each backup is a full copy of the database. Files never change, so each is uploaded once. Thumbnails aren't, as they're
 made from the originals, nor is the signing secret: without it, everyone just signs in again.
 
-- **On a schedule:** in production, [tiny's `backup` job](#tinys-own-jobs) makes one by its `every`, each 24 hours
-  unless it says otherwise. When the next one is due is kept in the database, so restarting the app doesn't put it off,
-  nor does a `tiny backup` in between, which makes one at any time. In dev, the job only runs if it's started by hand.
-- **Old ones** are deleted by the job, once it has made one: those older than its `keepDays`, 30 unless it says
-  otherwise, then the files that none of those left needs. The latest is never deleted. `tiny backup` deletes them only
-  with `--keep-days`.
+- **On a schedule:** in production, [tiny's `backup` job](#tinys-own-jobs) makes one each `BACKUP_EVERY_HOURS`. When the
+  next one is due is kept in the database, so restarting the app doesn't put it off, nor does a `tiny backup` in
+  between, which makes one at any time. With `isDev`, the job only runs if it's started by name.
+- **Old ones** are deleted by the job, once it has made one: those older than `BACKUP_KEEP_DAYS`, then the files that
+  none of those left needs. The latest is never deleted. `tiny backup` does the same.
 - **One that fails** is tried again an hour later. It goes to `onError` when they start failing, not each time, and the
   log says when they work again.
 - **Shutting down** stops one that runs, and the next start makes it again. The files it had uploaded aren't uploaded
@@ -297,8 +289,8 @@ made from the originals, nor is the signing secret: without it, everyone just si
 What to mind:
 
 - The bucket must be private: the database has emails and password hashes.
-- What changed since the last backup is lost with the server. Backing up more often only sends the database more often,
-  but each copy is kept for `keepDays`.
+- What changed since the last backup is lost with the server. A lower `BACKUP_EVERY_HOURS` only sends the database more
+  often, but each copy is kept for `BACKUP_KEEP_DAYS`.
 - What's deleted in the app, users included, stays in its backups until they're deleted.
 - Whoever gets into the server can delete the backups too, with its key. Versioning or object lock on the bucket guards
   against that, with a rule that expires old versions, or it only grows.
@@ -484,10 +476,12 @@ read, so that they do the same:
 | `S3_PREFIX`            |             | The app's folder in the bucket, such as `portfolio`: each instance needs its own                 |
 | `S3_ACCESS_KEY_ID`     |             | The key that can read, write, list and delete in it                                              |
 | `S3_SECRET_ACCESS_KEY` |             | Its secret                                                                                       |
+| `BACKUP_EVERY_HOURS`   | 24          | Hours between [backups to S3](#backups-to-s3)                                                    |
+| `BACKUP_KEEP_DAYS`     | 30          | Days a backup in S3 is kept, with the files it needs                                             |
 | `TINY_WAIT_ON_ERROR`   | `false`     | With `true`, an app that can't open its database [waits for a restore](#when-the-app-cant-start) |
 
-One that's empty counts as not set. With one that makes no sense, such as `TINY_WAIT_ON_ERROR=1`, or only some of the
-bucket's, the app doesn't start, and the error names it.
+Numbers are whole, 1 or more. One that's empty counts as not set. With one that makes no sense, such as
+`BACKUP_KEEP_DAYS=0`, or only some of the bucket's, the app doesn't start, and the error names it.
 
 They're read from `process.env`, and in dev, or as the app is built, from the app's `.env` too, so they aren't declared
 in `src/env.ts`. `readSettings(environment)` gives them, from what `readEnvironment(root, { dotenv })` reads;

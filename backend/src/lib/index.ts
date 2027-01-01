@@ -40,8 +40,15 @@ declare global {
     /** The app's emails by name, each a component and sample props for it; any until they are registered. */
     export type Emails = Register extends { emails: infer E } ? E : Record<string, import('./emails').EmailDefinition>;
 
-    /** The app's background jobs by name, each with its props (`src/tiny/jobs.ts`); any until they are registered. */
-    export type Jobs = Register extends { jobs: infer J } ? J : import('@ampatspell/tiny-server').TinyJobs;
+    /**
+     * The app's background jobs by name, each with its props (`src/tiny/jobs.ts`), and tiny's own. Without the file,
+     * which `tiny.d.ts` registers all the same, `J` is `any`, with any name.
+     */
+    export type Jobs = Register extends { jobs: infer J }
+      ? string extends keyof J
+        ? import('@ampatspell/tiny-server').TinyJobs
+        : J & import('@ampatspell/tiny-server').TinyJobs
+      : import('@ampatspell/tiny-server').TinyJobs;
 
     /** The app's `src/tiny/server.ts`, all its exports; any until it is registered. */
     export type Server = Register extends { server: infer S } ? S : Record<string, Any>;

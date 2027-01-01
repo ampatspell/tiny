@@ -76,8 +76,8 @@ export type JobDefinition<P extends Json | undefined = undefined, S extends obje
    * - `'start'`: once each time the app starts.
    *
    * Its runs never overlap: one that's due while the last still runs starts once that has ended. If the app was down at
-   * the time, it runs once as the app starts, however many it missed. In development only `'start'` runs by itself.
-   * Without it, or between its runs, `startJob()` runs the job.
+   * the time, it runs once as the app starts, however many it missed. Without it, or between its runs, `startJob()`
+   * runs the job.
    */
   every?: [P] extends [undefined] ? JobEvery : never;
   /**
@@ -131,9 +131,7 @@ export const job = <P extends Json | undefined = undefined>(
  *   defineJobs(() => ({
  *     sendPost: job({ … }),
  *   }))
- *
- * One that's `false` is left out, as `createTinyJobs()` has those that are turned off.
  */
-export const defineJobs = <J extends Record<string, JobDefinition<Any, Any> | false>>(cb: () => J) => {
+export const defineJobs = <J extends Record<string, JobDefinition<Any, Any>>>(cb: () => J) => {
   return cb();
 };

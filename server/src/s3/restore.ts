@@ -384,7 +384,7 @@ export type SwapRestoredOptions = {
   directory: string;
   /** The app's migrations, keyed by name: a backup with others isn't swapped in. */
   migrations: Record<string, Migration>;
-  /** The app's jobs, by name: what of those in the backup still runs by itself. */
+  /** The app's jobs and tiny's own, by name: what of those in the backup still runs by itself. */
   jobs: JobDefinitions;
   /** Whether this process has opened the database there already: then nothing is swapped. */
   isOpen: boolean;

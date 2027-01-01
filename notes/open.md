@@ -37,32 +37,29 @@ What an error can't say yet:
 ## Background jobs
 
 They're built, in the branch `jobs` (2026-12-31), and wait for a release: why they're as they are is in
-`decisions.md`.
+`decisions.md`. Next, in this order:
 
-All that's to be set about jobs should be in `src/tiny/jobs.ts`, with its defaults written out in the one that
-`tiny generate bootstrap` copies. Now `backup`'s `every` and `keepDays` are, but not:
+1. Go through the loose ends: each is either done or dropped.
+2. Release.
 
-- how long jobs that are done stay in the list, a week: `KEEP_DONE_DAYS` in `server/src/jobs/index.ts`;
-- how long `tidy` keeps what a restore replaced, a week too: `KEEP_REPLACED_MS` in `server/src/s3/restore.ts`;
-- the rest of what tiny's own jobs do by default: the `every` of `tidy` and `thumbnails`, which can be set there but
-  aren't written out, and `backup`'s `retry`, an hour, which can't be set (`server/src/jobs/tiny.ts`).
+### Loose ends
 
-The thumbnails themselves stay in `src/tiny/thumbnails.ts`: only when their job runs is in `jobs.ts`.
+- `BACKUP_EVERY_HOURS` can't set a time of day, only hours: a backup can't be made each night at 03:00, as another job
+  can with `{ day: '03:00' }`. It has to stay a variable, for the reasons in `decisions.md`.
+- To decide: whether how many crashes in a row make a job fail, 3 (`MAX_CRASHES` in `server/src/jobs/index.ts`), can
+  be set. It's more of a safety limit than a setting.
+- A prop with a default in the job's `props` still has to be given to `startJob()`. Leaving it out would work as it
+  runs, but `job()` needs a second type for it, of what the schema takes.
+- The Vite plugin's `tiny({ timezone })` also takes a full date and time, such as `2026-01-01T00:00Z`, as UTC:
+  `Temporal` does.
+- The admin's jobs haven't been tried on a narrow screen, or in dark colors.
 
-### Next: jobs run in dev too
+### Release
 
-In dev, jobs with an interval or a time of day don't run by themselves, only those with `'start'`, so that a digest
-can't go to real people from a copy of production's data. That makes sense, but it can feel like a bug, or make dev
-odd: someone writes `every: { minutes: 1 }`, and nothing happens. Only the job's screen in the admin says why, not the
-log.
-
-Decided 2026-12-31: they run in dev after all, and something else keeps emails from real people. That's built: in dev,
-`sendEmail()` only sends to the `devEmails` that `src/tiny/server.ts` exports. Left:
-
-- `every` and `retry` run jobs in dev as in production, and `tidy` is `{ hours: 1 }` there too.
-- `isManualInDev: true`, a job's option, keeps it from running by itself in dev: for what calls another service, such as
-  one for payments, and for `backup`. With production's bucket in its `.env`, dev's backups could become production's
-  latest.
+1. The full check once more, with everything above in.
+2. Merge `jobs` into `main`.
+3. `npm run version`, which commits by itself.
+4. `npm run release`, which publishes to npm and pushes: a published version can't be replaced.
 
 ## An app's own services
 
@@ -80,6 +77,15 @@ started by hand.
 
 - To decide: whether it needs an option that leaves the jobs in the target's database as they are, so they go on there.
   Only safe once the instance the data is from has stopped, or both run them.
+
+## `tiny generate users` copies the resource
+
+It should just add the backend's own, `users: users()` from `@ampatspell/tiny/resources/defined/users/users`, to
+`resources.ts`, as `emails` and `jobs` do. Now it copies a whole resource into the app (`cli/templates/users`), so a
+later fix only reaches new apps. The copied files go from the template, and `cli/README.md` and `backend/docs/access.md`
+change with it, as does the decision of 2026-12-31 in `decisions.md` that it goes on copying.
+
+- To decide: what an app that extends the `users` table or their screen starts from then, as the copy is for that now.
 
 ## What taking a resource out of the admin doesn't do
 

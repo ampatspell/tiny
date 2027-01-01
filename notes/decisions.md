@@ -387,7 +387,12 @@ By themselves:
   never run a daily job.
 - An interval's first run is at once, so a deploy shows whether it works. A time of day waits for the next such time,
   so that a digest isn't sent as it's deployed.
-- In dev, only `'start'` runs by itself: a digest can't go to real people from a copy of production's data.
+- In dev they run by themselves too, since 2026-12-31. At first only `'start'` did, so that a digest couldn't go to real
+  people from a copy of production's data, but a job that never ran felt like a bug. Now `sendEmail()` holds emails back
+  in dev, a job's or not: only those in `devEmails` get any. It's an export of `server.ts`, not a variable of tiny's: an
+  app can read one of its own there.
+- Only `backup` doesn't: with production's bucket in dev's `.env`, dev's backups could become production's latest.
+  That's tiny's own rule for it. An option for any job, `isManualInDev`, was tried and dropped the same day.
 - Cancelling skips one run. To end a schedule, take it out of `jobs.ts`.
 - One `every` for a job, not a list. No `'shutdown'`, which a crash would skip and Docker gives 10 seconds. No date of
   the month, until an app needs one.
@@ -405,11 +410,13 @@ Steps:
 
 tiny's own:
 
-- `backup`, `tidy` and `thumbnails` are jobs as any other, and `jobs.ts` says when they run, not variables. An app whose
-  instances differ can read one of its own there.
-- They're one `tiny()`, not a function for each, so that one added later comes with an update. A `jobs.ts` takes the
-  default's place, and can lack it by mistake: the log says so, and no backup is reported.
-- `tiny backup` doesn't load `jobs.ts`, so it doesn't know `keepDays`, and only deletes old backups with `--keep-days`.
+- `backup`, `tidy` and `thumbnails` are jobs as any other, but tiny adds them itself, and an app can't change them or
+  take one out (2027-01-02). First a `jobs.ts` had to add them, with `...tiny()` and options: one that lacked it by
+  mistake wasn't backed up. So their names are tiny's: an app with a job by one of them doesn't start.
+- All of `backup` is set with variables, `S3_…`, `BACKUP_EVERY_HOURS` and `BACKUP_KEEP_DAYS`, none of it in `jobs.ts`
+  (2027-01-02, after `every` and `keepDays` had been there on the branch). The `tiny` command needs the same bucket and
+  `BACKUP_KEEP_DAYS`, in production too, where there's no source, so no `jobs.ts`. If both could say it, `tiny backup`
+  could delete backups that the job is to keep. So a backup has no time of day, only an interval.
 - Old backups that can't be deleted don't fail the job: its `retry` would make another backup.
 
 A restore stops or cancels the jobs in it that hadn't ended, right before it's swapped in: they may have been done

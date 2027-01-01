@@ -1,17 +1,16 @@
 # Jobs
 
 What takes longer than a request should, such as sending an email to each subscriber, is a background job, and so is
-what runs by itself, such as a daily digest. An app defines its jobs by name, in `src/tiny/jobs.ts`:
+what runs by itself, such as a daily digest. An app defines its jobs by name, in `src/tiny/jobs.ts`, which
+`npx tiny generate jobs` adds:
 
 ```ts
 // src/tiny/jobs.ts
-import { defineJobs, job, tiny } from '@ampatspell/tiny/jobs';
+import { defineJobs, job } from '@ampatspell/tiny/jobs';
 import { sendEmail } from '@ampatspell/tiny/server';
 import * as v from 'valibot';
 
 export default defineJobs(() => ({
-  // tiny's own, such as backups
-  ...tiny(),
   sendPost: job({
     // Its props, kept as JSON
     schema: v.object({ id: v.string() }),
@@ -84,7 +83,6 @@ A job without props can run by itself, by its `every`:
 
 ```ts
 export default defineJobs(() => ({
-  ...tiny(),
   sendDigest: job({
     every: { day: '07:00' },
     run: async ({ signal, database }) => { … },
@@ -103,14 +101,23 @@ export default defineJobs(() => ({
   local one of where the app runs, usually UTC in Docker.
 - As the app starts in production, it logs when each of them runs, a time of day with its time zone:
   `sendDigest runs each day at 07:00, Europe/Riga, next at 2026-12-31 07:00:00`.
-- In dev, only a job with `'start'` runs by itself, so that a digest can't go to real people from a copy of production's
-  data. Another is started with `startJob({ name: 'sendDigest' })` or in the admin.
 - Its runs never overlap: one that's due while the last still runs starts once that has ended. If the app was down at
   the time, it runs once as the app starts, however many times it missed.
 - It can be started by hand between its runs, but not with an `at`.
 - One that failed, or was stopped or cancelled, runs again when it's next due.
 - Cancelling it between its runs, by `getJobs().cancel(id)` or in the admin, skips the next one, and only that: neither
   a restart nor starting it by hand brings it back. `skippedAt` says which it is, until that has passed.
+
+### In dev
+
+Jobs run by themselves in dev as they do in production, once the app has had its first request: what came due while it
+was off runs then, once. Saving a file that reloads the server only runs those with `'start'` again.
+
+Its data can be a copy of production's, with real people in it. Their emails are held back: `sendEmail()` only sends to
+[those the app lists](emails.md#who-gets-emails-in-dev). Nothing else is: a job that calls another service, such as one
+that takes payments, does so in dev too, so give it a test key in dev's `.env`.
+
+Only tiny's own [`backup`](#tinys-own-jobs) doesn't run by itself in dev.
 
 ## How it's doing
 
@@ -161,8 +168,7 @@ cancelled. It skips the [steps](#steps) that are done and does the rest again, s
 
 - If it's cut short as it's tried again, it's tried again after that too. One that failed before it had its `retry`
   isn't.
-- With an `every` too, it runs at whichever comes first: a weekly one likely needs a `retry`. In dev, such a one isn't
-  tried again by itself.
+- With an `every` too, it runs at whichever comes first: a weekly one likely needs a `retry`.
 
 ## After a restart
 
@@ -286,23 +292,23 @@ run: async ({ signal, database: { db } }, { id }) => {
 
 ## tiny's own jobs
 
-`tiny()` gives tiny's own jobs, which do what nothing else does:
+Tiny adds jobs of its own to an app's, with a `jobs.ts` or without:
 
-| Job          | What it does                                                                       | `every`                          |
-| ------------ | ---------------------------------------------------------------------------------- | -------------------------------- |
-| `backup`     | Backs the app up to S3, if a bucket is set, and deletes old backups                | `{ hours: 24 }`                  |
-| `tidy`       | Deletes unused files, jobs done a week ago, and what backups and restores leave    | `{ hours: 1 }`, `'start'` in dev |
-| `thumbnails` | Makes the images' missing thumbnails, and deletes those that are no longer defined | `'start'`                        |
+| Job          | What it does                                                                       | `every`        |
+| ------------ | ---------------------------------------------------------------------------------- | -------------- |
+| `backup`     | Backs the app up to S3, if a bucket is set, and deletes old backups                | Each 24 hours  |
+| `tidy`       | Deletes unused files, jobs done a week ago, and what backups and restores leave    | `{ hours: 1 }` |
+| `thumbnails` | Makes the images' missing thumbnails, and deletes those that are no longer defined | `'start'`      |
 
-An app without a `jobs.ts` has them all. One with it has to add them, `...tiny()`, or it isn't backed up: the log says
-as the app starts which are missing, and in production, no `backup` with a bucket set is reported to
-[`onError`](modules.md#errors-module).
+They can't be changed or taken out, and a job of the app's own can't have one of their names: the app doesn't start, and
+the error says so.
 
-Each takes another `every`, or `false`, which leaves it out on purpose:
-`tiny({ tidy: { every: { day: '03:00' } }, thumbnails: false })`. `backup` takes `keepDays` too, how long a backup is
-kept, 30 days without it. Without
-[the bucket's variables](https://github.com/ampatspell/tiny/blob/main/server/README.md#settings), it doesn't run by
-itself. In dev it's only started by hand, in the admin, or by `npx tiny backup`.
+Only `backup` is set, with
+[environment variables](https://github.com/ampatspell/tiny/blob/main/server/README.md#settings), which `npx tiny backup`
+reads too: the bucket's, `BACKUP_EVERY_HOURS`, and `BACKUP_KEEP_DAYS`, how long a backup is kept, 30 days without it.
+Without the bucket's, it doesn't run by itself. Nor does it in dev, as with production's bucket in the `.env`, dev's
+backups could become production's latest: there it's started with `startJob({ name: 'backup' })`, and `npx tiny backup`
+does the same. It's in the admin's list once it has been started.
 
 ## Finding jobs
 

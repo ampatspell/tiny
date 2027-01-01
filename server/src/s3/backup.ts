@@ -32,8 +32,8 @@ export type BackUpOptions = {
   directory: string;
   /** Where it goes. */
   folder: BackupFolder;
-  /** Days a backup is kept: older ones are deleted, once this one is made. Without it, none is. */
-  keepDays?: number;
+  /** Days a backup is kept: older ones are deleted, once this one is made. */
+  keepDays: number;
   /**
    * Copies the database to a file. By default over a connection of its own, at once: an app that has it open gives its
    * own way, which lets others in meanwhile.
@@ -109,8 +109,7 @@ const prune = async (
   name: string,
   contents: BackupContents,
   uploaded: Map<string, number>,
-  { folder, signal }: BackUpOptions,
-  keepDays: number,
+  { folder, keepDays, signal }: BackUpOptions,
 ) => {
   const { backups, incomplete } = await folder.list(signal);
   const oldest = Date.now() - keepDays * DAY_MS;
@@ -140,14 +139,14 @@ const prune = async (
 };
 
 /**
- * Backs the app's data up to its folder in a bucket, which it then belongs to (`belongsTo()`), and with `keepDays`,
- * deletes the backups there that are too old. The database is uploaded last, so one in the bucket has all its files
- * there. Rejects with a `LockedError` if another backup or a restore is running.
+ * Backs the app's data up to its folder in a bucket, which it then belongs to (`belongsTo()`), and deletes the backups
+ * there that are too old. The database is uploaded last, so one in the bucket has all its files there. Rejects with a
+ * `LockedError` if another backup or a restore is running.
  *
  * @internal
  */
 export const backUp = async (options: BackUpOptions) => {
-  const { directory, folder, keepDays, signal, onProgress } = options;
+  const { directory, folder, signal, onProgress } = options;
   const { copyDatabase = (file) => copyDatabaseIn(directory, file) } = options;
 
   const upload = async (local: string) => {
@@ -192,15 +191,11 @@ export const backUp = async (options: BackUpOptions) => {
       /** How many of those were uploaded: the rest were there already. */
       uploaded: count,
     };
-    const none = { backups: 0, files: 0 };
-    if (keepDays === undefined) {
-      return { ...made, deleted: none, pruneError: undefined };
-    }
     onProgress?.('Deleting old backups');
     try {
-      return { ...made, deleted: await prune(name, contents, uploaded, options, keepDays), pruneError: undefined };
+      return { ...made, deleted: await prune(name, contents, uploaded, options), pruneError: undefined };
     } catch (error) {
-      return { ...made, deleted: none, pruneError: error };
+      return { ...made, deleted: { backups: 0, files: 0 }, pruneError: error };
     }
   });
 };

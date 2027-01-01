@@ -1,19 +1,19 @@
 // What a template registers in the app's `resources.ts` or `emails.ts`: a file of its own, `defineX(() => ({ … }))` with
-// one entry, whose entry and imports are added to the app's as they are written in it. And tiny's own jobs, in its
-// `jobs.ts`. Parsed with sv-utils; edited as text, so the app's file keeps its formatting.
+// one entry, whose entry and imports are added to the app's as they are written in it. Parsed with sv-utils; edited as
+// text, so the app's file keeps its formatting.
 import type { AstTypes } from '@sveltejs/sv-utils';
 import path from 'node:path';
 import { hasAppFile, readAppFile } from '../../../files.js';
 import { findMigration } from '../../../migrations.js';
-import { EMAILS_FILE, JOBS_FILE, RESOURCES_FILE } from '../../../paths.js';
+import { EMAILS_FILE, RESOURCES_FILE } from '../../../paths.js';
 import { readTemplate, templateFiles } from '../templates.js';
 import type { Workspace } from '../workspace.js';
 import { findCall, keyOf } from './ast.js';
-import { appendItem, applyEdits, importEdits, parseSource, prependItem, type Source } from './source.js';
+import { appendItem, applyEdits, importEdits, parseSource, type Source } from './source.js';
 
 /** A file that defines what it holds by name: `defineResources(() => ({ … }))` in `resources.ts`. */
 export type Define = {
-  /** The function: `defineResources`, `defineEmails` or `defineJobs`. */
+  /** The function: `defineResources` or `defineEmails`. */
   name: string;
   /** The app's file: `src/tiny/resources.ts`. A template's entry is in its own of the same name, `resources.ts`. */
   file: string;
@@ -21,9 +21,6 @@ export type Define = {
 
 /** The app's emails, in its `emails.ts`. */
 export const EMAILS: Define = { name: 'defineEmails', file: EMAILS_FILE };
-
-/** The app's background jobs, in its `jobs.ts`. */
-const JOBS: Define = { name: 'defineJobs', file: JOBS_FILE };
 
 /** The app's resources, in its `resources.ts`. */
 export const RESOURCES: Define = { name: 'defineResources', file: RESOURCES_FILE };
@@ -102,33 +99,4 @@ export const addEntry = (workspace: Workspace, define: Define, template: string,
     ]);
   };
   workspace.file(define.file, edit, { note: `: defines ${key}`, kept: `: it defines ${key}` });
-};
-
-/**
- * Adds tiny's own jobs, `...tiny({ … })`, to the app's `jobs.ts`, first, so that the app's own aren't replaced by them,
- * and the import they need, as the `jobs.ts` that `tiny generate bootstrap` copies has them. Without the file, that one
- * itself. Kept if the app already calls `tiny()` there.
- */
-export const addTinyJobs = (workspace: Workspace) => {
-  const text = readTemplate('bootstrap', `files/${JOBS_FILE}`);
-  const template = parseSource(text);
-  const node = findDefine(template.ast, JOBS).properties.find((property) => property.type === 'SpreadElement');
-  if (!node) {
-    throw new Error(`The template bootstrap doesn't have tiny's own jobs in ${JOBS_FILE}`);
-  }
-  const edit = (content: string) => {
-    if (content.trim() === '') {
-      return text;
-    }
-    const source = parseSource(content);
-    const object = findDefine(source.ast, JOBS);
-    if (findCall(object, 'tiny')) {
-      return false;
-    }
-    return applyEdits(content, [
-      prependItem(source, object, object.properties, { template, node }),
-      ...importEdits(source, template),
-    ]);
-  };
-  workspace.file(JOBS_FILE, edit, { note: ": has tiny's own jobs", kept: ": it has tiny's own jobs" });
 };

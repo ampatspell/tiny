@@ -110,28 +110,6 @@ export const appendItem = (
   return { start: at, end: at, text: comma ? ` ${value},` : `, ${value}` };
 };
 
-/**
- * The edit that adds `item`, as `appendItem` does with `isMultiline`, but first in `parent`, before `items`: what they
- * define then takes its place, if it's a spread.
- */
-export const prependItem = (
-  source: Source,
-  parent: Node,
-  items: Node[],
-  item: { template: Source; node: Node },
-): TextEdit => {
-  if (items.length === 0) {
-    return appendItem(source, parent, items, item, true);
-  }
-  const { text } = source;
-  const unit = indentUnit(text);
-  const open = span(source, parent).start + 1;
-  const indent = `${indentAt(text, open)}${unit}`;
-  const from = indentAt(item.template.text, span(item.template, item.node).start);
-  const value = reindent(textOf(item.template, item.node), from, indent, unit);
-  return { start: open, end: open, text: `\n${indent}${value},` };
-};
-
 /** The property `text` (`key: value`), parsed: to add with `appendItem`. */
 export const fragment = (text: string) => {
   const template = parseSource(`({ ${text} });`);

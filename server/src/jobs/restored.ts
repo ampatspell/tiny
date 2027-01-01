@@ -41,7 +41,7 @@ export const stopRestoredJobs = (file: string, jobs: JobDefinitions) => {
 
   const definitionOf = (name: string): JobDefinition | undefined => {
     if (Object.hasOwn(jobs, name)) {
-      return jobs[name] || undefined;
+      return jobs[name];
     }
   };
 

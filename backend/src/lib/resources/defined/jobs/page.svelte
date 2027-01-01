@@ -18,9 +18,7 @@
       {sentenceCase(job.status)}{#if job.isContinued && !editor.isWaiting}, continued{/if}
     </Detail>
     {#if job.runs !== null}
-      <Detail label="Runs">
-        {capitalize(job.runs)}{#if editor.isByHand}, but in development only when it's started by hand{/if}
-      </Detail>
+      <Detail label="Runs">{capitalize(job.runs)}</Detail>
     {/if}
     {#if job.startsAt}
       <Detail label="Next run">{formatTimestamp(job.startsAt)}</Detail>
