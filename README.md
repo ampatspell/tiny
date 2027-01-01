@@ -32,6 +32,9 @@ uninstalls adapter-auto. It denies the install scripts of better-sqlite3, @parce
 `allowScripts`, as each ships its binary prebuilt, so npm doesn't warn of them. `--overwrite` replaces `sv create`'s
 README and layout with tiny's, without asking: leave it out in an app that has changes of its own.
 
+It writes a `.env` too, with the variables tiny reads, such as those of the bucket for backups, to fill in. In one the
+app has, it only adds those that are missing.
+
 It also adds a section about tiny to `AGENTS.md`, and a `CLAUDE.md` that imports it, so that a coding agent such as Claude
 Code knows how to build with tiny, and where its docs are. Then it runs the migrations and writes the database's types.
 

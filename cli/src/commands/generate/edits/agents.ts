@@ -2,6 +2,7 @@
 import { transforms } from '@sveltejs/sv-utils';
 import { readAppFile } from '../../../files.js';
 import { AGENTS_FILE, CLAUDE_FILES } from '../../../paths.js';
+import { appendSection } from '../../../utils.js';
 import { readTemplate } from '../templates.js';
 import type { Workspace } from '../workspace.js';
 
@@ -10,11 +11,6 @@ const SECTION = /^## Tiny\s*$/m;
 
 /** An import of `AGENTS.md`, from the app's root or from a folder in it: `@AGENTS.md`, `@../AGENTS.md`. */
 const IMPORT = /^@(?:\.{1,2}\/)*AGENTS\.md\s*$/m;
-
-/** `content` with `section` after it, a blank line between them. */
-const append = (content: string, section: string) => {
-  return content.trim() === '' ? section : `${content.trimEnd()}\n\n${section}`;
-};
 
 /**
  * Adds the template `template`'s section about tiny to the app's `AGENTS.md`, unless it has one (kept, the app's to
@@ -26,7 +22,7 @@ export const addAgents = (workspace: Workspace, template: string) => {
   workspace.file(
     AGENTS_FILE,
     transforms.text(({ content }) => {
-      return SECTION.test(content) ? false : append(content, section);
+      return SECTION.test(content) ? false : appendSection(content, section);
     }),
     { note: ': about tiny, for coding agents', kept: ': about tiny, for coding agents' },
   );
@@ -42,7 +38,7 @@ export const addAgents = (workspace: Workspace, template: string) => {
       if (importing) {
         return false;
       }
-      return append(content, file === root ? `@${AGENTS_FILE}\n` : `@../${AGENTS_FILE}\n`);
+      return appendSection(content, file === root ? `@${AGENTS_FILE}\n` : `@../${AGENTS_FILE}\n`);
     }),
     { note: `: imports ${AGENTS_FILE}`, kept: `: imports ${AGENTS_FILE}` },
   );

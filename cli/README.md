@@ -90,7 +90,9 @@ Adds tiny's defaults, in order. It adds what the app doesn't have yet, so it's s
   if no adapter is, or `@sveltejs/adapter-auto` (`sv create`'s). It warns of what it can't check, such as an option set
   to `false`;
 - `package.json`: the `#tiny/*` import of `src/tiny`;
-- `.gitignore`: `.tiny`, if the app has a `.gitignore`;
+- `.gitignore`: `.tiny` and `.env`, if the app has a `.gitignore`;
+- `.env`: the variables tiny reads, each with what it's for, to fill in. In one the app has, those it lacks, at its end:
+  what it has is never changed, not even with `--overwrite`;
 - `src/tiny/thumbnails.ts`, `roles.ts`, `events.ts` and `validate.ts`, and `tiny.d.ts`, which registers them with the
   backend;
 - `src/tiny/server.ts`: what the app's server code shares, which the browser can't load: nothing yet. It sends
@@ -99,8 +101,7 @@ Adds tiny's defaults, in order. It adds what the app doesn't have yet, so it's s
 - `src/tiny/markdown.ts`, the components markdown can use, with a `Goose`, `markdown/goose.svelte`;
 - `src/lib/global.scss`, `src/lib/markdown.scss` and `src/routes/+layout.svelte`: the reset, those styles and fonts;
   `markdown.scss` uses the backend's markdown styles, which only the admin has of its own, for the app to change;
-- `README.md`: about tiny in the app, with the environment variables to copy into `.env`, titled with the app's name
-  from `package.json`;
+- `README.md`: about tiny in the app, titled with the app's name from `package.json`;
 - `AGENTS.md`: a section about tiny, for coding agents, which imports the guide that comes with `@ampatspell/tiny`,
   [agents.md](https://github.com/ampatspell/tiny/blob/main/backend/agents.md): where its docs are, how to add a
   resource, what not to do and how to check a change. Updating tiny updates the guide, so the section needs no renewing,

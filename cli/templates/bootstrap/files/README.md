@@ -41,49 +41,14 @@ The database and files are in `.tiny`, kept out of git: `npx tiny generate boots
 
 ## Environment
 
-The variables tiny reads, to copy into `.env` and fill in. An empty one counts as not set, but for `ORIGIN` and
-`BODY_SIZE_LIMIT`: give those a value, or leave them out. Without `BODY_SIZE_LIMIT`, uploads over 512 KB fail.
+`.env` has the variables tiny reads, each with what it's for: fill in those the app needs. An empty one counts as not
+set, but for `ORIGIN` and `BODY_SIZE_LIMIT`: give those a value, or leave them out. Without `BODY_SIZE_LIMIT`, uploads
+over 512 KB fail. It's kept out of git: `npx tiny generate bootstrap` writes it in another copy of the app, and adds
+those that one lacks.
 
 In production, the app takes its URL to be `https://` and the request's `Host`. Set `ORIGIN` only where it isn't, such as
 to `http://localhost:3000` without `https`, or behind a proxy that changes `Host`: with a wrong one, or without one it
 needs, remote commands and forms are rejected as cross-site.
-
-```sh
-# The app's URL in production, if it isn't https:// and the request's Host
-# ORIGIN=https://example.com
-
-# Behind a proxy, the header it gives the client's address in, which attempts to sign in are limited by. The Dockerfile
-# from `npx tiny generate docker` sets it: empty, for an app with no proxy in front of it
-# ADDRESS_HEADER=x-forwarded-for
-
-# The largest upload the app takes
-BODY_SIZE_LIMIT=100M
-
-# Emails, after `npx tiny generate resend`: EMAIL_FROM is such as "App <hello@example.com>"
-RESEND_API_KEY=
-EMAIL_FROM=
-
-# Errors, after `npx tiny generate sentry`: where they're reported, and where the build uploads its source maps
-SENTRY_DSN=
-SENTRY_URL=
-SENTRY_PROJECT=
-SENTRY_AUTH_TOKEN=
-
-# Backups to S3: all of these or none, but for S3_REGION (us-east-1). S3_PREFIX is the app's own folder in the bucket
-S3_ENDPOINT=
-S3_REGION=
-S3_BUCKET=
-S3_PREFIX=
-S3_ACCESS_KEY_ID=
-S3_SECRET_ACCESS_KEY=
-
-# Hours between backups (24), and days they're kept (30)
-BACKUP_EVERY_HOURS=
-BACKUP_KEEP_DAYS=
-
-# The app's time zone, such as Europe/Riga, for jobs at a time of day and the log: where it runs without it, often UTC
-TIMEZONE=
-```
 
 `vite dev` and the `docker-compose.yml` from `npx tiny generate docker` read `.env`; `node build` alone doesn't, so set
 them in its environment. `TINY_WAIT_ON_ERROR=true` keeps an app that can't open its database up, waiting for
