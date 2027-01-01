@@ -351,7 +351,7 @@ if (job) {
 
 | Method                   | What it does                                                                             |
 | ------------------------ | ---------------------------------------------------------------------------------------- |
-| `list()`, `byId(id)`     | All jobs, or the one with an id                                                          |
+| `list()`, `byId(id)`     | All jobs, those with an `every` first, or the one with an id                             |
 | `find({ name, props })`  | The one with a name and props                                                            |
 | `items({ id, step, … })` | The items of a step                                                                      |
 | `start(id)`              | Starts it again, with the props it has                                                   |
@@ -376,9 +376,9 @@ export default defineResources(() => ({
 }));
 ```
 
-It's a list of the jobs, those running first, then those scheduled, each with its status, error, steps, report and
-props, as it goes, and when it runs by itself. A step that goes through a list shows how far it is, and the items that
-failed or are `unknown`, by their `key`.
+It's a list of the jobs, those with an `every` first, then the others. Among each, those running are first, then those
+scheduled. Each has its status, error, steps, report and props, as it goes, and when it runs by itself. A step that goes
+through a list shows how far it is, and the items that failed or are `unknown`, by their `key`.
 
 Its buttons start a job with the props it has, now or again, cancel it or its next run, and delete one that isn't
 running and has no `every`. One that has steps to go on from can also start over, which does them all again.

@@ -186,8 +186,8 @@ export type StartJob<J extends JobDefinitions = JobDefinitions> = <N extends Job
 export type JobsService<J extends JobDefinitions = JobDefinitions> = {
   /**
    * All jobs that were started and aren't deleted, and those with an interval or a time of day, which are there before
-   * their first run too: those running first, then those `scheduled`, the next one to run first, then the others, the
-   * one started last first.
+   * their first run too. Those with an `every` are first, then all others. Among each, those running are first, then
+   * those `scheduled`, the next one to run first, then the rest, the one started last first.
    */
   list: () => Promise<(Job<J> | InvalidJob)[]>;
   /** The job with `id`, or `undefined` if there is none. */
@@ -450,6 +450,8 @@ export const createJobs = <T extends DB, J extends JobDefinitions>(
     const rows = await db
       .selectFrom('jobs')
       .selectAll()
+      // A `case`: without any, SQLite takes the condition alone for the number of a column
+      .orderBy((eb) => eb.case().when(isRepeated()).then(0).else(1).end())
       .orderBy((eb) => eb('status', 'in', ACTIVE), 'desc')
       .orderBy((eb) => eb('status', '=', 'scheduled'), 'desc')
       .orderBy((eb) => eb.case().when('status', '=', 'scheduled').then(eb.ref('startsAt')).end())

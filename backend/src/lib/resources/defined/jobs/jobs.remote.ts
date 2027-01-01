@@ -82,7 +82,7 @@ const toDetails = async (job: AnyJob): Promise<JobDetails> => {
   return { ...toSummary(job), error, report, isContinued, every, runs, ...times, steps };
 };
 
-/** The app's background jobs, for the jobs resource's list: those running first, then those scheduled. */
+/** The app's background jobs, for the jobs resource's list: those with an `every` first, then the others. */
 export const getJobList = query(async () => {
   await assertRole('admin');
   const jobs: AnyJob[] = await getJobs().list();
