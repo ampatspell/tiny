@@ -76,6 +76,17 @@ started by hand.
 - To decide: whether it needs an option that leaves the jobs in the target's database as they are, so they go on there.
   Only safe once the instance the data is from has stopped, or both run them.
 
+## All of dev's emails to one address
+
+In dev, send every email to one predefined address, with the address it was really to as a prefix in its subject, such
+as `[someone@example.org] Welcome`. The address is set with an environment variable, something like `EMAIL`.
+
+`devEmails` goes: with it, `sendEmail()` (`backend/src/lib/server/emails.ts`) sends only to the addresses it lists, and
+logs the rest. It isn't released yet, so its changeset (`.changeset/dev-emails.md`) changes too.
+
+- To decide: the variable's name, and what happens without it, such as only logging the emails, as now without
+  `devEmails`.
+
 ## `--expand` for the generators of tiny's own resources
 
 `tiny generate users`, `emails` and `jobs` should take a boolean option, `expand`:
