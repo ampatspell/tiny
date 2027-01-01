@@ -200,7 +200,12 @@ run: async ({ steps }, { emails }) => {
     run: (email) => sendEmail({ name: 'invite', props: { url }, to: email }),
   });
 
-  await steps.run({ name: 'notify', run: () => notifyAdmins() });
+  await steps.run({
+    name: 'notify',
+    run: async () => {
+      await notifyAdmins();
+    },
+  });
 },
 ```
 
@@ -208,6 +213,9 @@ Stopped after 12 of 50 emails, it goes on with the same `url`, sends the other 3
 
 - `run()` resolves to what its step gives, which is kept as JSON, so not a `Date`. What it throws ends the job, unless
   the job catches it.
+- If the job doesn't use what a step gives, drop it with braces, as `notify` does: `() => notifyAdmins()` would keep
+  whatever that returns in the database, a token in it too. If it can't be JSON, such as a `BigInt`, the step fails once
+  its work is done, and does it again the next time.
 - `forEach()` runs its items one at a time. It goes on after one that throws, and throws at the end,
   `2 of 50 failed: …`. The next time runs those two. What an item gives isn't kept.
 - An item is known by its `key`, so the list can be another the next time. Two with the same are one: an address that's
