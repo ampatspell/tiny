@@ -13,8 +13,8 @@ export const stampLogs = (timeZone: string | undefined) => {
     stamp = { timeZone: Temporal.Now.timeZoneId(), offset: 'auto' };
     return;
   }
-  // Only to throw now, not at the first message
-  Temporal.Now.zonedDateTimeISO(timeZone);
+  // To throw now, not at the first message. Not by `Temporal`, which also takes a full date and time for its time zone
+  new Intl.DateTimeFormat(undefined, { timeZone });
   stamp = { timeZone, offset: 'never' };
 };
 

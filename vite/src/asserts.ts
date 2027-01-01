@@ -52,7 +52,8 @@ export const assertTimeZone = (timeZone: string | undefined) => {
     return;
   }
   try {
-    Temporal.Now.zonedDateTimeISO(timeZone);
+    // Not by `Temporal`, which also takes a full date and time, such as `2026-01-01T00:00Z`, for its time zone
+    new Intl.DateTimeFormat(undefined, { timeZone });
   } catch {
     throw new Error(
       `[tiny] tiny({ timezone }) has to be a time zone, such as "Europe/Riga" or "UTC", not "${timeZone}"`,
