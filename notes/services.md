@@ -6,8 +6,9 @@ none of it built. Once it is, delete this file: what was decided goes in `decisi
 Decided on 2027-01-02:
 
 - An app's services are flat beside tiny's, `({ db, posts, steps })`, not under a `services` of their own.
-- `await getServices()` gives all of them, tiny's and the app's, in a request or not. `getDatabase()`, `getFiles()`,
-  `getUsers()`, `getAuth()`, `getEvents()` and `getJobs()` go. `getTiny()` is only for SvelteKit's hooks.
+- `await getTiny()` gives all of them, tiny's and the app's, in a request or not. `getDatabase()`, `getFiles()`,
+  `getUsers()`, `getAuth()`, `getEvents()` and `getJobs()` go. A `getServices()` beside it was turned down: it'd be a
+  second function for the same open app.
 - The database is `db`, Kysely itself, in place of `database`, the service with Kysely in it.
 - The services aren't on `event.locals` any more: that'd be a second way to get them, there mostly for the six
   functions.
@@ -54,13 +55,13 @@ export const createPosts = ({ db, events }: Services) => {
 };
 ```
 
-A remote function gets them from `getServices()`, and a job beside tiny's:
+A remote function gets them from `getTiny()`, and a job beside tiny's:
 
 ```ts
 // In posts.remote.ts
 export const publishPost = command(v.string(), async (id) => {
   await assertRole('admin');
-  const { posts } = await getServices();
+  const { posts } = await getTiny();
   await posts.publish(id);
   void getPost(id).refresh();
 });
@@ -81,36 +82,37 @@ publishPost: job({
 - It knows nothing of a request. Who may call it, and which queries to refresh, stays in the remote function.
 - Nor does it know of a job. The `steps`, `report()` and what's skipped after a restart stay in the job, which calls the
   service for the work of each step. What takes long can take a `signal`, as any function can.
-- A service is made once, so what's of one run or one call isn't kept in it. It can make an object for that, as
-  [the playground's `countdown.build()`](#in-the-playground) does.
+- A service is made once, so what's of one run or one call isn't kept in it. It can make an object for that, as [the
+  playground's `countdown.build()`](#in-the-playground) does.
 - It can use `sendEmail()` and `startJob()`, which work anywhere. It isn't given the `jobs` service, as a job isn't
   either.
 
-### getServices()
+### getTiny()
 
-It takes the place of the six functions there are now, each for one of tiny's services:
+It gives tiny's services already. Now it takes the place of the six functions beside it, each for one of them:
 
 ```ts
 export const getGalleries = query(async () => {
   await assertRole('admin');
-  const { db } = await getServices();
+  const { db } = await getTiny();
   return await db.selectFrom('galleries').selectAll().execute();
 });
 ```
 
 - It works anywhere on the server: in a remote function, a `+server.ts`, a hook, a job, or a function that they share.
-  The six need a request, and outside one it's `(await getTiny()).database` now.
+  The six need a request.
 - It's `async` only as the first call opens the app. Once that's open, it resolves at once.
 - `db` is Kysely, as `getDatabase()` gave it. An app has no use for the rest of the database service, such as
   `migrate()` and `copy()`: nothing outside tiny calls it. It isn't named `database`, as that's the service in tiny's
   own code, and `createTinyServer()` still gives it.
 - So a job and a service are given `db` too. What tiny itself needs of the service, it gets elsewhere: the `backup` job
-  from its tools, and the health check from `getTiny()`, `@internal` as `timezone` is there.
-- It has `jobs` too, which neither a job nor a service is given: `const { jobs } = await getServices()`.
-- `getTiny()` keeps `handle` and `handleError`, for an app with its own `hooks.server.ts`. `startJob()` is an export
-  already, so it's no longer there too.
+  from its tools, and the health check from a module of the backend's own. The `timezone` that `getTiny()` has,
+  `@internal`, moves there too.
+- It has `jobs` too, which neither a job nor a service is given: `const { jobs } = await getTiny()`.
+- It keeps `handle` and `handleError`, for an app with its own `hooks.server.ts`. `startJob()` is an export already, so
+  it's no longer there too.
 
-A job is given the services, so it only calls `getServices()` for `jobs`. One that runs as the app starts, such as with
+A job is given the services, so it only calls `getTiny()` for `jobs`. One that runs as the app starts, such as with
 `every: 'start'`, can begin right before the app is open: there, it waits for that. That can't get stuck, as opening the
 app doesn't wait for the jobs.
 
@@ -119,7 +121,8 @@ app doesn't wait for the jobs.
 A service can't have a name that tiny has:
 
 - tiny's services: `db`, `files`, `users`, `auth`, `events` and `jobs`;
-- what a job is given: `signal`, `report` and `steps`.
+- what a job is given: `signal`, `report` and `steps`;
+- SvelteKit's hooks, which `getTiny()` gives: `handle` and `handleError`.
 
 One that does is a type error in `services.ts`, and the app doesn't start, as with a job named `backup`. The type error
 is unclear: it's also on the services beside the one with the name. So the message as the app starts has to name it.
@@ -127,11 +130,11 @@ is unclear: it's also on the services beside the one with the name. So the messa
 ### When they're made
 
 Once, as the app opens: after the migrations, and before any job runs. That has to be inside `createTinyServer()`, which
-starts the jobs itself, before `getServices()` resolves. So it takes the function as an option, `services`, and gives
-what it returns to the jobs.
+starts the jobs itself, before `getTiny()` resolves. So it takes the function as an option, `services`, and gives what
+it returns to the jobs.
 
 - If the function throws, the app doesn't start, as with a migration that fails.
-- It isn't `async`. An API that's down would keep the whole app down, and an `await getServices()` in it would wait for
+- It isn't `async`. An API that's down would keep the whole app down, and an `await getTiny()` in it would wait for
   itself. A service that has to connect does so when it's first used.
 - In dev, they're made again each time the server's modules reload.
 - They're also made as the app is built, where a key from the environment can be missing. So making one shouldn't need
@@ -155,7 +158,7 @@ The error names the service's function, so it can be found, but it doesn't say w
 
 Also tried, and works:
 
-- A function that gets the database from `getServices()`, its return type inferred, called in a job and in a service.
+- A function that gets the database from `getTiny()`, its return type inferred, called in a job and in a service.
 - All of it with a `services.ts`, with an empty one and without the file. Without it, the type comes out as `unknown`,
   so that case needs a type of its own: `{}`.
 - The names are checked on what the function returns, `(tiny: Services) => S & { [K in Taken]?: never }`. As a
@@ -170,11 +173,11 @@ Also tried, and works:
 
 ## Why not only functions
 
-With `getServices()`, a plain function can be shared by a command and a job too, and for the post above that would do:
+With `getTiny()`, a plain function can be shared by a command and a job too, and for the post above that would do:
 
 ```ts
 export const publishPost = async (id: string) => {
-  const { db, events } = await getServices();
+  const { db, events } = await getTiny();
   …
 };
 ```
@@ -297,14 +300,14 @@ countdown: job({
 
 ## Steps
 
-1. `server` and `backend`: `db` in place of `database`, and `getServices()`, with tiny's own services, in place of the
-   six functions. They're in about 60 lines of the templates and the playground, and 30 of the docs.
-   `event.locals` loses the services, and `App.Locals` their types: tiny's own four `+server.ts` files, `assertNewId()`
-   and `getVerifiedToken()` call `getServices()`. All but the health check are `async` already.
+1. `server` and `backend`: `db` in place of `database`, and `getTiny()` in place of the six functions. They're in about
+   60 lines of the templates and the playground, and 30 of the docs. `event.locals` loses the services, and `App.Locals`
+   their types: tiny's own four `+server.ts` files, `assertNewId()` and `getVerifiedToken()` call `getTiny()`. All but
+   the health check are `async` already.
 2. `server`: the `services` option of `createTinyServer()`, given to the jobs, and each job run outside a request's
    context.
 3. `vite` and `backend`: `virtual:tiny/services`, `defineServices()` and `Tiny.Services`, and the app's services in
-   `getServices()` and `JobServices`. The app doesn't start with a name that's taken.
+   `getTiny()` and `JobServices`. The app doesn't start with a name that's taken.
 4. `cli`: an empty `services.ts` in `generate bootstrap`, and its line in `tiny.d.ts`.
 5. `playground`: [the `countdown` service](#in-the-playground), and the job that uses it. Run it from the admin's
    Countdown page, and stop and start it again, to see that it goes on from the second it was at.
