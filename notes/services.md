@@ -260,7 +260,12 @@ countdown: job({
   run: async ({ countdown, signal, report, steps }, { seconds }) => {
     const c = countdown.build({ seconds, signal });
 
-    await steps.run({ name: 'setup', run: c.setup });
+    await steps.run({
+      name: 'setup',
+      run: async () => {
+        await c.setup();
+      },
+    });
 
     await steps.forEach({
       name: 'countdown',
@@ -272,7 +277,12 @@ countdown: job({
       },
     });
 
-    await steps.run({ name: 'cleanup', run: c.cleanup });
+    await steps.run({
+      name: 'cleanup',
+      run: async () => {
+        await c.cleanup();
+      },
+    });
   },
 }),
 ```
