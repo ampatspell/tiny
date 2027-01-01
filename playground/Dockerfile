@@ -27,6 +27,8 @@ ENV TINY_WAIT_ON_ERROR=true
 # The header the proxy in front of the app gives the client's address in: attempts to sign in are limited by it, and
 # without it, everyone's would count as one client's
 ENV ADDRESS_HEADER=x-forwarded-for
+# The largest upload the app takes: 512 KB without it. A BODY_SIZE_LIMIT in the .env wins
+ENV BODY_SIZE_LIMIT=100M
 
 # curl, which docker-compose.yml's healthcheck runs, and litecli, to look into the database: `npx tiny db` in the
 # container's terminal opens it on the app's database

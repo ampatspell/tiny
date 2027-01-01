@@ -122,7 +122,7 @@ the database in litecli.
 
 The app gets every variable in the `.env` beside `docker-compose.yml`, if there is one, so a new one needs no change of
 that file: `ORIGIN`, the app's URL, needed if it isn't `https://` and the request's `Host`, `BODY_SIZE_LIMIT`, the
-largest upload it takes, such as `100M` (512 KB without it), `RESEND_API_KEY` and `EMAIL_FROM`, which
+largest upload it takes (`100M` without it, from the `Dockerfile`), `RESEND_API_KEY` and `EMAIL_FROM`, which
 `src/tiny/server.ts` sends emails with, `SENTRY_DSN`, for an app that reports its errors with `@ampatspell/tiny-sentry`,
 the bucket's that it's [backed up to](https://github.com/ampatspell/tiny/blob/main/server/README.md#backups-to-s3), or
 the app's own. Those set in the shell aren't passed on. `.dockerignore` keeps `.env` out of the image. Publish the app's

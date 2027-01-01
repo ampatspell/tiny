@@ -43,8 +43,8 @@ The database and files are in `.tiny`, kept out of git: `npx tiny generate boots
 
 `.env` has the variables tiny reads, each with what it's for: fill in those the app needs. An empty one counts as not
 set, but for `ORIGIN` and `BODY_SIZE_LIMIT`: give those a value, or leave them out. Without `BODY_SIZE_LIMIT`, uploads
-over 512 KB fail. It's kept out of git: `npx tiny generate bootstrap` writes it in another copy of the app, and adds
-those that one lacks.
+over 512 KB fail, but for the `Dockerfile` from `npx tiny generate docker`, which sets it to `100M`. `.env` is kept out
+of git: `npx tiny generate bootstrap` writes it in another copy of the app, and adds those that one lacks.
 
 In production, the app takes its URL to be `https://` and the request's `Host`. Set `ORIGIN` only where it isn't, such as
 to `http://localhost:3000` without `https`, or behind a proxy that changes `Host`: with a wrong one, or without one it
