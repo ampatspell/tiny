@@ -9,7 +9,8 @@ Decided on 2027-01-02:
 - `await getServices()` gives all of them, tiny's and the app's, in a request or not. `getDatabase()`, `getFiles()`,
   `getUsers()`, `getAuth()`, `getEvents()` and `getJobs()` go. `getTiny()` is only for SvelteKit's hooks.
 - The database is `db`, Kysely itself, in place of `database`, the service with Kysely in it.
-- The services aren't on `event.locals` any more: that'd be a second way to get them, there mostly for the six functions.
+- The services aren't on `event.locals` any more: that'd be a second way to get them, there mostly for the six
+  functions.
 - `getServer()` goes: what an app's server code shares is a service. `server.ts` keeps the hooks and `devEmails`.
 - It goes in the next release, with jobs and whatever else is done by then.
 
@@ -78,6 +79,10 @@ publishPost: job({
 - A service is whatever the function returns: an object of functions, a class, an API client. tiny doesn't look at it.
 - One that uses another is given it there: `const posts = createPosts(tiny)`, then `createDigest(tiny, posts)`.
 - It knows nothing of a request. Who may call it, and which queries to refresh, stays in the remote function.
+- Nor does it know of a job. The `steps`, `report()` and what's skipped after a restart stay in the job, which calls the
+  service for the work of each step. What takes long can take a `signal`, as any function can.
+- A service is made once, so what's of one run or one call isn't kept in it. It can make an object for that, as
+  [the playground's `countdown.build()`](#in-the-playground) does.
 - It can use `sendEmail()` and `startJob()`, which work anywhere. It isn't given the `jobs` service, as a job isn't
   either.
 
@@ -191,6 +196,95 @@ should show what it depends on. An app without either needs no `services.ts`.
   file with a function, as it does `jobs.ts`, and `defineServices` has a module of its own.
 - **Secrets.** The Vite plugin keeps `server.ts` out of the browser. It has to do the same for `services.ts`.
 
+## In the playground
+
+The playground's first service is `countdown`, with the work that its `countdown` job does now. Its `build()` makes a
+countdown for one run. The job keeps its steps and its report, and calls that countdown in each step.
+
+```ts
+// src/tiny/services/countdown.ts
+import { setTimeout } from 'node:timers/promises';
+
+type CountdownOptions = { seconds: number; signal?: AbortSignal };
+
+/** Makes countdowns, each a second at a time. */
+export const createCountdown = () => {
+  /** A countdown from `seconds`, which `signal` stops. */
+  const build = ({ seconds, signal }: CountdownOptions) => {
+    const wait = async () => {
+      await setTimeout(1000, undefined, { signal });
+    };
+
+    /** Gets ready to count. */
+    const setup = async () => {
+      await wait();
+    };
+
+    /** One second, with `left` to go: `tick()` counts it. */
+    const createItem = (left: number) => {
+      const tick = async () => {
+        await wait();
+      };
+
+      return { left, tick };
+    };
+
+    /** Makes an item for each second there is to count: with 3, 2 and 1 left. */
+    const items = () => {
+      return Array.from({ length: seconds }, (_, index) => createItem(seconds - index));
+    };
+
+    /** Tidies up after the last second. */
+    const cleanup = async () => {
+      await wait();
+    };
+
+    return { setup, items, cleanup };
+  };
+
+  return { build };
+};
+```
+
+```ts
+// src/tiny/services.ts
+export default defineServices(() => ({
+  countdown: createCountdown(),
+}));
+```
+
+```ts
+// src/tiny/jobs.ts
+countdown: job({
+  schema: v.object({ seconds: v.pipe(v.number(), v.integer(), v.minValue(1)) }),
+  run: async ({ countdown, signal, report, steps }, { seconds }) => {
+    const c = countdown.build({ seconds, signal });
+
+    await steps.run({ name: 'setup', run: c.setup });
+
+    await steps.forEach({
+      name: 'countdown',
+      items: c.items(),
+      key: (item) => `${item.left}`,
+      run: async (item) => {
+        report({ left: item.left, total: seconds });
+        await item.tick();
+      },
+    });
+
+    await steps.run({ name: 'cleanup', run: c.cleanup });
+  },
+}),
+```
+
+- `c.items()` makes the items, and each does its own work, by its `tick()`. `steps.forEach()` gives `run` the item, so
+  it needs no change. Only the item's `key` is kept: after a restart the items are made again, and those done are
+  skipped.
+- A countdown doesn't keep how far it is: the job's steps do. After a restart `build()` makes another, and a count of
+  its own would begin from the top, while the steps go on from the second they were at.
+- It uses none of tiny's services. It's there to see that an app's service reaches a job, with its types.
+- The admin's Countdown page and its `startCountdown` command stay as they are: they start the job.
+
 ## Steps
 
 1. `server` and `backend`: `db` in place of `database`, and `getServices()`, with tiny's own services, in place of the
@@ -202,7 +296,9 @@ should show what it depends on. An app without either needs no `services.ts`.
 3. `vite` and `backend`: `virtual:tiny/services`, `defineServices()` and `Tiny.Services`, and the app's services in
    `getServices()` and `JobServices`. The app doesn't start with a name that's taken.
 4. `cli`: an empty `services.ts` in `generate bootstrap`, and its line in `tiny.d.ts`.
-5. `getServer()`, `Tiny.Server` and the `server` in `Tiny.Register` go. The backend still reads `server.ts` for the
+5. `playground`: [the `countdown` service](#in-the-playground), and the job that uses it. Run it from the admin's
+   Countdown page, and stop and start it again, to see that it goes on from the second it was at.
+6. `getServer()`, `Tiny.Server` and the `server` in `Tiny.Register` go. The backend still reads `server.ts` for the
    hooks. `.changeset/server-hooks.md`, which isn't released yet, changes with it.
-6. Docs: a topic of its own in `backend/docs`, `modules.md`, `agents.md`, the packages' READMEs and the comment in the
+7. Docs: a topic of its own in `backend/docs`, `modules.md`, `agents.md`, the packages' READMEs and the comment in the
    `server.ts` that `generate bootstrap` copies.
