@@ -50,6 +50,9 @@ They're built, in the branch `jobs` (2026-12-31), and wait for a release: why th
 
 ### Release
 
+Not for a while (2027-01-02): the next release has this, [the app's own services](#an-apps-own-services), and whatever
+else is done by then.
+
 1. The full check once more, with everything above in.
 2. Merge `jobs` into `main`.
 3. `npm run version`, which commits by itself.
@@ -58,9 +61,7 @@ They're built, in the branch `jobs` (2026-12-31), and wait for a release: why th
 ## An app's own services
 
 Let an app add services of its own beside tiny's (`database`, `files`, `users`, `auth` and `events`), and give them to
-its jobs too: a job's `run` is given only tiny's.
-
-- To decide: where an app defines them, how its remote functions get them, and how their types reach a job's `run`.
+its jobs too: a job's `run` is given only tiny's. [services.md](services.md) has the design. None of it is built.
 
 ## Jobs when data moves between instances
 
